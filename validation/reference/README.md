@@ -1,0 +1,16 @@
+# Reference calculations
+
+Scripts here produce reference values for `docs/VALIDATION.md`. They are not part of the engine and are never
+shipped.
+
+- `cubic_reference.py`: plain-Python Peng-Robinson and Soave-Redlich-Kwong calculations (Z, fugacity coefficients,
+  residual properties, pure saturation, two-phase PT flash, dew temperature) written directly from the published
+  formulae in `docs/THERMO-DESIGN.md`. Each case carries its own constants.
+
+```
+python3 -I cubic_reference.py              # the "exact" values (no dependencies)
+python3 -I cubic_reference.py --coolprop   # also reference-equation values; needs: pip install CoolProp==8.0.0
+```
+
+Values in `docs/VALIDATION.md` were generated on 2026-11-11 with Python 3 and CoolProp 8.0.0 (MIT licence).
+If a script changes, regenerate, update the document and say why in `docs/DECISIONS.md`.

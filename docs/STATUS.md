@@ -1,0 +1,135 @@
+# Flowstead Engine: status
+
+Read this file first in every session. It says what is done, what fails and by how much, and what to do next.
+Update it at the end of every session.
+
+## Now
+
+- **Phase:** design complete for milestones 1 to 3; no Rust code yet.
+- **Last session (2026-11-11, design):** wrote ARCHITECTURE, THERMO-DESIGN, VALIDATION (30 cases), DATA_SOURCES,
+  DECISIONS, this file, and the reference script `validation/reference/cubic_reference.py`.
+- **Passing:** nothing to run yet. The reference script's Peng-Robinson results agree with a second, independent
+  PR implementation (CoolProp's) to 12 digits for the two states compared.
+- **Failing:** nothing to run yet.
+- **Not validated:** everything. In particular the literature constants listed at the top of THERMO-DESIGN must be
+  checked against the papers when entered (task M2-7, M1-5).
+- **Blocked on the owner:** questions Q1 to Q6 in ARCHITECTURE section 12 (Q1 contract licence and Q2 meaning of
+  null options matter first); HYSYS numbers for VALIDATION V006 (b) and V024; the decision on GPA 2145
+  (DATA_SOURCES 5.3).
+- **Environment note:** `webbook.nist.gov` is not reachable from the cloud environment used so far. Reference
+  values were generated with CoolProp 8.0.0 (`pip install CoolProp`), which implements the same reference
+  equations. To check against the WebBook directly, the host must be allowed in the environment's network
+  settings.
+
+## Next step
+
+Start milestone 1 with task M1-1 on the default implementation model. No task before M2-3 needs the design model.
+
+## Model tags
+
+- **[Opus]**: default for implementation.
+- **[Fable]**: equation-of-state derivatives, stability and flash convergence, three-phase and free water, phase
+  envelope, hydrates, the recycle solver, and any bug that survives two attempts on the default model.
+  When a [Fable] task comes up during a default-model session: stop and tell the owner to switch with `/model`.
+
+Each task ends with: tests green, `cargo fmt`, `cargo clippy -D warnings`, docs updated (STATUS, and DECISIONS /
+VALIDATION when touched), commit, push.
+
+## Milestone 1: workspace, units, components, ideal gas
+
+| Task | Tag | What | Done when |
+|---|---|---|---|
+| M1-1 | [Opus] | Workspace skeleton exactly as ARCHITECTURE section 2: crates (empty but compiling), workspace lints, `rust-toolchain.toml`, `clippy.toml` with the disallowed-methods list of section 8, CI workflow (fmt, clippy, test native, build wasm32) | CI green on an empty workspace |
+| M1-2 | [Opus] | `fs-numerics`: `consts`, `math` wrappers over `libm`, `cubic_real_roots` (THERMO-DESIGN 1.5), `lu_solve`, `cholesky_solve`, `modified_cholesky_solve`, `brent`, `safeguarded_newton`, `sum` | unit tests incl. cubic roots for 10 000 random coefficient sets against residual `< 1e-13`; liquid-like roots `Z ~ 1e-4` accurate to 1e-14 relative |
+| M1-3 | [Opus] | `fs-units` with all quantities and units of Flowstead's test-vector file | VALIDATION V001 passes (needs Q1 answered to copy the file; until then, re-enter the vectors by hand from definitions) |
+| M1-4 | [Opus] | `fs-components`: types, `build.rs` reading `data/compounds/*.toml`, `data/SOURCES.toml`, source and licence checks, `Database`, `ComponentSet`, aliases | build fails on a value without a source (test with a bad fixture) |
+| M1-5 | [Opus] | Data entry for the 62 compounds of DATA_SOURCES section 4 from class A sources; coverage table printed by the build; list of gaps reported to the owner | every value sourced; coverage table committed in `docs/DATA_COVERAGE.md` |
+| M1-6 | [Opus] | `CpIdealGas` forms with analytic integrals (THERMO-DESIGN 6.1); `thermo::ideal` h and s on both bases (6.2) | V002 to V006 (a) pass |
+| M1-7 | [Opus] | IAPWS-IF97 Region 4 saturation equations as water's vapour-pressure equation | V007 passes |
+| M1-8 | [Opus] | `fs-validation`: case loader, runner for the targets that exist, `REPORT.md` writer, CI step | report generated and committed; CI fails on a blocking failure |
+| M1-9 | [Opus] | Re-check 10 reference values of VALIDATION against the NIST WebBook directly (when the host is reachable or from the owner's browser); record the comparison in VALIDATION section 2 | table of 10 values, WebBook against CoolProp, committed |
+| M1-10 | [Opus] | Hypotheticals: Riazi-Daubert, Lee-Kesler, Twu, Edmister, with the method recorded per property; `estimateHypotheticals` types | n-decane rebuilt from its NBP, SG and MW: Tc within 1 %, Pc within 3 %, omega within 0.03 (references from the database values) |
+
+## Milestone 2: PR and SRK
+
+| Task | Tag | What | Done when |
+|---|---|---|---|
+| M2-1 | [Opus] | `CubicEos`: parameters, alpha and its derivatives, mixing rules with `k_ij(T)` (THERMO-DESIGN 1.1 to 1.4), cubic solution, root selection (1.6) | V008, V010 to V016 `Z` values pass |
+| M2-2 | [Opus] | Closed-form `ln phi` (section 2) and closed-form residual H, S, Cv, Cp (3.6); `phase_props` with Cp, Cv, speed of sound, Joule-Thomson (section 4) | V008 to V018 exact and accuracy checks pass |
+| M2-3 | [Fable] | Derivatives through the reduced Helmholtz function (THERMO-DESIGN 3.1 to 3.5): `eval_with_derivs`, `pressure`; must reproduce M2-2's closed forms to 1e-12 | V019 and V020 pass |
+| M2-4 | [Opus] | Volume translation (4.3) and COSTALD (4.4), Rackett; liquid density method switch and the blend near Tr = 0.95 | V021 liquid-density checks pass; identity 11 of THERMO-DESIGN 12 |
+| M2-5 | [Opus] | Phase label (4.5) and the rules of 4.1 for where a property is reported (`Prop`) | unit tests on the label for the states of V008 to V015 and V021 |
+| M2-6 | [Opus] | Criterion benchmarks: `eval` and `eval_with_derivs` for 5, 12, 30 components | numbers recorded in STATUS |
+| M2-7 | [Opus] | Check every literature constant flagged at the top of THERMO-DESIGN against its paper; record table / equation numbers in `data/` notes | list committed; mismatches reported to the owner before any change |
+
+## Milestone 3: stability, flashes, envelope
+
+| Task | Tag | What | Done when |
+|---|---|---|---|
+| M3-1 | [Opus] | Rachford-Rice solver (THERMO-DESIGN 8.1) with negative flash and both formulations | property tests: monotonic `f`, root in window, 1e-15 residual, `beta` near 0 and 1 to full precision |
+| M3-2 | [Fable] | Stability analysis (section 7): trials, successive substitution, second-order method with trust region, trivial-solution test, verdict | V023 stability values pass; property tests on random mixtures against a brute-force TPD scan for binaries and ternaries |
+| M3-3 | [Fable] | PT flash (8.2, 8.3): accelerated successive substitution, Newton with trust region, resolution rules, pure-fluid path (8.6) | V021 to V025 pass; V026 near-critical grid passes |
+| M3-4 | [Fable] | Fixed-vapour-fraction flashes (8.4) incl. multiple solutions and the "no solution" reasons | V029 passes; retrograde test fluid returns both dew points |
+| M3-5 | [Fable] | Phase envelope (section 10) with critical point, cricondenbar, cricondentherm, quality lines; Heidemann-Khalil check | V026 critical-point agreement; envelopes of the V018, V023, V025 fluids traced end to end |
+| M3-6 | [Fable] | PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch | V027 and V028 pass |
+| M3-7 | [Opus] | `flash` results to stream properties: overall and per-phase property sets, notes, `Prop` handling | benchmark 01, 03, 05 run through a minimal `api.solve` (streams and valve only) |
+| M3-8 | [Opus] | Determinism test and hash (ARCHITECTURE section 8), native and wasm in CI | same hash on all CI platforms |
+| M3-9 | [Opus] | Extend the reference script with an envelope tracer and critical point; fill V026's awaiting value; compare with published methane / n-butane data | values committed in VALIDATION |
+| M3-10 | [Fable] | TV and UV flashes, nested version (8.7) | round-trip identities PT -> TV -> PT and PT -> UV -> PT to 1e-8 |
+| M3-11 | [Fable] | PH / PS Stage B (direct method) if profiling shows the nested version is the bottleneck | same results as Stage A to tolerance; measured speed-up recorded |
+
+## Milestone 4: three phases, water, hydrates
+
+| Task | Tag | What |
+|---|---|---|
+| M4-0 | [Fable] | Design session: extend THERMO-DESIGN section 9 to full detail (multiphase Rachford-Rice, phase addition and removal, water k_ij strategy, water dew point, hydrate model with constants and tests); add validation cases V031+ (water content of sweet and sour gas, three-phase flashes, hydrate temperatures) |
+| M4-1 | [Fable] | Multiphase stability and three-phase flash; V030 passes |
+| M4-2 | [Fable] | Free-water mode; equality with the rigorous result in the zero-solubility limit |
+| M4-3 | [Fable] | Water dew point; three-phase envelope checks on two-phase envelope points |
+| M4-4 | [Fable] | Hydrate formation (sI, sII), inhibitors |
+| M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |
+
+## Milestone 5: transport properties
+
+| Task | Tag | What |
+|---|---|---|
+| M5-0 | [Fable] | Short design note: equations and mixing rules for each method, validity ranges, validation cases |
+| M5-1 | [Opus] | Gas viscosity: Chung; Lee-Gonzalez-Eakin |
+| M5-2 | [Opus] | Liquid viscosity: Lohrenz-Bray-Clark; Pedersen corresponding states |
+| M5-3 | [Opus] | Thermal conductivity: Chung; water by IAPWS |
+| M5-4 | [Opus] | Surface tension: Macleod-Sugden / Weinaug-Katz; water by IAPWS |
+
+## Milestone 6: unit operations, solver, contract
+
+| Task | Tag | What |
+|---|---|---|
+| M6-0 | [Fable] | Design session: solver (tear selection, Wegstein and Broyden details, convergence tests, Adjust and Set, back-solving) and each unit's equations and degrees of freedom |
+| M6-1 | [Opus] | `api::contract` serde types from the schema and OpenAPI file; fixtures round-trip |
+| M6-2 | [Opus] | Streams, mixer, splitter, component splitter, valve, heater, cooler |
+| M6-3 | [Opus] | Separators (2- and 3-phase), tank |
+| M6-4 | [Opus] | Pump, compressor, expander (isentropic and polytropic; curves) |
+| M6-5 | [Opus] | Heat exchanger (simple, then rated) |
+| M6-6 | [Opus] | Pipe segment (Beggs-Brill first), orifice |
+| M6-7 | [Fable] | Sequential-modular solver with recycles (Wegstein, Broyden), Adjust, Set |
+| M6-8 | [Opus] | Flowstead benchmarks 01 to 10, 16 to 19 through `api.solve`; comparison report |
+
+## Milestone 7: WebAssembly, HTTP service, performance
+
+| Task | Tag | What |
+|---|---|---|
+| M7-1 | [Opus] | `fs-wasm` build, JS wrapper with instance recovery, size budget |
+| M7-2 | [Opus] | `fs-service` with the routes of `shared/openapi.yaml` |
+| M7-3 | [Opus] | 50-stream gas plant benchmark; profile; warm starts |
+| M7-4 | [Fable] | Performance work that touches flash convergence paths (stability skipping, direct state-function flashes) |
+
+## Milestone 8 and later
+
+Columns (inside-out) [Fable design, Opus implementation], reactors (conversion, equilibrium, Gibbs), safety
+(PSV, depressuring; API 520 / 521), activity models (NRTL, UNIQUAC), CPA, GERG-2008, IAPWS-95 and IF-97 packages.
+Each starts with a design session that extends the docs.
+
+## Session log
+
+| Date | Model tag | Summary |
+|---|---|---|
+| 2026-11-11 | [Fable] | Design documents, reference script, 30 validation cases. No engine code. |
