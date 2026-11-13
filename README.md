@@ -7,6 +7,7 @@ distribute this software.
 
 ## Where to start
 
+0. `docs/SESSION_START.md`: the prompt that starts a new session.
 1. `docs/STATUS.md`: what is done, what fails, the next task.
 2. `docs/ARCHITECTURE.md`: crates, APIs, error model, determinism rules, targets.
 3. `docs/THERMO-DESIGN.md`: every equation and algorithm with its source.

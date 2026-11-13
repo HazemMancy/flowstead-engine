@@ -1,6 +1,6 @@
 # Flowstead Engine: status
 
-Read this file first in every session. It says what is done, what fails and by how much, and what to do next.
+Read this file first in every session. New sessions start with the prompt in `docs/SESSION_START.md` (D39). It says what is done, what fails and by how much, and what to do next.
 Update it at the end of every session.
 
 ## Now

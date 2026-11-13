@@ -477,3 +477,11 @@ to 625 K. At 1000 K three independent sources disagree by up to 2.6 % (JANAF 71.
 D37.
 **Check.** V002 to V005 and V006 (a) pass (VALIDATION section 5); NASA's own closed form reproduced over 34
 compounds within 0.043 J/mol in H and 3e-6 J/(mol K) in S across range boundaries.
+
+## D39. Short sessions that start from the docs (owner, 2026-11-13)
+
+**Decision.** Work runs in short sessions to save tokens and context. Each starts with the prompt in
+`docs/SESSION_START.md`, reads `docs/STATUS.md` first and only the doc sections its task needs, and ends by
+updating STATUS and pushing. The assistant says in its reply when to start a new session: after a finished task
+or milestone once the chat holds several, before a [Fable] task, or before reading large files.
+**Check.** A new session can do its task from the prompt alone; STATUS always names the next task.
