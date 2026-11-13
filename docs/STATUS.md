@@ -5,7 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 1. M1-1 and M1-2 done.
+- **Phase:** milestone 1. M1-1 and M1-2 done; CI green on all 8 jobs (run 43498426454: fmt, clippy, tests on
+  Linux x86-64, Linux aarch64, macOS, Windows, wasm32 build, wasm32 tests under Node).
 - **Last session (2026-11-13, [Opus]):**
   - Owner answered Q7, Q10, Q11 (D31): HYSYS entropy datum by default (shipped as an exception), current
     literature critical constants, general m(omega) for water above Tr = 0.85.
