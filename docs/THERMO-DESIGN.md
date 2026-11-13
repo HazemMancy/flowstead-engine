@@ -16,7 +16,7 @@ Two kinds of content, treated differently:
 - Equations of sections 1 to 3 and 6 to 8 were derived and cross-checked numerically for this document
   (the check values come from two independent implementations that agree to 12 digits). Implement them as written.
 - Correlation constants quoted from the literature (COSTALD coefficients in 4.4, volume-shift coefficients in 4.3,
-  the Wilson constant, the phase-label criterion in 4.5) were written from the published sources without the
+  the Wilson constant, the phase-label criterion in 4.5, the water alpha function in 1.2) were written from the published sources without the
   paper open in this session. Before any of them enters `data/` or code, the implementer checks it against the
   cited paper and records the table or equation number in the source note. A mismatch is reported to the owner
   and fixed here first.
@@ -59,7 +59,26 @@ a_i(T) = a_ci alpha_i(T)
 | PR78 | as PR for w <= 0.491; 0.379642 + 1.48503 w - 0.164423 w^2 + 0.016666 w^3 for w > 0.491 | [PR78] |
 | SRK | 0.480 + 1.574 w - 0.176 w^2 | [S72] |
 
-The Soave alpha form is used at all temperatures, including above the critical temperature (the original papers do
+Water in Peng-Robinson (decision D22). For water the alpha function is the water-specific one of Peng and
+Robinson [PR80]:
+
+```
+sqrt(alpha_w) = 1.0085677 + 0.82154 (1 - sqrt(Tr))        for sqrt(Tr) < 0.85     (T < 467.5 K)
+sqrt(alpha_w) = 1 + m (1 - sqrt(Tr))                      otherwise (the general form)
+```
+
+With `s = A + B (1 - sqrt(Tr))`, `A = 1.0085677`, `B = 0.82154`: `a = a_c s^2`,
+`da/dT = -a_c B s / sqrt(T Tc)`, `d2a/dT2 = a_c B (A + B) / (2 T sqrt(T Tc))` (the general formulas below with
+`m -> B` and `1 + m -> A + B`). The two branches do not join exactly at `sqrt(Tr) = 0.85`
+(1.13180 against 1.13105 with m = 0.87364 for omega = 0.3443); the step in `a` is 0.13 %. This is as published and,
+by the evidence of VALIDATION 8.3, as HYSYS behaves; whether HYSYS smooths the joint is checked with the points of
+HYSYS_REQUESTS R5 on both sides of 467.5 K, and the implementation follows what those show. Effect at 25 C:
+vapour pressure 3120 Pa instead of 2681 Pa (IAPWS-95: 3170 Pa); heat of vaporisation 44 388 J/mol instead of
+45 720 (IAPWS-95: 43 987). `WaterAlpha::Soave` switches it off. The constants are quoted from memory of the paper
+and are on the list to verify (top of this document). SRK keeps the Soave form for water until a HYSYS SRK value
+says otherwise.
+
+For every other compound the Soave alpha form is used at all temperatures, including above the critical temperature (the original papers do
 the same). Alternative alpha functions for hydrogen and helium (Twu, Boston-Mathias) are out of scope until a
 validation case shows the need; then a new decision.
 
@@ -439,9 +458,22 @@ h(T, P, x) = h_ig(T, x) + H^r(T, P, x)
 s(T, P, x) = s_ig(T, P, x) + S^r(T, P, x)
 ```
 
-`P_ref` is the standard-state pressure of the tabulated absolute entropies: 1 bar for the sources in
-DATA_SOURCES. Whether HYSYS reports on 1 bar or 1 atm is open question Q3; the constant is one line to change and
-validation case V006 holds the place for the owner's HYSYS number.
+Entropy datum (decision D23). `s_ig,i(298.15 K, P_ref)` is data, one value per compound, selected by
+`EntropyDatum`:
+
+- `ThirdLaw`: absolute (third-law) ideal-gas entropy at 298.15 K and `P_ref` = 1 bar from the literature.
+- `HysysCompatible`: the value that reproduces HYSYS. HYSYS's entropies are not third-law values (VALIDATION 8.3:
+  implied ideal-gas entropy at 298.15 K, 101.3 kPa of 183.54 for methane against 186.14 third-law, about 195
+  against 229.5 for ethane, about 162 against 270 for propane, about 174 against 188.7 for water). Hypothesis H1:
+  HYSYS uses the indefinite integral of its ideal-gas heat-capacity polynomial with a reference pressure of
+  1 psia. The source of these values and the default are open until batch 1 of HYSYS_REQUESTS is analysed.
+
+Entropy differences, isentropic calculations and every flash are the same under both, because the datum cancels at
+fixed composition. Chemical equilibrium never uses this entropy: reactors work from Gibbs energies of formation
+(`Hf`, `Gf` at 298.15 K, ideal gas), so a datum that is not third-law cannot corrupt an equilibrium constant.
+
+Heats of formation: HYSYS's values are reproduced to its display precision by this basis (VALIDATION 8.3); which
+tabulation supplies them is decision D24.
 
 `EnthalpyBasis::IdealGas298`: the same with `Hf_i = 0` and `S_i = 0` (for comparison with the Flowstead
 benchmarks' recorded values, which are on that basis).
@@ -975,6 +1007,9 @@ detail of three-phase, hydrate and UV algorithms. Each gets its own design secti
   59-64.
 - [PR76b] Peng, D.-Y., Robinson, D.B. Two and three phase equilibrium calculations for systems containing water.
   Can. J. Chem. Eng. 54 (1976) 595-599.
+- [PR80] Peng, D.-Y., Robinson, D.B. Two- and three-phase equilibrium calculations for coal gasification and
+  related processes. In: Thermodynamics of Aqueous Systems with Industrial Applications, ACS Symposium Series 133
+  (1980) 393-414.
 - [PR78] Robinson, D.B., Peng, D.-Y. The characterization of the heptanes and heavier fractions for the GPA
   Peng-Robinson programs. GPA Research Report RR-28, 1978.
 - [RR52] Rachford, H.H., Rice, J.D. Procedure for use of electronic digital computers in calculating flash

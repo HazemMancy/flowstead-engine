@@ -35,7 +35,8 @@ pass. Where Peng-Robinson is 20 % off (heat capacity of CO2 near its critical po
 - **IAPWS-IF97**: computer-program verification values printed in the release (Tables 5, 15, 33, 35).
 - **Flowstead benchmarks**: `benchmarks/*/expected.json` in `HazemMancy/Flowstead`, values recorded from the
   DWSIM-based engine (their `source` is `engine-provisional`). Black-box.
-- **HYSYS**: values supplied by the owner. None yet. Cases that need one say "awaiting owner".
+- **HYSYS**: values supplied by the owner, recorded in section 8 with date and case. HYSYS is the benchmark
+  simulator (DECISIONS D18).
 
 Constants used by the "exact" cases (fixed in the case files so the result does not depend on the database):
 
@@ -126,12 +127,26 @@ check at 298.15 K and at two more temperatures inside the fit range with toleran
 Gauss-Legendre quadrature of `cp(T)` and `cp(T)/T` done in the test. Tolerance 1e-10 relative. Reason: analytic
 integral of the same function.
 
-**V006. Enthalpy and entropy basis.** Tier: identity now, black-box later.
-(a) Identity: for each compound, ideal gas at 298.15 K and `P_ref`: `h = Hf` and `s = S` of the database, exactly
-(1e-12 relative). (b) Black-box, awaiting owner: HYSYS molar enthalpy and molar entropy of pure methane vapour at
-25 C, 101.325 kPa, Peng-Robinson; and of pure water liquid at 25 C, 101.325 kPa. These two numbers fix the
-enthalpy basis and the entropy reference pressure (open question Q3). Tolerance once known: 0.05 % on enthalpy,
-0.02 J/(mol K) on entropy.
+**V006. Enthalpy and entropy basis.** Tier: identity, and HYSYS (blocking, permanent).
+(a) Identity: for each compound, ideal gas at 298.15 K and the datum pressure: `h = Hf` and `s` equal to the
+database datum, exactly (1e-12 relative).
+(b) HYSYS values of 2026-11-13 (section 8.1), Peng-Robinson, pure streams at 25.00 C, 101.3 kPa:
+
+| Stream | Property | HYSYS | Tolerance | 
+|---|---|---|---|
+| Methane, vapour | molar enthalpy | -74 920 kJ/kmol | 10 |
+| | mass enthalpy | -4670 kJ/kg | 1 |
+| | molar entropy | 183.5 kJ/(kmol K) | 0.1 |
+| | mass entropy | 11.44 kJ/(kg K) | 0.01 |
+| Water, liquid | molar enthalpy | -286 200 kJ/kmol | 100 |
+| | mass enthalpy | -15 890 kJ/kg | 10 |
+| | molar entropy | 53.70 kJ/(kmol K) | 0.01 |
+| | mass entropy | 2.981 kJ/(kg K) | 0.001 |
+
+Tolerance: one unit in the last digit HYSYS displayed (4 significant figures). Reason: display rounding plus the
+rounding of the typed pressure. These checks need the HYSYS-compatible settings of section 8.3 (heats of formation,
+water alpha function, entropy datum); they stay failing or "awaiting" until those are settled, and V024 is not
+counted as passed before they pass.
 
 **V007. Water saturation pressure (IAPWS-IF97 Region 4).** Tier: exact against the release's verification table
 (Table 35): `T` = 300, 500, 600 K gives `p_s` = 0.353658941e-2, 0.263889776e1, 0.123443146e2 MPa; and the backward
@@ -253,12 +268,43 @@ state (PR): the liquid-like trial converges to `W` = (0.2663435930, 0.3808830565
 `tm` = -0.2048317662 (tolerance 1e-8): unstable. At 300 K, 3.0 MPa the feed is stable, single phase, vapour,
 `Z` = 0.9029077521.
 
-**V024. The same flash against the recorded DWSIM result** (benchmark 03). Black-box, not blocking: vapour
-fraction 0.94604, liquid methane 0.28541, vapour propane 0.03241. With k_ij = 0 this engine gives 0.94429; with
-small positive k_ij (0.0026 / 0.0140 / 0.0011, an illustrative set) the reference script gives 0.94697, so the
-recorded value lies inside the range explained by k_ij alone. Tolerance when run with the database k_ij: 0.005
-absolute on the vapour fraction, reason "different k_ij tables". Becomes blocking only if the owner supplies the
-HYSYS value for this state (awaiting owner).
+**V024. The same flash against HYSYS** (blocking, permanent; values of 2026-11-13, section 8.2). Feed C1 / C2 /
+C3 0.8000 / 0.1500 / 0.0500 at -40.00 C (233.15 K), 3000 kPa, 1000 kgmole/h, Peng-Robinson; H2O in the component
+list at zero.
+
+| Property | Vapour | Liquid | Tolerance |
+|---|---|---|---|
+| Phase fraction (molar) | 0.9458 | 0.0542 | 0.0001 |
+| Mole fraction methane | 0.8295 | 0.2852 | 0.0001 |
+| Mole fraction ethane | 0.1382 | 0.3551 | 0.0001 |
+| Mole fraction propane | 0.0323 | 0.3597 | 0.0001 |
+| Molecular weight | 18.89 | 31.11 | 0.01 |
+| Molar density, kgmole/m3 | 1.959 | 15.15 | 0.001 / 0.01 |
+| Mass density, kg/m3 | 37.00 | 471.3 | 0.01 / 0.1 |
+| Molar enthalpy, kJ/kgmole | -80 870 | -105 000 | 10 / 100 |
+| Molar entropy, kJ/(kgmole K) | 147.9 | 104.6 | 0.1 |
+| Molar heat capacity, kJ/(kgmole K) | 48.03 | 86.63 | 0.01 |
+
+Overall stream: molecular weight 19.55; mass density 40.20 kg/m3; molar enthalpy -82 180 kJ/kgmole; molar entropy
+145.6; heat capacity 50.12 kJ/(kgmole K) (the mole-weighted phase value: 0.9458 x 48.03 + 0.0542 x 86.63 = 50.12).
+Tolerance everywhere: one unit in the last displayed digit.
+
+How the case is run. Twice:
+1. With HYSYS's own component constants (Tc, Pc, acentric factor) and k_ij typed into the case file as inputs
+   (HYSYS_REQUESTS R1, R2; awaiting). This tests the equations and algorithms to HYSYS's display precision and is
+   the blocking check.
+2. With the engine's database constants and k_ij. Differences are reported with their cause; tolerance set when
+   the first numbers exist.
+
+Where the reference calculation stands today (it is not the engine): with k_ij = 0 and the constants of section 2
+it gives vapour fraction 0.9443, liquid methane 0.2904, vapour density 37.05 kg/m3. With a small positive k_ij set
+of the size HYSYS is believed to use it gives 0.9460, liquid 0.2857 / 0.3550 / 0.3593, vapour 0.8294 / 0.1383 /
+0.0323, vapour density 37.07 kg/m3: within 0.0005 of HYSYS but not inside the tolerance. The remaining gap is the
+size expected from different critical constants, which is why run 1 needs HYSYS's. The liquid density 471.3 is
+HYSYS's COSTALD value (the EOS itself gives about 505); it is checked when COSTALD exists (task M2-4).
+
+The DWSIM-recorded result of benchmark 03 (vapour fraction 0.94604) stays in the report as a non-blocking
+black-box number.
 
 **V025. PT flash at high pressure with a k_ij, close to the mixture critical region.** Methane / n-butane
 0.5 / 0.5, k_ij = 0.0133, 310.93 K, 6.895 MPa (100 F, 1000 psia). Exact, PR: vapour fraction 0.3135562462;
@@ -317,16 +363,30 @@ gas-phase fugacity coefficient near unity: `y_w ~ P_sat,w(313.15 K) / P = 7384.9
 water-hydrocarbon k_ij. Black-box, not blocking: DWSIM-recorded vapour fraction 0.55824, gas water mole fraction
 0.003698, oil-phase compositions; tolerance 0.01 absolute on the vapour fraction.
 
+### HYSYS parity cases added 2026-11-13
+
+**V031. Standard ideal liquid volume flow** (HYSYS, blocking once the densities are supplied). The V024 stream:
+overall 9042 bbl/d, vapour 8415, liquid 626.9 (tolerance one unit in the last digit). The engine must reproduce
+them by volume-additive mixing of each component's ideal liquid density:
+`V = n sum_i x_i M_i / rho_i`. The three HYSYS numbers are mutually consistent with that rule (the reference
+check with typical light-hydrocarbon values reproduces 9042 and 626.9), so the field HYSYS uses is the component's
+"Ideal Liq Density". The densities for methane, ethane and propane are requested in HYSYS_REQUESTS R6. Also checked
+here: phase fractions on the standard-liquid-volume basis 0.9307 / 0.06933 and on the mass basis 0.9137 / 0.08628;
+actual volume flows 482.7 and 3.579 m3/h, actual-volume phase fractions 0.9926 / 0.007359.
+
+**V032. Recorded for later milestones** (not blocking yet; values in section 8.2): lower and higher heating
+values, molar and mass, for the overall stream and each phase; mass exergy 444.5 kJ/kg; liquid volume flow at
+standard conditions. Each becomes blocking when the property is implemented.
+
 ## 6. Cases waiting for a number
 
 | Case | What is needed | From |
 |---|---|---|
-| V006 (b) | HYSYS molar enthalpy and entropy of methane vapour and of liquid water at 25 C, 101.325 kPa, PR | owner |
-| V024 | HYSYS vapour fraction and phase compositions, C1/C2/C3 80/15/5, -40 C, 30 bara, PR | owner |
+| V006 (b), V024, V031 | HYSYS component constants, k_ij, low-pressure ideal-gas points, water saturation points, ideal liquid densities: `docs/HYSYS_REQUESTS.md` batch 1 | owner |
 | V026 | critical point of methane / n-butane 0.5 / 0.5 from the reference script and from published data | task M3-9 |
 
-Any HYSYS value the owner reports for any case becomes a permanent blocking check with the tolerance agreed at
-that time.
+Any HYSYS value the owner reports becomes a permanent blocking check, recorded in section 8 with its date and
+case. Default tolerance: one unit in the last digit HYSYS displayed.
 
 ## 7. Planned next cases (not specified yet)
 
@@ -335,3 +395,100 @@ conditions; water with dissolved CO2 and H2S; sour gas (H2S and CO2 above 10 %) 
 GPSA Section 20 data; heavy condensate retrograde dew points; hydrate formation temperatures against the
 Munck et al. data set; transport properties against the reference correlations; each Flowstead benchmark 01 to 22
 through `api.solve`.
+
+## 8. HYSYS values from the owner
+
+Every value the owner reports is recorded here with its date. `*` marks a value the owner typed into HYSYS.
+HYSYS version and fluid-package options: requested (HYSYS_REQUESTS R0).
+
+### 8.1 Received 2026-11-13: pure streams (cases V006 b)
+
+Peng-Robinson, 1000 kgmole/h.
+
+| Stream | T | P | Molar enthalpy, kJ/kgmole | Mass enthalpy, kJ/kg | Molar entropy, kJ/(kgmole C) | Mass entropy, kJ/(kg C) |
+|---|---|---|---|---|---|---|
+| Methane, vapour | *25.00 C | *101.3 kPa | -7.492e+04 | -4670 | 183.5 | 11.44 |
+| Water, liquid | *25.00 C | *101.3 kPa | -2.862e+05 | -1.589e+04 | 53.70 | 2.981 |
+
+### 8.2 Received 2026-11-13: two-phase stream (cases V024, V031, V032)
+
+Peng-Robinson. Components methane, ethane, propane, H2O (H2O at 0.0000). Feed *0.8000 / *0.1500 / *0.0500,
+*-40.00 C, *3000 kPa, *1000 kgmole/h. The owner checked that phase flows, component balances, enthalpy and entropy
+close between the phases and the overall stream to the displayed precision.
+
+| Property | Overall | Vapour | Liquid |
+|---|---|---|---|
+| Phase fraction (molar) | - | 0.9458 | 0.0542 |
+| Molar flow, kgmole/h | 1000 | 945.8 | 54.21 |
+| Mass flow, kg/h | 1.955e+04 | 1.786e+04 | 1687 |
+| Molecular weight | 19.55 | 18.89 | 31.11 |
+| Mole fraction methane | 0.8000 | 0.8295 | 0.2852 |
+| Mole fraction ethane | 0.1500 | 0.1382 | 0.3551 |
+| Mole fraction propane | 0.0500 | 0.0323 | 0.3597 |
+| Molar density, kgmole/m3 | 2.056 | 1.959 | 15.15 |
+| Mass density, kg/m3 | 40.20 | 37.00 | 471.3 |
+| Actual volume flow, m3/h | 486.3 | 482.7 | 3.579 |
+| Molar enthalpy, kJ/kgmole | -8.218e+04 | -8.087e+04 | -1.050e+05 |
+| Mass enthalpy, kJ/kg | -4204 | -4282 | -3375 |
+| Molar entropy, kJ/(kgmole C) | 145.6 | 147.9 | 104.6 |
+| Mass entropy, kJ/(kg C) | 7.447 | 7.833 | 3.362 |
+| Heat capacity, kJ/(kgmole C) | 50.12 | 48.03 | 86.63 |
+| Mass heat capacity, kJ/(kg C) | 2.564 | 2.543 | 2.784 |
+| Std ideal liquid volume flow, bbl/d | 9042 | 8415 | 626.9 |
+| Liquid volume flow at std conditions, bbl/d | 3.556e+06 | 3.364e+06 | 4.931e+04 |
+| Phase fraction, volume basis | - | 0.9307 | 6.933e-02 |
+| Phase fraction, mass basis | - | 0.9137 | 8.628e-02 |
+| Phase fraction, actual volume | - | 0.9926 | 7.359e-03 |
+| LHV molar (std), kJ/kgmole | 9.587e+05 | 9.293e+05 | 1.472e+06 |
+| HHV molar (std), kJ/kgmole | 1.051e+06 | 1.020e+06 | 1.598e+06 |
+| LHV mass (std), kJ/kg | 4.904e+04 | 4.920e+04 | 4.730e+04 |
+| HHV mass (std), kJ/kg | 5.376e+04 | 5.399e+04 | 5.135e+04 |
+| Mass exergy, kJ/kg | 444.5 | - | - |
+
+### 8.3 What these values say about HYSYS's basis
+
+Worked out with `validation/reference/hysys_basis_analysis.py`: Peng-Robinson residuals from the reference script
+at HYSYS's own phase compositions, ideal-gas heat-capacity integrals from the reference equations, subtracted from
+the HYSYS values. Uncertainties come from the 4 displayed digits.
+
+Enthalpy. Confirmed: HYSYS enthalpy = ideal-gas heat of formation at 25 C + ideal-gas Cp integral + Peng-Robinson
+departure. Implied ideal-gas heats of formation at 25 C:
+
+| Compound | Implied from HYSYS, J/mol | Uncertainty | For comparison |
+|---|---|---|---|
+| Methane | -74 902 | 5 | NIST-JANAF -74 870; Reid, Prausnitz and Poling (1987) -74 900 |
+| Ethane | -84 750 | 300 | Reid, Prausnitz and Poling (1987) -84 740 |
+| Propane | -104 030 | 300 | Reid, Prausnitz and Poling (1987) -103 900 |
+| Water | -241 810 | 50 | CODATA -241 826 |
+
+The comparison values in the last column are quoted from memory and must be checked against the sources before
+use; the implied values are calculated.
+
+Water. With the standard Soave alpha function Peng-Robinson gives a liquid-water departure of -45 721 J/mol at
+25 C, which would put HYSYS's ideal-gas heat of formation of water at -240 479 J/mol: 1340 J/mol away from every
+tabulated value. With the water-specific alpha function Peng and Robinson published in 1980
+(`alpha^0.5 = 1.0085677 + 0.82154 (1 - Tr^0.5)` for `Tr^0.5 < 0.85`) the departure is -44 390 J/mol and the implied
+heat of formation is -241 811 J/mol, which agrees with the tabulated value inside the display precision. The same
+function moves the Peng-Robinson vapour pressure of water at 25 C from 2681 Pa to 3120 Pa (IAPWS-95: 3170 Pa).
+Conclusion, to be confirmed with the water saturation points of HYSYS_REQUESTS R5: HYSYS's Peng-Robinson uses this
+water alpha function.
+
+Entropy. HYSYS's entropy is not on the third-law (absolute) basis. Implied ideal-gas entropy of the pure compound
+at 298.15 K and 101.3 kPa, against the third-law value at the same state:
+
+| Compound | Implied from HYSYS, J/(mol K) | Uncertainty | Third-law value | Difference |
+|---|---|---|---|---|
+| Methane | 183.54 | 0.05 | 186.14 | -2.6 |
+| Ethane | 194.7 | 1 | about 229.5 | about -35 |
+| Propane | 162.0 | 2 | about 270.2 | about -108 |
+| Water | 173.6 | 0.1 (with the 1980 alpha) | 188.72 | -15.1 |
+
+The differences are far too large and too irregular for a reference-pressure effect. The mixing term
+`-R sum x ln x` and the pressure term `-R ln P` are present as expected (the two phases of V024 give consistent
+values). Working hypothesis H1: HYSYS computes the ideal-gas entropy as the indefinite integral of its own
+ideal-gas heat-capacity polynomial, `s = b ln T + 2 c T + (3/2) d T^2 + (4/3) e T^3 + (5/4) f T^4 + g` per unit
+mass with T in kelvin (the form of Passut and Danner, 1972), referred to a pressure of 1 psia
+(6.894757 kPa), so each compound's datum is set by its polynomial and not by a physical reference state. A trial
+with methane coefficients in that form, as remembered and not verified, reproduces 183.54 J/(mol K); that is one
+compound and unverified input, so H1 is a hypothesis, not a result. HYSYS_REQUESTS R1, R3 and R4 are designed to
+confirm or reject it.

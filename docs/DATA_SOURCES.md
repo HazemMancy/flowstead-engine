@@ -55,7 +55,7 @@ where the digits were obtained (which file, with which licence). Both must be ac
 | Enthalpy of formation, Gibbs energy of formation, absolute entropy (ideal gas, 298.15 K) | CODATA Key Values for Thermodynamics (Cox, Wagman, Medvedev 1989) (A); Active Thermochemical Tables, Argonne National Laboratory (A, cite version); TRC / API 44 values as reprinted in the open literature | the publications | absolute entropy on 1 bar. HYSYS's basis check: VALIDATION V006 |
 | Vapour pressure (initial estimates, checks, not equilibria) | ancillary equations of the reference EOS (A); water: IAPWS-IF97 Region 4 (A) | CoolProp fluid files (MIT); IAPWS release | phase equilibria always come from the EOS |
 | Saturated liquid density | COSTALD: Hankinson and Thomson 1979 with the characteristic volumes and SRK acentric factors tabulated in the paper (A); Rackett: Spencer and Danner 1972 (A); Yamada and Gunn 1973 estimate (A) | the papers | compounds missing from the paper's table: V* fitted to the reference-EOS saturated density at Tr = 0.7 and recorded as "fitted, this work" |
-| Standard liquid density at 15.556 C (60 F) | computed from the reference EOS at saturation (A) | CoolProp 8.0.0 (MIT), computed once, stored with the script | replaces GPA 2145 (C, 5.3). For methane and other supercritical compounds an "apparent" liquid density is needed: 5.3 |
+| Standard (ideal) liquid density at 15 C / 60 F | compounds liquid at 15 C: COSTALD (Hankinson and Thomson 1979) or Rackett, computed at saturation (A). Compounds not liquid at 15 C: owner-supplied HYSYS reference values (section 7) | computed in the build from the database constants; owner's HYSYS readout | decision D21. No value from GPA 2145 |
 | Binary interaction parameters, PR and SRK | Peng and Robinson 1976; Robinson and Peng GPA RR-28 1978; Nishiumi, Arai and Takeuchi 1988 (generalised hydrocarbon-hydrocarbon and with CO2, N2, H2S); Gao, Daubert et al. 1992; Peng and Robinson 1976b and Soreide and Whitson 1992 for water pairs (all A: journal articles) | the papers | missing pairs: 0 for hydrocarbon-hydrocarbon by default, with the Chueh-Prausnitz estimate from Vc available as an option; every pair shows its source or "default" in the `interactionParameters` API |
 | Volume-shift parameters | Peneloux, Rauzy and Freze 1982 (SRK); Pedersen, Christensen and Shaikh 2014 form for PR (A / B) | computed from Z_RA | off by default (D8) |
 | Pseudo-component correlations | Riazi and Daubert 1980, 1987; Kesler and Lee 1976; Lee and Kesler 1975; Twu 1984; Edmister 1958 (A: published equations) | the papers | the method is recorded on each hypothetical |
@@ -66,8 +66,8 @@ where the digits were obtained (which file, with which licence). Both must be ac
 | Water and steam | IAPWS-95, IAPWS-IF97, IAPWS 2008 viscosity, IAPWS 2011 thermal conductivity, IAPWS 2014 surface tension (A) | iapws.org releases | |
 | GERG-2008 | Kunz and Wagner, J. Chem. Eng. Data 57 (2012) 3032 (A) | the paper; cross-check against CoolProp (MIT) | milestone 8 |
 | Hydrates | van der Waals and Platteeuw 1959; Parrish and Prausnitz 1972; Munck, Skjold-Jorgensen and Rasmussen 1988 (A) | the papers | |
-| Pipe fittings | Crane Technical Paper 410 (B: a purchased publication; K and L/D values are widely reprinted) | the publication | not the table in Flowstead's contract, which mirrors DWSIM's |
-| Relief and depressuring | API 520 Part I, API 521 (C: purchased standards; equations may be implemented, text and tables not reproduced) | the standards, owner's copies | worked examples used as validation need the owner's licensed copies |
+| Pipe fittings | Hooper, The two-K method predicts head losses in pipe fittings, Chem. Eng. 88 (Aug. 24, 1981) 96-100; Darby, Correlate pressure drops through fittings, Chem. Eng. 106 (July 1999) 101-104 (A: published articles) | the articles | not Crane TP-410 (purchased) and not the table in Flowstead's contract, which mirrors DWSIM's. The contract's fitting ids are mapped to the articles' fitting types; an id with no counterpart returns a reason, not a number |
+| Relief and depressuring | sizing equations from the open literature (textbooks and papers that state them); no value, table or worked example from API 520 / 521 enters the repository (D21) | to be listed in the milestone 8 design session | validation by HYSYS values from the owner and by hand calculation. If a needed number exists only in the standard, ask the owner before stopping |
 
 ## 4. The first compounds (milestone 1)
 
@@ -112,28 +112,26 @@ such as Yaws' or the CRC Handbook. The MIT licence of the package does not settl
 Therefore a value is taken from such a package only when its primary source is identified and is class A; the
 package is then recorded as "obtained from".
 
-### 5.3 GPA 2145 (standard densities) and "apparent" liquid densities
+### 5.3 Paid standards: decided (owner, 2026-11-13, DECISIONS D21)
 
-Flowstead benchmark 17 checks standard ideal liquid volume flow against GPA 2145 densities at 60 F. GPA 2145 is a
-purchased standard. Plan: compute real-liquid densities at 15.556 C from the reference EOS. For compounds that are
-not liquid at 60 F (methane, ethane, nitrogen, CO2, H2S) the "liquid density" in GPA 2145 is an apparent value
-with no thermodynamic definition, so it cannot be computed from an EOS. Options for the owner: (a) buy GPA 2145
-and enter the values under its terms; (b) the owner supplies the values HYSYS displays for those few compounds
-(black-box numbers); (c) report standard liquid volume flow as "not available" for streams containing them.
-Recommendation: (a), it is the industry reference and inexpensive.
+No value from a paid standard enters the repository: not GPA 2145, not API 520 / 521, not the API Technical Data
+Book, not Crane TP-410, not the GPSA Engineering Data Book. When something seems to need one, the route is a
+published paper, NIST, IAPWS, or a value the owner reads from HYSYS, and the owner is asked before work stops on
+it. Section 3 has been changed accordingly (pipe fittings, standard liquid densities, relief).
 
-### 5.4 API Technical Data Book, API 520 / 521, GPSA Engineering Data Book, Crane TP-410
+### 5.4 Published procedures that also appear in paid books
 
-Purchased publications. Equations and procedures can be implemented and cited; their text, figures and tables are
-not reproduced in the repository. Worked examples used as validation references are entered from the owner's
-licensed copies, citing edition and page, with only the input and result numbers.
+Correlations published in journals (Lee-Kesler, Riazi-Daubert, Twu, COSTALD, Passut-Danner and so on) are taken
+from the journal article, never from the Data Book or Engineering Data Book that reprints them.
 
 ### 5.5 Textbook appendices (Poling, Prausnitz and O'Connell; Reid, Prausnitz and Poling)
 
 The property tables in these books are compilations. Individual values are facts drawn from the literature, but a
 compilation can carry its own rights (in the EU, database rights). Plan: use them as a locator and take each value
 from the primary reference the appendix cites, or from a class A source. Use the textbook value directly only as a
-last resort, flagged in the compound's file, after the owner agrees.
+last resort, flagged in the compound's file, after the owner agrees. One such request is now open (DECISIONS
+D24): ideal-gas heats of formation from Reid, Prausnitz and Poling (1987) Appendix A, because HYSYS's absolute
+enthalpies are reproduced only with the values HYSYS itself uses and those appear to be the same tabulation.
 
 ### 5.6 CoolProp
 
@@ -146,7 +144,8 @@ terms are copied from (with the paper as the scientific source), and as a tool t
 
 `HazemMancy/Flowstead` is public under GPL-3.0-or-later and its engine is DWSIM. From it this project uses only:
 the JSON contract (re-declared), the unit test vectors, the benchmark inputs and recorded results (as black-box
-numbers). Needs the owner's confirmation of sole authorship and permission (ARCHITECTURE Q1). Not used from it:
+numbers). The owner confirmed sole authorship and gave permission on 2026-11-13 (DECISIONS D15); the files are in
+`reference/flowstead/`. Not used from it:
 the compound catalogue (`shared/compounds/catalogue.json` is exported from DWSIM's databases), the pipe-fitting
 table, the engine patches, the worker source and anything under `engine/` other than the contract types.
 
@@ -155,4 +154,19 @@ table, the engine patches, the worker source and anything under `engine/` other 
 1. Reuse of the Flowstead contract, test vectors and benchmark files in a proprietary product (5.7).
 2. Status of numeric constants copied from journal articles and from MIT-licensed data files (sections 3, 5.6).
 3. NIST SRD (5.1) and textbook compilations (5.5) if any such value ends up shipped.
-4. Clean-room statement: process and records that show no GPL code was consulted (DECISIONS D1).
+4. Clean-room statement: process and records that show no GPL code was copied or translated (DECISIONS D1, D17).
+5. Shipping per-compound conventions read from HYSYS (section 7).
+
+## 7. Owner-supplied HYSYS reference values
+
+Values the owner reads from his licensed HYSYS and sends. Recorded in `docs/VALIDATION.md` section 8 with date and
+case. Two uses, kept apart:
+
+| Use | What | Where it lives |
+|---|---|---|
+| Test references and test inputs | stream results; component constants and k_ij typed into a case so the equations can be compared like for like | `validation/cases/` only |
+| Conventions that cannot be computed | ideal liquid density of compounds that are not liquid at 15 C (D21); possibly the entropy datum per compound (D23, undecided) | `data/`, source id `owner-hysys-<date>`, licence note "owner-supplied HYSYS reference value" |
+
+HYSYS's databank is not copied wholesale: constants that have a published source (critical constants, heat
+capacities, interaction parameters) come from that source. Whether a list of per-compound conventions read from
+HYSYS may ship in a commercial product is on the list for the lawyer (section 6, item 5).

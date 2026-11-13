@@ -1,0 +1,94 @@
+# HYSYS values requested from the owner
+
+The single list of every HYSYS value this project needs. The owner fills it in batches; each value received is
+copied into `docs/VALIDATION.md` section 8 with its date and case, and becomes a permanent test.
+
+How to read a request: **case** (what to build), **conditions**, **field** (what to read), **why**.
+All with the Peng-Robinson fluid package used for the values of 2026-11-13 unless a request says otherwise.
+
+Status key: open / received (date) / no longer needed.
+
+## Batch 1: pin down the basis and make V006, V024, V031 exact
+
+One HYSYS session. Component list for the whole batch: methane, ethane, propane, H2O, nitrogen, CO2.
+
+### R0. Settings (open)
+
+- **Field:** HYSYS version; fluid package name exactly as shown; on the package's settings page the choices for
+  enthalpy method, density method (COSTALD or EOS density), and any Peng-Robinson option shown (for example
+  "HYSYS" against "Standard" form, volume translation, treatment of water).
+- **Display precision:** please raise the number format to 8 significant figures for this session (HYSYS lets
+  you change the format of displayed variables in its preferences or by right-clicking a value and choosing its
+  format). Every request below assumes 8 figures. Why: the values of 2026-11-13 have 4 figures; that leaves
+  the entropy datum of propane uncertain by 2 J/(mol K) and cannot separate HYSYS's critical constants from ours.
+- **Why:** parity to display precision depends on these options; they are recorded with every value.
+
+### R1. Component constants as HYSYS shows them (open)
+
+- **Case:** none; the component property view of each of the six components.
+- **Field:** molecular weight; critical temperature; critical pressure; acentricity; ideal liquid density;
+  heat of formation at 25 C; and, on the temperature-dependent page, the ideal-gas enthalpy coefficients
+  (a to f, and g or an entropy coefficient if one is shown) with their units and temperature range.
+- **Why:** (1) Tc, Pc and acentricity are inputs of case V024 run 1, so the flash and density equations can be
+  tested to HYSYS's display precision independently of our database. (2) The heat of formation confirms the
+  enthalpy basis found in VALIDATION 8.3. (3) The polynomial coefficients test hypothesis H1 about the entropy
+  datum directly. These values are used as test inputs and to identify the published source they come from;
+  they are not copied into the shipped database (DECISIONS D21).
+
+### R2. Binary interaction coefficients (open)
+
+- **Case:** the fluid package's binary coefficients page.
+- **Field:** the Peng-Robinson k_ij matrix for methane, ethane, propane, H2O, nitrogen, CO2.
+- **Why:** inputs of case V024 run 1. With k_ij = 0 the reference calculation gives a vapour fraction of 0.9443
+  against HYSYS's 0.9458; the k_ij explain most of the gap.
+
+### R3. Ideal-gas probes at low pressure (open)
+
+- **Case:** pure-component streams, vapour, at **1.000 kPa** (at this pressure the equation-of-state departure is
+  negligible, so HYSYS's values are its ideal-gas values).
+- **Conditions:** methane, ethane, propane, H2O, nitrogen, CO2, each at 25, 100 and 300 C; methane also at -100 C.
+  19 streams.
+- **Field:** molar enthalpy, molar entropy, molar heat capacity (Cp).
+- **Why:** gives HYSYS's ideal-gas enthalpy and entropy for each compound as functions of temperature. From them:
+  the entropy datum of each compound; whether the datum follows hypothesis H1; and how far HYSYS's ideal-gas Cp
+  is from ours.
+
+### R4. Pressure term of the entropy (open)
+
+- **Case:** pure methane, vapour, 25 C.
+- **Conditions:** 6.895 kPa (1 psia), 100.0 kPa, 1000 kPa.
+- **Field:** molar enthalpy, molar entropy.
+- **Why:** confirms the `-R ln P` term and tests whether 1 psia is the reference pressure of HYSYS's entropy (H1).
+
+### R5. Water with Peng-Robinson (open)
+
+- **Case:** pure H2O stream.
+- **Conditions:** vapour fraction 0 at 25, 60, 100, 150, 190, 200, 250, 300 C; vapour fraction 1 at 100 and 250 C.
+- **Field:** pressure, molar enthalpy, molar entropy, mass density.
+- **Why:** VALIDATION 8.3 concludes from one point that HYSYS's Peng-Robinson uses the water-specific alpha
+  function of Peng and Robinson (1980), which changes below about 194 C. The points on both sides of 194 C confirm
+  or reject that, and the densities show how HYSYS gets liquid-water density.
+
+### R6. Ideal liquid densities (open)
+
+- **Case:** component property view.
+- **Field:** "Ideal Liq Density" (this is the field behind Std Ideal Liq Vol Flow: the three flows of V024 are
+  consistent with volume-additive mixing of per-component values).
+- **Components:** conventions that cannot be computed (not liquid at 15 C): methane, ethane, ethylene,
+  acetylene, nitrogen, oxygen, argon, hydrogen, helium, carbon monoxide, CO2, H2S, nitrous oxide.
+  As a check of our own calculation for ordinary liquids: propane, n-butane, n-hexane, benzene, water.
+- **Why:** case V031 (9042, 8415 and 626.9 bbl/d must be reproduced) and the standard liquid volume flow of every
+  stream. Recorded in DATA_SOURCES as owner-supplied HYSYS reference values.
+
+## Batch 2: after batch 1 is analysed
+
+Not needed yet. Likely content: the same ideal-gas probe (R3, one temperature) for the remaining compounds of the
+first database if the entropy datum turns out to be per-compound; a wet gas, a sour gas and a condensate flash
+for the milestone 3 and 4 cases; hydrate temperatures.
+
+## Received
+
+| Date | What | Recorded in |
+|---|---|---|
+| 2026-11-13 | Methane vapour and liquid water at 25 C, 101.3 kPa: H, S | VALIDATION 8.1, case V006 (b) |
+| 2026-11-13 | C1 / C2 / C3 flash at -40 C, 3000 kPa: full property table | VALIDATION 8.2, cases V024, V031, V032 |

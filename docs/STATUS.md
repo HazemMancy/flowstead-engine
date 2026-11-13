@@ -6,24 +6,45 @@ Update it at the end of every session.
 ## Now
 
 - **Phase:** design complete for milestones 1 to 3; no Rust code yet.
-- **Last session (2026-11-11, design):** wrote ARCHITECTURE, THERMO-DESIGN, VALIDATION (30 cases), DATA_SOURCES,
-  DECISIONS, this file, and the reference script `validation/reference/cubic_reference.py`.
-- **Passing:** nothing to run yet. The reference script's Peng-Robinson results agree with a second, independent
-  PR implementation (CoolProp's) to 12 digits for the two states compared.
-- **Failing:** nothing to run yet.
-- **Not validated:** everything. In particular the literature constants listed at the top of THERMO-DESIGN must be
-  checked against the papers when entered (task M2-7, M1-5).
-- **Blocked on the owner:** questions Q1 to Q6 in ARCHITECTURE section 12 (Q1 contract licence and Q2 meaning of
-  null options matter first); HYSYS numbers for VALIDATION V006 (b) and V024; the decision on GPA 2145
-  (DATA_SOURCES 5.3).
+- **Last session (2026-11-13, design):** recorded the owner's answers (DECISIONS D15 to D24) and his first HYSYS
+  values (VALIDATION section 8); analysed them (`validation/reference/hysys_basis_analysis.py`); copied the
+  Flowstead contract, schema, fixtures, unit vectors and benchmarks into `reference/flowstead/`; started
+  `docs/HYSYS_REQUESTS.md`.
+- **Passing:** nothing to run yet (no engine).
+- **What the HYSYS values showed** (reference calculation, not the engine):
+  - enthalpy basis confirmed (heat of formation + Cp integral + PR departure); methane heat of formation implied
+    -74 902 J/mol;
+  - water: PR with the Soave alpha function misses HYSYS's liquid enthalpy by 1340 J/mol; with the Peng-Robinson
+    1980 water alpha it agrees inside the display precision (D22);
+  - entropy: HYSYS is not on the third-law basis (methane -2.6, ethane about -35, propane about -108, water about
+    -15 J/(mol K) against third-law values). Datum not yet derived (D23);
+  - V024 flash: reference calculation is within 0.0005 of HYSYS's compositions with plausible k_ij, not inside the
+    0.0001 tolerance; needs HYSYS's own Tc, Pc, omega and k_ij as case inputs;
+  - standard ideal liquid volume flow is volume-additive mixing of per-component "Ideal Liq Density".
+- **Failing / not passing:** V006 (b) entropy and V024 cannot pass until the entropy datum and the HYSYS case
+  inputs are in. V024 stays blocking.
+- **Not validated:** everything in the engine. Literature constants flagged at the top of THERMO-DESIGN (now
+  including the water alpha constants) must be checked against the papers (task M2-7).
+- **Waiting for the owner:** batch 1 of `docs/HYSYS_REQUESTS.md` (R0 to R6); Q7 entropy datum default (after
+  batch 1); Q8 textbook appendix as source of heats of formation (D24).
 - **Environment note:** `webbook.nist.gov` is not reachable from the cloud environment used so far. Reference
   values were generated with CoolProp 8.0.0 (`pip install CoolProp`), which implements the same reference
-  equations. To check against the WebBook directly, the host must be allowed in the environment's network
-  settings.
+  equations.
 
 ## Next step
 
-Start milestone 1 with task M1-1 on the default implementation model. No task before M2-3 needs the design model.
+Start milestone 1 with task M1-1 on the default implementation model. Nothing in milestone 1 waits for the owner
+except the heats of formation and entropy datum values in M1-5 (enter third-law and literature values now; the
+HYSYS-compatible ones follow batch 1). When batch 1 arrives: a short [Fable] session to analyse it (task H-1).
+
+## HYSYS parity tasks
+
+| Task | Tag | What | Done when |
+|---|---|---|---|
+| H-1 | [Fable] | Analyse batch 1 of HYSYS_REQUESTS: derive the entropy datum (test hypothesis H1), confirm the water alpha function and its joint at 467.5 K, compare HYSYS's Tc, Pc, omega, k_ij, heats of formation and ideal-gas Cp with the planned sources; update THERMO-DESIGN 6.2, DECISIONS D23 / D24, VALIDATION | written analysis; V006 (b) and V024 reference calculation inside tolerance, or the remaining gap explained |
+| H-2 | [Opus] | Case files for V006 (b), V024 (run 1 with HYSYS inputs, run 2 with the database), V031, V032 | cases load; blocking flags as VALIDATION says |
+| H-3 | [Opus] | `reasons` map (D20): `ReasonCode` enum, serde, the "number or reason, never neither" test | test green on all cases |
+| H-4 | [Opus] | Obtain Passut and Danner (1972) and Peng and Robinson (1980); compare with the owner's HYSYS readout (R1) | comparison table committed |
 
 ## Model tags
 
@@ -41,7 +62,7 @@ VALIDATION when touched), commit, push.
 |---|---|---|---|
 | M1-1 | [Opus] | Workspace skeleton exactly as ARCHITECTURE section 2: crates (empty but compiling), workspace lints, `rust-toolchain.toml`, `clippy.toml` with the disallowed-methods list of section 8, CI workflow (fmt, clippy, test native, build wasm32) | CI green on an empty workspace |
 | M1-2 | [Opus] | `fs-numerics`: `consts`, `math` wrappers over `libm`, `cubic_real_roots` (THERMO-DESIGN 1.5), `lu_solve`, `cholesky_solve`, `modified_cholesky_solve`, `brent`, `safeguarded_newton`, `sum` | unit tests incl. cubic roots for 10 000 random coefficient sets against residual `< 1e-13`; liquid-like roots `Z ~ 1e-4` accurate to 1e-14 relative |
-| M1-3 | [Opus] | `fs-units` with all quantities and units of Flowstead's test-vector file | VALIDATION V001 passes (needs Q1 answered to copy the file; until then, re-enter the vectors by hand from definitions) |
+| M1-3 | [Opus] | `fs-units` with all quantities and units of Flowstead's test-vector file | VALIDATION V001 passes with the vectors in `reference/flowstead/shared/units/test-vectors.json` |
 | M1-4 | [Opus] | `fs-components`: types, `build.rs` reading `data/compounds/*.toml`, `data/SOURCES.toml`, source and licence checks, `Database`, `ComponentSet`, aliases | build fails on a value without a source (test with a bad fixture) |
 | M1-5 | [Opus] | Data entry for the 62 compounds of DATA_SOURCES section 4 from class A sources; coverage table printed by the build; list of gaps reported to the owner | every value sourced; coverage table committed in `docs/DATA_COVERAGE.md` |
 | M1-6 | [Opus] | `CpIdealGas` forms with analytic integrals (THERMO-DESIGN 6.1); `thermo::ideal` h and s on both bases (6.2) | V002 to V006 (a) pass |
@@ -54,7 +75,7 @@ VALIDATION when touched), commit, push.
 
 | Task | Tag | What | Done when |
 |---|---|---|---|
-| M2-1 | [Opus] | `CubicEos`: parameters, alpha and its derivatives, mixing rules with `k_ij(T)` (THERMO-DESIGN 1.1 to 1.4), cubic solution, root selection (1.6) | V008, V010 to V016 `Z` values pass |
+| M2-1 | [Opus] | `CubicEos`: parameters, alpha and its derivatives (incl. the water alpha of THERMO-DESIGN 1.2), mixing rules with `k_ij(T)` (THERMO-DESIGN 1.1 to 1.4), cubic solution, root selection (1.6) | V008, V010 to V016 `Z` values pass |
 | M2-2 | [Opus] | Closed-form `ln phi` (section 2) and closed-form residual H, S, Cv, Cp (3.6); `phase_props` with Cp, Cv, speed of sound, Joule-Thomson (section 4) | V008 to V018 exact and accuracy checks pass |
 | M2-3 | [Fable] | Derivatives through the reduced Helmholtz function (THERMO-DESIGN 3.1 to 3.5): `eval_with_derivs`, `pressure`; must reproduce M2-2's closed forms to 1e-12 | V019 and V020 pass |
 | M2-4 | [Opus] | Volume translation (4.3) and COSTALD (4.4), Rackett; liquid density method switch and the blend near Tr = 0.95 | V021 liquid-density checks pass; identity 11 of THERMO-DESIGN 12 |
@@ -133,3 +154,4 @@ Each starts with a design session that extends the docs.
 | Date | Model tag | Summary |
 |---|---|---|
 | 2026-11-11 | [Fable] | Design documents, reference script, 30 validation cases. No engine code. |
+| 2026-11-13 | [Fable] | Owner's answers and first HYSYS values recorded and analysed; Flowstead files copied; HYSYS requests list. No engine code. |

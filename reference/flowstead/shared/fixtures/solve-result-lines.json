@@ -1,0 +1,329 @@
+{
+ "status": "converged",
+ "elapsedMs": 947,
+ "engineVersion": "0.2.0",
+ "dwsimVersion": "10.2.12",
+ "messages": [],
+ "objects": {
+  "g1": {
+   "status": "solved",
+   "properties": {
+    "temperature": 313.15,
+    "pressure": 7000000,
+    "vapourFraction": 1,
+    "molarFlow": 277.77777777777777,
+    "massFlow": 5.112416611111111,
+    "massEnthalpy": -46218.76140616649
+   },
+   "phases": {
+    "overall": {
+     "properties": {
+      "temperature": 313.15,
+      "pressure": 7000000,
+      "phaseMoleFraction": 1,
+      "molarFlow": 277.77777777777777,
+      "massFlow": 5.112416611111111,
+      "volumeFlow": 0.08982560938339627,
+      "massEnthalpy": -46218.76140616649,
+      "massEntropy": -1835.3299553513016,
+      "massHeatCapacity": 2589.4999014450336,
+      "density": 56.9149115291848,
+      "molecularWeight": 18.4046998
+     },
+     "composition": {
+      "Nitrogen": 0.01,
+      "Carbon dioxide": 0.02,
+      "Methane": 0.88,
+      "Ethane": 0.06,
+      "Propane": 0.03
+     }
+    },
+    "vapour": {
+     "properties": {
+      "phaseMoleFraction": 1,
+      "molarFlow": 277.77777777777777,
+      "massFlow": 5.112416611111111,
+      "volumeFlow": 0.08982560938339627,
+      "massEnthalpy": -46218.76140616649,
+      "massEntropy": -1835.3299553513016,
+      "massHeatCapacity": 2589.4999014450336,
+      "density": 56.9149115291848,
+      "molecularWeight": 18.4046998,
+      "viscosity": 1.3220064574486731e-05,
+      "compressibilityFactor": 0.8694373173941424
+     },
+     "composition": {
+      "Nitrogen": 0.01,
+      "Carbon dioxide": 0.02,
+      "Methane": 0.88,
+      "Ethane": 0.06,
+      "Propane": 0.03
+     }
+    }
+   }
+  },
+  "pg": {
+   "status": "solved",
+   "properties": {
+    "pressureDrop": 79130.99889660999,
+    "temperatureChange": -0.31370342426652087,
+    "heatTransferred": 218.27023985691895,
+    "frictionPressureDrop": 79130.99889660956,
+    "staticPressureDrop": 0,
+    "pressureGradient": 15.826199779321998,
+    "frictionPressureGradient": 15.826199779321911,
+    "inletVelocity": 2.783096312854821,
+    "outletVelocity": 2.814101114635249,
+    "maxVelocity": 2.814101114635249,
+    "gasVelocity": 2.814101114635249,
+    "liquidVelocity": 0,
+    "maxMomentumFlux": 445.7527172371673,
+    "mixtureDensity": 56.28784253683919,
+    "maxMachNumber": 0.00681180169488717,
+    "liquidHoldup": 0
+   },
+   "texts": {
+    "flowRegime": "Vapor Only"
+   }
+  },
+  "g2": {
+   "status": "solved",
+   "properties": {
+    "temperature": 312.83629657573346,
+    "pressure": 6920869.00110339,
+    "vapourFraction": 1,
+    "molarFlow": 277.7777777777777,
+    "massFlow": 5.112416611111111,
+    "massEnthalpy": -46176.06726434273
+   },
+   "phases": {
+    "overall": {
+     "properties": {
+      "temperature": 312.83629657573346,
+      "pressure": 6920869.00110339,
+      "phaseMoleFraction": 1,
+      "molarFlow": 277.7777777777777,
+      "massFlow": 5.112416611111111,
+      "volumeFlow": 0.0908263024606982,
+      "massEnthalpy": -46176.06726434273,
+      "massEntropy": -1830.7855208113751,
+      "massHeatCapacity": 2584.004605498068,
+      "density": 56.2878425368392,
+      "molecularWeight": 18.4046998
+     },
+     "composition": {
+      "Nitrogen": 0.01,
+      "Carbon dioxide": 0.02,
+      "Methane": 0.88,
+      "Ethane": 0.06,
+      "Propane": 0.03
+     }
+    },
+    "vapour": {
+     "properties": {
+      "phaseMoleFraction": 1,
+      "molarFlow": 277.7777777777777,
+      "massFlow": 5.11241661111111,
+      "volumeFlow": 0.09082630246069817,
+      "massEnthalpy": -46176.06726434273,
+      "massEntropy": -1830.7855208113751,
+      "massHeatCapacity": 2584.004605498068,
+      "density": 56.2878425368392,
+      "molecularWeight": 18.4046998,
+      "viscosity": 1.3186262718669075e-05,
+      "compressibilityFactor": 0.8700568047250831
+     },
+     "composition": {
+      "Nitrogen": 0.01,
+      "Carbon dioxide": 0.02,
+      "Methane": 0.88,
+      "Ethane": 0.06,
+      "Propane": 0.03
+     }
+    }
+   }
+  },
+  "t1": {
+   "status": "solved",
+   "properties": {
+    "temperature": 233.15,
+    "pressure": 3000000,
+    "vapourFraction": 0.9460408282820271,
+    "molarFlow": 27.77777777777778,
+    "massFlow": 0.5430306944444445,
+    "massEnthalpy": -222614.2761041351
+   },
+   "phases": {
+    "overall": {
+     "properties": {
+      "temperature": 233.15,
+      "pressure": 3000000,
+      "phaseMoleFraction": 1,
+      "molarFlow": 27.77777777777778,
+      "massFlow": 0.5430306944444445,
+      "volumeFlow": 0.013592260822352943,
+      "massEnthalpy": -222614.2761041351,
+      "massEntropy": -2024.7764099854598,
+      "massHeatCapacity": 2544.986624829988,
+      "density": 39.951462199092866,
+      "molecularWeight": 19.549105
+     },
+     "composition": {
+      "Nitrogen": 0,
+      "Carbon dioxide": 0,
+      "Methane": 0.8,
+      "Ethane": 0.15,
+      "Propane": 0.05
+     }
+    },
+    "vapour": {
+     "properties": {
+      "phaseMoleFraction": 0.9460408282820271,
+      "molarFlow": 26.278911896722974,
+      "massFlow": 0.49642847976157073,
+      "volumeFlow": 0.013495859168745522,
+      "massEnthalpy": -194799.94713565527,
+      "massEntropy": -1993.8830066076096,
+      "massHeatCapacity": 2533.378922561708,
+      "density": 36.78376260114125,
+      "molecularWeight": 18.890754750902612,
+      "viscosity": 9.697024339959565e-06,
+      "compressibilityFactor": 0.7948203419721898
+     },
+     "composition": {
+      "Nitrogen": 0,
+      "Carbon dioxide": 0,
+      "Methane": 0.8293495266960371,
+      "Ethane": 0.1382368532293109,
+      "Propane": 0.03241362007465203
+     }
+    },
+    "liquid1": {
+     "properties": {
+      "phaseMoleFraction": 0.05395917171797293,
+      "molarFlow": 1.4988658810548037,
+      "massFlow": 0.04660298461785427,
+      "volumeFlow": 9.642092536715325e-05,
+      "massEnthalpy": -518900.55816600716,
+      "massEntropy": -2353.861883786885,
+      "massHeatCapacity": 2668.6352288371986,
+      "density": 483.3285351742749,
+      "molecularWeight": 31.092164553814605,
+      "viscosity": 0.0001377355618415946,
+      "compressibilityFactor": 0.10248074583380926
+     },
+     "composition": {
+      "Nitrogen": 0,
+      "Carbon dioxide": 0,
+      "Methane": 0.2854056256633805,
+      "Ethane": 0.3562469086940991,
+      "Propane": 0.35834746564252046
+     }
+    }
+   }
+  },
+  "pt": {
+   "status": "solved",
+   "properties": {
+    "pressureDrop": 33729.343778396025,
+    "temperatureChange": -0.2564891628564112,
+    "heatTransferred": 21.361059567692006,
+    "frictionPressureDrop": 26882.102742927556,
+    "staticPressureDrop": 6847.241035468714,
+    "pressureGradient": 67.45868755679206,
+    "frictionPressureGradient": 53.764205485855115,
+    "inletVelocity": 2.8498650167874553,
+    "outletVelocity": 2.8854397494050104,
+    "maxVelocity": 2.8854397494050104,
+    "gasVelocity": 2.865187341853239,
+    "liquidVelocity": 0.020252407551771004,
+    "maxMomentumFlux": 328.5253986310081,
+    "mixtureDensity": 39.45889601809127,
+    "maxMachNumber": 0.008649073209116582,
+    "liquidHoldup": 0.07440150542312648
+   },
+   "texts": {
+    "flowRegime": "Segregated"
+   }
+  },
+  "t2": {
+   "status": "solved",
+   "properties": {
+    "temperature": 232.8935108371436,
+    "pressure": 2966270.656221604,
+    "vapourFraction": 0.9459776537664432,
+    "molarFlow": 27.77777777777778,
+    "massFlow": 0.5430306944444445,
+    "massEnthalpy": -222574.93935984746
+   },
+   "phases": {
+    "overall": {
+     "properties": {
+      "temperature": 232.8935108371436,
+      "pressure": 2966270.656221604,
+      "phaseMoleFraction": 1,
+      "molarFlow": 27.77777777777778,
+      "massFlow": 0.5430306944444445,
+      "volumeFlow": 0.013761933283573719,
+      "massEnthalpy": -222574.93935984746,
+      "massEntropy": -2020.9086504234049,
+      "massHeatCapacity": 2535.592520825461,
+      "density": 39.45889601809125,
+      "molecularWeight": 19.549105
+     },
+     "composition": {
+      "Nitrogen": 0,
+      "Carbon dioxide": 0,
+      "Methane": 0.8,
+      "Ethane": 0.15,
+      "Propane": 0.05
+     }
+    },
+    "vapour": {
+     "properties": {
+      "phaseMoleFraction": 0.9459776537664432,
+      "molarFlow": 26.277157049067867,
+      "massFlow": 0.49628776157965204,
+      "volumeFlow": 0.013665359111104837,
+      "massEnthalpy": -194583.7617377918,
+      "massEntropy": -1989.503968483901,
+      "massHeatCapacity": 2523.8609210874574,
+      "density": 36.31721329418671,
+      "molecularWeight": 18.886661165548613,
+      "viscosity": 9.675088558184965e-06,
+      "compressibilityFactor": 0.7966838983277473
+     },
+     "composition": {
+      "Nitrogen": 0,
+      "Carbon dioxide": 0,
+      "Methane": 0.8295168224968538,
+      "Ethane": 0.1381941064932118,
+      "Propane": 0.03228907100993454
+     }
+    },
+    "liquid1": {
+     "properties": {
+      "phaseMoleFraction": 0.05402234623355684,
+      "molarFlow": 1.5006207287099123,
+      "massFlow": 0.04674366725565255,
+      "volumeFlow": 9.659278400985563e-05,
+      "massEnthalpy": -519763.40790792776,
+      "massEntropy": -2354.339042558345,
+      "massHeatCapacity": 2660.1494868392515,
+      "density": 483.9250440372768,
+      "molecularWeight": 31.149554555226096,
+      "viscosity": 0.00013831713671417942,
+      "compressibilityFactor": 0.10138136394814905
+     },
+     "composition": {
+      "Nitrogen": 0,
+      "Carbon dioxide": 0,
+      "Methane": 0.28311329565187526,
+      "Ethane": 0.3567400509407524,
+      "Propane": 0.3601466534073723
+     }
+    }
+   }
+  }
+ }
+}

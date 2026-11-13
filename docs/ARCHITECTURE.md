@@ -1,6 +1,6 @@
 # Flowstead Engine: architecture
 
-Status: design, approved for implementation except the items in "Open questions for the owner" (section 12).
+Status: design, approved for implementation. Section 12 lists the owner's answers and the two questions still open.
 Every type and function signature here is the contract an implementer builds to. Change a signature only with a
 new entry in `docs/DECISIONS.md`.
 
@@ -130,7 +130,7 @@ pub fn units_of(quantity: Quantity) -> &'static [UnitDef];
 ```
 
 Unit symbols and quantities are exactly those of Flowstead's `shared/units/test-vectors.json`; that file is copied
-into `crates/units/tests/` as the test vector set (it is the owner's file; see open question Q1) and every vector
+from `reference/flowstead/shared/units/` as the test vector set (D15) and every vector
 must pass at relative tolerance 1e-9. Temperature is affine (`si = value * factor + offset`); differences are
 linear.
 
@@ -221,6 +221,8 @@ pub struct EosConfig {
     pub volume_shift: VolumeShift,         // None | Peneloux
     pub liquid_density: LiquidDensityMethod, // Eos | Costald | Rackett
     pub enthalpy_basis: EnthalpyBasis,     // Formation (default) | IdealGas298
+    pub entropy_datum: EntropyDatum,       // ThirdLaw | HysysCompatible (default open: DECISIONS D23)
+    pub water_alpha: WaterAlpha,           // PengRobinson1980 (default for PR, D22) | Soave
     pub kij: KijTable,
 }
 
@@ -446,29 +448,33 @@ snake_case enum values, nulls omitted on write, unknown properties ignored on re
 Rules for the port:
 
 - The serde types are written from the JSON schema and OpenAPI file (`shared/schema/flowsheet.schema.json`,
-  `shared/openapi.yaml`) and from recorded fixtures (`shared/fixtures/*.json`), not by translating the C# file line
-  by line. See open question Q1.
+  `shared/openapi.yaml`) and from recorded fixtures (`shared/fixtures/*.json`), with the C# contract as the specification. All of these are in
+  `reference/flowstead/` (D15).
 - Methods implemented in order of the milestones: `ping`, `propertyPackages`, `searchCompounds`,
   `compoundCatalogue`, `compoundBasis`, `solve`, `estimateHypotheticals`, `interactionParameters`, `phaseEnvelope`,
   `criticalPoints`, `propertySweep`, `comparePackages`, `binaryDiagram`, `ternary`, then `pvt`, `relief`,
   `depressuring`, and the rest. A method not yet implemented returns `EngineError { code: "not_implemented" }`,
   never an empty success.
 - `exportDwsim` and `importDwsim` are DWSIM file formats. The new engine does not read or write them; both return
-  `EngineError { code: "unsupported" }` (open question Q4).
+  `EngineError { code: "unsupported" }` (D19).
 - `SolveResult.dwsimVersion` is written as an empty string (the field is non-nullable in the app's model). The
   engine's own version goes in `engineVersion`.
 - Compound names: the app sends names such as `"Methane"`, `"Carbon dioxide"`, `"N-hexane"`. `components` accepts
   those spellings as aliases, case-insensitively, and echoes the name the request used in every result map.
 - Property package names: accepted through an alias table (`"Peng-Robinson (PR)"` -> `EosFamily::PengRobinson`, and
   so on). A package this engine does not have returns `Invalid` with the reason.
-- Pipe fittings: the contract's fitting ids (`elbow_90`, ...) are kept; the loss coefficients come from Crane
-  Technical Paper 410 and are recorded in `data/` with that source. The numeric table in the C# contract mirrors
+- Pipe fittings: the contract's fitting ids (`elbow_90`, ...) are kept; the loss coefficients come from a
+  published free source (DATA_SOURCES section 3) and are recorded in `data/` with it. The numeric table in the C# contract mirrors
   DWSIM's and is not copied (D1).
-- Reasons for absent values: the contract has no per-property reason field, so every "not applicable" or "not
-  calculated" outcome becomes a `SolverMessage` (`level: info` or `warning`, `objectId` set) with the property key
-  in the text. Open question Q5 proposes an additive `reasons` map.
-
-Defaults when a contract field is null are an owner decision (open question Q2).
+- Reasons for absent values (D20): `ObjectResult` and `PhaseResult` carry an optional `reasons` map,
+  property key -> `{ "code": "zVapourOnly", "text": "Z is reported for a vapour phase only" }`, omitted when
+  empty. For every property key defined for that object type or phase, the result has either a number in
+  `properties` or an entry in `reasons`, never neither. `Prop::NotApplicable` and `Prop::NotCalculated` map to it
+  one to one. Reason codes are a closed enum (`ReasonCode`) in `fs-api`.
+- Null options (D16): a null `volumeShift`, `liquidDensity` or `enthalpyBasis` means this engine's default: no
+  volume shift, COSTALD, formation basis. The methods in force are listed in an info message of every solve.
+- Other simulators' files (D19): no vendor object model below `api`. Converters (HYSYS, PRO/II, UniSim, DWSIM) will
+  live in a separate crate `fs-interop` that depends on `fs-api` only; not started.
 
 ## 7. Error model
 
@@ -501,12 +507,13 @@ which stream). A failed object gets `status: error` and that message; objects do
 ```rust
 pub enum Prop<T> {
     Value(T),
-    NotApplicable { reason: &'static str },   // e.g. compressibility factor of a liquid
-    NotCalculated { reason: String },         // method out of range, missing data
+    NotApplicable { code: ReasonCode },                  // e.g. ZVapourOnly: compressibility factor of a liquid
+    NotCalculated { code: ReasonCode, detail: String },  // method out of range, missing data
 }
 ```
 
-`api` writes only `Value`. The other two become messages. Nothing is ever defaulted to zero.
+`api` writes `Value` into `properties` and the other two into `reasons` (section 6, D20). Nothing is ever
+defaulted to zero.
 
 ### 7.3 Panics
 
@@ -584,27 +591,18 @@ The engine reads no files and opens no sockets at run time; everything it needs 
   and without warm start to the convergence tolerance, and the determinism hash is computed with warm starts in
   their production configuration.
 
-## 12. Open questions for the owner
+## 12. Owner's answers (2026-11-13) and what is still open
 
-These are licence or architecture questions. Work that does not depend on them proceeds.
+| Question | Answer | Recorded |
+|---|---|---|
+| Q1 contract licence | Owner is sole author; reuse permitted; files copied to `reference/flowstead/` | DECISIONS D15 |
+| Q2 null options | Null means this engine's defaults; HYSYS is the benchmark; number changes go in release notes | D16 |
+| Q3 entropy reference | Not a 1 bar / 1 atm question: HYSYS's entropy is not third-law. Datum to be derived from data | D23, HYSYS_REQUESTS batch 1 |
+| Q4 DWSIM import / export | Dropped; converters later as a separate module outside the core | D19 |
+| Q5 reasons for absent values | Approved: optional `reasons` map | D20 |
+| Q6 paid data sources | None, ever; free routes; owner-supplied HYSYS reference values | D21 |
 
-- **Q1. Contract licence.** The files in `Flowstead.Engine.Contracts`, `shared/openapi.yaml`, the JSON schema, the
-  unit test vectors and the benchmark inputs sit in a public repository under GPL-3.0-or-later with the header
-  "Copyright (C) 2026 Flowstead contributors". For this proprietary engine to reuse them (test vectors and
-  benchmark inputs copied; types re-declared), the owner should confirm he is the sole author of those files and
-  grants this project the right to use them, in a line in `docs/DECISIONS.md`. If anyone else contributed, their
-  agreement is needed. This is not legal advice; a lawyer should confirm before the first commercial release.
-- **Q2. Meaning of null options.** In the current contract `volumeShift: null` means DWSIM's Peneloux shift and
-  `enthalpyBasis: null` means DWSIM's reference state; the HYSYS-like behaviour is opt-in. The owner's rule for
-  this engine is HYSYS's basis. Proposal: in this engine null means the HYSYS-like default (no volume shift,
-  COSTALD liquid density, formation enthalpy basis, absolute entropy), every result carries an info message naming
-  the methods in force, and the app's explicit values keep working. Needs the owner's yes because existing saved
-  flowsheets would change numbers when moved to the new engine.
-- **Q3. Entropy reference pressure.** "Absolute entropy as HYSYS" needs one HYSYS number to pin the reference
-  pressure (1 atm or 1 bar: the two differ by `R ln(1.01325)` = 0.1094 J/(mol K)). Request in VALIDATION case V006.
-- **Q4. DWSIM file import and export.** Not implementable clean-room in a useful way (the format is DWSIM's object
-  model). Proposal: drop from the new engine; keep available only through the old engine if the app still needs it.
-- **Q5. Reasons for absent values.** Proposal: add an optional `reasons: { propertyKey: text }` map to
-  `ObjectResult` and `PhaseResult` (additive; old clients ignore it). Until approved, reasons travel as messages.
-- **Q6. Data sources with a caution flag** in `docs/DATA_SOURCES.md` section 5 (NIST SRD copyright, GPA 2145,
-  API Technical Data Book, DIPPR, Yaws). None is used without the owner's decision.
+Still open, for the owner:
+
+- **Q7. Entropy datum default** (D23): after batch 1 of `docs/HYSYS_REQUESTS.md`.
+- **Q8. Textbook appendix as the source of heats of formation** where it reproduces HYSYS (D24).

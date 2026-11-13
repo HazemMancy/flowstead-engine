@@ -1,0 +1,431 @@
+# Flowstead engine API. Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary: no licence is granted (see the repository README).
+openapi: 3.1.0
+info:
+  title: Flowstead engine
+  version: 0.1.0
+  description: |
+    Steady-state solves on DWSIM 10.2.12. All numbers are SI: K, Pa, mol/s, kg/s, m³/s, W, J/kg,
+    J/mol, J/(kg·K), kg/m³, Pa·s, kg/kmol, mole fractions. Unit conversion is the client's job.
+    A value the engine could not compute is omitted from the result, never sent as 0 or NaN.
+servers:
+  - url: https://engine.example.com
+security:
+  - apiKey: []
+
+paths:
+  /healthz:
+    get:
+      summary: Liveness (no auth, does not touch the engine)
+      security: []
+      responses:
+        "200": { description: Alive }
+  /health:
+    get:
+      summary: Engine readiness and versions (waits for the DWSIM workers)
+      responses:
+        "200":
+          description: Ready
+          content: { application/json: { schema: { $ref: "#/components/schemas/EngineHealth" } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /property-packages:
+    get:
+      summary: Available property packages, MVP set first
+      responses:
+        "200":
+          description: Packages
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/PropertyPackageInfo" } }
+  /compounds:
+    get:
+      summary: Search the DWSIM compound database
+      description: Matches name, CAS number and HYSYS-style shorthand (CO2, nC4, TEG, …). Exact matches first.
+      parameters:
+        - { name: query, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 25 } }
+      responses:
+        "200":
+          description: Matches
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CompoundInfo" } }
+  /solve:
+    post:
+      summary: Solve a flowsheet sent in full (stateless; what the app uses)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Flowsheet" } } }
+      responses:
+        "200":
+          description: Solve outcome (also for invalid input, failures and timeouts; see status)
+          content: { application/json: { schema: { $ref: "#/components/schemas/SolveResult" } } }
+        "429": { description: Rate limit (120 requests/minute per key) }
+  /flowsheets:
+    get:
+      summary: List stored flowsheets
+      responses:
+        "200":
+          description: Summaries
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/FlowsheetSummary" } }
+    post:
+      summary: Store a flowsheet
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/FlowsheetDocument" } } }
+      responses:
+        "201":
+          description: Stored
+          content: { application/json: { schema: { $ref: "#/components/schemas/StoredFlowsheet" } } }
+  /flowsheets/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      summary: Get a stored flowsheet
+      responses:
+        "200": { description: Found, content: { application/json: { schema: { $ref: "#/components/schemas/StoredFlowsheet" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      summary: Replace a stored flowsheet
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/FlowsheetDocument" } } }
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/StoredFlowsheet" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      summary: Delete a stored flowsheet and its results
+      responses:
+        "204": { description: Deleted }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /flowsheets/{id}/solve:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    post:
+      summary: Solve a stored flowsheet and keep the result
+      responses:
+        "200": { description: Outcome, content: { application/json: { schema: { $ref: "#/components/schemas/SolveResult" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /flowsheets/{id}/results:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      summary: Last stored result; stale = true when the flowsheet changed after it
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [result, solvedAt, stale]
+                properties:
+                  result: { $ref: "#/components/schemas/SolveResult" }
+                  solvedAt: { type: string, format: date-time }
+                  stale: { type: boolean }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /flowsheets/{id}/export:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get:
+      summary: Solve a stored flowsheet and download it as a DWSIM .dwxmz (opens in desktop DWSIM with results)
+      responses:
+        "200":
+          description: The file (Content-Disposition names it after the flowsheet)
+          content: { application/octet-stream: { schema: { type: string, format: binary } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/FileError" }
+        "503": { $ref: "#/components/responses/EngineUnavailable" }
+  /export:
+    post:
+      summary: Solve a flowsheet sent in full and return it as a base64 DWSIM .dwxmz. Adjusts are not written (warning).
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Flowsheet" } } }
+      responses:
+        "200": { description: The file, content: { application/json: { schema: { $ref: "#/components/schemas/ExportResult" } } } }
+        "422": { $ref: "#/components/responses/FileError" }
+        "503": { $ref: "#/components/responses/EngineUnavailable" }
+  /import:
+    post:
+      summary: Map a DWSIM .dwxmz/.dwxml to a Flowstead flowsheet. Unsupported objects are left out with a warning each.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/DwsimFile" } } }
+      responses:
+        "200": { description: Mapped flowsheet, content: { application/json: { schema: { $ref: "#/components/schemas/ImportResult" } } } }
+        "422": { $ref: "#/components/responses/FileError" }
+        "503": { $ref: "#/components/responses/EngineUnavailable" }
+  /hypotheticals/estimate:
+    post:
+      summary: The constants DWSIM's petroleum correlations give hypothetical components (HYSYS "Estimate unknown properties").
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: array, items: { $ref: "schema/flowsheet.schema.json#/$defs/Hypothetical" } } } }
+      responses:
+        "200": { description: One entry per hypothetical, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/HypotheticalProperties" } } } } }
+        "422": { description: "Invalid input (code invalid_hypothetical)", content: { application/json: { schema: { $ref: "#/components/schemas/EngineError" } } } }
+        "503": { $ref: "#/components/responses/EngineUnavailable" }
+
+  /phase-envelope:
+    post:
+      summary: Phase envelope of one composition with the flowsheet's package, compounds and options (D50).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [flowsheet, composition]
+              properties:
+                flowsheet: { $ref: "schema/flowsheet.schema.json" }
+                composition: { type: object, description: Mole fractions by compound, additionalProperties: { type: number } }
+                qualities: { type: array, items: { type: number }, description: Vapour fractions to draw quality lines for }
+                hydrates: { type: boolean, description: Also trace the hydrate formation curve (D52; free water assumed, no inhibitor) }
+                pressure: { type: number, description: "The stream's pressure (Pa), for its hydrate formation temperature" }
+      responses:
+        "200":
+          description: Bubble and dew curves (K, Pa), with the critical point, cricondenbar and cricondentherm where found; qualityLines (quality, temperature, pressure); hydrateTemperature, hydratePressure, hydrateStructure; hydrateTemperatureAtPressure and hydrateStructureAtPressure. With water in a mostly non-aqueous stream (D118) waterFree is true, the envelope is the water-free fluid's, and waterDewTemperature, waterDewPressure and waterDewTemperatureAtPressure give the water dew line.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bubbleTemperature: { type: array, items: { type: number } }
+                  bubblePressure: { type: array, items: { type: number } }
+                  dewTemperature: { type: array, items: { type: number } }
+                  dewPressure: { type: array, items: { type: number } }
+                  criticalTemperature: { type: number }
+                  criticalPressure: { type: number }
+                  cricondenbarTemperature: { type: number }
+                  cricondenbarPressure: { type: number }
+                  cricondenthermTemperature: { type: number }
+                  cricondenthermPressure: { type: number }
+                  warnings: { type: array, items: { type: string } }
+        "422": { description: "Invalid input (code invalid_envelope)", content: { application/json: { schema: { $ref: "#/components/schemas/EngineError" } } } }
+        "503": { $ref: "#/components/responses/EngineUnavailable" }
+
+  /pvt:
+    post:
+      summary: A PVT laboratory experiment (D53) on one composition, from DWSIM flashes with equation-of-state volumes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [flowsheet, composition, experiment, temperature]
+              properties:
+                flowsheet: { $ref: "schema/flowsheet.schema.json" }
+                composition: { type: object, additionalProperties: { type: number } }
+                experiment: { enum: [saturation, cce, cvd, dl, separator] }
+                temperature: { type: number, description: Reservoir temperature, K }
+                pressures: { type: array, items: { type: number }, description: Pressure steps, Pa (default around the saturation pressure) }
+                stages: { type: array, items: { type: object, properties: { temperature: { type: number }, pressure: { type: number } } }, description: Separator stages before the stock tank }
+      responses:
+        "200":
+          description: |
+            experiment, temperature, saturationPressure, saturationKind (bubble or dew), columns (order), table (one list per
+            column, null where DWSIM gave nothing), summary (saturationPressure, oilFvf, totalGor, stockTankOilDensity, api,
+            residualOilDensity), warnings. Keys: pressure, temperature, relativeVolume, liquidDropout, vapourFraction, gasZ,
+            twoPhaseZ, density, gasDensity, yFunction, gasProduced, oilFvf, solutionGor, gor, gasGravity, oilDensity (SI; gas
+            standard volumes at 60 °F and 101.325 kPa).
+        "422": { description: "Invalid input (code invalid_pvt)", content: { application/json: { schema: { $ref: "#/components/schemas/EngineError" } } } }
+        "503": { $ref: "#/components/responses/EngineUnavailable" }
+
+  /relief:
+    post:
+      summary: Relief loads (API 521) and sizing (API 520 Part I) of one pressure-relief valve, with inlet and outlet line checks (API 520 Part II) (D54–D56).
+      description: |
+        Request: { flowsheet, device } where device has id, tag, setPressure (Pa abs), backPressure (Pa abs, superimposed),
+        design (conventional | balancedBellows | pilot), kd (optional), kb, ruptureDisk, composition, operatingTemperature,
+        operatingPressure, vessel { diameter, length, horizontal, liquidLevel, elevation } (m), scenarios [ { kind (fire |
+        blockedOutlet | controlValveFailure | thermalExpansion | custom), name, overpressure, environmentFactor,
+        adequateDrainage, area, wallTemperature, massFlow, composition, temperature, upstreamPressure, ratedCv, heatInput } ],
+        inletLine and outletLine { insideDiameter, length, roughness, fittingsLength, elevationChange }.
+      responses:
+        "200":
+          description: |
+            scenarios [ { kind, name, massFlow (kg/s), phase (vapour | liquid | twoPhase), relievingPressure,
+            relievingTemperature, requiredArea (m²), method, details, error, warnings } ], governing, requiredArea, orifice
+            (API 526 letter), orificeArea, valves, ratedFlow, inlet and outlet { pressureDrop, limit, fractionOfSet, ok, note }, warnings.
+        "422": { description: "Invalid input (code invalid_relief)", content: { application/json: { schema: { $ref: "#/components/schemas/EngineError" } } } }
+        "503": { $ref: "#/components/responses/EngineUnavailable" }
+
+  /depressuring:
+    post:
+      summary: Vessel depressuring through a restriction orifice (API 521), sized to the 15-minute target when no orifice is given (D57).
+      description: |
+        Request: flowsheet, composition, initialPressure, initialTemperature, vessel, backPressure, orificeDiameter (m, optional),
+        dischargeCoefficient (0.84), targetPressure, targetTime (900 s), duration (1800 s), fire (a fire scenario, optional),
+        heatTransferCoefficient (W/m²K, 30; 0 adiabatic), wallThickness (m, optional).
+      responses:
+        "200":
+          description: |
+            orificeDiameter, orificeSized, targetPressure, timeToTarget, minimumTemperature (fluid), minimumWallTemperature,
+            wallThickness, peakFlow, and the series time, pressure, temperature, wallTemperature, massFlow, inventory,
+            liquidVolumeFraction; warnings.
+        "422": { description: "Invalid input (code invalid_depressuring)", content: { application/json: { schema: { $ref: "#/components/schemas/EngineError" } } } }
+        "503": { $ref: "#/components/responses/EngineUnavailable" }
+
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      description: Per-device key from `Flowstead.Engine.Api keys add <device>`.
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string } }
+  responses:
+    Unauthorized:
+      description: Missing, unknown or revoked key
+      content: { application/json: { schema: { $ref: "#/components/schemas/EngineError" } } }
+    NotFound:
+      description: No such flowsheet, or not solved yet
+      content: { application/json: { schema: { $ref: "#/components/schemas/EngineError" } } }
+    FileError:
+      description: "Not a readable DWSIM file (code invalid_file), or a flowsheet that can't be exported (code cannot_export)"
+      content: { application/json: { schema: { $ref: "#/components/schemas/EngineError" } } }
+    EngineUnavailable:
+      description: Engine worker crashed or timed out (code engine_unavailable)
+      content: { application/json: { schema: { $ref: "#/components/schemas/EngineError" } } }
+  schemas:
+    DwsimFile:
+      type: object
+      required: [data]
+      properties:
+        data: { type: string, contentEncoding: base64 }
+    ExportResult:
+      type: object
+      required: [data, status, warnings]
+      properties:
+        data: { type: string, contentEncoding: base64, description: .dwxmz bytes }
+        status: { type: string, enum: [converged, failed] }
+        warnings: { type: array, items: { type: string } }
+    ImportResult:
+      type: object
+      required: [flowsheet, warnings]
+      properties:
+        flowsheet: { $ref: "#/components/schemas/Flowsheet" }
+        warnings: { type: array, items: { type: string }, description: What was left out or changed; show every one to the user }
+    EngineHealth:
+      type: object
+      required: [status, engineVersion, dwsimVersion]
+      properties:
+        status: { type: string, const: ok }
+        engineVersion: { type: string }
+        dwsimVersion: { type: string }
+    EngineError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+    PropertyPackageInfo:
+      type: object
+      required: [name, mvp]
+      properties:
+        name: { type: string, examples: ["Peng-Robinson (PR)"] }
+        mvp: { type: boolean, description: In Flowstead's supported MVP set }
+    CompoundInfo:
+      type: object
+      properties:
+        name: { type: string }
+        cas: { type: string }
+        formula: { type: string, description: As stored by DWSIM (may be SMILES-like) }
+        molecularWeight: { type: number, description: kg/kmol }
+        normalBoilingPointK: { type: number }
+        database: { type: string }
+    HypotheticalProperties:
+      type: object
+      description: SI (K, Pa, m³/kmol); SG at 60 °F/60 °F.
+      properties:
+        name: { type: string }
+        normalBoilingPoint: { type: number }
+        molecularWeight: { type: number }
+        specificGravity: { type: number }
+        criticalTemperature: { type: number }
+        criticalPressure: { type: number }
+        acentricFactor: { type: number }
+        criticalVolume: { type: number }
+        watsonK: { type: number }
+        formula: { type: string }
+        estimated: { type: array, items: { type: string }, description: Fields estimated by the correlations rather than given }
+    Flowsheet:
+      $ref: "schema/flowsheet.schema.json"
+    FlowsheetDocument:
+      type: object
+      required: [name, flowsheet]
+      properties:
+        name: { type: string }
+        flowsheet: { $ref: "#/components/schemas/Flowsheet" }
+    StoredFlowsheet:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        flowsheet: { $ref: "#/components/schemas/Flowsheet" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    FlowsheetSummary:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        updatedAt: { type: string, format: date-time }
+    SolveResult:
+      type: object
+      required: [status, elapsedMs, messages, objects]
+      properties:
+        status: { type: string, enum: [converged, failed, invalid, timeout] }
+        elapsedMs: { type: integer }
+        iterations: { type: [integer, "null"], description: Outer recycle iterations when reported }
+        engineVersion: { type: string }
+        dwsimVersion: { type: string }
+        messages:
+          type: array
+          items:
+            type: object
+            required: [level, text]
+            properties:
+              level: { type: string, enum: [info, warning, error] }
+              text: { type: string, description: Plain-language message }
+              objectId: { type: string }
+        objects:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/ObjectResult" }
+    ObjectResult:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [solved, error, not_solved] }
+        error: { type: string }
+        properties:
+          type: object
+          description: |
+            SI values by key. Streams: temperature, pressure, vapourFraction, molarFlow, massFlow, massEnthalpy.
+            Valves: pressureDrop, outletPressure, temperatureChange. Heaters/coolers: duty (W), pressureDrop, outletTemperature.
+          additionalProperties: { type: number }
+        phases:
+          type: object
+          description: Material streams only. Keys overall, vapour, liquid1, liquid2; absent phases are omitted.
+          additionalProperties:
+            type: object
+            properties:
+              properties:
+                type: object
+                description: temperature, pressure, phaseMoleFraction, molarFlow, massFlow, volumeFlow, massEnthalpy, massEntropy, massHeatCapacity, density, molecularWeight, viscosity, compressibilityFactor
+                additionalProperties: { type: number }
+              composition:
+                type: object
+                description: Mole fractions by compound
+                additionalProperties: { type: number }
+        texts:
+          type: object
+          description: Text results by key (pipe flowRegime).
+          additionalProperties: { type: string }
+        profiles:
+          type: object
+          description: |
+            Profiles along the unit (D50), SI, every list the same length; the first key of each group is the x axis.
+            Heat exchanger: heatFlow (W from the hot inlet end), hotTemperature, coldTemperature.
+            Pipe: length (m from the inlet), pressure, temperature, liquidHoldup, velocity (mixture, m/s).
+            Column: stage (1 = top), temperature, pressure, vapourFlow, liquidFlow (leaving each stage, mol/s).
+          additionalProperties: { type: array, items: { type: number } }

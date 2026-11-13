@@ -14,3 +14,6 @@ python3 -I cubic_reference.py --coolprop   # also reference-equation values; nee
 
 Values in `docs/VALIDATION.md` were generated on 2026-11-11 with Python 3 and CoolProp 8.0.0 (MIT licence).
 If a script changes, regenerate, update the document and say why in `docs/DECISIONS.md`.
+
+- `hysys_basis_analysis.py`: backs out HYSYS's ideal-gas enthalpy and entropy from the owner's values of
+  2026-11-13 (docs/VALIDATION.md section 8.3). Needs CoolProp.

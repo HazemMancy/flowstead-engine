@@ -131,3 +131,105 @@ repository as the provenance of the "exact" values.
 **Why.** A reference value must be reproducible by anyone; the script is the hand calculation written down.
 **Check.** Its PR results agree with CoolProp's PR backend to 12 digits (methane 300 K 5 MPa; CO2 320 K 10 MPa:
 Z, residual enthalpy, fugacity coefficient, residual Cp and Cv).
+
+## D15. Reuse of the Flowstead contract, unit vectors, benchmarks and UI (owner, 2026-11-13)
+
+**Decision.** The owner states he is the sole author and sole contributor of everything in `HazemMancy/Flowstead`
+apart from DWSIM itself and its patches, and permits reuse of the contract, the unit vectors, the benchmarks and the
+UI under this repository's proprietary licence. They are copied directly into `reference/flowstead/` with the
+proprietary header in place of the GPL one. Closes ARCHITECTURE Q1.
+**Check.** `reference/flowstead/README.md` records the source commit and what was and was not copied. Nothing of
+DWSIM's is copied (no `.dwxmz`, no compound catalogue, no patches); the numeric pipe-fitting table that mirrors
+DWSIM's is removed from the copied contract file.
+
+## D16. Null options mean this engine's defaults; HYSYS is the benchmark (owner, 2026-11-13)
+
+**Decision.** In the wire contract a null `volumeShift`, `liquidDensity` or `enthalpyBasis` means this engine's
+default: no volume shift, COSTALD liquid density, formation enthalpy basis. The benchmark simulator is HYSYS, not
+DWSIM. When moving a saved flowsheet to this engine changes its numbers, the release notes say so. Closes Q2.
+**Check.** A test solves one flowsheet with nulls and with the explicit default values and requires identical
+output. `docs/RELEASE_NOTES.md` (created with the first release) has a section "Numbers that change against the
+previous engine".
+
+## D17. DWSIM may be consulted for behaviour, never for code (owner, 2026-11-13; amends D1)
+
+**Decision.** DWSIM, being open source, may be consulted to understand behaviour: which methods exist, what they
+take in and give back, how results compare. Its code is never copied or translated. Every algorithm is written
+from the published paper or textbook it rests on.
+**Check.** Each session that consults DWSIM records in this file what was looked at and why. Every implemented
+method cites its paper in THERMO-DESIGN. None was consulted on 2026-11-13.
+
+## D18. HYSYS values from the owner are permanent tests
+
+**Decision.** Every HYSYS value the owner sends is recorded in VALIDATION section 8 with its date and case and
+becomes a blocking check. Default tolerance: one unit in the last digit HYSYS displayed. Requests go through the
+single list `docs/HYSYS_REQUESTS.md`.
+**Why.** HYSYS is the benchmark (D16); a number displayed with 4 figures cannot be tested tighter than its display.
+**Check.** The validation loader refuses a check with source "HYSYS" that has no date and case reference.
+
+## D19. No import or export of other simulators' files in the core (owner, 2026-11-13)
+
+**Decision.** DWSIM import and export are dropped from the engine. Later, converters for HYSYS, PRO/II, UniSim and
+DWSIM files will be a separate module (`fs-interop`, not started) that depends on `fs-api` types only. The crates
+from `numerics` to `solver` never contain a vendor's object model, names or file format. Closes Q4.
+**Check.** `exportDwsim` and `importDwsim` return `EngineError { code: "unsupported" }`. Dependency rule in CI:
+no crate below `api` depends on `fs-interop`.
+
+## D20. Every absent property has a reason (owner, 2026-11-13)
+
+**Decision.** `ObjectResult` and `PhaseResult` gain an optional `reasons` map: property key -> `{ code, text }`,
+for example `"compressibilityFactor": { "code": "zVapourOnly", "text": "Z is reported for a vapour phase only" }`.
+Omitted when empty. A property the engine knows for that object or phase is either a number in `properties` or has
+an entry in `reasons`, never neither and never both. Closes Q5.
+**Check.** A test walks every solved object and phase of every validation case and benchmark and asserts, for the
+full property-key list of that object type or phase, exactly one of the two. Reason codes are a closed enum in
+`fs-api`; the test also asserts each code has a text.
+
+## D21. No paid standards; free routes; owner-supplied HYSYS reference values (owner, 2026-11-13)
+
+**Decision.** No value from a paid standard enters the repository (GPA 2145 and the like). When something seems
+to need one, propose a free route (a published paper, NIST, IAPWS, or a value the owner reads from HYSYS) and ask
+the owner before stopping. Standard liquid densities: for compounds that are not liquid at 15 C the owner supplies
+HYSYS's "Ideal Liq Density" (recorded in DATA_SOURCES as owner-supplied HYSYS reference values, used as test
+references); for every other compound the density at 15 C / 60 F is computed with a published correlation
+(COSTALD or Rackett) with its source. Closes Q6. Replaces the GPA 2145 recommendation of DATA_SOURCES 5.3.
+**Check.** `data/SOURCES.toml` has no source of kind "standard" with a paid licence; the build rejects one.
+Case V031.
+
+## D22. Enthalpy basis confirmed against HYSYS; water needs its own alpha function
+
+**Decision.** The enthalpy basis of D10 stands: the owner's HYSYS values are reproduced by "ideal-gas heat of
+formation at 25 C + Cp integral + Peng-Robinson departure" (VALIDATION 8.3). For water the standard Soave alpha
+function misses HYSYS's liquid enthalpy by 1340 J/mol; the water-specific alpha function of Peng and Robinson
+(1980) matches it inside the display precision. The engine's Peng-Robinson therefore uses that function for water
+(THERMO-DESIGN 1.2), subject to confirmation by HYSYS_REQUESTS R5 and to checking the constants against the paper.
+**Why.** HYSYS parity, and it is also the physically better choice: it brings the Peng-Robinson vapour pressure of
+water at 25 C from -15 % to -1.6 % of IAPWS-95.
+**Check.** V006 (b) water enthalpy; R5 saturation points when received.
+
+## D23. Entropy datum: open, to be derived from data
+
+**Finding.** HYSYS's entropy is not third-law absolute entropy (VALIDATION 8.3): the implied ideal-gas entropies at
+25 C and 101.3 kPa are 183.5 (methane), about 195 (ethane), about 162 (propane) and about 174 (water) J/(mol K).
+**Decision for now.** The engine carries the entropy datum as data, one value per compound
+(`s_ig(298.15 K, P_datum)`), behind an `EntropyDatum` setting with two members: `ThirdLaw` (absolute entropies
+from the literature) and `HysysCompatible`. Nothing else in the thermodynamics depends on the choice: entropy
+differences, isentropic paths and flashes are identical under both. Chemical equilibrium (Gibbs and equilibrium
+reactors) always uses Gibbs energies of formation, never the reported entropy, so it is correct under both.
+**Open, for the owner after batch 1 of HYSYS_REQUESTS:** which member is the default, and where the
+`HysysCompatible` values come from. If hypothesis H1 holds and HYSYS's polynomials are the published ones of
+Passut and Danner (1972), the datum can be taken from that paper. If not, the route would be one owner-supplied
+HYSYS value per compound.
+**Check.** V006 (b) and V024 entropies.
+
+## D24. Heats of formation for HYSYS parity: question for the owner
+
+**Finding.** HYSYS's methane heat of formation is -74 900 J/mol to within 5 J/mol. Modern values differ
+(NIST-JANAF -74 870; later evaluations near -74 500 to -74 600). Matching HYSYS's absolute enthalpies to 4 figures
+needs the same value HYSYS uses. The implied values agree with those remembered from Reid, Prausnitz and Poling,
+The Properties of Gases and Liquids, 4th ed. (1987), Appendix A, which draws on the Thermodynamics Research Center
+tables.
+**Proposed.** Use that appendix as the source of ideal-gas heats of formation where it reproduces HYSYS (a
+purchased textbook, not a paid standard; individual values cited), each value checked against the owner's HYSYS
+readout (HYSYS_REQUESTS R1). Needs the owner's yes (DATA_SOURCES 5.5 had this class of source on hold).
+**Check.** V006 (b), V024 enthalpies.
