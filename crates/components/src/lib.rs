@@ -66,6 +66,29 @@ pub enum CpIdealGas {
         t_min: f64,
         t_max: f64,
     },
+    /// NASA Glenn 9-coefficient ranges (McBride, Zehe, Gordon, NASA TP-2002-211556):
+    /// cp/R = a1 T^-2 + a2 T^-1 + a3 + a4 T + a5 T^2 + a6 T^3 + a7 T^4 in each range. `r` is the gas constant the
+    /// coefficients were made with (8.31451 for thermo.inp), so cp = r * (cp/R) reproduces the source exactly.
+    Nasa9 { r: f64, ranges: &'static [Nasa9Range] },
+    /// cp/R = c0 + sum c T^e + sum v (u/T)^2 e^(u/T) / (e^(u/T) - 1)^2: the ideal-gas parts of reference equations
+    /// of state (as CoolProp holds them) in one form; `r` as for Nasa9.
+    Sum {
+        r: f64,
+        c0: f64,
+        power: &'static [(f64, f64)],
+        planck: &'static [(f64, f64)],
+        t_min: f64,
+        t_max: f64,
+    },
+}
+
+/// One temperature range of a NASA 9-coefficient fit; `b` are the enthalpy and entropy integration constants.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Nasa9Range {
+    pub t_min: f64,
+    pub t_max: f64,
+    pub a: [f64; 7],
+    pub b: [f64; 2],
 }
 
 /// Chemical family, for defaults (k_ij estimates, initial guesses) and for grouping in the app.
@@ -124,6 +147,8 @@ pub struct Compound {
     pub dipole: Option<Sourced<f64>>,
     /// Ideal-gas enthalpy and Gibbs energy of formation at 298.15 K, J/mol.
     pub hf_ig_298: Option<Sourced<f64>>,
+    /// The heat of formation HYSYS uses, for HYSYS parity (owner exception, D27).
+    pub hf_ig_298_hysys: Option<Sourced<f64>>,
     pub gf_ig_298: Option<Sourced<f64>>,
     /// Third-law ideal-gas entropy at 298.15 K and 1 bar, J/(mol K).
     pub s_ig_298: Option<Sourced<f64>>,
@@ -135,7 +160,8 @@ pub struct Compound {
 }
 
 mod generated {
-    use super::{Compound, CompoundId, Family, LicenceClass, Origin, Source, Sourced};
+    #[allow(unused_imports, reason = "which types the generated table needs depends on the data")]
+    use super::{Compound, CompoundId, CpIdealGas, Family, LicenceClass, Nasa9Range, Origin, Source, Sourced};
     use std::borrow::Cow;
     include!(concat!(env!("OUT_DIR"), "/compounds.rs"));
 }
@@ -289,18 +315,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn builtin_has_seed_compounds_in_si() {
+    fn builtin_values_in_si_with_sources() {
         let db = Database::builtin();
+        let close = |a: f64, b: f64| (a - b).abs() <= 1e-6 * b.abs();
         let m = db.find("methane").unwrap();
         assert_eq!(m.name, "Methane");
-        assert_eq!(m.molar_mass.value, 16.0428e-3);
-        assert_eq!(m.pc.value, 4.5992e6);
-        assert_eq!(m.tc.source, "setzmann-wagner-1991");
+        assert!(close(m.molar_mass.value, 16.0428e-3), "{}", m.molar_mass.value);
+        assert!(close(m.pc.value, 4.5992e6), "{}", m.pc.value);
+        assert_eq!(m.tc.source, "coolprop");
+        assert_eq!(m.hf_ig_298.unwrap().source, "nasa-glenn-thermo-inp");
+        assert_eq!(m.hf_ig_298_hysys.unwrap().value, -74_900.0);
+        assert!(matches!(m.cp_ig.unwrap().value, CpIdealGas::Nasa9 { .. }));
         assert_eq!(db.find("74-82-8").unwrap().id, m.id);
         assert_eq!(db.find(" CH4 ").unwrap().id, m.id);
         let w = db.find("H2O").unwrap();
-        assert_eq!(w.tc.value, 647.096);
-        assert_eq!(w.pc.value, 22.064e6);
+        assert!(close(w.tc.value, 647.096));
+        assert!(close(w.pc.value, 22.064e6));
+        assert_eq!(w.tc.source, "iapws-95");
         assert!(
             w.std_liquid_density.is_none(),
             "water's standard density is computed, not taken from HYSYS (D26)"
@@ -318,6 +349,7 @@ mod tests {
                 c.tm,
                 c.dipole,
                 c.hf_ig_298,
+                c.hf_ig_298_hysys,
                 c.gf_ig_298,
                 c.s_ig_298,
                 c.s_ig_datum_hysys,
@@ -337,7 +369,8 @@ mod tests {
     #[test]
     fn search_and_sets() {
         let db = Database::builtin();
-        assert_eq!(db.search("meth", 10, 0).len(), 1);
+        let found: Vec<&str> = db.search("meth", 10, 0).iter().map(|c| c.name.as_ref()).collect();
+        assert!(found.contains(&"Methane") && found.contains(&"Methanol"), "{found:?}");
         assert_eq!(db.search("", 1, 0).len(), 1);
         let set = ComponentSet::from_names(db, &["Water", "c1"]).unwrap();
         assert_eq!(set.len(), 2);

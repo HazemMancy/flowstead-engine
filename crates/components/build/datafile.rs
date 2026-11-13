@@ -27,7 +27,7 @@ pub const OWNER_EXCEPTIONS: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "hf_ig_298",
+        "hf_ig_298_hysys",
         &["Methane", "Ethane", "Propane", "Water", "Nitrogen", "Carbon dioxide"],
     ),
     (
@@ -67,8 +67,15 @@ pub struct Value {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CpEntry {
-    /// "polynomial" (cp/R = sum a_k T^k, k = 0..4), "planck-einstein" (cp/R), "aly-lee" (J/(mol K)).
+    /// "polynomial" (cp/R = sum a_k T^k, k = 0..4), "planck-einstein" (cp/R), "aly-lee" (J/(mol K)),
+    /// "nasa9" (NASA 9-coefficient ranges, cp/R = sum a_k T^(k-3), k = 1..7), "sum" (cp/R = c0 + sum c T^e +
+    /// sum Planck-Einstein terms). nasa9 and sum carry `r`, the gas constant the coefficients were made with.
     pub form: String,
+    pub r: Option<f64>,
+    pub ranges: Option<Vec<Nasa9Entry>>,
+    /// "sum": power terms [c, e] and Planck-Einstein terms [v, u] (u in K).
+    pub power: Option<Vec<[f64; 2]>>,
+    pub planck: Option<Vec<[f64; 2]>>,
     pub a: Option<Vec<f64>>,
     pub c0: Option<f64>,
     /// Planck-Einstein terms [v_k, u_k], u_k in K.
@@ -79,6 +86,15 @@ pub struct CpEntry {
     pub t_max: f64,
     pub source: String,
     pub note: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Nasa9Entry {
+    pub t_min: f64,
+    pub t_max: f64,
+    pub a: [f64; 7],
+    pub b: [f64; 2],
 }
 
 #[derive(Debug, Deserialize)]
@@ -99,6 +115,8 @@ pub struct CompoundFile {
     pub tm: Option<Value>,
     pub dipole: Option<Value>,
     pub hf_ig_298: Option<Value>,
+    /// HYSYS parity heat of formation (owner exception, D27); `hf_ig_298` holds the literature value.
+    pub hf_ig_298_hysys: Option<Value>,
     pub gf_ig_298: Option<Value>,
     pub s_ig_298: Option<Value>,
     pub s_ig_datum_hysys: Option<Value>,
@@ -132,7 +150,7 @@ fn unit_factor(property: &str, unit: &str) -> Option<f64> {
         "omega" => &[("-", 1.0)],
         // 1 debye = 1e-21 / c C m, c = 299 792 458 m/s (exact).
         "dipole" => &[("C m", 1.0), ("debye", 1e-21 / 299_792_458.0)],
-        "hf_ig_298" | "gf_ig_298" => &[("J/mol", 1.0), ("kJ/mol", 1e3), ("kJ/kgmole", 1.0)],
+        "hf_ig_298" | "hf_ig_298_hysys" | "gf_ig_298" => &[("J/mol", 1.0), ("kJ/mol", 1e3), ("kJ/kgmole", 1.0)],
         "s_ig_298" | "s_ig_datum_hysys" => &[("J/mol/K", 1.0), ("kJ/kgmole/K", 1.0)],
         "std_liquid_density" => &[("kg/m3", 1.0)],
         _ => &[],
@@ -271,32 +289,76 @@ fn check_cp(file: &str, cp: &CpEntry, sources: &BTreeMap<String, SourceEntry>, p
     if !(cp.t_min > 0.0 && cp.t_max > cp.t_min) {
         p.push(file, "cp_ig: need 0 < t_min < t_max".into());
     }
+    // Which optional fields each form takes; any other one present is an error. power and planck may be absent.
+    let present = [
+        ("a", cp.a.is_some()),
+        ("c0", cp.c0.is_some()),
+        ("terms", cp.terms.is_some()),
+        ("aly_lee", cp.aly_lee.is_some()),
+        ("r", cp.r.is_some()),
+        ("ranges", cp.ranges.is_some()),
+        ("power", cp.power.is_some()),
+        ("planck", cp.planck.is_some()),
+    ];
+    let only = |allowed: &[&str], required: &[&str]| {
+        present.iter().all(|(k, there)| !*there || allowed.contains(k))
+            && required
+                .iter()
+                .all(|r| present.iter().any(|(k, there)| k == r && *there))
+    };
     let shape_ok = match cp.form.as_str() {
-        "polynomial" => {
-            cp.a.as_ref().is_some_and(|a| a.len() == 5) && cp.c0.is_none() && cp.terms.is_none() && cp.aly_lee.is_none()
-        }
-        "planck-einstein" => {
-            cp.c0.is_some()
-                && cp.terms.as_ref().is_some_and(|t| !t.is_empty())
-                && cp.a.is_none()
-                && cp.aly_lee.is_none()
-        }
-        "aly-lee" => cp.aly_lee.is_some() && cp.a.is_none() && cp.c0.is_none() && cp.terms.is_none(),
+        "polynomial" => only(&["a"], &["a"]) && cp.a.as_ref().is_some_and(|a| a.len() == 5),
+        "planck-einstein" => only(&["c0", "terms"], &["c0", "terms"]),
+        "aly-lee" => only(&["aly_lee"], &["aly_lee"]),
+        "nasa9" => only(&["r", "ranges"], &["r", "ranges"]) && cp.ranges.as_ref().is_some_and(|r| !r.is_empty()),
+        "sum" => only(&["r", "c0", "power", "planck"], &["r", "c0"]),
         _ => false,
     };
     if !shape_ok {
         p.push(
             file,
-            format!("cp_ig: form '{}' needs: polynomial -> a (5 values); planck-einstein -> c0 and terms; aly-lee -> aly_lee (5 values)", cp.form),
+            format!(
+                "cp_ig: form '{}' needs: polynomial -> a (5 values); planck-einstein -> c0 and terms; aly-lee -> \
+                 aly_lee; nasa9 -> r and ranges; sum -> r, c0 and optionally power, planck",
+                cp.form
+            ),
         );
+    }
+    if matches!(cp.form.as_str(), "nasa9" | "sum") && !cp.r.is_some_and(|r| (8.30..8.33).contains(&r)) {
+        p.push(
+            file,
+            "cp_ig: r (gas constant of the coefficients, J/(mol K)) must be between 8.30 and 8.33".into(),
+        );
+    }
+    if let Some(rs) = &cp.ranges {
+        #[allow(
+            clippy::float_cmp,
+            reason = "range bounds are copied numbers; adjacent ranges share the same value"
+        )]
+        let gap = rs.windows(2).any(|w| w[0].t_max != w[1].t_min);
+        if gap {
+            p.push(file, "cp_ig: nasa9 ranges must be contiguous and ascending".into());
+        }
+        if rs.iter().any(|r| !(r.t_min > 0.0 && r.t_max > r.t_min)) {
+            p.push(file, "cp_ig: every nasa9 range needs 0 < t_min < t_max".into());
+        }
     }
     let nums =
         cp.a.iter()
             .flatten()
             .copied()
             .chain(cp.c0)
+            .chain(cp.r)
             .chain(cp.terms.iter().flatten().flatten().copied())
-            .chain(cp.aly_lee.iter().flatten().copied());
+            .chain(cp.aly_lee.iter().flatten().copied())
+            .chain(cp.power.iter().flatten().flatten().copied())
+            .chain(cp.planck.iter().flatten().flatten().copied())
+            .chain(
+                cp.ranges
+                    .iter()
+                    .flatten()
+                    .flat_map(|r| r.a.iter().chain(r.b.iter()).copied().chain([r.t_min, r.t_max])),
+            );
     if nums.into_iter().any(|x| !x.is_finite()) {
         p.push(file, "cp_ig: a coefficient is not finite".into());
     }
@@ -324,12 +386,13 @@ fn check_compound(
         ("pc", &c.pc),
         ("omega", &c.omega),
     ];
-    let optional: [(&'static str, &Option<Value>); 9] = [
+    let optional: [(&'static str, &Option<Value>); 10] = [
         ("vc", &c.vc),
         ("tb", &c.tb),
         ("tm", &c.tm),
         ("dipole", &c.dipole),
         ("hf_ig_298", &c.hf_ig_298),
+        ("hf_ig_298_hysys", &c.hf_ig_298_hysys),
         ("gf_ig_298", &c.gf_ig_298),
         ("s_ig_298", &c.s_ig_298),
         ("s_ig_datum_hysys", &c.s_ig_datum_hysys),
@@ -501,6 +564,46 @@ fn cp_code(cp: &Option<CpEntry>) -> String {
                 cp.t_max
             )
         }
+        "nasa9" => {
+            let ranges: Vec<String> = cp
+                .ranges
+                .iter()
+                .flatten()
+                .map(|r| {
+                    format!(
+                        "Nasa9Range {{ t_min: {:?}, t_max: {:?}, a: [{}], b: [{:?}, {:?}] }}",
+                        r.t_min,
+                        r.t_max,
+                        r.a.iter().map(|x| format!("{x:?}")).collect::<Vec<_>>().join(", "),
+                        r.b[0],
+                        r.b[1]
+                    )
+                })
+                .collect();
+            format!(
+                "CpIdealGas::Nasa9 {{ r: {:?}, ranges: &[{}] }}",
+                cp.r.unwrap_or(0.0),
+                ranges.join(", ")
+            )
+        }
+        "sum" => {
+            let pairs = |v: &Option<Vec<[f64; 2]>>| {
+                v.iter()
+                    .flatten()
+                    .map(|[x, y]| format!("({x:?}, {y:?})"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            };
+            format!(
+                "CpIdealGas::Sum {{ r: {:?}, c0: {:?}, power: &[{}], planck: &[{}], t_min: {:?}, t_max: {:?} }}",
+                cp.r.unwrap_or(0.0),
+                cp.c0.unwrap_or(0.0),
+                pairs(&cp.power),
+                pairs(&cp.planck),
+                cp.t_min,
+                cp.t_max
+            )
+        }
         _ => {
             let k = cp.aly_lee.unwrap_or([0.0; 5]);
             format!(
@@ -562,7 +665,7 @@ pub fn render(l: &Loaded) -> String {
         let aliases: Vec<String> = d.aliases.iter().map(|a| format!("{a:?}")).collect();
         let _ = writeln!(
             s,
-            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        cp_ig: {} }},",
+            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        cp_ig: {} }},",
             d.name,
             aliases.join(", "),
             d.cas,
@@ -577,6 +680,7 @@ pub fn render(l: &Loaded) -> String {
             opt(c, "tm", &d.tm),
             opt(c, "dipole", &d.dipole),
             opt(c, "hf_ig_298", &d.hf_ig_298),
+            opt(c, "hf_ig_298_hysys", &d.hf_ig_298_hysys),
             opt(c, "gf_ig_298", &d.gf_ig_298),
             opt(c, "s_ig_298", &d.s_ig_298),
             opt(c, "s_ig_datum_hysys", &d.s_ig_datum_hysys),

@@ -214,7 +214,8 @@ def coolprop_values(fluid):
     import CoolProp.CoolProp as CP
     out = {"mw": CP.PropsSI("M", fluid) * 1e3, "tc": CP.PropsSI("Tcrit", fluid), "pc": CP.PropsSI("pcrit", fluid),
            "vc": 1.0 / CP.PropsSI("rhomolar_critical", fluid), "omega": CP.PropsSI("acentric", fluid),
-           "cas": CP.get_fluid_param_string(fluid, "CAS"), "eos": CP.get_BibTeXKey(fluid, "EOS")}
+           "cas": CP.get_fluid_param_string(fluid, "CAS"), "eos": CP.get_BibTeXKey(fluid, "EOS"),
+           "formula": CP.get_fluid_param_string(fluid, "formula")}
     ptrip = CP.PropsSI("ptriple", fluid)
     if ptrip >= 101325.0:
         out["tb"] = None
@@ -222,6 +223,52 @@ def coolprop_values(fluid):
     else:
         out["tb"] = CP.PropsSI("T", "P", 101325.0, "Q", 0, fluid)
     return out
+
+
+def coolprop_cp0(fluid):
+    """CoolProp's ideal-gas Helmholtz terms as cp0/R = c0 + sum c T^e + sum v (u/T)^2 e^(u/T)/(e^(u/T)-1)^2 (form "sum").
+    Conversion of each term (alpha0 in tau = Tr/T): a ln(tau) -> cv0/R += a; n ln(1 - exp(-t tau)) -> Planck-Einstein
+    with u = t Tr; n tau^t -> cv0/R += -n t (t - 1) Tr^t T^-t; CP0PolyT -> cp0/R terms as given. cp0/R = cv0/R + 1.
+    The result is checked against CoolProp's cp0 at 12 temperatures; returns (dict, max relative error) or None."""
+    import CoolProp.CoolProp as CP
+    j = json.loads(CP.get_fluid_param_string(fluid, "JSON"))
+    e = (j[0] if isinstance(j, list) else j)["EOS"][0]
+    tr = float(e["STATES"]["reducing"]["T"])
+    c0, power, planck = 1.0, [], []
+    for term in e["alpha0"]:
+        kind = term["type"]
+        if kind in ("IdealGasHelmholtzLead", "IdealGasHelmholtzEnthalpyEntropyOffset"):
+            continue
+        if kind == "IdealGasHelmholtzLogTau":
+            c0 += float(term["a"])
+        elif kind == "IdealGasHelmholtzPlanckEinstein":
+            planck += [(float(n), float(t) * tr) for n, t in zip(term["n"], term["t"])]
+        elif kind == "IdealGasHelmholtzPlanckEinsteinFunctionT":
+            planck += [(float(n), float(v)) for n, v in zip(term["n"], term["v"])]
+        elif kind == "IdealGasHelmholtzPower":
+            for n, t in zip(term["n"], term["t"]):
+                n, t = float(n), float(t)
+                if t in (0.0, 1.0):
+                    continue  # no heat-capacity contribution
+                power.append((-n * t * (t - 1.0) * tr ** t, -t))
+        elif kind == "IdealGasHelmholtzCP0PolyT":
+            power += [(float(c), float(t)) for c, t in zip(term["c"], term["t"])]  # cp0/R terms (checked below)
+        else:
+            return None, f"CoolProp term {kind} not converted"
+    rgas = float(e["gas_constant"])
+    tmin, tmax = CP.PropsSI("Tmin", fluid), CP.PropsSI("Tmax", fluid)
+    def cp(T):
+        v = c0 + sum(c * T ** x for c, x in power)
+        for n, u in planck:
+            x = u / T
+            v += n * x * x * math.exp(x) / (math.exp(x) - 1.0) ** 2
+        return rgas * v
+    worst = 0.0
+    for k in range(12):
+        T = tmin + (tmax - tmin) * k / 11
+        ref = CP.PropsSI("CP0MOLAR", "T", T, "Dmolar", 1e-10, fluid)
+        worst = max(worst, abs(cp(T) / ref - 1.0))
+    return {"form": "sum", "r": rgas, "c0": c0, "power": power, "planck": planck, "tmin": tmin, "tmax": tmax}, worst
 
 
 # ---------------------------------------------------------------- Wikidata (CC0)
@@ -347,7 +394,7 @@ def main():
     selfcheck = []
 
     cols = ["name", "formula", "cas", "mw_kg_per_kmol", "tc_K", "pc_Pa", "vc_m3_per_mol", "omega", "tb_K",
-            "hf_ig_298_J_per_mol", "s_ig_298_1bar_J_per_mol_K", "cp_form", "cp_range_K", "cp_coefficients"]
+            "hf_ig_298_J_per_mol", "s_ig_298_1bar_J_per_mol_K", "cp_form", "cp_range_K", "cp_gas_constant_J_per_mol_K", "cp_coefficients"]
     header = ["name"] + [x for c in cols[1:] for x in (c, c + "_source", c + "_licence")]
     out_rows, picked = [], {}
     wikidata_error = None
@@ -355,23 +402,26 @@ def main():
     for c in comps:
         name, cas = c["name"], c["cas"]
         row = {"name": name}
-        sp = nasa.get(c["nasa_species"])
+        sp = nasa.get(c["nasa_species"]) if c["nasa_species"] else None
         cpv = coolprop_values(c["coolprop_fluid"]) if c["coolprop_fluid"] else None
         if cpv and cpv["cas"] != cas:
             sys.exit(f"{name}: CAS in component_list.csv ({cas}) differs from CoolProp's ({cpv['cas']})")
         is_water = c["coolprop_fluid"] == "Water"
-        nasa_src = f"NASA Glenn thermo.inp ({nasa_info['commit'][:7]}), species {c['nasa_species']}: {sp['comment'] if sp else ''}"
+        nasa_src = f"NASA Glenn thermo.inp ({nasa_info['commit'][:7]}), species {c['nasa_species']}: {sp['comment']}" if sp else ""
 
         def put(col, value, source, licence):
             row[col] = fmt(value) if isinstance(value, float) else (value if value is not None else "")
             row[col + "_source"] = source
             row[col + "_licence"] = licence if value is not None else ""
 
-        put("cas", cas, "data/tools/component_list.csv (identity key)" + ("; agrees with CoolProp" if cpv else ""), "n/a")
+        put("cas", cas, f"data/tools/component_list.csv (identity key; {c['cas_origin']})", "n/a")
         if sp:
             put("formula", formula_of(sp), nasa_src, NASA_LIC)
+        elif cpv:
+            put("formula", re.sub(r"_\{(\d+)\}", lambda m: "" if m.group(1) == "1" else m.group(1), cpv["formula"]),
+                f"CoolProp {CoolProp.__version__}, fluid {c['coolprop_fluid']}", COOLPROP_LIC)
         else:
-            put("formula", None, "none: not in NASA thermo.inp", "")
+            put("formula", None, "none: not in NASA thermo.inp or CoolProp", "")
         # Fluid properties: IAPWS (water) > CoolProp > Wikidata.
         wd = {}
         if not cpv:
@@ -394,9 +444,12 @@ def main():
                 v, item, n = wd[key]
                 put(col, v, f"Wikidata {item}, '{WIKIDATA_LABELS[key]}' (median of {n} statements, normalised to SI)", WIKIDATA_LIC)
             else:
-                why = f"not fetched: Wikidata not reachable ({wikidata_error})" if wikidata_error else "none: no allowed source has it"
-                if key in ("vc", "omega") and not wikidata_error:
-                    why = "none: not in CoolProp; not taken from Wikidata (no such property is used)"
+                if key in ("vc", "omega"):
+                    why = "none: not in CoolProp; Wikidata is not used for this property; needs an open-access paper"
+                elif wikidata_error:
+                    why = f"not fetched: Wikidata not reachable ({wikidata_error.split(':')[0]})"
+                else:
+                    why = "none: not in CoolProp or Wikidata"
                 put(col, None, why, "")
         # Ideal gas: NASA.
         if sp and all(r["exponents"] == STD_EXP and r["ncoef"] == 7 for r in sp["ranges"]):
@@ -406,12 +459,25 @@ def main():
             put("s_ig_298_1bar_J_per_mol_K", s, nasa_src + " (entropy from coefficients at 298.15 K, 1 bar" + note + ")", NASA_LIC)
             put("cp_form", "nasa9", nasa_src, NASA_LIC)
             put("cp_range_K", ";".join(f"{r['tmin']:g}-{r['tmax']:g}" for r in sp["ranges"]), nasa_src, NASA_LIC)
-            put("cp_coefficients", ";".join(" ".join(repr(x) for x in r["a"] + r["b"]) for r in sp["ranges"]), nasa_src, NASA_LIC)
+            put("cp_gas_constant_J_per_mol_K", R_NASA, nasa_src + " (gas constant implied by the file, see components.sources.json)", NASA_LIC)
+            put("cp_coefficients", json.dumps([{"tmin": r["tmin"], "tmax": r["tmax"], "a": r["a"], "b": r["b"]} for r in sp["ranges"]]), nasa_src, NASA_LIC)
             h298, _ = nasa_h(sp, T298)
             selfcheck.append((name, h298, sp["hf"]))
         else:
-            for col in ("hf_ig_298_J_per_mol", "s_ig_298_1bar_J_per_mol_K", "cp_form", "cp_range_K", "cp_coefficients"):
-                put(col, None, "none: not in NASA thermo.inp with standard exponents", "")
+            for col in ("hf_ig_298_J_per_mol", "s_ig_298_1bar_J_per_mol_K"):
+                put(col, None, "none: not in NASA thermo.inp", "")
+            conv, err = coolprop_cp0(c["coolprop_fluid"]) if c["coolprop_fluid"] else (None, "not in NASA thermo.inp or CoolProp")
+            if conv and err <= 1e-9:
+                src = f"CoolProp {CoolProp.__version__}, fluid {c['coolprop_fluid']}: ideal-gas part of EOS {cpv['eos']}, converted (max deviation from CoolProp cp0 {err:.1e})"
+                lic = IAPWS_LIC if is_water else COOLPROP_LIC
+                put("cp_form", "sum", src, lic)
+                put("cp_range_K", f"{conv['tmin']:g}-{conv['tmax']:g}", src + "; range of the equation of state", lic)
+                put("cp_gas_constant_J_per_mol_K", conv["r"], src, lic)
+                put("cp_coefficients", json.dumps({"c0": conv["c0"], "power": conv["power"], "planck": conv["planck"]}), src, lic)
+            else:
+                why = err if isinstance(err, str) else f"conversion check failed ({err:.1e})"
+                for col in ("cp_form", "cp_range_K", "cp_gas_constant_J_per_mol_K", "cp_coefficients"):
+                    put(col, None, f"none: {why}", "")
         out_rows.append(row)
         picked[name] = (c, row, sp)
 
@@ -433,7 +499,7 @@ def main():
         return abs(ours - ref) > lim, lim
 
     for name, (c, row, sp) in picked.items():
-        hv = hys.get(c["hysys_name"], {})
+        hv = hys.get(c["hysys_name"], {}) if c["hysys_name"] else {}
         for key, (ref, where) in sorted(hv.items()):
             if not row.get(colkey[key]):
                 continue
@@ -442,7 +508,7 @@ def main():
             bad, lim = exceeds(key, ours, ref)
             if bad:
                 flags.append(("HYSYS V15 batch 1", name, key, ours, ref, ours - ref, lim, row[colkey[key] + "_source"], where))
-        cps = hys_cp.get(c["hysys_name"].lower()) or hys_cp.get(name.lower())
+        cps = (hys_cp.get(c["hysys_name"].lower()) or hys_cp.get(name.lower())) if c["hysys_name"] else None
         if cps and sp:
             worst = max(cps, key=lambda p: abs(nasa_cp(sp, p[0]) / p[1] - 1))
             checked["HYSYS"] += len(cps)

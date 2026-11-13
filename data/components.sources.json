@@ -1,5 +1,5 @@
 {
-  "run": "2026-11-13T20:45:04+00:00",
+  "run": "2026-11-13T20:51:18+00:00",
   "script": "data/tools/build_components.py",
   "sources": {
     "nasa": {
@@ -37,18 +37,90 @@
       "site": "https://webbook.nist.gov",
       "use": "spot checks only",
       "pages": [
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=1&Units=SI",
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=1&Units=SI",
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=4&Units=SI",
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=1&Units=SI",
         "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&Mask=4&Units=SI",
         "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&Mask=1&Units=SI",
         "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74840&Mask=4&Units=SI",
-        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74986&Mask=4&Units=SI",
-        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=4&Units=SI",
-        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=1&Units=SI",
-        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=1&Units=SI",
-        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=1&Units=SI"
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74986&Mask=4&Units=SI"
       ]
     }
   },
   "nasa_reader_selfcheck": [
+    {
+      "name": "Hydrogen",
+      "h298_from_coefficients": -2.716784397253803e-06,
+      "hf_header": 0.0,
+      "difference": -2.716784397253803e-06
+    },
+    {
+      "name": "Helium",
+      "h298_from_coefficients": 0.0,
+      "hf_header": 0.0,
+      "difference": 0.0
+    },
+    {
+      "name": "Nitrogen",
+      "h298_from_coefficients": 6.114538418496266e-06,
+      "hf_header": 0.0,
+      "difference": 6.114538418496266e-06
+    },
+    {
+      "name": "Oxygen",
+      "h298_from_coefficients": -1.280728331117851e-05,
+      "hf_header": 0.0,
+      "difference": -1.280728331117851e-05
+    },
+    {
+      "name": "Argon",
+      "h298_from_coefficients": 0.0,
+      "hf_header": 0.0,
+      "difference": 0.0
+    },
+    {
+      "name": "Carbon monoxide",
+      "h298_from_coefficients": -110535.19572089847,
+      "hf_header": -110535.196,
+      "difference": 0.0002791015285765752
+    },
+    {
+      "name": "Carbon dioxide",
+      "h298_from_coefficients": -393510.00004012504,
+      "hf_header": -393510.0,
+      "difference": -4.012504359707236e-05
+    },
+    {
+      "name": "Hydrogen sulfide",
+      "h298_from_coefficients": -20599.999980695888,
+      "hf_header": -20600.0,
+      "difference": 1.9304112356621772e-05
+    },
+    {
+      "name": "Sulfur dioxide",
+      "h298_from_coefficients": -296809.99974347785,
+      "hf_header": -296810.0,
+      "difference": 0.0002565221511758864
+    },
+    {
+      "name": "Carbonyl sulfide",
+      "h298_from_coefficients": -141699.99996765872,
+      "hf_header": -141700.0,
+      "difference": 3.234128234907985e-05
+    },
+    {
+      "name": "Ammonia",
+      "h298_from_coefficients": -45939.99997570161,
+      "hf_header": -45940.0,
+      "difference": 2.429838787065819e-05
+    },
+    {
+      "name": "Water",
+      "h298_from_coefficients": -241826.00034456336,
+      "hf_header": -241826.0,
+      "difference": -0.0003445633628871292
+    },
     {
       "name": "Methane",
       "h298_from_coefficients": -74599.99998765979,
@@ -68,76 +140,10 @@
       "difference": 0.0002200524031650275
     },
     {
-      "name": "Water",
-      "h298_from_coefficients": -241826.00034456336,
-      "hf_header": -241826.0,
-      "difference": -0.0003445633628871292
-    },
-    {
-      "name": "Nitrogen",
-      "h298_from_coefficients": 6.114538418496266e-06,
-      "hf_header": 0.0,
-      "difference": 6.114538418496266e-06
-    },
-    {
-      "name": "Carbon dioxide",
-      "h298_from_coefficients": -393510.00004012504,
-      "hf_header": -393510.0,
-      "difference": -4.012504359707236e-05
-    },
-    {
-      "name": "Ethylene",
-      "h298_from_coefficients": 52499.99995882849,
-      "hf_header": 52500.0,
-      "difference": -4.1171508200932294e-05
-    },
-    {
-      "name": "Acetylene",
-      "h298_from_coefficients": 228200.0003903371,
-      "hf_header": 228200.0,
-      "difference": 0.0003903371107298881
-    },
-    {
-      "name": "Oxygen",
-      "h298_from_coefficients": -1.280728331117851e-05,
-      "hf_header": 0.0,
-      "difference": -1.280728331117851e-05
-    },
-    {
-      "name": "Argon",
-      "h298_from_coefficients": 0.0,
-      "hf_header": 0.0,
-      "difference": 0.0
-    },
-    {
-      "name": "Hydrogen",
-      "h298_from_coefficients": -2.716784397253803e-06,
-      "hf_header": 0.0,
-      "difference": -2.716784397253803e-06
-    },
-    {
-      "name": "Helium",
-      "h298_from_coefficients": 0.0,
-      "hf_header": 0.0,
-      "difference": 0.0
-    },
-    {
-      "name": "Carbon monoxide",
-      "h298_from_coefficients": -110535.19572089847,
-      "hf_header": -110535.196,
-      "difference": 0.0002791015285765752
-    },
-    {
-      "name": "Hydrogen sulfide",
-      "h298_from_coefficients": -20599.999980695888,
-      "hf_header": -20600.0,
-      "difference": 1.9304112356621772e-05
-    },
-    {
-      "name": "Nitrous oxide",
-      "h298_from_coefficients": 81599.99999409824,
-      "hf_header": 81600.0,
-      "difference": -5.901762051507831e-06
+      "name": "Isobutane",
+      "h298_from_coefficients": -134990.00015108852,
+      "hf_header": -134990.0,
+      "difference": -0.00015108851948753
     },
     {
       "name": "N-butane",
@@ -146,16 +152,124 @@
       "difference": 0.0001520190853625536
     },
     {
+      "name": "Isopentane",
+      "h298_from_coefficients": -153700.0002058385,
+      "hf_header": -153700.0,
+      "difference": -0.00020583849982358515
+    },
+    {
+      "name": "N-pentane",
+      "h298_from_coefficients": -146760.00000783437,
+      "hf_header": -146760.0,
+      "difference": -7.834372809156775e-06
+    },
+    {
       "name": "N-hexane",
       "h298_from_coefficients": -166919.99989897732,
       "hf_header": -166920.0,
       "difference": 0.0001010226842481643
     },
     {
+      "name": "N-heptane",
+      "h298_from_coefficients": -187779.9997334032,
+      "hf_header": -187780.0,
+      "difference": 0.00026659679133445024
+    },
+    {
+      "name": "N-octane",
+      "h298_from_coefficients": -208750.00027153123,
+      "hf_header": -208750.0,
+      "difference": -0.0002715312293730676
+    },
+    {
+      "name": "Ethylene",
+      "h298_from_coefficients": 52499.99995882849,
+      "hf_header": 52500.0,
+      "difference": -4.1171508200932294e-05
+    },
+    {
+      "name": "Propylene",
+      "h298_from_coefficients": 19999.999933005824,
+      "hf_header": 20000.0,
+      "difference": -6.699417644995265e-05
+    },
+    {
+      "name": "1-butene",
+      "h298_from_coefficients": -539.9999713775944,
+      "hf_header": -540.0,
+      "difference": 2.862240557988116e-05
+    },
+    {
+      "name": "Isobutene",
+      "h298_from_coefficients": -17099.999826006722,
+      "hf_header": -17100.0,
+      "difference": 0.0001739932777127251
+    },
+    {
+      "name": "1,3-butadiene",
+      "h298_from_coefficients": 109999.99993540626,
+      "hf_header": 110000.0,
+      "difference": -6.459373980760574e-05
+    },
+    {
+      "name": "Acetylene",
+      "h298_from_coefficients": 228200.0003903371,
+      "hf_header": 228200.0,
+      "difference": 0.0003903371107298881
+    },
+    {
+      "name": "Cyclopentane",
+      "h298_from_coefficients": -77100.00004924205,
+      "hf_header": -77100.0,
+      "difference": -4.924205131828785e-05
+    },
+    {
+      "name": "Cyclohexane",
+      "h298_from_coefficients": -123300.00002073898,
+      "hf_header": -123300.0,
+      "difference": -2.0738982129842043e-05
+    },
+    {
       "name": "Benzene",
       "h298_from_coefficients": 82879.99991475421,
       "hf_header": 82880.0,
       "difference": -8.524578879587352e-05
+    },
+    {
+      "name": "Toluene",
+      "h298_from_coefficients": 50169.99999821049,
+      "hf_header": 50170.0,
+      "difference": -1.7895072232931852e-06
+    },
+    {
+      "name": "Ethylbenzene",
+      "h298_from_coefficients": 29920.000470296043,
+      "hf_header": 29920.0,
+      "difference": 0.00047029604320414364
+    },
+    {
+      "name": "Methanol",
+      "h298_from_coefficients": -200940.0001198144,
+      "hf_header": -200940.0,
+      "difference": -0.0001198143872898072
+    },
+    {
+      "name": "Ethanol",
+      "h298_from_coefficients": -234950.0001658315,
+      "hf_header": -234950.0,
+      "difference": -0.0001658315013628453
+    },
+    {
+      "name": "Carbon disulfide",
+      "h298_from_coefficients": 116699.99999894662,
+      "hf_header": 116700.0,
+      "difference": -1.0533840395510197e-06
+    },
+    {
+      "name": "Nitrous oxide",
+      "h298_from_coefficients": 81599.99999409824,
+      "hf_header": 81600.0,
+      "difference": -5.901762051507831e-06
     }
   ]
 }

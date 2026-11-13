@@ -5,32 +5,27 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 1. M1-1 to M1-4 done.
+- **Phase:** milestone 1. M1-1 to M1-4 done; M1-5 done for 44 of 62 compounds (18 gaps reported, Q12).
 - **Last session (2026-11-13, [Opus]):**
-  - M1-4 `fs-components`: compound types, `data/SOURCES.toml` and `data/compounds/*.toml`, a build step that refuses
-    any value without an allowed source (D34), database lookup by name, alias or CAS, `ComponentSet`. Seed data:
-    methane and water.
-  - Cloud environment `flowstead-engine` created for this repository (owner approved): allows `webbook.nist.gov`
-    (now reachable: task M1-9 unblocked) and `tpcloud.thermophys.com`.
-  - The owner's species page at tpcloud.thermophys.com could not be read: the site's Cloudflare protection blocks
-    automated access. Waiting for the owner to upload a saved copy or paste the list.
-- **Passing:** 12 `fs-components` tests (9 fixtures for the refusal rules), 7 `fs-units`, 23 `fs-numerics`; the
-  library tests also as wasm32. A deliberately broken data file failed the build. fmt and clippy clean.
+  - Component data table `data/components.csv` (D35) extended to the 62 compounds; CoolProp ideal-gas parts
+    converted to one form and checked against CoolProp (7e-16).
+  - M1-5: `data/compounds/*.toml` and `data/SOURCES.toml` generated from the table (D36); 44 compounds pass the
+    build check; coverage table `docs/DATA_COVERAGE.md`. Schema: `hf_ig_298_hysys` beside the literature value;
+    Cp forms `nasa9` and `sum`.
+  - Check report `data/components_check.md`: HYSYS ideal-gas Cp up to 3.1 % above NASA's (CO2 at 25 C), and the
+    known older HYSYS constants.
+- **Passing:** all tests (12 `fs-components`, 7 `fs-units`, 23 `fs-numerics`), native and wasm32; fmt, clippy.
+  CI green for M1-3 and M1-4.
 - **Failing:** nothing.
-- **Component data table (owner's task, 2026-11-13):** `data/components.csv` for the 18 batch-1 and R6
-  components, built by `data/tools/build_components.py` from NASA Glenn, IAPWS-95, CoolProp (Wikidata step written,
-  host not reachable here); check report `data/components_check.md`: 491 comparisons, 42 outside tolerance, 6 empty
-  cells with reasons (D35). Finding: HYSYS's ideal-gas Cp is up to 3.1 % above NASA's (CO2 at 25 C).
-- **CI:** green for M1-3 (run 43499937205) and M1-4 (run 43501628747).
-- **Not validated:** no thermodynamics yet.
-- **Waiting for the owner:** HYSYS_REQUESTS batch 2 (R7, R8, R9); the thermophys species list; PDFs of the papers
-  whose constants were written from memory (Peng-Robinson 1980; Hankinson-Thomson 1979; Thomson-Brobst-Hankinson
-  1982; Reid-Prausnitz-Poling 1987 App. A; Passut-Danner 1972), for tasks M2-7 and H-4.
+- **Not validated:** no thermodynamics yet. Wikidata step of the data script never run (host not allowed).
+- **Waiting for the owner:** Q12 (the 18 gaps; allowing `query.wikidata.org` in the environment settings when at
+  a computer); HYSYS batch 2 (R7, R8, R9); the thermophys species list; the five papers for M2-7 and H-4.
+- **Environment:** cloud environment `flowstead-engine` (NIST WebBook allowed; Wikidata not).
 
 ## Next step
 
-**[Opus] M1-5** (data entry for the 62 compounds of DATA_SOURCES section 4, from class A sources; coverage table),
-M1-6 (ideal-gas Cp, H, S), M1-9 (NIST cross-check, now reachable). The next [Fable] task is M2-3.
+**[Opus] M1-6** (ideal-gas Cp, H, S for all five Cp forms, analytic integrals; VALIDATION V002 to V006), then M1-7
+(IF-97 saturation), M1-8 (validation runner), M1-9 (NIST spot table). The next [Fable] task is M2-3.
 
 ## HYSYS parity tasks
 
@@ -59,7 +54,7 @@ VALIDATION when touched), commit, push.
 | M1-2 | [Opus] | **Done 2026-11-13.** `fs-numerics`: `consts`, `math` wrappers over `libm`, `cubic_real_roots` (THERMO-DESIGN 1.5), `lu_solve`, `cholesky_solve`, `modified_cholesky_solve`, `brent`, `safeguarded_newton`, `sum` | unit tests incl. cubic roots for 10 000 random coefficient sets against residual `< 1e-13`; liquid-like roots `Z ~ 1e-4` accurate to 1e-14 relative |
 | M1-3 | [Opus] | **Done 2026-11-13.** `fs-units` with all quantities and units of Flowstead's test-vector file | VALIDATION V001 passes with the vectors in `reference/flowstead/shared/units/test-vectors.json` |
 | M1-4 | [Opus] | **Done 2026-11-13.** `fs-components`: types, `build.rs` reading `data/compounds/*.toml`, `data/SOURCES.toml`, source and licence checks, `Database`, `ComponentSet`, aliases | build fails on a value without a source (test with a bad fixture) |
-| M1-5 | [Opus] | Data entry for the 62 compounds of DATA_SOURCES section 4 from class A sources; coverage table printed by the build; list of gaps reported to the owner | every value sourced; coverage table committed in `docs/DATA_COVERAGE.md` |
+| M1-5 | [Opus] | **Done 2026-11-13 for 44 of 62 (D36; 18 gaps: Q12).** Data entry for the 62 compounds of DATA_SOURCES section 4 from class A sources; coverage table printed by the build; list of gaps reported to the owner | every value sourced; coverage table committed in `docs/DATA_COVERAGE.md` |
 | M1-6 | [Opus] | `CpIdealGas` forms with analytic integrals (THERMO-DESIGN 6.1); `thermo::ideal` h and s on both bases (6.2) | V002 to V006 (a) pass |
 | M1-7 | [Opus] | IAPWS-IF97 Region 4 saturation equations as water's vapour-pressure equation | V007 passes |
 | M1-8 | [Opus] | `fs-validation`: case loader, runner for the targets that exist, `REPORT.md` writer, CI step | report generated and committed; CI fails on a blocking failure |
@@ -156,3 +151,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-13 | [Opus] | Q7, Q10, Q11 recorded (D31). M1-2 fs-numerics, tested native and wasm (D32). |
 | 2026-11-13 | [Opus] | Batch 1 archive stored. M1-3 fs-units; V001 passes (D33). |
 | 2026-11-13 | [Opus] | M1-4 fs-components with the data build check (D34); environment with NIST access. |
+| 2026-11-13 | [Opus] | components.csv from open sources (D35); M1-5: 44 compounds generated (D36). |

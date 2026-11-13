@@ -95,8 +95,11 @@ where the digits were obtained (which file, with which licence). Both must be ac
 - Sulfur compounds (3): Methyl mercaptan, Ethyl mercaptan, Carbon disulfide.
 - Refrigerants and others (4): R134a, Propylene glycol, Sulfolane, Nitrous oxide.
 
-For each compound the implementer fills the TOML file from the sources of section 3 and the build prints a
-coverage table (which properties have data, which are estimated, which are missing). A missing property is
+Status 2026-11-13 (task M1-5, DECISIONS D36): the TOML files are generated from `data/components.csv` (section 8)
+by `data/tools/generate_compounds.py`; 44 of the 62 are in the database; the coverage table and the 18 gaps are in
+`docs/DATA_COVERAGE.md`. The CAS numbers of the 18 compounds CoolProp does not have were typed from memory as
+identity keys and are marked to be verified against Wikidata (`data/tools/component_list.csv`, column
+`cas_origin`). A missing property is
 allowed; a property without a source is not. Compounds whose data cannot be completed from class A sources are
 reported to the owner with what is missing, not filled from a class C source.
 

@@ -624,6 +624,13 @@ Still open, for the owner:
   DATA_SOURCES plans), V024 run 2 with an agreed tolerance (proposed 0.0005 on phase fraction, 0.001 on
   composition, 0.5 % on density), run 1 with HYSYS inputs stays exact; (b) HYSYS's constants as a further
   exception, for 4-figure parity out of the box. Recommendation: (a).
+- **Q12. The 18 compounds without open critical constants** (DECISIONS D36): n-C13, n-C14, n-C16, n-C20,
+  1,3-butadiene, acetylene, methylcyclopentane, methylcyclohexane, MEG, DEG, TEG, MEA, DEA, MDEA, methyl and ethyl
+  mercaptan, CS2, sulfolane. Options: (a) Wikidata (CC0) for molar mass, formula, Tc, Pc, Tb, and the acentric
+  factor estimated by the Lee-Kesler vapour-pressure correlation (Lee and Kesler, AIChE J. 21 (1975) 510) from Tb,
+  Tc and Pc, marked as estimated; needs `query.wikidata.org` allowed in the environment. (b) Open-access (CC-BY)
+  papers per compound, slower. (c) Leave them out until a source is found. Recommendation: (a), with each
+  estimated acentric factor checked against the owner's HYSYS value where one exists.
 - **Q11. Water above Tr = 0.85:** answered 2026-11-13, general formula (D31). The question as it was asked: HYSYS uses m = 0.87865 where the general formula gives 0.87324 (+0.3 %
   in saturation pressure). Ship the general formula (recommended; no unexplained constant), or 0.87865 as an
   owner-approved exception.
