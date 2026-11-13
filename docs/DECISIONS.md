@@ -528,3 +528,33 @@ raw WebBook pages are not committed (NIST SRD is licence class B).
 **Choice to confirm.** Whether the raw WebBook responses may be archived in the repository (they are in the
 session's scratchpad only).
 **Check.** `python3 -I validation/reference/nist_webbook_check.py` reproduces the table.
+
+## D43. Hypothetical components (task M1-10, 2026-11-13)
+
+**Decision.** `fs_components::characterise` builds a compound from NBP, SG and MW (SI: K, kg/kmol; SG 60 F / 60
+F). Tc, Pc, MW by `PseudoMethod`: Riazi-Daubert 1987, Kesler-Lee 1976 (default) or Twu 1984. Vc by Twu for Twu,
+otherwise Riazi-Daubert 1980. Omega by `OmegaMethod`: Lee-Kesler (default: the 1975 vapour-pressure form up to
+Tbr = 0.8, the Kesler-Lee 1976 Watson-K form above) or Edmister 1958. A given Tc, Pc or omega overrides the
+estimate. Every estimated value has the method id as its `source` and is listed in `estimated`; given values have
+source `user`. `estimate_hypotheticals` gives Flowstead's `HypotheticalProperties` (incl. Watson K).
+`ComponentSet::push_hypothetical` adds the compound (ids from `u32::MAX` down; duplicate names refused).
+Hypotheticals have no ideal-gas Cp yet: ideal-gas h and s of a set holding one return the typed `MissingData`
+error (the Kesler-Lee 1976 Cp correlation is the follow-up).
+**Choices to confirm.** (1) No SG given: SG from Watson K = 12. (2) No NBP given: Tb solved from MW with the
+chosen method's MW correlation (first rise through MW on a 10 K grid from 200 K, then Brent). (3) Default methods
+Kesler-Lee and Lee-Kesler omega (HYSYS's own defaults for petroleum hypotheticals were not checked).
+**Not checked against the papers.** The coefficients were typed from the published forms without the papers open;
+task M2-7 checks them (THERMO-DESIGN preamble). One was already corrected in this task: the Riazi-Daubert 1980 Vc
+constants first entered were not the Vc correlation (Vc 150 times too large). Kesler-Lee MW gives 153.5 for
+n-decane (+7.9 %) and is the first suspect.
+**Check (n-decane, NBP 447.27 K, MW 142.28, SG 0.734586 from CoolProp 8.0.0; database Tc 617.70 K, Pc 2.1013
+MPa, omega 0.4884, Vc 0.6098 m3/kmol).**
+
+| Method | Tc | Pc | omega (Lee-Kesler / Edmister) | Vc | MW from Tb, SG |
+|---|---|---|---|---|---|
+| Kesler-Lee | -0.27 % | -2.68 % | +0.003 / -0.006 | -3.6 % | +7.9 % |
+| Twu | +0.24 % | +1.08 % | -0.007 / -0.015 | -2.0 % | -0.02 % |
+| Riazi-Daubert | +0.62 % | -2.84 % | **-0.047 / -0.054** | -3.6 % | +1.45 % |
+
+The done-when bands (Tc 1 %, Pc 3 %, omega 0.03) hold for Kesler-Lee and Twu with either omega method. Riazi-Daubert
+meets Tc and Pc but not omega; the deviation is pinned by the test, not hidden by a wider band.

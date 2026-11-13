@@ -208,6 +208,9 @@ pub struct HypotheticalSpec { pub name: String, pub nbp: Option<f64>, pub molar_
 pub enum PseudoMethod { RiaziDaubert, LeeKesler, Twu }
 /// Builds a compound from NBP / SG / MW; records which properties were estimated and by which correlation.
 pub fn characterise(spec: &HypotheticalSpec, method: PseudoMethod) -> Result<(Compound, Vec<Estimated>), ComponentError>;
+// As built (M1-10, D43): characterise(spec, Characterisation { critical: PseudoMethod, omega: OmegaMethod }, index)
+//   -> Result<Characterised { properties: HypotheticalProperties, compound, estimated }, HypotheticalError>;
+// estimate_hypotheticals(specs, how) -> Vec<Result<HypotheticalProperties, _>>; ComponentSet::push_hypothetical.
 ```
 
 `build.rs` reads `data/compounds/*.toml` and `data/kij/*.toml`, checks that every value names a source present in

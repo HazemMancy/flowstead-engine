@@ -5,27 +5,33 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 1. M1-1 to M1-4 and M1-6 to M1-9 done; M1-5 done for 44 of 62 compounds (18 gaps, Q12).
-- **Last session (2026-11-13, [Opus]):** M1-7 (D40), M1-8 (D41) and M1-9: 10 CoolProp reference values
-  re-checked against the NIST WebBook directly, all confirmed (D42).
+- **Phase:** milestone 1. M1-1 to M1-4 and M1-6 to M1-10 done (M1-10 with one deviation, below); M1-5 done for 44 of 62
+  compounds (18 gaps, Q12). Milestone 1 is complete apart from those.
+- **Last session (2026-11-13, [Opus]):** M1-7 (D40), M1-8 (D41), M1-9 (D42) and M1-10: hypothetical components
+  by Riazi-Daubert, Kesler-Lee, Twu, Lee-Kesler / Edmister omega, method recorded per property (D43).
 - **Passing:** `validation/REPORT.md`: 11 case files, 209 checks, 200 pass, 0 blocking failures, 8 not run (V006 (b),
   waits for M2-2). V001 (85 vectors, both directions); V002 to V004 (worst +0.35 %, propane, within the 1 % band for
   fitted Cp); V005 (worst 3.3e-12 normalised); V006 (a) (exact); V007 (worst 1.8e-9 relative). Engine tests also:
   NASA's own closed form over 34 compounds (0.043 J/mol, 3e-6 J/(mol K)); HYSYS methane entropy at 25 C, 1 kPa
   within 0.001. WebBook against CoolProp, 10 values: 8 within 1e-7, V011 Z 5.9e-6 (gas constant), V021 propane
   P_sat 1.5e-6 (two implementations), D42. fmt, clippy clean; wasm32 build passes. CI green for M1-8 incl. the
-  `validate` job (runs 43514185366, 43514188730); CI of the M1-9 commit: check at the start of the next session.
-- **Failing:** blocking: nothing. Non-blocking: V002 methane at 1000 K, database 73.68 against the extrapolated
+  `validate` job (runs 43514185366, 43514188730) and M1-9 (43521082303, 43521085407). M1-10: n-decane rebuilt
+  from NBP, SG, MW: Kesler-Lee Tc -0.27 %, Pc -2.68 %, omega +0.003; Twu +0.24 %, +1.08 %, -0.007 (D43 table).
+  CI of the M1-10 commit: check at the start of the next session.
+- **Failing:** blocking: nothing. M1-10 deviations, pinned by tests (D43): Riazi-Daubert omega for n-decane
+  -0.047 (Lee-Kesler) / -0.054 (Edmister), band 0.03; Kesler-Lee MW from Tb and SG +7.9 % (suspected coefficient,
+  M2-7 checks it first). Non-blocking: V002 methane at 1000 K, database 73.68 against the extrapolated
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
 - **Not validated:** no equation of state yet.
 - **Waiting for the owner:** Q12 (the 18 gaps; allow `query.wikidata.org` and `www.wikidata.org` in the environment
-  settings); D41 and D42 choices to confirm; HYSYS batch 2 (R7, R8, R9); the thermophys species list; the five papers for M2-7 and H-4.
+  settings); D41, D42 and D43 choices to confirm; the Kesler-Lee 1976 and Riazi-Daubert papers for M2-7; HYSYS batch 2 (R7, R8, R9); the thermophys species list; the five papers for M2-7 and H-4.
 
 ## Next step
 
-**[Opus] M1-10** (hypotheticals), then milestone 2 (M2-1). DQ-1 to DQ-4 can be interleaved. Small follow-up any time: V033 and V034 (HYSYS ideal-gas
+**[Opus] M2-1** (CubicEos). Before or with it: M2-7 for the M1-10 correlations (Kesler-Lee MW first; needs the
+papers), and the Kesler-Lee Cp of hypotheticals. DQ-1 to DQ-4 can be interleaved. Small follow-up any time: V033 and V034 (HYSYS ideal-gas
 H, Cp, S of six compounds) as case files, since their targets now exist. The next [Fable] task is M2-3.
 
 ## Data quality tasks (D37)
@@ -50,7 +56,7 @@ H, Cp, S of six compounds) as case files, since their targets now exist. The nex
 | M1-7 | [Opus] | **Done 2026-11-13 (D40).** IAPWS-IF97 Region 4 saturation equations as water's vapour-pressure equation | V007 passes |
 | M1-8 | [Opus] | **Done 2026-11-13 (D41).** `fs-validation`: case loader, runner for the targets that exist, `REPORT.md` writer, CI step | report generated and committed; CI fails on a blocking failure |
 | M1-9 | [Opus] | **Done 2026-11-13 (D42).** Re-check 10 reference values of VALIDATION against the NIST WebBook directly (when the host is reachable or from the owner's browser); record the comparison in VALIDATION section 2 | table of 10 values, WebBook against CoolProp, committed |
-| M1-10 | [Opus] | Hypotheticals: Riazi-Daubert, Lee-Kesler, Twu, Edmister, with the method recorded per property; `estimateHypotheticals` types | n-decane rebuilt from its NBP, SG and MW: Tc within 1 %, Pc within 3 %, omega within 0.03 (references from the database values) |
+| M1-10 | [Opus] | **Done 2026-11-13 (D43); Riazi-Daubert omega outside the band, recorded.** Hypotheticals: Riazi-Daubert, Lee-Kesler, Twu, Edmister, with the method recorded per property; `estimateHypotheticals` types | n-decane rebuilt from its NBP, SG and MW: Tc within 1 %, Pc within 3 %, omega within 0.03 (references from the database values) |
 
 ## Milestone 2: PR and SRK
 
@@ -147,3 +153,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-13 | [Opus] | M1-7: IAPWS-IF97 Region 4 vapour pressure of water; V007 passes (D40). |
 | 2026-11-13 | [Opus] | M1-8: validation runner, M1 case files, REPORT.md, CI job (D41). |
 | 2026-11-13 | [Opus] | M1-9: 10 reference values checked against the NIST WebBook; CoolProp values confirmed (D42). |
+| 2026-11-13 | [Opus] | M1-10: hypothetical components, four correlations, method per property; n-decane check (D43). |

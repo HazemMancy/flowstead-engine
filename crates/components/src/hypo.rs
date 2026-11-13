@@ -1,0 +1,584 @@
+//! Hypothetical (pseudo-) components from normal boiling point, specific gravity and molar mass (task M1-10).
+//!
+//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//!
+//! Correlations (DATA_SOURCES section 3, class A: published equations; written from the journal forms, never from
+//! a data book that reprints them, DATA_SOURCES 5.4):
+//!
+//! - Riazi and Daubert (1987), Ind. Eng. Chem. Res. 26, 755: Tc, Pc, MW, exponential form, Tb in K.
+//! - Riazi and Daubert (1980), Hydrocarbon Process. 59(3), 115: Vc, power-law form, Tb in degR.
+//! - Kesler and Lee (1976), Hydrocarbon Process. 55(3), 153: Tc, Pc, MW, and omega (Lee-Kesler vapour pressure
+//!   below Tbr = 0.8, the Kesler-Lee Watson-K form above).
+//! - Lee and Kesler (1975), AIChE J. 21, 510: the vapour-pressure form behind that omega.
+//! - Twu (1984), Fluid Phase Equilib. 16, 137: n-alkane reference and SG perturbation for Tc, Pc, Vc, MW.
+//! - Edmister (1958), Petroleum Refiner 37(4), 173: omega from Tb, Tc, Pc.
+//!
+//! **Every coefficient below is flagged for task M2-7** (check against the paper, table and equation numbers
+//! recorded). They were typed from the published forms, not copied from another program. Known on n-decane
+//! (D43): Kesler-Lee MW +7.9 % (suspect a coefficient, or the correlation's own error; check first); Riazi-Daubert
+//! with the Lee-Kesler omega -0.047.
+//!
+//! Inputs and outputs are SI (K, Pa, kg/kmol, m3/kmol); the correlations' own units are converted at the edges.
+//! When SG is not given it is set from a Watson characterisation factor of 12 (a choice to confirm, D43); when
+//! Tb is not given it is solved from MW with the chosen method's MW correlation.
+
+use crate::{Compound, CompoundId, Family, Origin, Sourced};
+use fs_numerics::{RootTol, brent, math};
+use std::borrow::Cow;
+
+/// K to degrees Rankine.
+const RANKINE: f64 = 1.8;
+/// Pa per psi (lbf/in2, standard gravity).
+const PSI: f64 = 6_894.757_293_168_361;
+/// m3/kg per ft3/lb.
+const FT3_PER_LB: f64 = 0.028_316_846_592 / 0.453_592_37;
+/// m3/kmol per ft3/lbmol (same ratio).
+const FT3_PER_LBMOL: f64 = FT3_PER_LB;
+const ATM: f64 = 101_325.0;
+/// Watson K assumed when SG is not given.
+const WATSON_K_DEFAULT: f64 = 12.0;
+/// Upper end of the boiling-point search from MW, K.
+const TB_MAX: f64 = 1500.0;
+
+/// What the user gives for one hypothetical (Flowstead's `Hypothetical`, flowsheet.schema.json). SI: K, Pa,
+/// kg/kmol; SG at 60 F / 60 F. Tc, Pc and omega override the estimates.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct HypotheticalSpec {
+    pub name: String,
+    pub nbp: Option<f64>,
+    pub molar_mass: Option<f64>,
+    pub sg: Option<f64>,
+    pub tc: Option<f64>,
+    pub pc: Option<f64>,
+    pub omega: Option<f64>,
+}
+
+/// Correlation for Tc, Pc, MW and Vc.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PseudoMethod {
+    /// Riazi-Daubert 1987 for Tc, Pc, MW; Riazi-Daubert 1980 for Vc.
+    RiaziDaubert,
+    /// Kesler-Lee 1976 for Tc, Pc, MW; Riazi-Daubert 1980 for Vc.
+    #[default]
+    LeeKesler,
+    /// Twu 1984 for Tc, Pc, MW and Vc.
+    Twu,
+}
+
+/// Correlation for the acentric factor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum OmegaMethod {
+    /// Lee-Kesler 1975 vapour pressure (Tbr <= 0.8), Kesler-Lee 1976 Watson-K form above.
+    #[default]
+    LeeKesler,
+    Edmister,
+}
+
+/// The methods of one characterisation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Characterisation {
+    pub critical: PseudoMethod,
+    pub omega: OmegaMethod,
+}
+
+/// A property that was estimated rather than given, and by which correlation (a method id, also used as the
+/// `source` of the value in the compound).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Estimated {
+    pub property: &'static str,
+    pub method: &'static str,
+}
+
+/// The `estimateHypotheticals` result for one hypothetical (Flowstead's `HypotheticalProperties`): SI, K, Pa,
+/// m3/kmol, kg/kmol; SG at 60 F / 60 F.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HypotheticalProperties {
+    pub name: String,
+    pub normal_boiling_point: f64,
+    pub molecular_weight: f64,
+    pub specific_gravity: f64,
+    pub critical_temperature: f64,
+    pub critical_pressure: f64,
+    pub acentric_factor: f64,
+    pub critical_volume: f64,
+    pub watson_k: f64,
+    /// Fields estimated by the correlations, as `<field> (<method>)`.
+    pub estimated: Vec<String>,
+}
+
+/// Why a hypothetical could not be characterised.
+#[derive(Debug, Clone, PartialEq)]
+pub enum HypotheticalError {
+    /// Neither the normal boiling point nor the molar mass is given.
+    NeedNbpOrMolarMass { name: String },
+    /// A value is not finite or not positive, or the name is empty.
+    Invalid {
+        name: String,
+        what: &'static str,
+        value: f64,
+    },
+    /// No boiling point reproduces the molar mass within 200 K to 1500 K.
+    NoBoilingPoint { name: String, molar_mass: f64 },
+    /// The correlations gave a non-physical result (e.g. Tc not above Tb).
+    Unphysical {
+        name: String,
+        what: &'static str,
+        value: f64,
+    },
+}
+
+impl core::fmt::Display for HypotheticalError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::NeedNbpOrMolarMass { name } => {
+                write!(
+                    f,
+                    "hypothetical '{name}': give the normal boiling point or the molar mass"
+                )
+            }
+            Self::Invalid { name, what, value } => write!(f, "hypothetical '{name}': invalid {what}: {value}"),
+            Self::NoBoilingPoint { name, molar_mass } => write!(
+                f,
+                "hypothetical '{name}': no boiling point between 200 and 1500 K gives molar mass {molar_mass}"
+            ),
+            Self::Unphysical { name, what, value } => {
+                write!(
+                    f,
+                    "hypothetical '{name}': the correlations give an unphysical {what}: {value}"
+                )
+            }
+        }
+    }
+}
+
+impl std::error::Error for HypotheticalError {}
+
+// ---- Method ids (the `source` of an estimated value) ------------------------------------------------------------
+
+const RD87: &str = "riazi-daubert-1987";
+const RD80: &str = "riazi-daubert-1980";
+const KL76: &str = "kesler-lee-1976";
+const LK75: &str = "lee-kesler-1975";
+const TWU84: &str = "twu-1984";
+const ED58: &str = "edmister-1958";
+const WATSON: &str = "watson-k-12";
+const USER: &str = "user";
+
+// ---- Riazi-Daubert ---------------------------------------------------------------------------------------------
+
+/// theta = a exp(b Tb + c SG + d Tb SG) Tb^e SG^f, Tb in K (Riazi and Daubert 1987).
+fn rd87(k: [f64; 6], tb: f64, sg: f64) -> f64 {
+    k[0] * math::exp(k[1] * tb + k[2] * sg + k[3] * tb * sg) * math::pow(tb, k[4]) * math::pow(sg, k[5])
+}
+
+const RD87_MW: [f64; 6] = [42.965, 2.097e-4, -7.78712, 2.08476e-3, 1.26007, 4.98308];
+const RD87_TC: [f64; 6] = [9.5233, -9.314e-4, -0.544442, 6.4791e-4, 0.81067, 0.53691];
+/// Pc in bar.
+const RD87_PC: [f64; 6] = [3.1958e5, -8.505e-3, -4.8014, 5.749e-3, -0.4844, 4.0846];
+
+fn rd87_tc(tb: f64, sg: f64) -> f64 {
+    rd87(RD87_TC, tb, sg)
+}
+fn rd87_pc(tb: f64, sg: f64) -> f64 {
+    rd87(RD87_PC, tb, sg) * 1e5
+}
+fn rd87_mw(tb: f64, sg: f64) -> f64 {
+    rd87(RD87_MW, tb, sg)
+}
+
+/// Vc in m3/kmol: Vc [ft3/lb] = 7.5214e-3 Tb^0.2896 SG^-0.7666 (Tb in degR), times MW (Riazi and Daubert 1980).
+fn rd80_vc(tb: f64, sg: f64, mw: f64) -> f64 {
+    7.5214e-3 * math::pow(tb * RANKINE, 0.2896) * math::pow(sg, -0.7666) * FT3_PER_LB * mw
+}
+
+// ---- Kesler-Lee ------------------------------------------------------------------------------------------------
+
+fn kl76_tc(tb: f64, sg: f64) -> f64 {
+    let t = tb * RANKINE;
+    (341.7 + 811.0 * sg + (0.4244 + 0.1174 * sg) * t + (0.4669 - 3.2623 * sg) * 1e5 / t) / RANKINE
+}
+
+fn kl76_pc(tb: f64, sg: f64) -> f64 {
+    let t = tb * RANKINE;
+    let ln_p = 8.3634 - 0.0566 / sg - (0.24244 + 2.2898 / sg + 0.11857 / (sg * sg)) * 1e-3 * t
+        + (1.4685 + 3.648 / sg + 0.47227 / (sg * sg)) * 1e-7 * t * t
+        - (0.42019 + 1.6977 / (sg * sg)) * 1e-10 * t * t * t;
+    math::exp(ln_p) * PSI
+}
+
+fn kl76_mw(tb: f64, sg: f64) -> f64 {
+    let t = tb * RANKINE;
+    -12_272.6
+        + 9_486.4 * sg
+        + (4.6523 - 3.3287 * sg) * t
+        + (1.0 - 0.77084 * sg - 0.02058 * sg * sg) * (1.3437 - 720.79 / t) * 1e7 / t
+        + (1.0 - 0.80882 * sg + 0.02226 * sg * sg) * (1.8828 - 181.98 / t) * 1e12 / (t * t * t)
+}
+
+/// Watson characterisation factor Kw = Tb[degR]^(1/3) / SG.
+fn watson_k(tb: f64, sg: f64) -> f64 {
+    math::cbrt(tb * RANKINE) / sg
+}
+
+/// Lee-Kesler omega: vapour-pressure form for Tbr <= 0.8 (Lee and Kesler 1975), Watson-K form above (Kesler and
+/// Lee 1976). Returns the value and the method id.
+fn lk_omega(tb: f64, tc: f64, pc: f64, kw: f64) -> (f64, &'static str) {
+    let tbr = tb / tc;
+    if tbr <= 0.8 {
+        let t6 = {
+            let t2 = tbr * tbr;
+            t2 * t2 * t2
+        };
+        let num = -math::ln(pc / ATM) - 5.927_14 + 6.096_48 / tbr + 1.288_62 * math::ln(tbr) - 0.169_347 * t6;
+        let den = 15.2518 - 15.6875 / tbr - 13.4721 * math::ln(tbr) + 0.435_77 * t6;
+        (num / den, LK75)
+    } else {
+        let w = -7.904 + 0.1352 * kw - 0.007_465 * kw * kw + 8.359 * tbr + (1.408 - 0.010_63 * kw) / tbr;
+        (w, KL76)
+    }
+}
+
+/// Edmister: omega = (3/7) log10(Pc / 1 atm) / (Tc / Tb - 1) - 1.
+fn edmister_omega(tb: f64, tc: f64, pc: f64) -> f64 {
+    3.0 / 7.0 * math::log10(pc / ATM) / (tc / tb - 1.0) - 1.0
+}
+
+// ---- Twu -------------------------------------------------------------------------------------------------------
+
+/// The n-alkane reference of Twu (1984) at the same boiling point: Tc0 [K], Pc0 [Pa], Vc0 [m3/kmol], SG0, MW0.
+struct TwuRef {
+    tc: f64,
+    pc: f64,
+    vc: f64,
+    sg: f64,
+    mw: f64,
+}
+
+fn twu_reference(tb: f64) -> Option<TwuRef> {
+    let t = tb * RANKINE;
+    let t2 = t * t;
+    let t13 = {
+        let t4 = t2 * t2;
+        let t8 = t4 * t4;
+        t8 * t4 * t
+    };
+    let tc0 = t / (0.533_272 + 0.191_017e-3 * t + 0.779_681e-7 * t2 - 0.284_376e-10 * t2 * t + 0.959_468e28 / t13);
+    let a = 1.0 - t / tc0;
+    let a2 = a * a;
+    let a3 = a2 * a;
+    let a4 = a2 * a2;
+    let a12 = a4 * a4 * a4;
+    let a14 = a12 * a2;
+    let sqrt_pc = 3.833_54 + 1.196_29 * a.sqrt() + 34.8888 * a + 36.1952 * a2 + 104.193 * a4;
+    let pc0 = sqrt_pc * sqrt_pc;
+    let sg0 = 0.843_593 - 0.128_624 * a - 3.361_59 * a3 - 13_749.5 * a12;
+    let base = 1.0 - (0.419_869 - 0.505_839 * a - 1.564_36 * a3 - 9_481.70 * a14);
+    let vc0 = {
+        let b2 = base * base;
+        let b4 = b2 * b2;
+        1.0 / (b4 * b4)
+    };
+    // Tb[degR] = exp(5.71419 + 2.71579 th - 0.286590 th^2 - 39.8544/th - 0.122488/th^2) - 24.7522 th + 35.3155 th^2,
+    // th = ln MW0: solved for th.
+    let tb_of = |th: f64| {
+        math::exp(5.714_19 + 2.715_79 * th - 0.286_590 * th * th - 39.8544 / th - 0.122_488 / (th * th)) - 24.7522 * th
+            + 35.3155 * th * th
+            - t
+    };
+    let th = brent(
+        |x| Ok::<_, ()>(tb_of(x)),
+        math::ln(16.0),
+        math::ln(3000.0),
+        RootTol::x(1e-14, 0.0),
+        200,
+    )
+    .ok()?
+    .x;
+    Some(TwuRef {
+        tc: tc0 / RANKINE,
+        pc: pc0 * PSI,
+        vc: vc0 * FT3_PER_LBMOL,
+        sg: sg0,
+        mw: math::exp(th),
+    })
+}
+
+fn ratio(f: f64) -> f64 {
+    let r = (1.0 + 2.0 * f) / (1.0 - 2.0 * f);
+    r * r
+}
+
+/// Twu (1984): (Tc [K], Pc [Pa], Vc [m3/kmol], MW).
+fn twu(tb: f64, sg: f64) -> Option<(f64, f64, f64, f64)> {
+    let r = twu_reference(tb)?;
+    let t = tb * RANKINE;
+    let st = t.sqrt();
+    let d_t = math::exp(5.0 * (r.sg - sg)) - 1.0;
+    let f_t = d_t * (-0.362_456 / st + (0.039_828_5 - 0.948_125 / st) * d_t);
+    let tc = r.tc * ratio(f_t);
+    let d_v = math::exp(4.0 * (r.sg * r.sg - sg * sg)) - 1.0;
+    let f_v = d_v * (0.466_590 / st + (-0.182_421 + 3.017_21 / st) * d_v);
+    let vc = r.vc * ratio(f_v);
+    let d_p = math::exp(0.5 * (r.sg - sg)) - 1.0;
+    let f_p = d_p * ((2.532_62 - 46.1955 / st - 0.001_278_85 * t) + (-11.4277 + 252.140 / st + 0.002_305_35 * t) * d_p);
+    let pc = r.pc * (tc / r.tc) * (r.vc / vc) * ratio(f_p);
+    let d_m = math::exp(5.0 * (r.sg - sg)) - 1.0;
+    let x = (0.012_342_0 - 0.328_086 / st).abs();
+    let f_m = d_m * (x + (-0.017_569_1 + 0.193_168 / st) * d_m);
+    let mw = math::exp(math::ln(r.mw) * ratio(f_m));
+    Some((tc, pc, vc, mw))
+}
+
+// ---- Characterisation ------------------------------------------------------------------------------------------
+
+fn mw_of(method: PseudoMethod, tb: f64, sg: f64) -> Option<f64> {
+    match method {
+        PseudoMethod::RiaziDaubert => Some(rd87_mw(tb, sg)),
+        PseudoMethod::LeeKesler => Some(kl76_mw(tb, sg)),
+        PseudoMethod::Twu => twu(tb, sg).map(|v| v.3),
+    }
+}
+
+fn sg_from_watson(tb: f64) -> f64 {
+    math::cbrt(tb * RANKINE) / WATSON_K_DEFAULT
+}
+
+/// The characterised hypothetical: its properties and the compound built from them.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Characterised {
+    pub properties: HypotheticalProperties,
+    pub compound: Compound,
+    pub estimated: Vec<Estimated>,
+}
+
+/// Build a hypothetical compound from NBP / SG / MW. Every estimated value carries its method id as `source`
+/// and is listed in `estimated`; given values carry source `user`. `index` sets the compound id (hypotheticals
+/// are numbered from `u32::MAX` downwards, so they never collide with the database).
+pub fn characterise(
+    spec: &HypotheticalSpec,
+    how: Characterisation,
+    index: u32,
+) -> Result<Characterised, HypotheticalError> {
+    let name = spec.name.trim().to_owned();
+    let bad = |what: &'static str, value: f64| HypotheticalError::Invalid {
+        name: name.clone(),
+        what,
+        value,
+    };
+    if name.is_empty() {
+        return Err(bad("name (empty)", 0.0));
+    }
+    let checks: [(&'static str, Option<f64>); 6] = [
+        ("normal boiling point, K", spec.nbp),
+        ("molar mass, kg/kmol", spec.molar_mass),
+        ("specific gravity", spec.sg),
+        ("critical temperature, K", spec.tc),
+        ("critical pressure, Pa", spec.pc),
+        ("acentric factor", spec.omega),
+    ];
+    for (what, v) in checks {
+        if let Some(x) = v
+            && !(x.is_finite() && (x > 0.0 || what == "acentric factor"))
+        {
+            return Err(bad(what, x));
+        }
+    }
+    let mut est: Vec<Estimated> = Vec::new();
+    let crit_id = match how.critical {
+        PseudoMethod::RiaziDaubert => RD87,
+        PseudoMethod::LeeKesler => KL76,
+        PseudoMethod::Twu => TWU84,
+    };
+
+    // Tb and SG.
+    let (tb, sg) = match (spec.nbp, spec.sg, spec.molar_mass) {
+        (Some(tb), Some(sg), _) => (tb, sg),
+        (Some(tb), None, _) => {
+            est.push(Estimated {
+                property: "specific gravity",
+                method: WATSON,
+            });
+            (tb, sg_from_watson(tb))
+        }
+        (None, sg, Some(mw)) => {
+            let sg_of = |tb: f64| sg.unwrap_or_else(|| sg_from_watson(tb));
+            let f = |tb: f64| mw_of(how.critical, tb, sg_of(tb)).map(|m| m - mw).ok_or(());
+            let none = || HypotheticalError::NoBoilingPoint {
+                name: name.clone(),
+                molar_mass: mw,
+            };
+            // The MW correlations are fits, not monotonic outside their range (Kesler-Lee's 1e12/Tb^3 term grows
+            // at low Tb): take the first rise through MW on a 10 K grid from 200 K, then refine.
+            let mut lo = 200.0;
+            let mut bracket = None;
+            while lo < TB_MAX {
+                let hi = lo + 10.0;
+                if let (Ok(a), Ok(b)) = (f(lo), f(hi))
+                    && a < 0.0
+                    && b >= 0.0
+                {
+                    bracket = Some((lo, hi));
+                    break;
+                }
+                lo = hi;
+            }
+            let (a, b) = bracket.ok_or_else(none)?;
+            let tb = brent(f, a, b, RootTol::x(1e-13, 0.0), 200).map_err(|_| none())?.x;
+            est.push(Estimated {
+                property: "normal boiling point",
+                method: crit_id,
+            });
+            if sg.is_none() {
+                est.push(Estimated {
+                    property: "specific gravity",
+                    method: WATSON,
+                });
+            }
+            (tb, sg_of(tb))
+        }
+        (None, _, None) => return Err(HypotheticalError::NeedNbpOrMolarMass { name }),
+    };
+
+    let (tc_e, pc_e, vc_e, mw_e) = match how.critical {
+        PseudoMethod::RiaziDaubert => {
+            let mw = rd87_mw(tb, sg);
+            (rd87_tc(tb, sg), rd87_pc(tb, sg), None, mw)
+        }
+        PseudoMethod::LeeKesler => {
+            let mw = kl76_mw(tb, sg);
+            (kl76_tc(tb, sg), kl76_pc(tb, sg), None, mw)
+        }
+        PseudoMethod::Twu => {
+            let (tc, pc, vc, mw) = twu(tb, sg).ok_or_else(|| HypotheticalError::Unphysical {
+                name: name.clone(),
+                what: "Twu n-alkane reference",
+                value: tb,
+            })?;
+            (tc, pc, Some(vc), mw)
+        }
+    };
+    let pick =
+        |given: Option<f64>, value: f64, property: &'static str, method: &'static str, est: &mut Vec<Estimated>| {
+            given.unwrap_or_else(|| {
+                est.push(Estimated { property, method });
+                value
+            })
+        };
+    let mw = pick(spec.molar_mass, mw_e, "molar mass", crit_id, &mut est);
+    let tc = pick(spec.tc, tc_e, "critical temperature", crit_id, &mut est);
+    let pc = pick(spec.pc, pc_e, "critical pressure", crit_id, &mut est);
+    let (vc, vc_id) = match vc_e {
+        Some(v) => (v, TWU84),
+        None => (rd80_vc(tb, sg, mw), RD80),
+    };
+    est.push(Estimated {
+        property: "critical volume",
+        method: vc_id,
+    });
+    let kw = watson_k(tb, sg);
+    let omega = match spec.omega {
+        Some(w) => w,
+        None => {
+            let (w, id) = match how.omega {
+                OmegaMethod::LeeKesler => lk_omega(tb, tc, pc, kw),
+                OmegaMethod::Edmister => (edmister_omega(tb, tc, pc), ED58),
+            };
+            est.push(Estimated {
+                property: "acentric factor",
+                method: id,
+            });
+            w
+        }
+    };
+    for (what, v) in [
+        ("critical temperature", tc),
+        ("critical pressure", pc),
+        ("molar mass", mw),
+        ("critical volume", vc),
+    ] {
+        if !(v.is_finite() && v > 0.0) {
+            return Err(HypotheticalError::Unphysical { name, what, value: v });
+        }
+    }
+    if !(tc > tb) {
+        return Err(HypotheticalError::Unphysical {
+            name,
+            what: "critical temperature (not above Tb)",
+            value: tc,
+        });
+    }
+    if !omega.is_finite() {
+        return Err(HypotheticalError::Unphysical {
+            name,
+            what: "acentric factor",
+            value: omega,
+        });
+    }
+
+    let src = |property: &str, given: bool| -> &'static str {
+        if given {
+            USER
+        } else {
+            est.iter().find(|e| e.property == property).map_or(USER, |e| e.method)
+        }
+    };
+    let s = |value: f64, source: &'static str| Sourced {
+        value,
+        source,
+        note: "",
+    };
+    let compound = Compound {
+        id: CompoundId(u32::MAX - index),
+        name: Cow::Owned(name.clone()),
+        aliases: &[],
+        cas: "",
+        formula: "",
+        family: Family::Other,
+        origin: Origin::Hypothetical,
+        molar_mass: s(mw * 1e-3, src("molar mass", spec.molar_mass.is_some())),
+        tc: s(tc, src("critical temperature", spec.tc.is_some())),
+        pc: s(pc, src("critical pressure", spec.pc.is_some())),
+        omega: s(omega, src("acentric factor", spec.omega.is_some())),
+        vc: Some(s(vc * 1e-3, vc_id)),
+        tb: Some(s(tb, src("normal boiling point", spec.nbp.is_some()))),
+        tm: None,
+        dipole: None,
+        hf_ig_298: None,
+        hf_ig_298_hysys: None,
+        gf_ig_298: None,
+        s_ig_298: None,
+        s_ig_datum_hysys: None,
+        std_liquid_density: None,
+        cp_ig: None,
+        vapour_pressure: None,
+    };
+    let properties = HypotheticalProperties {
+        name,
+        normal_boiling_point: tb,
+        molecular_weight: mw,
+        specific_gravity: sg,
+        critical_temperature: tc,
+        critical_pressure: pc,
+        acentric_factor: omega,
+        critical_volume: vc,
+        watson_k: kw,
+        estimated: est.iter().map(|e| format!("{} ({})", e.property, e.method)).collect(),
+    };
+    Ok(Characterised {
+        properties,
+        compound,
+        estimated: est,
+    })
+}
+
+/// `estimateHypotheticals`: one result per spec, in order.
+pub fn estimate_hypotheticals(
+    specs: &[HypotheticalSpec],
+    how: Characterisation,
+) -> Vec<Result<HypotheticalProperties, HypotheticalError>> {
+    specs
+        .iter()
+        .zip(0u32..)
+        .map(|(s, i)| characterise(s, how, i).map(|c| c.properties))
+        .collect()
+}

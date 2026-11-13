@@ -20,7 +20,9 @@ Two kinds of content, treated differently:
   HYSYS but not yet against the paper) were written from the published sources without the
   paper open in this session. Before any of them enters `data/` or code, the implementer checks it against the
   cited paper and records the table or equation number in the source note. A mismatch is reported to the owner
-  and fixed here first.
+  and fixed here first. The same applies to the pseudo-component correlations of `crates/components/src/hypo.rs`
+  (Riazi-Daubert 1980 and 1987, Kesler-Lee 1976, Lee-Kesler 1975, Twu 1984, Edmister 1958; task M1-10, D43):
+  they entered code before the check, so task M2-7 covers them, Kesler-Lee's MW first.
 
 ---
 

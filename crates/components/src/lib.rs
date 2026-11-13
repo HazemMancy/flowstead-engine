@@ -168,7 +168,13 @@ pub struct Compound {
 }
 
 mod cp;
+mod hypo;
 mod vp;
+
+pub use hypo::{
+    Characterisation, Characterised, Estimated, HypotheticalError, HypotheticalProperties, HypotheticalSpec,
+    OmegaMethod, PseudoMethod, characterise, estimate_hypotheticals,
+};
 
 mod generated {
     #[allow(unused_imports, reason = "which types the generated table needs depends on the data")]
@@ -267,7 +273,20 @@ pub struct ComponentSet {
 }
 
 impl ComponentSet {
-    /// From names, aliases or CAS numbers. Hypothetical components join with task M1-10.
+    /// Append a hypothetical compound (from [`characterise`]). Its name must not match a compound already in the
+    /// set by any of its names.
+    pub fn push_hypothetical(&mut self, c: Compound) -> Result<(), ComponentError> {
+        if self.index_of(&c.name).is_some() {
+            return Err(ComponentError::Duplicate {
+                name: c.name.into_owned(),
+            });
+        }
+        self.requested.push(c.name.to_string());
+        self.compounds.push(c);
+        Ok(())
+    }
+
+    /// From names, aliases or CAS numbers; hypotheticals are added with [`ComponentSet::push_hypothetical`].
     pub fn from_names(db: &Database, names: &[&str]) -> Result<Self, ComponentError> {
         if names.is_empty() {
             return Err(ComponentError::Empty);
