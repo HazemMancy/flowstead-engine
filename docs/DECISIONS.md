@@ -515,3 +515,16 @@ Setzmann-Wagner value and fails at 1.2 % (V002 amendment). V006 (b) is split int
 blocking, not run until `thermo.phase_props` (M2-2).
 **Check.** 11 case files, 209 checks: 200 pass, 1 non-blocking fail, 8 not run, 0 blocking failures; fixture
 tests show a wrong blocking value gives a blocking failure (exit 1) and a stale report exit 3.
+
+## D42. The CoolProp reference values checked against the NIST WebBook (task M1-9, 2026-11-13; closes D13)
+
+**Decision.** The "reference EOS via CoolProp 8.0.0" values of VALIDATION stay as they are. Ten of them (V009 to
+V014, V021, V022: density, Cp, speed of sound, Joule-Thomson, Z, saturation pressure; methane, ethane, propane,
+CO2) were compared with the WebBook (fluid.cgi, 12 digits). Eight agree within 1e-7 relative, the rounding of the
+printed digits. Z of V011 differs by 5.9e-6 because of the gas constant used to form Z from density (the equation's
+8.31451 against CODATA). Propane's saturation pressure at 300 K differs by 1.5 Pa (1.5e-6) between the two
+implementations of the same equation. The table is in VALIDATION section 2. Only the compared numbers are quoted;
+raw WebBook pages are not committed (NIST SRD is licence class B).
+**Choice to confirm.** Whether the raw WebBook responses may be archived in the repository (they are in the
+session's scratchpad only).
+**Check.** `python3 -I validation/reference/nist_webbook_check.py` reproduces the table.

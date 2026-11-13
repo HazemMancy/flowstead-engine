@@ -34,8 +34,29 @@ pass. Where Peng-Robinson is 20 % off (heat capacity of CO2 near its critical po
   nitrogen (Span et al. 2000), water (IAPWS-95, Wagner and Pruss 2002), natural-gas mixtures (GERG-2008, Kunz and
   Wagner 2012). These are the same equations the NIST Chemistry WebBook uses for these fluids. The WebBook itself
   could not be reached from the session that wrote this file (host blocked), so the values are labelled
-  "reference EOS via CoolProp 8.0.0". Task M1-9 in `docs/STATUS.md` re-checks a sample against the WebBook
-  directly.
+  "reference EOS via CoolProp 8.0.0". Task M1-9 re-checked 10 of them against the WebBook directly (2026-11-13,
+  table below): all agree within 1e-7 relative except two explained differences, so the CoolProp values stand.
+
+  | Case | Fluid, state | Property | WebBook (SRD 69) | CoolProp 8.0.0 (this file) | Difference, rel |
+  |---|---|---|---|---|---|
+  | V009 | methane, 300 K, 5 MPa | density, kg/m3 | 34.97171363 | 34.97171 | -1.0e-7 |
+  | V009 | methane, 300 K, 5 MPa | Cp, J/(mol K) | 41.23421381 | 41.23421 | -9.2e-8 |
+  | V009 | methane, 300 K, 5 MPa | speed of sound, m/s | 439.2547424 | 439.2547 | -9.6e-8 |
+  | V009 | methane, 300 K, 5 MPa | Joule-Thomson, K/Pa | 3.942829492e-6 | 3.942829e-6 | -1.2e-7 |
+  | V010 | methane, 200 K, 5 MPa | Cp, J/(mol K) | 116.6726536 | 116.67265 | -3.1e-8 |
+  | V011 | methane, 250 K, 10 MPa | Z | 0.6864990302 (1) | 0.686495 | -5.9e-6 |
+  | V012 | ethane, 300 K, 3 MPa | speed of sound, m/s | 254.1104059 | 254.1104 | -2.3e-8 |
+  | V014 | carbon dioxide, 320 K, 10 MPa | Cp, J/(mol K) | 335.2444526 | 335.24445 | -7.6e-9 |
+  | V021 | propane, saturation at 300 K | pressure, Pa | 997681.1563 (2) | 997682.62 | +1.5e-6 |
+  | V022 | carbon dioxide, saturation at 280 K | pressure, Pa | 4160739.119 | 4160739.12 | +2.4e-10 |
+
+  Differences up to about 1e-7 are the rounding of the digits printed here. (1) The WebBook gives density; Z was
+  computed with R = 8.314462618. CoolProp's Z uses the methane equation's own R = 8.31451, and the WebBook density
+  with that R gives 0.6864951: the difference is the gas constant, not the equation. (2) CoolProp 8.0.0 gives
+  997682.6202 Pa again (re-run 2026-11-13); the two implementations of Lemmon et al. (2009) differ by 1.5 Pa,
+  probably through their gas constants (CoolProp uses the paper's 8.314472; 1.1e-6 apart). Immaterial against
+  V021's 0.5 % band; not changed. Script: `validation/reference/nist_webbook_check.py` (fluid.cgi, 12 digits; the
+  URLs are in the script). Raw pages are not committed (licence class B, DATA_SOURCES 5.1).
 - **IAPWS-IF97**: computer-program verification values printed in the release (Tables 5, 15, 33, 35).
 - **Flowstead benchmarks**: `benchmarks/*/expected.json` in `HazemMancy/Flowstead`, values recorded from the
   DWSIM-based engine (their `source` is `engine-provisional`). Black-box.

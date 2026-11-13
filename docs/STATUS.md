@@ -5,28 +5,27 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 1. M1-1 to M1-4 and M1-6 to M1-8 done; M1-5 done for 44 of 62 compounds (18 gaps, Q12).
-- **Last session (2026-11-13, [Opus]):** M1-7 (D40) and M1-8: `fs-validate` runner, M1 case files,
-  `validation/REPORT.md`, CI job `validate` (D41).
+- **Phase:** milestone 1. M1-1 to M1-4 and M1-6 to M1-9 done; M1-5 done for 44 of 62 compounds (18 gaps, Q12).
+- **Last session (2026-11-13, [Opus]):** M1-7 (D40), M1-8 (D41) and M1-9: 10 CoolProp reference values
+  re-checked against the NIST WebBook directly, all confirmed (D42).
 - **Passing:** `validation/REPORT.md`: 11 case files, 209 checks, 200 pass, 0 blocking failures, 8 not run (V006 (b),
   waits for M2-2). V001 (85 vectors, both directions); V002 to V004 (worst +0.35 %, propane, within the 1 % band for
   fitted Cp); V005 (worst 3.3e-12 normalised); V006 (a) (exact); V007 (worst 1.8e-9 relative). Engine tests also:
   NASA's own closed form over 34 compounds (0.043 J/mol, 3e-6 J/(mol K)); HYSYS methane entropy at 25 C, 1 kPa
-  within 0.001. fmt, clippy clean; wasm32 build passes. CI green for M1-7 (runs 43510881809, 43510886413) and
-  3b10ee2 (43510943232, 43510947845); CI of the M1-8 commit, with the new `validate` job: check at the start of
-  the next session.
+  within 0.001. WebBook against CoolProp, 10 values: 8 within 1e-7, V011 Z 5.9e-6 (gas constant), V021 propane
+  P_sat 1.5e-6 (two implementations), D42. fmt, clippy clean; wasm32 build passes. CI green for M1-8 incl. the
+  `validate` job (runs 43514185366, 43514188730); CI of the M1-9 commit: check at the start of the next session.
 - **Failing:** blocking: nothing. Non-blocking: V002 methane at 1000 K, database 73.68 against the extrapolated
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
 - **Not validated:** no equation of state yet.
 - **Waiting for the owner:** Q12 (the 18 gaps; allow `query.wikidata.org` and `www.wikidata.org` in the environment
-  settings); HYSYS batch 2 (R7, R8, R9); the thermophys species list; the five papers for M2-7 and H-4.
+  settings); D41 and D42 choices to confirm; HYSYS batch 2 (R7, R8, R9); the thermophys species list; the five papers for M2-7 and H-4.
 
 ## Next step
 
-**[Opus] M1-9** (NIST spot table; needs the WebBook host or the owner's browser), M1-10 (hypotheticals), then
-milestone 2 (M2-1). DQ-1 to DQ-4 can be interleaved. Small follow-up any time: V033 and V034 (HYSYS ideal-gas
+**[Opus] M1-10** (hypotheticals), then milestone 2 (M2-1). DQ-1 to DQ-4 can be interleaved. Small follow-up any time: V033 and V034 (HYSYS ideal-gas
 H, Cp, S of six compounds) as case files, since their targets now exist. The next [Fable] task is M2-3.
 
 ## Data quality tasks (D37)
@@ -50,7 +49,7 @@ H, Cp, S of six compounds) as case files, since their targets now exist. The nex
 | M1-6 | [Opus] | **Done 2026-11-13 (D38).** `CpIdealGas` forms with analytic integrals (THERMO-DESIGN 6.1); `thermo::ideal` h and s on both bases (6.2) | V002 to V006 (a) pass |
 | M1-7 | [Opus] | **Done 2026-11-13 (D40).** IAPWS-IF97 Region 4 saturation equations as water's vapour-pressure equation | V007 passes |
 | M1-8 | [Opus] | **Done 2026-11-13 (D41).** `fs-validation`: case loader, runner for the targets that exist, `REPORT.md` writer, CI step | report generated and committed; CI fails on a blocking failure |
-| M1-9 | [Opus] | Re-check 10 reference values of VALIDATION against the NIST WebBook directly (when the host is reachable or from the owner's browser); record the comparison in VALIDATION section 2 | table of 10 values, WebBook against CoolProp, committed |
+| M1-9 | [Opus] | **Done 2026-11-13 (D42).** Re-check 10 reference values of VALIDATION against the NIST WebBook directly (when the host is reachable or from the owner's browser); record the comparison in VALIDATION section 2 | table of 10 values, WebBook against CoolProp, committed |
 | M1-10 | [Opus] | Hypotheticals: Riazi-Daubert, Lee-Kesler, Twu, Edmister, with the method recorded per property; `estimateHypotheticals` types | n-decane rebuilt from its NBP, SG and MW: Tc within 1 %, Pc within 3 %, omega within 0.03 (references from the database values) |
 
 ## Milestone 2: PR and SRK
@@ -147,3 +146,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-13 | [Opus] | D37 data verification strategy; M1-6 ideal gas, V002 to V006 (a) pass (D38). |
 | 2026-11-13 | [Opus] | M1-7: IAPWS-IF97 Region 4 vapour pressure of water; V007 passes (D40). |
 | 2026-11-13 | [Opus] | M1-8: validation runner, M1 case files, REPORT.md, CI job (D41). |
+| 2026-11-13 | [Opus] | M1-9: 10 reference values checked against the NIST WebBook; CoolProp values confirmed (D42). |
