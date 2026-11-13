@@ -17,6 +17,11 @@ Update it at the end of every session.
 - **Passing:** 12 `fs-components` tests (9 fixtures for the refusal rules), 7 `fs-units`, 23 `fs-numerics`; the
   library tests also as wasm32. A deliberately broken data file failed the build. fmt and clippy clean.
 - **Failing:** nothing.
+- **Component data table (owner's task, 2026-11-13):** `data/components.csv` for the 18 batch-1 and R6
+  components, built by `data/tools/build_components.py` from NASA Glenn, IAPWS-95, CoolProp (Wikidata step written,
+  host not reachable here); check report `data/components_check.md`: 491 comparisons, 42 outside tolerance, 6 empty
+  cells with reasons (D35). Finding: HYSYS's ideal-gas Cp is up to 3.1 % above NASA's (CO2 at 25 C).
+- **CI:** green for M1-3 (run 43499937205) and M1-4 (run 43501628747).
 - **Not validated:** no thermodynamics yet.
 - **Waiting for the owner:** HYSYS_REQUESTS batch 2 (R7, R8, R9); the thermophys species list; PDFs of the papers
   whose constants were written from memory (Peng-Robinson 1980; Hankinson-Thomson 1979; Thomson-Brobst-Hankinson

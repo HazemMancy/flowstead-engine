@@ -194,3 +194,33 @@ values may use it; the build enforces the list.
 | Ideal-gas heat of formation at 25 C | methane -74900.000, ethane -84738.000, propane -103890.00, water -241814.00, nitrogen 0.00000000, CO2 -393790.00 kJ/kgmole | D27 | HYSYS parity needs HYSYS's own values; the compilation they come from is not verified against a copy |
 
 The lawyer's item 5 (section 6) applies to this table.
+
+## 8. Component data table `data/components.csv` (owner's instruction, 2026-11-13; DECISIONS D35)
+
+One row per component, keyed by CAS number; every value with its own `_source` and `_licence` column. Built by
+`data/tools/build_components.py`, which fetches each source, records its version in
+`data/components.sources.json`, and can be re-run; no value is typed by hand (the only hand-written input,
+`data/tools/component_list.csv`, holds identity keys: name, CAS, and the name each source uses). Scope now: the 18
+components of HYSYS batch 1 and R6; later the full list.
+
+| Priority | Source | Used for | Version recorded | Licence |
+|---|---|---|---|---|
+| 1 | NASA Glenn thermodynamic database: `data/thermo.inp` of github.com/nasa/cea; McBride, Zehe and Gordon, NASA TP-2002-211556 (2002), with the 2021 range updates noted in the file | ideal-gas Cp (NASA 9-coefficient form, all ranges), heat of formation at 298.15 K (record header), absolute entropy at 298.15 K and 1 bar (from the coefficients), formula; molar mass where no fluid source has one | git commit and date (2f79a64, 2026-09-25) | US Government work, public domain in the US (17 U.S.C. 105); the repository is Apache-2.0 (copyright notice and NOTICE to be kept: `THIRD_PARTY_NOTICES.md`) |
+| 2 | IAPWS R6-95(2018), IAPWS-95 (Wagner and Pruss 2002) | water: molar mass, critical constants, acentric factor, normal boiling point | release id; evaluated with CoolProp (version recorded) | IAPWS releases: free to use with citation |
+| 3 | CoolProp (Bell et al., Ind. Eng. Chem. Res. 53 (2014) 2498) and the reference equations it implements (each row names its EOS) | its fluids: molar mass, Tc, Pc, Vc, acentric factor, normal boiling point | package version (8.0.0) | MIT |
+| 4 | Wikidata, SPARQL endpoint query.wikidata.org | what 1 to 3 lack (now: acetylene's Tc, Pc, Tb); properties found by English label, values normalised to SI by Wikidata, median of statements | query date | CC0 1.0 |
+| 5 | open-access papers (CC-BY) | where needed; none used yet | | CC-BY |
+| check only | NIST Chemistry WebBook (webbook.nist.gov), phase-change and gas-phase thermochemistry pages | spot checks of six compounds, each cited with its URL in `data/components_check.md`; never copied into the table; pages cached locally only (`data/tools/.cache/`, not committed) | page URL, run date | NIST SRD: used for comparison with citation (section 5.1) |
+
+Notes:
+- The NASA coefficients are dimensionless; the gas constant they were made with is derived from the file itself:
+  8.314510000 J/(mol K) (median over 1235 records; it is the CODATA 1986 value). With it the
+  enthalpy at 298.15 K from the coefficients reproduces each header's heat of formation within 0.001 J/mol.
+- Since the 2021 update most NASA fits start at 300 K; the 298.15 K entropy is then evaluated 1.85 K outside the
+  fitted range, and the `_source` column says so.
+- Acentric factor and critical volume are not taken from Wikidata; for acetylene they stay empty until a CC-BY
+  or other allowed source is chosen.
+- Wikidata was not reachable from the cloud environment on 2026-11-13 (the owner did not allow the host); the
+  script records that in the empty cells and in the manifest, and fills them on a run that can reach it.
+- Check report: `data/components_check.md`, every value that differs from the HYSYS batch-1 readout or a NIST spot
+  value by more than its stated tolerance.

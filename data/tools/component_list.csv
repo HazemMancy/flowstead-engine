@@ -1,0 +1,19 @@
+name,cas,nasa_species,coolprop_fluid,hysys_name,nist_spot
+Methane,74-82-8,CH4,Methane,Methane,yes
+Ethane,74-84-0,C2H6,Ethane,Ethane,yes
+Propane,74-98-6,C3H8,Propane,Propane,yes
+Water,7732-18-5,H2O,Water,H2O,yes
+Nitrogen,7727-37-9,N2,Nitrogen,Nitrogen,yes
+Carbon dioxide,124-38-9,CO2,CarbonDioxide,CO2,yes
+Ethylene,74-85-1,C2H4,Ethylene,Ethylene,no
+Acetylene,74-86-2,"C2H2,acetylene",,Acetylene,no
+Oxygen,7782-44-7,O2,Oxygen,Oxygen,no
+Argon,7440-37-1,Ar,Argon,Argon,no
+Hydrogen,1333-74-0,H2,Hydrogen,Hydrogen,no
+Helium,7440-59-7,He,Helium,Helium,no
+Carbon monoxide,630-08-0,CO,CarbonMonoxide,Carbon monoxide,no
+Hydrogen sulfide,7783-06-4,H2S,HydrogenSulfide,H2S,no
+Nitrous oxide,10024-97-2,N2O,NitrousOxide,Nitrous oxide,no
+N-butane,106-97-8,"C4H10,n-butane",n-Butane,n-Butane,no
+N-hexane,110-54-3,"C6H14,n-hexane",n-Hexane,n-Hexane,no
+Benzene,71-43-2,C6H6,Benzene,Benzene,no

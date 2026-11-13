@@ -829,3 +829,8 @@ with more digits than displayed.
 
 HYSYS's values are an older set (methane Pc 0.9 % above the current value; CO2 acentric factor 0.239 against
 0.224).
+
+**9. HYSYS's ideal-gas heat capacities (added 2026-11-13, from `data/components_check.md`).** Against the NASA
+Glenn fits, HYSYS's Cp at 1 kPa is higher by up to 3.1 % (CO2 at 25 C), 2.1 % (nitrogen at 260 C) and 1.7 %
+(propane at 25 C); methane, ethane and water within 0.3 to 0.8 %. Consequence: in V033 run 2 (engine database)
+enthalpy changes will differ from HYSYS by up to that fraction; run 1 (HYSYS polynomial as input) stays exact.

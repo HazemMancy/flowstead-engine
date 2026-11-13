@@ -1,0 +1,161 @@
+{
+  "run": "2026-11-13T20:45:04+00:00",
+  "script": "data/tools/build_components.py",
+  "sources": {
+    "nasa": {
+      "repository": "https://github.com/nasa/cea",
+      "path": "data/thermo.inp",
+      "commit": "2f79a647e85737742fb08a127da00d1ea1d069da",
+      "commit_date": "2026-09-25T14:35:28-04:00",
+      "reference": "McBride, Zehe, Gordon, NASA TP-2002-211556 (2002)",
+      "licence": "US Government work (NASA TP-2002-211556), public domain in the US; distributed in nasa/cea under Apache-2.0",
+      "gas_constant_implied": {
+        "value": 8.314510000170259,
+        "records": 1235,
+        "central_80_percent_range": [
+          8.314509985725314,
+          8.314510014310112
+        ]
+      }
+    },
+    "coolprop": {
+      "package": "CoolProp",
+      "version": "8.0.0",
+      "licence": "MIT"
+    },
+    "iapws": {
+      "release": "IAPWS R6-95(2018)",
+      "evaluated_with": "CoolProp 8.0.0",
+      "licence": "IAPWS release, free to use with citation; evaluated with CoolProp (MIT)"
+    },
+    "wikidata": {
+      "endpoint": "https://query.wikidata.org/sparql",
+      "licence": "CC0 1.0",
+      "status": "not reachable in this run: URLError: <urlopen error Tunnel connection failed: 403 Forbidden>"
+    },
+    "nist_spot": {
+      "site": "https://webbook.nist.gov",
+      "use": "spot checks only",
+      "pages": [
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&Mask=4&Units=SI",
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&Mask=1&Units=SI",
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74840&Mask=4&Units=SI",
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C74986&Mask=4&Units=SI",
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=4&Units=SI",
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=1&Units=SI",
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=1&Units=SI",
+        "https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=1&Units=SI"
+      ]
+    }
+  },
+  "nasa_reader_selfcheck": [
+    {
+      "name": "Methane",
+      "h298_from_coefficients": -74599.99998765979,
+      "hf_header": -74600.0,
+      "difference": 1.2340213288553059e-05
+    },
+    {
+      "name": "Ethane",
+      "h298_from_coefficients": -83851.54401044699,
+      "hf_header": -83851.544,
+      "difference": -1.0446994565427303e-05
+    },
+    {
+      "name": "Propane",
+      "h298_from_coefficients": -104679.9997799476,
+      "hf_header": -104680.0,
+      "difference": 0.0002200524031650275
+    },
+    {
+      "name": "Water",
+      "h298_from_coefficients": -241826.00034456336,
+      "hf_header": -241826.0,
+      "difference": -0.0003445633628871292
+    },
+    {
+      "name": "Nitrogen",
+      "h298_from_coefficients": 6.114538418496266e-06,
+      "hf_header": 0.0,
+      "difference": 6.114538418496266e-06
+    },
+    {
+      "name": "Carbon dioxide",
+      "h298_from_coefficients": -393510.00004012504,
+      "hf_header": -393510.0,
+      "difference": -4.012504359707236e-05
+    },
+    {
+      "name": "Ethylene",
+      "h298_from_coefficients": 52499.99995882849,
+      "hf_header": 52500.0,
+      "difference": -4.1171508200932294e-05
+    },
+    {
+      "name": "Acetylene",
+      "h298_from_coefficients": 228200.0003903371,
+      "hf_header": 228200.0,
+      "difference": 0.0003903371107298881
+    },
+    {
+      "name": "Oxygen",
+      "h298_from_coefficients": -1.280728331117851e-05,
+      "hf_header": 0.0,
+      "difference": -1.280728331117851e-05
+    },
+    {
+      "name": "Argon",
+      "h298_from_coefficients": 0.0,
+      "hf_header": 0.0,
+      "difference": 0.0
+    },
+    {
+      "name": "Hydrogen",
+      "h298_from_coefficients": -2.716784397253803e-06,
+      "hf_header": 0.0,
+      "difference": -2.716784397253803e-06
+    },
+    {
+      "name": "Helium",
+      "h298_from_coefficients": 0.0,
+      "hf_header": 0.0,
+      "difference": 0.0
+    },
+    {
+      "name": "Carbon monoxide",
+      "h298_from_coefficients": -110535.19572089847,
+      "hf_header": -110535.196,
+      "difference": 0.0002791015285765752
+    },
+    {
+      "name": "Hydrogen sulfide",
+      "h298_from_coefficients": -20599.999980695888,
+      "hf_header": -20600.0,
+      "difference": 1.9304112356621772e-05
+    },
+    {
+      "name": "Nitrous oxide",
+      "h298_from_coefficients": 81599.99999409824,
+      "hf_header": 81600.0,
+      "difference": -5.901762051507831e-06
+    },
+    {
+      "name": "N-butane",
+      "h298_from_coefficients": -125789.99984798091,
+      "hf_header": -125790.0,
+      "difference": 0.0001520190853625536
+    },
+    {
+      "name": "N-hexane",
+      "h298_from_coefficients": -166919.99989897732,
+      "hf_header": -166920.0,
+      "difference": 0.0001010226842481643
+    },
+    {
+      "name": "Benzene",
+      "h298_from_coefficients": 82879.99991475421,
+      "hf_header": 82880.0,
+      "difference": -8.524578879587352e-05
+    }
+  ]
+}

@@ -396,3 +396,24 @@ exception). The other 60 compounds are task M1-5.
 **Check.** 9 fixture tests (`crates/components/tests/datafile.rs`), each bad fixture refused with the right
 message; the real `data/` passes; a deliberately broken `data/compounds/water.toml` failed `cargo build`
 (checked by hand, 2026-11-13).
+
+## D35. Component data table from open sources by script (owner, 2026-11-13)
+
+**Decision.** `data/components.csv` is produced by `data/tools/build_components.py` from, in priority order, NASA
+Glenn (`thermo.inp`, ideal gas and heats of formation), IAPWS-95 (water), CoolProp (its fluids) and Wikidata (the
+rest); NIST only for cited spot checks. Every value carries its source and licence; nothing is typed by hand;
+reruns record the source versions (`data/components.sources.json`). The check report
+`data/components_check.md` lists every value outside tolerance against the HYSYS batch-1 readout and the NIST
+spot values.
+**First run (2026-11-13).** 18 components; 469 comparisons with HYSYS and 22 with NIST; 42 values outside
+tolerance; 6 empty cells (CO2 has no normal boiling point; acetylene's Tc, Pc, Vc, omega and Tb wait for Wikidata,
+which this environment cannot reach). The gas constant behind the NASA coefficients, derived from the file, is
+8.314510 J/(mol K).
+**Findings.** (1) HYSYS's ideal-gas heat capacities differ from NASA's (JANAF/Gurvich-based) by up to 3 %: CO2
++3.1 % at 25 C, nitrogen +2.1 % at 260 C, propane +1.7 % at 25 C (HYSYS higher), from its 1 kPa sweeps. (2) The
+known older HYSYS constants show up as expected (methane Pc +0.9 %, CO2 omega 0.239 against 0.224, H2 and He
+modified by HYSYS). (3) NASA's heats of formation follow Gurvich/TRC (methane -74.60 kJ/mol) and differ from
+both HYSYS (-74.90) and JANAF (-74.87).
+**Relation to `data/compounds/*.toml`.** The CSV is the gathered evidence; the engine's compound files are
+generated from it in task M1-5, keeping the owner exceptions of D26, D27 and D31 where HYSYS parity needs them.
+**Check.** The report itself; the NASA reader's self-check (H at 298.15 K equals the header heat of formation).
