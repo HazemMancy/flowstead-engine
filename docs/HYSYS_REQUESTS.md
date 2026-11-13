@@ -99,8 +99,7 @@ Planned so far:
   vapour, with molar enthalpy and Cp as well).
 - **R9. Peng-Robinson k_ij** for the pairs of the validation fluids planned in VALIDATION section 7, as case
   inputs.
-- **Outstanding from batch 1:** the full archive file `hysys-archive-batch1.csv`, which did not arrive with the
-  zip.
+- Batch 1 archive `hysys-archive-batch1.csv`: received 2026-11-13, stored in `raw/`.
 
 Not needed yet. Likely content: the same ideal-gas probe (R3, one temperature) for the remaining compounds of the
 first database if the entropy datum turns out to be per-compound; a wet gas, a sour gas and a condensate flash

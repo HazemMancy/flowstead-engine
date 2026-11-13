@@ -5,28 +5,27 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 1. M1-1 and M1-2 done; CI green on all 8 jobs (run 43498426454: fmt, clippy, tests on
-  Linux x86-64, Linux aarch64, macOS, Windows, wasm32 build, wasm32 tests under Node).
+- **Phase:** milestone 1. M1-1, M1-2, M1-3 done.
 - **Last session (2026-11-13, [Opus]):**
-  - Owner answered Q7, Q10, Q11 (D31): HYSYS entropy datum by default (shipped as an exception), current
-    literature critical constants, general m(omega) for water above Tr = 0.85.
-  - M1-2 `fs-numerics`: libm wrappers (`libm` 0.2.16, software only), cubic roots with near-double-root handling,
-    LU with partial pivoting, Cholesky, modified Cholesky (shift of the identity), Brent, bracket-safe Newton,
-    Neumaier summation (D32).
-- **Passing:** 23 `fs-numerics` tests, native and wasm32 (under Node, wasm32-wasip1): 10 000 random cubics with
-  backward error below 1e-13; liquid-like roots near 1e-4 to 1e-14 relative; the PR propane saturation roots of
-  THERMO-DESIGN 8.6; six pinned libm bit patterns, identical on both targets. fmt and clippy clean.
+  - Batch 1 archive `hysys-archive-batch1.csv` received and stored in `raw/` (2938 rows; its 1083 shared sweep
+    values and its k_ij matrix agree with what was recorded).
+  - M1-3 `fs-units`: the app's unit table (91 units, 28 quantities), standard conditions, exact conversion
+    constants (D33).
+- **Passing:** VALIDATION V001 (85 unit vectors, both directions, 1e-9); 7 `fs-units` and 23 `fs-numerics` tests,
+  native and wasm32. fmt and clippy clean. CI for M1-2: green on all 8 jobs.
 - **Failing:** nothing.
+- **Found in the app (owner's code, not this repo):** `Units.si(Quantity.MassEntropy)` and
+  `Units.si(Quantity.MassHeatCapacity)` would throw, because `Units.kt` defines no "J/kg.K" unit (D33).
 - **Not validated:** no thermodynamics yet.
-- **Waiting for the owner:** the archive file `hysys-archive-batch1.csv`; HYSYS_REQUESTS batch 2 (R7 heats of
-  formation, R8 entropy datum per compound, R9 k_ij).
+- **Waiting for the owner:** HYSYS_REQUESTS batch 2 (R7 heats of formation, R8 entropy datum per compound, R9
+  k_ij).
 - **Environment note:** `webbook.nist.gov` is not reachable from the cloud environment; CoolProp 8.0.0 is used for
   reference-equation values.
 
 ## Next step
 
-**[Opus] M1-3** (`fs-units`, VALIDATION V001), then M1-4 (component database build). The next [Fable] task is
-M2-3.
+**[Opus] M1-4** (`fs-components`: types, `build.rs` reading `data/compounds/*.toml` with source and licence
+checks), then M1-5 (data entry). The next [Fable] task is M2-3.
 
 ## HYSYS parity tasks
 
@@ -53,7 +52,7 @@ VALIDATION when touched), commit, push.
 |---|---|---|---|
 | M1-1 | [Opus] | **Done 2026-11-13, CI green.** Workspace skeleton exactly as ARCHITECTURE section 2: crates (empty but compiling), workspace lints, `rust-toolchain.toml`, `clippy.toml` with the disallowed-methods list of section 8, CI workflow (fmt, clippy, test native, build wasm32) | CI green on an empty workspace |
 | M1-2 | [Opus] | **Done 2026-11-13.** `fs-numerics`: `consts`, `math` wrappers over `libm`, `cubic_real_roots` (THERMO-DESIGN 1.5), `lu_solve`, `cholesky_solve`, `modified_cholesky_solve`, `brent`, `safeguarded_newton`, `sum` | unit tests incl. cubic roots for 10 000 random coefficient sets against residual `< 1e-13`; liquid-like roots `Z ~ 1e-4` accurate to 1e-14 relative |
-| M1-3 | [Opus] | `fs-units` with all quantities and units of Flowstead's test-vector file | VALIDATION V001 passes with the vectors in `reference/flowstead/shared/units/test-vectors.json` |
+| M1-3 | [Opus] | **Done 2026-11-13.** `fs-units` with all quantities and units of Flowstead's test-vector file | VALIDATION V001 passes with the vectors in `reference/flowstead/shared/units/test-vectors.json` |
 | M1-4 | [Opus] | `fs-components`: types, `build.rs` reading `data/compounds/*.toml`, `data/SOURCES.toml`, source and licence checks, `Database`, `ComponentSet`, aliases | build fails on a value without a source (test with a bad fixture) |
 | M1-5 | [Opus] | Data entry for the 62 compounds of DATA_SOURCES section 4 from class A sources; coverage table printed by the build; list of gaps reported to the owner | every value sourced; coverage table committed in `docs/DATA_COVERAGE.md` |
 | M1-6 | [Opus] | `CpIdealGas` forms with analytic integrals (THERMO-DESIGN 6.1); `thermo::ideal` h and s on both bases (6.2) | V002 to V006 (a) pass |
@@ -150,3 +149,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-13 | [Opus] | M1-1 workspace skeleton and CI. Q8, Q9 answered (D26, D27). |
 | 2026-11-13 | [Fable] | H-1: batch 1 analysed; entropy datum, gas constant and water alpha established; design reproduces HYSYS (D28 to D30). |
 | 2026-11-13 | [Opus] | Q7, Q10, Q11 recorded (D31). M1-2 fs-numerics, tested native and wasm (D32). |
+| 2026-11-13 | [Opus] | Batch 1 archive stored. M1-3 fs-units; V001 passes (D33). |

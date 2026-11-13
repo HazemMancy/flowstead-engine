@@ -360,3 +360,18 @@ was lost. This is the near-spinodal case of an equation of state.
 **Root finders.** Brent from Brent (1973) chapter 4; Newton kept inside a bracket. Both report the best point and
 never return it as an answer when the iteration limit is hit.
 **Check.** 23 unit tests, native and wasm32.
+
+## D33. fs-units is the app's unit table (task M1-3, 2026-11-13)
+
+**Decision.** `fs-units` carries the unit table of the Flowstead app (`android/core/.../units/Units.kt`,
+`StandardConditions.kt`, `Quantity.kt`, the owner's code, D15), same ids, factors, offsets and order, so a value
+converts identically in the app and in the engine. Two units are added: "J/kg.K" (MassEntropy) and "cp:J/kg.K"
+(MassHeatCapacity). The app's `Quantity` names them as the SI units, but `Units.kt` does not define them, so in the
+app `Units.si(Quantity.MassEntropy)` and `Units.si(Quantity.MassHeatCapacity)` would throw; reported to the owner.
+Display decimals stay in the app (the engine formats nothing). Standard volumes use the ideal-gas molar volume with
+R = 8.314462618, as the app does.
+**Dependencies added.** `serde` 1.0.229 and `serde_json` 1.0.154 (both MIT OR Apache-2.0), exact versions; in
+`fs-units` only as dev-dependencies, to read the shared vector file.
+**Check.** VALIDATION V001: all 85 vectors of `reference/flowstead/shared/units/test-vectors.json`, both
+directions, at the file's 1e-9 relative tolerance, native and wasm32. Every quantity has its SI unit; ids unique;
+every unit round-trips.

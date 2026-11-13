@@ -14,10 +14,11 @@ Test references and test inputs only, never engine constants (docs/DECISIONS.md 
 - `analysis-output.txt`: printed output of `validation/reference/hysys_batch1_analysis.py` (task H-1, 2026-11-13).
 - Tables and data checks: `docs/VALIDATION.md` section 8.4. Cases: V006 (b), V024, V031, V033 to V037.
 
-**Missing:** the owner's full archive `hysys-archive-batch1.csv` (2938 rows: ID tab, Point tab molecular
-properties, settings text) is to be stored in `raw/` unchanged. It was not among the files received on
-2026-11-13 (only `hysys-batch1.zip`, `NOTES.md` and `batch1-filled.csv` arrived). Add it with its checksum below
-when it comes, and rerun `hysys_normalise.py` only if the archive is to become a source of `points.csv`.
+`raw/hysys-archive-batch1.csv` is the owner's full archive of the batch (2938 rows, received 2026-11-13 after
+the zip): every displayed value including the ID tab, the Point tab's molecular properties and the settings
+text, each with its source screen and whether it was typed in. It is kept as a record and is not a source of
+`points.csv`. Check made when it was stored: the 1083 ideal-gas sweep values it shares with `points.csv` are
+identical, and its k_ij matrix equals R2.
 
 | File | Bytes | SHA-256 |
 |---|---|---|
@@ -31,3 +32,4 @@ when it comes, and rerun `hysys_normalise.py` only if the archive is to become a
 | `raw/R5-H2O-saturated-liquid-VF0-sweep.csv` | 4693 | `47b6e2efee6a88f9dcec1f79e5966d673286df573227e485e115dff104d81a0b` |
 | `raw/R5-H2O-saturated-vapour-VF1-sweep.csv` | 4714 | `0f6c21e3d0f77527fa3541dfe75ca9c61a433e401daaf0f2ef66bebb45b40c01` |
 | `raw/batch1-filled.csv` | 40859 | `7b856d66ae8f8eac6290ce25e2f749611981c0b4a099d1262f8a9722c4f1591b` |
+| `raw/hysys-archive-batch1.csv` | 486515 | `6817ddbbedb85f49d7d44c6122993fe994417840e43d3d3f32cae656ffa620bf` |

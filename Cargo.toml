@@ -42,6 +42,8 @@ fs-api = { path = "crates/api" }
 # libm without default features: software implementations on every target (the "arch" feature would use
 # hardware instructions where available).
 libm = { version = "=0.2.16", default-features = false }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

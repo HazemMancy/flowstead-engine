@@ -56,6 +56,6 @@ jobs:
         with:
           node-version: "22"
       - run: rustup show active-toolchain || rustup toolchain install
-      - run: cargo test -p fs-numerics --target wasm32-wasip1 --locked
+      - run: cargo test -p fs-numerics -p fs-units --target wasm32-wasip1 --locked
         env:
           CARGO_TARGET_WASM32_WASIP1_RUNNER: node --no-warnings ${{ github.workspace }}/tools/wasi-runner.mjs

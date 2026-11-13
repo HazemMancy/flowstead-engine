@@ -121,13 +121,16 @@ pub fn sum(xs: &[f64]) -> f64;
 pub enum Quantity { Temperature, TemperatureDifference, Pressure, PressureDifference, MolarFlow, MassFlow,
     VolumeFlow, Power, MassEnthalpy, MolarEnthalpy, MassEntropy, MolarEntropy, Density, Viscosity, /* ... */ }
 
-pub struct UnitDef { pub symbol: &'static str, pub quantity: Quantity, pub factor: f64, pub offset: f64,
-                     pub gauge: bool }
+pub struct UnitDef { pub id: &'static str, pub symbol: &'static str, pub quantity: Quantity, pub factor: f64,
+                     pub offset: f64, pub gauge: bool }   // id: stored and sent on the wire; symbol: displayed
 
 /// value in `unit` -> SI. `p_atm` is used only by gauge pressure units (barg, psig, kPag).
 pub fn to_si(quantity: Quantity, unit: &str, value: f64, p_atm: f64) -> Result<f64, UnitError>;
 pub fn from_si(quantity: Quantity, unit: &str, si: f64, p_atm: f64) -> Result<f64, UnitError>;
 pub fn units_of(quantity: Quantity) -> &'static [UnitDef];
+pub fn unit(id: &str) -> Option<&'static UnitDef>;
+pub mod conv;       // exact conversion constants (lb, ft, psi, Btu_IT, ...)
+pub mod standard;   // standard conditions: 15 C / 101.325 kPa (ISO 13443), 60 F / 14.696 psia; molar volumes
 ```
 
 Unit symbols and quantities are exactly those of Flowstead's `shared/units/test-vectors.json`; that file is copied
