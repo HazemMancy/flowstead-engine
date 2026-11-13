@@ -13,8 +13,8 @@ Update it at the end of every session.
   NASA's own closed form over 34 compounds (0.043 J/mol, 3e-6 J/(mol K)); HYSYS methane entropy at 25 C, 1 kPa
   within 0.001; V007 (Table 35 within 1.8e-9, Table 36 within 1.1e-9 relative; round trip 1e-12). All tests
   native; fmt, clippy clean; wasm32 build passes; wasip1 library tests left to CI (no wasm runtime here).
-  CI green for M1-6 (run 43508850751) and D39 (run 43509000370); CI of the M1-7 commit: check at the start of the
-  next session.
+  CI green for M1-6 (run 43508850751), D39 (run 43509000370) and the STATUS commit 9b8c64f (run 43509512281);
+  CI of the M1-7 commit b007c0c (runs 43510881809, 43510886413): check at the start of the next session.
 - **Failing:** nothing.
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
