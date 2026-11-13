@@ -606,3 +606,8 @@ Still open, for the owner:
 
 - **Q7. Entropy datum default** (D23): after batch 1 of `docs/HYSYS_REQUESTS.md`.
 - **Q8. Textbook appendix as the source of heats of formation** where it reproduces HYSYS (D24).
+- **Q9. Ideal liquid density of compounds that are not liquid at 15 C** (methane, ethane, ethylene, acetylene,
+  nitrogen, oxygen, argon, hydrogen, helium, carbon monoxide, CO2, H2S, nitrous oxide). They are conventions, and
+  HYSYS's values are test references only. Options: (a) the engine computes them by a stated rule, e.g. COSTALD or
+  Rackett extrapolated to 15.556 C, and the difference from HYSYS is reported; (b) a published table of such
+  conventions, if one with an acceptable licence is found; (c) "not calculated" with a reason. Until decided: (c).

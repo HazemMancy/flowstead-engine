@@ -1,0 +1,449 @@
+Request,Component,T [C],P [kPa],Stream / where,Property,Unit,HYSYS value
+R0,-,,,setting,HYSYS version,text,Aspen HYSYS V15 (41.0.0.842)
+R0,-,,,setting,Fluid package name (as shown),text,Basis-1: Peng-Robinson (Package Type: HYSYS; Component List - 1 [HYSYS Databanks])
+R0,-,,,setting,Enthalpy method option,text,Property Package EOS
+R0,-,,,setting,Density method option (COSTALD or EOS density),text,Costald (Order Liquid Phases by Selected Density Method: on; Smooth Liquid Density: on; Pressure Correction: Chueh-Prausnitz Eq.)
+R0,-,,,setting,"Peng-Robinson options shown (e.g. HYSYS / Standard, volume translation)",text,"Peng-Robinson Options: HYSYS; EOS Solution Methods: Cubic EOS Analytical Method; Phase Identification: Default; Dense Phase Tuning: Default (factor 1.0); Modify Tc, Pc for H2, He: Modify Tc, Pc for H2, He; Viscosity: HYSYS Viscosity; Surface Tension: HYSYS Method; Thermal Conductivity: API 12A3.2-1 Method; kij unavailable from library: Estimate HC-HC / Set Non HC-HC to 0.0"
+R0,-,,,setting,Number format used for this batch (significant figures),text,8 significant figures (as displayed)
+R1,Methane,,,component view,Molecular weight,kg/kgmole,16.042900
+R1,Methane,,,component view,Critical temperature,C,-82.450995
+R1,Methane,,,component view,Critical pressure,kPa,4640.6802
+R1,Methane,,,component view,Acentricity,-,1.1498400e-002
+R1,Methane,,,component view,Heat of formation (25 C),kJ/kgmole,-74900.000
+R1,Methane,,,component view,Ideal gas enthalpy coefficient a,as shown,-1.29800e+01
+R1,Methane,,,component view,Ideal gas enthalpy coefficient b,as shown,2.36459e+00
+R1,Methane,,,component view,Ideal gas enthalpy coefficient c,as shown,-2.13247e-03
+R1,Methane,,,component view,Ideal gas enthalpy coefficient d,as shown,5.66180e-06
+R1,Methane,,,component view,Ideal gas enthalpy coefficient e,as shown,-3.72476e-09
+R1,Methane,,,component view,Ideal gas enthalpy coefficient f,as shown,8.60896e-13
+R1,Methane,,,component view,Entropy coefficient g (if shown),as shown,1.00000e+00
+R1,Methane,,,component view,Units of the enthalpy correlation (H and T),text,"Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0"
+R1,Methane,,,component view,Correlation minimum temperature,C,-270.00
+R1,Methane,,,component view,Correlation maximum temperature,C,5000.00
+R1,Ethane,,,component view,Molecular weight,kg/kgmole,30.069901
+R1,Ethane,,,component view,Critical temperature,C,32.278009
+R1,Ethane,,,component view,Critical pressure,kPa,4883.8501
+R1,Ethane,,,component view,Acentricity,-,9.8600000e-002
+R1,Ethane,,,component view,Heat of formation (25 C),kJ/kgmole,-84738.000
+R1,Ethane,,,component view,Ideal gas enthalpy coefficient a,as shown,-1.76750e+00
+R1,Ethane,,,component view,Ideal gas enthalpy coefficient b,as shown,1.14290e+00
+R1,Ethane,,,component view,Ideal gas enthalpy coefficient c,as shown,-3.23600e-04
+R1,Ethane,,,component view,Ideal gas enthalpy coefficient d,as shown,4.24310e-06
+R1,Ethane,,,component view,Ideal gas enthalpy coefficient e,as shown,-3.39316e-09
+R1,Ethane,,,component view,Ideal gas enthalpy coefficient f,as shown,8.82096e-13
+R1,Ethane,,,component view,Entropy coefficient g (if shown),as shown,1.00000e+00
+R1,Ethane,,,component view,Units of the enthalpy correlation (H and T),text,"Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0"
+R1,Ethane,,,component view,Correlation minimum temperature,C,-270.00
+R1,Ethane,,,component view,Correlation maximum temperature,C,5000.00
+R1,Propane,,,component view,Molecular weight,kg/kgmole,44.097000
+R1,Propane,,,component view,Critical temperature,C,96.748010
+R1,Propane,,,component view,Critical pressure,kPa,4256.6602
+R1,Propane,,,component view,Acentricity,-,0.15240000
+R1,Propane,,,component view,Heat of formation (25 C),kJ/kgmole,-103890.00
+R1,Propane,,,component view,Ideal gas enthalpy coefficient a,as shown,3.94889e+01
+R1,Propane,,,component view,Ideal gas enthalpy coefficient b,as shown,3.95000e-01
+R1,Propane,,,component view,Ideal gas enthalpy coefficient c,as shown,2.11409e-03
+R1,Propane,,,component view,Ideal gas enthalpy coefficient d,as shown,3.96486e-07
+R1,Propane,,,component view,Ideal gas enthalpy coefficient e,as shown,-6.67176e-10
+R1,Propane,,,component view,Ideal gas enthalpy coefficient f,as shown,1.67936e-13
+R1,Propane,,,component view,Entropy coefficient g (if shown),as shown,1.00000e+00
+R1,Propane,,,component view,Units of the enthalpy correlation (H and T),text,"Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0"
+R1,Propane,,,component view,Correlation minimum temperature,C,-270.00
+R1,Propane,,,component view,Correlation maximum temperature,C,5000.00
+R1,H2O,,,component view,Molecular weight,kg/kgmole,18.015100
+R1,H2O,,,component view,Critical temperature,C,374.14901
+R1,H2O,,,component view,Critical pressure,kPa,22120.000
+R1,H2O,,,component view,Acentricity,-,0.34400001
+R1,H2O,,,component view,Heat of formation (25 C),kJ/kgmole,-241814.00
+R1,H2O,,,component view,Ideal gas enthalpy coefficient a,as shown,-5.72960e+00
+R1,H2O,,,component view,Ideal gas enthalpy coefficient b,as shown,1.91450e+00
+R1,H2O,,,component view,Ideal gas enthalpy coefficient c,as shown,-3.95740e-04
+R1,H2O,,,component view,Ideal gas enthalpy coefficient d,as shown,8.76206e-07
+R1,H2O,,,component view,Ideal gas enthalpy coefficient e,as shown,-4.95055e-10
+R1,H2O,,,component view,Ideal gas enthalpy coefficient f,as shown,1.03846e-13
+R1,H2O,,,component view,Entropy coefficient g (if shown),as shown,1.00000e+00
+R1,H2O,,,component view,Units of the enthalpy correlation (H and T),text,"Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0"
+R1,H2O,,,component view,Correlation minimum temperature,C,-270.00
+R1,H2O,,,component view,Correlation maximum temperature,C,5000.00
+R1,Nitrogen,,,component view,Molecular weight,kg/kgmole,28.013000
+R1,Nitrogen,,,component view,Critical temperature,C,-146.95600
+R1,Nitrogen,,,component view,Critical pressure,kPa,3394.3701
+R1,Nitrogen,,,component view,Acentricity,-,3.9999802e-002
+R1,Nitrogen,,,component view,Heat of formation (25 C),kJ/kgmole,0.00000000
+R1,Nitrogen,,,component view,Ideal gas enthalpy coefficient a,as shown,2.88863e+00
+R1,Nitrogen,,,component view,Ideal gas enthalpy coefficient b,as shown,9.82747e-01
+R1,Nitrogen,,,component view,Ideal gas enthalpy coefficient c,as shown,9.71424e-05
+R1,Nitrogen,,,component view,Ideal gas enthalpy coefficient d,as shown,-4.15795e-10
+R1,Nitrogen,,,component view,Ideal gas enthalpy coefficient e,as shown,-3.65548e-12
+R1,Nitrogen,,,component view,Ideal gas enthalpy coefficient f,as shown,4.05013e-16
+R1,Nitrogen,,,component view,Entropy coefficient g (if shown),as shown,1.00000e+00
+R1,Nitrogen,,,component view,Units of the enthalpy correlation (H and T),text,"Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0"
+R1,Nitrogen,,,component view,Correlation minimum temperature,C,-270.00
+R1,Nitrogen,,,component view,Correlation maximum temperature,C,5000.00
+R1,CO2,,,component view,Molecular weight,kg/kgmole,44.009701
+R1,CO2,,,component view,Critical temperature,C,30.950006
+R1,CO2,,,component view,Critical pressure,kPa,7370.0000
+R1,CO2,,,component view,Acentricity,-,0.23894000
+R1,CO2,,,component view,Heat of formation (25 C),kJ/kgmole,-393790.00
+R1,CO2,,,component view,Ideal gas enthalpy coefficient a,as shown,1.25255e-09
+R1,CO2,,,component view,Ideal gas enthalpy coefficient b,as shown,6.18139e-01
+R1,CO2,,,component view,Ideal gas enthalpy coefficient c,as shown,4.84485e-04
+R1,CO2,,,component view,Ideal gas enthalpy coefficient d,as shown,-1.49353e-07
+R1,CO2,,,component view,Ideal gas enthalpy coefficient e,as shown,2.29050e-11
+R1,CO2,,,component view,Ideal gas enthalpy coefficient f,as shown,-1.37045e-15
+R1,CO2,,,component view,Entropy coefficient g (if shown),as shown,1.00000e+00
+R1,CO2,,,component view,Units of the enthalpy correlation (H and T),text,"Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0"
+R1,CO2,,,component view,Correlation minimum temperature,C,-270.00
+R1,CO2,,,component view,Correlation maximum temperature,C,5000.00
+R2,Methane / Ethane,,,PR binary coefficients,kij,-,0.00224
+R2,Methane / Propane,,,PR binary coefficients,kij,-,0.00683
+R2,Methane / H2O,,,PR binary coefficients,kij,-,0.50000
+R2,Methane / Nitrogen,,,PR binary coefficients,kij,-,0.03600
+R2,Methane / CO2,,,PR binary coefficients,kij,-,0.10000
+R2,Ethane / Propane,,,PR binary coefficients,kij,-,0.00126
+R2,Ethane / H2O,,,PR binary coefficients,kij,-,0.50000
+R2,Ethane / Nitrogen,,,PR binary coefficients,kij,-,0.05000
+R2,Ethane / CO2,,,PR binary coefficients,kij,-,0.12980
+R2,Propane / H2O,,,PR binary coefficients,kij,-,0.50000
+R2,Propane / Nitrogen,,,PR binary coefficients,kij,-,0.08000
+R2,Propane / CO2,,,PR binary coefficients,kij,-,0.13500
+R2,H2O / Nitrogen,,,PR binary coefficients,kij,-,-0.31560
+R2,H2O / CO2,,,PR binary coefficients,kij,-,0.04450
+R2,Nitrogen / CO2,,,PR binary coefficients,kij,-,-0.02000
+R3,Methane,-100,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-79174.547
+R3,Methane,-100,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,203.40334
+R3,Methane,-100,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,33.081594
+R3,Methane,25,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-74900.18
+R3,Methane,25,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,221.91638
+R3,Methane,25,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,35.969537
+R3,Methane,100,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-72084.377
+R3,Methane,100,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,230.32684
+R3,Methane,100,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,39.265987
+R3,Methane,300,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-63125.268
+R3,Methane,300,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,249.37606
+R3,Methane,300,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,50.682506
+R3,Ethane,25,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-84738.58
+R3,Ethane,25,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,233.74415
+R3,Ethane,25,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,52.824118
+R3,Ethane,100,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-80445.656
+R3,Ethane,100,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,246.55013
+R3,Ethane,100,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,61.769623
+R3,Ethane,300,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-65604.049
+R3,Ethane,300,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,278.01832
+R3,Ethane,300,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,86.422485
+R3,Propane,25,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-103891.1
+R3,Propane,25,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,200.29206
+R3,Propane,25,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,74.849876
+R3,Propane,100,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-97747.53
+R3,Propane,100,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,218.61337
+R3,Propane,100,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,88.90219
+R3,Propane,300,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-76436.24
+R3,Propane,300,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,263.81502
+R3,Propane,300,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,123.35234
+R3,H2O,25,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-241814.93
+R3,H2O,25,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,212.07969
+R3,H2O,25,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,33.580861
+R3,H2O,100,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-239278.4
+R3,H2O,100,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,219.6663
+R3,H2O,100,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,34.093446
+R3,H2O,300,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-232264.88
+R3,H2O,300,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,234.68437
+R3,H2O,300,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,36.167465
+R3,Nitrogen,25,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-0.076827677
+R3,Nitrogen,25,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,186.48342
+R3,Nitrogen,25,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,29.139386
+R3,Nitrogen,100,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,2200.2713
+R3,Nitrogen,100,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,193.06473
+R3,Nitrogen,100,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,29.535824
+R3,Nitrogen,300,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,8211.2371
+R3,Nitrogen,300,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,205.94748
+R3,Nitrogen,300,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,30.566688
+R3,CO2,25,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-393790.41
+R3,CO2,25,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,210.87975
+R3,CO2,25,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,38.272246
+R3,CO2,100,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-390832.49
+R3,CO2,100,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,219.71955
+R3,CO2,100,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,40.576052
+R3,CO2,300,1.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-382166.2
+R3,CO2,300,1.0,"pure, vapour",Molar entropy,kJ/kgmole-C,238.23438
+R3,CO2,300,1.0,"pure, vapour",Molar heat capacity (Cp),kJ/kgmole-C,45.895002
+R4,Methane,25,6.895,"pure, vapour",Molar enthalpy,kJ/kgmole,-74901.242
+R4,Methane,25,6.895,"pure, vapour",Molar entropy,kJ/kgmole-C,205.86064
+R4,Methane,25,100.0,"pure, vapour",Molar enthalpy,kJ/kgmole,-74918.019
+R4,Methane,25,100.0,"pure, vapour",Molar entropy,kJ/kgmole-C,183.58583
+R4,Methane,25,1000,"pure, vapour",Molar enthalpy,kJ/kgmole,-75080.670
+R4,Methane,25,1000,"pure, vapour",Molar entropy,kJ/kgmole-C,164.05950
+R5,H2O,25,(result),"pure, vapour fraction = 0",Pressure,kPa,3.1101333
+R5,H2O,25,,"pure, vapour fraction = 0",Molar enthalpy,kJ/kgmole,-286220.68
+R5,H2O,25,,"pure, vapour fraction = 0",Molar entropy,kJ/kgmole-C,53.710759
+R5,H2O,25,,"pure, vapour fraction = 0",Mass density,kg/m3,1007.307
+R5,H2O,60,(result),"pure, vapour fraction = 0",Pressure,kPa,19.828671
+R5,H2O,60,,"pure, vapour fraction = 0",Molar enthalpy,kJ/kgmole,-283498.86
+R5,H2O,60,,"pure, vapour fraction = 0",Molar entropy,kJ/kgmole-C,62.340719
+R5,H2O,60,,"pure, vapour fraction = 0",Mass density,kg/m3,980.39511
+R5,H2O,100,(result),"pure, vapour fraction = 0",Pressure,kPa,101.47427
+R5,H2O,100,,"pure, vapour fraction = 0",Molar enthalpy,kJ/kgmole,-280356.56
+R5,H2O,100,,"pure, vapour fraction = 0",Molar entropy,kJ/kgmole-C,71.241707
+R5,H2O,100,,"pure, vapour fraction = 0",Mass density,kg/m3,947.88556
+R5,H2O,150,(result),"pure, vapour fraction = 0",Pressure,kPa,476.04388
+R5,H2O,150,,"pure, vapour fraction = 0",Molar enthalpy,kJ/kgmole,-276320.97
+R5,H2O,150,,"pure, vapour fraction = 0",Molar entropy,kJ/kgmole-C,81.365151
+R5,H2O,150,,"pure, vapour fraction = 0",Mass density,kg/m3,903.71725
+R5,H2O,190,(result),"pure, vapour fraction = 0",Pressure,kPa,1248.6467
+R5,H2O,190,,"pure, vapour fraction = 0",Molar enthalpy,kJ/kgmole,-272940.05
+R5,H2O,190,,"pure, vapour fraction = 0",Molar entropy,kJ/kgmole-C,88.954421
+R5,H2O,190,,"pure, vapour fraction = 0",Mass density,kg/m3,864.42322
+R5,H2O,200,(result),"pure, vapour fraction = 0",Pressure,kPa,1544.2814
+R5,H2O,200,,"pure, vapour fraction = 0",Molar enthalpy,kJ/kgmole,-272064.23
+R5,H2O,200,,"pure, vapour fraction = 0",Molar entropy,kJ/kgmole-C,90.809372
+R5,H2O,200,,"pure, vapour fraction = 0",Mass density,kg/m3,853.87662
+R5,H2O,250,(result),"pure, vapour fraction = 0",Pressure,kPa,3912.9783
+R5,H2O,250,,"pure, vapour fraction = 0",Molar enthalpy,kJ/kgmole,-267416.92
+R5,H2O,250,,"pure, vapour fraction = 0",Molar entropy,kJ/kgmole-C,100.01195
+R5,H2O,250,,"pure, vapour fraction = 0",Mass density,kg/m3,795.03769
+R5,H2O,300,(result),"pure, vapour fraction = 0",Pressure,kPa,8697.7446
+R5,H2O,300,,"pure, vapour fraction = 0",Molar enthalpy,kJ/kgmole,-262339.97
+R5,H2O,300,,"pure, vapour fraction = 0",Molar entropy,kJ/kgmole-C,108.7812
+R5,H2O,300,,"pure, vapour fraction = 0",Mass density,kg/m3,719.66188
+R5,H2O,100,(result),"pure, vapour fraction = 1",Pressure,kPa,101.47427
+R5,H2O,100,,"pure, vapour fraction = 1",Molar enthalpy,kJ/kgmole,-239348.07
+R5,H2O,100,,"pure, vapour fraction = 1",Molar entropy,kJ/kgmole-C,181.13984
+R5,H2O,100,,"pure, vapour fraction = 1",Mass density,kg/m3,0.59435539
+R5,H2O,250,(result),"pure, vapour fraction = 1",Pressure,kPa,3912.9783
+R5,H2O,250,,"pure, vapour fraction = 1",Molar enthalpy,kJ/kgmole,-235927.76
+R5,H2O,250,,"pure, vapour fraction = 1",Molar entropy,kJ/kgmole-C,160.2034
+R5,H2O,250,,"pure, vapour fraction = 1",Mass density,kg/m3,18.973361
+R6,Methane,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,299.39401
+R6,Ethane,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,355.68301
+R6,Ethylene,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,383.22601
+R6,Acetylene,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,417.05301
+R6,Nitrogen,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,806.37402
+R6,Oxygen,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,1137.6801
+R6,Argon,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,1370.1801
+R6,Hydrogen,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,69.859100
+R6,Helium,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,124.06400
+R6,Carbon monoxide,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,799.38800
+R6,CO2,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,825.33502
+R6,H2S,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,788.40802
+R6,Nitrous oxide,,,component view (not liquid at 15 C),Ideal Liq Density,kg/m3,816.88000
+R6,Propane,,,component view (check of our calculation),Ideal Liq Density,kg/m3,506.67801
+R6,n-Butane,,,component view (check of our calculation),Ideal Liq Density,kg/m3,583.22302
+R6,n-Hexane,,,component view (check of our calculation),Ideal Liq Density,kg/m3,662.66400
+R6,Benzene,,,component view (check of our calculation),Ideal Liq Density,kg/m3,882.19000
+R6,H2O,,,component view (check of our calculation),Ideal Liq Density,kg/m3,997.98602
+R1,Methane,,,"component view (Critical tab, extra)",Normal boiling point,C,-161.52500
+R1,Methane,,,"component view (Critical tab, extra)",Critical volume,m3/kgmole,9.8999903e-002
+R1,Ethane,,,"component view (Critical tab, extra)",Normal boiling point,C,-88.599997
+R1,Ethane,,,"component view (Critical tab, extra)",Critical volume,m3/kgmole,0.14800000
+R1,Propane,,,"component view (Critical tab, extra)",Normal boiling point,C,-42.101996
+R1,Propane,,,"component view (Critical tab, extra)",Critical volume,m3/kgmole,0.20000000
+R1,H2O,,,"component view (Critical tab, extra)",Normal boiling point,C,99.998010
+R1,H2O,,,"component view (Critical tab, extra)",Critical volume,m3/kgmole,5.7100002e-002
+R1,Nitrogen,,,"component view (Critical tab, extra)",Normal boiling point,C,-195.80020
+R1,Nitrogen,,,"component view (Critical tab, extra)",Critical volume,m3/kgmole,9.0000004e-002
+R1,CO2,,,"component view (Critical tab, extra)",Normal boiling point,C,-78.551993
+R1,CO2,,,"component view (Critical tab, extra)",Critical volume,m3/kgmole,9.3900003e-002
+R1,Methane,,,"component view (Point / TDep tab, extra)",Heat of combustion (25 C),kJ/kgmole,-802703.00
+R1,Methane,,,"component view (Point / TDep tab, extra)",Enthalpy Basis Offset,kJ/kgmole,-84928.625
+R1,Methane,,,"component view (Point / TDep tab, extra)",COSTALD (SRK) acentricity,-,0.00740
+R1,Methane,,,"component view (Point / TDep tab, extra)",COSTALD volume,m3/kgmole,0.09939
+R1,Methane,,,"component view (Point / TDep tab, extra)",Rackett parameter Zra,-,0.28927
+R1,Methane,,,"component view (Point / TDep tab, extra)",Cavett heat of vap coeff A,-,0.29370
+R1,Methane,,,"component view (Point / TDep tab, extra)",PRSV kappa,-,-0.01927
+R1,Methane,,,"component view (Point / TDep tab, extra)",Radius of gyration,Angstrom,1.11800
+R1,Methane,,,"component view (Point / TDep tab, extra)",Dipole moment,Debye,0.00000
+R1,Methane,,,"component view (Point / TDep tab, extra)",Antoine a,"ln(P kPa), T K",3.13500e+01
+R1,Methane,,,"component view (Point / TDep tab, extra)",Antoine b,,-1.30752e+03
+R1,Methane,,,"component view (Point / TDep tab, extra)",Antoine c,,0
+R1,Methane,,,"component view (Point / TDep tab, extra)",Antoine d,,-3.26134e+00
+R1,Methane,,,"component view (Point / TDep tab, extra)",Antoine e,,2.94180e-05
+R1,Methane,,,"component view (Point / TDep tab, extra)",Antoine f,,2.00000e+00
+R1,Methane,,,"component view (Point / TDep tab, extra)",Antoine Tmin,C,-182.15
+R1,Methane,,,"component view (Point / TDep tab, extra)",Antoine Tmax,C,-82.75
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Heat of combustion (25 C),kJ/kgmole,-1428510.0
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Enthalpy Basis Offset,kJ/kgmole,-96704.162
+R1,Ethane,,,"component view (Point / TDep tab, extra)",COSTALD (SRK) acentricity,-,0.09830
+R1,Ethane,,,"component view (Point / TDep tab, extra)",COSTALD volume,m3/kgmole,0.14575
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Rackett parameter Zra,-,0.28085
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Cavett heat of vap coeff A,-,0.28334
+R1,Ethane,,,"component view (Point / TDep tab, extra)",PRSV kappa,-,0.01343
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Radius of gyration,Angstrom,1.82597
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Dipole moment,Debye,0.00000
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Antoine a,"ln(P kPa), T K",4.40103e+01
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Antoine b,,-2.56882e+03
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Antoine c,,0
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Antoine d,,-4.97635e+00
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Antoine e,,1.46447e-05
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Antoine f,,2.00000e+00
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Antoine Tmin,C,-140.15
+R1,Ethane,,,"component view (Point / TDep tab, extra)",Antoine Tmax,C,32.25
+R1,Propane,,,"component view (Point / TDep tab, extra)",Heat of combustion (25 C),kJ/kgmole,-2044970.0
+R1,Propane,,,"component view (Point / TDep tab, extra)",Enthalpy Basis Offset,kJ/kgmole,-119360.05
+R1,Propane,,,"component view (Point / TDep tab, extra)",COSTALD (SRK) acentricity,-,0.15320
+R1,Propane,,,"component view (Point / TDep tab, extra)",COSTALD volume,m3/kgmole,0.20008
+R1,Propane,,,"component view (Point / TDep tab, extra)",Rackett parameter Zra,-,0.27657
+R1,Propane,,,"component view (Point / TDep tab, extra)",Cavett heat of vap coeff A,-,0.27834
+R1,Propane,,,"component view (Point / TDep tab, extra)",PRSV kappa,-,0.03163
+R1,Propane,,,"component view (Point / TDep tab, extra)",Radius of gyration,Angstrom,2.43096
+R1,Propane,,,"component view (Point / TDep tab, extra)",Dipole moment,Debye,0.00000
+R1,Propane,,,"component view (Point / TDep tab, extra)",Antoine a,"ln(P kPa), T K",5.23785e+01
+R1,Propane,,,"component view (Point / TDep tab, extra)",Antoine b,,-3.49055e+03
+R1,Propane,,,"component view (Point / TDep tab, extra)",Antoine c,,0
+R1,Propane,,,"component view (Point / TDep tab, extra)",Antoine d,,-6.10875e+00
+R1,Propane,,,"component view (Point / TDep tab, extra)",Antoine e,,1.11869e-05
+R1,Propane,,,"component view (Point / TDep tab, extra)",Antoine f,,2.00000e+00
+R1,Propane,,,"component view (Point / TDep tab, extra)",Antoine Tmin,C,-128.15
+R1,Propane,,,"component view (Point / TDep tab, extra)",Antoine Tmax,C,96.65
+R1,H2O,,,"component view (Point tab, extra)",Heat of combustion (25 C),kJ/kgmole,0.00000000
+R1,H2O,,,"component view (Point tab, extra)",Enthalpy Basis Offset,kJ/kgmole,-251712.49
+R1,H2O,,,"component view (Point tab, extra)",COSTALD (SRK) acentricity,-,-0.65442
+R1,H2O,,,"component view (Point tab, extra)",COSTALD volume,m3/kgmole,0.04357
+R1,H2O,,,"component view (Point tab, extra)",Rackett parameter Zra,-,0.24317
+R1,H2O,,,"component view (Point tab, extra)",Cavett heat of vap coeff A,-,0.26572
+R1,H2O,,,"component view (Point tab, extra)",PRSV kappa,-,-0.07670
+R1,H2O,,,"component view (Point tab, extra)",Radius of gyration,Angstrom,0.61500
+R1,H2O,,,"component view (Point tab, extra)",Dipole moment,Debye,1.79999
+R1,Nitrogen,,,"component view (Point tab, extra)",Heat of combustion (25 C),kJ/kgmole,0.00000000
+R1,Nitrogen,,,"component view (Point tab, extra)",Enthalpy Basis Offset,kJ/kgmole,-8529.7038
+R1,Nitrogen,,,"component view (Point tab, extra)",COSTALD (SRK) acentricity,-,0.03580
+R1,Nitrogen,,,"component view (Point tab, extra)",COSTALD volume,m3/kgmole,0.09015
+R1,Nitrogen,,,"component view (Point tab, extra)",Rackett parameter Zra,-,0.28997
+R1,Nitrogen,,,"component view (Point tab, extra)",Cavett heat of vap coeff A,-,0.28964
+R1,Nitrogen,,,"component view (Point tab, extra)",PRSV kappa,-,0.00886
+R1,Nitrogen,,,"component view (Point tab, extra)",Radius of gyration,Angstrom,0.54710
+R1,Nitrogen,,,"component view (Point tab, extra)",Dipole moment,Debye,0.00000
+R1,CO2,,,"component view (Point tab, extra)",Heat of combustion (25 C),kJ/kgmole,0.00000000
+R1,CO2,,,"component view (Point tab, extra)",Enthalpy Basis Offset,kJ/kgmole,-403629.91
+R1,CO2,,,"component view (Point tab, extra)",COSTALD (SRK) acentricity,-,0.23725
+R1,CO2,,,"component view (Point tab, extra)",COSTALD volume,m3/kgmole,0.09383
+R1,CO2,,,"component view (Point tab, extra)",Rackett parameter Zra,-,0.27256
+R1,CO2,,,"component view (Point tab, extra)",Cavett heat of vap coeff A,-,0.26969
+R1,CO2,,,"component view (Point tab, extra)",PRSV kappa,-,0.14300
+R1,CO2,,,"component view (Point tab, extra)",Radius of gyration,Angstrom,1.03998
+R1,CO2,,,"component view (Point tab, extra)",Dipole moment,Debye,0.00000
+R1,Methane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient a: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,-7.71956e+04
+R1,Methane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient b: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,8.77375e+01
+R1,Methane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient c: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,8.59466e-03
+R1,Methane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient d: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,Methane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient e: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,Ethane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient a: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,-8.57870e+04
+R1,Ethane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient b: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,1.68580e+02
+R1,Ethane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient c: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,2.68530e-02
+R1,Ethane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient d: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,Ethane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient e: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,Propane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient a: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,-1.05500e+05
+R1,Propane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient b: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,2.64750e+02
+R1,Propane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient c: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,3.24998e-02
+R1,Propane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient d: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,Propane,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient e: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R6,Ethylene,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,28.053801
+R6,Ethylene,,,"component view, Critical tab (extra)",Normal boiling point,C,-103.75100
+R6,Ethylene,,,"component view, Critical tab (extra)",Critical temperature,C,9.2090088
+R6,Ethylene,,,"component view, Critical tab (extra)",Critical pressure,kPa,5031.7900
+R6,Ethylene,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,0.12894000
+R6,Ethylene,,,"component view, Critical tab (extra)",Acentricity,-,8.5000001e-002
+R6,Acetylene,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,26.038000
+R6,Acetylene,,,"component view, Critical tab (extra)",Normal boiling point,C,-83.799994
+R6,Acetylene,,,"component view, Critical tab (extra)",Critical temperature,C,35.170007
+R6,Acetylene,,,"component view, Critical tab (extra)",Critical pressure,kPa,6139.1001
+R6,Acetylene,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,0.11296000
+R6,Acetylene,,,"component view, Critical tab (extra)",Acentricity,-,0.18727000
+R6,Oxygen,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,32.000000
+R6,Oxygen,,,"component view, Critical tab (extra)",Normal boiling point,C,-182.95040
+R6,Oxygen,,,"component view, Critical tab (extra)",Critical temperature,C,-118.38000
+R6,Oxygen,,,"component view, Critical tab (extra)",Critical pressure,kPa,5080.0200
+R6,Oxygen,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,7.3200002e-002
+R6,Oxygen,,,"component view, Critical tab (extra)",Acentricity,-,1.8999901e-002
+R6,Argon,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,39.948002
+R6,Argon,,,"component view, Critical tab (extra)",Normal boiling point,C,-185.85060
+R6,Argon,,,"component view, Critical tab (extra)",Critical temperature,C,-122.44300
+R6,Argon,,,"component view, Critical tab (extra)",Critical pressure,kPa,4863.6001
+R6,Argon,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,7.4900001e-002
+R6,Argon,,,"component view, Critical tab (extra)",Acentricity,-,-4.0000002e-003
+R6,Hydrogen,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,2.0160000
+R6,Hydrogen,,,"component view, Critical tab (extra)",Normal boiling point,C,-252.59520
+R6,Hydrogen,,,"component view, Critical tab (extra)",Critical temperature,C,-239.71030
+R6,Hydrogen,,,"component view, Critical tab (extra)",Critical pressure,kPa,1315.5000
+R6,Hydrogen,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,5.1500000e-002
+R6,Hydrogen,,,"component view, Critical tab (extra)",Acentricity,-,-0.12009000
+R6,Helium,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,4.0029802
+R6,Helium,,,"component view, Critical tab (extra)",Normal boiling point,C,-268.94001
+R6,Helium,,,"component view, Critical tab (extra)",Critical temperature,C,-267.96000
+R6,Helium,,,"component view, Critical tab (extra)",Critical pressure,kPa,226.96800
+R6,Helium,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,5.7300001e-002
+R6,Helium,,,"component view, Critical tab (extra)",Acentricity,-,-0.39003199
+R6,Carbon monoxide,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,28.010900
+R6,Carbon monoxide,,,"component view, Critical tab (extra)",Normal boiling point,C,-191.45040
+R6,Carbon monoxide,,,"component view, Critical tab (extra)",Critical temperature,C,-140.20099
+R6,Carbon monoxide,,,"component view, Critical tab (extra)",Critical pressure,kPa,3498.7500
+R6,Carbon monoxide,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,8.9299902e-002
+R6,Carbon monoxide,,,"component view, Critical tab (extra)",Acentricity,-,9.3000002e-002
+R6,H2S,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,34.080898
+R6,H2S,,,"component view, Critical tab (extra)",Normal boiling point,C,-59.651999
+R6,H2S,,,"component view, Critical tab (extra)",Critical temperature,C,100.45001
+R6,H2S,,,"component view, Critical tab (extra)",Critical pressure,kPa,9007.7900
+R6,H2S,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,9.7999901e-002
+R6,H2S,,,"component view, Critical tab (extra)",Acentricity,-,8.1000000e-002
+R6,Nitrous oxide,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,44.013000
+R6,Nitrous oxide,,,"component view, Critical tab (extra)",Normal boiling point,C,-88.450995
+R6,Nitrous oxide,,,"component view, Critical tab (extra)",Critical temperature,C,36.450006
+R6,Nitrous oxide,,,"component view, Critical tab (extra)",Critical pressure,kPa,7240.0000
+R6,Nitrous oxide,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,9.7400002e-002
+R6,Nitrous oxide,,,"component view, Critical tab (extra)",Acentricity,-,0.16500001
+R6,n-Butane,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,58.124001
+R6,n-Butane,,,"component view, Critical tab (extra)",Normal boiling point,C,-0.50198975
+R6,n-Butane,,,"component view, Critical tab (extra)",Critical temperature,C,152.04901
+R6,n-Butane,,,"component view, Critical tab (extra)",Critical pressure,kPa,3796.6201
+R6,n-Butane,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,0.25499001
+R6,n-Butane,,,"component view, Critical tab (extra)",Acentricity,-,0.20100001
+R6,n-Hexane,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,86.177902
+R6,n-Hexane,,,"component view, Critical tab (extra)",Normal boiling point,C,68.730005
+R6,n-Hexane,,,"component view, Critical tab (extra)",Critical temperature,C,234.74801
+R6,n-Hexane,,,"component view, Critical tab (extra)",Critical pressure,kPa,3031.6201
+R6,n-Hexane,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,0.36800000
+R6,n-Hexane,,,"component view, Critical tab (extra)",Acentricity,-,0.30070001
+R6,Benzene,,,"component view, Critical tab (extra)",Molecular weight,kg/kgmole,78.110001
+R6,Benzene,,,"component view, Critical tab (extra)",Normal boiling point,C,80.089014
+R6,Benzene,,,"component view, Critical tab (extra)",Critical temperature,C,288.94802
+R6,Benzene,,,"component view, Critical tab (extra)",Critical pressure,kPa,4924.3901
+R6,Benzene,,,"component view, Critical tab (extra)",Critical volume,m3/kgmole,0.25999001
+R6,Benzene,,,"component view, Critical tab (extra)",Acentricity,-,0.21500000
+R1,H2O,,,"TDep tab, Vapour Pressure (extra)","Antoine a: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,6.59278e+01
+R1,H2O,,,"TDep tab, Vapour Pressure (extra)","Antoine b: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,-7.22753e+03
+R1,H2O,,,"TDep tab, Vapour Pressure (extra)","Antoine c: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,0
+R1,H2O,,,"TDep tab, Vapour Pressure (extra)","Antoine d: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,-7.17695e+00
+R1,H2O,,,"TDep tab, Vapour Pressure (extra)","Antoine e: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,4.03130e-06
+R1,H2O,,,"TDep tab, Vapour Pressure (extra)","Antoine f: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,2.00000e+00
+R1,H2O,,,"TDep tab, Vapour Pressure (extra)",Antoine Tmin,C,1.85
+R1,H2O,,,"TDep tab, Vapour Pressure (extra)",Antoine Tmax,C,374.15
+R1,Nitrogen,,,"TDep tab, Vapour Pressure (extra)","Antoine a: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,3.54113e+01
+R1,Nitrogen,,,"TDep tab, Vapour Pressure (extra)","Antoine b: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,-9.66243e+02
+R1,Nitrogen,,,"TDep tab, Vapour Pressure (extra)","Antoine c: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,0
+R1,Nitrogen,,,"TDep tab, Vapour Pressure (extra)","Antoine d: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,-4.31849e+00
+R1,Nitrogen,,,"TDep tab, Vapour Pressure (extra)","Antoine e: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,7.93190e-05
+R1,Nitrogen,,,"TDep tab, Vapour Pressure (extra)","Antoine f: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,2.00000e+00
+R1,Nitrogen,,,"TDep tab, Vapour Pressure (extra)",Antoine Tmin,C,-211.15
+R1,Nitrogen,,,"TDep tab, Vapour Pressure (extra)",Antoine Tmax,C,-146.96
+R1,CO2,,,"TDep tab, Vapour Pressure (extra)","Antoine a: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,1.33620e+02
+R1,CO2,,,"TDep tab, Vapour Pressure (extra)","Antoine b: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,-4.73500e+03
+R1,CO2,,,"TDep tab, Vapour Pressure (extra)","Antoine c: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,0
+R1,CO2,,,"TDep tab, Vapour Pressure (extra)","Antoine d: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,-2.12670e+01
+R1,CO2,,,"TDep tab, Vapour Pressure (extra)","Antoine e: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,4.09080e-02
+R1,CO2,,,"TDep tab, Vapour Pressure (extra)","Antoine f: ln(P kPa) = a + b/(T+c) + d*ln(T) + e*T^f, T K",as shown,1.00000e+00
+R1,CO2,,,"TDep tab, Vapour Pressure (extra)",Antoine Tmin,C,-57.15
+R1,CO2,,,"TDep tab, Vapour Pressure (extra)",Antoine Tmax,C,30.95
+R1,H2O,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient a: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,-2.41216e+05
+R1,H2O,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient b: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,4.34086e+01
+R1,H2O,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient c: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,4.95833e-03
+R1,H2O,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient d: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,H2O,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient e: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,Nitrogen,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient a: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,Nitrogen,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient b: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,Nitrogen,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient c: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,Nitrogen,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient d: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,Nitrogen,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient e: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,CO2,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient a: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,-3.93438e+05
+R1,CO2,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient b: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,-3.46148e+00
+R1,CO2,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient c: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,1.02245e-03
+R1,CO2,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient d: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0
+R1,CO2,,,"TDep tab, Gibbs Free Energy (extra)","Ideal-gas Gibbs free energy coefficient e: G = a + bT + cT^2 + dT^3 + eT^4, G kJ/kgmole, T K, valid 25 to 426.85 C",as shown,0

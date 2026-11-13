@@ -15,7 +15,7 @@ One HYSYS session. Component list for the whole batch: methane, ethane, propane,
 Fill-in sheet, one row per value: `docs/hysys/batch1.tsv` (paste into Excel) or `docs/hysys/batch1.csv` (open in
 Excel). 232 rows. If HYSYS shows a different unit from the one in the Unit column, overwrite the unit.
 
-### R0. Settings (open)
+### R0. Settings (received 2026-11-13)
 
 - **Field:** HYSYS version; fluid package name exactly as shown; on the package's settings page the choices for
   enthalpy method, density method (COSTALD or EOS density), and any Peng-Robinson option shown (for example
@@ -26,7 +26,7 @@ Excel). 232 rows. If HYSYS shows a different unit from the one in the Unit colum
   the entropy datum of propane uncertain by 2 J/(mol K) and cannot separate HYSYS's critical constants from ours.
 - **Why:** parity to display precision depends on these options; they are recorded with every value.
 
-### R1. Component constants as HYSYS shows them (open)
+### R1. Component constants as HYSYS shows them (received 2026-11-13)
 
 - **Case:** none; the component property view of each of the six components.
 - **Field:** molecular weight; critical temperature; critical pressure; acentricity; heat of formation at 25 C
@@ -38,14 +38,14 @@ Excel). 232 rows. If HYSYS shows a different unit from the one in the Unit colum
   datum directly. These values are used as test inputs and to identify the published source they come from;
   they are not copied into the shipped database (DECISIONS D21).
 
-### R2. Binary interaction coefficients (open)
+### R2. Binary interaction coefficients (received 2026-11-13)
 
 - **Case:** the fluid package's binary coefficients page.
 - **Field:** the Peng-Robinson k_ij matrix for methane, ethane, propane, H2O, nitrogen, CO2.
 - **Why:** inputs of case V024 run 1. With k_ij = 0 the reference calculation gives a vapour fraction of 0.9443
   against HYSYS's 0.9458; the k_ij explain most of the gap.
 
-### R3. Ideal-gas probes at low pressure (open)
+### R3. Ideal-gas probes at low pressure (received 2026-11-13)
 
 - **Case:** pure-component streams, vapour, at **1.000 kPa** (at this pressure the equation-of-state departure is
   negligible, so HYSYS's values are its ideal-gas values).
@@ -56,14 +56,14 @@ Excel). 232 rows. If HYSYS shows a different unit from the one in the Unit colum
   the entropy datum of each compound; whether the datum follows hypothesis H1; and how far HYSYS's ideal-gas Cp
   is from ours.
 
-### R4. Pressure term of the entropy (open)
+### R4. Pressure term of the entropy (received 2026-11-13)
 
 - **Case:** pure methane, vapour, 25 C.
 - **Conditions:** 6.895 kPa (1 psia), 100.0 kPa, 1000 kPa.
 - **Field:** molar enthalpy, molar entropy.
 - **Why:** confirms the `-R ln P` term and tests whether 1 psia is the reference pressure of HYSYS's entropy (H1).
 
-### R5. Water with Peng-Robinson (open)
+### R5. Water with Peng-Robinson (received 2026-11-13)
 
 - **Case:** pure H2O stream.
 - **Conditions:** vapour fraction 0 at 25, 60, 100, 150, 190, 200, 250, 300 C; vapour fraction 1 at 100 and 250 C.
@@ -72,7 +72,7 @@ Excel). 232 rows. If HYSYS shows a different unit from the one in the Unit colum
   function of Peng and Robinson (1980), which changes below about 194 C. The points on both sides of 194 C confirm
   or reject that, and the densities show how HYSYS gets liquid-water density.
 
-### R6. Ideal liquid densities (open)
+### R6. Ideal liquid densities (received 2026-11-13)
 
 - **Case:** component property view.
 - **Field:** "Ideal Liq Density" (this is the field behind Std Ideal Liq Vol Flow: the three flows of V024 are
@@ -82,6 +82,10 @@ Excel). 232 rows. If HYSYS shows a different unit from the one in the Unit colum
   As a check of our own calculation for ordinary liquids: propane, n-butane, n-hexane, benzene, water.
 - **Why:** case V031 (9042, 8415 and 626.9 bbl/d must be reproduced) and the standard liquid volume flow of every
   stream. Recorded in DATA_SOURCES as owner-supplied HYSYS reference values.
+
+Batch 1 came back complete, with more than was asked: R3 and R5 as full 5 C sweeps, and extra fields from the
+same tabs (heat of combustion, Enthalpy Basis Offset, COSTALD, Rackett, PRSV and Antoine parameters, Gibbs-energy
+coefficients, critical constants of the R6 compounds). Files: `validation/hysys/2026-11-13-batch1/`.
 
 ## Batch 2: after batch 1 is analysed
 
@@ -95,3 +99,4 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 |---|---|---|
 | 2026-11-13 | Methane vapour and liquid water at 25 C, 101.3 kPa: H, S | VALIDATION 8.1, case V006 (b) |
 | 2026-11-13 | C1 / C2 / C3 flash at -40 C, 3000 kPa: full property table | VALIDATION 8.2, cases V024, V031, V032 |
+| 2026-11-13 | Batch 1, R0 to R6, with 5 C sweeps and extra fields | VALIDATION 8.4, `validation/hysys/2026-11-13-batch1/`, cases V006 (b), V024, V031, V033 to V037 |

@@ -17,3 +17,5 @@ If a script changes, regenerate, update the document and say why in `docs/DECISI
 
 - `hysys_basis_analysis.py`: backs out HYSYS's ideal-gas enthalpy and entropy from the owner's values of
   2026-11-13 (docs/VALIDATION.md section 8.3). Needs CoolProp.
+- `hysys_normalise.py`: turns an owner HYSYS batch (raw files as received) into one long table `points.csv` and
+  runs data-only consistency checks. Standard library only.

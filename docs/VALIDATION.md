@@ -291,7 +291,7 @@ Tolerance everywhere: one unit in the last displayed digit.
 
 How the case is run. Twice:
 1. With HYSYS's own component constants (Tc, Pc, acentric factor) and k_ij typed into the case file as inputs
-   (HYSYS_REQUESTS R1, R2; awaiting). This tests the equations and algorithms to HYSYS's display precision and is
+   (HYSYS_REQUESTS R1, R2: received 2026-11-13, section 8.4). This tests the equations and algorithms to HYSYS's display precision and is
    the blocking check.
 2. With the engine's database constants and k_ij. Differences are reported with their cause; tolerance set when
    the first numbers exist.
@@ -365,12 +365,12 @@ water-hydrocarbon k_ij. Black-box, not blocking: DWSIM-recorded vapour fraction 
 
 ### HYSYS parity cases added 2026-11-13
 
-**V031. Standard ideal liquid volume flow** (HYSYS, blocking once the densities are supplied). The V024 stream:
-overall 9042 bbl/d, vapour 8415, liquid 626.9 (tolerance one unit in the last digit). The engine must reproduce
-them by volume-additive mixing of each component's ideal liquid density:
-`V = n sum_i x_i M_i / rho_i`. The three HYSYS numbers are mutually consistent with that rule (the reference
-check with typical light-hydrocarbon values reproduces 9042 and 626.9), so the field HYSYS uses is the component's
-"Ideal Liq Density". The densities for methane, ethane and propane are requested in HYSYS_REQUESTS R6. Also checked
+**V031. Standard ideal liquid volume flow** (HYSYS, blocking). The V024 stream: overall 9042 bbl/d, vapour 8415,
+liquid 626.9 (tolerance one unit in the last digit). The engine must reproduce them by volume-additive mixing of
+each component's ideal liquid density: `V = n sum_i x_i M_i / rho_i`. Confirmed 2026-11-13 with HYSYS's own
+molecular weights and Ideal Liq Densities (section 8.4: methane 299.39401, ethane 355.68301, propane 506.67801
+kg/m3) and 1 bbl = 0.158987294928 m3: 9042.30, 8415.53 and 626.91 bbl/d (the 0.5 bbl/d on the vapour comes from
+feeding the 4-figure phase flow and compositions). Case inputs: those densities and molecular weights. Also checked
 here: phase fractions on the standard-liquid-volume basis 0.9307 / 0.06933 and on the mass basis 0.9137 / 0.08628;
 actual volume flows 482.7 and 3.579 m3/h, actual-volume phase fractions 0.9926 / 0.007359.
 
@@ -378,11 +378,48 @@ actual volume flows 482.7 and 3.579 m3/h, actual-volume phase fractions 0.9926 /
 values, molar and mass, for the overall stream and each phase; mass exergy 444.5 kJ/kg; liquid volume flow at
 standard conditions. Each becomes blocking when the property is implemented.
 
+### Cases added from HYSYS batch 1 (2026-11-13)
+
+All references from section 8.4. All blocking and permanent (DECISIONS D18). Each is run in "HYSYS inputs" mode:
+the case file gives HYSYS's own constants of section 8.4 (molecular weight, Tc, Pc, acentricity, k_ij, the
+ideal-gas enthalpy polynomial and Enthalpy Basis Offset, ideal liquid density) as inputs, so the test compares
+equations and algorithms, not databases. A second, non-blocking run with the engine's database reports the
+difference that the data alone make. Tolerance: 1e-7 relative or one unit in the eighth significant figure,
+whichever is larger, unless stated. Reason: 8 displayed figures; the typed inputs are exact.
+
+Ideal-gas Cp from HYSYS's polynomial, for the input mode: `cp = (b + 2cT + 3dT^2 + 4eT^3 + 5fT^4) x MW`
+kJ/(kgmole K), T in K; this is a polynomial of degree 4 in T, i.e. `CpIdealGas::Polynomial` of ARCHITECTURE 4.3
+after dividing by R.
+
+**V033. Ideal-gas enthalpy and Cp, six compounds** (R3, 1.000 kPa, 25 to 300 C every 5 C; methane from -100 C):
+961 states, molar enthalpy and molar Cp. At 1 kPa the PR departure is below 0.2 J/mol for these compounds and is
+included in the engine's value anyway. Activates: now (enthalpy basis settled, D22).
+
+**V034. Ideal-gas entropy, six compounds** (same states as V033): molar entropy. Activates: after task H-1 has
+derived HYSYS's entropy datum; until then reported as "awaiting basis", not as a failure and not as a pass.
+
+**V035. Pressure dependence of the entropy** (R3 and R4, methane at 25 C, 1.000, 6.895, 100.0 and 1000 kPa):
+differences `S(P1) - S(P2)` and `H(P1) - H(P2)`. Independent of the entropy datum, so it activates now.
+
+**V036. Water with HYSYS's Peng-Robinson** (R5, saturated liquid and vapour, 25 to 300 C every 5 C): saturation
+pressure, molar enthalpy, molar heat capacity, liquid mass density (COSTALD); molar entropy after H-1. Activates
+after task H-1 has identified HYSYS's water alpha function, including the switch the data show between 275 and
+280 C (section 8.4 check 6).
+
+**V037. Ideal liquid density** (R6). The 13 compounds that are not liquid at 15 C: HYSYS values are test
+references only (owner, 2026-11-13); where the engine's own value for these conventions comes from is open
+(ARCHITECTURE Q9), and until it is decided the engine reports standard ideal liquid volume as "not calculated"
+with a reason for any stream containing one of them. Tolerance once a source is chosen: set with the owner. The
+five ordinary liquids
+(propane 506.67801, n-butane 583.22302, n-hexane 662.66400, benzene 882.19000, water 997.98602 kg/m3) check the
+engine's own COSTALD or Rackett calculation at 15.556 C (60 F); tolerance 0.5 % until H-1 establishes the
+temperature and method HYSYS uses for this field.
+
 ## 6. Cases waiting for a number
 
 | Case | What is needed | From |
 |---|---|---|
-| V006 (b), V024, V031 | HYSYS component constants, k_ij, low-pressure ideal-gas points, water saturation points, ideal liquid densities: `docs/HYSYS_REQUESTS.md` batch 1 | owner |
+| V006 (b) entropy, V034, V036 | HYSYS's entropy datum and water alpha function, derived from batch 1 | task H-1 |
 | V026 | critical point of methane / n-butane 0.5 / 0.5 from the reference script and from published data | task M3-9 |
 
 Any HYSYS value the owner reports becomes a permanent blocking check, recorded in section 8 with its date and
@@ -492,3 +529,194 @@ mass with T in kelvin (the form of Passut and Danner, 1972), referred to a press
 with methane coefficients in that form, as remembered and not verified, reproduces 183.54 J/(mol K); that is one
 compound and unverified input, so H1 is a hypothesis, not a result. HYSYS_REQUESTS R1, R3 and R4 are designed to
 confirm or reject it.
+### 8.4 Received 2026-11-13: batch 1 (HYSYS_REQUESTS R0 to R6)
+
+Aspen HYSYS V15 (41.0.0.842), Peng-Robinson, Package Type HYSYS, HYSYS Databanks, default options, displayed to 8
+significant figures. Raw files exactly as received: `validation/hysys/2026-11-13-batch1/raw/` (checksums in that
+folder's README). Every value, traced to its file and row: `validation/hysys/2026-11-13-batch1/points.csv`, made by
+`validation/reference/hysys_normalise.py`. The tables below are generated from that file. Values are test
+references and test inputs only, never engine constants (DECISIONS D21, D25).
+
+
+#### R0. Settings
+
+| Setting | HYSYS |
+|---|---|
+| HYSYS version | Aspen HYSYS V15 (41.0.0.842) |
+| Fluid package name (as shown) | Basis-1: Peng-Robinson (Package Type: HYSYS; Component List - 1 [HYSYS Databanks]) |
+| Enthalpy method option | Property Package EOS |
+| Density method option (COSTALD or EOS density) | Costald (Order Liquid Phases by Selected Density Method: on; Smooth Liquid Density: on; Pressure Correction: Chueh-Prausnitz Eq.) |
+| Peng-Robinson options shown (e.g. HYSYS / Standard, volume translation) | Peng-Robinson Options: HYSYS; EOS Solution Methods: Cubic EOS Analytical Method; Phase Identification: Default; Dense Phase Tuning: Default (factor 1.0); Modify Tc, Pc for H2, He: Modify Tc, Pc for H2, He; Viscosity: HYSYS Viscosity; Surface Tension: HYSYS Method; Thermal Conductivity: API 12A3.2-1 Method; kij unavailable from library: Estimate HC-HC / Set Non HC-HC to 0.0 |
+| Number format used for this batch (significant figures) | 8 significant figures (as displayed) |
+
+#### R1. Component constants (case inputs for V024 run 1; enthalpy and Gibbs coefficients for task H-1)
+
+Gibbs free energy: `G = a + bT + cT^2 + dT^3 + eT^4`, G in kJ/kgmole, T in K, valid 25 to 426.85 C. Antoine: `ln(P/kPa) = a + b/(T + c) + d ln T + e T^f`, T in K. Enthalpy: mass ideal-gas enthalpy from 0 K, `H = a + bT + cT^2 + dT^3 + eT^4 + fT^5`, kJ/kg, T in K.
+
+| Property | Unit | Methane | Ethane | Propane | H2O | Nitrogen | CO2 |
+|---|---|---|---|---|---|---|---|
+| Molecular weight | kg/kgmole | 16.042900 | 30.069901 | 44.097000 | 18.015100 | 28.013000 | 44.009701 |
+| Critical temperature | C | -82.450995 | 32.278009 | 96.748010 | 374.14901 | -146.95600 | 30.950006 |
+| Critical pressure | kPa | 4640.6802 | 4883.8501 | 4256.6602 | 22120.000 | 3394.3701 | 7370.0000 |
+| Acentricity | - | 1.1498400e-002 | 9.8600000e-002 | 0.15240000 | 0.34400001 | 3.9999802e-002 | 0.23894000 |
+| Heat of formation (25 C) | kJ/kgmole | -74900.000 | -84738.000 | -103890.00 | -241814.00 | 0.00000000 | -393790.00 |
+| Ideal gas enthalpy coefficient a | as shown | -1.29800e+01 | -1.76750e+00 | 3.94889e+01 | -5.72960e+00 | 2.88863e+00 | 1.25255e-09 |
+| Ideal gas enthalpy coefficient b | as shown | 2.36459e+00 | 1.14290e+00 | 3.95000e-01 | 1.91450e+00 | 9.82747e-01 | 6.18139e-01 |
+| Ideal gas enthalpy coefficient c | as shown | -2.13247e-03 | -3.23600e-04 | 2.11409e-03 | -3.95740e-04 | 9.71424e-05 | 4.84485e-04 |
+| Ideal gas enthalpy coefficient d | as shown | 5.66180e-06 | 4.24310e-06 | 3.96486e-07 | 8.76206e-07 | -4.15795e-10 | -1.49353e-07 |
+| Ideal gas enthalpy coefficient e | as shown | -3.72476e-09 | -3.39316e-09 | -6.67176e-10 | -4.95055e-10 | -3.65548e-12 | 2.29050e-11 |
+| Ideal gas enthalpy coefficient f | as shown | 8.60896e-13 | 8.82096e-13 | 1.67936e-13 | 1.03846e-13 | 4.05013e-16 | -1.37045e-15 |
+| Entropy coefficient g (if shown) | as shown | 1.00000e+00 | 1.00000e+00 | 1.00000e+00 | 1.00000e+00 | 1.00000e+00 | 1.00000e+00 |
+| Units of the enthalpy correlation (H and T) | text | Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0 | Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0 | Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0 | Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0 | Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0 | Mass vapour enthalpy, ideal gas @ 0 K: H = a + bT + cT^2 + dT^3 + eT^4 + fT^5, H in kJ/kg, T in K; g = entropy coeff (default 1.0); h, i, j shown as 0 |
+| Correlation minimum temperature | C | -270.00 | -270.00 | -270.00 | -270.00 | -270.00 | -270.00 |
+| Correlation maximum temperature | C | 5000.00 | 5000.00 | 5000.00 | 5000.00 | 5000.00 | 5000.00 |
+| Normal boiling point | C | -161.52500 | -88.599997 | -42.101996 | 99.998010 | -195.80020 | -78.551993 |
+| Critical volume | m3/kgmole | 9.8999903e-002 | 0.14800000 | 0.20000000 | 5.7100002e-002 | 9.0000004e-002 | 9.3900003e-002 |
+| Heat of combustion (25 C) | kJ/kgmole | -802703.00 | -1428510.0 | -2044970.0 | 0.00000000 | 0.00000000 | 0.00000000 |
+| Enthalpy Basis Offset | kJ/kgmole | -84928.625 | -96704.162 | -119360.05 | -251712.49 | -8529.7038 | -403629.91 |
+| COSTALD (SRK) acentricity | - | 0.00740 | 0.09830 | 0.15320 | -0.65442 | 0.03580 | 0.23725 |
+| COSTALD volume | m3/kgmole | 0.09939 | 0.14575 | 0.20008 | 0.04357 | 0.09015 | 0.09383 |
+| Rackett parameter Zra | - | 0.28927 | 0.28085 | 0.27657 | 0.24317 | 0.28997 | 0.27256 |
+| Cavett heat of vap coeff A | - | 0.29370 | 0.28334 | 0.27834 | 0.26572 | 0.28964 | 0.26969 |
+| PRSV kappa | - | -0.01927 | 0.01343 | 0.03163 | -0.07670 | 0.00886 | 0.14300 |
+| Radius of gyration | Angstrom | 1.11800 | 1.82597 | 2.43096 | 0.61500 | 0.54710 | 1.03998 |
+| Dipole moment | Debye | 0.00000 | 0.00000 | 0.00000 | 1.79999 | 0.00000 | 0.00000 |
+| Antoine a | - | 3.13500e+01 | 4.40103e+01 | 5.23785e+01 | 6.59278e+01 | 3.54113e+01 | 1.33620e+02 |
+| Antoine b | - | -1.30752e+03 | -2.56882e+03 | -3.49055e+03 | -7.22753e+03 | -9.66243e+02 | -4.73500e+03 |
+| Antoine c | - | 0 | 0 | 0 | 0 | 0 | 0 |
+| Antoine d | - | -3.26134e+00 | -4.97635e+00 | -6.10875e+00 | -7.17695e+00 | -4.31849e+00 | -2.12670e+01 |
+| Antoine e | - | 2.94180e-05 | 1.46447e-05 | 1.11869e-05 | 4.03130e-06 | 7.93190e-05 | 4.09080e-02 |
+| Antoine f | - | 2.00000e+00 | 2.00000e+00 | 2.00000e+00 | 2.00000e+00 | 2.00000e+00 | 1.00000e+00 |
+| Antoine Tmin | C | -182.15 | -140.15 | -128.15 | 1.85 | -211.15 | -57.15 |
+| Antoine Tmax | C | -82.75 | 32.25 | 96.65 | 374.15 | -146.96 | 30.95 |
+| Gibbs coeff. a | as shown | -7.71956e+04 | -8.57870e+04 | -1.05500e+05 | -2.41216e+05 | 0 | -3.93438e+05 |
+| Gibbs coeff. b | as shown | 8.77375e+01 | 1.68580e+02 | 2.64750e+02 | 4.34086e+01 | 0 | -3.46148e+00 |
+| Gibbs coeff. c | as shown | 8.59466e-03 | 2.68530e-02 | 3.24998e-02 | 4.95833e-03 | 0 | 1.02245e-03 |
+| Gibbs coeff. d | as shown | 0 | 0 | 0 | 0 | 0 | 0 |
+| Gibbs coeff. e | as shown | 0 | 0 | 0 | 0 | 0 | 0 |
+
+#### R2. Peng-Robinson k_ij as displayed (HYSYS notes some defaults are temperature dependent, e.g. CO2-H2O)
+
+| Pair | k_ij |
+|---|---|
+| Methane / Ethane | 0.00224 |
+| Methane / Propane | 0.00683 |
+| Methane / H2O | 0.50000 |
+| Methane / Nitrogen | 0.03600 |
+| Methane / CO2 | 0.10000 |
+| Ethane / Propane | 0.00126 |
+| Ethane / H2O | 0.50000 |
+| Ethane / Nitrogen | 0.05000 |
+| Ethane / CO2 | 0.12980 |
+| Propane / H2O | 0.50000 |
+| Propane / Nitrogen | 0.08000 |
+| Propane / CO2 | 0.13500 |
+| H2O / Nitrogen | -0.31560 |
+| H2O / CO2 | 0.04450 |
+| Nitrogen / CO2 | -0.02000 |
+
+#### R3. Ideal-gas limit, 1.000 kPa (requested points; full 5 C sweeps in the raw files)
+
+| Component | T, C | P, kPa | State | Molar enthalpy, kJ/kgmole | Molar entropy, kJ/kgmole-C | Molar heat capacity (Cp), kJ/kgmole-C |
+|---|---|---|---|---|---|---|
+| Methane | -100 | 1.0 | pure, vapour | -79174.547 | 203.40334 | 33.081594 |
+| Methane | 25 | 1.0 | pure, vapour | -74900.18 | 221.91638 | 35.969537 |
+| Methane | 100 | 1.0 | pure, vapour | -72084.377 | 230.32684 | 39.265987 |
+| Methane | 300 | 1.0 | pure, vapour | -63125.268 | 249.37606 | 50.682506 |
+| Ethane | 25 | 1.0 | pure, vapour | -84738.58 | 233.74415 | 52.824118 |
+| Ethane | 100 | 1.0 | pure, vapour | -80445.656 | 246.55013 | 61.769623 |
+| Ethane | 300 | 1.0 | pure, vapour | -65604.049 | 278.01832 | 86.422485 |
+| Propane | 25 | 1.0 | pure, vapour | -103891.1 | 200.29206 | 74.849876 |
+| Propane | 100 | 1.0 | pure, vapour | -97747.53 | 218.61337 | 88.90219 |
+| Propane | 300 | 1.0 | pure, vapour | -76436.24 | 263.81502 | 123.35234 |
+| H2O | 25 | 1.0 | pure, vapour | -241814.93 | 212.07969 | 33.580861 |
+| H2O | 100 | 1.0 | pure, vapour | -239278.4 | 219.6663 | 34.093446 |
+| H2O | 300 | 1.0 | pure, vapour | -232264.88 | 234.68437 | 36.167465 |
+| Nitrogen | 25 | 1.0 | pure, vapour | -0.076827677 | 186.48342 | 29.139386 |
+| Nitrogen | 100 | 1.0 | pure, vapour | 2200.2713 | 193.06473 | 29.535824 |
+| Nitrogen | 300 | 1.0 | pure, vapour | 8211.2371 | 205.94748 | 30.566688 |
+| CO2 | 25 | 1.0 | pure, vapour | -393790.41 | 210.87975 | 38.272246 |
+| CO2 | 100 | 1.0 | pure, vapour | -390832.49 | 219.71955 | 40.576052 |
+| CO2 | 300 | 1.0 | pure, vapour | -382166.2 | 238.23438 | 45.895002 |
+
+#### R4. Methane, 25 C, pressure term of the entropy
+
+| Component | T, C | P, kPa | State | Molar enthalpy, kJ/kgmole | Molar entropy, kJ/kgmole-C |
+|---|---|---|---|---|---|
+| Methane | 25 | 6.895 | pure, vapour | -74901.242 | 205.86064 |
+| Methane | 25 | 100.0 | pure, vapour | -74918.019 | 183.58583 |
+| Methane | 25 | 1000 | pure, vapour | -75080.670 | 164.05950 |
+
+#### R5. Water, Peng-Robinson saturation (requested points; full 5 C sweeps, 25 to 300 C, in the raw files)
+
+| Component | T, C | State | Saturation pressure, kPa | Molar enthalpy, kJ/kgmole | Molar entropy, kJ/kgmole-C | Mass density, kg/m3 |
+|---|---|---|---|---|---|---|
+| H2O | 25 | vapour fraction = 0 | 3.1101333 | -286220.68 | 53.710759 | 1007.307 |
+| H2O | 60 | vapour fraction = 0 | 19.828671 | -283498.86 | 62.340719 | 980.39511 |
+| H2O | 100 | vapour fraction = 0 | 101.47427 | -280356.56 | 71.241707 | 947.88556 |
+| H2O | 150 | vapour fraction = 0 | 476.04388 | -276320.97 | 81.365151 | 903.71725 |
+| H2O | 190 | vapour fraction = 0 | 1248.6467 | -272940.05 | 88.954421 | 864.42322 |
+| H2O | 200 | vapour fraction = 0 | 1544.2814 | -272064.23 | 90.809372 | 853.87662 |
+| H2O | 250 | vapour fraction = 0 | 3912.9783 | -267416.92 | 100.01195 | 795.03769 |
+| H2O | 300 | vapour fraction = 0 | 8697.7446 | -262339.97 | 108.7812 | 719.66188 |
+| H2O | 100 | vapour fraction = 1 | 101.47427 | -239348.07 | 181.13984 | 0.59435539 |
+| H2O | 250 | vapour fraction = 1 | 3912.9783 | -235927.76 | 160.2034 | 18.973361 |
+
+#### R6. Ideal liquid density, with the critical constants HYSYS showed on the same tab
+
+Units: kg/m3; kg/kgmole; C; C; kPa; m3/kgmole; -. Critical constants of the six R1 components are in the R1 table.
+
+| Component | Ideal Liq Density | Molecular weight | Normal boiling point | Critical temperature | Critical pressure | Critical volume | Acentricity |
+|---|---|---|---|---|---|---|---|
+| Methane | 299.39401 | - | - | - | - | - | - |
+| Ethane | 355.68301 | - | - | - | - | - | - |
+| Ethylene | 383.22601 | 28.053801 | -103.75100 | 9.2090088 | 5031.7900 | 0.12894000 | 8.5000001e-002 |
+| Acetylene | 417.05301 | 26.038000 | -83.799994 | 35.170007 | 6139.1001 | 0.11296000 | 0.18727000 |
+| Nitrogen | 806.37402 | - | - | - | - | - | - |
+| Oxygen | 1137.6801 | 32.000000 | -182.95040 | -118.38000 | 5080.0200 | 7.3200002e-002 | 1.8999901e-002 |
+| Argon | 1370.1801 | 39.948002 | -185.85060 | -122.44300 | 4863.6001 | 7.4900001e-002 | -4.0000002e-003 |
+| Hydrogen | 69.859100 | 2.0160000 | -252.59520 | -239.71030 | 1315.5000 | 5.1500000e-002 | -0.12009000 |
+| Helium | 124.06400 | 4.0029802 | -268.94001 | -267.96000 | 226.96800 | 5.7300001e-002 | -0.39003199 |
+| Carbon monoxide | 799.38800 | 28.010900 | -191.45040 | -140.20099 | 3498.7500 | 8.9299902e-002 | 9.3000002e-002 |
+| CO2 | 825.33502 | - | - | - | - | - | - |
+| H2S | 788.40802 | 34.080898 | -59.651999 | 100.45001 | 9007.7900 | 9.7999901e-002 | 8.1000000e-002 |
+| Nitrous oxide | 816.88000 | 44.013000 | -88.450995 | 36.450006 | 7240.0000 | 9.7400002e-002 | 0.16500001 |
+| Propane | 506.67801 | - | - | - | - | - | - |
+| n-Butane | 583.22302 | 58.124001 | -0.50198975 | 152.04901 | 3796.6201 | 0.25499001 | 0.20100001 |
+| n-Hexane | 662.66400 | 86.177902 | 68.730005 | 234.74801 | 3031.6201 | 0.36800000 | 0.30070001 |
+| Benzene | 882.19000 | 78.110001 | 80.089014 | 288.94802 | 4924.3901 | 0.25999001 | 0.21500000 |
+| H2O | 997.98602 | - | - | - | - | - | - |
+
+#### Sweep files (part of this batch; values in `points.csv`)
+
+| File | States | Values | Range | SHA-256 |
+|---|---|---|---|---|
+| R3-CO2-1kPa-sweep.csv | 56 | 168 | 25 to 300 C, step 5 C | 4f38ddf7b474cd58... |
+| R3-Ethane-1kPa-sweep.csv | 56 | 168 | 25 to 300 C, step 5 C | 67b3f19b05eecd12... |
+| R3-H2O-1kPa-sweep.csv | 56 | 168 | 25 to 300 C, step 5 C | ea52ee438a55e537... |
+| R3-Methane-1kPa-sweep.csv | 81 | 243 | -100 to 300 C, step 5 C | d89b1a84eb85845f... |
+| R3-Nitrogen-1kPa-sweep.csv | 56 | 168 | 25 to 300 C, step 5 C | 942357ddecb4cb05... |
+| R3-Propane-1kPa-sweep.csv | 56 | 168 | 25 to 300 C, step 5 C | e33dd88b5d8db9af... |
+| R5-H2O-saturated-liquid-VF0-sweep.csv | 56 | 280 | 25 to 300 C, step 5 C | 47b6e2efee6a88f9... |
+| R5-H2O-saturated-vapour-VF1-sweep.csv | 56 | 280 | 25 to 300 C, step 5 C | 0f6c21e3d0f77527... |
+
+#### Checks made on the data when it was recorded (no thermodynamic model involved)
+
+Output of `hysys_normalise.py`, 2026-11-13:
+
+1. All 97 R3 and R5 values of the filled sheet are identical to the same states in the sweep files.
+2. Every sweep is on an unbroken 5 C grid. HYSYS's "Maximum" and "Minimum" summary rows are column-wise extremes, not
+   states, and are left out of `points.csv`.
+3. Pressure term, methane at 25 C: S(1 kPa) - S(6.895 kPa) = 16.05574 against R ln(6.895) = 16.05354
+   (owner's check confirmed). At higher pressure the difference grows by the equation-of-state departure, as it
+   should: 22.27481 against 22.23598 (6.895 to 100 kPa), 19.52633 against 19.14476 (100 to 1000 kPa).
+4. Water saturation pressure from the VF = 0 and VF = 1 sweeps: same to 3.1e-7 relative at every temperature.
+5. Owner's enthalpy closure confirmed for all six compounds: ideal-gas mass-enthalpy polynomial at 298.15 K x
+   molecular weight + Enthalpy Basis Offset = displayed heat of formation, within 0.004 kJ/kgmole.
+6. Water step (owner's observation, located): between 275 and 280 C, and only in that interval, the slopes of
+   saturated-liquid enthalpy, entropy and Cp, and of saturated-vapour enthalpy, entropy, Cp and density, change
+   abruptly; the liquid density (COSTALD) shows no step. Saturated-liquid entropy falls from 104.69 to 104.62.
+   Nothing comparable near 194 C. Observation only, for task H-1: Tr = 0.85 with HYSYS's Tc of water (647.30 K)
+   is 277.0 C, inside the interval; THERMO-DESIGN 1.2 assumed the switch at sqrt(Tr) = 0.85 (194 C).
+   Saturated-vapour enthalpy has its maximum near 275 C (real water: about 235 C).
+

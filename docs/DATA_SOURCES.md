@@ -55,7 +55,7 @@ where the digits were obtained (which file, with which licence). Both must be ac
 | Enthalpy of formation, Gibbs energy of formation, absolute entropy (ideal gas, 298.15 K) | CODATA Key Values for Thermodynamics (Cox, Wagman, Medvedev 1989) (A); Active Thermochemical Tables, Argonne National Laboratory (A, cite version); TRC / API 44 values as reprinted in the open literature | the publications | absolute entropy on 1 bar. HYSYS's basis check: VALIDATION V006 |
 | Vapour pressure (initial estimates, checks, not equilibria) | ancillary equations of the reference EOS (A); water: IAPWS-IF97 Region 4 (A) | CoolProp fluid files (MIT); IAPWS release | phase equilibria always come from the EOS |
 | Saturated liquid density | COSTALD: Hankinson and Thomson 1979 with the characteristic volumes and SRK acentric factors tabulated in the paper (A); Rackett: Spencer and Danner 1972 (A); Yamada and Gunn 1973 estimate (A) | the papers | compounds missing from the paper's table: V* fitted to the reference-EOS saturated density at Tr = 0.7 and recorded as "fitted, this work" |
-| Standard (ideal) liquid density at 15 C / 60 F | compounds liquid at 15 C: COSTALD (Hankinson and Thomson 1979) or Rackett, computed at saturation (A). Compounds not liquid at 15 C: owner-supplied HYSYS reference values (section 7) | computed in the build from the database constants; owner's HYSYS readout | decision D21. No value from GPA 2145 |
+| Standard (ideal) liquid density at 15 C / 60 F | compounds liquid at 15 C: COSTALD (Hankinson and Thomson 1979) or Rackett, computed at saturation (A). Compounds not liquid at 15 C: source open (ARCHITECTURE Q9); HYSYS values are test references (section 7, VALIDATION V037) | computed in the build from the database constants; owner's HYSYS readout | decision D21. No value from GPA 2145 |
 | Binary interaction parameters, PR and SRK | Peng and Robinson 1976; Robinson and Peng GPA RR-28 1978; Nishiumi, Arai and Takeuchi 1988 (generalised hydrocarbon-hydrocarbon and with CO2, N2, H2S); Gao, Daubert et al. 1992; Peng and Robinson 1976b and Soreide and Whitson 1992 for water pairs (all A: journal articles) | the papers | missing pairs: 0 for hydrocarbon-hydrocarbon by default, with the Chueh-Prausnitz estimate from Vc available as an option; every pair shows its source or "default" in the `interactionParameters` API |
 | Volume-shift parameters | Peneloux, Rauzy and Freze 1982 (SRK); Pedersen, Christensen and Shaikh 2014 form for PR (A / B) | computed from Z_RA | off by default (D8) |
 | Pseudo-component correlations | Riazi and Daubert 1980, 1987; Kesler and Lee 1976; Lee and Kesler 1975; Twu 1984; Edmister 1958 (A: published equations) | the papers | the method is recorded on each hypothetical |
@@ -160,12 +160,13 @@ table, the engine patches, the worker source and anything under `engine/` other 
 ## 7. Owner-supplied HYSYS reference values
 
 Values the owner reads from his licensed HYSYS and sends. Recorded in `docs/VALIDATION.md` section 8 with date and
-case. Two uses, kept apart:
+case, raw files in `validation/hysys/<date>-<batch>/raw/`. They are test references and test inputs, never engine
+constants (owner, 2026-11-13; DECISIONS D25). Two uses, kept apart:
 
 | Use | What | Where it lives |
 |---|---|---|
 | Test references and test inputs | stream results; component constants and k_ij typed into a case so the equations can be compared like for like | `validation/cases/` only |
-| Conventions that cannot be computed | ideal liquid density of compounds that are not liquid at 15 C (D21); possibly the entropy datum per compound (D23, undecided) | `data/`, source id `owner-hysys-<date>`, licence note "owner-supplied HYSYS reference value" |
+| Conventions that cannot be computed | ideal liquid density of compounds that are not liquid at 15 C; the entropy datum. HYSYS values are test references only (owner, 2026-11-13). The engine's source for these is open: ARCHITECTURE Q9 (densities), D23 (entropy) | not in `data/` until decided |
 
 HYSYS's databank is not copied wholesale: constants that have a published source (critical constants, heat
 capacities, interaction parameters) come from that source. Whether a list of per-compound conventions read from

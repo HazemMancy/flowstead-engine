@@ -6,43 +6,38 @@ Update it at the end of every session.
 ## Now
 
 - **Phase:** design complete for milestones 1 to 3; no Rust code yet.
-- **Last session (2026-11-13, design):** recorded the owner's answers (DECISIONS D15 to D24) and his first HYSYS
-  values (VALIDATION section 8); analysed them (`validation/reference/hysys_basis_analysis.py`); copied the
-  Flowstead contract, schema, fixtures, unit vectors and benchmarks into `reference/flowstead/`; started
-  `docs/HYSYS_REQUESTS.md`.
-- **Passing:** nothing to run yet (no engine).
-- **What the HYSYS values showed** (reference calculation, not the engine):
-  - enthalpy basis confirmed (heat of formation + Cp integral + PR departure); methane heat of formation implied
-    -74 902 J/mol;
-  - water: PR with the Soave alpha function misses HYSYS's liquid enthalpy by 1340 J/mol; with the Peng-Robinson
-    1980 water alpha it agrees inside the display precision (D22);
-  - entropy: HYSYS is not on the third-law basis (methane -2.6, ethane about -35, propane about -108, water about
-    -15 J/(mol K) against third-law values). Datum not yet derived (D23);
-  - V024 flash: reference calculation is within 0.0005 of HYSYS's compositions with plausible k_ij, not inside the
-    0.0001 tolerance; needs HYSYS's own Tc, Pc, omega and k_ij as case inputs;
-  - standard ideal liquid volume flow is volume-additive mixing of per-component "Ideal Liq Density".
-- **Failing / not passing:** V006 (b) entropy and V024 cannot pass until the entropy datum and the HYSYS case
-  inputs are in. V024 stays blocking.
-- **Not validated:** everything in the engine. Literature constants flagged at the top of THERMO-DESIGN (now
-  including the water alpha constants) must be checked against the papers (task M2-7).
-- **Waiting for the owner:** batch 1 of `docs/HYSYS_REQUESTS.md` (R0 to R6); Q7 entropy datum default (after
-  batch 1); Q8 textbook appendix as source of heats of formation (D24).
-- **Environment note:** `webbook.nist.gov` is not reachable from the cloud environment used so far. Reference
-  values were generated with CoolProp 8.0.0 (`pip install CoolProp`), which implements the same reference
-  equations.
+- **Last session (2026-11-13, [Opus]):** HYSYS batch 1 received (R0 to R6, complete, 8 significant figures, with
+  5 C sweeps and extra fields). Stored unchanged in `validation/hysys/2026-11-13-batch1/raw/`, normalised to
+  `points.csv` (2091 values, each traced to file and row), recorded in VALIDATION 8.4, cases V033 to V037 defined.
+  DECISIONS D25 (HYSYS values are test references only). Analysis not started: it is task H-1, [Fable].
+- **Data checks on batch 1 (no thermodynamic model): all pass.** Filled sheet and sweeps agree (97 values);
+  pressure term of the entropy confirmed; water saturation pressure identical from both sweeps (3.1e-7);
+  enthalpy polynomial x MW + Enthalpy Basis Offset = heat of formation for all six compounds (within
+  0.004 kJ/kgmole); V024's standard ideal liquid volume flows reproduced from HYSYS's densities (9042.30 / 8415.53
+  / 626.91 bbl/d against 9042 / 8415 / 626.9).
+- **Leads for H-1, not conclusions:** the water step lies between 275 and 280 C only (both phases' H, S, Cp and
+  vapour density; COSTALD liquid density unaffected); Tr = 0.85 with HYSYS's Tc of water is 277.0 C, so the switch
+  may be at Tr = 0.85, not at sqrt(Tr) = 0.85 as THERMO-DESIGN 1.2 assumed. Gibbs-energy coefficients are in for the
+  entropy datum.
+- **Passing / failing:** no engine yet, so no engine result passes or fails.
+- **Not validated:** everything in the engine; literature constants at the top of THERMO-DESIGN (task M2-7).
+- **Waiting for the owner:** Q7 entropy datum default (after H-1), Q8 heats of formation source (D24), Q9 ideal
+  liquid density of the 13 non-condensable compounds (ARCHITECTURE section 12).
+- **Environment note:** `webbook.nist.gov` is not reachable from the cloud environment used so far; CoolProp 8.0.0
+  is used for reference-equation values.
 
 ## Next step
 
-Start milestone 1 with task M1-1 on the default implementation model. Nothing in milestone 1 waits for the owner
-except the heats of formation and entropy datum values in M1-5 (enter third-law and literature values now; the
-HYSYS-compatible ones follow batch 1). When batch 1 arrives: a short [Fable] session to analyse it (task H-1).
+**Task H-1 is next and is tagged [Fable]: switch with `/model` before starting it.** Inputs are ready:
+`validation/hysys/2026-11-13-batch1/points.csv`, VALIDATION 8.4, `validation/reference/hysys_basis_analysis.py`.
+In parallel, on the default model: M1-1 (workspace skeleton and CI) does not depend on H-1.
 
 ## HYSYS parity tasks
 
 | Task | Tag | What | Done when |
 |---|---|---|---|
-| H-1 | [Fable] | Analyse batch 1 of HYSYS_REQUESTS: derive the entropy datum (test hypothesis H1), confirm the water alpha function and its joint at 467.5 K, compare HYSYS's Tc, Pc, omega, k_ij, heats of formation and ideal-gas Cp with the planned sources; update THERMO-DESIGN 6.2, DECISIONS D23 / D24, VALIDATION | written analysis; V006 (b) and V024 reference calculation inside tolerance, or the remaining gap explained |
-| H-2 | [Opus] | Case files for V006 (b), V024 (run 1 with HYSYS inputs, run 2 with the database), V031, V032 | cases load; blocking flags as VALIDATION says |
+| H-1 | [Fable] | Analyse batch 1 of HYSYS_REQUESTS (received 2026-11-13; data recorded and checked, analysis not started): derive the entropy datum (test hypothesis H1), identify the water alpha function and its switch (data show it between 275 and 280 C, not at 467.5 K), compare HYSYS's Tc, Pc, omega, k_ij, heats of formation and ideal-gas Cp with the planned sources; update THERMO-DESIGN 6.2, DECISIONS D23 / D24, VALIDATION | written analysis; V006 (b) and V024 reference calculation inside tolerance, or the remaining gap explained |
+| H-2 | [Opus] | Case files for V006 (b), V024 (run 1 with HYSYS inputs, run 2 with the database), V031 to V037, generated from `points.csv` (needs M1-8's case format in code) | cases load; blocking flags as VALIDATION says |
 | H-3 | [Opus] | `reasons` map (D20): `ReasonCode` enum, serde, the "number or reason, never neither" test | test green on all cases |
 | H-4 | [Opus] | Obtain Passut and Danner (1972) and Peng and Robinson (1980); compare with the owner's HYSYS readout (R1) | comparison table committed |
 
@@ -155,3 +150,4 @@ Each starts with a design session that extends the docs.
 |---|---|---|
 | 2026-11-11 | [Fable] | Design documents, reference script, 30 validation cases. No engine code. |
 | 2026-11-13 | [Fable] | Owner's answers and first HYSYS values recorded and analysed; Flowstead files copied; HYSYS requests list. No engine code. |
+| 2026-11-13 | [Opus] | HYSYS batch 1 stored, normalised, checked and recorded (VALIDATION 8.4, V033 to V037, D25). H-1 analysis left for a [Fable] session. |

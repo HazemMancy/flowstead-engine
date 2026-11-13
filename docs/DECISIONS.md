@@ -233,3 +233,22 @@ tables.
 purchased textbook, not a paid standard; individual values cited), each value checked against the owner's HYSYS
 readout (HYSYS_REQUESTS R1). Needs the owner's yes (DATA_SOURCES 5.5 had this class of source on hold).
 **Check.** V006 (b), V024 enthalpies.
+
+## D25. How HYSYS batches are stored and used (owner, 2026-11-13; refines D21)
+
+**Decision.** Each batch the owner sends is committed unchanged under `validation/hysys/<date>-<batch>/raw/`, with
+SHA-256 checksums in that folder's README. `validation/reference/hysys_normalise.py` turns it into one long table,
+`points.csv`, in which every value keeps its file and row. VALIDATION section 8 is generated from that table, so no
+HYSYS value is retyped by hand. HYSYS values are test references and test inputs only: no value from a batch is
+an engine constant. This includes the light-component ideal liquid densities of R6, which D21 had allowed as
+shipped conventions; their engine source is now an open question (ARCHITECTURE Q9).
+**Why.** Owner's instruction with batch 1; a value that can be traced to the owner's file cannot be mistyped.
+**Check.** The validation loader rejects a HYSYS check whose value is not found in some batch's `points.csv`.
+`data/` has no source id of the form `owner-hysys-*`.
+
+**Record for 2026-11-13 (batch 1).** Data checks only, no thermodynamic model: 97 duplicated values agree between
+the filled sheet and the sweeps; 5 C grids complete; ideal-gas pressure term confirmed; water saturation pressure
+identical from the two sweeps (3.1e-7); enthalpy closure (polynomial x MW + offset = heat of formation) confirmed
+for all six compounds; standard ideal liquid volume flows of V024 reproduced with HYSYS's densities (9042.30,
+8415.53, 626.91 bbl/d). Interpretation (entropy datum, water alpha, comparison of constants with literature) is
+task H-1, tagged [Fable], and was not done in this session.
