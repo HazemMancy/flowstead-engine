@@ -375,3 +375,24 @@ R = 8.314462618, as the app does.
 **Check.** VALIDATION V001: all 85 vectors of `reference/flowstead/shared/units/test-vectors.json`, both
 directions, at the file's 1e-9 relative tolerance, native and wasm32. Every quantity has its SI unit; ids unique;
 every unit round-trips.
+
+## D34. Compound data files and the build check (task M1-4, 2026-11-13)
+
+**Decision.** One TOML file per compound in `data/compounds/`, every property a table `{ value, unit, source,
+note }`; sources in `data/SOURCES.toml` with `licence_class` A, B (needs `owner_approved`) or owner-exception.
+`crates/components/build.rs` parses both (unknown fields refused), and the build fails, listing every problem, when:
+a value has no source or cites one not registered; a source is class C or D, or of kind "standard"; the owner's
+HYSYS readout is used outside the (property, compound) list of D26, D27, D31, which lives in code
+(`OWNER_EXCEPTIONS` in `build/datafile.rs`) so that adding to it is a reviewed change; a unit is not one accepted
+for the property; a value is unphysical (non-positive critical constants, omega outside -1 to 2, boiling or
+triple point above Tc, molar mass outside 0.001 to 2 kg/mol); names, aliases or CAS numbers collide. Files are read
+in sorted order, so the generated table is the same on every machine.
+**Seed data.** Methane and water only (critical constants from Setzmann-Wagner 1991 and IAPWS-95, digits as
+CoolProp 8.0.0 gives them; heats of formation, entropy datum and methane's ideal liquid density from the owner
+exception). The other 60 compounds are task M1-5.
+**Deferred.** `KijTable` moves to M1-5 with the k_ij data; hypotheticals in `ComponentSet` to M1-10; evaluation of
+`CpIdealGas` to M1-6.
+**Dependency.** `toml` 1.2.1 (MIT OR Apache-2.0), build- and dev-dependency only.
+**Check.** 9 fixture tests (`crates/components/tests/datafile.rs`), each bad fixture refused with the right
+message; the real `data/` passes; a deliberately broken `data/compounds/water.toml` failed `cargo build`
+(checked by hand, 2026-11-13).

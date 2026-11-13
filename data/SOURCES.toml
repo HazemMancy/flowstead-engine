@@ -1,0 +1,45 @@
+# Registry of every source a value in data/ may cite (docs/DATA_SOURCES.md).
+#
+# licence_class:
+#   "A"               free to use with citation (journal equations and coefficients, IAPWS, CODATA, MIT/BSD/Apache data)
+#   "B"               free to read; usable for shipped constants only with owner_approved = "<decision id>"
+#   "owner-exception" owner-supplied HYSYS readout; usable only for the (property, compound) pairs that the build
+#                     whitelists from DECISIONS D26, D27, D31
+# Classes C (paid, restricted) and D (copyleft) are refused by the build.
+# Fields: citation, kind (journal | book | release | dataset | software | owner-readout), licence_class, licence,
+# obtained (where the digits were copied from), accessed (date), url (optional), owner_approved (class B only).
+
+[sources.setzmann-wagner-1991]
+citation = "Setzmann, U., Wagner, W. A new equation of state and tables of thermodynamic properties for methane covering the range from the melting line to 625 K at pressures up to 1000 MPa. J. Phys. Chem. Ref. Data 20 (1991) 1061-1155"
+kind = "journal"
+licence_class = "A"
+licence = "published scientific data; cite"
+obtained = "CoolProp 8.0.0 (MIT licence), fluid Methane"
+url = "https://doi.org/10.1063/1.555898"
+accessed = "2026-11-13"
+
+[sources.iapws-95]
+citation = "IAPWS R6-95(2018), Revised Release on the IAPWS Formulation 1995 for the Thermodynamic Properties of Ordinary Water Substance for General and Scientific Use; Wagner, W., Pruss, A., J. Phys. Chem. Ref. Data 31 (2002) 387-535"
+kind = "release"
+licence_class = "A"
+licence = "IAPWS releases are freely available for use; cite"
+obtained = "IAPWS R6-95(2018) critical parameters; CoolProp 8.0.0 (MIT licence), fluid Water, for derived values"
+url = "http://www.iapws.org/relguide/IAPWS-95.html"
+accessed = "2026-11-13"
+
+[sources.iupac-2021-atomic-weights]
+citation = "Prohaska, T. et al. Standard atomic weights of the elements 2021 (IUPAC Technical Report). Pure Appl. Chem. 94 (2022) 573-600"
+kind = "journal"
+licence_class = "A"
+licence = "published scientific data; cite"
+obtained = "the publication"
+url = "https://doi.org/10.1515/pac-2019-0603"
+accessed = "2026-11-13"
+
+[sources.owner-hysys-v15-batch1]
+citation = "HYSYS V15 readout, batch 1: Aspen HYSYS V15 (41.0.0.842) values read by the owner, 2026-11-13 (validation/hysys/2026-11-13-batch1)"
+kind = "owner-readout"
+licence_class = "owner-exception"
+licence = "owner-approved exception, DECISIONS D26, D27, D31; only the pairs the build whitelists"
+obtained = "validation/hysys/2026-11-13-batch1/raw/batch1-filled.csv"
+accessed = "2026-11-13"

@@ -1,0 +1,181 @@
+//! The data rules of crates/components/build/datafile.rs, on fixtures (STATUS M1-4: "build fails on a value
+//! without a source"). Each bad fixture must be refused with a message naming the problem.
+#![allow(
+    clippy::unwrap_used,
+    clippy::panic,
+    clippy::float_cmp,
+    reason = "test file: fixture helpers fail the test loudly, and values are compared exactly"
+)]
+
+#[path = "../build/datafile.rs"]
+#[allow(dead_code)]
+mod datafile;
+
+use std::path::PathBuf;
+
+const SOURCES: &str = r#"
+[sources.paper-a]
+citation = "A. Author, J. Example 1 (2000) 1-2"
+kind = "journal"
+licence_class = "A"
+licence = "cite"
+obtained = "the paper"
+accessed = "2026-11-13"
+
+[sources.owner-hysys-v15-batch1]
+citation = "HYSYS V15 readout, batch 1"
+kind = "owner-readout"
+licence_class = "owner-exception"
+licence = "D26, D27, D31"
+obtained = "batch1-filled.csv"
+accessed = "2026-11-13"
+"#;
+
+const METHANE: &str = r#"
+name = "Methane"
+cas = "74-82-8"
+formula = "CH4"
+aliases = ["C1"]
+family = "paraffin"
+molar_mass = { value = 16.0428, unit = "kg/kmol", source = "paper-a" }
+tc = { value = 190.564, unit = "K", source = "paper-a" }
+pc = { value = 4599.2, unit = "kPa", source = "paper-a" }
+omega = { value = 0.01142, unit = "-", source = "paper-a" }
+std_liquid_density = { value = 299.39401, unit = "kg/m3", source = "owner-hysys-v15-batch1" }
+"#;
+
+/// A fresh fixture directory with SOURCES.toml and the given compound files.
+fn fixture(name: &str, sources: &str, compounds: &[(&str, &str)]) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("fs-components-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("compounds")).unwrap();
+    std::fs::write(dir.join("SOURCES.toml"), sources).unwrap();
+    for (file, text) in compounds {
+        std::fs::write(dir.join("compounds").join(file), text).unwrap();
+    }
+    dir
+}
+
+/// Load a fixture that must be refused; return all messages joined.
+fn refused(name: &str, sources: &str, compounds: &[(&str, &str)]) -> String {
+    match datafile::load(&fixture(name, sources, compounds)) {
+        Ok(_) => panic!("fixture '{name}' was accepted but must be refused"),
+        Err(p) => p.0.join("\n"),
+    }
+}
+
+#[test]
+fn good_fixture_loads_in_si() {
+    let l = datafile::load(&fixture("good", SOURCES, &[("methane.toml", METHANE)])).unwrap();
+    assert_eq!(l.compounds.len(), 1);
+    assert_eq!(l.compounds[0].si["pc"], 4_599_200.0);
+    assert!((l.compounds[0].si["molar_mass"] - 0.016_042_8).abs() < 1e-18);
+    let code = datafile::render(&l);
+    assert!(code.contains("pub(crate) static COMPOUNDS: [Compound; 1]"));
+}
+
+#[test]
+fn value_without_a_source_is_refused() {
+    let text = METHANE.replace(
+        r#"tc = { value = 190.564, unit = "K", source = "paper-a" }"#,
+        r#"tc = { value = 190.564, unit = "K" }"#,
+    );
+    let m = refused("no-source", SOURCES, &[("methane.toml", &text)]);
+    assert!(m.contains("missing field `source`"), "{m}");
+}
+
+#[test]
+fn unregistered_source_is_refused() {
+    let text = METHANE.replace(
+        r#"tc = { value = 190.564, unit = "K", source = "paper-a" }"#,
+        r#"tc = { value = 190.564, unit = "K", source = "my-memory" }"#,
+    );
+    let m = refused("unregistered", SOURCES, &[("methane.toml", &text)]);
+    assert!(m.contains("tc: source 'my-memory' is not in SOURCES.toml"), "{m}");
+}
+
+#[test]
+fn paid_or_copyleft_source_is_refused() {
+    for class in ["C", "D"] {
+        let s = SOURCES.replacen(r#"licence_class = "A""#, &format!(r#"licence_class = "{class}""#), 1);
+        let m = refused(&format!("class-{class}"), &s, &[("methane.toml", METHANE)]);
+        assert!(m.contains(&format!("licence class {class} is not allowed")), "{m}");
+    }
+    let s = SOURCES.replacen(r#"kind = "journal""#, r#"kind = "standard""#, 1);
+    let m = refused("standard", &s, &[("methane.toml", METHANE)]);
+    assert!(m.contains("unknown kind 'standard'"), "{m}");
+    let s = SOURCES.replacen(r#"licence_class = "A""#, r#"licence_class = "B""#, 1);
+    let m = refused("class-b", &s, &[("methane.toml", METHANE)]);
+    assert!(m.contains("licence class B needs owner_approved"), "{m}");
+}
+
+#[test]
+fn owner_readout_only_where_approved() {
+    // A critical temperature from the HYSYS readout: not on the D25 list.
+    let text = METHANE.replace(
+        r#"tc = { value = 190.564, unit = "K", source = "paper-a" }"#,
+        r#"tc = { value = 190.699, unit = "K", source = "owner-hysys-v15-batch1" }"#,
+    );
+    let m = refused("owner-tc", SOURCES, &[("methane.toml", &text)]);
+    assert!(
+        m.contains("tc: the owner-readout source 'owner-hysys-v15-batch1' is not approved for Methane"),
+        "{m}"
+    );
+    // Water's standard density must be computed (D26), not read from HYSYS.
+    let water = METHANE
+        .replace("Methane", "Water")
+        .replace("74-82-8", "7732-18-5")
+        .replace(r#"aliases = ["C1"]"#, "aliases = []")
+        .replace("paraffin", "water");
+    let m = refused("owner-water-density", SOURCES, &[("water.toml", &water)]);
+    assert!(m.contains("std_liquid_density: the owner-readout source"), "{m}");
+}
+
+#[test]
+fn wrong_unit_and_unphysical_values_are_refused() {
+    let text = METHANE.replace(r#"unit = "kPa""#, r#"unit = "psi""#);
+    let m = refused("unit", SOURCES, &[("methane.toml", &text)]);
+    assert!(m.contains("pc: unit 'psi' is not accepted"), "{m}");
+    let text = format!("{METHANE}tb = {{ value = 200.0, unit = \"K\", source = \"paper-a\" }}\n");
+    let m = refused("tb-above-tc", SOURCES, &[("methane.toml", &text)]);
+    assert!(m.contains("tb = 200 K must be below tc"), "{m}");
+    let text = METHANE.replace(
+        r#"value = 16.0428, unit = "kg/kmol""#,
+        r#"value = 16.0428, unit = "kg/mol""#,
+    );
+    let m = refused("molar-mass", SOURCES, &[("methane.toml", &text)]);
+    assert!(m.contains("molar mass 16.0428 kg/mol is outside"), "{m}");
+}
+
+#[test]
+fn typos_and_duplicates_are_refused() {
+    let text = METHANE.replace("omega =", "omgea =");
+    let m = refused("typo", SOURCES, &[("methane.toml", &text)]);
+    assert!(m.contains("unknown field `omgea`"), "{m}");
+    let other = METHANE
+        .replace(r#"name = "Methane""#, r#"name = "Other""#)
+        .replace("74-82-8", "1-1-1");
+    let m = refused("duplicate-alias", SOURCES, &[("a.toml", METHANE), ("b.toml", &other)]);
+    assert!(m.contains("'C1' is also used by compounds/a.toml"), "{m}");
+}
+
+#[test]
+fn every_problem_is_reported_at_once() {
+    let text = METHANE.replace(r#"source = "paper-a" }"#, r#"source = "nowhere" }"#);
+    let m = refused("many", SOURCES, &[("methane.toml", &text)]);
+    assert_eq!(
+        m.lines()
+            .filter(|l| l.contains("'nowhere' is not in SOURCES.toml"))
+            .count(),
+        4,
+        "{m}"
+    );
+}
+
+#[test]
+fn the_repository_data_passes() {
+    let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data");
+    if let Err(p) = datafile::load(&data) {
+        panic!("data/ is refused:\n{}", p.0.join("\n"));
+    }
+}

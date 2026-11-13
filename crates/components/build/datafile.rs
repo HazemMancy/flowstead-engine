@@ -1,0 +1,589 @@
+// Reads and checks the compound data files (data/SOURCES.toml, data/compounds/*.toml) and renders them as Rust.
+// Shared by build.rs and tests/datafile.rs, so the refusal rules are tested on fixtures (STATUS M1-4).
+// Rules: docs/DATA_SOURCES.md; DECISIONS D21 (no paid sources), D25-D27, D31 (owner exceptions).
+//
+// Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+
+use serde::Deserialize;
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+use std::path::Path;
+
+/// Property -> compounds for which the owner-approved HYSYS readout may be used. Changing this list needs a
+/// DECISIONS entry. D26: ideal liquid density of the eight compounds supercritical at 60 F. D27: heats of
+/// formation of batch 1. D31: HYSYS entropy datum of batch 1.
+pub const OWNER_EXCEPTIONS: &[(&str, &[&str])] = &[
+    (
+        "std_liquid_density",
+        &[
+            "Methane",
+            "Ethylene",
+            "Nitrogen",
+            "Oxygen",
+            "Argon",
+            "Hydrogen",
+            "Helium",
+            "Carbon monoxide",
+        ],
+    ),
+    (
+        "hf_ig_298",
+        &["Methane", "Ethane", "Propane", "Water", "Nitrogen", "Carbon dioxide"],
+    ),
+    (
+        "s_ig_datum_hysys",
+        &["Methane", "Ethane", "Propane", "Water", "Nitrogen", "Carbon dioxide"],
+    ),
+];
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SourcesFile {
+    pub sources: BTreeMap<String, SourceEntry>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SourceEntry {
+    pub citation: String,
+    pub kind: String,
+    pub licence_class: String,
+    pub licence: String,
+    pub obtained: String,
+    pub accessed: String,
+    pub url: Option<String>,
+    pub owner_approved: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Value {
+    pub value: f64,
+    pub unit: String,
+    pub source: String,
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CpEntry {
+    /// "polynomial" (cp/R = sum a_k T^k, k = 0..4), "planck-einstein" (cp/R), "aly-lee" (J/(mol K)).
+    pub form: String,
+    pub a: Option<Vec<f64>>,
+    pub c0: Option<f64>,
+    /// Planck-Einstein terms [v_k, u_k], u_k in K.
+    pub terms: Option<Vec<[f64; 2]>>,
+    /// Aly-Lee A, B, C, D, E (A, B, D in J/(mol K); C, E in K).
+    pub aly_lee: Option<[f64; 5]>,
+    pub t_min: f64,
+    pub t_max: f64,
+    pub source: String,
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CompoundFile {
+    pub name: String,
+    pub cas: String,
+    pub formula: String,
+    #[serde(default)]
+    pub aliases: Vec<String>,
+    pub family: String,
+    pub molar_mass: Value,
+    pub tc: Value,
+    pub pc: Value,
+    pub omega: Value,
+    pub vc: Option<Value>,
+    pub tb: Option<Value>,
+    pub tm: Option<Value>,
+    pub dipole: Option<Value>,
+    pub hf_ig_298: Option<Value>,
+    pub gf_ig_298: Option<Value>,
+    pub s_ig_298: Option<Value>,
+    pub s_ig_datum_hysys: Option<Value>,
+    pub std_liquid_density: Option<Value>,
+    pub cp_ig: Option<CpEntry>,
+}
+
+pub const FAMILIES: &[&str] = &[
+    "paraffin",
+    "naphthene",
+    "aromatic",
+    "olefin",
+    "water",
+    "acid_gas",
+    "inert",
+    "alcohol",
+    "glycol",
+    "amine",
+    "sulfur",
+    "refrigerant",
+    "other",
+];
+
+/// Accepted units per property, with the factor to the engine's internal SI unit.
+fn unit_factor(property: &str, unit: &str) -> Option<f64> {
+    let table: &[(&str, f64)] = match property {
+        "molar_mass" => &[("kg/mol", 1.0), ("kg/kmol", 1e-3), ("g/mol", 1e-3)],
+        "tc" | "tb" | "tm" => &[("K", 1.0)],
+        "pc" => &[("Pa", 1.0), ("kPa", 1e3), ("MPa", 1e6), ("bar", 1e5)],
+        "vc" => &[("m3/mol", 1.0), ("m3/kmol", 1e-3), ("cm3/mol", 1e-6)],
+        "omega" => &[("-", 1.0)],
+        // 1 debye = 1e-21 / c C m, c = 299 792 458 m/s (exact).
+        "dipole" => &[("C m", 1.0), ("debye", 1e-21 / 299_792_458.0)],
+        "hf_ig_298" | "gf_ig_298" => &[("J/mol", 1.0), ("kJ/mol", 1e3), ("kJ/kgmole", 1.0)],
+        "s_ig_298" | "s_ig_datum_hysys" => &[("J/mol/K", 1.0), ("kJ/kgmole/K", 1.0)],
+        "std_liquid_density" => &[("kg/m3", 1.0)],
+        _ => &[],
+    };
+    table.iter().find(|(u, _)| *u == unit).map(|(_, f)| *f)
+}
+
+/// A checked compound, values in internal SI.
+#[derive(Debug)]
+pub struct Checked {
+    pub file: String,
+    pub data: CompoundFile,
+    pub si: BTreeMap<&'static str, f64>,
+}
+
+pub struct Loaded {
+    pub sources: BTreeMap<String, SourceEntry>,
+    pub compounds: Vec<Checked>,
+}
+
+/// Every problem found, so one run reports all of them.
+#[derive(Debug, Default)]
+pub struct Problems(pub Vec<String>);
+
+impl Problems {
+    fn push(&mut self, file: &str, msg: String) {
+        self.0.push(format!("{file}: {msg}"));
+    }
+}
+
+fn check_sources(sources: &BTreeMap<String, SourceEntry>, p: &mut Problems) {
+    for (id, s) in sources {
+        let at = format!("SOURCES.toml [sources.{id}]");
+        match s.licence_class.as_str() {
+            "A" | "owner-exception" => {}
+            "B" => {
+                if s.owner_approved.as_deref().is_none_or(str::is_empty) {
+                    p.push(&at, "licence class B needs owner_approved = \"<decision id>\"".into());
+                }
+            }
+            "C" | "D" => p.push(
+                &at,
+                format!(
+                    "licence class {} is not allowed (paid or copyleft; DATA_SOURCES section 2)",
+                    s.licence_class
+                ),
+            ),
+            other => p.push(&at, format!("unknown licence class '{other}'")),
+        }
+        if !["journal", "book", "release", "dataset", "software", "owner-readout"].contains(&s.kind.as_str()) {
+            p.push(
+                &at,
+                format!(
+                    "unknown kind '{}' (a paid standard is not an allowed source, D21)",
+                    s.kind
+                ),
+            );
+        }
+        if (s.licence_class == "owner-exception") != (s.kind == "owner-readout") {
+            p.push(
+                &at,
+                "kind owner-readout and licence class owner-exception go together".into(),
+            );
+        }
+        for (field, v) in [
+            ("citation", &s.citation),
+            ("licence", &s.licence),
+            ("obtained", &s.obtained),
+            ("accessed", &s.accessed),
+        ] {
+            if v.trim().is_empty() {
+                p.push(&at, format!("{field} is empty"));
+            }
+        }
+    }
+}
+
+fn check_value(
+    file: &str,
+    compound: &str,
+    property: &'static str,
+    v: &Value,
+    sources: &BTreeMap<String, SourceEntry>,
+    p: &mut Problems,
+) -> Option<f64> {
+    let mut ok = true;
+    match sources.get(&v.source) {
+        None => {
+            p.push(
+                file,
+                format!("{property}: source '{}' is not in SOURCES.toml", v.source),
+            );
+            ok = false;
+        }
+        Some(s) if s.licence_class == "owner-exception" => {
+            let allowed = OWNER_EXCEPTIONS
+                .iter()
+                .any(|(prop, names)| *prop == property && names.contains(&compound));
+            if !allowed {
+                p.push(
+                    file,
+                    format!(
+                        "{property}: the owner-readout source '{}' is not approved for {compound} (D25)",
+                        v.source
+                    ),
+                );
+                ok = false;
+            }
+        }
+        Some(_) => {}
+    }
+    if !v.value.is_finite() {
+        p.push(file, format!("{property}: value is not finite"));
+        ok = false;
+    }
+    let factor = unit_factor(property, &v.unit);
+    if factor.is_none() {
+        p.push(
+            file,
+            format!("{property}: unit '{}' is not accepted for this property", v.unit),
+        );
+        ok = false;
+    }
+    if ok { factor.map(|f| v.value * f) } else { None }
+}
+
+fn check_cp(file: &str, cp: &CpEntry, sources: &BTreeMap<String, SourceEntry>, p: &mut Problems) {
+    match sources.get(&cp.source) {
+        None => p.push(file, format!("cp_ig: source '{}' is not in SOURCES.toml", cp.source)),
+        Some(s) if s.licence_class == "owner-exception" => p.push(
+            file,
+            "cp_ig: the owner readout is not approved for heat capacities (D25)".into(),
+        ),
+        Some(_) => {}
+    }
+    if !(cp.t_min > 0.0 && cp.t_max > cp.t_min) {
+        p.push(file, "cp_ig: need 0 < t_min < t_max".into());
+    }
+    let shape_ok = match cp.form.as_str() {
+        "polynomial" => {
+            cp.a.as_ref().is_some_and(|a| a.len() == 5) && cp.c0.is_none() && cp.terms.is_none() && cp.aly_lee.is_none()
+        }
+        "planck-einstein" => {
+            cp.c0.is_some()
+                && cp.terms.as_ref().is_some_and(|t| !t.is_empty())
+                && cp.a.is_none()
+                && cp.aly_lee.is_none()
+        }
+        "aly-lee" => cp.aly_lee.is_some() && cp.a.is_none() && cp.c0.is_none() && cp.terms.is_none(),
+        _ => false,
+    };
+    if !shape_ok {
+        p.push(
+            file,
+            format!("cp_ig: form '{}' needs: polynomial -> a (5 values); planck-einstein -> c0 and terms; aly-lee -> aly_lee (5 values)", cp.form),
+        );
+    }
+    let nums =
+        cp.a.iter()
+            .flatten()
+            .copied()
+            .chain(cp.c0)
+            .chain(cp.terms.iter().flatten().flatten().copied())
+            .chain(cp.aly_lee.iter().flatten().copied());
+    if nums.into_iter().any(|x| !x.is_finite()) {
+        p.push(file, "cp_ig: a coefficient is not finite".into());
+    }
+}
+
+fn check_compound(
+    file: &str,
+    c: &CompoundFile,
+    sources: &BTreeMap<String, SourceEntry>,
+    p: &mut Problems,
+) -> BTreeMap<&'static str, f64> {
+    let mut si = BTreeMap::new();
+    if c.name.trim().is_empty() || c.cas.trim().is_empty() || c.formula.trim().is_empty() {
+        p.push(file, "name, cas and formula must not be empty".into());
+    }
+    if !FAMILIES.contains(&c.family.as_str()) {
+        p.push(
+            file,
+            format!("unknown family '{}' (one of {})", c.family, FAMILIES.join(", ")),
+        );
+    }
+    let required: [(&'static str, &Value); 4] = [
+        ("molar_mass", &c.molar_mass),
+        ("tc", &c.tc),
+        ("pc", &c.pc),
+        ("omega", &c.omega),
+    ];
+    let optional: [(&'static str, &Option<Value>); 9] = [
+        ("vc", &c.vc),
+        ("tb", &c.tb),
+        ("tm", &c.tm),
+        ("dipole", &c.dipole),
+        ("hf_ig_298", &c.hf_ig_298),
+        ("gf_ig_298", &c.gf_ig_298),
+        ("s_ig_298", &c.s_ig_298),
+        ("s_ig_datum_hysys", &c.s_ig_datum_hysys),
+        ("std_liquid_density", &c.std_liquid_density),
+    ];
+    for (prop, v) in required
+        .into_iter()
+        .chain(optional.into_iter().filter_map(|(k, v)| v.as_ref().map(|v| (k, v))))
+    {
+        if let Some(x) = check_value(file, &c.name, prop, v, sources, p) {
+            si.insert(prop, x);
+        }
+    }
+    // Physical sanity: a mistyped unit or digit should not pass.
+    let get = |k: &str| si.get(k).copied();
+    let positive = ["molar_mass", "tc", "pc", "vc", "tb", "tm", "std_liquid_density"];
+    for k in positive {
+        if let Some(x) = get(k)
+            && !(x > 0.0)
+        {
+            p.push(file, format!("{k} must be positive, is {x}"));
+        }
+    }
+    if let Some(w) = get("omega")
+        && !(-1.0..=2.0).contains(&w)
+    {
+        p.push(file, format!("omega = {w} is outside -1 to 2"));
+    }
+    if let (Some(tb), Some(tc)) = (get("tb"), get("tc"))
+        && !(tb < tc)
+    {
+        p.push(file, format!("tb = {tb} K must be below tc = {tc} K"));
+    }
+    if let (Some(tm), Some(tc)) = (get("tm"), get("tc"))
+        && !(tm < tc)
+    {
+        p.push(file, format!("tm = {tm} K must be below tc = {tc} K"));
+    }
+    if let Some(m) = get("molar_mass")
+        && !(1e-3..=2.0).contains(&m)
+    {
+        p.push(
+            file,
+            format!("molar mass {m} kg/mol is outside 0.001 to 2 (wrong unit?)"),
+        );
+    }
+    if let Some(cp) = &c.cp_ig {
+        check_cp(file, cp, sources, p);
+    }
+    si
+}
+
+/// Load and check a data directory (`<dir>/SOURCES.toml`, `<dir>/compounds/*.toml`). Files are read in sorted
+/// order, so the result does not depend on the file system. Returns every problem found.
+pub fn load(dir: &Path) -> Result<Loaded, Problems> {
+    let mut p = Problems::default();
+    let sources: BTreeMap<String, SourceEntry> = match std::fs::read_to_string(dir.join("SOURCES.toml")) {
+        Ok(t) => match toml::from_str::<SourcesFile>(&t) {
+            Ok(f) => f.sources,
+            Err(e) => {
+                p.push("SOURCES.toml", e.to_string());
+                BTreeMap::new()
+            }
+        },
+        Err(e) => {
+            p.push("SOURCES.toml", e.to_string());
+            BTreeMap::new()
+        }
+    };
+    check_sources(&sources, &mut p);
+
+    let mut files: Vec<_> = match std::fs::read_dir(dir.join("compounds")) {
+        Ok(rd) => rd
+            .filter_map(Result::ok)
+            .map(|e| e.path())
+            .filter(|x| x.extension().is_some_and(|e| e == "toml"))
+            .collect(),
+        Err(e) => {
+            p.push("compounds/", e.to_string());
+            Vec::new()
+        }
+    };
+    files.sort();
+    let mut compounds = Vec::new();
+    for path in files {
+        let file = format!(
+            "compounds/{}",
+            path.file_name()
+                .map(|f| f.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        );
+        let text = match std::fs::read_to_string(&path) {
+            Ok(t) => t,
+            Err(e) => {
+                p.push(&file, e.to_string());
+                continue;
+            }
+        };
+        match toml::from_str::<CompoundFile>(&text) {
+            Ok(data) => {
+                let si = check_compound(&file, &data, &sources, &mut p);
+                compounds.push(Checked { file, data, si });
+            }
+            Err(e) => p.push(&file, e.to_string().trim_end().to_string()),
+        }
+    }
+    // Names, aliases and CAS numbers unique (case-insensitive) across the database.
+    let mut seen: BTreeMap<String, String> = BTreeMap::new();
+    for c in &compounds {
+        let keys = std::iter::once(&c.data.name)
+            .chain(&c.data.aliases)
+            .chain(std::iter::once(&c.data.cas));
+        for k in keys {
+            let key = k.to_lowercase();
+            if let Some(other) = seen.get(&key) {
+                if other != &c.file {
+                    p.push(&c.file, format!("'{k}' is also used by {other}"));
+                }
+            } else {
+                seen.insert(key, c.file.clone());
+            }
+        }
+    }
+    if p.0.is_empty() {
+        Ok(Loaded { sources, compounds })
+    } else {
+        Err(p)
+    }
+}
+
+fn sourced(c: &Checked, prop: &str, v: &Value) -> String {
+    format!(
+        "Sourced {{ value: {:?}, source: {:?}, note: {:?} }}",
+        c.si[prop],
+        v.source,
+        v.note.as_deref().unwrap_or("")
+    )
+}
+
+fn opt(c: &Checked, prop: &str, v: &Option<Value>) -> String {
+    match v {
+        Some(v) => format!("Some({})", sourced(c, prop, v)),
+        None => "None".into(),
+    }
+}
+
+fn cp_code(cp: &Option<CpEntry>) -> String {
+    let Some(cp) = cp else { return "None".into() };
+    let body = match cp.form.as_str() {
+        "polynomial" => {
+            let a = cp.a.as_deref().unwrap_or(&[]);
+            format!(
+                "CpIdealGas::Polynomial {{ a: [{:?}, {:?}, {:?}, {:?}, {:?}], t_min: {:?}, t_max: {:?} }}",
+                a[0], a[1], a[2], a[3], a[4], cp.t_min, cp.t_max
+            )
+        }
+        "planck-einstein" => {
+            let terms: Vec<String> = cp
+                .terms
+                .iter()
+                .flatten()
+                .map(|[v, u]| format!("({v:?}, {u:?})"))
+                .collect();
+            format!(
+                "CpIdealGas::PlanckEinstein {{ c0: {:?}, terms: &[{}], t_min: {:?}, t_max: {:?} }}",
+                cp.c0.unwrap_or(0.0),
+                terms.join(", "),
+                cp.t_min,
+                cp.t_max
+            )
+        }
+        _ => {
+            let k = cp.aly_lee.unwrap_or([0.0; 5]);
+            format!(
+                "CpIdealGas::AlyLee {{ a: {:?}, b: {:?}, c: {:?}, d: {:?}, e: {:?}, t_min: {:?}, t_max: {:?} }}",
+                k[0], k[1], k[2], k[3], k[4], cp.t_min, cp.t_max
+            )
+        }
+    };
+    format!(
+        "Some(Sourced {{ value: {body}, source: {:?}, note: {:?} }})",
+        cp.source,
+        cp.note.as_deref().unwrap_or("")
+    )
+}
+
+fn family_code(f: &str) -> &'static str {
+    match f {
+        "paraffin" => "Family::Paraffin",
+        "naphthene" => "Family::Naphthene",
+        "aromatic" => "Family::Aromatic",
+        "olefin" => "Family::Olefin",
+        "water" => "Family::Water",
+        "acid_gas" => "Family::AcidGas",
+        "inert" => "Family::Inert",
+        "alcohol" => "Family::Alcohol",
+        "glycol" => "Family::Glycol",
+        "amine" => "Family::Amine",
+        "sulfur" => "Family::Sulfur",
+        "refrigerant" => "Family::Refrigerant",
+        _ => "Family::Other",
+    }
+}
+
+/// Rust source for the checked data: `SOURCES` and `COMPOUNDS` statics.
+pub fn render(l: &Loaded) -> String {
+    let mut s = String::from("// Generated by crates/components/build.rs from data/. Do not edit.\n\n");
+    let _ = writeln!(s, "pub(crate) static SOURCES: [Source; {}] = [", l.sources.len());
+    for (id, e) in &l.sources {
+        let class = match e.licence_class.as_str() {
+            "A" => "LicenceClass::A",
+            "B" => "LicenceClass::B",
+            _ => "LicenceClass::OwnerException",
+        };
+        let _ = writeln!(
+            s,
+            "    Source {{ id: {id:?}, citation: {:?}, kind: {:?}, licence_class: {class}, licence: {:?}, obtained: {:?}, accessed: {:?}, url: {:?} }},",
+            e.citation,
+            e.kind,
+            e.licence,
+            e.obtained,
+            e.accessed,
+            e.url.as_deref().unwrap_or("")
+        );
+    }
+    s.push_str("];\n\n");
+    let _ = writeln!(s, "pub(crate) static COMPOUNDS: [Compound; {}] = [", l.compounds.len());
+    for (i, c) in l.compounds.iter().enumerate() {
+        let d = &c.data;
+        let aliases: Vec<String> = d.aliases.iter().map(|a| format!("{a:?}")).collect();
+        let _ = writeln!(
+            s,
+            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        cp_ig: {} }},",
+            d.name,
+            aliases.join(", "),
+            d.cas,
+            d.formula,
+            family_code(&d.family),
+            sourced(c, "molar_mass", &d.molar_mass),
+            sourced(c, "tc", &d.tc),
+            sourced(c, "pc", &d.pc),
+            sourced(c, "omega", &d.omega),
+            opt(c, "vc", &d.vc),
+            opt(c, "tb", &d.tb),
+            opt(c, "tm", &d.tm),
+            opt(c, "dipole", &d.dipole),
+            opt(c, "hf_ig_298", &d.hf_ig_298),
+            opt(c, "gf_ig_298", &d.gf_ig_298),
+            opt(c, "s_ig_298", &d.s_ig_298),
+            opt(c, "s_ig_datum_hysys", &d.s_ig_datum_hysys),
+            opt(c, "std_liquid_density", &d.std_liquid_density),
+            cp_code(&d.cp_ig),
+        );
+    }
+    s.push_str("];\n");
+    s
+}

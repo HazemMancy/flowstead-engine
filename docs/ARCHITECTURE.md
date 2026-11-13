@@ -141,8 +141,9 @@ linear.
 ### 4.3 `fs-components`
 
 ```rust
-pub struct SourceRef { pub id: &'static str }           // key into data/SOURCES.toml
-pub struct Sourced<T> { pub value: T, pub source: SourceRef, pub note: &'static str }
+pub struct Sourced<T> { pub value: T, pub source: &'static str, pub note: &'static str }  // source: id in data/SOURCES.toml
+pub struct Source { pub id, citation, kind, licence_class: LicenceClass, licence, obtained, accessed, url }  // all &'static str
+pub enum LicenceClass { A, B, OwnerException }
 
 pub struct Compound {
     pub id: CompoundId,                  // stable integer, order of the built-in table
@@ -183,9 +184,10 @@ impl CpIdealGas {
 
 pub struct ComponentSet { /* ordered list of compounds for one flowsheet */ }
 impl ComponentSet {
-    pub fn from_names(db: &Database, names: &[&str], hypos: &[HypotheticalSpec]) -> Result<Self, ComponentError>;
+    pub fn from_names(db: &Database, names: &[&str]) -> Result<Self, ComponentError>;   // hypotheticals: M1-10
+    pub fn requested_name(&self, i: usize) -> Option<&str>;   // the spelling the request used, echoed in results
     pub fn len(&self) -> usize;
-    pub fn get(&self, i: usize) -> &Compound;
+    pub fn get(&self, i: usize) -> Option<&Compound>;
     pub fn index_of(&self, name: &str) -> Option<usize>;
 }
 

@@ -1,11 +1,359 @@
-//! Compound database with recorded sources.
+//! Compound database for Flowstead Engine, with the source of every value.
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
-//! Design: docs/ARCHITECTURE.md section 4.3. Skeleton only (task M1-1); the API arrives with tasks M1-4 and M1-5.
+//! Design: docs/ARCHITECTURE.md section 4.3; data rules: docs/DATA_SOURCES.md. The table is generated at build time
+//! from `data/compounds/*.toml`; the build refuses a value whose source is missing from `data/SOURCES.toml`, whose
+//! licence class is not allowed, or that uses the owner's HYSYS readout outside the approved list (D25-D27, D31).
+//! Values are SI: K, Pa, m3/mol, kg/mol, J/mol, J/(mol K), C m, kg/m3.
+
+use core::fmt;
+use std::borrow::Cow;
+
+/// A value and where it comes from.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Sourced<T> {
+    pub value: T,
+    /// Id of a [`Source`] (or, for an estimated value of a hypothetical, the method id).
+    pub source: &'static str,
+    pub note: &'static str,
+}
+
+/// Licence class of a source (docs/DATA_SOURCES.md section 2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LicenceClass {
+    /// Free to use with citation.
+    A,
+    /// Free to read; shipped only with the owner's approval.
+    B,
+    /// The owner's HYSYS readout, for the approved pairs only.
+    OwnerException,
+}
+
+/// One entry of `data/SOURCES.toml`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Source {
+    pub id: &'static str,
+    pub citation: &'static str,
+    pub kind: &'static str,
+    pub licence_class: LicenceClass,
+    pub licence: &'static str,
+    /// Where the digits were copied from.
+    pub obtained: &'static str,
+    pub accessed: &'static str,
+    pub url: &'static str,
+}
+
+/// Ideal-gas heat capacity correlation (THERMO-DESIGN 6.1). Evaluation and integrals arrive with task M1-6.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum CpIdealGas {
+    /// cp/R = a0 + a1 T + a2 T^2 + a3 T^3 + a4 T^4.
+    Polynomial { a: [f64; 5], t_min: f64, t_max: f64 },
+    /// cp/R = c0 + sum v_k (u_k/T)^2 e^(u_k/T) / (e^(u_k/T) - 1)^2, terms (v_k, u_k).
+    PlanckEinstein {
+        c0: f64,
+        terms: &'static [(f64, f64)],
+        t_min: f64,
+        t_max: f64,
+    },
+    /// cp = A + B ((C/T)/sinh(C/T))^2 + D ((E/T)/cosh(E/T))^2, J/(mol K).
+    AlyLee {
+        a: f64,
+        b: f64,
+        c: f64,
+        d: f64,
+        e: f64,
+        t_min: f64,
+        t_max: f64,
+    },
+}
+
+/// Chemical family, for defaults (k_ij estimates, initial guesses) and for grouping in the app.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Family {
+    Paraffin,
+    Naphthene,
+    Aromatic,
+    Olefin,
+    Water,
+    AcidGas,
+    Inert,
+    Alcohol,
+    Glycol,
+    Amine,
+    Sulfur,
+    Refrigerant,
+    Other,
+}
+
+/// Where a compound's data come from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Origin {
+    Database,
+    /// A pseudo-component from NBP, SG and MW (task M1-10); the method is recorded per property.
+    Hypothetical,
+}
+
+/// Position in the built-in table (sorted by data file name). Internal only: never stored or sent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct CompoundId(pub u32);
+
+/// One compound. Optional properties are `None` when no allowed source has them; nothing is defaulted.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Compound {
+    pub id: CompoundId,
+    /// Canonical name (the spelling the Flowstead app sends).
+    pub name: Cow<'static, str>,
+    pub aliases: &'static [&'static str],
+    pub cas: &'static str,
+    pub formula: &'static str,
+    pub family: Family,
+    pub origin: Origin,
+    /// kg/mol.
+    pub molar_mass: Sourced<f64>,
+    pub tc: Sourced<f64>,
+    pub pc: Sourced<f64>,
+    pub omega: Sourced<f64>,
+    /// m3/mol.
+    pub vc: Option<Sourced<f64>>,
+    /// Normal boiling point, K.
+    pub tb: Option<Sourced<f64>>,
+    /// Melting or triple point, K.
+    pub tm: Option<Sourced<f64>>,
+    /// C m.
+    pub dipole: Option<Sourced<f64>>,
+    /// Ideal-gas enthalpy and Gibbs energy of formation at 298.15 K, J/mol.
+    pub hf_ig_298: Option<Sourced<f64>>,
+    pub gf_ig_298: Option<Sourced<f64>>,
+    /// Third-law ideal-gas entropy at 298.15 K and 1 bar, J/(mol K).
+    pub s_ig_298: Option<Sourced<f64>>,
+    /// HYSYS entropy datum, ideal gas at 298.15 K and 1 kPa, J/(mol K) (THERMO-DESIGN 6.2, D31).
+    pub s_ig_datum_hysys: Option<Sourced<f64>>,
+    /// Standard ideal liquid density at 60 F, kg/m3, where it is a convention (D26).
+    pub std_liquid_density: Option<Sourced<f64>>,
+    pub cp_ig: Option<Sourced<CpIdealGas>>,
+}
+
+mod generated {
+    use super::{Compound, CompoundId, Family, LicenceClass, Origin, Source, Sourced};
+    use std::borrow::Cow;
+    include!(concat!(env!("OUT_DIR"), "/compounds.rs"));
+}
+
+/// The built-in compound database.
+#[derive(Debug)]
+pub struct Database {
+    compounds: &'static [Compound],
+    sources: &'static [Source],
+}
+
+static BUILTIN: Database = Database {
+    compounds: &generated::COMPOUNDS,
+    sources: &generated::SOURCES,
+};
+
+fn matches_key(c: &Compound, key: &str) -> bool {
+    c.name.eq_ignore_ascii_case(key)
+        || c.cas.eq_ignore_ascii_case(key)
+        || c.aliases.iter().any(|a| a.eq_ignore_ascii_case(key))
+}
+
+impl Database {
+    pub fn builtin() -> &'static Database {
+        &BUILTIN
+    }
+
+    pub fn compounds(&self) -> &'static [Compound] {
+        self.compounds
+    }
+
+    pub fn sources(&self) -> &'static [Source] {
+        self.sources
+    }
+
+    /// By name, alias or CAS number, case-insensitive.
+    pub fn find(&self, key: &str) -> Option<&'static Compound> {
+        let key = key.trim();
+        self.compounds.iter().find(|c| matches_key(c, key))
+    }
+
+    /// Case-insensitive substring search over name, aliases, formula and CAS, in table order.
+    pub fn search(&self, query: &str, limit: usize, offset: usize) -> Vec<&'static Compound> {
+        let q = query.trim().to_lowercase();
+        self.compounds
+            .iter()
+            .filter(|c| {
+                q.is_empty()
+                    || c.name.to_lowercase().contains(&q)
+                    || c.formula.to_lowercase().contains(&q)
+                    || c.cas.contains(&q)
+                    || c.aliases.iter().any(|a| a.to_lowercase().contains(&q))
+            })
+            .skip(offset)
+            .take(limit)
+            .collect()
+    }
+
+    pub fn source(&self, id: &str) -> Option<&'static Source> {
+        self.sources.iter().find(|s| s.id == id)
+    }
+}
+
+/// Why a component set could not be built.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ComponentError {
+    Empty,
+    Unknown { name: String },
+    Duplicate { name: String },
+}
+
+impl fmt::Display for ComponentError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Empty => write!(f, "the flowsheet has no compounds"),
+            Self::Unknown { name } => write!(f, "compound '{name}' is not in the database"),
+            Self::Duplicate { name } => write!(f, "compound '{name}' is listed twice"),
+        }
+    }
+}
+
+impl std::error::Error for ComponentError {}
+
+/// The ordered compounds of one flowsheet. Compositions are slices in this order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ComponentSet {
+    compounds: Vec<Compound>,
+    /// The names as the request spelled them, echoed in results (ARCHITECTURE section 6).
+    requested: Vec<String>,
+}
+
+impl ComponentSet {
+    /// From names, aliases or CAS numbers. Hypothetical components join with task M1-10.
+    pub fn from_names(db: &Database, names: &[&str]) -> Result<Self, ComponentError> {
+        if names.is_empty() {
+            return Err(ComponentError::Empty);
+        }
+        let mut compounds: Vec<Compound> = Vec::with_capacity(names.len());
+        for n in names {
+            let c = db
+                .find(n)
+                .ok_or_else(|| ComponentError::Unknown { name: (*n).to_owned() })?;
+            if compounds.iter().any(|x| x.id == c.id) {
+                return Err(ComponentError::Duplicate { name: (*n).to_owned() });
+            }
+            compounds.push(c.clone());
+        }
+        Ok(Self {
+            compounds,
+            requested: names.iter().map(|n| (*n).to_owned()).collect(),
+        })
+    }
+
+    pub fn len(&self) -> usize {
+        self.compounds.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.compounds.is_empty()
+    }
+
+    pub fn get(&self, i: usize) -> Option<&Compound> {
+        self.compounds.get(i)
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = &Compound> {
+        self.compounds.iter()
+    }
+
+    /// Index of a compound by any of its names, or by the spelling used in the request.
+    pub fn index_of(&self, name: &str) -> Option<usize> {
+        let name = name.trim();
+        self.requested
+            .iter()
+            .position(|r| r.eq_ignore_ascii_case(name))
+            .or_else(|| self.compounds.iter().position(|c| matches_key(c, name)))
+    }
+
+    /// The name the request used for compound `i`.
+    pub fn requested_name(&self, i: usize) -> Option<&str> {
+        self.requested.get(i).map(String::as_str)
+    }
+}
 
 #[cfg(test)]
+#[allow(
+    clippy::float_cmp,
+    reason = "values are copied, not computed; exact comparison is the point"
+)]
 mod tests {
+    use super::*;
+
     #[test]
-    fn crate_builds() {}
+    fn builtin_has_seed_compounds_in_si() {
+        let db = Database::builtin();
+        let m = db.find("methane").unwrap();
+        assert_eq!(m.name, "Methane");
+        assert_eq!(m.molar_mass.value, 16.0428e-3);
+        assert_eq!(m.pc.value, 4.5992e6);
+        assert_eq!(m.tc.source, "setzmann-wagner-1991");
+        assert_eq!(db.find("74-82-8").unwrap().id, m.id);
+        assert_eq!(db.find(" CH4 ").unwrap().id, m.id);
+        let w = db.find("H2O").unwrap();
+        assert_eq!(w.tc.value, 647.096);
+        assert_eq!(w.pc.value, 22.064e6);
+        assert!(
+            w.std_liquid_density.is_none(),
+            "water's standard density is computed, not taken from HYSYS (D26)"
+        );
+    }
+
+    #[test]
+    fn every_value_cites_a_registered_source() {
+        let db = Database::builtin();
+        for c in db.compounds() {
+            let mut cited = vec![c.molar_mass.source, c.tc.source, c.pc.source, c.omega.source];
+            for v in [
+                c.vc,
+                c.tb,
+                c.tm,
+                c.dipole,
+                c.hf_ig_298,
+                c.gf_ig_298,
+                c.s_ig_298,
+                c.s_ig_datum_hysys,
+                c.std_liquid_density,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                cited.push(v.source);
+            }
+            for s in cited {
+                assert!(db.source(s).is_some(), "{}: source {s} not registered", c.name);
+            }
+        }
+    }
+
+    #[test]
+    fn search_and_sets() {
+        let db = Database::builtin();
+        assert_eq!(db.search("meth", 10, 0).len(), 1);
+        assert_eq!(db.search("", 1, 0).len(), 1);
+        let set = ComponentSet::from_names(db, &["Water", "c1"]).unwrap();
+        assert_eq!(set.len(), 2);
+        assert_eq!(set.index_of("C1"), Some(1));
+        assert_eq!(set.index_of("methane"), Some(1));
+        assert_eq!(set.requested_name(1), Some("c1"));
+        assert_eq!(ComponentSet::from_names(db, &[]), Err(ComponentError::Empty));
+        assert_eq!(
+            ComponentSet::from_names(db, &["unobtainium"]),
+            Err(ComponentError::Unknown {
+                name: "unobtainium".into()
+            })
+        );
+        assert_eq!(
+            ComponentSet::from_names(db, &["Methane", "CH4"]),
+            Err(ComponentError::Duplicate { name: "CH4".into() })
+        );
+    }
 }

@@ -9,29 +9,38 @@ commercial release.
 
 ## 1. How a value is recorded
 
-`data/SOURCES.toml`, one entry per source:
+`data/SOURCES.toml`, one entry per source (the build refuses unknown fields):
 
 ```toml
 [sources.setzmann-wagner-1991]
-citation = "Setzmann, U., Wagner, W. J. Phys. Chem. Ref. Data 20 (1991) 1061-1155"
-kind     = "journal article"            # journal article | book | standard | release | dataset | software
-licence  = "published scientific data; cite"
-obtained = "CoolProp 8.0.0 fluid file Methane.json (MIT)"   # where the digits were actually copied from
-url      = "https://doi.org/10.1063/1.555898"
-accessed = "2026-11-11"
+citation = "Setzmann, U., Wagner, W. ... J. Phys. Chem. Ref. Data 20 (1991) 1061-1155"
+kind = "journal"            # journal | book | release | dataset | software | owner-readout
+licence_class = "A"         # A | B (with owner_approved = "<decision>") | owner-exception
+licence = "published scientific data; cite"
+obtained = "CoolProp 8.0.0 (MIT licence), fluid Methane"   # where the digits were actually copied from
+url = "https://doi.org/10.1063/1.555898"
+accessed = "2026-11-13"
 ```
 
-`data/compounds/methane.toml`, every value with its source id:
+`data/compounds/methane.toml`, every value with its unit and source id:
 
 ```toml
 name = "Methane"
 cas = "74-82-8"
 formula = "CH4"
-aliases = ["C1"]
-[tc]     value = 190.564   unit = "K"   source = "setzmann-wagner-1991"
-[pc]     value = 4599200.0 unit = "Pa"  source = "setzmann-wagner-1991"
-[omega]  value = 0.01142   unit = "-"   source = "setzmann-wagner-1991" note = "from the reference EOS vapour pressure at Tr = 0.7"
+aliases = ["C1", "CH4"]
+family = "paraffin"
+
+[tc]
+value = 190.564
+unit = "K"
+source = "setzmann-wagner-1991"
+note = "optional"
 ```
+
+Required: `molar_mass`, `tc`, `pc`, `omega`. Optional: `vc`, `tb`, `tm`, `dipole`, `hf_ig_298`, `gf_ig_298`,
+`s_ig_298`, `s_ig_datum_hysys`, `std_liquid_density`, `cp_ig` (form `polynomial`, `planck-einstein` or `aly-lee`).
+Accepted units per property and every refusal rule: `crates/components/build/datafile.rs` (DECISIONS D34).
 
 Two things are recorded separately on purpose: the scientific source (who measured or published the value) and
 where the digits were obtained (which file, with which licence). Both must be acceptable.

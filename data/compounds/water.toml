@@ -1,0 +1,51 @@
+# Water. Every value cites an id of data/SOURCES.toml (docs/DATA_SOURCES.md).
+name = "Water"
+cas = "7732-18-5"
+formula = "H2O"
+aliases = ["H2O"]
+family = "water"
+
+[molar_mass]
+value = 18.015268
+unit = "kg/kmol"
+source = "iapws-95"
+
+[tc]
+value = 647.096
+unit = "K"
+source = "iapws-95"
+
+[pc]
+value = 22.064
+unit = "MPa"
+source = "iapws-95"
+
+[vc]
+value = 5.594804e-5
+unit = "m3/mol"
+source = "iapws-95"
+note = "molar mass / critical density 322 kg/m3"
+
+[omega]
+value = 0.3442920843
+unit = "-"
+source = "iapws-95"
+note = "acentric factor from IAPWS-95 vapour pressure at Tr = 0.7, as CoolProp 8.0.0 gives it"
+
+[tm]
+value = 273.16
+unit = "K"
+source = "iapws-95"
+note = "triple-point temperature (exact by definition)"
+
+[hf_ig_298]
+value = -241814.0
+unit = "J/mol"
+source = "owner-hysys-v15-batch1"
+note = "HYSYS parity value (D27)"
+
+[s_ig_datum_hysys]
+value = 212.08158
+unit = "J/mol/K"
+source = "owner-hysys-v15-batch1"
+note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa) (D28, D31; VALIDATION 8.5)"

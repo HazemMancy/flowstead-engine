@@ -1,0 +1,58 @@
+# Methane. Every value cites an id of data/SOURCES.toml (docs/DATA_SOURCES.md).
+name = "Methane"
+cas = "74-82-8"
+formula = "CH4"
+aliases = ["C1", "CH4"]
+family = "paraffin"
+
+[molar_mass]
+value = 16.0428
+unit = "kg/kmol"
+source = "setzmann-wagner-1991"
+note = "molar mass used by the reference equation of state"
+
+[tc]
+value = 190.564
+unit = "K"
+source = "setzmann-wagner-1991"
+
+[pc]
+value = 4.5992
+unit = "MPa"
+source = "setzmann-wagner-1991"
+
+[vc]
+value = 9.862772e-5
+unit = "m3/mol"
+source = "setzmann-wagner-1991"
+note = "1 / critical molar density 10.139138 kmol/m3, from the reference equation as evaluated by CoolProp 8.0.0"
+
+[omega]
+value = 0.01142
+unit = "-"
+source = "setzmann-wagner-1991"
+note = "acentric factor from the reference equation's vapour pressure at Tr = 0.7, as CoolProp 8.0.0 gives it"
+
+[tm]
+value = 90.6941
+unit = "K"
+source = "setzmann-wagner-1991"
+note = "triple-point temperature"
+
+[hf_ig_298]
+value = -74900.0
+unit = "J/mol"
+source = "owner-hysys-v15-batch1"
+note = "HYSYS parity value (D27); not the current literature value"
+
+[s_ig_datum_hysys]
+value = 221.91680
+unit = "J/mol/K"
+source = "owner-hysys-v15-batch1"
+note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa) (D28, D31; VALIDATION 8.5)"
+
+[std_liquid_density]
+value = 299.39401
+unit = "kg/m3"
+source = "owner-hysys-v15-batch1"
+note = "convention: methane has no liquid at 60 F (D26)"
