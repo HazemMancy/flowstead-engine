@@ -12,6 +12,9 @@ Status key: open / received (date) / no longer needed.
 
 One HYSYS session. Component list for the whole batch: methane, ethane, propane, H2O, nitrogen, CO2.
 
+Fill-in sheet, one row per value: `docs/hysys/batch1.tsv` (paste into Excel) or `docs/hysys/batch1.csv` (open in
+Excel). 232 rows. If HYSYS shows a different unit from the one in the Unit column, overwrite the unit.
+
 ### R0. Settings (open)
 
 - **Field:** HYSYS version; fluid package name exactly as shown; on the package's settings page the choices for
@@ -26,8 +29,8 @@ One HYSYS session. Component list for the whole batch: methane, ethane, propane,
 ### R1. Component constants as HYSYS shows them (open)
 
 - **Case:** none; the component property view of each of the six components.
-- **Field:** molecular weight; critical temperature; critical pressure; acentricity; ideal liquid density;
-  heat of formation at 25 C; and, on the temperature-dependent page, the ideal-gas enthalpy coefficients
+- **Field:** molecular weight; critical temperature; critical pressure; acentricity; heat of formation at 25 C
+  (ideal liquid density is in R6); and, on the temperature-dependent page, the ideal-gas enthalpy coefficients
   (a to f, and g or an entropy coefficient if one is shown) with their units and temperature range.
 - **Why:** (1) Tc, Pc and acentricity are inputs of case V024 run 1, so the flash and density equations can be
   tested to HYSYS's display precision independently of our database. (2) The heat of formation confirms the
