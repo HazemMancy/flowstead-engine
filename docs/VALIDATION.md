@@ -106,7 +106,7 @@ from the generated one.
 **V001. Unit conversions.** Tier: exact. Input: every vector in Flowstead's `shared/units/test-vectors.json`
 (for example 30 bara = 3 000 000 Pa; 0 barg = 101 325 Pa at the default atmospheric pressure; -40 F = 233.15 K;
 18 dF = 10 K difference). Tolerance 1e-9 relative (the file's own). Both directions (`to_si` and `from_si`).
-Source: the file (the owner's; open question Q1 in ARCHITECTURE).
+Source: `reference/flowstead/shared/units/test-vectors.json` (copied from Flowstead, DECISIONS D15).
 
 **V002. Ideal-gas Cp of methane.** Tier: accuracy. `cp0` in J/(mol K) at 200, 298.15, 500, 1000 K:
 33.5130, 35.7085, 46.5068, 72.8045. Source: ideal part of Setzmann and Wagner (1991), reference EOS via
