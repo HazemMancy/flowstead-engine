@@ -14,7 +14,8 @@ Update it at the end of every session.
 - **Passing:** V001; V002 to V004 (Cp against the reference equations: worst +0.35 %, propane); V005 (analytic
   integrals against 64-point Gauss-Legendre, every compound, 1e-10); V006 (a) (reference-state identities, exact);
   NASA's own closed form over 34 compounds (0.043 J/mol, 3e-6 J/(mol K)); HYSYS methane entropy at 25 C, 1 kPa
-  within 0.001. All tests native and wasm32; fmt, clippy clean.
+  within 0.001. All tests native and wasm32; fmt, clippy clean. CI green for M1-6 (run 43508850751) and D39
+  (run 43509000370).
 - **Failing:** nothing.
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
