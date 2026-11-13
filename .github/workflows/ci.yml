@@ -45,3 +45,17 @@ jobs:
       - run: rustup show active-toolchain || rustup toolchain install
       # fs-service is native only (ARCHITECTURE section 9).
       - run: cargo build --workspace --exclude fs-service --target wasm32-unknown-unknown --locked
+
+  # The same tests compiled to WebAssembly and run under Node's WASI: proves the pinned bit patterns hold on wasm
+  # (ARCHITECTURE section 8). Crates are added here as they gain numeric code.
+  wasm-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo test -p fs-numerics --target wasm32-wasip1 --locked
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: node --no-warnings ${{ github.workspace }}/tools/wasi-runner.mjs

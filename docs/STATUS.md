@@ -5,33 +5,27 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 1 started (M1-1 done, CI green on all 7 jobs: fmt, clippy, tests on Linux x86-64, Linux
-  aarch64, macOS, Windows, wasm32 build). Design complete for milestones 1 to 3 and confirmed against HYSYS.
-- **Last session (2026-11-13, [Fable]): task H-1 done.** Batch 1 analysed with
-  `validation/reference/hysys_batch1_analysis.py`; results in VALIDATION 8.5, decisions D28 to D30.
-- **What H-1 established (reference calculation with HYSYS's constants as inputs, not the engine):**
-  - every HYSYS value received so far is reproduced inside its tolerance: V006 (b), all of V024, 361 ideal-gas
-    states, the methane pressure series, both water saturation sweeps;
-  - entropy datum found exactly: indefinite integral of HYSYS's Cp polynomial + 1 kJ/(kg K), reference pressure
-    1 kPa. The earlier "1 psia" hypothesis was a coincidence and is withdrawn;
-  - HYSYS's gas constant is 8.31432 J/(mol K); the engine keeps CODATA, tolerances allow for it;
-  - water alpha: Peng-Robinson 1980 form below Tr = 0.85 (to 1e-6), Soave form with m = 0.87865 above, a 0.76 %
-    step in `a` at the switch. THERMO-DESIGN 1.2 corrected (the switch was wrongly on sqrt(Tr));
-  - HYSYS's critical constants are an older set; with current constants V024 differs from HYSYS by 0.0002 in
-    vapour fraction and up to 0.0005 in composition.
-- **Failing:** nothing; no engine code yet.
-- **Not validated:** the engine (does not exist yet). Literature constants at the top of THERMO-DESIGN against
-  the papers (tasks M2-7, H-4).
-- **Waiting for the owner:** Q7 entropy datum default, Q10 critical constants, Q11 water m above Tr = 0.85
-  (ARCHITECTURE section 12, each with a recommendation); the archive file `hysys-archive-batch1.csv`; batch 2 of
-  HYSYS_REQUESTS (R7 heats of formation, R8 if Q7 = a, R9).
+- **Phase:** milestone 1. M1-1 and M1-2 done.
+- **Last session (2026-11-13, [Opus]):**
+  - Owner answered Q7, Q10, Q11 (D31): HYSYS entropy datum by default (shipped as an exception), current
+    literature critical constants, general m(omega) for water above Tr = 0.85.
+  - M1-2 `fs-numerics`: libm wrappers (`libm` 0.2.16, software only), cubic roots with near-double-root handling,
+    LU with partial pivoting, Cholesky, modified Cholesky (shift of the identity), Brent, bracket-safe Newton,
+    Neumaier summation (D32).
+- **Passing:** 23 `fs-numerics` tests, native and wasm32 (under Node, wasm32-wasip1): 10 000 random cubics with
+  backward error below 1e-13; liquid-like roots near 1e-4 to 1e-14 relative; the PR propane saturation roots of
+  THERMO-DESIGN 8.6; six pinned libm bit patterns, identical on both targets. fmt and clippy clean.
+- **Failing:** nothing.
+- **Not validated:** no thermodynamics yet.
+- **Waiting for the owner:** the archive file `hysys-archive-batch1.csv`; HYSYS_REQUESTS batch 2 (R7 heats of
+  formation, R8 entropy datum per compound, R9 k_ij).
 - **Environment note:** `webbook.nist.gov` is not reachable from the cloud environment; CoolProp 8.0.0 is used for
   reference-equation values.
 
 ## Next step
 
-**[Opus] M1-2** (`fs-numerics`), then M1-3 onward. None of Q7, Q10, Q11 blocks milestone 1 or 2: they select data
-and one default, not code structure. The next [Fable] task is M2-3 (Helmholtz derivatives).
+**[Opus] M1-3** (`fs-units`, VALIDATION V001), then M1-4 (component database build). The next [Fable] task is
+M2-3.
 
 ## HYSYS parity tasks
 
@@ -57,7 +51,7 @@ VALIDATION when touched), commit, push.
 | Task | Tag | What | Done when |
 |---|---|---|---|
 | M1-1 | [Opus] | **Done 2026-11-13, CI green.** Workspace skeleton exactly as ARCHITECTURE section 2: crates (empty but compiling), workspace lints, `rust-toolchain.toml`, `clippy.toml` with the disallowed-methods list of section 8, CI workflow (fmt, clippy, test native, build wasm32) | CI green on an empty workspace |
-| M1-2 | [Opus] | `fs-numerics`: `consts`, `math` wrappers over `libm`, `cubic_real_roots` (THERMO-DESIGN 1.5), `lu_solve`, `cholesky_solve`, `modified_cholesky_solve`, `brent`, `safeguarded_newton`, `sum` | unit tests incl. cubic roots for 10 000 random coefficient sets against residual `< 1e-13`; liquid-like roots `Z ~ 1e-4` accurate to 1e-14 relative |
+| M1-2 | [Opus] | **Done 2026-11-13.** `fs-numerics`: `consts`, `math` wrappers over `libm`, `cubic_real_roots` (THERMO-DESIGN 1.5), `lu_solve`, `cholesky_solve`, `modified_cholesky_solve`, `brent`, `safeguarded_newton`, `sum` | unit tests incl. cubic roots for 10 000 random coefficient sets against residual `< 1e-13`; liquid-like roots `Z ~ 1e-4` accurate to 1e-14 relative |
 | M1-3 | [Opus] | `fs-units` with all quantities and units of Flowstead's test-vector file | VALIDATION V001 passes with the vectors in `reference/flowstead/shared/units/test-vectors.json` |
 | M1-4 | [Opus] | `fs-components`: types, `build.rs` reading `data/compounds/*.toml`, `data/SOURCES.toml`, source and licence checks, `Database`, `ComponentSet`, aliases | build fails on a value without a source (test with a bad fixture) |
 | M1-5 | [Opus] | Data entry for the 62 compounds of DATA_SOURCES section 4 from class A sources; coverage table printed by the build; list of gaps reported to the owner | every value sourced; coverage table committed in `docs/DATA_COVERAGE.md` |
@@ -154,3 +148,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-13 | [Opus] | HYSYS batch 1 stored, normalised, checked and recorded (VALIDATION 8.4, V033 to V037, D25). H-1 analysis left for a [Fable] session. |
 | 2026-11-13 | [Opus] | M1-1 workspace skeleton and CI. Q8, Q9 answered (D26, D27). |
 | 2026-11-13 | [Fable] | H-1: batch 1 analysed; entropy datum, gas constant and water alpha established; design reproduces HYSYS (D28 to D30). |
+| 2026-11-13 | [Opus] | Q7, Q10, Q11 recorded (D31). M1-2 fs-numerics, tested native and wasm (D32). |

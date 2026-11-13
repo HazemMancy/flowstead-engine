@@ -38,6 +38,11 @@ fs-unitops = { path = "crates/unitops" }
 fs-solver = { path = "crates/solver" }
 fs-api = { path = "crates/api" }
 
+# External crates: exact versions (ARCHITECTURE section 8 item 9). Licence of each in docs/DECISIONS.md.
+# libm without default features: software implementations on every target (the "arch" feature would use
+# hardware instructions where available).
+libm = { version = "=0.2.16", default-features = false }
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_debug_implementations = "warn"
@@ -55,6 +60,8 @@ unreachable = "deny"
 disallowed_methods = "deny"
 disallowed_types = "deny"
 float_cmp = "warn"
+# `!(x > y)` is the deliberate NaN-safe form in numeric guards: a NaN makes the test fail, which `x <= y` would not.
+neg_cmp_op_on_partial_ord = "allow"
 suboptimal_flops = "allow"   # it suggests mul_add, which is banned
 
 [profile.release]

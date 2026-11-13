@@ -293,8 +293,9 @@ How the case is run. Twice:
 1. With HYSYS's own component constants (Tc, Pc, acentric factor) and k_ij typed into the case file as inputs
    (HYSYS_REQUESTS R1, R2: received 2026-11-13, section 8.4). This tests the equations and algorithms to HYSYS's display precision and is
    the blocking check.
-2. With the engine's database constants and k_ij. Differences are reported with their cause; tolerance set when
-   the first numbers exist.
+2. With the engine's database constants and k_ij (D31): 0.0005 absolute on phase fractions, 0.001 absolute on
+   mole fractions, 0.5 % on densities. Reference calculation with current constants and HYSYS's k_ij: vapour
+   fraction 0.94599, inside.
 
 Where the reference calculation stands today (it is not the engine): with k_ij = 0 and the constants of section 2
 it gives vapour fraction 0.9443, liquid methane 0.2904, vapour density 37.05 kg/m3. With a small positive k_ij set

@@ -99,7 +99,8 @@ pub struct CubicRoots { pub n: u8, pub z: [f64; 3] }
 pub struct DenseMatrix { /* row-major n x n */ }
 pub fn lu_solve(a: &mut DenseMatrix, b: &mut [f64]) -> Result<(), NumericsError>;        // partial pivoting
 pub fn cholesky_solve(a: &mut DenseMatrix, b: &mut [f64]) -> Result<(), NumericsError>;  // fails if not SPD
-/// Modified Cholesky (Gill-Murray): adds a diagonal shift until SPD; returns the shift used.
+/// Modified Cholesky (added multiple of the identity, Nocedal-Wright Alg. 3.3; DECISIONS D32): shifts the diagonal
+/// until SPD; returns the shift used.
 pub fn modified_cholesky_solve(a: &mut DenseMatrix, b: &mut [f64]) -> Result<f64, NumericsError>;
 
 /// Bracketed root finder (Brent). Deterministic iteration count for a given input.
@@ -604,20 +605,21 @@ The engine reads no files and opens no sockets at run time; everything it needs 
 
 Still open, for the owner:
 
-- **Q7. Entropy datum default** (D23, D28). HYSYS's datum is now known exactly (VALIDATION 8.5) and is one number
+- **Q7. Entropy datum default:** answered 2026-11-13, option (a) (D31). The question as it was asked:
+  (D23, D28). HYSYS's datum is now known exactly (VALIDATION 8.5) and is one number
   per compound that only HYSYS's own polynomial defines. Options: (a) default `HysysCompatible`, the numbers
   shipped as a third owner-approved exception ("HYSYS V15 readout"), one low-pressure entropy value per compound
   to be read in batch 2; `ThirdLaw` selectable. (b) default `ThirdLaw`; HYSYS's datum only in tests; absolute
   entropies then differ from HYSYS by a constant per compound (methane -2.6, propane -108 J/(mol K)).
   Recommendation: (a), because the brief says absolute values match HYSYS, and nothing physical depends on it.
-- **Q10. Critical constants: current literature or HYSYS's?** HYSYS's Tc, Pc and acentric factors are an older
+- **Q10. Critical constants:** answered 2026-11-13, option (a) (D31). The question as it was asked: HYSYS's Tc, Pc and acentric factors are an older
   set (VALIDATION 8.5 item 8). With current reference-equation constants and the same k_ij, V024 gives a vapour
   fraction of 0.94599 against HYSYS's 0.9458 and liquid compositions up to 0.0005 away: outside the 4-figure
   tolerance, far inside any engineering significance. Options: (a) current literature constants shipped (as
   DATA_SOURCES plans), V024 run 2 with an agreed tolerance (proposed 0.0005 on phase fraction, 0.001 on
   composition, 0.5 % on density), run 1 with HYSYS inputs stays exact; (b) HYSYS's constants as a further
   exception, for 4-figure parity out of the box. Recommendation: (a).
-- **Q11. Water above Tr = 0.85 (277 C):** HYSYS uses m = 0.87865 where the general formula gives 0.87324 (+0.3 %
+- **Q11. Water above Tr = 0.85:** answered 2026-11-13, general formula (D31). The question as it was asked: HYSYS uses m = 0.87865 where the general formula gives 0.87324 (+0.3 %
   in saturation pressure). Ship the general formula (recommended; no unexplained constant), or 0.87865 as an
   owner-approved exception.
 - **Q8. Heats of formation:** answered 2026-11-13: HYSYS V15 readout as an owner-approved exception; the textbook

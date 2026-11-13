@@ -326,3 +326,37 @@ The exact Omega constants (D7) and the PR76 m(omega) are consistent with HYSYS a
 the engine's default results from HYSYS's is data, not method: critical constants (Q10), heats of formation (D27),
 the entropy datum (Q7), k_ij.
 **Check.** `validation/reference/hysys_batch1_analysis.py`; output stored with the batch.
+
+## D31. Entropy datum, critical constants, water above Tr = 0.85 (owner, 2026-11-13; answers Q7, Q10, Q11)
+
+**Q7, entropy datum: option (a).** Default `EntropyDatum::HysysCompatible`. The per-compound values
+`s_ig,i(298.15 K, 1 kPa)` ship as a third owner-approved exception, source `owner-hysys-v15-batch1` for the six
+compounds of batch 1 (THERMO-DESIGN 6.2) and the batch-2 readout (HYSYS_REQUESTS R8) for the rest. `ThirdLaw`
+stays selectable with literature values. A compound without a HYSYS datum falls back to `ThirdLaw` for that
+flowsheet with a warning naming it (never a silent zero).
+**Q10, critical constants: option (a).** Current literature constants ship (DATA_SOURCES section 3). V024 run 2
+(engine database) tolerances: 0.0005 absolute on phase fractions, 0.001 absolute on mole fractions, 0.5 % on
+densities; run 1 (HYSYS constants as inputs) keeps the display-precision tolerance.
+**Q11, water above Tr = 0.85: the first option, the recommended one** (owner's "(a)"; the question was not
+lettered, so this reading is stated here). The default above the switch is the general m(omega); HYSYS's
+m = 0.87865 is passed as a case input only in HYSYS-comparison cases (V036).
+**Check.** V024 run 2, V034, V036; DATA_SOURCES 7.1 lists the entropy datum exception.
+
+## D32. fs-numerics implementation choices (task M1-2, 2026-11-13)
+
+**libm.** `libm` 0.2.16 (MIT licence, rust-lang/compiler-builtins), exact version, default features off so every
+target uses the software implementations. Bit patterns of six results are pinned in a test; the same test passes
+on native x86-64 and on wasm32 (under Node), and the values equal those of the platform C library for these
+inputs.
+**Modified Cholesky.** Implemented as Cholesky with an added multiple of the identity (Nocedal and Wright,
+Numerical Optimization, 2nd ed., Algorithm 3.3), not the Gill-Murray factorisation ARCHITECTURE 4.1 named. Why:
+the trust-region steps of THERMO-DESIGN 7.3 and 8.2 solve `(H + lambda I) d = -g` anyway, so a uniform shift is
+what they need; it is simpler and its result (the shift) is deterministic. Revisit if a flash Hessian shows slow
+convergence that a per-element modification would fix.
+**Cubic roots.** THERMO-DESIGN 1.5 plus one addition: when the closed form finds one real root, the quadratic left
+after dividing it out is examined, and a discriminant within rounding of zero is taken as a double root. Found by
+the test cubic with roots (0.2, 0.2, 0.9): rounding made the cubic's discriminant +1.6e-19, and the double root
+was lost. This is the near-spinodal case of an equation of state.
+**Root finders.** Brent from Brent (1973) chapter 4; Newton kept inside a bracket. Both report the best point and
+never return it as an answer when the iteration limit is hit.
+**Check.** 23 unit tests, native and wasm32.

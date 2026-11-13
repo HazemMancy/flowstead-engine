@@ -2,10 +2,20 @@
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
-//! Design: docs/ARCHITECTURE.md section 4.1. Skeleton only (task M1-1); the API arrives with task M1-2.
+//! Design: docs/ARCHITECTURE.md section 4.1; cubic equation: docs/THERMO-DESIGN.md section 1.5.
+//! Every transcendental function goes through [`math`] (pure-Rust `libm`), so native and wasm32 builds give the
+//! same bits (DECISIONS D3). No allocation in the hot paths except [`DenseMatrix`] construction.
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_builds() {}
-}
+pub mod consts;
+mod cubic;
+mod error;
+mod linalg;
+pub mod math;
+mod roots;
+mod sum;
+
+pub use cubic::{CubicRoots, cubic_real_roots};
+pub use error::NumericsError;
+pub use linalg::{DenseMatrix, cholesky_solve, lu_solve, modified_cholesky_solve};
+pub use roots::{Root, RootError, RootTol, brent, safeguarded_newton};
+pub use sum::sum;

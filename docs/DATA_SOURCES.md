@@ -181,6 +181,7 @@ values may use it; the build enforces the list.
 | Property | Compounds | Decision | Why no public source |
 |---|---|---|---|
 | Ideal liquid density at 60 F | methane 299.39401, ethylene 383.22601, nitrogen 806.37402, oxygen 1137.6801, argon 1370.1801, hydrogen 69.859100, helium 124.06400, carbon monoxide 799.38800 kg/m3 | D26 | conventions for compounds with no liquid at 60 F; no open-licence tabulation found; no stated rule reproduces them |
+| Ideal-gas entropy datum, s_ig(298.15 K, 1 kPa) | methane 221.91680, ethane 233.74541, propane 200.29440, water 212.08158, nitrogen 186.48370, CO2 210.88068 kJ/(kgmole K); other compounds from batch 2 (R8) | D31 | HYSYS's datum is defined only by its own Cp polynomial (VALIDATION 8.5) |
 | Ideal-gas heat of formation at 25 C | methane -74900.000, ethane -84738.000, propane -103890.00, water -241814.00, nitrogen 0.00000000, CO2 -393790.00 kJ/kgmole | D27 | HYSYS parity needs HYSYS's own values; the compilation they come from is not verified against a copy |
 
 The lawyer's item 5 (section 6) applies to this table.

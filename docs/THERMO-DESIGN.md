@@ -75,7 +75,7 @@ below with `m -> B` and `1 + m -> A + B`).
 `m_hi`: by default the general `m(omega)` of the table above. HYSYS behaves as if `m_hi = 0.87865` (its acentric
 factor 0.3440 would give 0.87324); the difference is +0.24 to +0.32 % in saturation pressure between 280 and
 300 C. `WaterAlpha` therefore carries `{ a, b, tr_switch, m_hi: Option<f64> }`; validation cases that compare with
-HYSYS pass 0.87865, and whether the shipped default should be that number is open (ARCHITECTURE Q11).
+HYSYS pass 0.87865, and the shipped default is the general m(omega) (D31).
 
 The two branches do not join at `Tr = 0.85`: `sqrt(alpha)` drops from 1.07269 to about 1.0686 and `a` by about
 0.8 %. This is as HYSYS behaves (its saturated-liquid entropy falls between 275 and 280 C). Consequences the
@@ -151,7 +151,10 @@ SRK: `Z^3 - Z^2 + (A - B - B^2) Z - A B = 0`.
    `f'(Z) = (3Z + 2 c2) Z + c1`: at most 8 steps, stop when `|dZ| < 1e-15 max(1, |Z|)` or `f'(Z) = 0`.
    Polishing removes the cancellation error of the closed form, which is severe for liquid roots at low pressure
    (`Z ~ 1e-4`).
-5. Discard roots with `Z <= B` (not physical: `v <= b`). Sort ascending.
+5. If step 2 gave one real root, divide it out and check the remaining quadratic: a discriminant within
+   `64 eps (b^2 + 4|c|)` of zero is a double root (lost to rounding otherwise; D32); a positive one gives two more
+   roots, each polished.
+6. Discard roots with `Z <= B` (not physical: `v <= b`). Sort ascending.
 
 At least one root with `Z > B` always exists for `A > 0`, `B > 0` because `f(B) < 0` and `f -> +inf`. If the
 closed form loses it to rounding (possible only when a root sits within about 1e-12 of `B`), fall back to
@@ -483,8 +486,8 @@ s_ig,i(T, P) = M_i [ b ln T + 2 c T + (3/2) d T^2 + (4/3) e T^3 + (5/4) f T^4 + 
   from the coefficients of its own ideal-gas mass-enthalpy polynomial (kJ/kg, T in K) with g = 1 kJ/(kg K).
   In this engine that is one number per compound, `s_ig,i(298.15 K, 1 kPa)` (methane 221.91680, ethane 233.74541,
   propane 200.29440, water 212.08158, nitrogen 186.48370, CO2 210.88068 kJ/(kgmole K)), with `P_ref` = 1 kPa and
-  the temperature dependence from the engine's own Cp. It has no physical reference state. Which member is the
-  default, and whether these numbers may ship, is ARCHITECTURE Q7.
+  the temperature dependence from the engine's own Cp. It has no physical reference state. It is the default
+  (D31); a compound without a HYSYS datum falls back to `ThirdLaw` with a warning.
 
 Gas constant: HYSYS uses R = 8.31432 J/(mol K) (VALIDATION 8.5); this engine keeps the CODATA value. The
 difference (1.7e-5 relative) is allowed for in the tolerances of the HYSYS cases and is not configurable.
