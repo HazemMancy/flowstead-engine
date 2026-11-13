@@ -21,3 +21,6 @@ If a script changes, regenerate, update the document and say why in `docs/DECISI
   runs data-only consistency checks. Standard library only.
 - `ideal_liquid_density_rules.py`: evidence for DECISIONS D26, whether stated rules reproduce HYSYS's ideal liquid
   densities. Needs CoolProp.
+- `hysys_batch1_analysis.py`: task H-1. Peng-Robinson with HYSYS's own constants against batch 1: ideal-gas
+  enthalpy and entropy datum, gas constant, water alpha function, cases V006 (b) and V024, COSTALD. Standard
+  library only.

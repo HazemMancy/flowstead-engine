@@ -93,6 +93,12 @@ Planned so far:
 
 - **R7. Heat of formation (25 C)** for every compound of the first database (DATA_SOURCES section 4) not in batch
   1: component view, Point tab. Why: DECISIONS D27 uses HYSYS's own values for HYSYS parity.
+- **R8. Entropy datum, one value per compound** (only if ARCHITECTURE Q7 is answered with option a): pure
+  vapour stream at 25 C and 1.000 kPa, molar entropy, for every compound of the first database not in batch 1
+  (for compounds that are liquid at that state, the lowest pressure and a temperature at which HYSYS reports
+  vapour, with molar enthalpy and Cp as well).
+- **R9. Peng-Robinson k_ij** for the pairs of the validation fluids planned in VALIDATION section 7, as case
+  inputs.
 - **Outstanding from batch 1:** the full archive file `hysys-archive-batch1.csv`, which did not arrive with the
   zip.
 

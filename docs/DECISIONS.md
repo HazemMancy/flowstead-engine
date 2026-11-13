@@ -289,3 +289,40 @@ them in `data/` under `EnthalpyBasis` options, so a user can choose current valu
 check 5); they look like an older compilation but the compilation is not verified.
 **Check.** V006 (b), V024 and V033 enthalpies. More compounds need a HYSYS readout of this field (HYSYS_REQUESTS
 batch 2).
+
+## D28. HYSYS's entropy datum and gas constant, from batch 1 (task H-1, 2026-11-13; completes the finding of D23)
+
+**Finding.** HYSYS's ideal-gas entropy is `M [b ln T + 2cT + (3/2)dT^2 + (4/3)eT^3 + (5/4)fT^4 + g] - R ln(P/1 kPa)`
+with its own enthalpy-polynomial coefficients and g = 1 kJ/(kg K): established on 361 states of six compounds to
+6 figures (VALIDATION 8.5). Hypothesis H1 (1 psia) is withdrawn. HYSYS's gas constant is 8.31432 J/(mol K).
+**Decision.** `EntropyDatum::HysysCompatible` is defined as: `s_ig,i(298.15 K, 1 kPa)` per compound, reference
+pressure 1 kPa, temperature dependence from the engine's Cp. The engine keeps R = 8.314462618 (CODATA 2018); HYSYS
+cases carry a tolerance term for the 1.7e-5 difference. R is not made configurable.
+**Why.** A second gas constant would be a second source of truth in every equation for a difference no user can
+see at HYSYS's display precision.
+**Open.** Default datum and the source of the per-compound numbers: ARCHITECTURE Q7.
+**Check.** V034, V035; V006 (b) and V024 entropies (reference calculation: inside tolerance).
+
+## D29. Water alpha function: confirmed and corrected (task H-1, 2026-11-13; amends D22)
+
+**Finding.** HYSYS's Peng-Robinson uses `sqrt(alpha) = 1.0085677 + 0.82154 (1 - sqrt(Tr))` for water below
+Tr = 0.85 (to 1e-6 on 51 points) and `1 + 0.87865 (1 - sqrt(Tr))` above, with a 0.76 % step in `a` at the switch.
+The first design had the switch at sqrt(Tr) = 0.85; that was wrong.
+**Decision.** THERMO-DESIGN 1.2 rewritten: switch on Tr; `WaterAlpha { a, b, tr_switch, m_hi }`; the
+discontinuity is kept (HYSYS parity) and the flash algorithms must handle it explicitly (three rules in 1.2).
+Above the switch the default is the general m(omega) until the owner answers Q11.
+**Why keep a discontinuity.** Smoothing it would move saturated water properties away from HYSYS over a range of
+temperatures; the owner's benchmark is HYSYS. The cost is contained in three stated rules and tested.
+**Check.** V036 (both sides of the switch); a PH-flash test whose target enthalpy lies inside the jump.
+
+## D30. Result of task H-1: the design reproduces HYSYS
+
+**Finding.** With HYSYS's own constants and k_ij as inputs, the reference calculation written from THERMO-DESIGN
+reproduces every HYSYS value received so far inside its tolerance: V006 (b), all of V024 (phase split,
+compositions, densities, enthalpies, entropies, heat capacities, COSTALD liquid density), the 361 ideal-gas
+states, the methane pressure series and both water saturation sweeps (VALIDATION 8.5).
+**Consequence.** No change to the equations of THERMO-DESIGN sections 1 to 4 and 6 other than D28 and D29.
+The exact Omega constants (D7) and the PR76 m(omega) are consistent with HYSYS at this precision. What separates
+the engine's default results from HYSYS's is data, not method: critical constants (Q10), heats of formation (D27),
+the entropy datum (Q7), k_ij.
+**Check.** `validation/reference/hysys_batch1_analysis.py`; output stored with the batch.

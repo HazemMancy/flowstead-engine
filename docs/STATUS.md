@@ -5,37 +5,39 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 1 started. M1-1 (workspace skeleton and CI) done locally; CI result on GitHub: see the
-  session log below. Design complete for milestones 1 to 3.
-- **Last session (2026-11-13, [Opus]):**
-  - M1-1: Cargo workspace of 12 crates (`fs-numerics` to `fs-validation`, dependency chain of ARCHITECTURE 2),
-    edition 2024, toolchain pinned to 1.97.0 with the wasm32 target, workspace lints (no `unsafe`; `unwrap`,
-    `expect`, `panic`, `todo`, `unreachable` denied outside tests), `clippy.toml` banning the platform-maths float
-    methods, `powi`, `mul_add`, `HashMap` iteration, clocks and `f32` (D3). A throw-away probe confirmed all eight
-    kinds of ban fire and that `sqrt` and test-only `unwrap` pass. CI: fmt, clippy, tests on Linux x86-64, Linux
-    aarch64, macOS and Windows, wasm32 build.
-  - Q8 and Q9 answered and recorded (D26, D27, DATA_SOURCES 7.1). Q9 evidence:
-    `validation/reference/ideal_liquid_density_rules.py`.
-- **Local checks:** `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
-  `cargo test --workspace` (10 placeholder tests), `cargo build --target wasm32-unknown-unknown` (all but
-  `fs-service`): all pass.
-- **Not validated:** no engineering code exists yet.
-- **Waiting for the owner:** Q7 entropy datum default (after H-1); the archive file `hysys-archive-batch1.csv`
-  (did not arrive); HYSYS_REQUESTS batch 2 (R7 heats of formation) when convenient.
+- **Phase:** milestone 1 started (M1-1 done, CI green on all 7 jobs: fmt, clippy, tests on Linux x86-64, Linux
+  aarch64, macOS, Windows, wasm32 build). Design complete for milestones 1 to 3 and confirmed against HYSYS.
+- **Last session (2026-11-13, [Fable]): task H-1 done.** Batch 1 analysed with
+  `validation/reference/hysys_batch1_analysis.py`; results in VALIDATION 8.5, decisions D28 to D30.
+- **What H-1 established (reference calculation with HYSYS's constants as inputs, not the engine):**
+  - every HYSYS value received so far is reproduced inside its tolerance: V006 (b), all of V024, 361 ideal-gas
+    states, the methane pressure series, both water saturation sweeps;
+  - entropy datum found exactly: indefinite integral of HYSYS's Cp polynomial + 1 kJ/(kg K), reference pressure
+    1 kPa. The earlier "1 psia" hypothesis was a coincidence and is withdrawn;
+  - HYSYS's gas constant is 8.31432 J/(mol K); the engine keeps CODATA, tolerances allow for it;
+  - water alpha: Peng-Robinson 1980 form below Tr = 0.85 (to 1e-6), Soave form with m = 0.87865 above, a 0.76 %
+    step in `a` at the switch. THERMO-DESIGN 1.2 corrected (the switch was wrongly on sqrt(Tr));
+  - HYSYS's critical constants are an older set; with current constants V024 differs from HYSYS by 0.0002 in
+    vapour fraction and up to 0.0005 in composition.
+- **Failing:** nothing; no engine code yet.
+- **Not validated:** the engine (does not exist yet). Literature constants at the top of THERMO-DESIGN against
+  the papers (tasks M2-7, H-4).
+- **Waiting for the owner:** Q7 entropy datum default, Q10 critical constants, Q11 water m above Tr = 0.85
+  (ARCHITECTURE section 12, each with a recommendation); the archive file `hysys-archive-batch1.csv`; batch 2 of
+  HYSYS_REQUESTS (R7 heats of formation, R8 if Q7 = a, R9).
 - **Environment note:** `webbook.nist.gov` is not reachable from the cloud environment; CoolProp 8.0.0 is used for
   reference-equation values.
 
 ## Next step
 
-- **[Fable] H-1** (owner switches with `/model`): analyse batch 1. Lead: the water step lies between 275 and 280 C;
-  Tr = 0.85 with HYSYS's Tc is 277.0 C.
-- **[Opus] M1-2** (`fs-numerics`) can proceed independently.
+**[Opus] M1-2** (`fs-numerics`), then M1-3 onward. None of Q7, Q10, Q11 blocks milestone 1 or 2: they select data
+and one default, not code structure. The next [Fable] task is M2-3 (Helmholtz derivatives).
 
 ## HYSYS parity tasks
 
 | Task | Tag | What | Done when |
 |---|---|---|---|
-| H-1 | [Fable] | Analyse batch 1 of HYSYS_REQUESTS (received 2026-11-13; data recorded and checked, analysis not started): derive the entropy datum (test hypothesis H1), identify the water alpha function and its switch (data show it between 275 and 280 C, not at 467.5 K), compare HYSYS's Tc, Pc, omega, k_ij, heats of formation and ideal-gas Cp with the planned sources; update THERMO-DESIGN 6.2, DECISIONS D23 / D24, VALIDATION | written analysis; V006 (b) and V024 reference calculation inside tolerance, or the remaining gap explained |
+| H-1 | [Fable] | **Done 2026-11-13 (VALIDATION 8.5, D28 to D30).** Analyse batch 1 of HYSYS_REQUESTS: derive the entropy datum (test hypothesis H1), identify the water alpha function and its switch (data show it between 275 and 280 C, not at 467.5 K), compare HYSYS's Tc, Pc, omega, k_ij, heats of formation and ideal-gas Cp with the planned sources; update THERMO-DESIGN 6.2, DECISIONS D23 / D24, VALIDATION | written analysis; V006 (b) and V024 reference calculation inside tolerance, or the remaining gap explained |
 | H-2 | [Opus] | Case files for V006 (b), V024 (run 1 with HYSYS inputs, run 2 with the database), V031 to V037, generated from `points.csv` (needs M1-8's case format in code) | cases load; blocking flags as VALIDATION says |
 | H-3 | [Opus] | `reasons` map (D20): `ReasonCode` enum, serde, the "number or reason, never neither" test | test green on all cases |
 | H-4 | [Opus] | Obtain Passut and Danner (1972) and Peng and Robinson (1980); compare with the owner's HYSYS readout (R1) | comparison table committed |
@@ -54,7 +56,7 @@ VALIDATION when touched), commit, push.
 
 | Task | Tag | What | Done when |
 |---|---|---|---|
-| M1-1 | [Opus] | **Done 2026-11-13.** Workspace skeleton exactly as ARCHITECTURE section 2: crates (empty but compiling), workspace lints, `rust-toolchain.toml`, `clippy.toml` with the disallowed-methods list of section 8, CI workflow (fmt, clippy, test native, build wasm32) | CI green on an empty workspace |
+| M1-1 | [Opus] | **Done 2026-11-13, CI green.** Workspace skeleton exactly as ARCHITECTURE section 2: crates (empty but compiling), workspace lints, `rust-toolchain.toml`, `clippy.toml` with the disallowed-methods list of section 8, CI workflow (fmt, clippy, test native, build wasm32) | CI green on an empty workspace |
 | M1-2 | [Opus] | `fs-numerics`: `consts`, `math` wrappers over `libm`, `cubic_real_roots` (THERMO-DESIGN 1.5), `lu_solve`, `cholesky_solve`, `modified_cholesky_solve`, `brent`, `safeguarded_newton`, `sum` | unit tests incl. cubic roots for 10 000 random coefficient sets against residual `< 1e-13`; liquid-like roots `Z ~ 1e-4` accurate to 1e-14 relative |
 | M1-3 | [Opus] | `fs-units` with all quantities and units of Flowstead's test-vector file | VALIDATION V001 passes with the vectors in `reference/flowstead/shared/units/test-vectors.json` |
 | M1-4 | [Opus] | `fs-components`: types, `build.rs` reading `data/compounds/*.toml`, `data/SOURCES.toml`, source and licence checks, `Database`, `ComponentSet`, aliases | build fails on a value without a source (test with a bad fixture) |
@@ -69,7 +71,7 @@ VALIDATION when touched), commit, push.
 
 | Task | Tag | What | Done when |
 |---|---|---|---|
-| M2-1 | [Opus] | `CubicEos`: parameters, alpha and its derivatives (incl. the water alpha of THERMO-DESIGN 1.2), mixing rules with `k_ij(T)` (THERMO-DESIGN 1.1 to 1.4), cubic solution, root selection (1.6) | V008, V010 to V016 `Z` values pass |
+| M2-1 | [Opus] | `CubicEos`: parameters, alpha and its derivatives (incl. `WaterAlpha` of THERMO-DESIGN 1.2, switch on Tr, discontinuity kept), mixing rules with `k_ij(T)` (THERMO-DESIGN 1.1 to 1.4), cubic solution, root selection (1.6) | V008, V010 to V016 `Z` values pass |
 | M2-2 | [Opus] | Closed-form `ln phi` (section 2) and closed-form residual H, S, Cv, Cp (3.6); `phase_props` with Cp, Cv, speed of sound, Joule-Thomson (section 4) | V008 to V018 exact and accuracy checks pass |
 | M2-3 | [Fable] | Derivatives through the reduced Helmholtz function (THERMO-DESIGN 3.1 to 3.5): `eval_with_derivs`, `pressure`; must reproduce M2-2's closed forms to 1e-12 | V019 and V020 pass |
 | M2-4 | [Opus] | Volume translation (4.3) and COSTALD (4.4), Rackett; liquid density method switch and the blend near Tr = 0.95 | V021 liquid-density checks pass; identity 11 of THERMO-DESIGN 12 |
@@ -86,7 +88,7 @@ VALIDATION when touched), commit, push.
 | M3-3 | [Fable] | PT flash (8.2, 8.3): accelerated successive substitution, Newton with trust region, resolution rules, pure-fluid path (8.6) | V021 to V025 pass; V026 near-critical grid passes |
 | M3-4 | [Fable] | Fixed-vapour-fraction flashes (8.4) incl. multiple solutions and the "no solution" reasons | V029 passes; retrograde test fluid returns both dew points |
 | M3-5 | [Fable] | Phase envelope (section 10) with critical point, cricondenbar, cricondentherm, quality lines; Heidemann-Khalil check | V026 critical-point agreement; envelopes of the V018, V023, V025 fluids traced end to end |
-| M3-6 | [Fable] | PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch | V027 and V028 pass |
+| M3-6 | [Fable] | PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch and the water alpha jump at 0.85 Tc (THERMO-DESIGN 1.2 rules) | V027 and V028 pass |
 | M3-7 | [Opus] | `flash` results to stream properties: overall and per-phase property sets, notes, `Prop` handling | benchmark 01, 03, 05 run through a minimal `api.solve` (streams and valve only) |
 | M3-8 | [Opus] | Determinism test and hash (ARCHITECTURE section 8), native and wasm in CI | same hash on all CI platforms |
 | M3-9 | [Opus] | Extend the reference script with an envelope tracer and critical point; fill V026's awaiting value; compare with published methane / n-butane data | values committed in VALIDATION |
@@ -151,3 +153,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-13 | [Fable] | Owner's answers and first HYSYS values recorded and analysed; Flowstead files copied; HYSYS requests list. No engine code. |
 | 2026-11-13 | [Opus] | HYSYS batch 1 stored, normalised, checked and recorded (VALIDATION 8.4, V033 to V037, D25). H-1 analysis left for a [Fable] session. |
 | 2026-11-13 | [Opus] | M1-1 workspace skeleton and CI. Q8, Q9 answered (D26, D27). |
+| 2026-11-13 | [Fable] | H-1: batch 1 analysed; entropy datum, gas constant and water alpha established; design reproduces HYSYS (D28 to D30). |

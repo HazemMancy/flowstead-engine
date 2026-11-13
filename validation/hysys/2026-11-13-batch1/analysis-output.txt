@@ -1,0 +1,52 @@
+== 1. Ideal gas at 1 kPa: HYSYS minus (polynomial + PR departure) ==
+  Methane   states  81  max|dH|   0.0010 kJ/kgmole  max|dCp|  0.000001  entropy constant   16.04290 (spread 0.00001)  /MW = 1.000000  exp(const/R) = 6.88641
+  Ethane    states  56  max|dH|   0.0014 kJ/kgmole  max|dCp|  0.000002  entropy constant   30.06990 (spread 0.00001)  /MW = 1.000000  exp(const/R) = 37.21230
+  Propane   states  56  max|dH|   0.0065 kJ/kgmole  max|dCp|  0.000005  entropy constant   44.09700 (spread 0.00001)  /MW = 1.000000  exp(const/R) = 201.08769
+  H2O       states  56  max|dH|   0.0263 kJ/kgmole  max|dCp|  0.000149  entropy constant   18.01513 (spread 0.00006)  /MW = 1.000002  exp(const/R) = 8.72995
+  Nitrogen  states  56  max|dH|   0.0060 kJ/kgmole  max|dCp|  0.000011  entropy constant   28.01293 (spread 0.00001)  /MW = 0.999998  exp(const/R) = 29.05642
+  CO2       states  56  max|dH|   0.0063 kJ/kgmole  max|dCp|  0.000001  entropy constant   44.00970 (spread 0.00001)  /MW = 1.000000  exp(const/R) = 198.98732
+== 2. Methane at 25 C: PR departure with HYSYS constants (R4) ==
+  P=   6.895 kPa  H calc    -74901.2425 HYSYS    -74901.2420 diff -0.0005   S calc  205.860640 HYSYS  205.860640 diff -0.000000
+  P= 100.000 kPa  H calc    -74918.0191 HYSYS    -74918.0190 diff -0.0001   S calc  183.585832 HYSYS  183.585830 diff +0.000002
+  P=1000.000 kPa  H calc    -75080.6704 HYSYS    -75080.6700 diff -0.0004   S calc  164.059495 HYSYS  164.059500 diff -0.000005
+== 3. Water: sqrt(alpha) backed out of HYSYS saturation pressures (PR, HYSYS Tc, Pc) ==
+  Tr < 0.85 (51 points, 25 to 275 C): sqrt(alpha) - [1.0085677 + 0.82154 (1 - sqrt(Tr))] between -9.84e-07 and -6.23e-07
+  Tr > 0.85: m = (sqrt(alpha) - 1)/(1 - sqrt(Tr)): 280 C 0.87865, 285 C 0.87865, 290 C 0.87865, 295 C 0.87865, 300 C 0.87865 ; PR76 m(omega = 0.34400001) = 0.87324
+  switch at Tr = 0.85 = 277.05 C: sqrt(alpha) 1.072685 -> 1.068575; step in a = -0.76 %
+== 4. Water saturation with the recovered alpha: calc minus HYSYS (worst over each range) ==
+  Tr < 0.85: l Cp -8.15e-03; l H -1.79e+00; l P rel -1.82e-05; l S -5.87e-03; v Cp -8.64e-05; v H +1.75e-02; v P rel -1.79e-05; v S +1.44e-04; v rhoV rel -1.79e-05
+  Tr > 0.85: l Cp -8.79e-04; l H +8.49e-02; l P rel -8.10e-07; l S +1.40e-04; v Cp -1.62e-04; v H +1.69e-02; v P rel -8.10e-07; v S +2.62e-05; v rhoV rel -1.23e-06
+== 5. V024: C1/C2/C3 0.80/0.15/0.05, 233.15 K, 3000 kPa, HYSYS Tc, Pc, omega, kij ==
+  vapour fraction 0.945788 (HYSYS 0.9458)
+  y [0.82951, 0.13824, 0.03225] HYSYS [0.8295, 0.1382, 0.0323]
+  x [0.28523, 0.3551, 0.35967] HYSYS [0.2852, 0.3551, 0.3597]
+  vapour: M 18.887 (18.89)  EOS molar density 1.9593 (1.959)  EOS mass density 37.004 (37.0)  H -80871.3 (-80870)  S 147.936 (147.9)  Cp 48.029 (48.03)
+  liquid: M 31.114 (31.11)  EOS molar density 16.2841 (15.15)  EOS mass density 506.662 (471.3)  H -104999.6 (-105000)  S 104.598 (104.6)  Cp 86.631 (86.63)
+  liquid, COSTALD saturated (no pressure correction): 471.36 kg/m3 at Trm = 0.779 (HYSYS 471.3)
+== 6. V006 (b): pure streams at 25 C, 101.3 kPa ==
+  methane vapour: H -74918.3 (HYSYS -74920)  S 183.478 (HYSYS 183.5)
+  water liquid:   H -286220.8 (HYSYS -286200)  S 53.704 (HYSYS 53.70)
+== 7. Water liquid density: COSTALD saturated with HYSYS V*, omega_SRK against the VF = 0 sweep ==
+   25 C:  1007.336 kg/m3 (HYSYS 1007.307)
+  100 C:   947.911 kg/m3 (HYSYS 947.886)
+  200 C:   853.909 kg/m3 (HYSYS 853.877)
+  275 C:   760.272 kg/m3 (HYSYS 760.235)
+  280 C:   752.700 kg/m3 (HYSYS 752.662)
+  300 C:   719.703 kg/m3 (HYSYS 719.662)
+== 8. HYSYS constants against the reference-equation values used in VALIDATION section 2 ==
+  Methane   Tc 190.699 vs 190.564 (+0.135 K)  Pc 4640.7 vs 4599.2 kPa (+0.90 %)  omega 0.01150 vs 0.01142 (+0.00008)
+  Ethane    Tc 305.428 vs 305.322 (+0.106 K)  Pc 4883.9 vs 4872.2 kPa (+0.24 %)  omega 0.09860 vs 0.0995 (-0.00090)
+  Propane   Tc 369.898 vs 369.89 (+0.008 K)  Pc 4256.7 vs 4251.2 kPa (+0.13 %)  omega 0.15240 vs 0.1521 (+0.00030)
+  H2O       Tc 647.299 vs 647.096 (+0.203 K)  Pc 22120.0 vs 22064.0 kPa (+0.25 %)  omega 0.34400 vs 0.3443 (-0.00030)
+  Nitrogen  Tc 126.194 vs 126.192 (+0.002 K)  Pc 3394.4 vs 3395.8 kPa (-0.04 %)  omega 0.04000 vs 0.0372 (+0.00280)
+  CO2       Tc 304.100 vs 304.1282 (-0.028 K)  Pc 7370.0 vs 7377.3 kPa (-0.10 %)  omega 0.23894 vs 0.22394 (+0.01500)
+== 9. Entropy datum implied by part 1, and the Gibbs-energy coefficients ==
+  Methane   s_ig(25 C, 1 kPa)  221.91680  at 100 kPa  183.62794  third-law at 1 bar (from memory)  186.25  difference    -2.62   Gf(298.15)    -50272.7  (Hf - Gf)/T  -82.601
+  Ethane    s_ig(25 C, 1 kPa)  233.74541  at 100 kPa  195.45655  third-law at 1 bar (from memory)  229.60  difference   -34.14   Gf(298.15)    -33137.8  (Hf - Gf)/T -173.068
+  Propane   s_ig(25 C, 1 kPa)  200.29440  at 100 kPa  162.00554  third-law at 1 bar (from memory)  270.30  difference  -108.29   Gf(298.15)    -23675.8  (Hf - Gf)/T -269.040
+  H2O       s_ig(25 C, 1 kPa)  212.08158  at 100 kPa  173.79272  third-law at 1 bar (from memory)  188.83  difference   -15.04   Gf(298.15)   -227833.0  (Hf - Gf)/T  -46.893
+  Nitrogen  s_ig(25 C, 1 kPa)  186.48370  at 100 kPa  148.19484  third-law at 1 bar (from memory)  191.61  difference   -43.42   Gf(298.15)         0.0  (Hf - Gf)/T    0.000
+  CO2       s_ig(25 C, 1 kPa)  210.88068  at 100 kPa  172.59182  third-law at 1 bar (from memory)  213.79  difference   -41.20   Gf(298.15)   -394379.2  (Hf - Gf)/T    1.976
+== 10. Water above Tr = 0.85: effect of m = 0.87865 (HYSYS) against PR76 m(omega) on saturation pressure ==
+  280 C: 6489.96 kPa with 0.87865, 6510.89 kPa with m(omega) (+0.32 %)
+  300 C: 8697.74 kPa with 0.87865, 8718.76 kPa with m(omega) (+0.24 %)

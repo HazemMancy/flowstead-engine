@@ -11,6 +11,7 @@ Test references and test inputs only, never engine constants (docs/DECISIONS.md 
   `python3 -I validation/reference/hysys_normalise.py validation/hysys/2026-11-13-batch1`. HYSYS's "Maximum" and
   "Minimum" summary rows of the sweep exports are left out (column-wise extremes, not states). 448 rows from
   `batch1-filled.csv`, 1643 from the sweeps.
+- `analysis-output.txt`: printed output of `validation/reference/hysys_batch1_analysis.py` (task H-1, 2026-11-13).
 - Tables and data checks: `docs/VALIDATION.md` section 8.4. Cases: V006 (b), V024, V031, V033 to V037.
 
 **Missing:** the owner's full archive `hysys-archive-batch1.csv` (2938 rows: ID tab, Point tab molecular

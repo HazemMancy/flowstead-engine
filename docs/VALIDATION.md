@@ -385,26 +385,31 @@ the case file gives HYSYS's own constants of section 8.4 (molecular weight, Tc, 
 ideal-gas enthalpy polynomial and Enthalpy Basis Offset, ideal liquid density) as inputs, so the test compares
 equations and algorithms, not databases. A second, non-blocking run with the engine's database reports the
 difference that the data alone make. Tolerance: 1e-7 relative or one unit in the eighth significant figure,
-whichever is larger, unless stated. Reason: 8 displayed figures; the typed inputs are exact.
+whichever is larger, unless stated. Reason: 8 displayed figures; the typed inputs are exact. One systematic
+difference is allowed for: HYSYS's gas constant is 8.31432 J/(mol K) (section 8.5), the engine's is 8.314462618
+(1.7e-5 relative). Every quantity proportional to R (departures, the `-R ln P` term) may differ by that fraction, so
+the tolerance on such a check is `1e-7 |value| + 2e-5 |R-proportional part|`, the part computed by the test.
 
 Ideal-gas Cp from HYSYS's polynomial, for the input mode: `cp = (b + 2cT + 3dT^2 + 4eT^3 + 5fT^4) x MW`
 kJ/(kgmole K), T in K; this is a polynomial of degree 4 in T, i.e. `CpIdealGas::Polynomial` of ARCHITECTURE 4.3
 after dividing by R.
 
 **V033. Ideal-gas enthalpy and Cp, six compounds** (R3, 1.000 kPa, 25 to 300 C every 5 C; methane from -100 C):
-961 states, molar enthalpy and molar Cp. At 1 kPa the PR departure is below 0.2 J/mol for these compounds and is
+361 states, molar enthalpy and molar Cp. At 1 kPa the PR departure is below 0.2 J/mol for these compounds and is
 included in the engine's value anyway. Activates: now (enthalpy basis settled, D22).
 
-**V034. Ideal-gas entropy, six compounds** (same states as V033): molar entropy. Activates: after task H-1 has
-derived HYSYS's entropy datum; until then reported as "awaiting basis", not as a failure and not as a pass.
+**V034. Ideal-gas entropy, six compounds** (same states as V033): molar entropy, with `EntropyDatum::HysysCompatible`
+and the datum of section 8.5 given as case input (HYSYS's polynomial, g = 1 kJ/(kg K), 1 kPa). Active.
 
 **V035. Pressure dependence of the entropy** (R3 and R4, methane at 25 C, 1.000, 6.895, 100.0 and 1000 kPa):
 differences `S(P1) - S(P2)` and `H(P1) - H(P2)`. Independent of the entropy datum, so it activates now.
 
 **V036. Water with HYSYS's Peng-Robinson** (R5, saturated liquid and vapour, 25 to 300 C every 5 C): saturation
-pressure, molar enthalpy, molar heat capacity, liquid mass density (COSTALD); molar entropy after H-1. Activates
-after task H-1 has identified HYSYS's water alpha function, including the switch the data show between 275 and
-280 C (section 8.4 check 6).
+pressure, molar enthalpy, molar entropy, molar heat capacity, vapour mass density, liquid mass density (COSTALD).
+Water alpha function of section 8.5 with its parameters as case inputs (A, B, switch at Tr = 0.85, m = 0.87865
+above). Tolerances from what the reference calculation achieves: saturation pressure 5e-5 relative; enthalpy
+5 kJ/kgmole; entropy 0.01 kJ/(kgmole K); Cp 0.02; vapour density 5e-5 relative; COSTALD saturated liquid density
+1e-4 relative. Reason: the alpha constants are known to 7 figures and HYSYS applies density smoothing. Active.
 
 **V037. Ideal liquid density** (R6; DECISIONS D26). Ethane, acetylene, CO2, H2S, N2O: the engine's COSTALD
 saturated liquid density at 60 F against HYSYS; the difference is reported; tolerance set when the first engine
@@ -483,7 +488,10 @@ close between the phases and the overall stream to the displayed precision.
 | HHV mass (std), kJ/kg | 5.376e+04 | 5.399e+04 | 5.135e+04 |
 | Mass exergy, kJ/kg | 444.5 | - | - |
 
-### 8.3 What these values say about HYSYS's basis
+### 8.3 What these values say about HYSYS's basis (first analysis, 4-figure data)
+
+Superseded in part by section 8.5 (batch 1, 8 figures): the enthalpy conclusion and the water alpha function
+were confirmed; hypothesis H1 about the entropy (1 psia) was wrong and is replaced there.
 
 Worked out with `validation/reference/hysys_basis_analysis.py`: Peng-Robinson residuals from the reference script
 at HYSYS's own phase compositions, ideal-gas heat-capacity integrals from the reference equations, subtracted from
@@ -721,3 +729,102 @@ Output of `hysys_normalise.py`, 2026-11-13:
    is 277.0 C, inside the interval; THERMO-DESIGN 1.2 assumed the switch at sqrt(Tr) = 0.85 (194 C).
    Saturated-vapour enthalpy has its maximum near 275 C (real water: about 235 C).
 
+
+### 8.5 Analysis of batch 1 (task H-1, 2026-11-13)
+
+Script: `validation/reference/hysys_batch1_analysis.py` (Peng-Robinson from the reference script with HYSYS's own
+constants as inputs). Its printed output: `validation/hysys/2026-11-13-batch1/analysis-output.txt`. These are
+results of the reference calculation, not of the engine.
+
+**1. Ideal-gas enthalpy and heat capacity.** For all six compounds and all 361 states at 1 kPa, HYSYS's molar
+enthalpy equals `(a + bT + cT^2 + dT^3 + eT^4 + fT^5) x MW + Enthalpy Basis Offset` plus the Peng-Robinson
+departure within 0.026 kJ/kgmole (0.0065 without water), and Cp equals the polynomial's derivative within 0.00015
+kJ/(kgmole K).
+
+**2. Entropy datum: found.** HYSYS's ideal-gas entropy is
+
+```
+s_ig(T, P) = MW [ b ln T + 2 c T + (3/2) d T^2 + (4/3) e T^3 + (5/4) f T^4 + g ]  -  R ln(P / 1 kPa)
+```
+
+with the coefficients of its mass-enthalpy polynomial, T in kelvin, and g = 1 kJ/(kg K) (the "entropy coefficient"
+HYSYS displays, default 1.0). Evidence: `S - MW (b ln T + ...) - S_departure + R ln(P/kPa)` is constant over each
+sweep within 0.00006 and equals the molecular weight to 6 figures for every compound (16.04290, 30.06990,
+44.09700, 18.01513, 28.01293, 44.00970). So the datum is the indefinite integral of the Cp polynomial with a
+fixed additive constant per unit mass and a reference pressure of 1 kPa. It is not a third-law entropy and has no
+physical reference state. Hypothesis H1 of section 8.3 (reference pressure 1 psia) was a coincidence of methane's
+molecular weight (16.043) with R ln 6.895 (16.054) and is withdrawn.
+
+| Compound | HYSYS s_ig at 25 C, 1 kPa | at 25 C, 100 kPa | Third-law value at 1 bar (from memory, for scale) |
+|---|---|---|---|
+| Methane | 221.91680 | 183.62794 | 186.25 |
+| Ethane | 233.74541 | 195.45655 | 229.6 |
+| Propane | 200.29440 | 162.00554 | 270.3 |
+| Water | 212.08158 | 173.79272 | 188.83 |
+| Nitrogen | 186.48370 | 148.19484 | 191.61 |
+| CO2 | 210.88068 | 172.59182 | 213.79 |
+
+The Gibbs-energy coefficients are the ideal-gas Gibbs energy of formation as a function of temperature (methane at
+25 C: -50 272.7 kJ/kgmole). They serve reaction equilibrium and are unrelated to the stream entropy datum.
+
+**3. Gas constant.** The pressure dependence of methane's entropy and enthalpy (R4) is reproduced to 5e-6
+kJ/(kgmole K) and 0.0005 kJ/kgmole with R = 8.31432 J/(mol K), and not with 8.314462618 (differences up to 0.001 in
+entropy at 1000 kPa). HYSYS's R is therefore 8.31432 within about 0.00002.
+
+**4. Water alpha function: confirmed, switch located.** The square root of alpha backed out of the 56 saturation
+pressures:
+
+- for Tr < 0.85 (25 to 275 C): `1.0085677 + 0.82154 (1 - sqrt(Tr))` within 1e-6 at every point;
+- for Tr > 0.85 (280 to 300 C): `1 + m (1 - sqrt(Tr))` with m = 0.87865 at all five points. The general
+  Peng-Robinson expression gives m = 0.87324 for HYSYS's acentric factor 0.3440; 0.87865 corresponds to an
+  acentric factor of 0.3480. Where HYSYS takes it from is not known;
+- the switch is at Tr = 0.85 (277.05 C with HYSYS's Tc), not at sqrt(Tr) = 0.85 as section 8.3 and the first
+  version of THERMO-DESIGN 1.2 assumed. The two branches do not join: `a` steps down by 0.76 %. That step is what
+  the owner saw between 275 and 280 C.
+
+With this function the reference calculation reproduces both water sweeps: saturation pressure within 1.8e-5
+relative, liquid enthalpy within 1.8 kJ/kgmole, liquid entropy within 0.006, liquid Cp within 0.008, vapour
+enthalpy within 0.022, vapour entropy within 0.00015 kJ/(kgmole K), vapour density within 1.8e-5 relative.
+Using the general m above Tr = 0.85 instead would change the saturation pressure by +0.32 % at 280 C and +0.24 % at
+300 C.
+
+**5. Case V024 with HYSYS's constants and k_ij: every value inside its tolerance.**
+
+| Property | Reference calculation | HYSYS |
+|---|---|---|
+| Vapour fraction | 0.945788 | 0.9458 |
+| Vapour composition | 0.82951 / 0.13824 / 0.03225 | 0.8295 / 0.1382 / 0.0323 |
+| Liquid composition | 0.28523 / 0.35510 / 0.35967 | 0.2852 / 0.3551 / 0.3597 |
+| Vapour: MW, molar density, mass density | 18.887, 1.9593, 37.004 | 18.89, 1.959, 37.00 |
+| Vapour: H, S, Cp | -80 871.3, 147.936, 48.029 | -80 870, 147.9, 48.03 |
+| Liquid: MW, H, S, Cp | 31.114, -104 999.6, 104.598, 86.631 | 31.11, -105 000, 104.6, 86.63 |
+| Liquid density, COSTALD saturated, HYSYS's V* and omega_SRK | 471.36 | 471.3 |
+
+This confirms, to HYSYS's display precision: the Peng-Robinson form, constants and m(omega) of THERMO-DESIGN
+section 1, the mixing rules, the departure functions, the enthalpy basis, the entropy datum above, and COSTALD
+for the liquid density (the pressure correction is below the display precision here).
+With the reference-equation constants of section 2 and the same k_ij (run 2) the result is vapour fraction
+0.94599, liquid 0.2857 / 0.3550 / 0.3593: the differences from HYSYS (0.0002 and up to 0.0005) are caused by the
+critical constants alone.
+
+**6. Case V006 (b): inside tolerance.** Methane vapour at 25 C, 101.3 kPa: H -74 918.3 (HYSYS -74 920), S 183.478
+(183.5). Liquid water: H -286 220.8 (-286 200), S 53.704 (53.70).
+
+**7. Water liquid density.** COSTALD saturated with HYSYS's V* (0.04357) and omega_SRK (-0.65442) gives 1007.336,
+947.911, 853.909 and 719.703 kg/m3 at 25, 100, 200 and 300 C against HYSYS's 1007.307, 947.886, 853.877 and
+719.662: a constant +0.003 to +0.006 %, attributed to HYSYS's "Smooth Liquid Density" option or to parameters
+with more digits than displayed.
+
+**8. HYSYS's critical constants against the reference-equation values.**
+
+| Compound | Tc, K (HYSYS / reference) | Pc, kPa | Acentric factor |
+|---|---|---|---|
+| Methane | 190.699 / 190.564 | 4640.7 / 4599.2 (+0.90 %) | 0.01150 / 0.01142 |
+| Ethane | 305.428 / 305.322 | 4883.9 / 4872.2 (+0.24 %) | 0.09860 / 0.0995 |
+| Propane | 369.898 / 369.89 | 4256.7 / 4251.2 (+0.13 %) | 0.15240 / 0.1521 |
+| Water | 647.299 / 647.096 | 22120.0 / 22064.0 (+0.25 %) | 0.34400 / 0.3443 |
+| Nitrogen | 126.194 / 126.192 | 3394.4 / 3395.8 (-0.04 %) | 0.04000 / 0.0372 |
+| CO2 | 304.100 / 304.1282 | 7370.0 / 7377.3 (-0.10 %) | 0.23894 / 0.22394 |
+
+HYSYS's values are an older set (methane Pc 0.9 % above the current value; CO2 acentric factor 0.239 against
+0.224).

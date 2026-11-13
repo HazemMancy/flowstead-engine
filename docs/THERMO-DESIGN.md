@@ -16,7 +16,8 @@ Two kinds of content, treated differently:
 - Equations of sections 1 to 3 and 6 to 8 were derived and cross-checked numerically for this document
   (the check values come from two independent implementations that agree to 12 digits). Implement them as written.
 - Correlation constants quoted from the literature (COSTALD coefficients in 4.4, volume-shift coefficients in 4.3,
-  the Wilson constant, the phase-label criterion in 4.5, the water alpha function in 1.2) were written from the published sources without the
+  the Wilson constant, the phase-label criterion in 4.5; the water alpha constants in 1.2 are confirmed against
+  HYSYS but not yet against the paper) were written from the published sources without the
   paper open in this session. Before any of them enters `data/` or code, the implementer checks it against the
   cited paper and records the table or equation number in the source note. A mismatch is reported to the owner
   and fixed here first.
@@ -59,24 +60,35 @@ a_i(T) = a_ci alpha_i(T)
 | PR78 | as PR for w <= 0.491; 0.379642 + 1.48503 w - 0.164423 w^2 + 0.016666 w^3 for w > 0.491 | [PR78] |
 | SRK | 0.480 + 1.574 w - 0.176 w^2 | [S72] |
 
-Water in Peng-Robinson (decision D22). For water the alpha function is the water-specific one of Peng and
-Robinson [PR80]:
+Water in Peng-Robinson (decisions D22, D29). For water the alpha function is the water-specific one of Peng and
+Robinson [PR80], as HYSYS's Peng-Robinson uses it (established from 56 HYSYS saturation points, VALIDATION 8.5):
 
 ```
-sqrt(alpha_w) = 1.0085677 + 0.82154 (1 - sqrt(Tr))        for sqrt(Tr) < 0.85     (T < 467.5 K)
-sqrt(alpha_w) = 1 + m (1 - sqrt(Tr))                      otherwise (the general form)
+sqrt(alpha_w) = A + B (1 - sqrt(Tr)),   A = 1.0085677,  B = 0.82154        for Tr < 0.85
+sqrt(alpha_w) = 1 + m_hi (1 - sqrt(Tr))                                    for Tr >= 0.85
 ```
 
-With `s = A + B (1 - sqrt(Tr))`, `A = 1.0085677`, `B = 0.82154`: `a = a_c s^2`,
-`da/dT = -a_c B s / sqrt(T Tc)`, `d2a/dT2 = a_c B (A + B) / (2 T sqrt(T Tc))` (the general formulas below with
-`m -> B` and `1 + m -> A + B`). The two branches do not join exactly at `sqrt(Tr) = 0.85`
-(1.13180 against 1.13105 with m = 0.87364 for omega = 0.3443); the step in `a` is 0.13 %. This is as published and,
-by the evidence of VALIDATION 8.3, as HYSYS behaves; whether HYSYS smooths the joint is checked with the points of
-HYSYS_REQUESTS R5 on both sides of 467.5 K, and the implementation follows what those show. Effect at 25 C:
-vapour pressure 3120 Pa instead of 2681 Pa (IAPWS-95: 3170 Pa); heat of vaporisation 44 388 J/mol instead of
-45 720 (IAPWS-95: 43 987). `WaterAlpha::Soave` switches it off. The constants are quoted from memory of the paper
-and are on the list to verify (top of this document). SRK keeps the Soave form for water until a HYSYS SRK value
-says otherwise.
+The switch is on `Tr` (0.85 Tc = 550.0 K for Tc = 647.096 K), not on `sqrt(Tr)`. With `s = A + B (1 - sqrt(Tr))`:
+`a = a_c s^2`, `da/dT = -a_c B s / sqrt(T Tc)`, `d2a/dT2 = a_c B (A + B) / (2 T sqrt(T Tc))` (the general formulas
+below with `m -> B` and `1 + m -> A + B`).
+
+`m_hi`: by default the general `m(omega)` of the table above. HYSYS behaves as if `m_hi = 0.87865` (its acentric
+factor 0.3440 would give 0.87324); the difference is +0.24 to +0.32 % in saturation pressure between 280 and
+300 C. `WaterAlpha` therefore carries `{ a, b, tr_switch, m_hi: Option<f64> }`; validation cases that compare with
+HYSYS pass 0.87865, and whether the shipped default should be that number is open (ARCHITECTURE Q11).
+
+The two branches do not join at `Tr = 0.85`: `sqrt(alpha)` drops from 1.07269 to about 1.0686 and `a` by about
+0.8 %. This is as HYSYS behaves (its saturated-liquid entropy falls between 275 and 280 C). Consequences the
+implementation must handle, because a discontinuous `a(T)` breaks the assumptions of section 8.5:
+- water properties are not continuous in T at 0.85 Tc: enthalpy and entropy of a water-rich phase jump there;
+- a PH or PS flash whose solution lies at the jump has no exact solution: the solver must detect a bracket that
+  closes on `T = 0.85 Tc_w` with a residual that does not vanish, return the temperature of the jump with the
+  side that is closer in the specified property, and attach a note saying so (never report "not converged" and
+  never iterate forever);
+- derivatives with respect to T are one-sided at the switch; never difference across it.
+`WaterAlpha::Soave` gives the plain general form (continuous). The constants A and B are confirmed against HYSYS
+to 1e-6 in `sqrt(alpha)`; they still have to be checked against the paper (task H-4).
+SRK keeps the Soave form for water until a HYSYS SRK value says otherwise.
 
 For every other compound the Soave alpha form is used at all temperatures, including above the critical temperature (the original papers do
 the same). Alternative alpha functions for hydrogen and helium (Twu, Boston-Mathias) are out of scope until a
@@ -458,15 +470,24 @@ h(T, P, x) = h_ig(T, x) + H^r(T, P, x)
 s(T, P, x) = s_ig(T, P, x) + S^r(T, P, x)
 ```
 
-Entropy datum (decision D23). `s_ig,i(298.15 K, P_ref)` is data, one value per compound, selected by
+Entropy datum (decisions D23, D28). `s_ig,i(298.15 K, P_ref)` is data, one value per compound, selected by
 `EntropyDatum`:
 
 - `ThirdLaw`: absolute (third-law) ideal-gas entropy at 298.15 K and `P_ref` = 1 bar from the literature.
-- `HysysCompatible`: the value that reproduces HYSYS. HYSYS's entropies are not third-law values (VALIDATION 8.3:
-  implied ideal-gas entropy at 298.15 K, 101.3 kPa of 183.54 for methane against 186.14 third-law, about 195
-  against 229.5 for ethane, about 162 against 270 for propane, about 174 against 188.7 for water). Hypothesis H1:
-  HYSYS uses the indefinite integral of its ideal-gas heat-capacity polynomial with a reference pressure of
-  1 psia. The source of these values and the default are open until batch 1 of HYSYS_REQUESTS is analysed.
+- `HysysCompatible`: HYSYS's datum, established in VALIDATION 8.5. HYSYS computes
+
+```
+s_ig,i(T, P) = M_i [ b ln T + 2 c T + (3/2) d T^2 + (4/3) e T^3 + (5/4) f T^4 + g ]  -  R ln(P / 1 kPa)
+```
+
+  from the coefficients of its own ideal-gas mass-enthalpy polynomial (kJ/kg, T in K) with g = 1 kJ/(kg K).
+  In this engine that is one number per compound, `s_ig,i(298.15 K, 1 kPa)` (methane 221.91680, ethane 233.74541,
+  propane 200.29440, water 212.08158, nitrogen 186.48370, CO2 210.88068 kJ/(kgmole K)), with `P_ref` = 1 kPa and
+  the temperature dependence from the engine's own Cp. It has no physical reference state. Which member is the
+  default, and whether these numbers may ship, is ARCHITECTURE Q7.
+
+Gas constant: HYSYS uses R = 8.31432 J/(mol K) (VALIDATION 8.5); this engine keeps the CODATA value. The
+difference (1.7e-5 relative) is allowed for in the tolerances of the HYSYS cases and is not configurable.
 
 Entropy differences, isentropic calculations and every flash are the same under both, because the datum cancels at
 fixed composition. Chemical equilibrium never uses this entropy: reactors work from Gibbs energies of formation
