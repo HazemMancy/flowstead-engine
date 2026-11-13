@@ -406,10 +406,11 @@ pressure, molar enthalpy, molar heat capacity, liquid mass density (COSTALD); mo
 after task H-1 has identified HYSYS's water alpha function, including the switch the data show between 275 and
 280 C (section 8.4 check 6).
 
-**V037. Ideal liquid density** (R6). The 13 compounds that are not liquid at 15 C: HYSYS values are test
-references only (owner, 2026-11-13); where the engine's own value for these conventions comes from is open
-(ARCHITECTURE Q9), and until it is decided the engine reports standard ideal liquid volume as "not calculated"
-with a reason for any stream containing one of them. Tolerance once a source is chosen: set with the owner. The
+**V037. Ideal liquid density** (R6; DECISIONS D26). Ethane, acetylene, CO2, H2S, N2O: the engine's COSTALD
+saturated liquid density at 60 F against HYSYS; the difference is reported; tolerance set when the first engine
+numbers exist (reference-equation values differ from HYSYS by +0.07, -1.09, +1.23 and +0.01 % for ethane, CO2,
+H2S and N2O, so CO2 and H2S may not be inside a tight band). Methane, ethylene, nitrogen, oxygen, argon,
+hydrogen, helium, carbon monoxide: owner-approved exception, the shipped values must equal HYSYS's exactly. The
 five ordinary liquids
 (propane 506.67801, n-butane 583.22302, n-hexane 662.66400, benzene 882.19000, water 997.98602 kg/m3) check the
 engine's own COSTALD or Rackett calculation at 15.556 C (60 F); tolerance 0.5 % until H-1 establishes the

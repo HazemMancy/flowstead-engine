@@ -1,0 +1,62 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/numerics",
+    "crates/units",
+    "crates/components",
+    "crates/thermo",
+    "crates/flash",
+    "crates/transport",
+    "crates/unitops",
+    "crates/solver",
+    "crates/api",
+    "crates/service",
+    "crates/wasm",
+    "crates/validation",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97"
+license = "LicenseRef-Proprietary"
+publish = false
+authors = ["Hazem ElMancy"]
+
+# Internal crates. Each crate depends only on crates to its left in
+# numerics -> units -> components -> thermo -> flash -> transport -> unitops -> solver -> api -> {service, wasm, validation}
+# (docs/ARCHITECTURE.md section 2, DECISIONS D2). Cargo refuses dependency cycles, so this chain also forbids any
+# upward dependency.
+[workspace.dependencies]
+fs-numerics = { path = "crates/numerics" }
+fs-units = { path = "crates/units" }
+fs-components = { path = "crates/components" }
+fs-thermo = { path = "crates/thermo" }
+fs-flash = { path = "crates/flash" }
+fs-transport = { path = "crates/transport" }
+fs-unitops = { path = "crates/unitops" }
+fs-solver = { path = "crates/solver" }
+fs-api = { path = "crates/api" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+# No panics across the API (ARCHITECTURE 7.3, DECISIONS D4). Allowed inside tests by clippy.toml.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+# Determinism (ARCHITECTURE section 8, DECISIONS D3): the banned float methods are listed in clippy.toml.
+disallowed_methods = "deny"
+disallowed_types = "deny"
+float_cmp = "warn"
+suboptimal_flops = "allow"   # it suggests mul_add, which is banned
+
+[profile.release]
+# Same code paths as debug for numbers: no fast-math exists in Rust; keep overflow checks on.
+overflow-checks = true

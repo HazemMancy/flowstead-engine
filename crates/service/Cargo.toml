@@ -1,0 +1,15 @@
+[package]
+name = "fs-service"
+description = "HTTP service (native only)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+authors.workspace = true
+
+[dependencies]
+fs-api.workspace = true
+
+[lints]
+workspace = true

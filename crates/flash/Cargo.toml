@@ -1,0 +1,15 @@
+[package]
+name = "fs-flash"
+description = "Stability analysis, flashes, phase envelopes, hydrates, water dew point"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+authors.workspace = true
+
+[dependencies]
+fs-thermo.workspace = true
+
+[lints]
+workspace = true

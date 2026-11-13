@@ -5,32 +5,31 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** design complete for milestones 1 to 3; no Rust code yet.
-- **Last session (2026-11-13, [Opus]):** HYSYS batch 1 received (R0 to R6, complete, 8 significant figures, with
-  5 C sweeps and extra fields). Stored unchanged in `validation/hysys/2026-11-13-batch1/raw/`, normalised to
-  `points.csv` (2091 values, each traced to file and row), recorded in VALIDATION 8.4, cases V033 to V037 defined.
-  DECISIONS D25 (HYSYS values are test references only). Analysis not started: it is task H-1, [Fable].
-- **Data checks on batch 1 (no thermodynamic model): all pass.** Filled sheet and sweeps agree (97 values);
-  pressure term of the entropy confirmed; water saturation pressure identical from both sweeps (3.1e-7);
-  enthalpy polynomial x MW + Enthalpy Basis Offset = heat of formation for all six compounds (within
-  0.004 kJ/kgmole); V024's standard ideal liquid volume flows reproduced from HYSYS's densities (9042.30 / 8415.53
-  / 626.91 bbl/d against 9042 / 8415 / 626.9).
-- **Leads for H-1, not conclusions:** the water step lies between 275 and 280 C only (both phases' H, S, Cp and
-  vapour density; COSTALD liquid density unaffected); Tr = 0.85 with HYSYS's Tc of water is 277.0 C, so the switch
-  may be at Tr = 0.85, not at sqrt(Tr) = 0.85 as THERMO-DESIGN 1.2 assumed. Gibbs-energy coefficients are in for the
-  entropy datum.
-- **Passing / failing:** no engine yet, so no engine result passes or fails.
-- **Not validated:** everything in the engine; literature constants at the top of THERMO-DESIGN (task M2-7).
-- **Waiting for the owner:** Q7 entropy datum default (after H-1), Q8 heats of formation source (D24), Q9 ideal
-  liquid density of the 13 non-condensable compounds (ARCHITECTURE section 12).
-- **Environment note:** `webbook.nist.gov` is not reachable from the cloud environment used so far; CoolProp 8.0.0
-  is used for reference-equation values.
+- **Phase:** milestone 1 started. M1-1 (workspace skeleton and CI) done locally; CI result on GitHub: see the
+  session log below. Design complete for milestones 1 to 3.
+- **Last session (2026-11-13, [Opus]):**
+  - M1-1: Cargo workspace of 12 crates (`fs-numerics` to `fs-validation`, dependency chain of ARCHITECTURE 2),
+    edition 2024, toolchain pinned to 1.97.0 with the wasm32 target, workspace lints (no `unsafe`; `unwrap`,
+    `expect`, `panic`, `todo`, `unreachable` denied outside tests), `clippy.toml` banning the platform-maths float
+    methods, `powi`, `mul_add`, `HashMap` iteration, clocks and `f32` (D3). A throw-away probe confirmed all eight
+    kinds of ban fire and that `sqrt` and test-only `unwrap` pass. CI: fmt, clippy, tests on Linux x86-64, Linux
+    aarch64, macOS and Windows, wasm32 build.
+  - Q8 and Q9 answered and recorded (D26, D27, DATA_SOURCES 7.1). Q9 evidence:
+    `validation/reference/ideal_liquid_density_rules.py`.
+- **Local checks:** `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+  `cargo test --workspace` (10 placeholder tests), `cargo build --target wasm32-unknown-unknown` (all but
+  `fs-service`): all pass.
+- **Not validated:** no engineering code exists yet.
+- **Waiting for the owner:** Q7 entropy datum default (after H-1); the archive file `hysys-archive-batch1.csv`
+  (did not arrive); HYSYS_REQUESTS batch 2 (R7 heats of formation) when convenient.
+- **Environment note:** `webbook.nist.gov` is not reachable from the cloud environment; CoolProp 8.0.0 is used for
+  reference-equation values.
 
 ## Next step
 
-**Task H-1 is next and is tagged [Fable]: switch with `/model` before starting it.** Inputs are ready:
-`validation/hysys/2026-11-13-batch1/points.csv`, VALIDATION 8.4, `validation/reference/hysys_basis_analysis.py`.
-In parallel, on the default model: M1-1 (workspace skeleton and CI) does not depend on H-1.
+- **[Fable] H-1** (owner switches with `/model`): analyse batch 1. Lead: the water step lies between 275 and 280 C;
+  Tr = 0.85 with HYSYS's Tc is 277.0 C.
+- **[Opus] M1-2** (`fs-numerics`) can proceed independently.
 
 ## HYSYS parity tasks
 
@@ -55,7 +54,7 @@ VALIDATION when touched), commit, push.
 
 | Task | Tag | What | Done when |
 |---|---|---|---|
-| M1-1 | [Opus] | Workspace skeleton exactly as ARCHITECTURE section 2: crates (empty but compiling), workspace lints, `rust-toolchain.toml`, `clippy.toml` with the disallowed-methods list of section 8, CI workflow (fmt, clippy, test native, build wasm32) | CI green on an empty workspace |
+| M1-1 | [Opus] | **Done 2026-11-13.** Workspace skeleton exactly as ARCHITECTURE section 2: crates (empty but compiling), workspace lints, `rust-toolchain.toml`, `clippy.toml` with the disallowed-methods list of section 8, CI workflow (fmt, clippy, test native, build wasm32) | CI green on an empty workspace |
 | M1-2 | [Opus] | `fs-numerics`: `consts`, `math` wrappers over `libm`, `cubic_real_roots` (THERMO-DESIGN 1.5), `lu_solve`, `cholesky_solve`, `modified_cholesky_solve`, `brent`, `safeguarded_newton`, `sum` | unit tests incl. cubic roots for 10 000 random coefficient sets against residual `< 1e-13`; liquid-like roots `Z ~ 1e-4` accurate to 1e-14 relative |
 | M1-3 | [Opus] | `fs-units` with all quantities and units of Flowstead's test-vector file | VALIDATION V001 passes with the vectors in `reference/flowstead/shared/units/test-vectors.json` |
 | M1-4 | [Opus] | `fs-components`: types, `build.rs` reading `data/compounds/*.toml`, `data/SOURCES.toml`, source and licence checks, `Database`, `ComponentSet`, aliases | build fails on a value without a source (test with a bad fixture) |
@@ -151,3 +150,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-11 | [Fable] | Design documents, reference script, 30 validation cases. No engine code. |
 | 2026-11-13 | [Fable] | Owner's answers and first HYSYS values recorded and analysed; Flowstead files copied; HYSYS requests list. No engine code. |
 | 2026-11-13 | [Opus] | HYSYS batch 1 stored, normalised, checked and recorded (VALIDATION 8.4, V033 to V037, D25). H-1 analysis left for a [Fable] session. |
+| 2026-11-13 | [Opus] | M1-1 workspace skeleton and CI. Q8, Q9 answered (D26, D27). |

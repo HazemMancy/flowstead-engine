@@ -55,7 +55,7 @@ where the digits were obtained (which file, with which licence). Both must be ac
 | Enthalpy of formation, Gibbs energy of formation, absolute entropy (ideal gas, 298.15 K) | CODATA Key Values for Thermodynamics (Cox, Wagman, Medvedev 1989) (A); Active Thermochemical Tables, Argonne National Laboratory (A, cite version); TRC / API 44 values as reprinted in the open literature | the publications | absolute entropy on 1 bar. HYSYS's basis check: VALIDATION V006 |
 | Vapour pressure (initial estimates, checks, not equilibria) | ancillary equations of the reference EOS (A); water: IAPWS-IF97 Region 4 (A) | CoolProp fluid files (MIT); IAPWS release | phase equilibria always come from the EOS |
 | Saturated liquid density | COSTALD: Hankinson and Thomson 1979 with the characteristic volumes and SRK acentric factors tabulated in the paper (A); Rackett: Spencer and Danner 1972 (A); Yamada and Gunn 1973 estimate (A) | the papers | compounds missing from the paper's table: V* fitted to the reference-EOS saturated density at Tr = 0.7 and recorded as "fitted, this work" |
-| Standard (ideal) liquid density at 15 C / 60 F | compounds liquid at 15 C: COSTALD (Hankinson and Thomson 1979) or Rackett, computed at saturation (A). Compounds not liquid at 15 C: source open (ARCHITECTURE Q9); HYSYS values are test references (section 7, VALIDATION V037) | computed in the build from the database constants; owner's HYSYS readout | decision D21. No value from GPA 2145 |
+| Standard (ideal) liquid density at 60 F | compounds below their critical temperature at 60 F: COSTALD (Hankinson and Thomson 1979), saturated liquid at 60 F, from the engine's constants (A). The eight compounds supercritical at 60 F (methane, ethylene, N2, O2, Ar, H2, He, CO): owner-approved exception, section 7 (D26) | computed in the build from the database constants; owner's HYSYS readout | decision D21. No value from GPA 2145 |
 | Binary interaction parameters, PR and SRK | Peng and Robinson 1976; Robinson and Peng GPA RR-28 1978; Nishiumi, Arai and Takeuchi 1988 (generalised hydrocarbon-hydrocarbon and with CO2, N2, H2S); Gao, Daubert et al. 1992; Peng and Robinson 1976b and Soreide and Whitson 1992 for water pairs (all A: journal articles) | the papers | missing pairs: 0 for hydrocarbon-hydrocarbon by default, with the Chueh-Prausnitz estimate from Vc available as an option; every pair shows its source or "default" in the `interactionParameters` API |
 | Volume-shift parameters | Peneloux, Rauzy and Freze 1982 (SRK); Pedersen, Christensen and Shaikh 2014 form for PR (A / B) | computed from Z_RA | off by default (D8) |
 | Pseudo-component correlations | Riazi and Daubert 1980, 1987; Kesler and Lee 1976; Lee and Kesler 1975; Twu 1984; Edmister 1958 (A: published equations) | the papers | the method is recorded on each hypothetical |
@@ -166,8 +166,21 @@ constants (owner, 2026-11-13; DECISIONS D25). Two uses, kept apart:
 | Use | What | Where it lives |
 |---|---|---|
 | Test references and test inputs | stream results; component constants and k_ij typed into a case so the equations can be compared like for like | `validation/cases/` only |
-| Conventions that cannot be computed | ideal liquid density of compounds that are not liquid at 15 C; the entropy datum. HYSYS values are test references only (owner, 2026-11-13). The engine's source for these is open: ARCHITECTURE Q9 (densities), D23 (entropy) | not in `data/` until decided |
+| Owner-approved exceptions (shipped) | listed in the table below; nothing else | `data/`, source id `owner-hysys-v15-batch1` |
 
 HYSYS's databank is not copied wholesale: constants that have a published source (critical constants, heat
 capacities, interaction parameters) come from that source. Whether a list of per-compound conventions read from
 HYSYS may ship in a commercial product is on the list for the lawyer (section 6, item 5).
+
+### 7.1 Owner-approved exceptions to "test references only"
+
+Source id `owner-hysys-v15-batch1`: Aspen HYSYS V15 (41.0.0.842) readout by the owner, batch 1, 2026-11-13
+(`validation/hysys/2026-11-13-batch1/raw/batch1-filled.csv`). Cited as "HYSYS V15 readout, batch 1". Only these
+values may use it; the build enforces the list.
+
+| Property | Compounds | Decision | Why no public source |
+|---|---|---|---|
+| Ideal liquid density at 60 F | methane 299.39401, ethylene 383.22601, nitrogen 806.37402, oxygen 1137.6801, argon 1370.1801, hydrogen 69.859100, helium 124.06400, carbon monoxide 799.38800 kg/m3 | D26 | conventions for compounds with no liquid at 60 F; no open-licence tabulation found; no stated rule reproduces them |
+| Ideal-gas heat of formation at 25 C | methane -74900.000, ethane -84738.000, propane -103890.00, water -241814.00, nitrogen 0.00000000, CO2 -393790.00 kJ/kgmole | D27 | HYSYS parity needs HYSYS's own values; the compilation they come from is not verified against a copy |
+
+The lawyer's item 5 (section 6) applies to this table.

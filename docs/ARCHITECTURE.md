@@ -605,8 +605,11 @@ The engine reads no files and opens no sockets at run time; everything it needs 
 Still open, for the owner:
 
 - **Q7. Entropy datum default** (D23): after batch 1 of `docs/HYSYS_REQUESTS.md`.
-- **Q8. Textbook appendix as the source of heats of formation** where it reproduces HYSYS (D24).
-- **Q9. Ideal liquid density of compounds that are not liquid at 15 C** (methane, ethane, ethylene, acetylene,
+- **Q8. Heats of formation:** answered 2026-11-13: HYSYS V15 readout as an owner-approved exception; the textbook
+  is not cited until checked against a copy (D27).
+- **Q9. Ideal liquid density of compounds that are not liquid at 15 C:** answered 2026-11-13 (D26): COSTALD for the
+  five subcritical ones, HYSYS's values as an owner-approved exception for the eight supercritical ones. The
+  question as it was asked: (methane, ethane, ethylene, acetylene,
   nitrogen, oxygen, argon, hydrogen, helium, carbon monoxide, CO2, H2S, nitrous oxide). They are conventions, and
   HYSYS's values are test references only. Options: (a) the engine computes them by a stated rule, e.g. COSTALD or
   Rackett extrapolated to 15.556 C, and the difference from HYSYS is reported; (b) a published table of such

@@ -1,0 +1,6 @@
+# One compiler for every build (ARCHITECTURE section 8 item 9). Change only with a DECISIONS entry.
+[toolchain]
+channel = "1.97.0"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"

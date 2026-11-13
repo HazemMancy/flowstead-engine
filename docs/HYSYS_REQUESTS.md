@@ -89,6 +89,13 @@ coefficients, critical constants of the R6 compounds). Files: `validation/hysys/
 
 ## Batch 2: after batch 1 is analysed
 
+Planned so far:
+
+- **R7. Heat of formation (25 C)** for every compound of the first database (DATA_SOURCES section 4) not in batch
+  1: component view, Point tab. Why: DECISIONS D27 uses HYSYS's own values for HYSYS parity.
+- **Outstanding from batch 1:** the full archive file `hysys-archive-batch1.csv`, which did not arrive with the
+  zip.
+
 Not needed yet. Likely content: the same ideal-gas probe (R3, one temperature) for the remaining compounds of the
 first database if the entropy datum turns out to be per-compound; a wet gas, a sour gas and a condensate flash
 for the milestone 3 and 4 cases; hydrate temperatures.

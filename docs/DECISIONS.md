@@ -252,3 +252,40 @@ identical from the two sweeps (3.1e-7); enthalpy closure (polynomial x MW + offs
 for all six compounds; standard ideal liquid volume flows of V024 reproduced with HYSYS's densities (9042.30,
 8415.53, 626.91 bbl/d). Interpretation (entropy datum, water alpha, comparison of constants with literature) is
 task H-1, tagged [Fable], and was not done in this session.
+
+## D26. Ideal liquid density of light compounds (owner, 2026-11-13; answers ARCHITECTURE Q9)
+
+**Decision, split at 60 F (15.56 C, 288.7056 K):**
+- Ethane, acetylene, CO2, H2S, N2O (critical temperature above 60 F): computed. Saturated liquid density at 60 F
+  by COSTALD (THERMO-DESIGN 4.4) from the engine's own constants. VALIDATION V037 reports the difference from
+  HYSYS's R6 values.
+- Methane, ethylene, nitrogen, oxygen, argon, hydrogen, helium, carbon monoxide (supercritical at 60 F; no liquid
+  exists): HYSYS V15's R6 values, as an explicit owner-approved exception to D25, recorded in DATA_SOURCES
+  section 7 with source id `owner-hysys-v15-batch1`.
+**Why the exception was triggered (the owner's conditions).** (1) Open-licence search, 2026-11-13: two web searches
+for apparent / conventional ideal liquid densities at 60 F, the MIT-licensed `chemicals` 1.5.2 data files, and
+CoolProp 8.0.0. Nothing usable: the only tabulations found are in GPA / GPSA material, which says the 60 F value of
+methane is a convention, not a physical property. (2) Stated rule: saturated liquid density at the normal boiling
+point (CoolProp reference equations) gives nitrogen -0.04 %, oxygen +0.31 %, helium +0.49 %, carbon monoxide
+-0.77 %, hydrogen +1.42 %, argon +1.84 %, methane +41.1 %, ethylene +48.1 % against HYSYS. The triple point is
+worse. Neither reproduces HYSYS's displayed values. The NBP rule stays as a documented cross-check for the six
+permanent gases (`validation/reference/ideal_liquid_density_rules.py`).
+**Note for the five computed compounds.** Against the real saturated liquid at 60 F, HYSYS's ethane (+0.07 %) and
+N2O (+0.01 %) agree, CO2 (-1.09 %) and H2S (+1.23 %) do not. COSTALD itself carries an error of a few tenths of a
+percent, so V037's tolerance for CO2 and H2S is set when the first engine numbers exist; the gap is reported, not
+tuned away.
+**Check.** V037; the build lists every value with source `owner-hysys-v15-batch1`, and only these eight compounds'
+ideal liquid densities may use it.
+
+## D27. Heats of formation for HYSYS parity (owner, 2026-11-13; answers ARCHITECTURE Q8, replaces the proposal in D24)
+
+**Decision.** The ideal-gas heats of formation at 25 C that HYSYS shows are used as an owner-approved exception to
+D25, source id `owner-hysys-v15-batch1`, cited as "HYSYS V15 readout, batch 1", for the six compounds read so far
+(methane -74 900.000, ethane -84 738.000, propane -103 890.00, water -241 814.00, nitrogen 0, CO2 -393 790.00
+kJ/kgmole). Reid, Prausnitz and Poling (1987) is not cited as the source until each value has been checked against
+an actual copy of the book (task H-4). The literature values (CODATA, Active Thermochemical Tables) are kept beside
+them in `data/` under `EnthalpyBasis` options, so a user can choose current values and see the difference.
+**Why.** The owner's HYSYS enthalpies are reproduced only with HYSYS's own heats of formation (VALIDATION 8.3, 8.4
+check 5); they look like an older compilation but the compilation is not verified.
+**Check.** V006 (b), V024 and V033 enthalpies. More compounds need a HYSYS readout of this field (HYSYS_REQUESTS
+batch 2).

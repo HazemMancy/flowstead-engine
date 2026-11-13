@@ -1,0 +1,45 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+# Determinism (ARCHITECTURE section 8, DECISIONS D3). These standard-library methods call the platform maths
+# library on native targets and may differ in the last bit between platforms. Use fs_numerics::math instead.
+# mul_add is banned because wasm32 has no hardware FMA. sqrt, abs, min, max, floor, ceil remain allowed (IEEE-exact).
+disallowed-methods = [
+    { path = "f64::exp", reason = "use fs_numerics::math::exp (D3)" },
+    { path = "f64::exp2", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::exp_m1", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::ln", reason = "use fs_numerics::math::ln (D3)" },
+    { path = "f64::ln_1p", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::log", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::log2", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::log10", reason = "use fs_numerics::math::log10 (D3)" },
+    { path = "f64::powf", reason = "use fs_numerics::math::pow (D3)" },
+    { path = "f64::powi", reason = "write integer powers as explicit products (ARCHITECTURE 8 item 4)" },
+    { path = "f64::cbrt", reason = "use fs_numerics::math::cbrt (D3)" },
+    { path = "f64::hypot", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::sin", reason = "use fs_numerics::math::sin (D3)" },
+    { path = "f64::cos", reason = "use fs_numerics::math::cos (D3)" },
+    { path = "f64::tan", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::asin", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::acos", reason = "use fs_numerics::math::acos (D3)" },
+    { path = "f64::atan", reason = "use fs_numerics::math::atan (D3)" },
+    { path = "f64::atan2", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::sin_cos", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::sinh", reason = "use fs_numerics::math::sinh (D3)" },
+    { path = "f64::cosh", reason = "use fs_numerics::math::cosh (D3)" },
+    { path = "f64::tanh", reason = "use fs_numerics::math::tanh (D3)" },
+    { path = "f64::asinh", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::acosh", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::atanh", reason = "use fs_numerics::math (D3)" },
+    { path = "f64::mul_add", reason = "no hardware FMA on wasm32 (ARCHITECTURE 8 item 2)" },
+    { path = "std::collections::HashMap::iter", reason = "iteration order is not deterministic; use BTreeMap or Vec (ARCHITECTURE 8 item 5)" },
+    { path = "std::collections::HashMap::keys", reason = "iteration order is not deterministic (ARCHITECTURE 8 item 5)" },
+    { path = "std::collections::HashMap::values", reason = "iteration order is not deterministic (ARCHITECTURE 8 item 5)" },
+    { path = "std::collections::HashSet::iter", reason = "iteration order is not deterministic (ARCHITECTURE 8 item 5)" },
+    { path = "std::time::Instant::now", reason = "no time-dependent values in calculations (ARCHITECTURE 8 item 7); only fs-service may measure time" },
+    { path = "std::time::SystemTime::now", reason = "no time-dependent values in calculations (ARCHITECTURE 8 item 7)" },
+]
+disallowed-types = [
+    { path = "f32", reason = "f64 throughout (brief)" },
+]

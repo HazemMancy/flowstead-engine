@@ -13,6 +13,11 @@ Test references and test inputs only, never engine constants (docs/DECISIONS.md 
   `batch1-filled.csv`, 1643 from the sweeps.
 - Tables and data checks: `docs/VALIDATION.md` section 8.4. Cases: V006 (b), V024, V031, V033 to V037.
 
+**Missing:** the owner's full archive `hysys-archive-batch1.csv` (2938 rows: ID tab, Point tab molecular
+properties, settings text) is to be stored in `raw/` unchanged. It was not among the files received on
+2026-11-13 (only `hysys-batch1.zip`, `NOTES.md` and `batch1-filled.csv` arrived). Add it with its checksum below
+when it comes, and rerun `hysys_normalise.py` only if the archive is to become a source of `points.csv`.
+
 | File | Bytes | SHA-256 |
 |---|---|---|
 | `raw/NOTES.md` | 2697 | `6f7d439d582cafc522b6b7cbafbbe219da89394f28fab36e01ca8941c3a4b42e` |
