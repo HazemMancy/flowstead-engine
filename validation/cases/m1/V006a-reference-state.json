@@ -1,0 +1,76 @@
+{
+  "id": "V006",
+  "part": "a",
+  "title": "Ideal gas at 298.15 K and the datum pressure: h and s equal the database values",
+  "milestone": 1,
+  "target": "thermo.ideal_reference_identity",
+  "input": {},
+  "checks": [
+    {
+      "path": "h literature worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the database values (data/compounds/*.toml)",
+      "tolReason": "exact by construction (1e-12 relative)"
+    },
+    {
+      "path": "s literature worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the database values (data/compounds/*.toml)",
+      "tolReason": "exact by construction (1e-12 relative)"
+    },
+    {
+      "path": "h hysys worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the database values (data/compounds/*.toml)",
+      "tolReason": "exact by construction (1e-12 relative)"
+    },
+    {
+      "path": "s hysys worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the database values (data/compounds/*.toml)",
+      "tolReason": "exact by construction (1e-12 relative)"
+    },
+    {
+      "path": "h zero-basis worst abs",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the database values (data/compounds/*.toml)",
+      "tolReason": "exact by construction (1e-12 relative)"
+    },
+    {
+      "path": "s zero-basis worst abs",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the database values (data/compounds/*.toml)",
+      "tolReason": "exact by construction (1e-12 relative)"
+    }
+  ]
+}

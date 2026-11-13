@@ -1,0 +1,50 @@
+{
+  "id": "V004",
+  "part": "water",
+  "title": "Ideal-gas Cp of water",
+  "milestone": 1,
+  "target": "components.cp_ig",
+  "input": {
+    "component": "Water",
+    "t": [
+      298.15,
+      500.0,
+      1000.0
+    ]
+  },
+  "checks": [
+    {
+      "path": "cp(298.15 K)",
+      "expected": 33.5873,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "IAPWS-95, reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    },
+    {
+      "path": "cp(500 K)",
+      "expected": 35.2263,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "IAPWS-95, reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    },
+    {
+      "path": "cp(1000 K)",
+      "expected": 41.2673,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "IAPWS-95, reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    }
+  ]
+}

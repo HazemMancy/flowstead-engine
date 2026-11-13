@@ -1,0 +1,70 @@
+{
+  "id": "V006",
+  "part": "b, water",
+  "title": "Water at 25 C, 101.3 kPa, Peng-Robinson, against HYSYS (SI: J/mol, J/kg, J/(mol K), J/(kg K))",
+  "milestone": 1,
+  "target": "thermo.phase_props",
+  "input": {
+    "model": {
+      "eos": "PR"
+    },
+    "components": [
+      {
+        "name": "Water"
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "state": {
+      "t": 298.15,
+      "p": 101300.0
+    }
+  },
+  "checks": [
+    {
+      "path": "h",
+      "expected": -286200.0,
+      "tol": {
+        "abs": 100.0
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "h_mass",
+      "expected": -15890000.0,
+      "tol": {
+        "abs": 10000.0
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "s",
+      "expected": 53.7,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "s_mass",
+      "expected": 2981.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    }
+  ]
+}

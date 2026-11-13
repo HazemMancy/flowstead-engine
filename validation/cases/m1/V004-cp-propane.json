@@ -1,0 +1,38 @@
+{
+  "id": "V004",
+  "part": "propane",
+  "title": "Ideal-gas Cp of propane",
+  "milestone": 1,
+  "target": "components.cp_ig",
+  "input": {
+    "component": "Propane",
+    "t": [
+      298.15,
+      500.0
+    ]
+  },
+  "checks": [
+    {
+      "path": "cp(298.15 K)",
+      "expected": 73.3362,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Lemmon, McLinden and Wagner (2009), reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    },
+    {
+      "path": "cp(500 K)",
+      "expected": 112.1712,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Lemmon, McLinden and Wagner (2009), reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    }
+  ]
+}

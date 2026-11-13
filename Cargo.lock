@@ -89,6 +89,12 @@ name = "fs-validation"
 version = "0.0.0"
 dependencies = [
  "fs-api",
+ "fs-components",
+ "fs-numerics",
+ "fs-thermo",
+ "fs-units",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

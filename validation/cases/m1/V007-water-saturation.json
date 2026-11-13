@@ -1,0 +1,87 @@
+{
+  "id": "V007",
+  "title": "Water saturation pressure and temperature, IAPWS-IF97 Region 4",
+  "milestone": 1,
+  "target": "components.vapour_pressure",
+  "input": {
+    "component": "Water",
+    "t": [
+      300.0,
+      500.0,
+      600.0
+    ],
+    "p": [
+      100000.0,
+      1000000.0,
+      10000000.0
+    ]
+  },
+  "checks": [
+    {
+      "path": "psat(300 K)",
+      "expected": 3536.58941,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 35",
+      "tolReason": "9 printed digits"
+    },
+    {
+      "path": "psat(500 K)",
+      "expected": 2638897.76,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 35",
+      "tolReason": "9 printed digits"
+    },
+    {
+      "path": "psat(600 K)",
+      "expected": 12344314.6,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 35",
+      "tolReason": "9 printed digits"
+    },
+    {
+      "path": "tsat(100000 Pa)",
+      "expected": 372.755919,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 36",
+      "tolReason": "9 printed digits"
+    },
+    {
+      "path": "tsat(1000000 Pa)",
+      "expected": 453.035632,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 36",
+      "tolReason": "9 printed digits"
+    },
+    {
+      "path": "tsat(10000000 Pa)",
+      "expected": 584.149488,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 36",
+      "tolReason": "9 printed digits"
+    }
+  ]
+}

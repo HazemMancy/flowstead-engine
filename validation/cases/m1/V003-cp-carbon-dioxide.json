@@ -1,0 +1,61 @@
+{
+  "id": "V003",
+  "title": "Ideal-gas Cp of carbon dioxide",
+  "milestone": 1,
+  "target": "components.cp_ig",
+  "input": {
+    "component": "Carbon dioxide",
+    "t": [
+      220.0,
+      298.15,
+      500.0,
+      1000.0
+    ]
+  },
+  "checks": [
+    {
+      "path": "cp(220 K)",
+      "expected": 33.346,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Span and Wagner (1996), reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    },
+    {
+      "path": "cp(298.15 K)",
+      "expected": 37.1408,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Span and Wagner (1996), reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    },
+    {
+      "path": "cp(500 K)",
+      "expected": 44.6321,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Span and Wagner (1996), reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    },
+    {
+      "path": "cp(1000 K)",
+      "expected": 54.3126,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Span and Wagner (1996), reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    }
+  ]
+}

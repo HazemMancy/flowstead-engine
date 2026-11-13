@@ -38,6 +38,14 @@ jobs:
       - run: rustup show active-toolchain || rustup toolchain install
       - run: cargo test --workspace --locked
 
+  # The validation suite (docs/VALIDATION.md): fails on a blocking failure or a stale validation/REPORT.md.
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup show active-toolchain || rustup toolchain install
+      - run: cargo run -p fs-validation --bin fs-validate --locked -- --check
+
   wasm:
     runs-on: ubuntu-latest
     steps:

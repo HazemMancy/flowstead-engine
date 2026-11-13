@@ -1,0 +1,2398 @@
+{
+  "id": "V001",
+  "title": "Unit conversions, both directions, Flowstead's shared vectors",
+  "milestone": 1,
+  "target": "units.conversions",
+  "input": {
+    "conversions": [
+      {
+        "quantity": "Temperature",
+        "unit": "K",
+        "value": 300.0,
+        "si": 300.0
+      },
+      {
+        "quantity": "Temperature",
+        "unit": "C",
+        "value": 0.0,
+        "si": 273.15
+      },
+      {
+        "quantity": "Temperature",
+        "unit": "C",
+        "value": -40.0,
+        "si": 233.15
+      },
+      {
+        "quantity": "Temperature",
+        "unit": "F",
+        "value": -40.0,
+        "si": 233.15
+      },
+      {
+        "quantity": "Temperature",
+        "unit": "F",
+        "value": 32.0,
+        "si": 273.15
+      },
+      {
+        "quantity": "Temperature",
+        "unit": "F",
+        "value": 212.0,
+        "si": 373.15
+      },
+      {
+        "quantity": "Temperature",
+        "unit": "R",
+        "value": 491.67,
+        "si": 273.15
+      },
+      {
+        "quantity": "TemperatureDifference",
+        "unit": "dC",
+        "value": 10.0,
+        "si": 10.0
+      },
+      {
+        "quantity": "TemperatureDifference",
+        "unit": "dF",
+        "value": 18.0,
+        "si": 10.0
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "Pa",
+        "value": 101325.0,
+        "si": 101325.0
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "kPa",
+        "value": 101.325,
+        "si": 101325.0
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "MPa",
+        "value": 7.0,
+        "si": 7000000.0
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "bara",
+        "value": 30.0,
+        "si": 3000000.0
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "barg",
+        "value": 0.0,
+        "si": 101325.0
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "barg",
+        "value": 70.0,
+        "si": 7101325.0
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "barg",
+        "value": 70.0,
+        "si": 7090000.0,
+        "patmPa": 90000.0
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "barg",
+        "value": -1.01325,
+        "si": 0.0
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "kPag",
+        "value": 100.0,
+        "si": 201325.0
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "psia",
+        "value": 14.696,
+        "si": 101325.35318040224
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "psia",
+        "value": 1.0,
+        "si": 6894.757293168361
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "psig",
+        "value": 0.0,
+        "si": 101325.0
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "psig",
+        "value": 1000.0,
+        "si": 6996082.293168361
+      },
+      {
+        "quantity": "Pressure",
+        "unit": "psig",
+        "value": 1000.0,
+        "si": 6979757.293168361,
+        "patmPa": 85000.0
+      },
+      {
+        "quantity": "PressureDifference",
+        "unit": "dbar",
+        "value": 1.0,
+        "si": 100000.0
+      },
+      {
+        "quantity": "PressureDifference",
+        "unit": "dpsi",
+        "value": 10.0,
+        "si": 68947.57293168361
+      },
+      {
+        "quantity": "PressureDifference",
+        "unit": "dkPa",
+        "value": 35.0,
+        "si": 35000.0
+      },
+      {
+        "quantity": "MolarFlow",
+        "unit": "mol/s",
+        "value": 1.0,
+        "si": 1.0
+      },
+      {
+        "quantity": "MolarFlow",
+        "unit": "kgmol/h",
+        "value": 3.6,
+        "si": 1.0
+      },
+      {
+        "quantity": "MolarFlow",
+        "unit": "kgmol/h",
+        "value": 1250.0,
+        "si": 347.22222222222223
+      },
+      {
+        "quantity": "MolarFlow",
+        "unit": "lbmol/h",
+        "value": 1.0,
+        "si": 0.12599788055555555
+      },
+      {
+        "quantity": "MolarFlow",
+        "unit": "Sm3/h",
+        "value": 23.644830035792747,
+        "si": 0.2777777777777778
+      },
+      {
+        "quantity": "MolarFlow",
+        "unit": "Sm3/d",
+        "value": 1000000.0,
+        "si": 489.4970298603809
+      },
+      {
+        "quantity": "MolarFlow",
+        "unit": "MMSCFD",
+        "value": 1.0,
+        "si": 13.834387803234334
+      },
+      {
+        "quantity": "MassFlow",
+        "unit": "kg/h",
+        "value": 3600.0,
+        "si": 1.0
+      },
+      {
+        "quantity": "MassFlow",
+        "unit": "t/d",
+        "value": 86.4,
+        "si": 1.0
+      },
+      {
+        "quantity": "MassFlow",
+        "unit": "lb/h",
+        "value": 1000.0,
+        "si": 0.12599788055555555
+      },
+      {
+        "quantity": "VolumeFlow",
+        "unit": "m3/h",
+        "value": 3600.0,
+        "si": 1.0
+      },
+      {
+        "quantity": "VolumeFlow",
+        "unit": "bbl/d",
+        "value": 1.0,
+        "si": 1.8401307283333331e-06
+      },
+      {
+        "quantity": "VolumeFlow",
+        "unit": "USGPM",
+        "value": 1.0,
+        "si": 6.30901964e-05
+      },
+      {
+        "quantity": "Power",
+        "unit": "kW",
+        "value": 1.0,
+        "si": 1000.0
+      },
+      {
+        "quantity": "Power",
+        "unit": "MW",
+        "value": 1.5,
+        "si": 1500000.0
+      },
+      {
+        "quantity": "Power",
+        "unit": "Btu/h",
+        "value": 1.0,
+        "si": 0.2930710701722222
+      },
+      {
+        "quantity": "Power",
+        "unit": "MMBtu/h",
+        "value": 1.0,
+        "si": 293071.0701722222
+      },
+      {
+        "quantity": "Power",
+        "unit": "hp",
+        "value": 1.0,
+        "si": 745.6998715822702
+      },
+      {
+        "quantity": "MassEnthalpy",
+        "unit": "kJ/kg",
+        "value": -222.6143,
+        "si": -222614.3
+      },
+      {
+        "quantity": "MassEnthalpy",
+        "unit": "Btu/lb",
+        "value": 1.0,
+        "si": 2326.0
+      },
+      {
+        "quantity": "MolarEnthalpy",
+        "unit": "kJ/kgmol",
+        "value": 1.0,
+        "si": 1.0
+      },
+      {
+        "quantity": "MolarEnthalpy",
+        "unit": "Btu/lbmol",
+        "value": 1.0,
+        "si": 2.326
+      },
+      {
+        "quantity": "MassEntropy",
+        "unit": "Btu/lb.F",
+        "value": 1.0,
+        "si": 4186.8
+      },
+      {
+        "quantity": "MassHeatCapacity",
+        "unit": "cp:kJ/kg.K",
+        "value": 2.2,
+        "si": 2200.0
+      },
+      {
+        "quantity": "Density",
+        "unit": "kg/m3",
+        "value": 58.31,
+        "si": 58.31
+      },
+      {
+        "quantity": "Density",
+        "unit": "lb/ft3",
+        "value": 1.0,
+        "si": 16.018463373960138
+      },
+      {
+        "quantity": "Viscosity",
+        "unit": "cP",
+        "value": 1.0,
+        "si": 0.001
+      },
+      {
+        "quantity": "Fraction",
+        "unit": "%",
+        "value": 96.24,
+        "si": 0.9624
+      },
+      {
+        "quantity": "Length",
+        "unit": "m",
+        "value": 12.5,
+        "si": 12.5
+      },
+      {
+        "quantity": "Length",
+        "unit": "mm",
+        "value": 100.0,
+        "si": 0.1
+      },
+      {
+        "quantity": "Length",
+        "unit": "ft",
+        "value": 100.0,
+        "si": 30.48
+      },
+      {
+        "quantity": "Length",
+        "unit": "in",
+        "value": 4.0,
+        "si": 0.1016
+      },
+      {
+        "quantity": "Length",
+        "unit": "km",
+        "value": 2.5,
+        "si": 2500.0
+      },
+      {
+        "quantity": "Length",
+        "unit": "mi",
+        "value": 1.0,
+        "si": 1609.344
+      },
+      {
+        "quantity": "HeatTransferCoefficient",
+        "unit": "W/m2.K",
+        "value": 25.0,
+        "si": 25.0
+      },
+      {
+        "quantity": "HeatTransferCoefficient",
+        "unit": "Btu/h.ft2.F",
+        "value": 1.0,
+        "si": 5.678263341113487
+      },
+      {
+        "quantity": "Volume",
+        "unit": "m3",
+        "value": 10.0,
+        "si": 10.0
+      },
+      {
+        "quantity": "Volume",
+        "unit": "ft3",
+        "value": 100.0,
+        "si": 2.8316846592
+      },
+      {
+        "quantity": "Volume",
+        "unit": "bbl",
+        "value": 1.0,
+        "si": 0.158987294928
+      },
+      {
+        "quantity": "Volume",
+        "unit": "USgal",
+        "value": 1.0,
+        "si": 0.003785411784
+      },
+      {
+        "quantity": "Time",
+        "unit": "s",
+        "value": 90.0,
+        "si": 90.0
+      },
+      {
+        "quantity": "Time",
+        "unit": "min",
+        "value": 5.0,
+        "si": 300.0
+      },
+      {
+        "quantity": "Time",
+        "unit": "h",
+        "value": 2.0,
+        "si": 7200.0
+      },
+      {
+        "quantity": "Velocity",
+        "unit": "m/s",
+        "value": 3.0,
+        "si": 3.0
+      },
+      {
+        "quantity": "Velocity",
+        "unit": "ft/s",
+        "value": 10.0,
+        "si": 3.048
+      },
+      {
+        "quantity": "PressureGradient",
+        "unit": "Pa/m",
+        "value": 150.0,
+        "si": 150.0
+      },
+      {
+        "quantity": "PressureGradient",
+        "unit": "kPa/100m",
+        "value": 1.0,
+        "si": 10.0
+      },
+      {
+        "quantity": "PressureGradient",
+        "unit": "kPa/km",
+        "value": 5.0,
+        "si": 5.0
+      },
+      {
+        "quantity": "PressureGradient",
+        "unit": "bar/km",
+        "value": 1.0,
+        "si": 100.0
+      },
+      {
+        "quantity": "PressureGradient",
+        "unit": "psi/100ft",
+        "value": 1.0,
+        "si": 226.2059479385945
+      },
+      {
+        "quantity": "MomentumFlux",
+        "unit": "kg/m.s2",
+        "value": 15000.0,
+        "si": 15000.0
+      },
+      {
+        "quantity": "MomentumFlux",
+        "unit": "lb/ft.s2",
+        "value": 10000.0,
+        "si": 14881.639435695537
+      },
+      {
+        "quantity": "ThermalConductivity",
+        "unit": "W/m.K",
+        "value": 0.6,
+        "si": 0.6
+      },
+      {
+        "quantity": "ThermalConductivity",
+        "unit": "Btu/h.ft.F",
+        "value": 1.0,
+        "si": 1.7307346663713914
+      },
+      {
+        "quantity": "KinematicViscosity",
+        "unit": "m2/s",
+        "value": 1e-06,
+        "si": 1e-06
+      },
+      {
+        "quantity": "KinematicViscosity",
+        "unit": "cSt",
+        "value": 1.0,
+        "si": 1e-06
+      },
+      {
+        "quantity": "SurfaceTension",
+        "unit": "N/m",
+        "value": 0.072,
+        "si": 0.072
+      },
+      {
+        "quantity": "SurfaceTension",
+        "unit": "mN/m",
+        "value": 72.0,
+        "si": 0.072
+      },
+      {
+        "quantity": "SurfaceTension",
+        "unit": "dyne/cm",
+        "value": 72.0,
+        "si": 0.072
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "si[0]",
+      "expected": 300.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (300.0 K)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[0]",
+      "expected": 300.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (300.0 K)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[1]",
+      "expected": 273.15,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (0.0 C)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[1]",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-09,
+        "abs": 1e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (0.0 C)",
+      "tolReason": "the file's own relative tolerance; 1e-12 absolute at zero"
+    },
+    {
+      "path": "si[2]",
+      "expected": 233.15,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (-40.0 C)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[2]",
+      "expected": -40.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (-40.0 C)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[3]",
+      "expected": 233.15,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (-40.0 F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[3]",
+      "expected": -40.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (-40.0 F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[4]",
+      "expected": 273.15,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (32.0 F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[4]",
+      "expected": 32.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (32.0 F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[5]",
+      "expected": 373.15,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (212.0 F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[5]",
+      "expected": 212.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (212.0 F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[6]",
+      "expected": 273.15,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (491.67 R)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[6]",
+      "expected": 491.67,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (491.67 R)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[7]",
+      "expected": 10.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (10.0 dC)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[7]",
+      "expected": 10.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (10.0 dC)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[8]",
+      "expected": 10.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (18.0 dF)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[8]",
+      "expected": 18.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (18.0 dF)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[9]",
+      "expected": 101325.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (101325.0 Pa)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[9]",
+      "expected": 101325.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (101325.0 Pa)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[10]",
+      "expected": 101325.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (101.325 kPa)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[10]",
+      "expected": 101.325,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (101.325 kPa)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[11]",
+      "expected": 7000000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (7.0 MPa)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[11]",
+      "expected": 7.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (7.0 MPa)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[12]",
+      "expected": 3000000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (30.0 bara)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[12]",
+      "expected": 30.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (30.0 bara)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[13]",
+      "expected": 101325.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (0.0 barg)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[13]",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-09,
+        "abs": 1e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (0.0 barg)",
+      "tolReason": "the file's own relative tolerance; 1e-12 absolute at zero"
+    },
+    {
+      "path": "si[14]",
+      "expected": 7101325.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (70.0 barg)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[14]",
+      "expected": 70.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (70.0 barg)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[15]",
+      "expected": 7090000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (70.0 barg)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[15]",
+      "expected": 70.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (70.0 barg)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[16]",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-09,
+        "abs": 1e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (-1.01325 barg)",
+      "tolReason": "the file's own relative tolerance; 1e-12 absolute at zero"
+    },
+    {
+      "path": "back[16]",
+      "expected": -1.01325,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (-1.01325 barg)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[17]",
+      "expected": 201325.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (100.0 kPag)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[17]",
+      "expected": 100.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (100.0 kPag)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[18]",
+      "expected": 101325.35318040224,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (14.696 psia)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[18]",
+      "expected": 14.696,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (14.696 psia)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[19]",
+      "expected": 6894.757293168361,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 psia)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[19]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 psia)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[20]",
+      "expected": 101325.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (0.0 psig)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[20]",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-09,
+        "abs": 1e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (0.0 psig)",
+      "tolReason": "the file's own relative tolerance; 1e-12 absolute at zero"
+    },
+    {
+      "path": "si[21]",
+      "expected": 6996082.293168361,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1000.0 psig)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[21]",
+      "expected": 1000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1000.0 psig)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[22]",
+      "expected": 6979757.293168361,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1000.0 psig)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[22]",
+      "expected": 1000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1000.0 psig)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[23]",
+      "expected": 100000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 dbar)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[23]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 dbar)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[24]",
+      "expected": 68947.57293168361,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (10.0 dpsi)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[24]",
+      "expected": 10.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (10.0 dpsi)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[25]",
+      "expected": 35000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (35.0 dkPa)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[25]",
+      "expected": 35.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (35.0 dkPa)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[26]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 mol/s)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[26]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 mol/s)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[27]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (3.6 kgmol/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[27]",
+      "expected": 3.6,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (3.6 kgmol/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[28]",
+      "expected": 347.22222222222223,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1250.0 kgmol/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[28]",
+      "expected": 1250.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1250.0 kgmol/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[29]",
+      "expected": 0.12599788055555555,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 lbmol/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[29]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 lbmol/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[30]",
+      "expected": 0.2777777777777778,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (23.644830035792747 Sm3/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[30]",
+      "expected": 23.644830035792747,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (23.644830035792747 Sm3/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[31]",
+      "expected": 489.4970298603809,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1000000.0 Sm3/d)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[31]",
+      "expected": 1000000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1000000.0 Sm3/d)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[32]",
+      "expected": 13.834387803234334,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 MMSCFD)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[32]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 MMSCFD)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[33]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (3600.0 kg/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[33]",
+      "expected": 3600.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (3600.0 kg/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[34]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (86.4 t/d)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[34]",
+      "expected": 86.4,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (86.4 t/d)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[35]",
+      "expected": 0.12599788055555555,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1000.0 lb/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[35]",
+      "expected": 1000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1000.0 lb/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[36]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (3600.0 m3/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[36]",
+      "expected": 3600.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (3600.0 m3/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[37]",
+      "expected": 1.8401307283333331e-06,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 bbl/d)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[37]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 bbl/d)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[38]",
+      "expected": 6.30901964e-05,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 USGPM)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[38]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 USGPM)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[39]",
+      "expected": 1000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 kW)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[39]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 kW)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[40]",
+      "expected": 1500000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.5 MW)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[40]",
+      "expected": 1.5,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.5 MW)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[41]",
+      "expected": 0.2930710701722222,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[41]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[42]",
+      "expected": 293071.0701722222,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 MMBtu/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[42]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 MMBtu/h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[43]",
+      "expected": 745.6998715822702,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 hp)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[43]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 hp)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[44]",
+      "expected": -222614.3,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (-222.6143 kJ/kg)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[44]",
+      "expected": -222.6143,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (-222.6143 kJ/kg)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[45]",
+      "expected": 2326.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/lb)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[45]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/lb)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[46]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 kJ/kgmol)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[46]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 kJ/kgmol)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[47]",
+      "expected": 2.326,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/lbmol)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[47]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/lbmol)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[48]",
+      "expected": 4186.8,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/lb.F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[48]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/lb.F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[49]",
+      "expected": 2200.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (2.2 cp:kJ/kg.K)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[49]",
+      "expected": 2.2,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (2.2 cp:kJ/kg.K)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[50]",
+      "expected": 58.31,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (58.31 kg/m3)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[50]",
+      "expected": 58.31,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (58.31 kg/m3)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[51]",
+      "expected": 16.018463373960138,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 lb/ft3)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[51]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 lb/ft3)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[52]",
+      "expected": 0.001,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 cP)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[52]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 cP)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[53]",
+      "expected": 0.9624,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (96.24 %)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[53]",
+      "expected": 96.24,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (96.24 %)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[54]",
+      "expected": 12.5,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (12.5 m)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[54]",
+      "expected": 12.5,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (12.5 m)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[55]",
+      "expected": 0.1,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (100.0 mm)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[55]",
+      "expected": 100.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (100.0 mm)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[56]",
+      "expected": 30.48,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (100.0 ft)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[56]",
+      "expected": 100.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (100.0 ft)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[57]",
+      "expected": 0.1016,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (4.0 in)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[57]",
+      "expected": 4.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (4.0 in)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[58]",
+      "expected": 2500.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (2.5 km)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[58]",
+      "expected": 2.5,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (2.5 km)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[59]",
+      "expected": 1609.344,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 mi)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[59]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 mi)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[60]",
+      "expected": 25.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (25.0 W/m2.K)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[60]",
+      "expected": 25.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (25.0 W/m2.K)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[61]",
+      "expected": 5.678263341113487,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/h.ft2.F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[61]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/h.ft2.F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[62]",
+      "expected": 10.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (10.0 m3)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[62]",
+      "expected": 10.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (10.0 m3)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[63]",
+      "expected": 2.8316846592,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (100.0 ft3)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[63]",
+      "expected": 100.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (100.0 ft3)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[64]",
+      "expected": 0.158987294928,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 bbl)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[64]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 bbl)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[65]",
+      "expected": 0.003785411784,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 USgal)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[65]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 USgal)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[66]",
+      "expected": 90.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (90.0 s)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[66]",
+      "expected": 90.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (90.0 s)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[67]",
+      "expected": 300.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (5.0 min)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[67]",
+      "expected": 5.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (5.0 min)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[68]",
+      "expected": 7200.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (2.0 h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[68]",
+      "expected": 2.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (2.0 h)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[69]",
+      "expected": 3.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (3.0 m/s)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[69]",
+      "expected": 3.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (3.0 m/s)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[70]",
+      "expected": 3.048,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (10.0 ft/s)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[70]",
+      "expected": 10.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (10.0 ft/s)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[71]",
+      "expected": 150.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (150.0 Pa/m)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[71]",
+      "expected": 150.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (150.0 Pa/m)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[72]",
+      "expected": 10.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 kPa/100m)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[72]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 kPa/100m)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[73]",
+      "expected": 5.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (5.0 kPa/km)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[73]",
+      "expected": 5.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (5.0 kPa/km)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[74]",
+      "expected": 100.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 bar/km)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[74]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 bar/km)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[75]",
+      "expected": 226.2059479385945,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 psi/100ft)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[75]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 psi/100ft)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[76]",
+      "expected": 15000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (15000.0 kg/m.s2)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[76]",
+      "expected": 15000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (15000.0 kg/m.s2)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[77]",
+      "expected": 14881.639435695537,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (10000.0 lb/ft.s2)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[77]",
+      "expected": 10000.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (10000.0 lb/ft.s2)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[78]",
+      "expected": 0.6,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (0.6 W/m.K)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[78]",
+      "expected": 0.6,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (0.6 W/m.K)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[79]",
+      "expected": 1.7307346663713914,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/h.ft.F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[79]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 Btu/h.ft.F)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[80]",
+      "expected": 1e-06,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1e-06 m2/s)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[80]",
+      "expected": 1e-06,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1e-06 m2/s)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[81]",
+      "expected": 1e-06,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 cSt)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[81]",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (1.0 cSt)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[82]",
+      "expected": 0.072,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (0.072 N/m)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[82]",
+      "expected": 0.072,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (0.072 N/m)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[83]",
+      "expected": 0.072,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (72.0 mN/m)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[83]",
+      "expected": 72.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (72.0 mN/m)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "si[84]",
+      "expected": 0.072,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (72.0 dyne/cm)",
+      "tolReason": "the file's own relative tolerance"
+    },
+    {
+      "path": "back[84]",
+      "expected": 72.0,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "reference/flowstead/shared/units/test-vectors.json (72.0 dyne/cm)",
+      "tolReason": "the file's own relative tolerance"
+    }
+  ]
+}

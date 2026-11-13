@@ -1,0 +1,62 @@
+{
+  "id": "V004",
+  "part": "nitrogen",
+  "title": "Ideal-gas Cp of nitrogen",
+  "milestone": 1,
+  "target": "components.cp_ig",
+  "input": {
+    "component": "Nitrogen",
+    "t": [
+      200.0,
+      298.15,
+      600.0,
+      1000.0
+    ]
+  },
+  "checks": [
+    {
+      "path": "cp(200 K)",
+      "expected": 29.1075,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Span et al. (2000), reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    },
+    {
+      "path": "cp(298.15 K)",
+      "expected": 29.1253,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Span et al. (2000), reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    },
+    {
+      "path": "cp(600 K)",
+      "expected": 30.1091,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Span et al. (2000), reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    },
+    {
+      "path": "cp(1000 K)",
+      "expected": 32.7,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Span et al. (2000), reference EOS via CoolProp 8.0.0",
+      "tolReason": "the database Cp is a NASA Glenn fit: 1 % for fitted forms (VALIDATION V004)"
+    }
+  ]
+}

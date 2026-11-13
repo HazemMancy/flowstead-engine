@@ -1,0 +1,305 @@
+//! Entry points a case can name (`target`). Each runs the engine on the case's input and returns its results by
+//! path. Targets whose code does not exist yet are listed with the task that brings them; their checks are
+//! reported as "not run", never as passed.
+
+use fs_components::{ComponentSet, CpIdealGas, Database};
+use fs_numerics::math;
+use fs_thermo::ideal::{self, Basis, EnthalpyBasis, ReferenceSet, T_REF};
+use fs_units::{Quantity, from_si, to_si};
+use serde::Deserialize;
+use serde_json::Value;
+use std::collections::BTreeMap;
+
+/// Results of one target run, by check path.
+pub type Outputs = BTreeMap<String, f64>;
+
+/// What happened when a case's target was asked to run.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Run {
+    Ran(Outputs),
+    /// The target belongs to a later task.
+    NotYet {
+        task: &'static str,
+    },
+    /// The target ran and refused the input; every check of the case fails with this message.
+    Failed(String),
+}
+
+type Runner = fn(&Value) -> Result<Outputs, String>;
+
+const RUNNABLE: &[(&str, Runner)] = &[
+    ("units.conversions", units_conversions),
+    ("components.cp_ig", components_cp_ig),
+    ("components.cp_integrals", components_cp_integrals),
+    ("components.vapour_pressure", components_vapour_pressure),
+    ("thermo.ideal_reference_identity", thermo_ideal_reference_identity),
+];
+
+/// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
+const PLANNED: &[(&str, &str)] = &[
+    ("thermo.phase_props", "M2-2"),
+    ("thermo.derivatives", "M2-3"),
+    ("thermo.liquid_density", "M2-4"),
+    ("flash.stability", "M3-2"),
+    ("flash.pt", "M3-3"),
+    ("flash.p_vf", "M3-4"),
+    ("flash.t_vf", "M3-4"),
+    ("flash.envelope", "M3-5"),
+    ("flash.ph", "M3-6"),
+    ("flash.ps", "M3-6"),
+    ("api.solve", "M3-7"),
+];
+
+pub fn is_known(target: &str) -> bool {
+    RUNNABLE.iter().any(|(t, _)| *t == target) || PLANNED.iter().any(|(t, _)| *t == target)
+}
+
+pub fn run(target: &str, input: &Value) -> Run {
+    if let Some((_, f)) = RUNNABLE.iter().find(|(t, _)| *t == target) {
+        return match f(input) {
+            Ok(o) => Run::Ran(o),
+            Err(e) => Run::Failed(e),
+        };
+    }
+    match PLANNED.iter().find(|(t, _)| *t == target) {
+        Some((_, task)) => Run::NotYet { task },
+        None => Run::Failed(format!("unknown target '{target}'")),
+    }
+}
+
+fn parse<T: for<'de> Deserialize<'de>>(input: &Value) -> Result<T, String> {
+    T::deserialize(input).map_err(|e| format!("input: {e}"))
+}
+
+fn compound(name: &str) -> Result<&'static fs_components::Compound, String> {
+    Database::builtin()
+        .find(name)
+        .ok_or_else(|| format!("compound '{name}' is not in the database"))
+}
+
+/// Path label for a temperature or pressure point: shortest round-trip form of the number.
+fn at(prop: &str, x: f64, unit: &str) -> String {
+    format!("{prop}({x} {unit})")
+}
+
+// ---- units.conversions (V001) ----------------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct Conversion {
+    quantity: String,
+    unit: String,
+    value: f64,
+    si: f64,
+    patm_pa: Option<f64>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ConversionsInput {
+    conversions: Vec<Conversion>,
+}
+
+/// `si[i]` = to_si(value), `back[i]` = from_si(si) for each conversion.
+fn units_conversions(input: &Value) -> Result<Outputs, String> {
+    let inp: ConversionsInput = parse(input)?;
+    let mut out = Outputs::new();
+    for (i, c) in inp.conversions.iter().enumerate() {
+        let q = Quantity::from_name(&c.quantity).ok_or_else(|| format!("unknown quantity '{}'", c.quantity))?;
+        let p_atm = c.patm_pa.unwrap_or(101_325.0);
+        let si = to_si(q, &c.unit, c.value, p_atm).map_err(|e| format!("{} {}: {e}", c.quantity, c.unit))?;
+        let back = from_si(q, &c.unit, c.si, p_atm).map_err(|e| format!("{} {}: {e}", c.quantity, c.unit))?;
+        out.insert(format!("si[{i}]"), si);
+        out.insert(format!("back[{i}]"), back);
+    }
+    Ok(out)
+}
+
+// ---- components.cp_ig (V002 to V004) ---------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CpInput {
+    component: String,
+    t: Vec<f64>,
+}
+
+/// `cp(<T> K)` in J/(mol K) from the database's correlation.
+fn components_cp_ig(input: &Value) -> Result<Outputs, String> {
+    let inp: CpInput = parse(input)?;
+    let c = compound(&inp.component)?;
+    let cp = c.cp_ig.ok_or_else(|| format!("{} has no ideal-gas Cp", c.name))?.value;
+    Ok(inp.t.iter().map(|&t| (at("cp", t, "K"), cp.cp(t))).collect())
+}
+
+// ---- components.cp_integrals (V005) ----------------------------------------------------------------------------
+
+/// 64-point Gauss-Legendre nodes and weights on [-1, 1] (Newton on the Legendre recurrence).
+fn gauss_legendre_64() -> Vec<(f64, f64)> {
+    let n = 64u32;
+    let mut out = Vec::new();
+    for i in 1..=n {
+        let mut x = math::cos(core::f64::consts::PI * (f64::from(i) - 0.25) / (f64::from(n) + 0.5));
+        let mut dp = 1.0;
+        for _ in 0..100 {
+            let (mut p0, mut p1) = (1.0, x);
+            for k in 2..=n {
+                let k = f64::from(k);
+                let p2 = ((2.0 * k - 1.0) * x * p1 - (k - 1.0) * p0) / k;
+                p0 = p1;
+                p1 = p2;
+            }
+            dp = f64::from(n) * (x * p1 - p0) / (x * x - 1.0);
+            let dx = p1 / dp;
+            x -= dx;
+            if dx.abs() < 1e-16 {
+                break;
+            }
+        }
+        out.push((x, 2.0 / ((1.0 - x * x) * dp * dp)));
+    }
+    out
+}
+
+/// Integral of f from a to b (either order), split at the interior points.
+fn quad(f: &dyn Fn(f64) -> f64, a: f64, b: f64, splits: &[f64], gl: &[(f64, f64)]) -> f64 {
+    let (lo, hi, sign) = if a <= b { (a, b, 1.0) } else { (b, a, -1.0) };
+    let mut pts = vec![lo];
+    pts.extend(splits.iter().copied().filter(|&s| s > lo && s < hi));
+    pts.push(hi);
+    let mut total = 0.0;
+    for w in pts.windows(2) {
+        let (m, h) = (0.5 * (w[0] + w[1]), 0.5 * (w[1] - w[0]));
+        let mut s = 0.0;
+        for &(x, wt) in gl {
+            s += wt * f(m + h * x);
+        }
+        total += s * h;
+    }
+    sign * total
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct IntegralsInput {
+    steps: u32,
+    from: f64,
+}
+
+/// For every database compound with a Cp: the worst |analytic - quadrature| / quadrature of |integrand| of
+/// h_integral and s_integral from `from` to T, T over the correlation's range in `steps` steps.
+fn components_cp_integrals(input: &Value) -> Result<Outputs, String> {
+    let inp: IntegralsInput = parse(input)?;
+    if inp.steps == 0 {
+        return Err("steps must be positive".into());
+    }
+    let gl = gauss_legendre_64();
+    let (mut wh, mut ws, mut n) = (0.0_f64, 0.0_f64, 0.0);
+    for c in Database::builtin().compounds() {
+        let Some(cp) = c.cp_ig.map(|s| s.value) else { continue };
+        let splits: Vec<f64> = match cp {
+            CpIdealGas::Nasa9 { ranges, .. } => ranges.iter().map(|r| r.t_max).collect(),
+            _ => Vec::new(),
+        };
+        let (lo, hi) = cp.range();
+        // The point T = from is an empty interval and is skipped.
+        for k in 0..=inp.steps {
+            let t = lo + (hi - lo) * f64::from(k) / f64::from(inp.steps);
+            if (t - inp.from).abs() < 1e-9 {
+                continue;
+            }
+            let qh = quad(&|x| cp.cp(x), inp.from, t, &splits, &gl);
+            let qs = quad(&|x| cp.cp(x) / x, inp.from, t, &splits, &gl);
+            let sh = quad(&|x| cp.cp(x).abs(), inp.from, t, &splits, &gl).abs();
+            let ss = quad(&|x| (cp.cp(x) / x).abs(), inp.from, t, &splits, &gl).abs();
+            wh = wh.max((cp.h_integral(inp.from, t) - qh).abs() / sh);
+            ws = ws.max((cp.s_integral(inp.from, t) - qs).abs() / ss);
+        }
+        n += 1.0;
+    }
+    Ok(Outputs::from([
+        ("h_integral worst".to_string(), wh),
+        ("s_integral worst".to_string(), ws),
+        ("compounds".to_string(), n),
+    ]))
+}
+
+// ---- components.vapour_pressure (V007) -------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VpInput {
+    component: String,
+    #[serde(default)]
+    t: Vec<f64>,
+    #[serde(default)]
+    p: Vec<f64>,
+}
+
+/// `psat(<T> K)` in Pa and `tsat(<p> Pa)` in K from the compound's vapour-pressure equation.
+fn components_vapour_pressure(input: &Value) -> Result<Outputs, String> {
+    let inp: VpInput = parse(input)?;
+    let c = compound(&inp.component)?;
+    let vp = c
+        .vapour_pressure
+        .ok_or_else(|| format!("{} has no vapour-pressure equation", c.name))?
+        .value;
+    let mut out: Outputs = inp.t.iter().map(|&t| (at("psat", t, "K"), vp.psat(t))).collect();
+    out.extend(inp.p.iter().map(|&p| (at("tsat", p, "Pa"), vp.tsat(p))));
+    Ok(out)
+}
+
+// ---- thermo.ideal_reference_identity (V006 a) ------------------------------------------------------------------
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct IdentityInput {}
+
+/// For every compound with a Cp, at 298.15 K and each basis's datum pressure: the worst relative deviation of h
+/// and s from the database value (formation bases), and the worst absolute value (zero basis).
+fn thermo_ideal_reference_identity(input: &Value) -> Result<Outputs, String> {
+    let _: IdentityInput = parse(input)?;
+    let rel = |a: f64, b: f64| if b == 0.0 { a.abs() } else { ((a - b) / b).abs() };
+    let lit = Basis {
+        enthalpy: EnthalpyBasis::Formation,
+        reference: ReferenceSet::Literature,
+    };
+    let zero = Basis {
+        enthalpy: EnthalpyBasis::IdealGas298,
+        reference: ReferenceSet::Literature,
+    };
+    let hys = Basis::default();
+    let mut w = [0.0_f64; 6];
+    let mut n = 0.0;
+    let e = |r: Result<ideal::Noted, fs_thermo::ThermoError>| r.map(|v| v.value).map_err(|e| e.to_string());
+    for c in Database::builtin().compounds() {
+        if c.cp_ig.is_none() {
+            continue;
+        }
+        let set = ComponentSet::from_names(Database::builtin(), &[&c.name]).map_err(|e| e.to_string())?;
+        if let (Some(hl), Some(sl)) = (c.hf_ig_298, c.s_ig_298) {
+            w[0] = w[0].max(rel(e(ideal::h(&set, T_REF, &[1.0], lit))?, hl.value));
+            w[1] = w[1].max(rel(e(ideal::s(&set, T_REF, 1.0e5, &[1.0], lit))?, sl.value));
+            n += 1.0;
+        }
+        if let Some(hh) = c.hf_ig_298_hysys {
+            w[2] = w[2].max(rel(e(ideal::h(&set, T_REF, &[1.0], hys))?, hh.value));
+        }
+        if let Some(sh) = c.s_ig_datum_hysys {
+            w[3] = w[3].max(rel(e(ideal::s(&set, T_REF, 1.0e3, &[1.0], hys))?, sh.value));
+        }
+        w[4] = w[4].max(e(ideal::h(&set, T_REF, &[1.0], zero))?.abs());
+        w[5] = w[5].max(e(ideal::s(&set, T_REF, 101_325.0, &[1.0], zero))?.abs());
+    }
+    let names = [
+        "h literature worst rel",
+        "s literature worst rel",
+        "h hysys worst rel",
+        "s hysys worst rel",
+        "h zero-basis worst abs",
+        "s zero-basis worst abs",
+    ];
+    let mut out: Outputs = names.iter().zip(w).map(|(k, v)| ((*k).to_string(), v)).collect();
+    out.insert("compounds with literature values".into(), n);
+    Ok(out)
+}

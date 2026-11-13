@@ -425,6 +425,9 @@ pub fn phase_envelope(req: &contract::PhaseEnvelopeRequest) -> Result<contract::
 
 Binary `fs-validate`: loads `validation/cases/**/*.json`, runs each through `fs-api` or the crate named in the
 case, writes `validation/REPORT.md`, exits non-zero if a blocking check fails. Format in `docs/VALIDATION.md`.
+Built in task M1-8 (D41): it calls the crates directly while `fs-api` has no entry points; library modules
+`case` (loader and checks of the file format) and `targets` (one function per runnable target, plus the planned
+targets and their tasks).
 
 ## 5. Data flow of one solve
 
