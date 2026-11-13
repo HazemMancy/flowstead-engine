@@ -15,7 +15,7 @@ Update it at the end of every session.
   - Check report `data/components_check.md`: HYSYS ideal-gas Cp up to 3.1 % above NASA's (CO2 at 25 C), and the
     known older HYSYS constants.
 - **Passing:** all tests (12 `fs-components`, 7 `fs-units`, 23 `fs-numerics`), native and wasm32; fmt, clippy.
-  CI green for M1-3 and M1-4.
+  CI green for M1-3, M1-4, the component data table (run 43504577717) and M1-5 (run 43506272276).
 - **Failing:** nothing.
 - **Not validated:** no thermodynamics yet. Wikidata step of the data script never run (host not allowed).
 - **Waiting for the owner:** Q12 (the 18 gaps; allowing `query.wikidata.org` in the environment settings when at
