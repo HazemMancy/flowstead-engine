@@ -4,8 +4,9 @@ Rule: every engineering result the engine reports is checked in a test against a
 from the engine. This file defines the harness and the first 30 cases. `validation/REPORT.md` (generated) lists
 every value: ours, reference, difference, pass or fail.
 
-Current state: design only. No case has been run against the engine yet (there is no engine yet). Reference
-values below are final unless marked "awaiting".
+Current state (2026-11-13): passing in the engine's tests: V001 (units), V002 to V005 and V006 (a) (ideal gas, task
+M1-6). Every other case waits for the code it tests. `validation/REPORT.md` arrives with the runner (task M1-8).
+Reference values below are final unless marked "awaiting".
 
 ## 1. Kinds of reference and how each is used
 
@@ -108,8 +109,12 @@ from the generated one.
 18 dF = 10 K difference). Tolerance 1e-9 relative (the file's own). Both directions (`to_si` and `from_si`).
 Source: `reference/flowstead/shared/units/test-vectors.json` (copied from Flowstead, DECISIONS D15).
 
-**V002. Ideal-gas Cp of methane.** Tier: accuracy. `cp0` in J/(mol K) at 200, 298.15, 500, 1000 K:
-33.5130, 35.7085, 46.5068, 72.8045. Source: ideal part of Setzmann and Wagner (1991), reference EOS via
+**V002. Ideal-gas Cp of methane.** Tier: accuracy. `cp0` in J/(mol K) at 200, 298.15, 500 K:
+33.5130, 35.7085, 46.5068. *Amended 2026-11-13:* the 1000 K point (72.8045) was dropped as a reference because
+the reference equation is valid only to 625 K, so that value is an extrapolation. At 1000 K three independent sources
+disagree: NIST-JANAF (Chase 1998, reviewed 1961) 71.79, Setzmann-Wagner extrapolated 72.80, NASA Glenn (Gurvich
+1991) 73.68; recorded by a non-blocking test. Every other point of V002 to V004 is inside its equation's range
+(propane to 650 K, CO2, nitrogen, water to 2000 K). Source: ideal part of Setzmann and Wagner (1991), reference EOS via
 CoolProp 8.0.0. Tolerance 1e-4 relative. Reason: the database stores the same published ideal-gas terms; the
 tolerance covers the older gas constant used in the paper.
 

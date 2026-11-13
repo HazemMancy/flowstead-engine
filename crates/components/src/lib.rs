@@ -159,6 +159,8 @@ pub struct Compound {
     pub cp_ig: Option<Sourced<CpIdealGas>>,
 }
 
+mod cp;
+
 mod generated {
     #[allow(unused_imports, reason = "which types the generated table needs depends on the data")]
     use super::{Compound, CompoundId, CpIdealGas, Family, LicenceClass, Nasa9Range, Origin, Source, Sourced};

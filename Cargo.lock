@@ -19,6 +19,7 @@ dependencies = [
 name = "fs-components"
 version = "0.0.0"
 dependencies = [
+ "fs-numerics",
  "fs-units",
  "serde",
  "toml",
@@ -57,6 +58,7 @@ name = "fs-thermo"
 version = "0.0.0"
 dependencies = [
  "fs-components",
+ "fs-numerics",
 ]
 
 [[package]]

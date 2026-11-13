@@ -330,6 +330,18 @@ fn check_cp(file: &str, cp: &CpEntry, sources: &BTreeMap<String, SourceEntry>, p
             "cp_ig: r (gas constant of the coefficients, J/(mol K)) must be between 8.30 and 8.33".into(),
         );
     }
+    if cp
+        .terms
+        .iter()
+        .chain(cp.planck.iter())
+        .flatten()
+        .any(|[_, u]| !(*u > 0.0))
+    {
+        p.push(
+            file,
+            "cp_ig: every Planck-Einstein characteristic temperature u must be positive".into(),
+        );
+    }
     if let Some(rs) = &cp.ranges {
         #[allow(
             clippy::float_cmp,

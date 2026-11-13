@@ -168,7 +168,7 @@ pub struct Compound {
     pub origin: Origin,                         // Database | Hypothetical { method } | Structure { method }
 }
 
-pub enum CpIdealGas {
+pub enum CpIdealGas {   // + Nasa9 { r, ranges } and Sum { r, c0, power, planck, t_min, t_max } (D36, D38)
     /// cp/R = sum a_k T^k, k = 0..4, valid t_min..t_max (Poling, Prausnitz, O'Connell, App. A form).
     Polynomial { a: [f64; 5], t_min: f64, t_max: f64 },
     /// cp/R = c0 + sum v_k (u_k/T)^2 exp(u_k/T) / (exp(u_k/T) - 1)^2 (Planck-Einstein; reference-EOS ideal parts).

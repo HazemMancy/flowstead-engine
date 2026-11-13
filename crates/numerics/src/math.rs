@@ -28,6 +28,18 @@ pub fn pow(x: f64, y: f64) -> f64 {
     libm::pow(x, y)
 }
 
+/// ln(1 + x), accurate for small x.
+#[inline]
+pub fn ln_1p(x: f64) -> f64 {
+    libm::log1p(x)
+}
+
+/// e^x - 1, accurate for small x.
+#[inline]
+pub fn exp_m1(x: f64) -> f64 {
+    libm::expm1(x)
+}
+
 /// Real cube root (defined for negative x).
 #[inline]
 pub fn cbrt(x: f64) -> f64 {
@@ -95,6 +107,11 @@ mod tests {
         assert!((acos(-1.0) - core::f64::consts::PI).abs() <= f64::EPSILON * core::f64::consts::PI);
         assert!((ln(core::f64::consts::E) - 1.0).abs() <= f64::EPSILON);
         assert!((tanh(0.5) - sinh(0.5) / cosh(0.5)).abs() <= 2.0 * f64::EPSILON);
+        assert_eq!(ln_1p(0.0), 0.0);
+        assert_eq!(exp_m1(0.0), 0.0);
+        // Series: ln(1 + x) = x - x^2/2 + ..., e^x - 1 = x + x^2/2 + ...; at x = 1e-10 the x^2 term is 5e-21.
+        assert!((ln_1p(1e-10) - (1e-10 - 5e-21)).abs() < 1e-30);
+        assert!((exp_m1(1e-10) - (1e-10 + 5e-21)).abs() < 1e-30);
         assert!((atan(1.0) - core::f64::consts::FRAC_PI_4).abs() <= f64::EPSILON);
         assert!((sin(core::f64::consts::FRAC_PI_6) - 0.5).abs() <= f64::EPSILON);
     }

@@ -437,3 +437,43 @@ not reachable from this environment. The HYSYS entropy datum the generator compu
 values of VALIDATION 8.5 (methane 221.91680, ...).
 **Open, for the owner (ARCHITECTURE Q12).** How to fill the 18 gaps.
 **Check.** `docs/DATA_COVERAGE.md`; the build check; `fs-components` tests.
+
+## D37. How compound data is verified: automatic cross-checks, grades, and a small HYSYS panel (owner, 2026-11-13)
+
+**Decision.** The owner does not verify compounds one by one in HYSYS. Instead:
+1. **Cross-source agreement, automatic.** For every compound and property the data script compares every
+   independent open source that has the value (NASA Glenn, CoolProp's reference equations, Wikidata, NIST spot
+   values) and lists only the disagreements, which are resolved from the primary literature.
+2. **Physics consistency checks, automatic:** H(298.15 K) from the Cp coefficients equals the heat of formation;
+   the normal boiling point agrees with the vapour-pressure curve and the critical point; the acentric factor
+   agrees with the Lee-Kesler estimate from Tb, Tc and Pc; Zc = Pc Vc / (R Tc) lies in the family's range; Cp
+   rises smoothly with T. A wrong digit or unit fails them whatever the source.
+3. **Grades, shown to the user:** *verified* (two independent sources agree and the physics checks pass), *single
+   source* (checks passed), *estimated* (correlation, method named).
+4. **HYSYS for parity only**, on a fixed panel of about 30 representative compounds across the families, plus
+   every compound the automatic checks flag, plus compounds in a customer case.
+5. **Beyond the common compounds** (thousands), no hand curation: open databases graded as above, or
+   structure-based estimation (Joback, D104-style input) marked as estimated.
+**Not done without the owner's check of his Aspen licence:** a scripted bulk export of HYSYS's component data.
+**Why.** Agreement between independent sources is a stronger check than one simulator's readout (VALIDATION 8.5
+item 9 showed HYSYS's own ideal-gas Cp is 3 % off for CO2), and it scales; the owner's HYSYS time goes where only
+HYSYS can answer: parity.
+**Check.** Tasks DQ-1 to DQ-4 in STATUS; the grade appears in `data/components.csv` and in the API.
+
+## D38. Ideal-gas properties (task M1-6, 2026-11-13)
+
+**Decision.** `CpIdealGas` (fs-components) evaluates cp and the analytic integrals of cp and cp/T for its five
+forms (polynomial, Planck-Einstein, Aly-Lee, NASA 9-coefficient, sum). Planck-Einstein terms are written with
+e^(-x) and `exp_m1` / `ln_1p` (added to fs-numerics), so they cannot overflow at low T; NASA fits are integrated
+range by range across their boundaries. `fs_thermo::ideal` gives mixture cp, h and s on `Basis { enthalpy:
+Formation | IdealGas298, reference: HysysCompatible | Literature }`, default Formation + HysysCompatible (D31).
+Fallbacks and extrapolation outside a fitted range are returned as notes with the value; a compound with no heat
+of formation or entropy for the chosen basis is a typed error, never a zero.
+**Choices to confirm.** `IdealGas298` (for comparison with values recorded on that basis, e.g. the old engine's)
+uses 101.325 kPa as the entropy reference pressure; that engine's convention has not been checked.
+**Validation amendment.** V002's 1000 K methane point is not a reference: the methane reference equation is valid
+to 625 K. At 1000 K three independent sources disagree by up to 2.6 % (JANAF 71.79, Setzmann-Wagner extrapolated
+72.80, NASA/Gurvich 73.68 J/(mol K)); recorded by a non-blocking test, and a case for the cross-source check of
+D37.
+**Check.** V002 to V005 and V006 (a) pass (VALIDATION section 5); NASA's own closed form reproduced over 34
+compounds within 0.043 J/mol in H and 3e-6 J/(mol K) in S across range boundaries.
