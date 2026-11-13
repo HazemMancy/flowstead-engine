@@ -5,7 +5,7 @@ from the engine. This file defines the harness and the first 30 cases. `validati
 every value: ours, reference, difference, pass or fail.
 
 Current state (2026-11-13): passing in the engine's tests: V001 (units), V002 to V005 and V006 (a) (ideal gas, task
-M1-6). Every other case waits for the code it tests. `validation/REPORT.md` arrives with the runner (task M1-8).
+M1-6), V007 (IAPWS-IF97 Region 4, task M1-7). Every other case waits for the code it tests. `validation/REPORT.md` arrives with the runner (task M1-8).
 Reference values below are final unless marked "awaiting".
 
 ## 1. Kinds of reference and how each is used

@@ -160,6 +160,30 @@ fn typos_and_duplicates_are_refused() {
 }
 
 #[test]
+fn vapour_pressure_form_and_source_are_checked() {
+    let iapws = format!(
+        "{SOURCES}\n[sources.iapws-if97]\ncitation = \"IAPWS R7-97(2012)\"\nkind = \"release\"\nlicence_class = \"A\"\n\
+         licence = \"cite\"\nobtained = \"the release\"\naccessed = \"2026-11-13\"\n"
+    );
+    let good = format!("{METHANE}\n[vapour_pressure]\nform = \"iapws-if97-region4\"\nsource = \"iapws-if97\"\n");
+    datafile::load(&fixture("vp-good", &iapws, &[("methane.toml", &good)])).unwrap();
+    let m = refused(
+        "vp-form",
+        &iapws,
+        &[("methane.toml", &good.replace("region4", "region9"))],
+    );
+    assert!(m.contains("vapour_pressure: unknown form 'iapws-if97-region9'"), "{m}");
+    let wrong = good.replace(r#"source = "iapws-if97""#, r#"source = "paper-a""#);
+    let m = refused("vp-source", &iapws, &[("methane.toml", &wrong)]);
+    assert!(m.contains("must cite source 'iapws-if97'"), "{m}");
+    let m = refused("vp-missing", SOURCES, &[("methane.toml", &good)]);
+    assert!(
+        m.contains("vapour_pressure: source 'iapws-if97' is not in SOURCES.toml"),
+        "{m}"
+    );
+}
+
+#[test]
 fn every_problem_is_reported_at_once() {
     let text = METHANE.replace(r#"source = "paper-a" }"#, r#"source = "nowhere" }"#);
     let m = refused("many", SOURCES, &[("methane.toml", &text)]);

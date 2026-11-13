@@ -122,7 +122,20 @@ pub struct CompoundFile {
     pub s_ig_datum_hysys: Option<Value>,
     pub std_liquid_density: Option<Value>,
     pub cp_ig: Option<CpEntry>,
+    pub vapour_pressure: Option<VpEntry>,
 }
+
+/// `[vapour_pressure]`: an equation named by `form`; its constants are those of the cited release.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VpEntry {
+    pub form: String,
+    pub source: String,
+    pub note: Option<String>,
+}
+
+/// Vapour-pressure forms and the source each must cite.
+pub const VP_FORMS: &[(&str, &str)] = &[("iapws-if97-region4", "iapws-if97")];
 
 pub const FAMILIES: &[&str] = &[
     "paraffin",
@@ -275,6 +288,43 @@ fn check_value(
         ok = false;
     }
     if ok { factor.map(|f| v.value * f) } else { None }
+}
+
+fn check_vp(file: &str, vp: &VpEntry, sources: &BTreeMap<String, SourceEntry>, p: &mut Problems) {
+    match sources.get(&vp.source) {
+        None => p.push(
+            file,
+            format!("vapour_pressure: source '{}' is not in SOURCES.toml", vp.source),
+        ),
+        Some(s) if s.licence_class == "owner-exception" => p.push(
+            file,
+            "vapour_pressure: the owner readout is not approved for vapour pressures (D25)".into(),
+        ),
+        Some(_) => {}
+    }
+    match VP_FORMS.iter().find(|(f, _)| *f == vp.form) {
+        None => p.push(file, format!("vapour_pressure: unknown form '{}'", vp.form)),
+        Some((_, src)) if *src != vp.source => p.push(
+            file,
+            format!("vapour_pressure: form '{}' must cite source '{src}'", vp.form),
+        ),
+        Some(_) => {}
+    }
+}
+
+fn vp_code(vp: &Option<VpEntry>) -> String {
+    match vp {
+        None => "None".into(),
+        Some(v) => {
+            // check_vp has accepted the form; iapws-if97-region4 is the only one so far.
+            let body = "VapourPressure::Iapws97Region4";
+            format!(
+                "Some(Sourced {{ value: {body}, source: {:?}, note: {:?} }})",
+                v.source,
+                v.note.as_deref().unwrap_or("")
+            )
+        }
+    }
 }
 
 fn check_cp(file: &str, cp: &CpEntry, sources: &BTreeMap<String, SourceEntry>, p: &mut Problems) {
@@ -453,6 +503,9 @@ fn check_compound(
     }
     if let Some(cp) = &c.cp_ig {
         check_cp(file, cp, sources, p);
+    }
+    if let Some(vp) = &c.vapour_pressure {
+        check_vp(file, vp, sources, p);
     }
     si
 }
@@ -677,7 +730,7 @@ pub fn render(l: &Loaded) -> String {
         let aliases: Vec<String> = d.aliases.iter().map(|a| format!("{a:?}")).collect();
         let _ = writeln!(
             s,
-            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        cp_ig: {} }},",
+            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        cp_ig: {}, vapour_pressure: {} }},",
             d.name,
             aliases.join(", "),
             d.cas,
@@ -698,6 +751,7 @@ pub fn render(l: &Loaded) -> String {
             opt(c, "s_ig_datum_hysys", &d.s_ig_datum_hysys),
             opt(c, "std_liquid_density", &d.std_liquid_density),
             cp_code(&d.cp_ig),
+            vp_code(&d.vapour_pressure),
         );
     }
     s.push_str("];\n");

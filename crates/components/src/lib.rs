@@ -117,6 +117,13 @@ pub enum Origin {
     Hypothetical,
 }
 
+/// Vapour-pressure equation of a pure compound (task M1-7; DATA_SOURCES section 3: estimates and checks only).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VapourPressure {
+    /// Water: IAPWS-IF97 Region 4 saturation equations (IAPWS R7-97(2012), equations 29 to 31).
+    Iapws97Region4,
+}
+
 /// Position in the built-in table (sorted by data file name). Internal only: never stored or sent.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CompoundId(pub u32);
@@ -157,13 +164,17 @@ pub struct Compound {
     /// Standard ideal liquid density at 60 F, kg/m3, where it is a convention (D26).
     pub std_liquid_density: Option<Sourced<f64>>,
     pub cp_ig: Option<Sourced<CpIdealGas>>,
+    pub vapour_pressure: Option<Sourced<VapourPressure>>,
 }
 
 mod cp;
+mod vp;
 
 mod generated {
     #[allow(unused_imports, reason = "which types the generated table needs depends on the data")]
-    use super::{Compound, CompoundId, CpIdealGas, Family, LicenceClass, Nasa9Range, Origin, Source, Sourced};
+    use super::{
+        Compound, CompoundId, CpIdealGas, Family, LicenceClass, Nasa9Range, Origin, Source, Sourced, VapourPressure,
+    };
     use std::borrow::Cow;
     include!(concat!(env!("OUT_DIR"), "/compounds.rs"));
 }

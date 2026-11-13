@@ -76,3 +76,8 @@ ranges = [
 ]
 source = "nasa-glenn-thermo-inp"
 note = "NASA Glenn thermo.inp (2f79a64), species H2O: Hf:Cox,1989. Woolley,1987. TRC(10/88) tuv25."
+
+[vapour_pressure]
+form = "iapws-if97-region4"
+source = "iapws-if97"
+note = "IAPWS R7-97(2012) Region 4, equations 30 and 31; valid 273.15 K to 647.096 K"

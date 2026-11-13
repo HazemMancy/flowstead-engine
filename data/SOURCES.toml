@@ -28,6 +28,15 @@ obtained = "evaluated with CoolProp 8.0.0 (MIT)"
 accessed = "2026-11-13"
 url = "http://www.iapws.org/relguide/IAPWS-95.html"
 
+[sources.iapws-if97]
+citation = "IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam; Wagner, W. et al., J. Eng. Gas Turbines Power 122 (2000) 150-182"
+kind = "release"
+licence_class = "A"
+licence = "IAPWS releases are free to use with citation"
+obtained = "equations and coefficients typed from the release (section 8, Table 34)"
+accessed = "2026-11-13"
+url = "http://www.iapws.org/relguide/IF97-Rev.html"
+
 [sources.wikidata]
 citation = "Wikidata, the free knowledge base (query.wikidata.org); the item of each value is named in its note"
 kind = "dataset"

@@ -485,3 +485,15 @@ compounds within 0.043 J/mol in H and 3e-6 J/(mol K) in S across range boundarie
 updating STATUS and pushing. The assistant says in its reply when to start a new session: after a finished task
 or milestone once the chat holds several, before a [Fable] task, or before reading large files.
 **Check.** A new session can do its task from the prompt alone; STATUS always names the next task.
+
+## D40. Water's vapour-pressure equation (task M1-7, 2026-11-13)
+
+**Decision.** `Compound::vapour_pressure` holds a `VapourPressure` equation with its source; the only form so far
+is `Iapws97Region4` (IAPWS R7-97(2012), equations 30 and 31, coefficients of Table 34), given to water only.
+`psat(T)` and `tsat(p)` are the release's explicit forms (no iteration), with `t_range` 273.15 to 647.096 K and
+`p_range` 611.213 Pa to 22.064 MPa for callers to report extrapolation. The coefficients are part of the
+published equation and live in `crates/components/src/vp.rs`; the data file names the form and must cite the
+source `iapws-if97` (the build refuses an unknown form or another source). No other compound is given a
+vapour-pressure equation by default. Use: estimates and checks only, never equilibria (DATA_SOURCES section 3).
+**Check.** V007 passes: Table 35 within 1.8e-9 relative, Table 36 within 1.1e-9 (the 9 printed digits);
+`tsat(psat(T))` round trip within 1e-12 over the range; fixtures for the form and source rules.

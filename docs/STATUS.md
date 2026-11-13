@@ -5,17 +5,16 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 1. M1-1 to M1-4 and M1-6 done; M1-5 done for 44 of 62 compounds (18 gaps, Q12).
-- **Last session (2026-11-13, [Opus]):**
-  - D37: compound data is verified by automatic cross-source and physics checks, graded, with a ~30-compound
-    HYSYS parity panel; tasks DQ-1 to DQ-4 below.
-  - M1-6: ideal-gas cp, h, s for the five Cp forms with analytic integrals; mixture functions on the formation and
-    298.15 K bases with HYSYS-compatible or literature reference values (D38).
+- **Phase:** milestone 1. M1-1 to M1-4, M1-6 and M1-7 done; M1-5 done for 44 of 62 compounds (18 gaps, Q12).
+- **Last session (2026-11-13, [Opus]):** M1-7: water's vapour pressure by IAPWS-IF97 Region 4 (`psat`, `tsat`,
+  validity ranges), new source `iapws-if97`, build check on the form and its source (D40).
 - **Passing:** V001; V002 to V004 (Cp against the reference equations: worst +0.35 %, propane); V005 (analytic
   integrals against 64-point Gauss-Legendre, every compound, 1e-10); V006 (a) (reference-state identities, exact);
   NASA's own closed form over 34 compounds (0.043 J/mol, 3e-6 J/(mol K)); HYSYS methane entropy at 25 C, 1 kPa
-  within 0.001. All tests native and wasm32; fmt, clippy clean. CI green for M1-6 (run 43508850751) and D39
-  (run 43509000370).
+  within 0.001; V007 (Table 35 within 1.8e-9, Table 36 within 1.1e-9 relative; round trip 1e-12). All tests
+  native; fmt, clippy clean; wasm32 build passes; wasip1 library tests left to CI (no wasm runtime here).
+  CI green for M1-6 (run 43508850751) and D39 (run 43509000370); CI of the M1-7 commit: check at the start of the
+  next session.
 - **Failing:** nothing.
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
@@ -25,7 +24,7 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus] M1-7** (IAPWS-IF97 saturation, V007), M1-8 (validation runner and REPORT.md), M1-9 (NIST spot table),
+**[Opus] M1-8** (validation runner and REPORT.md), M1-9 (NIST spot table),
 M1-10 (hypotheticals), then milestone 2 (M2-1). DQ-1 to DQ-4 can be interleaved. The next [Fable] task is M2-3.
 
 ## Data quality tasks (D37)
@@ -47,7 +46,7 @@ M1-10 (hypotheticals), then milestone 2 (M2-1). DQ-1 to DQ-4 can be interleaved.
 | M1-4 | [Opus] | **Done 2026-11-13.** `fs-components`: types, `build.rs` reading `data/compounds/*.toml`, `data/SOURCES.toml`, source and licence checks, `Database`, `ComponentSet`, aliases | build fails on a value without a source (test with a bad fixture) |
 | M1-5 | [Opus] | **Done 2026-11-13 for 44 of 62 (D36; 18 gaps: Q12).** Data entry for the 62 compounds of DATA_SOURCES section 4 from class A sources; coverage table printed by the build; list of gaps reported to the owner | every value sourced; coverage table committed in `docs/DATA_COVERAGE.md` |
 | M1-6 | [Opus] | **Done 2026-11-13 (D38).** `CpIdealGas` forms with analytic integrals (THERMO-DESIGN 6.1); `thermo::ideal` h and s on both bases (6.2) | V002 to V006 (a) pass |
-| M1-7 | [Opus] | IAPWS-IF97 Region 4 saturation equations as water's vapour-pressure equation | V007 passes |
+| M1-7 | [Opus] | **Done 2026-11-13 (D40).** IAPWS-IF97 Region 4 saturation equations as water's vapour-pressure equation | V007 passes |
 | M1-8 | [Opus] | `fs-validation`: case loader, runner for the targets that exist, `REPORT.md` writer, CI step | report generated and committed; CI fails on a blocking failure |
 | M1-9 | [Opus] | Re-check 10 reference values of VALIDATION against the NIST WebBook directly (when the host is reachable or from the owner's browser); record the comparison in VALIDATION section 2 | table of 10 values, WebBook against CoolProp, committed |
 | M1-10 | [Opus] | Hypotheticals: Riazi-Daubert, Lee-Kesler, Twu, Edmister, with the method recorded per property; `estimateHypotheticals` types | n-decane rebuilt from its NBP, SG and MW: Tc within 1 %, Pc within 3 %, omega within 0.03 (references from the database values) |
@@ -144,3 +143,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-13 | [Opus] | M1-4 fs-components with the data build check (D34); environment with NIST access. |
 | 2026-11-13 | [Opus] | components.csv from open sources (D35); M1-5: 44 compounds generated (D36). |
 | 2026-11-13 | [Opus] | D37 data verification strategy; M1-6 ideal gas, V002 to V006 (a) pass (D38). |
+| 2026-11-13 | [Opus] | M1-7: IAPWS-IF97 Region 4 vapour pressure of water; V007 passes (D40). |
