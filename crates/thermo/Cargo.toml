@@ -12,5 +12,12 @@ authors.workspace = true
 fs-numerics.workspace = true
 fs-components.workspace = true
 
+[dev-dependencies]
+criterion = { version = "0.5", default-features = false }
+
+[[bench]]
+name = "eval"
+harness = false
+
 [lints]
 workspace = true

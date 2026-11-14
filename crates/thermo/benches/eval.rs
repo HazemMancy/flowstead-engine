@@ -1,0 +1,86 @@
+//! Task M2-6: `eval` and `eval_with_derivs` of the cubic for 5, 12 and 30 components (Peng-Robinson).
+//!
+//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//!
+//! Tracked, not gating, until milestone 7 sets limits (ARCHITECTURE section 10). Run:
+//! `cargo bench -p fs-thermo --bench eval`. Numbers are recorded in docs/STATUS.md with the machine they ran on.
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    missing_docs,
+    reason = "benchmark file; criterion's macros"
+)]
+
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
+use fs_components::{ComponentSet, Database};
+use fs_thermo::{CubicEos, EosFamily, RootChoice};
+use std::hint::black_box;
+
+/// The first `n` of a natural-gas-to-condensate list, methane first. Mole fractions fall geometrically.
+const NAMES: [&str; 30] = [
+    "Methane",
+    "Ethane",
+    "Propane",
+    "Isobutane",
+    "N-butane",
+    "Isopentane",
+    "N-pentane",
+    "N-hexane",
+    "Nitrogen",
+    "Carbon dioxide",
+    "Hydrogen sulfide",
+    "Water",
+    "N-heptane",
+    "N-octane",
+    "N-nonane",
+    "N-decane",
+    "N-undecane",
+    "N-dodecane",
+    "Benzene",
+    "Toluene",
+    "Ethylbenzene",
+    "o-Xylene",
+    "m-Xylene",
+    "p-Xylene",
+    "Cyclopentane",
+    "Cyclohexane",
+    "Neopentane",
+    "Ethylene",
+    "Propylene",
+    "Carbon monoxide",
+];
+
+fn mixture(n: usize) -> (CubicEos, Vec<f64>) {
+    let set = ComponentSet::from_names(Database::builtin(), &NAMES[..n]).expect("database compounds");
+    let eos = CubicEos::from_set(&set, EosFamily::PengRobinson).expect("eos");
+    let mut raw = Vec::with_capacity(n);
+    let mut v = 1.0;
+    for _ in 0..n {
+        raw.push(v);
+        v *= 0.8;
+    }
+    let sum: f64 = raw.iter().sum();
+    (eos, raw.iter().map(|v| v / sum).collect())
+}
+
+fn bench(c: &mut Criterion) {
+    let (t, p) = (320.0, 5e6);
+    for n in [5, 12, 30] {
+        let (eos, x) = mixture(n);
+        for (root, name) in [(RootChoice::Vapour, "vapour"), (RootChoice::Liquid, "liquid")] {
+            c.bench_with_input(BenchmarkId::new(format!("eval/{name}"), n), &n, |b, _| {
+                b.iter(|| eos.eval(black_box(t), black_box(p), black_box(&x), root).expect("eval"));
+            });
+            c.bench_with_input(BenchmarkId::new(format!("eval_with_derivs/{name}"), n), &n, |b, _| {
+                b.iter(|| {
+                    eos.eval_with_derivs(black_box(t), black_box(p), black_box(&x), root)
+                        .expect("eval_with_derivs")
+                });
+            });
+        }
+    }
+}
+
+criterion_group!(benches, bench);
+criterion_main!(benches);
