@@ -1,0 +1,63 @@
+{
+  "id": "V021",
+  "title": "PR, Propane, saturated liquid at 300 K: EOS and COSTALD liquid density (task M2-4; P_sat and the rest of V021 wait for M3)",
+  "milestone": 2,
+  "target": "thermo.liquid_density",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Propane",
+        "tc": 369.89,
+        "pc": 4251200.0,
+        "omega": 0.1521,
+        "molarMass": 44.0956
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "state": {
+      "t": 300.0,
+      "p": 997429.8
+    }
+  },
+  "checks": [
+    {
+      "path": "density_eos",
+      "expected": 508.654,
+      "tol": {
+        "rel": 1e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR), VALIDATION V021",
+      "tolReason": "value printed to 6 digits in VALIDATION"
+    },
+    {
+      "path": "density_costald",
+      "expected": 489.447,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Lemmon, McLinden and Wagner (2009), reference EOS via CoolProp 8.0.0",
+      "tolReason": "VALIDATION V021: Hankinson and Thomson report about 0.4 % for pure liquids; V* and omega_SRK of HT79 Table 6 (D51)"
+    },
+    {
+      "path": "density_eos",
+      "expected": 489.447,
+      "tol": {
+        "rel": 0.05
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Lemmon, McLinden and Wagner (2009), reference EOS via CoolProp 8.0.0",
+      "tolReason": "VALIDATION V021: untranslated cubic, +3.9 %"
+    }
+  ]
+}

@@ -37,11 +37,11 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("thermo.phase_props", thermo_phase_props),
     ("thermo.derivatives", thermo_derivatives),
     ("thermo.limits", thermo_limits),
+    ("thermo.liquid_density", thermo_liquid_density),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
 const PLANNED: &[(&str, &str)] = &[
-    ("thermo.liquid_density", "M2-4"),
     ("flash.stability", "M3-2"),
     ("flash.pt", "M3-3"),
     ("flash.p_vf", "M3-4"),
@@ -443,6 +443,37 @@ fn thermo_cubic(input: &Value) -> Result<Outputs, String> {
         ("z".to_string(), s.z),
         ("v".to_string(), s.v),
         ("n_roots".to_string(), f64::from(s.n_roots)),
+    ]))
+}
+
+/// Liquid density of the selected root (default: liquid) by the package's methods (THERMO-DESIGN 4.4, D8):
+/// `density_eos` (untranslated EOS) and `density_costald` (COSTALD with the constants of
+/// `costald_constants`), kg/m3. Needs database compounds; tc, pc, omega overrides apply to the EOS only.
+fn thermo_liquid_density(input: &Value) -> Result<Outputs, String> {
+    use fs_thermo::{CubicPackage, LiquidDensityMethod, RootChoice};
+    let mut inp: CubicInput = parse(input)?;
+    if inp.root.is_none() {
+        inp.root = Some("liquid".into());
+    }
+    let b = build(&inp)?;
+    let set = b.set.ok_or("thermo.liquid_density needs database compounds")?;
+    let (t, p, x) = (inp.state.t, inp.state.p, &inp.composition);
+    let mw =
+        b.mw.ok_or("no molar masses")?
+            .iter()
+            .zip(x)
+            .map(|(m, xi)| m * xi)
+            .sum::<f64>();
+    let mut pkg = CubicPackage::new(set, b.eos, Basis::default());
+    let costald = pkg.phase_props(t, p, x, b.root).map_err(|e| e.to_string())?;
+    pkg.liquid_density = LiquidDensityMethod::Eos;
+    let eos = pkg.phase_props(t, p, x, b.root).map_err(|e| e.to_string())?;
+    if matches!(b.root, RootChoice::Vapour) {
+        return Err("thermo.liquid_density: root 'vapour' has no liquid density".into());
+    }
+    Ok(Outputs::from([
+        ("density_costald".to_string(), mw / costald.molar_volume),
+        ("density_eos".to_string(), mw / eos.molar_volume),
     ]))
 }
 

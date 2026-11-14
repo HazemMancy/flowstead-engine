@@ -163,6 +163,12 @@ pub struct Compound {
     pub s_ig_datum_hysys: Option<Sourced<f64>>,
     /// Standard ideal liquid density at 60 F, kg/m3, where it is a convention (D26).
     pub std_liquid_density: Option<Sourced<f64>>,
+    /// COSTALD characteristic volume V*, m3/mol, and the acentric factor COSTALD uses with it (Hankinson and
+    /// Thomson 1979, Table 6; for water the fitted pair of the paper's text). DECISIONS D51.
+    pub costald_vstar: Option<Sourced<f64>>,
+    pub costald_omega: Option<Sourced<f64>>,
+    /// Rackett compressibility Z_RA (Hankinson and Thomson 1979, Table 6).
+    pub z_ra: Option<Sourced<f64>>,
     pub cp_ig: Option<Sourced<CpIdealGas>>,
     pub vapour_pressure: Option<Sourced<VapourPressure>>,
 }
@@ -386,6 +392,9 @@ mod tests {
                 c.s_ig_298,
                 c.s_ig_datum_hysys,
                 c.std_liquid_density,
+                c.costald_vstar,
+                c.costald_omega,
+                c.z_ra,
             ]
             .into_iter()
             .flatten()

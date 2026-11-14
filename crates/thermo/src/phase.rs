@@ -9,7 +9,9 @@
 
 use crate::ThermoError;
 use crate::cubic::{CubicEos, CubicState, RootChoice};
+use crate::density::{self, LiquidDensityMethod, VolumeShift};
 use crate::ideal::{self, Basis};
+use crate::label::{LabelRule, NOTE_SUPERCRITICAL, PhaseLabel, Prop, ReasonCode};
 use fs_components::ComponentSet;
 use fs_numerics::{consts::R, math};
 
@@ -125,7 +127,7 @@ pub struct Derived {
     pub speed_of_sound: f64,
     /// K/Pa.
     pub joule_thomson: f64,
-    /// kg/m3 (untranslated EOS volume; volume shift and the liquid density method are task M2-4).
+    /// kg/m3, from the `v` given ([`CubicPackage::phase_props`] passes the translated volume).
     pub density: f64,
     /// 1/Pa and 1/K.
     pub kappa_t: f64,
@@ -148,18 +150,28 @@ pub fn derived(t: f64, v: f64, r: &Residual, cp0: f64, mw: f64) -> Derived {
     }
 }
 
-/// A component set with its cubic and its enthalpy basis: absolute properties of a phase.
+/// A component set with its cubic, its enthalpy basis, the liquid density method and the volume shift: absolute
+/// properties of a phase.
 #[derive(Debug, Clone)]
 pub struct CubicPackage {
     pub set: ComponentSet,
     pub eos: CubicEos,
     pub basis: Basis,
+    /// THERMO-DESIGN 4.4; default COSTALD (D8).
+    pub liquid_density: LiquidDensityMethod,
+    /// THERMO-DESIGN 4.3; default none (D8).
+    pub volume_shift: VolumeShift,
 }
 
-/// The full property set of one phase on the package's basis.
+/// The full property set of one phase on the package's basis. Where a property is reported follows
+/// THERMO-DESIGN 4.1: `z` for a vapour only; speed of sound and Joule-Thomson for either single phase.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PhaseProps {
-    pub z: f64,
+    pub label: PhaseLabel,
+    pub label_rule: LabelRule,
+    /// Phase identification parameter of THERMO-DESIGN 4.5 at the EOS state.
+    pub phase_identification: f64,
+    pub z: Prop<f64>,
     pub n_roots: u8,
     /// kg/mol.
     pub molar_mass: f64,
@@ -174,8 +186,8 @@ pub struct PhaseProps {
     pub u: f64,
     pub cp: f64,
     pub cv: f64,
-    pub speed_of_sound: f64,
-    pub joule_thomson: f64,
+    pub speed_of_sound: Prop<f64>,
+    pub joule_thomson: Prop<f64>,
     pub ln_phi: Vec<f64>,
     pub residual: Residual,
     /// Notes of the ideal-gas part (fallbacks, extrapolation).
@@ -183,10 +195,52 @@ pub struct PhaseProps {
 }
 
 impl CubicPackage {
-    /// Properties of one phase at T, P, x with the given root choice.
+    /// The defaults of D8: COSTALD liquid density with the constants of [`density::costald_constants`], no
+    /// volume shift.
+    pub fn new(set: ComponentSet, eos: CubicEos, basis: Basis) -> Self {
+        let costald = set.iter().map(density::costald_constants).collect();
+        Self {
+            set,
+            eos,
+            basis,
+            liquid_density: LiquidDensityMethod::Costald(costald),
+            volume_shift: VolumeShift::None,
+        }
+    }
+
+    /// Properties of one phase at T, P, x with the given root choice. A volume shift `c` changes `v` by `-c`,
+    /// `H` and `G` by `-c P`, `ln phi_i` by `-c_i P / (R T)`, and through `v` the speed of sound and the
+    /// Joule-Thomson coefficient; `S`, `U`, `Cp`, `Cv` are unchanged (THERMO-DESIGN 4.3). The liquid density
+    /// method then replaces the molar volume and density of a liquid phase only (4.4).
+    /// The label comes from rules 1 and 2 of 4.5.
     pub fn phase_props(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseProps, ThermoError> {
+        self.props(t, p, x, root, None)
+    }
+
+    /// As [`Self::phase_props`] with the label a converged flash gave the phase (rule 3 of 4.5).
+    pub fn phase_props_as(
+        &self,
+        t: f64,
+        p: f64,
+        x: &[f64],
+        root: RootChoice,
+        label: PhaseLabel,
+    ) -> Result<PhaseProps, ThermoError> {
+        self.props(t, p, x, root, Some(label))
+    }
+
+    fn props(
+        &self,
+        t: f64,
+        p: f64,
+        x: &[f64],
+        root: RootChoice,
+        given: Option<PhaseLabel>,
+    ) -> Result<PhaseProps, ThermoError> {
         let s = self.eos.solve(t, p, x, root)?;
         let r = self.eos.residual_of(t, p, &s);
+        let c = self.volume_shift.c(x);
+        let v_t = s.v - c;
         let cp0 = ideal::cp(&self.set, t, x)?;
         let h0 = ideal::h(&self.set, t, x, self.basis)?;
         let s0 = ideal::s(&self.set, t, p, x, self.basis)?;
@@ -194,34 +248,125 @@ impl CubicPackage {
         for (c, xi) in self.set.iter().zip(x) {
             mw += xi * c.molar_mass.value;
         }
-        let d = derived(t, s.v, &r, cp0.value, mw);
+        let d = derived(t, v_t, &r, cp0.value, mw);
         let mut notes = cp0.notes;
+        let (label, label_rule, pi) = match given {
+            Some(l) => (l, LabelRule::Flash, self.eos.phase_identification(t, &s)),
+            None => self.eos.phase_label(t, p, x, &s)?,
+        };
+        notes.extend(self.volume_shift.note());
+        if label_rule != LabelRule::Flash && self.eos.is_supercritical_pure(t, p, x) {
+            notes.push(NOTE_SUPERCRITICAL.into());
+        }
+        let v_rep = if label == PhaseLabel::Liquid {
+            let (v, n) = density::liquid_volume(&self.liquid_density, t, p, x, v_t)?;
+            notes.extend(n);
+            v
+        } else {
+            v_t
+        };
         for n in h0.notes.into_iter().chain(s0.notes) {
             if !notes.contains(&n) {
                 notes.push(n);
             }
         }
-        let h = h0.value + r.h;
+        let h = h0.value + r.h - c * p;
         let sv = s0.value + r.s;
+        let rt = R * t;
         Ok(PhaseProps {
-            z: s.z,
+            label,
+            label_rule,
+            phase_identification: pi,
+            z: match label {
+                PhaseLabel::Vapour => Prop::Value(s.z),
+                PhaseLabel::Liquid => Prop::NotApplicable {
+                    code: ReasonCode::ZVapourOnly,
+                },
+            },
             n_roots: s.n_roots,
             molar_mass: mw,
-            molar_volume: s.v,
-            density: d.density,
+            molar_volume: v_rep,
+            density: mw / v_rep,
             h,
             s: sv,
             g: h - t * sv,
-            u: h - p * s.v,
+            u: h - p * v_t,
             cp: d.cp,
             cv: d.cv,
-            speed_of_sound: d.speed_of_sound,
-            joule_thomson: d.joule_thomson,
-            ln_phi: self.eos.ln_phi(&s),
+            speed_of_sound: Prop::finite(d.speed_of_sound, "speed of sound"),
+            joule_thomson: Prop::finite(d.joule_thomson, "Joule-Thomson coefficient"),
+            ln_phi: self
+                .eos
+                .ln_phi(&s)
+                .into_iter()
+                .enumerate()
+                .map(|(i, l)| l - self.volume_shift.c_i(i) * p / rt)
+                .collect(),
             residual: r,
             notes,
         })
     }
+}
+
+/// Overall properties of a stream of one or more phases (THERMO-DESIGN 4.2), reported by the rules of 4.1.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OverallProps {
+    /// Phases present (phase fraction above zero).
+    pub n_phases: usize,
+    /// kg/mol, m3/mol, kg/m3.
+    pub molar_mass: f64,
+    pub molar_volume: f64,
+    pub density: f64,
+    /// J/mol, J/(mol K).
+    pub h: f64,
+    pub s: f64,
+    /// The mole-weighted phase Cp, J/(mol K): not the effective heat capacity including phase change (4.1).
+    pub cp_mole_weighted: f64,
+    /// For a single phase as the phase reports them; for several phases `NotApplicable` (4.1).
+    pub z: Prop<f64>,
+    pub speed_of_sound: Prop<f64>,
+    pub joule_thomson: Prop<f64>,
+}
+
+/// THERMO-DESIGN 4.2 from phase fractions `beta_k` (mole basis, summing to 1) and the phases' properties.
+pub fn overall(phases: &[(f64, &PhaseProps)]) -> Result<OverallProps, ThermoError> {
+    let mut sum = 0.0;
+    for (b, _) in phases {
+        if !(b.is_finite() && *b >= 0.0) {
+            return Err(ThermoError::InvalidInput {
+                what: "phase fraction",
+                value: *b,
+            });
+        }
+        sum += b;
+    }
+    if !((sum - 1.0).abs() <= 1e-10) {
+        return Err(ThermoError::InvalidInput {
+            what: "sum of phase fractions",
+            value: sum,
+        });
+    }
+    let present: Vec<&PhaseProps> = phases.iter().filter(|(b, _)| *b > 0.0).map(|(_, p)| *p).collect();
+    let w = |f: fn(&PhaseProps) -> f64| phases.iter().map(|(b, p)| b * f(p)).sum::<f64>();
+    let (mw, v) = (w(|p| p.molar_mass), w(|p| p.molar_volume));
+    let single = |f: fn(&PhaseProps) -> &Prop<f64>| match present[..] {
+        [one] => f(one).clone(),
+        _ => Prop::NotApplicable {
+            code: ReasonCode::SinglePhaseProperty,
+        },
+    };
+    Ok(OverallProps {
+        n_phases: present.len(),
+        molar_mass: mw,
+        molar_volume: v,
+        density: mw / v,
+        h: w(|p| p.h),
+        s: w(|p| p.s),
+        cp_mole_weighted: w(|p| p.cp),
+        z: single(|p| &p.z),
+        speed_of_sound: single(|p| &p.speed_of_sound),
+        joule_thomson: single(|p| &p.joule_thomson),
+    })
 }
 
 #[cfg(test)]

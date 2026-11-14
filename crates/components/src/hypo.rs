@@ -569,6 +569,9 @@ pub fn characterise(
         s_ig_298: None,
         s_ig_datum_hysys: None,
         std_liquid_density: None,
+        costald_vstar: None,
+        costald_omega: None,
+        z_ra: None,
         cp_ig: None,
         vapour_pressure: None,
     };

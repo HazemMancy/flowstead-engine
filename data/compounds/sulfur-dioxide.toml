@@ -53,6 +53,24 @@ unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
 note = "NASA Glenn thermo.inp (2f79a64), species SO2: Gurvich,1989 pt1 p288 pt2 p175. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
+[costald_vstar]
+value = 0.1204
+unit = "L/mol"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 661"
+
+[costald_omega]
+value = 0.2645
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 661"
+
+[z_ra]
+value = 0.2661
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 661"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259

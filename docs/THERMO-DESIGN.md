@@ -25,6 +25,9 @@ Two kinds of content, treated differently:
   they entered code before the check, so task M2-7 covers them. Checked 2026-11-14 (D47): Kesler-Lee 1976 (MW,
   Tc, Pc, omega), the Lee-Kesler and Edmister omega forms and Riazi-Daubert 1980 (Pc, Vc), against two secondary
   sources; Riazi-Daubert 1987, Twu 1984 and Lee-Kesler 1975 remain for M2-7 (originals now available).
+  Checked 2026-11-14 (D50): the phase-label criterion of 4.5 against [VO11]; its formula was incomplete and is
+  corrected. Checked 2026-11-14 (D49): the COSTALD constants of 4.4 against [HT79] Table 2 and [T82] Table 1, the SRK shift and
+  the Yamada-Gunn Z_RA of 4.3 against [P82]. Not yet checked: the PR shift constants of [PCS14].
 
 ---
 
@@ -396,6 +399,13 @@ PR  [PCS14]: c_i = 0.50033 (R Tc_i / Pc_i) (0.25969 - Z_RA,i)
 Z_RA,i = Rackett compressibility; if missing, Z_RA = 0.29056 - 0.08775 w_i   [YG73]
 ```
 
+As built (D49, D51): the SRK line and Z_RA checked against [P82] Eq. 8 and p. 11; the PR line is Eq. 4.49 of
+Pedersen, Christensen and Shaikh, 3rd ed., CRC Press, 2024 (section 4.5; SRK: Eq. 4.46; Z_RA: Eq. 4.47), stated
+there for nonhydrocarbons and hydrocarbons lighter than C7. This is the default when a shift is on. Alternative
+for PR: Jhaveri and Youngren (1988), `c_i = s_i b_i`, Table 1 (C1 to n-C6) and `s = 1 - d / M^e` (Eq. 18,
+Table 2) for heavier hydrocarbons; no values for nonhydrocarbons. The method is stated in the notes of each
+result. A shift also changes the Joule-Thomson coefficient, through `H`. C7+ by Pedersen chapter 5: open.
+
 ### 4.4 Liquid density method
 
 `LiquidDensityMethod::Costald` (default, decision D8) replaces the liquid phase molar volume by COSTALD
@@ -412,7 +422,19 @@ Mixtures [HT79]: `Tcm = sum_i sum_j x_i x_j V*_ij Tc_ij / V*m`, `V*_ij Tc_ij = s
 `V*m = (1/4) [sum x_i V*_i + 3 (sum x_i V*_i^(2/3)) (sum x_i V*_i^(1/3))]`, `w_m = sum x_i w_SRK,i`.
 Compressed liquid (Thomson et al. [T82]): `V = V_s [1 - C ln((B + P)/(B + P_s))]` with the paper's generalized
 `B(Tr, w)` and `C(w)`; `P_s` from the paper's generalized vapour pressure for the mixture. The implementer copies
-the remaining coefficients from [T82] into `data/` with the citation.
+the remaining coefficients from [T82] into `data/` with the citation. As built (D49), in
+`crates/thermo/src/density.rs` with the citation: [T82] Eq. 6 `B/Pc = -1 + a tau^(1/3) + b tau^(2/3) + d tau +
+e tau^(4/3)`, `tau = 1 - Tr`, `e = exp(f + g w + h w^2)`, `C = j + k w`, a = -9.070217, b = 62.45326,
+d = -135.1102, f = 4.79594, g = 0.250047, h = 1.14188, j = 0.0861488, k = 0.0344483; `Pcm = (0.291 - 0.080 w_m)
+R Tcm / V*m`; `P_s` by [T82] Eqs. 19 to 23. Pure components use the same mixture formulas (continuous pure limit).
+V* and omega_SRK: [HT79] Table 6 from the database (D51; 39 compounds); without them Eq. 26 (Table 8) and the
+database omega, as estimates with a note. Hydrogen and helium: none (EOS volume). Polar compounds: a warning note.
+
+`LiquidDensityMethod::Rackett` (D51): pure `v = (R Tc / Pc) Z_RA^(1 + (1 - Tr)^(2/7))`; mixtures (Spencer and
+Danner, J. Chem. Eng. Data 18 (1973) 230, Eqs. 10, 11): `v = R (sum x_i Tc_i / Pc_i) Z_RAm^(1 + (1 - Tr)^(2/7))`,
+`Z_RAm = sum x_i Z_RA,i`, `Tr = T / Tcm`, `Tcm = sum_i sum_j phi_i phi_j Tc_ij` with `phi_i = x_i Vc_i / sum x_j
+Vc_j`, `Tc_ij = sqrt(Tc_i Tc_j)(1 - k_ij)`, `1 - k_ij = [sqrt(Vc_i^(1/3) Vc_j^(1/3)) / ((Vc_i^(1/3) +
+Vc_j^(1/3))/2)]^3` (Chueh-Prausnitz, Eqs. 13 to 16). The same blend between `Tr_m` 0.90 and 0.95 applies.
 
 Outside the valid range (`Tr_m >= 0.95`) COSTALD is not extrapolated: the liquid volume falls back to the EOS
 (translated if a shift is on) and a note says so. To avoid a jump, blend linearly in `Tr_m` between 0.90 and 0.95
@@ -429,15 +451,24 @@ Needed because the contract reports a vapour fraction and phase keys. No number 
 2. One real root: use the criterion of Venkatarathnam and Oellrich [VO11]:
 
 ```
-Pi = v * (d2P/dv dT) / (dP/dT)|v          Pi > 1 -> liquid,  Pi <= 1 -> vapour
+Pi = v [ (d2P/dv dT) / (dP/dT)|v  -  (d2P/dv2)|T / (dP/dv)|T ]      Pi > 1 -> liquid,  Pi <= 1 -> vapour
 d2P/dv dT = -R/(v - b)^2 + a' (2v + (d1 + d2) b) / ((v + d1 b)(v + d2 b))^2
+d2P/dv2   = 2 R T/(v - b)^3 - 2 a g6 (g2^2 + g6 + g3^2),  g2 = 1/(v + d1 b), g3 = 1/(v + d2 b), g6 = g2 g3
 ```
+
+Corrected 2026-11-14 (D50) against [VO11] Eq. 17 and Appendix A (Eqs. A.6 to A.15): the first version of this
+section had only the first term. Criterion (Eqs. 15, 16) and `d2P/dv dT` (A.2) were right. [VO11] Sec. 4: a hot
+gas can have Pi > 1 (PR nitrogen 700 K, 14.5 MPa: 1.031); as the paper prescribes, a single-root state with
+Pi > 1 is a vapour when Pi <= 1 on the same isobar at a lower temperature (searched down to the Kay
+pseudo-critical temperature, 32 geometric steps; below it no search). [VO11] Sec. 5.5 (real water below 320 K has
+Pi < 1) does not arise with the cubic: PR water at 300 K has Pi 15.6.
 
 3. A phase from a converged two-phase flash keeps the label the flash gave it (the one with the larger `Z` is the
    vapour), whatever rule 2 would say.
 
 A fluid above its cricondenbar and cricondentherm gets a label from rule 2 and a note "supercritical / dense phase:
-the vapour or liquid label is a convention here".
+the vapour or liquid label is a convention here". As built (D50): for a pure component (Tc, Pc); for mixtures the
+note waits for the phase envelope (M3-5).
 
 ---
 

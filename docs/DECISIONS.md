@@ -702,3 +702,162 @@ alkyl-naphthenes (the Q12 gaps), and the fraction values are generalized average
 MW as well, pending the owner. For the owner to choose: keep Kesler-Lee; or Riazi-Daubert 1987 for MW (best on
 fractions, the main use of hypotheticals; worst on naphthenes); or Twu (best on pure compounds).
 
+
+## D49. M2-4: volume translation, COSTALD, Rackett; constants checked against the papers (2026-11-14)
+
+**Done.** `fs-thermo::density`: COSTALD saturated volume [HT79] with mixing rules Aa, compressed liquid [T82] with
+the generalized Riedel saturation pressure of the mixture, Rackett (Spencer-Danner form) for one component,
+Peneloux volume shift. `CubicPackage` carries `liquid_density` (default COSTALD, D8) and `volume_shift` (default
+none); `CubicPackage::new` sets the defaults. The liquid method applies to the liquid root (the smallest of several
+real roots, or `RootChoice::Liquid`); a single root counts as vapour until the label of THERMO-DESIGN 4.5 (M2-5).
+D9 blend between `Tr_m` 0.90 and 0.95, EOS above, with notes. A shift `c` changes `v` by `-c`, `H` and `G` by
+`-c P`, `ln phi_i` by `-c_i P / (R T)`, and through `v` the speed of sound and the Joule-Thomson coefficient (4.3
+named the speed of sound only; Joule-Thomson follows from the same `H`); `U = H - P v` and `S`, `Cp`, `Cv` are
+unchanged. COSTALD changes only the reported liquid volume and density; `U` uses the EOS volume.
+**Papers read (owner's folder, D48 item 7).**
+- Hankinson and Thomson, AIChE J. 25 (1979) 653: Table 2 (a to h) agrees with THERMO-DESIGN 4.4 digit for digit;
+  Eq. 18 denominator `Tr - 1.00001`, ranges 0.25 to 0.95 and 0.25 to 1.0; mixing rules Aa (Eqs. 19 to 21, 24)
+  agree. Water V* 43.5669 cm3/mol, omega_SRK -0.65445 (p. 658). Generalized V* Eq. 26 with Table 8; only the
+  "All hydrocarbons" (0.2851686, -0.06379110, 0.01379173) and "Condensable gases" (0.2828447, -0.1183987,
+  0.1050570) rows are unambiguous in the text layer of the copy read; the form `V* = (R Tc / Pc)(a + b w + c w^2)`
+  is confirmed by propane (0.1995 against Table 6's 0.2000 L/mol). The SDR Rackett exponent `1 + (1 - Tr)^(2/7)`
+  is confirmed by Table 1 (1.938 at Tr 0.2, 1.8642 at 0.4).
+- Thomson, Brobst and Hankinson, AIChE J. 28 (1982) 671: the Table 1 values (-9.070217, 62.45326, -135.1102,
+  4.79594, 0.250047, 1.14188, 0.0861488, 0.0344483), Eqs. 17, 18 and the Riedel Eqs. 19 to 23 are in the text
+  layer; Eq. 5 (Tait form) and the letter of each of the first four values are not legible there. Resolved
+  numerically: of the 24 assignments of a, b, d, f, only a = -9.070217, b = 62.45326, d = -135.1102, f = 4.79594
+  reproduces compressed propane, n-heptane, n-octane (CoolProp 8.0.0, Tr 0.5 to 0.85, 10 to 60 MPa) to 0.6 to 0.7 %
+  (paper: 0.45 %); the next best is 1.1 to 2.8 %. The Riedel form reproduces log10 Pr(0.7) = -1 - w (test).
+  **For the owner:** confirm the four letters and Eq. 5 against the printed page (p. 672, 673).
+- Peneloux, Rauzy and Freze, Fluid Phase Equilib. 8 (1982) 7: Eq. 8 `c = 0.40768 (R Tc / Pc)(0.29441 - Z_RA)`
+  agrees with THERMO-DESIGN 4.3; sign convention `v = v_EOS - sum x_i c_i` agrees. Yamada-Gunn
+  `Z_RA = 0.29056 - 0.08775 w` follows from the paper's RKSc3 form `0.00385 + 0.08775 w` (p. 11). Yamada and Gunn
+  (1973) is not in the folder; Gunn and Yamada, AIChE J. 17 (1971) 1341 (received 2026-11-14) is a different
+  correlation (scaling volume; Zsc = 0.2920 - 0.0967 w, Eq. 7) and does not contain it. One witness: original not
+  seen; taken from [P82].
+**Not checked, so not in code.** The Peng-Robinson shift constants 0.50033 and 0.25969 [PCS14]: the folder's
+full-text search does not find them in the Pedersen book (2024 edition; the design cites the 2014 one). PR shifts
+need `c_i` given explicitly; `VolumeShift::peneloux_srk_estimated` is SRK only. Rackett mixing rules (Spencer and
+Danner 1973; not in the folder; [HT79] reports they lose Z_RA's accuracy): Rackett refuses mixtures.
+**Data not entered.** The database has no V*, omega_SRK or Z_RA. [HT79] Table 6 (V*, omega_SRK, Z_RA for 200
+compounds) is scrambled in the text layer of the copy read and was not entered; `costald_estimate` uses Eq. 26
+(hydrocarbon families: "All hydrocarbons"; acid gases and inerts: "Condensable gases"), omega_SRK = database
+omega, marked estimated with a note; other families fall back to the EOS volume with a note. Entering Table 6 is a
+data task (DQ list) once a legible copy is read.
+**Checks.** V021 (new case file, `thermo.liquid_density`): EOS liquid 508.654 kg/m3 to 2.0e-7; COSTALD 490.81
+against 489.447, +0.28 % (band 0.5 %; Table 6's V* would give +0.05 %). Compressed liquids against CoolProp
+(test, band 2.5 % from [HT79] Table 8's 1.89 % for the generalized V*): propane +0.79, +0.85, +0.32 %; n-heptane
++0.09, -0.20, -0.39 %; toluene -1.77 %; cyclohexane +1.46 %. Water saturated at 300 K +0.95 %. D9: density
+continuous across Tr_m 0.90 and 0.95 (1e-6), notes emitted. THERMO-DESIGN 12 item 11 (V020 item 11): with the SRK
+shift on a ternary, `v` shifts by exactly `c`, S, U, Cp, Cv to 1e-12, H and G by `-c P`, ln K unchanged to 1e-12.
+Pure-fluid limit of the COSTALD mixing rules to 1e-9.
+
+## D50. M2-5: phase label and where properties are reported (2026-11-14)
+
+**Paper check.** Venkatarathnam and Oellrich, Fluid Phase Equilib. 301 (2011) 225 (owner's folder). Criterion
+Pi > 1 liquid or liquid-like, Pi <= 1 vapour (Eqs. 15, 16) and `d2P/dv dT` (A.2) agree with THERMO-DESIGN 4.5.
+**Mismatch, fixed in the design first:** 4.5 gave `Pi = v (d2P/dv dT)/(dP/dT)|v`; the paper's Eq. 17 has a
+second term, `- v (d2P/dv2)|T / (dP/dv)|T`. With one term the sign test is wrong (methane 300 K, 5 MPa: full
+Pi 0.73). The code uses Eq. 17 with the Appendix A derivatives; `d2P/dv2` of A.8 confirmed by derivation and by
+central differences (test, 1e-5).
+**High-temperature gas ([VO11] Sec. 4).** PR reproduces the paper's limitation: nitrogen at 700 K, 14.5 MPa has
+Pi 1.031, at 1000 K, 3 MPa 1.0065. The paper's remedy is applied: a single-root state with Pi > 1 and T above the
+Kay pseudo-critical temperature is searched down its isobar (32 geometric steps to that temperature); Pi <= 1
+found means vapour (rule `PhaseIdentificationHighTemperature`), else liquid-like. Below the pseudo-critical
+temperature no search (compressed liquids cost nothing extra).
+**Built.** `label.rs`: `PhaseLabel`, `LabelRule` (roots, phase identification, its high-T form, flash),
+`Prop<T>` and `ReasonCode` (ARCHITECTURE 7.2; `ZVapourOnly`, `SinglePhaseProperty`, `NotFinite`).
+`PhaseProps` carries the label, the rule, Pi; `z` is `NotApplicable(ZVapourOnly)` for a liquid; speed of sound
+and Joule-Thomson are `Prop` (`NotCalculated(NotFinite)` on an unstable root). `phase_props_as` keeps a flash's
+label (rule 3). The liquid density method of D49 now follows the label (it followed the root choice). `overall`
+(4.2): mole-weighted M, v, rho, H, S, `cp_mole_weighted`; Z, speed of sound, Joule-Thomson `NotApplicable
+(SinglePhaseProperty)` with more than one phase present. The supercritical note is made for pure components
+(T > Tc, P > Pc); for mixtures it waits for the envelope (M3-5).
+**Labels (PR).** V008, V010 to V013, V015: vapour (Pi 0.73, -0.95, 0.72, -0.09, 0.66, 0.19). V014, CO2 320 K,
+10 MPa: liquid-like (Pi 1.36), with the supercritical note. V021: rule 1 (Pi 7.57 liquid root, 0.38 vapour root).
+**For the owner.** V014's label differs from what HYSYS's documented rule (Z < 0.3 and compressibility below
+0.1/P for liquid; quoted in [VO11] p. 226) would give (Z = 0.39: vapour). The engine follows THERMO-DESIGN 4.5;
+say if HYSYS's convention should be offered as an option for parity.
+
+## D51. Table 6 data, Rackett for mixtures, Peng-Robinson volume shift, Q12 by Wikidata (2026-11-14; amends D49)
+
+**Owner's input.** `costald-tables.zip` (final): the owner's transcriptions of Hankinson and Thomson (1979)
+Table 6 and Table 2, Thomson et al. (1982) Table 1, Table 3 and Eqs. 5 to 23, Spencer and Danner (1973) Eqs. 9 to
+16, Jhaveri and Youngren (1988) Tables 1, 2 and Eq. 18, and Pedersen et al. section 4.5. The PDFs are not in the
+repository. The Table 6 transcription is committed as `data/liquid_density/hankinson-thomson-1979-table6.csv`
+(numbers from a journal article, cited; source id `hankinson-thomson-1979`).
+**D49 items closed.** (1) Thomson (1982) Table 1 letters and Eq. 5 confirmed from the printed page: the same
+assignment D49 found numerically. "log" in Eqs. 19 to 23 is base 10 (test: log10 Pr(0.7) = -1 - w). (2) Table 6 is
+entered. (3) The Peng-Robinson shift constants are verified (Pedersen Eq. 4.49). (4) `Z_RA = 0.29056 - 0.08775 w`
+now has three witnesses (Peneloux 1982 p. 11; Pedersen Eq. 4.47; Chang et al. Eq. 1.22, owner). (5) Rackett has
+mixing rules.
+**Table 6 in the database.** New optional compound fields `costald_vstar`, `costald_omega`, `z_ra`; the generator
+joins Table 6 by name: 39 of the 44 compounds (not in the table: argon, methanol, ethanol, propylene glycol,
+R134a). Not taken: hydrogen and helium (the paper used temperature-dependent critical constants, which the engine
+does not; they get no COSTALD constants and the EOS volume, with a note). Water: V* 43.5669 cm3/mol and the
+acentric factor -0.65445 the paper fitted together (p. 658); Table 6 prints the SRK value 0.3852, which is not the
+one COSTALD uses. Rows flagged in the transcription as possible misprints: of those, only p-xylene is in the
+database, and its values reproduce the reference density to 0.3 %. Without Table 6 values a compound falls back to
+Eq. 26 (estimated, noted) as in D49.
+**Rackett for mixtures.** Spencer and Danner (1973) Eqs. 10, 11 with the Chueh-Prausnitz critical temperature
+(Eqs. 13 to 16); Z_RA from Table 6, else Yamada-Gunn (noted); needs the critical volume (else EOS volume, noted).
+A note is added above 0.5 mole fraction CO2 or 0.45 hydrogen (the paper's limits). The D9 blend (0.90 to 0.95 in
+Tr_m, EOS above) is applied to Rackett as to COSTALD. It is a bubble-point volume: pressure has no effect.
+**Polar warning.** COSTALD adds a note when a polar compound is present (water, alcohols, glycols, amines,
+ammonia, N2O, SO2, or a dipole of 1 debye or more); Thomson et al. report 2.6 % for polar liquids.
+**Volume shift for Peng-Robinson: the default is Pedersen's (Peneloux form).** `VolumeShift::peneloux`:
+`c = 0.40768 R Tc (0.29441 - Z_RA)/Pc` for SRK (Eq. 4.46), `c = 0.50033 R Tc (0.25969 - Z_RA)/Pc` for PR
+(Eq. 4.49), Z_RA by Eq. 4.47. Pedersen, Christensen and Shaikh, Phase Behavior of Petroleum Reservoir Fluids, 3rd
+ed., CRC Press, 2024, p. 108 to 111 (edition and page read from the book's title page and contents; the equations
+are the owner's transcription). `VolumeShift::jhaveri_youngren` is the alternative for PR: Table 1 by compound,
+Eq. 18 with Table 2 by family for hydrocarbons heavier than hexane; it refuses a compound it has no value for
+(N2, CO2, H2S, ethylene, ...). The method is stated in the notes of every phase result that uses a shift.
+Why Pedersen as default: it is the only one of the two that covers every compound and both equations of state by
+one rule; a default that cannot handle nitrogen or CO2 is not usable for gas processing. **What it costs** (PR
+saturated liquid density against the reference equations, Tr 0.5 to 0.8, mean absolute deviation): no shift
+5.9 %; Pedersen 1.9 % (always low, -0.4 to -3.7 %); Jhaveri-Youngren 0.7 % on methane to n-hexane. For SRK,
+Eq. 4.46 gives 1.7 % (6.3 % unshifted). So for a hydrocarbon-only liquid Jhaveri-Youngren is the better choice;
+the owner may want it as the default for such fluids. The shift stays off by default (D8): liquid density comes
+from COSTALD.
+**C7+ (Pedersen chapter 5): not done.** The Drive file is the whole book (16 MB): the text reader stops in
+chapter 3 and the download limit is 10 MB, so chapter 5 could not be read. Eqs. 4.46 and 4.49 are applied to
+heavier database compounds outside the range the book states for them. Needed: chapter 5 alone (under 10 MB) or
+its equations transcribed.
+**Checks** (`crates/thermo/tests/density.rs`; references from
+`validation/reference/liquid_density_reference.py`).
+- NIST WebBook, saturated liquid at 298.15 K: propane +0.02 %, n-butane +0.00 %, n-hexane +0.33 %, benzene
+  -0.43 % (band 0.5 %); the owner's transcription check (492.4, 572.9, 656.8, 869.9 kg/m3) reproduced to 0.02 %.
+  WebBook and CoolProp 8.0.0 agree to 7 digits for the three alkanes; for benzene the WebBook gives 873.586 and
+  CoolProp 873.442 (different reference equations).
+- All 37 compounds with Table 6 constants and a reference equation, saturated at Tr 0.6 and 0.8: COSTALD nonpolar
+  mean 0.36 % (paper: 0.37 %), Rackett 0.65 %. Outliers: carbonyl sulfide COSTALD -2.9 %, Rackett +5.2 %;
+  hydrogen sulfide -2.1 %, -2.3 %; carbon monoxide -1.0 %. Polar: N2O -1.4 %, water -1.3 %, ammonia -1.2 %.
+- Compressed liquids to 50 MPa, 10 points: worst +0.99 % (cyclohexane), typical 0.5 % (paper: 0.45 %).
+- V021: COSTALD 489.49 against 489.447 kg/m3, +0.009 % (was +0.28 % with the estimated V*).
+- Mixtures: LNG (C1 / C2 / C3, 115 K) COSTALD +0.27 %, Rackett -0.17 %; propane / n-butane +0.11 %, -0.50 %
+  (CoolProp multi-fluid model, GERG-2008 pairs); n-pentane / n-octane +0.47 %, -0.46 % and benzene / toluene
+  +0.09 %, +0.17 % (ideal mixing of the pure reference volumes). **No reference of known quality for asymmetric
+  mixtures:** CoolProp's model is 2.6 % below ideal mixing for n-pentane / n-octane, and on methane / n-decane
+  (340 K, 15 MPa) COSTALD and Rackett differ by 8 %. Thomson's Table 3 names the experimental sources; the data
+  themselves are needed for a real mixture test.
+- Identity 11 with the default shift for both SRK and PR: unchanged.
+**Q12 cannot be filled from Wikidata.** The hosts are reachable, and the build was rerun, but Wikidata has no
+property for critical temperature or critical pressure at all (properties found: boiling point, mass, molar
+volume, standard molar entropy, enthalpy of vaporization, enthalpy of fusion). It supplied a boiling point for
+three of the 18 and nothing else, so option (a) of Q12 does not work and the database stays at 44 compounds.
+Table 6 has V*, omega_SRK and Z_RA for 13 of the 18 but no critical constants either. Options left: (b) open
+papers per compound; (d) a published compilation the owner approves as a source of Tc and Pc.
+
+## D52. Volume shift and liquid density defaults confirmed (owner, 2026-11-14; closes the question of D51)
+
+**Rulings.** (1) The default Peng-Robinson volume shift, when a shift is turned on, is Pedersen's Eq. 4.49
+(SRK: Eq. 4.46), because it covers every compound. (2) Jhaveri-Youngren (1988) is a user option for
+hydrocarbon-only liquids; it refuses, with a message naming the compound, any compound it has no value for.
+(3) The shift stays off by default and COSTALD stays the default liquid density, which is what HYSYS reports (D8).
+**The comparison is now a test with a cited reference** (`peng_robinson_shift_comparison_against_reference_
+equations`): PR saturated liquid density at Tr 0.5, 0.6, 0.7, 0.8 against the reference equation of state of each
+fluid (CoolProp 8.0.0; equations named in the test). All 11 fluids (methane to n-hexane, nitrogen, CO2, H2S):
+no shift 5.96 %, Pedersen 1.93 %. Methane to n-hexane: Pedersen 2.04 %, Jhaveri-Youngren 0.71 %.
+**Caveat recorded with the numbers.** Jhaveri and Youngren fitted their shift to the saturated liquid volume at
+Tr = 0.7, which is inside the test range (0.46 % at Tr 0.7 alone); Pedersen's constants were fitted to liquid
+densities at atmospheric pressure. The comparison describes this range and is not a general ranking.
