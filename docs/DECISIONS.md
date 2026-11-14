@@ -659,3 +659,46 @@ now in the owner's folder with the M2-4 and M2-5 papers. The Kesler-Lee ideal-ga
 **Check.** fs-components tests pass with the corrected Vc. The D43 table changes only in Vc: Kesler-Lee and
 Riazi-Daubert +1.8 % (was -3.6 %), Twu -2.0 %.
 
+## D48. Hypothetical-component defaults and sources: owner's rulings of 2026-11-14 (amends D43, D47)
+
+**Rulings.** (1) D43 is provisional. Kesler-Lee stays the default for Tc and Pc. The default MW correlation changes
+to Twu only if Twu wins a comparison on aromatics, naphthenes and heavy paraffins against cited values, after a
+typing error in Kesler-Lee's MW is ruled out; report before switching. (2) The omega reference pressure stays
+1 atm (14.696 psia), to be confirmed against Lee and Kesler (1975) in M2-7. (3) Kesler-Lee 1976, Riazi-Daubert 1980
+and Edmister 1958 cannot be obtained: each constant needs two agreeing secondary sources, cited as "original not
+seen; taken from [source]" with the full original reference; a disagreement keeps the constant flagged. (4)
+Edmister is checked against the DESIGN II guide. (5) Riazi-Daubert 1980 (power law) is a different correlation from
+1987 (exponential form). (6) The 2010 Elsevier book in the folder is not a source. (7) M2-4 checks its constants
+against the papers in the folder as it goes.
+**Typing error ruled out.** Kesler-Lee's MW, Tc, Pc and omega agree coefficient for coefficient between Whitson
+and Brulé (2000) and Riazi (2005) and with the code (D47).
+**Two of the named sources were not used.** PetroWiki: `petrowiki.spe.org` was added to the environment
+(approved), but every address there now redirects to `onepetro.org/pages/petrowiki`, which is not allowed, so
+nothing was read. Riazi (2005) served as the second source instead. DWSIM's source code was not read: D17 and
+DATA_SOURCES class D say it is never opened, the repository is outside this session's GitHub scope, and two
+independent sources already agree. Reading it needs the owner to amend D17 explicitly.
+**Other checks.** Twu (1984): every constant against the original paper. Riazi-Daubert 1980 Vc: a second witness
+(Riazi Eq. 2.98, SI units, converts exactly). Riazi-Daubert 1987 Tc, Pc: two witnesses; its MW constants are the
+API-modified ones of Riazi Eq. 2.51 (one witness). Edmister: the code's form is Whitson and Brulé's Eq. 5.62 and
+the owner's quotation from the DESIGN II guide; the copy of the guide in the folder (p. 240) prints the equation
+without the final "- 1", a misprint (it would give 1.48 for n-decane, against 0.488). Ruling (5): the engine uses
+the 1980 correlation only for Vc and offers the 1987 form for Tc, Pc and MW; nothing was added.
+**MW comparison** (test `mw_correlations_by_family`; average absolute deviation, %). Pure compounds: NBP, MW and
+SG at 60 F from each fluid's reference equation of state via CoolProp 8.0.0. Fractions: single-carbon-number
+groups C6 to C20 after Katz and Firoozabadi, Whitson and Brulé Table 5.2.
+
+| Set | n | Kesler-Lee | Twu | Riazi-Daubert 1987 |
+|---|---|---|---|---|
+| n-paraffins C6 to C12 | 7 | 7.50 | 0.12 | 1.14 |
+| aromatics (benzene, toluene, ethylbenzene, xylenes) | 6 | 5.29 | 1.29 | 4.24 |
+| naphthenes (cyclopentane, cyclohexane) | 2 | 2.25 | 2.27 | 7.45 |
+| petroleum fractions C6 to C20 | 15 | 4.08 | 3.63 | 1.17 |
+
+Twu wins on pure paraffins and aromatics and ties on the two naphthenes. On the fractions Twu drifts low with
+carbon number (-1.6 % at C12, -6.2 % at C16, -8.2 % at C20) while Kesler-Lee improves (+2.3 % at C20) and
+Riazi-Daubert stays within 2.4 %. Limits of the comparison: no open cited data for pure paraffins above C12 or for
+alkyl-naphthenes (the Q12 gaps), and the fraction values are generalized averages rounded to whole numbers.
+**Outcome.** Twu did not win on the heavy end, so the default is not switched: Kesler-Lee stays the default for
+MW as well, pending the owner. For the owner to choose: keep Kesler-Lee; or Riazi-Daubert 1987 for MW (best on
+fractions, the main use of hypotheticals; worst on naphthenes); or Twu (best on pure compounds).
+

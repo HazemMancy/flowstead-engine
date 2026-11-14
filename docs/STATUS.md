@@ -7,9 +7,9 @@ Update it at the end of every session.
 
 - **Phase:** milestone 2. M2-1 to M2-3 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
-- **Last session (2026-11-14, [Opus]):** M2-3 closed (D46, [Fable]); then the owner's papers: Kesler-Lee 1976
-  checked against Whitson-Brulé (2000) and Riazi (2005), the n-decane MW +7.9 % settled as the correlation's own
-  error, and the Riazi-Daubert 1980 Vc corrected (units) (D47).
+- **Last session (2026-11-14, [Fable] then [Opus] then [Fable]):** M2-3 (D46); Kesler-Lee checked through secondary
+  sources and the Riazi-Daubert Vc corrected (D47); the owner's rulings on sources and defaults recorded, Twu
+  checked against its paper, MW comparison by family run (D48).
 - **Passing:** `validation/REPORT.md`: 33 case files, 354 checks, 351 pass, 0 blocking failures, 0 not run.
   Milestone 2: 137 of 137 (V008 to V018 exact at 1e-8, accuracy inside every band; V019, V020). M2-3: Helmholtz
   route against the closed forms 1e-12 at the V008 to V018 states with no allowance, 1.3e-14 on 1500 random states
@@ -21,8 +21,8 @@ Update it at the end of every session.
   P_sat 1.5e-6 (two implementations), D42. fmt, clippy clean; wasm32 build passes. CI green for M1-8 incl. the
   `validate` job (runs 43514185366, 43514188730) and M1-9 (43521082303, 43521085407). M1-10: n-decane rebuilt
   from NBP, SG, MW: Kesler-Lee Tc -0.27 %, Pc -2.68 %, omega +0.003; Twu +0.24 %, +1.08 %, -0.007 (D43 table).
-  CI green for M1-10 (43522060705, 43522066013) M2-1 (43557684162, 43557685051) and M2-2 (43577768139, 43577769001); CI of the M2-3 commit: check at the start
-  of the next session.
+  CI green for M1-10 (43522060705, 43522066013) M2-1 (43557684162, 43557685051) and M2-2 (43577768139, 43577769001), M2-3 (43579332959, 43579335092) and
+  D47 (43588354167, 43588355515); CI of the D48 commit: check at the start of the next session.
 - **Failing:** blocking: nothing. Non-blocking: V006 (b) run 2 (database constants), liquid water entropy 53.736
   against 53.70 ± 0.01 J/(mol K) and 2982.8 against 2981 ± 1 J/(kg K): the constants alone (D45). M1-10 deviations, pinned by tests (D43, D47): Riazi-Daubert omega for
   n-decane -0.047 (Lee-Kesler) / -0.054 (Edmister), band 0.03; Kesler-Lee MW from Tb and SG +7.9 %, confirmed as the
@@ -32,7 +32,8 @@ Update it at the end of every session.
   there by up to 2.6 % (D38).
 - **Not validated:** liquid density methods and V020 item 11, volume translation (M2-4); no flash yet.
 - **Waiting for the owner:** Q12 (the 18 gaps; allow `query.wikidata.org` and `www.wikidata.org` in the environment
-  settings); D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); D46 test amendments to note; D43 default MW correlation (Twu recommended, D47); HYSYS batch 2 (R7, R8, R9); the thermophys species list. Papers received 2026-11-14 in the owner's Drive folder (Kesler-Lee 1976 not
+  settings); D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); D46 test amendments to note; D43 default MW correlation: comparison done, no switch made, owner to choose (D48 table);
+  PetroWiki has moved to onepetro.org (say if that host should be tried); DWSIM cross-check not done (needs D17 amended); HYSYS batch 2 (R7, R8, R9); the thermophys species list. Papers received 2026-11-14 in the owner's Drive folder (Kesler-Lee 1976 not
   available: checked via two secondary sources, D47).
 
 ## Next step
@@ -167,3 +168,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-14 | [Opus] | M2-2: ln phi, residual and derived properties, phase_props; V008 to V018 pass; V006 (b) run 1 passes (D45). |
 | 2026-11-14 | [Fable] | M2-3: Helmholtz-function derivatives; closed forms reproduced to 1e-12; V019, V020 pass on 1500 random states (D46). |
 | 2026-11-14 | [Opus] | Kesler-Lee 1976 checked via two secondary sources; n-decane MW +7.9 % is the correlation's; Riazi-Daubert Vc units corrected (D47). |
+| 2026-11-14 | [Fable] | Owner's rulings on sources and defaults (D48): Twu checked against the paper; MW comparison by family; no default switched. |

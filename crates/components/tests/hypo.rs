@@ -208,3 +208,126 @@ fn a_hypothetical_joins_a_component_set() {
     assert_eq!(set.index_of("C10*"), Some(2));
     assert!(set.push_hypothetical(c.compound).is_err(), "duplicate name accepted");
 }
+
+/// Pure hydrocarbons: (name, family, NBP K, SG 60 F / 60 F, MW kg/kmol). NBP, MW and the liquid density at
+/// 288.7056 K, 101.325 kPa are from the compound's reference equation of state via CoolProp 8.0.0 (2026-11-14);
+/// SG is that density over water's (IAPWS-95, 999.01708 kg/m3).
+const PURE: [(&str, &str, f64, f64, f64); 15] = [
+    ("n-hexane", "paraffin", 341.865_616_6, 0.664_035_665_1, 86.17536),
+    ("n-heptane", "paraffin", 371.533_276_7, 0.688_225_778_5, 100.202),
+    ("n-octane", "paraffin", 398.793_755_1, 0.706_881_439_4, 114.229),
+    ("n-nonane", "paraffin", 423.912_994_4, 0.722_238_207_6, 128.2551),
+    ("n-decane", "paraffin", 447.270_171_7, 0.734_585_751_1, 142.28168),
+    ("n-undecane", "paraffin", 468.933_720_5, 0.744_431_847_5, 156.30826),
+    ("n-dodecane", "paraffin", 489.441_528_0, 0.753_476_763_2, 170.33484),
+    ("benzene", "aromatic", 353.216_350_6, 0.884_423_261_0, 78.1118),
+    ("toluene", "aromatic", 383.745_701_5, 0.871_876_414_2, 92.13842),
+    ("ethylbenzene", "aromatic", 409.314_171_2, 0.871_625_344_9, 106.165),
+    ("o-xylene", "aromatic", 417.520_969_4, 0.884_837_039_7, 106.165),
+    ("m-xylene", "aromatic", 412.213_947_9, 0.868_863_091_0, 106.165),
+    ("p-xylene", "aromatic", 411.470_417_0, 0.865_767_528_3, 106.165),
+    ("cyclopentane", "naphthene", 322.399_837_6, 0.750_473_613_3, 70.1329),
+    ("cyclohexane", "naphthene", 353.864_939_2, 0.783_616_330_2, 84.15948),
+];
+
+/// Single-carbon-number petroleum fractions C6 to C20: (carbon number, average NBP degR, SG, MW), generalized
+/// properties after Katz and Firoozabadi (1978) as tabulated by Whitson and Brule, Phase Behavior, SPE Monograph
+/// 20 (2000), Table 5.2. C21 and above are left out: their molecular weights in that table were extended with a
+/// correlation, so they are not independent references.
+const SCN: [(u32, f64, f64, f64); 15] = [
+    (6, 606.7, 0.690, 84.0),
+    (7, 657.1, 0.727, 96.0),
+    (8, 701.7, 0.749, 107.0),
+    (9, 747.6, 0.768, 121.0),
+    (10, 790.1, 0.782, 134.0),
+    (11, 828.6, 0.793, 147.0),
+    (12, 866.6, 0.804, 161.0),
+    (13, 900.6, 0.815, 175.0),
+    (14, 935.2, 0.826, 190.0),
+    (15, 970.5, 0.836, 206.0),
+    (16, 1001.1, 0.843, 222.0),
+    (17, 1031.7, 0.851, 237.0),
+    (18, 1055.1, 0.856, 251.0),
+    (19, 1076.7, 0.861, 263.0),
+    (20, 1100.1, 0.866, 275.0),
+];
+
+fn mw_from(method: PseudoMethod, nbp: f64, sg: f64) -> f64 {
+    let spec = HypotheticalSpec {
+        name: "x".into(),
+        nbp: Some(nbp),
+        sg: Some(sg),
+        ..Default::default()
+    };
+    characterise(
+        &spec,
+        Characterisation {
+            critical: method,
+            omega: OmegaMethod::LeeKesler,
+        },
+        0,
+    )
+    .unwrap()
+    .properties
+    .molecular_weight
+}
+
+/// Owner's request (2026-11-14, D48): Kesler-Lee against Twu (and Riazi-Daubert 1987) for MW from NBP and SG, by
+/// family, against cited reference values. Prints the table; the average absolute deviations are pinned so a
+/// change of any coefficient shows.
+#[test]
+fn mw_correlations_by_family() {
+    let methods = [PseudoMethod::LeeKesler, PseudoMethod::Twu, PseudoMethod::RiaziDaubert];
+    let mut groups: Vec<(&str, Vec<[f64; 3]>)> = Vec::new();
+    for (name, family, nbp, sg, mw) in PURE {
+        let d = methods.map(|m| 100.0 * (mw_from(m, nbp, sg) / mw - 1.0));
+        println!(
+            "{name:14} {family:10} KL {:+6.2} %  Twu {:+6.2} %  RD87 {:+6.2} %",
+            d[0], d[1], d[2]
+        );
+        match groups.iter_mut().find(|g| g.0 == family) {
+            Some(g) => g.1.push(d),
+            None => groups.push((family, vec![d])),
+        }
+    }
+    let mut scn = Vec::new();
+    for (n, tb_r, sg, mw) in SCN {
+        let d = methods.map(|m| 100.0 * (mw_from(m, tb_r / 1.8, sg) / mw - 1.0));
+        println!(
+            "SCN C{n:<10} {:10} KL {:+6.2} %  Twu {:+6.2} %  RD87 {:+6.2} %",
+            "fraction", d[0], d[1], d[2]
+        );
+        scn.push(d);
+    }
+    groups.push(("SCN C6-C20", scn));
+    let mut aad = Vec::new();
+    for (family, ds) in &groups {
+        let a: [f64; 3] = core::array::from_fn(|k| ds.iter().map(|d| d[k].abs()).sum::<f64>() / ds.len() as f64);
+        println!(
+            "AAD {family:12} n = {:2}: KL {:.2} %  Twu {:.2} %  RD87 {:.2} %",
+            ds.len(),
+            a[0],
+            a[1],
+            a[2]
+        );
+        aad.push((*family, a));
+    }
+    // Average absolute deviations, % (Kesler-Lee, Twu, Riazi-Daubert), as found on 2026-11-14 (D48).
+    let pinned = [
+        ("paraffin", [7.503, 0.124, 1.138]),
+        ("aromatic", [5.289, 1.285, 4.241]),
+        ("naphthene", [2.253, 2.267, 7.451]),
+        ("SCN C6-C20", [4.080, 3.628, 1.169]),
+    ];
+    for ((family, a), (pf, pa)) in aad.iter().zip(pinned) {
+        assert_eq!(*family, pf);
+        for k in 0..3 {
+            assert!(
+                (a[k] - pa[k]).abs() < 2e-3,
+                "{family} method {k}: {} vs {}",
+                a[k],
+                pa[k]
+            );
+        }
+    }
+}

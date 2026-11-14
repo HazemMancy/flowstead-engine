@@ -13,16 +13,28 @@
 //! - Twu (1984), Fluid Phase Equilib. 16, 137: n-alkane reference and SG perturbation for Tc, Pc, Vc, MW.
 //! - Edmister (1958), Petroleum Refiner 37(4), 173: omega from Tb, Tc, Pc.
 //!
-//! Checked (D47, 2026-11-14). Kesler and Lee (1976) is not obtainable; its equations were checked against two
-//! independent secondary sources that cite it: Whitson and Brule, Phase Behavior, SPE Monograph 20 (2000), section
-//! 5.4 and 5.5, Eqs. 5.46 (MW), 5.52 (Tc), 5.56 (Pc), 5.60 (Lee-Kesler omega), 5.61 (Kesler-Lee omega), 5.62
-//! (Edmister), 5.58 (Riazi-Daubert 1980 Pc), 5.64 (Riazi-Daubert 1980 Vc), all in degR and psia; and Riazi,
-//! Characterization and Properties of Petroleum Fractions, ASTM MNL50 (2005), Eqs. 2.54, 2.69, 2.70, 2.105, 2.107,
-//! in K and bar, which convert exactly into the same coefficients. Every coefficient of those equations below
-//! agrees with both (Vc: with Whitson and Brule only). The Kesler-Lee MW gives +7.9 % for n-decane: that is the
-//! correlation's own accuracy (Riazi Table 2.14: 8.2 % average, 28.2 % maximum over 625 petroleum fractions), not a
-//! transcription error. Still flagged for task M2-7 (originals now in the owner's folder): Riazi and Daubert (1987),
-//! Twu (1984), Lee and Kesler (1975, the 1 atm reference of the omega forms; Whitson and Brule write 14.7 psia).
+//! Sources of the constants as checked (D47, D48, 2026-11-14; details in DATA_SOURCES section 3):
+//!
+//! - Kesler and Lee (1976) MW, Tc, Pc, omega (Tbr > 0.8): original not seen. Whitson and Brule, Phase Behavior,
+//!   SPE Monograph 20 (2000), Eqs. 5.46, 5.52, 5.56, 5.61 (degR, psia), and Riazi, Characterization and Properties
+//!   of Petroleum Fractions, ASTM MNL50 (2005), Eqs. 2.54, 2.69, 2.70, 2.107 (K, bar; the same coefficients
+//!   converted). Both agree with every coefficient here.
+//! - Lee-Kesler omega (Tbr <= 0.8): Whitson and Brule Eq. 5.60 and Riazi Eq. 2.105 agree; the reference pressure is
+//!   1 atm (owner, D48; Whitson and Brule print 14.7 psia), to be confirmed against Lee and Kesler (1975) in M2-7.
+//! - Edmister (1958): original not seen. omega = (3/7) [Tb / (Tc - Tb)] log10(Pc / 1 atm) - 1: Whitson and Brule
+//!   Eq. 5.62 (with 14.7 psia) and the DESIGN II General Reference Guide (WinSim; ChemTran, Edmister option; Pc
+//!   in atm). The copy of the guide that was read prints the equation without the "- 1" (a misprint: it would give
+//!   1.48 for n-decane); the owner's v16 copy has it.
+//! - Riazi and Daubert (1980) Vc: original not seen. Whitson and Brule Eq. 5.64 (ft3/lb-mol, degR) and Riazi
+//!   Eq. 2.98 (cm3/mol, K) agree after conversion.
+//! - Riazi and Daubert (1987) Tc, Pc: Riazi Eqs. 2.65, 2.66 and Jamialahmadi et al., Pet. Sci. 9 (2012) 370,
+//!   Table 1, agree. MW: Riazi Eq. 2.51, the constants as modified for the API Technical Data Book to reach MW 700
+//!   (one witness). The original paper is in the owner's folder: M2-7.
+//! - Twu (1984): every constant checked against the original paper, Eqs. 1 to 4, 8 and 11 to 23.
+//!
+//! Accuracy of the MW correlations (test `mw_correlations_by_family`, D48): Kesler-Lee is 5 to 8 % high for pure
+//! paraffins and aromatics (its own accuracy, not a typing error: Riazi Table 2.14 gives 8.2 % average); Twu is
+//! best for pure compounds and 4 to 8 % low for C13 to C20 petroleum fractions; Riazi-Daubert is best for those.
 //!
 //! Inputs and outputs are SI (K, Pa, kg/kmol, m3/kmol); the correlations' own units are converted at the edges.
 //! When SG is not given it is set from a Watson characterisation factor of 12 (a choice to confirm, D43); when
