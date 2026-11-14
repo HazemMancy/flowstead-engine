@@ -9,54 +9,63 @@ family = "paraffin"
 value = 156.30826000000002
 unit = "kg/kmol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Undecane (EOS Aleksandrov-TE-2011)"
 
 [tc]
 value = 638.8000144673849
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Undecane (EOS Aleksandrov-TE-2011)"
 
 [pc]
 value = 1990452.1527680526
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Undecane (EOS Aleksandrov-TE-2011)"
 
 [omega]
 value = 0.5390371013718567
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Undecane (EOS Aleksandrov-TE-2011)"
 
 [vc]
 value = 0.0006601020226436902
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Undecane (EOS Aleksandrov-TE-2011)"
 
 [tb]
 value = 468.9337205009358
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Undecane (EOS Aleksandrov-TE-2011)"
 
 [costald_vstar]
 value = 0.6865
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [costald_omega]
 value = 0.5422
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [z_ra]
 value = 0.2499
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [cp_ig]
@@ -68,4 +77,5 @@ c0 = 0.0
 power = [[-1158848.0, -2.0], [20321.8, -1.0], [-119.4274, 0.0], [0.4284215, 1.0], [-0.0004157728, 2.0], [1.61828e-07, 3.0]]
 planck = []
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Undecane: ideal-gas part of EOS Aleksandrov-TE-2011, converted (max deviation from CoolProp cp0 6.7e-16)"

@@ -9,66 +9,77 @@ family = "other"
 value = 17.03052
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Ammonia (EOS Gao-JPCRD-2020)"
 
 [tc]
 value = 405.55999997326353
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Ammonia (EOS Gao-JPCRD-2020)"
 
 [pc]
 value = 11363391.157414673
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Ammonia (EOS Gao-JPCRD-2020)"
 
 [omega]
 value = 0.2556905229865023
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Ammonia (EOS Gao-JPCRD-2020)"
 
 [vc]
 value = 7.301402054520916e-05
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Ammonia (EOS Gao-JPCRD-2020)"
 
 [tb]
 value = 239.83431861979034
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Ammonia (EOS Gao-JPCRD-2020)"
 
 [hf_ig_298]
 value = -45940.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species NH3: Gurvich,1989 pt1 p354 pt2 p219. Haar,1968. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 192.77028925830965
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species NH3: Gurvich,1989 pt1 p354 pt2 p219. Haar,1968. (entropy from coefficients at 298.15 K, 1 bar)"
 
 [costald_vstar]
 value = 0.07013
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [costald_omega]
 value = 0.262
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [z_ra]
 value = 0.2465
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [cp_ig]
@@ -81,4 +92,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [2452389.535, -8040.89424, 12.71346201, -0.000398018658, 3.55250275e-08, 2.53092357e-12, -3.32270053e-16], b = [43861.9196, -64.62330602] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species NH3: Gurvich,1989 pt1 p354 pt2 p219. Haar,1968."

@@ -9,66 +9,77 @@ family = "olefin"
 value = 56.10631999999999
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid IsoButene (EOS Lemmon-FPE-2005)"
 
 [tc]
 value = 418.08980215358235
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid IsoButene (EOS Lemmon-FPE-2005)"
 
 [pc]
 value = 4015706.5347842663
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid IsoButene (EOS Lemmon-FPE-2005)"
 
 [omega]
 value = 0.1925934521621
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid IsoButene (EOS Lemmon-FPE-2005)"
 
 [vc]
 value = 0.00023981081316298527
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid IsoButene (EOS Lemmon-FPE-2005)"
 
 [tb]
 value = 266.1457546797182
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid IsoButene (EOS Lemmon-FPE-2005)"
 
 [hf_ig_298]
 value = -17100.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C4H8,isobutene: TRC(4/88) tuvw2600. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 293.19999992539033
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C4H8,isobutene: TRC(4/88) tuvw2600. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [costald_vstar]
 value = 0.2369
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [costald_omega]
 value = 0.1959
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [z_ra]
 value = 0.2728
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [cp_ig]
@@ -81,4 +92,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [6484970.99, -27325.04764, 48.3632108, -0.00476800405, 8.23387584e-07, -7.449253e-11, 2.782303056e-15], b = [159594.1773, -298.2986237] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C4H8,isobutene: TRC(4/88) tuvw2600."

@@ -9,66 +9,77 @@ family = "acid_gas"
 value = 34.08088
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid HydrogenSulfide (EOS Lemmon-JCED-2006)"
 
 [tc]
 value = 373.1008747131923
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid HydrogenSulfide (EOS Lemmon-JCED-2006)"
 
 [pc]
 value = 8998871.587082043
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid HydrogenSulfide (EOS Lemmon-JCED-2006)"
 
 [omega]
 value = 0.1005
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid HydrogenSulfide (EOS Lemmon-JCED-2006)"
 
 [vc]
 value = 9.815385916786917e-05
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid HydrogenSulfide (EOS Lemmon-JCED-2006)"
 
 [tb]
 value = 212.85485421358186
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid HydrogenSulfide (EOS Lemmon-JCED-2006)"
 
 [hf_ig_298]
 value = -20600.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species H2S: Gurvich,1989 pt1 p298 pt2 p181. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 205.81623723713554
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species H2S: Gurvich,1989 pt1 p298 pt2 p181. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [costald_vstar]
 value = 0.09941
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 661"
 
 [costald_omega]
 value = 0.1039
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 661"
 
 [z_ra]
 value = 0.2855
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 661"
 
 [cp_ig]
@@ -81,4 +92,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [1430040.22, -5284.02865, 10.16182124, -0.000970384996, 2.154003405e-07, -2.1696957e-11, 9.31816307e-16], b = [29086.96214, -43.49160391] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species H2S: Gurvich,1989 pt1 p298 pt2 p181."

@@ -1,0 +1,31 @@
+name,why
+Methane,paraffin; batch 1 complete; flagged (heat of formation: NASA against NIST-JANAF)
+Ethane,paraffin; batch 1 complete
+Propane,paraffin; batch 1 complete
+Isobutane,branched paraffin
+N-butane,paraffin; batch 1 R6 only
+Isopentane,branched paraffin
+N-pentane,paraffin
+N-hexane,paraffin; batch 1 R6 only
+N-heptane,paraffin; C7 (start of the plus fraction)
+N-octane,paraffin
+N-decane,paraffin; reference of the hypothetical-component test (M1-10)
+Ethylene,olefin; batch 1 R6 only
+Propylene,olefin
+Isobutene,olefin; flagged (ideal-gas Cp: NASA against CoolProp)
+Cyclopentane,naphthene
+Cyclohexane,naphthene
+Benzene,aromatic; batch 1 R6 only
+Toluene,aromatic
+p-Xylene,aromatic
+Nitrogen,inert; batch 1 complete
+Hydrogen,inert (quantum gas: HYSYS's constants differ, VALIDATION 8.5); batch 1 R6 only
+Carbon monoxide,inert; batch 1 R6 only
+Carbon dioxide,acid gas; batch 1 complete
+Hydrogen sulfide,acid gas; batch 1 R6 only
+Carbonyl sulfide,sulfur compound
+Water,water; batch 1 complete
+Methanol,alcohol (hydrate inhibitor)
+Ethanol,alcohol
+Propylene glycol,glycol; flagged (acentric factor fails both physics checks)
+Ammonia,polar inorganic

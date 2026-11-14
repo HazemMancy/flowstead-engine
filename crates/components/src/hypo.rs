@@ -40,7 +40,7 @@
 //! When SG is not given it is set from a Watson characterisation factor of 12 (a choice to confirm, D43); when
 //! Tb is not given it is solved from MW with the chosen method's MW correlation.
 
-use crate::{Compound, CompoundId, CpIdealGas, Family, Origin, Sourced};
+use crate::{Compound, CompoundId, CpIdealGas, Family, Grade, Origin, Sourced};
 use fs_numerics::{RootTol, brent, consts::R, math};
 use std::borrow::Cow;
 
@@ -586,10 +586,16 @@ pub fn characterise(
             est.iter().find(|e| e.property == property).map_or(USER, |e| e.method)
         }
     };
+    // A value the user gave is one source; a value from a correlation is estimated (DECISIONS D37).
     let s = |value: f64, source: &'static str| Sourced {
         value,
         source,
         note: "",
+        grade: if source == USER {
+            Grade::SingleSource
+        } else {
+            Grade::Estimated
+        },
     };
     let compound = Compound {
         id: CompoundId(u32::MAX - index),
@@ -620,6 +626,7 @@ pub fn characterise(
             value: cp,
             source: KL76_CP,
             note: "Kesler and Lee (1976), via Chang et al. (2012) Eqs. 1.27-1.34 and Riazi (2005) Eq. 6.72; 255 to 922 K",
+            grade: Grade::Estimated,
         }),
         vapour_pressure: None,
     };

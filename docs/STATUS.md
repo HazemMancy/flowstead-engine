@@ -7,10 +7,15 @@ Update it at the end of every session.
 
 - **Phase:** milestone 2. M2-1 to M2-7 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
-- **This session (2026-11-14, [Opus]):** PR #2 merged, CI green (runs 43622009742, 43622026889). V033 and V034
+- **This session (2026-11-14, [Fable] then [Opus]):** DQ-1 to DQ-4 done (D57). CI of the last commit before it
+  (3ee3e26, PR #3 head) green on all 18 checks (runs 43643331070 push, 43643362395 PR). Cross-source agreement:
+  129 comparisons, 3 disagree; physics checks: 261, 2 fail (propylene glycol's acentric factor); grades in the
+  CSV, the TOML and `Sourced::grade`; HYSYS parity panel R10 (30 compounds, 551-row sheet). No property value
+  changed. Numbers in "Failing" and D57.
+- **Session before (2026-11-14, [Opus]):** PR #2 merged, CI green (runs 43622009742, 43622026889). V033 and V034
   as case files (D55): 1083 checks against HYSYS, all pass (nitrogen with a documented 5e-7 band). Kesler-Lee Cp
   of hypotheticals (D56) from the owner's two sources: n-heptane -1.3 % against Riazi p. 319.
-- **Last session (2026-11-14, [Fable]):** D54 (owner's rulings: HYSYS water-alpha switch default, paper's switch
+- **Earlier (2026-11-14, [Fable]):** D54 (owner's rulings: HYSYS water-alpha switch default, paper's switch
   an option; API-form molar mass kept and cited through Riazi 2005; PR78 m verified). M2-7 (D53): every literature constant checked and listed in
   `data/LITERATURE_CONSTANTS.md`; two differences reported, nothing changed. Before it: PR #1 (M2-4, M2-5, D49 to D52) merged with CI green on all 18 checks
   (runs 43616336396, 43616366584). M2-6: Criterion benchmarks of `eval` and `eval_with_derivs` (numbers below).
@@ -41,7 +46,8 @@ Update it at the end of every session.
   `validate` job (runs 43514185366, 43514188730) and M1-9 (43521082303, 43521085407). M1-10: n-decane rebuilt
   from NBP, SG, MW: Kesler-Lee Tc -0.27 %, Pc -2.68 %, omega +0.003; Twu +0.24 %, +1.08 %, -0.007 (D43 table).
   CI green for M1-10 (43522060705, 43522066013) M2-1 (43557684162, 43557685051) and M2-2 (43577768139, 43577769001), M2-3 (43579332959, 43579335092) and
-  D47 (43588354167, 43588355515), D48 (43590593952, 43590595908); PR #1 (D49 to D52) green; CI of the M2-6 and M2-7 commits: check at the start of the next session.
+  D47 (43588354167, 43588355515), D48 (43590593952, 43590595908); PR #1 (D49 to D52) green; M2-6 and M2-7 green (PR #2: 43622009742, 43622026889; merge 43625855553); D55, D56
+  green (43628577818, 43633137727, 43643331070, 43643362395).
 - **Benchmarks (M2-6, tracked, not gating):** `cargo bench -p fs-thermo --bench eval`; Peng-Robinson, 320 K,
   5 MPa, database compounds, methane-rich composition. Median time per call, vapour root / liquid root, on a
   shared cloud machine (Intel Xeon 2.10 GHz, 4 cores, rustc 1.97.0, 2026-11-14; a repeat of the 5-component case gave 0.42 us against 0.55, so read these to about 25 %):
@@ -54,7 +60,11 @@ Update it at the end of every session.
 
   Both grow about as C^2 (the mixing rule and, for the derivatives, the composition matrix); the derivatives cost
   about 2.5 times an evaluation.
-- **Failing:** blocking: nothing. Non-blocking: V006 (b) run 2 (database constants), liquid water entropy 53.736
+- **Failing:** blocking: nothing. Data checks (D57, `data/components_check.md`, reported to the owner, nothing
+  changed): propylene glycol acentric factor 0.32684 (CoolProp 8.0.0; R134a's value) against 0.7196 from its own
+  vapour pressure at 0.7 Tc and 0.7152 by Lee-Kesler (limits 0.005, 0.03); isobutene ideal-gas Cp at 500 K, NASA
+  -1.07 % against CoolProp's Lemmon 2005 ideal part (limit 1 %); methane heat of formation, NASA +270 J/mol and
+  entropy +0.12 J/(mol K) against NIST-JANAF (known lineage difference, D35). Non-blocking: V006 (b) run 2 (database constants), liquid water entropy 53.736
   against 53.70 ± 0.01 J/(mol K) and 2982.8 against 2981 ± 1 J/(kg K): the constants alone (D45). M1-10 deviations, pinned by tests (D43, D47): Riazi-Daubert omega for
   n-decane -0.047 (Lee-Kesler) / -0.054 (Edmister), band 0.03; Kesler-Lee MW from Tb and SG +7.9 %, confirmed as the
   correlation's own accuracy (8.2 % average over 625 fractions), not a coefficient. Non-blocking: V002 methane at 1000 K, database 73.68 against the extrapolated
@@ -64,7 +74,10 @@ Update it at the end of every session.
 - **Not validated:** no flash yet. Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: not
   implemented (chapter not readable from the Drive file).
-- **Waiting for the owner:** D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
+- **Waiting for the owner:** D57: (1) propylene glycol's acentric factor: keep CoolProp's 0.32684 or take the
+  value from its reference equation's vapour pressure (0.7196), or another source; (2) the isobutene Cp and methane
+  hf/s differences (resolve from the primary literature, or accept); (3) HYSYS R10 sheet `docs/hysys/batch2-R10.csv`.
+  D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D54: confirm the PR78 limit omega = 0.491 as printed with Pedersen Eq. 4.42 (the
   page cannot be opened from here; Whitson and Brulé print 0.49). D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour). D51: (1) Pedersen chapter 5 alone (under 10 MB) or its C7+ shift equations; (2) settled, D52: Pedersen default,
@@ -77,35 +90,20 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** DQ-1 to DQ-4 (not started; plan below), then the k_ij data when the owner's HYSYS R9 readout arrives.
-
-Plan for DQ-1 to DQ-4 (from the session of 2026-11-14, nothing written yet):
-- DQ-1 in `data/tools/build_components.py`: compare every independent source that has a value, not only the first
-  by priority. Pairs available: molar mass NASA header against CoolProp; Tb CoolProp against Wikidata `boiling
-  point` (several statements: take the nearest, 0.5 K); ideal-gas Cp NASA against CoolProp's EOS ideal part at
-  300, 500, 800 K (1 %); Tc, Pc, Tb, hf, s against the NIST spot values (exists). Wikidata `mass` is often the
-  monoisotopic mass: not a molar-mass witness. Wikidata has no Tc or Pc (D51). Report agreements and
-  disagreements per compound in `data/components_check.md`.
-- DQ-2 (D37 item 2): H(298.15) from the Cp coefficients against hf (NASA self-check exists); omega against the
-  Lee-Kesler estimate from Tb, Tc, Pc (0.03); Zc = Pc Vc / (R Tc) in 0.20 to 0.31; Cp positive, continuous at range
-  joins, non-decreasing in T within 0.2 %; molar mass against the formula with standard atomic weights (0.05 %).
-  Each check needs a fixture that fails it. Decide where the checks live (data script with a Python fixture test
-  added to CI, or `crates/components/build/datafile.rs` whose fixture tests already run in CI).
-- DQ-3: a grade per value (verified: two sources agree and the checks pass; single source; estimated: a
-  correlation, method named) as `<column>_grade` in the CSV, `grade = "..."` in the TOML, and a `grade` field on
-  `Sourced` (constructed in `build/datafile.rs` lines with `Sourced {{` and in `src/hypo.rs`; hypotheticals:
-  estimated, user values: single source).
-- DQ-4: a HYSYS parity panel of about 30 compounds across the families plus the flagged ones, as batch 2 request
-  R10 in `docs/HYSYS_REQUESTS.md` with one fill-in CSV (R1-style fields), R7 to R9 already planned. DQ-1 to DQ-4 can be interleaved. The next [Fable] task is M3-2.
+**[Opus]** the k_ij data when the owner's HYSYS R9 readout arrives (R9: Peng-Robinson k_ij for the pairs of the
+validation fluids, as case inputs; the engine's own k_ij come from the papers of DATA_SOURCES section 3, never from
+HYSYS, D25). Then, when R10 comes back: store it as batch 2 (D25: raw, checksums, `points.csv`), compare with the
+database per compound, and add run 2 of V033/V034 (D55) for the panel. Owner's answers on D57 (1) and (2) may
+change propylene glycol's acentric factor and need a DECISIONS entry. The next [Fable] task is M3-2.
 
 ## Data quality tasks (D37)
 
 | Task | Tag | What | Done when |
 |---|---|---|---|
-| DQ-1 | [Opus] | Cross-source agreement in `build_components.py`: every source that has a value is fetched and compared, not only the first by priority; disagreements listed in the check report | report lists agreements and disagreements per property |
-| DQ-2 | [Opus] | Physics checks (D37 item 2) on every compound | each check has a fixture that fails it |
-| DQ-3 | [Opus] | Grade column per value (verified / single source / estimated); carried into `data/compounds/*.toml` and `Sourced` | grades in the CSV, the TOML and the API |
-| DQ-4 | [Opus] | HYSYS parity panel: choose ~30 compounds across the families; HYSYS_REQUESTS batch with one fill-in sheet | panel and sheet committed |
+| DQ-1 | [Opus] | **Done 2026-11-14 (D57).** Cross-source agreement in `build_components.py`: every source that has a value is fetched and compared, not only the first by priority; disagreements listed in the check report | report lists agreements and disagreements per property |
+| DQ-2 | [Opus] | **Done 2026-11-14 (D57).** Physics checks (D37 item 2) on every compound | each check has a fixture that fails it |
+| DQ-3 | [Opus] | **Done 2026-11-14 (D57).** Grade column per value (verified / single source / estimated); carried into `data/compounds/*.toml` and `Sourced` | grades in the CSV, the TOML and the API |
+| DQ-4 | [Opus] | **Done 2026-11-14 (D57); R10 open with the owner.** HYSYS parity panel: choose ~30 compounds across the families; HYSYS_REQUESTS batch with one fill-in sheet | panel and sheet committed |
 
 ## Milestone 1: workspace, units, components, ideal gas
 
@@ -231,3 +229,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-14 | [Fable] | D54: owner's rulings on D53 applied; PR #2 for M2-6 and M2-7. |
 | 2026-11-14 | [Opus] | PR #2 merged; V033, V034 case files (1083 checks pass; HYSYS's nitrogen MW found); Kesler-Lee Cp blocked (D55). |
 | 2026-11-14 | [Opus] | Kesler-Lee ideal-gas Cp of hypotheticals from two sources (D56). |
+| 2026-11-14 | [Fable], [Opus] | DQ-1 to DQ-4: cross-source agreement, physics checks with fixtures, grades in CSV/TOML/API, HYSYS parity panel R10; propylene glycol omega reported (D57). |

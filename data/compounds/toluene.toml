@@ -9,66 +9,77 @@ family = "aromatic"
 value = 92.13842
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006)"
 
 [tc]
 value = 591.7490789362913
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006)"
 
 [pc]
 value = 4126346.9485955853
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006)"
 
 [omega]
 value = 0.2657
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006)"
 
 [vc]
 value = 0.0003155573780089953
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006)"
 
 [tb]
 value = 383.74570148043654
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006)"
 
 [hf_ig_298]
 value = 50170.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C7H8: Hf:TRC(4/98) w3510. Hitchcock,1975. Rudolph,1967. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 320.1884130408476
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C7H8: Hf:TRC(4/98) w3510. Hitchcock,1975. Rudolph,1967. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [costald_vstar]
 value = 0.3137
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [costald_omega]
 value = 0.2651
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [z_ra]
 value = 0.2644
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [cp_ig]
@@ -81,4 +92,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [6184538.35, -29902.84056, 59.8200597, -0.00569698396, 1.080748416e-06, -1.098702235e-10, 4.62474022e-15], b = [178204.7857, -369.808225] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C7H8: Hf:TRC(4/98) w3510. Hitchcock,1975. Rudolph,1967."

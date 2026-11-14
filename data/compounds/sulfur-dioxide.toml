@@ -9,66 +9,77 @@ family = "acid_gas"
 value = 64.0638
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid SulfurDioxide (EOS Gao-JCED-2016)"
 
 [tc]
 value = 430.6400006320635
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid SulfurDioxide (EOS Gao-JCED-2016)"
 
 [pc]
 value = 7886578.976938645
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid SulfurDioxide (EOS Gao-JCED-2016)"
 
 [omega]
 value = 0.2561299361987246
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid SulfurDioxide (EOS Gao-JCED-2016)"
 
 [vc]
 value = 0.00012378876360140327
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid SulfurDioxide (EOS Gao-JCED-2016)"
 
 [tb]
 value = 263.1370091622819
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid SulfurDioxide (EOS Gao-JCED-2016)"
 
 [hf_ig_298]
 value = -296810.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species SO2: Gurvich,1989 pt1 p288 pt2 p175. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 248.22179079044503
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species SO2: Gurvich,1989 pt1 p288 pt2 p175. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [costald_vstar]
 value = 0.1204
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 661"
 
 [costald_omega]
 value = 0.2645
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 661"
 
 [z_ra]
 value = 0.2661
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 661"
 
 [cp_ig]
@@ -81,4 +92,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [-112764.0116, -825.226138, 7.61617863, -0.000199932761, 5.65563143e-08, -5.45431661e-12, 2.918294102e-16], b = [-33513.0869, -16.55776085] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species SO2: Gurvich,1989 pt1 p288 pt2 p175."

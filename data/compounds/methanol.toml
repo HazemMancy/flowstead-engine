@@ -9,48 +9,56 @@ family = "alcohol"
 value = 32.04216
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
 
 [tc]
 value = 513.3795127230579
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
 
 [pc]
 value = 8215853.274947686
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
 
 [omega]
 value = 0.5649374879079412
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
 
 [vc]
 value = 0.00011382823432701817
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
 
 [tb]
 value = 337.6323215629612
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
 
 [hf_ig_298]
 value = -200940.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species CH3OH: Hf:TRC(6/87) w5030. Chen,1977. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 239.8101263234045
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species CH3OH: Hf:TRC(6/87) w5030. Chen,1977. (entropy from coefficients at 298.15 K, 1 bar)"
 
 [cp_ig]
@@ -63,4 +71,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [3411570.76, -13455.00201, 22.61407623, -0.002141029179, 3.73005054e-07, -3.49884639e-11, 1.366073444e-15], b = [56360.8156, -127.7814279] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species CH3OH: Hf:TRC(6/87) w5030. Chen,1977."

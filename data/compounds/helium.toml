@@ -9,54 +9,63 @@ family = "inert"
 value = 4.002602
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Helium (EOS OrtizVega-JPCRD-2019)"
 
 [tc]
 value = 5.195300013635951
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Helium (EOS OrtizVega-JPCRD-2019)"
 
 [pc]
 value = 228322.7892147868
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Helium (EOS OrtizVega-JPCRD-2019)"
 
 [omega]
 value = -0.38353992538323034
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Helium (EOS OrtizVega-JPCRD-2019)"
 
 [vc]
 value = 5.7521106389853714e-05
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Helium (EOS OrtizVega-JPCRD-2019)"
 
 [tb]
 value = 4.223806770838026
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Helium (EOS OrtizVega-JPCRD-2019)"
 
 [hf_ig_298]
 value = 0.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species He: Ref-Elm. Moore,1971. Moore,1970a. Gordon,1999. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 126.15369694056244
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species He: Ref-Elm. Moore,1971. Moore,1970a. Gordon,1999. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [std_liquid_density]
 value = 124.064
 unit = "kg/m3"
 source = "owner-hysys-v15-batch1"
+grade = "single source"
 note = "convention: no liquid exists at 60 F (D26), batch1-filled.csv row 224"
 
 [cp_ig]
@@ -70,4 +79,5 @@ ranges = [
   { t_min = 6000.0, t_max = 20000.0, a = [3396845.42, -2194.037652, 3.080231878, -8.06895755e-05, 6.25278491e-09, -2.574990067e-13, 4.429960218e-18], b = [16505.1896, -4.04881439] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species He: Ref-Elm. Moore,1971. Moore,1970a. Gordon,1999."

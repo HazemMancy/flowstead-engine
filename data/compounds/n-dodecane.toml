@@ -9,54 +9,63 @@ family = "paraffin"
 value = 170.33483999999999
 unit = "kg/kmol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Dodecane (EOS Lemmon-EF-2004)"
 
 [tc]
 value = 658.1000268582027
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Dodecane (EOS Lemmon-EF-2004)"
 
 [pc]
 value = 1817569.5498990365
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Dodecane (EOS Lemmon-EF-2004)"
 
 [omega]
 value = 0.574182221240689
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Dodecane (EOS Lemmon-EF-2004)"
 
 [vc]
 value = 0.0007516822723268282
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Dodecane (EOS Lemmon-EF-2004)"
 
 [tb]
 value = 489.44152797341627
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Dodecane (EOS Lemmon-EF-2004)"
 
 [costald_vstar]
 value = 0.7558
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [costald_omega]
 value = 0.5807
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [z_ra]
 value = 0.2466
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [cp_ig]
@@ -68,4 +77,5 @@ c0 = 23.085
 power = []
 planck = [[37.776, 1279.9999999999998], [29.369, 2399.0], [12.461, 5700.0], [7.7733, 13869.000000000002]]
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Dodecane: ideal-gas part of EOS Lemmon-EF-2004, converted (max deviation from CoolProp cp0 2.2e-16)"

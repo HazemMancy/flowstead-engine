@@ -9,36 +9,42 @@ family = "glycol"
 value = 76.09442
 unit = "kg/kmol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
 
 [tc]
 value = 673.9999955513622
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
 
 [pc]
 value = 7291754.190700835
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
 
 [omega]
 value = 0.32683872006421466
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
 
 [vc]
 value = 0.00022421535870533545
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
 
 [tb]
 value = 461.2236619196856
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
 
 [cp_ig]
@@ -50,4 +56,5 @@ c0 = 4.0
 power = []
 planck = [[5.0, 1000.0], [28.0, 1330.0]]
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid PropyleneGlycol: ideal-gas part of EOS Eisenbach-JPCRD-2021, converted (max deviation from CoolProp cp0 2.2e-16)"

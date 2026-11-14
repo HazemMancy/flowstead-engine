@@ -9,66 +9,77 @@ family = "naphthene"
 value = 84.15948
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid CycloHexane (EOS Zhou-JPCRD-2014)"
 
 [tc]
 value = 553.6000188557726
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CycloHexane (EOS Zhou-JPCRD-2014)"
 
 [pc]
 value = 4080525.8791621355
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CycloHexane (EOS Zhou-JPCRD-2014)"
 
 [omega]
 value = 0.20926
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CycloHexane (EOS Zhou-JPCRD-2014)"
 
 [vc]
 value = 0.00031017389460325526
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CycloHexane (EOS Zhou-JPCRD-2014)"
 
 [tb]
 value = 353.8649391631777
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid CycloHexane (EOS Zhou-JPCRD-2014)"
 
 [hf_ig_298]
 value = -123300.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H12,cyclo-: Cyclohexane. Dorofeeva,1986. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 297.3909527843006
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H12,cyclo-: Cyclohexane. Dorofeeva,1986. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [costald_vstar]
 value = 0.309
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [costald_omega]
 value = 0.2128
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [z_ra]
 value = 0.2729
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [cp_ig]
@@ -81,4 +92,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [5225149.47, -33641.9458, 71.7460747, -0.00669897912, 1.318443254e-06, -1.390794789e-10, 6.06010224e-15], b = [173253.7609, -454.681417] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H12,cyclo-: Cyclohexane. Dorofeeva,1986."

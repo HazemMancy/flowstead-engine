@@ -9,54 +9,63 @@ family = "inert"
 value = 39.948
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Argon (EOS Tegeler-JPCRD-1999)"
 
 [tc]
 value = 150.68700000001058
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Argon (EOS Tegeler-JPCRD-1999)"
 
 [pc]
 value = 4863000.544876669
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Argon (EOS Tegeler-JPCRD-1999)"
 
 [omega]
 value = -0.00219
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Argon (EOS Tegeler-JPCRD-1999)"
 
 [vc]
 value = 7.458551157576277e-05
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Argon (EOS Tegeler-JPCRD-1999)"
 
 [tb]
 value = 87.30213623016851
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Argon (EOS Tegeler-JPCRD-1999)"
 
 [hf_ig_298]
 value = 0.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species Ar: Ref-Elm. Moore,1971. Gordon,1999. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 154.84666300803136
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species Ar: Ref-Elm. Moore,1971. Gordon,1999. (entropy from coefficients at 298.15 K, 1 bar)"
 
 [std_liquid_density]
 value = 1370.1801
 unit = "kg/m3"
 source = "owner-hysys-v15-batch1"
+grade = "single source"
 note = "convention: no liquid exists at 60 F (D26), batch1-filled.csv row 222"
 
 [cp_ig]
@@ -70,4 +79,5 @@ ranges = [
   { t_min = 6000.0, t_max = 20000.0, a = [-995126508.0, 645888.726, -167.5894697, 0.02319933363, -1.721080911e-06, 6.53193846e-11, -9.740147729e-16], b = [-5078300.34, 1465.298484] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species Ar: Ref-Elm. Moore,1971. Gordon,1999."

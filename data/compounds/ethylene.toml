@@ -9,72 +9,84 @@ family = "olefin"
 value = 28.05376
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Ethylene (EOS Smukala-JPCRD-2000)"
 
 [tc]
 value = 282.35000000000247
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Ethylene (EOS Smukala-JPCRD-2000)"
 
 [pc]
 value = 5041692.174747926
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Ethylene (EOS Smukala-JPCRD-2000)"
 
 [omega]
 value = 0.0866
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Ethylene (EOS Smukala-JPCRD-2000)"
 
 [vc]
 value = 0.00013094548170211118
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Ethylene (EOS Smukala-JPCRD-2000)"
 
 [tb]
 value = 169.37864843191187
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Ethylene (EOS Smukala-JPCRD-2000)"
 
 [hf_ig_298]
 value = 52500.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C2H4: TRC(4/88) w2600. Chao,1975. Knippers,1985. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 219.322432586352
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C2H4: TRC(4/88) w2600. Chao,1975. Knippers,1985. (entropy from coefficients at 298.15 K, 1 bar)"
 
 [std_liquid_density]
 value = 383.22601
 unit = "kg/m3"
 source = "owner-hysys-v15-batch1"
+grade = "single source"
 note = "convention: no liquid exists at 60 F (D26), batch1-filled.csv row 218"
 
 [costald_vstar]
 value = 0.131
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [costald_omega]
 value = 0.0882
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [z_ra]
 value = 0.2815
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [cp_ig]
@@ -87,4 +99,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [3408763.67, -13748.47903, 23.65898074, -0.002423804419, 4.43139566e-07, -4.35268339e-11, 1.775410633e-15], b = [88204.2938, -137.1278108] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C2H4: TRC(4/88) w2600. Chao,1975. Knippers,1985."

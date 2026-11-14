@@ -141,7 +141,8 @@ linear.
 ### 4.3 `fs-components`
 
 ```rust
-pub struct Sourced<T> { pub value: T, pub source: &'static str, pub note: &'static str }  // source: id in data/SOURCES.toml
+pub struct Sourced<T> { pub value: T, pub source: &'static str, pub note: &'static str, pub grade: Grade }  // source: id in data/SOURCES.toml
+pub enum Grade { Verified, SingleSource, Estimated }  // D37, D57; evidence in data/components_check.md
 pub struct Source { pub id, citation, kind, licence_class: LicenceClass, licence, obtained, accessed, url }  // all &'static str
 pub enum LicenceClass { A, B, OwnerException }
 

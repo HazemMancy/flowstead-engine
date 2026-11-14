@@ -9,36 +9,42 @@ family = "refrigerant"
 value = 102.032
 unit = "kg/kmol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid R134a (EOS TillnerRoth-JPCRD-1994)"
 
 [tc]
 value = 374.2119665849513
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid R134a (EOS TillnerRoth-JPCRD-1994)"
 
 [pc]
 value = 4059276.3737910665
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid R134a (EOS TillnerRoth-JPCRD-1994)"
 
 [omega]
 value = 0.32684
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid R134a (EOS TillnerRoth-JPCRD-1994)"
 
 [vc]
 value = 0.0001993026153642181
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid R134a (EOS TillnerRoth-JPCRD-1994)"
 
 [tb]
 value = 247.07616894214726
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid R134a (EOS TillnerRoth-JPCRD-1994)"
 
 [cp_ig]
@@ -50,4 +56,5 @@ c0 = -0.6297889999999999
 power = [[0.3770180792987904, 0.5], [0.06058548454207799, 0.75]]
 planck = []
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid R134a: ideal-gas part of EOS TillnerRoth-JPCRD-1994, converted (max deviation from CoolProp cp0 3.3e-16)"

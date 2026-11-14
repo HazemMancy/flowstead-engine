@@ -99,7 +99,8 @@ Status 2026-11-13 (task M1-5, DECISIONS D36): the TOML files are generated from 
 by `data/tools/generate_compounds.py`; 44 of the 62 are in the database; the coverage table and the 18 gaps are in
 `docs/DATA_COVERAGE.md`. The CAS numbers of the 18 compounds CoolProp does not have were typed from memory as
 identity keys and are marked to be verified against Wikidata (`data/tools/component_list.csv`, column
-`cas_origin`). A missing property is
+`cas_origin`); on 2026-11-14 each was found on the Wikidata item whose English label or alias is the compound's
+name (`data/components_check.md`, D57). A missing property is
 allowed; a property without a source is not. Compounds whose data cannot be completed from class A sources are
 reported to the owner with what is missing, not filled from a class C source.
 
@@ -249,5 +250,9 @@ Notes:
   or other allowed source is chosen.
 - Wikidata was not reachable from the cloud environment on 2026-11-13 (the owner did not allow the host); the
   script records that in the empty cells and in the manifest, and fills them on a run that can reach it.
-- Check report: `data/components_check.md`, every value that differs from the HYSYS batch-1 readout or a NIST spot
-  value by more than its stated tolerance.
+- Check report: `data/components_check.md`: (1) cross-source agreement, every independent open source that has a
+  value against the one the table uses; (2) physics consistency checks (`data/tools/dq_checks.py`); (3) the grade
+  of every value (`<column>_grade`: verified / single source / estimated); (4) every value that differs from the
+  HYSYS batch-1 readout or a NIST spot value by more than its stated tolerance; and the CAS numbers of
+  `component_list.csv` against the Wikidata items that carry them (all 62 match by name, including the 18 typed
+  from memory). DECISIONS D37, D57.
