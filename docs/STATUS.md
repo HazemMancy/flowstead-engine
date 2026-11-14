@@ -5,21 +5,23 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 2. M2-1 and M2-2 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
+- **Phase:** milestone 2. M2-1 to M2-3 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
-- **Last session (2026-11-13 to 14, [Opus]):** M1-7 to M1-10 (D40 to D43), M2-1 (D44) and M2-2: ln phi,
-  residual and derived properties, `phase_props`; V008 to V018 complete; V006 (b) runs (D45).
-- **Passing:** `validation/REPORT.md`: 31 case files, 335 checks, 332 pass, 0 blocking failures, 0 not run.
-  Milestone 2: 118 of 118 (V008 to V018 exact at 1e-8, accuracy inside every band). V006 (b) run 1 (HYSYS
-  constants) passes. V001 (85 vectors, both directions); V002 to V004 (worst +0.35 %, propane, within the 1 % band for
+- **Last session (2026-11-14, [Fable]):** M2-3: derivatives through the reduced Helmholtz function; V019 and
+  V020 run on 1500 random states; two numerical corrections to THERMO-DESIGN and four to the tests (D46).
+- **Passing:** `validation/REPORT.md`: 33 case files, 354 checks, 351 pass, 0 blocking failures, 0 not run.
+  Milestone 2: 137 of 137 (V008 to V018 exact at 1e-8, accuracy inside every band; V019, V020). M2-3: Helmholtz
+  route against the closed forms 1e-12 at the V008 to V018 states with no allowance, 1.3e-14 on 1500 random states
+  (rule in D46); F derivatives against differences 2.7e-8 (first), 6.1e-8 (second); at (T, P) 9.9e-7 (band 1e-6,
+  close); Gibbs-Duhem 5.9e-13; symmetry 1.3e-12. V006 (b) run 1 (HYSYS constants) passes. V001 (85 vectors, both directions); V002 to V004 (worst +0.35 %, propane, within the 1 % band for
   fitted Cp); V005 (worst 3.3e-12 normalised); V006 (a) (exact); V007 (worst 1.8e-9 relative). Engine tests also:
   NASA's own closed form over 34 compounds (0.043 J/mol, 3e-6 J/(mol K)); HYSYS methane entropy at 25 C, 1 kPa
   within 0.001. WebBook against CoolProp, 10 values: 8 within 1e-7, V011 Z 5.9e-6 (gas constant), V021 propane
   P_sat 1.5e-6 (two implementations), D42. fmt, clippy clean; wasm32 build passes. CI green for M1-8 incl. the
   `validate` job (runs 43514185366, 43514188730) and M1-9 (43521082303, 43521085407). M1-10: n-decane rebuilt
   from NBP, SG, MW: Kesler-Lee Tc -0.27 %, Pc -2.68 %, omega +0.003; Twu +0.24 %, +1.08 %, -0.007 (D43 table).
-  CI green for M1-10 (43522060705, 43522066013) and M2-1 (43557684162, 43557685051); CI of the M2-2 commit:
-  check at the start of the next session.
+  CI green for M1-10 (43522060705, 43522066013) M2-1 (43557684162, 43557685051) and M2-2 (43577768139, 43577769001); CI of the M2-3 commit: check at the start
+  of the next session.
 - **Failing:** blocking: nothing. Non-blocking: V006 (b) run 2 (database constants), liquid water entropy 53.736
   against 53.70 ± 0.01 J/(mol K) and 2982.8 against 2981 ± 1 J/(kg K): the constants alone (D45). M1-10 deviations, pinned by tests (D43): Riazi-Daubert omega for n-decane
   -0.047 (Lee-Kesler) / -0.054 (Edmister), band 0.03; Kesler-Lee MW from Tb and SG +7.9 % (suspected coefficient,
@@ -27,17 +29,16 @@ Update it at the end of every session.
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
-- **Not validated:** derivatives through the Helmholtz function (M2-3), liquid density methods (M2-4); no flash yet.
+- **Not validated:** liquid density methods and V020 item 11, volume translation (M2-4); no flash yet.
 - **Waiting for the owner:** Q12 (the 18 gaps; allow `query.wikidata.org` and `www.wikidata.org` in the environment
-  settings); D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); the Kesler-Lee 1976 and Riazi-Daubert papers for M2-7; HYSYS batch 2 (R7, R8, R9); the thermophys species list; the five papers for M2-7 and H-4.
+  settings); D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); D46 test amendments to note; the Kesler-Lee 1976 and Riazi-Daubert papers for M2-7; HYSYS batch 2 (R7, R8, R9); the thermophys species list; the five papers for M2-7 and H-4.
 
 ## Next step
 
-**[Fable] M2-3** (derivatives through the reduced Helmholtz function; must reproduce M2-2's closed forms to 1e-12)
-needs a Fable session. Meanwhile, [Opus]: M2-4 (volume shift, COSTALD, Rackett), M2-5 (phase label, `Prop`), M2-6
-(benchmarks), M2-7 (literature constants; Kesler-Lee MW first; needs the papers), the Kesler-Lee Cp of
-hypotheticals, and the k_ij data. DQ-1 to DQ-4 can be interleaved. Small follow-up any time: V033 and V034 (HYSYS ideal-gas
-H, Cp, S of six compounds) as case files, since their targets now exist. The next [Fable] task is M2-3.
+**[Opus] M2-4** (volume shift, COSTALD, Rackett; V020 item 11), then M2-5 (phase label, `Prop`), M2-6 (benchmarks),
+M2-7 (literature constants; Kesler-Lee MW first; needs the papers), the Kesler-Lee Cp of hypotheticals, and the
+k_ij data. DQ-1 to DQ-4 can be interleaved. Small follow-up any time: V033 and V034 (HYSYS ideal-gas
+H, Cp, S of six compounds) as case files, since their targets now exist. The next [Fable] task is M3-2.
 
 ## Data quality tasks (D37)
 
@@ -69,7 +70,7 @@ H, Cp, S of six compounds) as case files, since their targets now exist. The nex
 |---|---|---|---|
 | M2-1 | [Opus] | **Done 2026-11-14 (D44); V008, V010 to V016 Z pass, V017, V018 too.** `CubicEos`: parameters, alpha and its derivatives (incl. `WaterAlpha` of THERMO-DESIGN 1.2, switch on Tr, discontinuity kept), mixing rules with `k_ij(T)` (THERMO-DESIGN 1.1 to 1.4), cubic solution, root selection (1.6) | V008, V010 to V016 `Z` values pass |
 | M2-2 | [Opus] | **Done 2026-11-14 (D45).** Closed-form `ln phi` (section 2) and closed-form residual H, S, Cv, Cp (3.6); `phase_props` with Cp, Cv, speed of sound, Joule-Thomson (section 4) | V008 to V018 exact and accuracy checks pass |
-| M2-3 | [Fable] | Derivatives through the reduced Helmholtz function (THERMO-DESIGN 3.1 to 3.5): `eval_with_derivs`, `pressure`; must reproduce M2-2's closed forms to 1e-12 | V019 and V020 pass |
+| M2-3 | [Fable] | **Done 2026-11-14 (D46); V020 item 11 waits for M2-4.** Derivatives through the reduced Helmholtz function (THERMO-DESIGN 3.1 to 3.5): `eval_with_derivs`, `pressure`; must reproduce M2-2's closed forms to 1e-12 | V019 and V020 pass |
 | M2-4 | [Opus] | Volume translation (4.3) and COSTALD (4.4), Rackett; liquid density method switch and the blend near Tr = 0.95 | V021 liquid-density checks pass; identity 11 of THERMO-DESIGN 12 |
 | M2-5 | [Opus] | Phase label (4.5) and the rules of 4.1 for where a property is reported (`Prop`) | unit tests on the label for the states of V008 to V015 and V021 |
 | M2-6 | [Opus] | Criterion benchmarks: `eval` and `eval_with_derivs` for 5, 12, 30 components | numbers recorded in STATUS |
@@ -161,3 +162,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-13 | [Opus] | M1-10: hypothetical components, four correlations, method per property; n-decane check (D43). |
 | 2026-11-14 | [Opus] | M2-1: cubic EOS (PR, PR78, SRK), water alpha, k_ij(T), root selection; Z of V008 to V018 pass (D44). |
 | 2026-11-14 | [Opus] | M2-2: ln phi, residual and derived properties, phase_props; V008 to V018 pass; V006 (b) run 1 passes (D45). |
+| 2026-11-14 | [Fable] | M2-3: Helmholtz-function derivatives; closed forms reproduced to 1e-12; V019, V020 pass on 1500 random states (D46). |

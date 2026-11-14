@@ -1,0 +1,89 @@
+{
+  "id": "V020",
+  "title": "Limits and consistency: closed-form Gibbs energy, 1 Pa, pure-fluid limit, component order",
+  "milestone": 2,
+  "target": "thermo.limits",
+  "input": {
+    "states": 500,
+    "seed": 20261114
+  },
+  "checks": [
+    {
+      "path": "sum x ln phi against the closed form worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "thermodynamic identity (THERMO-DESIGN section 12)",
+      "tolReason": "item 1, closed form of section 1.6"
+    },
+    {
+      "path": "1 Pa: Z - 1 against the second virial term worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.001
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "second virial limit of the cubic (VALIDATION V020, amended 2026-11-14)",
+      "tolReason": "the next virial term is of relative order A + B, below 1e-4 at 1 Pa"
+    },
+    {
+      "path": "1 Pa: ln phi against the second virial term worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.001
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "second virial limit of the cubic (VALIDATION V020, amended 2026-11-14)",
+      "tolReason": "as Z - 1"
+    },
+    {
+      "path": "1 Pa: H^r against the second virial term worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.001
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "second virial limit of the cubic (VALIDATION V020, amended 2026-11-14)",
+      "tolReason": "as Z - 1"
+    },
+    {
+      "path": "pure-fluid limit worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "thermodynamic identity (THERMO-DESIGN section 12)",
+      "tolReason": "item 7: x_1 = 1 - 1e-13 gives the pure results to 1e-9"
+    },
+    {
+      "path": "component order worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "thermodynamic identity (THERMO-DESIGN section 12)",
+      "tolReason": "item 8: 1e-12 (summation order changes the last bits)"
+    },
+    {
+      "path": "states",
+      "expected": 1500.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the case input",
+      "tolReason": "500 states for each of PR, PR78, SRK"
+    }
+  ]
+}

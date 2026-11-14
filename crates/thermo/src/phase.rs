@@ -44,15 +44,12 @@ pub struct Residual {
     pub dp_dv_t: f64,
 }
 
-/// L / B of THERMO-DESIGN 2, with the series for small B (ideal-gas limit).
+/// L / B of THERMO-DESIGN 2. The logarithm is taken as ln_1p((d1 - d2) B / (Z + d2 B)): the same number as
+/// ln((Z + d1 B) / (Z + d2 B)) without its loss of precision when B is small (a relative error of eps / B, found
+/// in task M2-3 against the Helmholtz route; D46). No separate series is needed for the ideal-gas limit.
 fn l_over_b(z: f64, b: f64, d1: f64, d2: f64) -> f64 {
-    if b < 1e-10 {
-        let (u, w) = (d1 + d2, d1 * d2);
-        let r = b / z;
-        (1.0 - 0.5 * u * r + (u * u - w) / 3.0 * r * r) / z
-    } else {
-        math::ln((z + d1 * b) / (z + d2 * b)) / ((d1 - d2) * b)
-    }
+    let dd = d1 - d2;
+    math::ln_1p(dd * b / (z + d2 * b)) / (dd * b)
 }
 
 impl CubicEos {

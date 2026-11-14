@@ -8,6 +8,7 @@
 //! can compare it with the committed file.
 
 pub mod case;
+pub mod identities;
 pub mod targets;
 
 use case::{Case, Check, Tier};

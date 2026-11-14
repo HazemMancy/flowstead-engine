@@ -8,7 +8,7 @@
 
 use crate::ThermoError;
 use fs_components::{ComponentSet, Family};
-use fs_numerics::{RootTol, brent, consts::R, cubic_real_roots, math};
+use fs_numerics::{DenseMatrix, RootTol, brent, consts::R, cubic_real_roots, math};
 
 const SQRT2: f64 = core::f64::consts::SQRT_2;
 
@@ -193,6 +193,8 @@ pub struct Mixture {
     pub b: f64,
     /// sum_j x_j a_ij, per component.
     pub a_i: Vec<f64>,
+    /// sum_j x_j da_ij/dT, per component (for the derivatives of task M2-3).
+    pub da_i_dt: Vec<f64>,
     /// b_i, per component.
     pub b_i: Vec<f64>,
 }
@@ -303,6 +305,47 @@ impl CubicEos {
         self.consts.is_empty()
     }
 
+    /// The constants of component i.
+    pub fn constants(&self, i: usize) -> CubicConstants {
+        self.consts[i]
+    }
+
+    /// The same model with its components in another order: `order[k]` is the old index of new component k
+    /// (k_ij follow). For the component-order identity (THERMO-DESIGN 12 item 8).
+    pub fn permuted(&self, order: &[usize]) -> Result<Self, ThermoError> {
+        let n = self.len();
+        let mut seen = vec![false; n];
+        for &i in order {
+            if i >= n || seen[i] {
+                return Err(ThermoError::InvalidInput {
+                    what: "component order",
+                    value: i as f64,
+                });
+            }
+            seen[i] = true;
+        }
+        if order.len() != n {
+            return Err(ThermoError::InvalidInput {
+                what: "component order length",
+                value: order.len() as f64,
+            });
+        }
+        let mut kij = KijMatrix::zero(n);
+        for (a, &i) in order.iter().enumerate() {
+            for (b, &j) in order.iter().enumerate() {
+                kij.k[a * n + b] = self.config.kij.k[i * n + j];
+            }
+        }
+        Self::new(
+            order.iter().map(|&i| self.consts[i]).collect(),
+            EosConfig {
+                family: self.config.family,
+                water_alpha: self.config.water_alpha,
+                kij,
+            },
+        )
+    }
+
     /// (d1, d2) of the family.
     pub fn d(&self) -> (f64, f64) {
         (self.d1, self.d2)
@@ -331,10 +374,16 @@ impl CubicEos {
 
     /// Mixture parameters at T and x (THERMO-DESIGN 1.3). Sums run in component order.
     pub fn mixture(&self, t: f64, x: &[f64]) -> Mixture {
+        self.mixture_with(t, x, None)
+    }
+
+    /// As [`CubicEos::mixture`], also storing a_ij in `a_ij` (n x n) when given.
+    pub(crate) fn mixture_with(&self, t: f64, x: &[f64], mut a_ij: Option<&mut DenseMatrix>) -> Mixture {
         let n = self.len();
         let pure: Vec<(f64, f64, f64)> = (0..n).map(|i| self.a_pure(i, t)).collect();
         let (mut a, mut da, mut d2a) = (0.0, 0.0, 0.0);
         let mut a_i = vec![0.0; n];
+        let mut da_i = vec![0.0; n];
         for i in 0..n {
             let (ai, dai, d2ai) = pure[i];
             for j in 0..n {
@@ -354,6 +403,10 @@ impl CubicEos {
                     )
                 };
                 a_i[i] += x[j] * aij;
+                da_i[i] += x[j] * daij;
+                if let Some(m) = a_ij.as_deref_mut() {
+                    m[(i, j)] = aij;
+                }
                 a += x[i] * x[j] * aij;
                 da += x[i] * x[j] * daij;
                 d2a += x[i] * x[j] * d2aij;
@@ -369,6 +422,7 @@ impl CubicEos {
             d2a_dt2: d2a,
             b,
             a_i,
+            da_i_dt: da_i,
             b_i: self.b.clone(),
         }
     }

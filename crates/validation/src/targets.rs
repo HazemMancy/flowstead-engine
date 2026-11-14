@@ -35,11 +35,12 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("thermo.ideal_reference_identity", thermo_ideal_reference_identity),
     ("thermo.cubic", thermo_cubic),
     ("thermo.phase_props", thermo_phase_props),
+    ("thermo.derivatives", thermo_derivatives),
+    ("thermo.limits", thermo_limits),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
 const PLANNED: &[(&str, &str)] = &[
-    ("thermo.derivatives", "M2-3"),
     ("thermo.liquid_density", "M2-4"),
     ("flash.stability", "M3-2"),
     ("flash.pt", "M3-3"),
@@ -500,4 +501,24 @@ fn thermo_phase_props(input: &Value) -> Result<Outputs, String> {
         }
     }
     Ok(out)
+}
+
+// ---- thermo.derivatives (V019) ---------------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DerivativesInput {
+    /// Random states per equation of state (PR, PR78, SRK).
+    states: u32,
+    seed: u64,
+}
+
+fn thermo_derivatives(input: &Value) -> Result<Outputs, String> {
+    let inp: DerivativesInput = parse(input)?;
+    crate::identities::derivatives(inp.states, inp.seed)
+}
+
+fn thermo_limits(input: &Value) -> Result<Outputs, String> {
+    let inp: DerivativesInput = parse(input)?;
+    crate::identities::limits(inp.states, inp.seed)
 }

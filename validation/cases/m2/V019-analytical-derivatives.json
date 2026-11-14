@@ -1,0 +1,144 @@
+{
+  "id": "V019",
+  "title": "Derivatives through the reduced Helmholtz function: PR, PR78, SRK, 500 random states each",
+  "milestone": 2,
+  "target": "thermo.derivatives",
+  "input": {
+    "states": 500,
+    "seed": 20261114
+  },
+  "checks": [
+    {
+      "path": "closed forms worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "closed forms of task M2-2 (THERMO-DESIGN 2 and 3.6)",
+      "tolReason": "STATUS M2-3: the Helmholtz route must reproduce the closed forms to 1e-12"
+    },
+    {
+      "path": "F first derivatives worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14)",
+      "tolReason": "first derivatives: 1e-6 (section 12 item 4)"
+    },
+    {
+      "path": "F second derivatives worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-05
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14)",
+      "tolReason": "second derivatives: 1e-5 (section 12 item 4)"
+    },
+    {
+      "path": "ln phi and v derivatives worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14)",
+      "tolReason": "first derivatives at T, P: 1e-6"
+    },
+    {
+      "path": "Cp^r against dH^r/dT worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14)",
+      "tolReason": "first derivative of H^r (item 5)"
+    },
+    {
+      "path": "Cv^r against dU^r/dT worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14)",
+      "tolReason": "first derivative of U^r (item 5)"
+    },
+    {
+      "path": "gibbs-duhem worst abs",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "thermodynamic identity (THERMO-DESIGN section 12)",
+      "tolReason": "Gibbs-Duhem sum below 1e-9 (V019)"
+    },
+    {
+      "path": "symmetry worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-10
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "thermodynamic identity (THERMO-DESIGN section 12)",
+      "tolReason": "symmetry of d ln phi_i / d n_j to 1e-10 (V019)"
+    },
+    {
+      "path": "sum x dlnphi/dP worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "thermodynamic identity (THERMO-DESIGN section 12)",
+      "tolReason": "item 3; same band as Gibbs-Duhem"
+    },
+    {
+      "path": "sum x dlnphi/dT worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "thermodynamic identity (THERMO-DESIGN section 12)",
+      "tolReason": "item 3; same band as Gibbs-Duhem"
+    },
+    {
+      "path": "G^r from ln phi worst rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "thermodynamic identity (THERMO-DESIGN section 12)",
+      "tolReason": "G^r = R T sum x ln phi (item 5)"
+    },
+    {
+      "path": "states",
+      "expected": 1500.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the case input",
+      "tolReason": "500 states for each of PR, PR78, SRK"
+    }
+  ]
+}

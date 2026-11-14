@@ -124,6 +124,56 @@ SRK = [("Methane", 300.0, 5e6, 0.9239109106, -0.0799379328, -831.398528, 0.91955
        ("Nitrogen", 150.0, 5e6, 0.6729442306, -0.3132027238, -1529.024063, 0.664917, 0.02)]
 
 
+def ident(path, tol, source, reason, expected=0.0):
+    return {"path": path, "expected": expected, "tol": {"abs": tol}, "tier": "identity", "blocking": True,
+            "source": source, "tolReason": reason}
+
+
+def identities():
+    """V019 and V020 (task M2-3): property checks on 500 random states per equation of state, fixed seed."""
+    inp = {"states": 500, "seed": 20261114}
+    fd = "central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14)"
+    law = "thermodynamic identity (THERMO-DESIGN section 12)"
+    write_identity("V019-analytical-derivatives.json", {
+        "id": "V019", "title": "Derivatives through the reduced Helmholtz function: PR, PR78, SRK, 500 random states each",
+        "milestone": 2, "target": "thermo.derivatives", "input": inp,
+        "checks": [
+            ident("closed forms worst rel", 1e-12, "closed forms of task M2-2 (THERMO-DESIGN 2 and 3.6)",
+                  "STATUS M2-3: the Helmholtz route must reproduce the closed forms to 1e-12"),
+            ident("F first derivatives worst rel", 1e-6, fd, "first derivatives: 1e-6 (section 12 item 4)"),
+            ident("F second derivatives worst rel", 1e-5, fd, "second derivatives: 1e-5 (section 12 item 4)"),
+            ident("ln phi and v derivatives worst rel", 1e-6, fd, "first derivatives at T, P: 1e-6"),
+            ident("Cp^r against dH^r/dT worst rel", 1e-6, fd, "first derivative of H^r (item 5)"),
+            ident("Cv^r against dU^r/dT worst rel", 1e-6, fd, "first derivative of U^r (item 5)"),
+            ident("gibbs-duhem worst abs", 1e-9, law, "Gibbs-Duhem sum below 1e-9 (V019)"),
+            ident("symmetry worst rel", 1e-10, law, "symmetry of d ln phi_i / d n_j to 1e-10 (V019)"),
+            ident("sum x dlnphi/dP worst rel", 1e-9, law, "item 3; same band as Gibbs-Duhem"),
+            ident("sum x dlnphi/dT worst rel", 1e-9, law, "item 3; same band as Gibbs-Duhem"),
+            ident("G^r from ln phi worst rel", 1e-9, law, "G^r = R T sum x ln phi (item 5)"),
+            ident("states", 0.0, "the case input", "500 states for each of PR, PR78, SRK", expected=1500.0),
+        ]})
+    virial = "second virial limit of the cubic (VALIDATION V020, amended 2026-11-14)"
+    write_identity("V020-limits.json", {
+        "id": "V020", "title": "Limits and consistency: closed-form Gibbs energy, 1 Pa, pure-fluid limit, component order",
+        "milestone": 2, "target": "thermo.limits", "input": inp,
+        "checks": [
+            ident("sum x ln phi against the closed form worst rel", 1e-12, law, "item 1, closed form of section 1.6"),
+            ident("1 Pa: Z - 1 against the second virial term worst rel", 1e-3, virial,
+                  "the next virial term is of relative order A + B, below 1e-4 at 1 Pa"),
+            ident("1 Pa: ln phi against the second virial term worst rel", 1e-3, virial, "as Z - 1"),
+            ident("1 Pa: H^r against the second virial term worst rel", 1e-3, virial, "as Z - 1"),
+            ident("pure-fluid limit worst rel", 1e-9, law, "item 7: x_1 = 1 - 1e-13 gives the pure results to 1e-9"),
+            ident("component order worst rel", 1e-12, law, "item 8: 1e-12 (summation order changes the last bits)"),
+            ident("states", 0.0, "the case input", "500 states for each of PR, PR78, SRK", expected=1500.0),
+        ]})
+
+
+def write_identity(fname, c):
+    with open(os.path.join(OUT, fname), "w", encoding="utf-8") as fh:
+        json.dump(c, fh, indent=2)
+        fh.write("\n")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for old in os.listdir(OUT):
@@ -166,6 +216,7 @@ def main():
              f"{eos}, lean natural gas, 313.15 K, 7.0 MPa: Z, density, H^r", eos, lean, x, 313.15, 7.0e6,
              [exact("z", z, eos), derived_exact("density", rho, eos, 8)] + extra
              + [chk("z", 0.878833, "accuracy", GERG, why, tol), chk("density", 56.3042, "accuracy", GERG, why, tol)])
+    identities()
     print(f"case files written to {os.path.relpath(OUT, ROOT)}")
 
 

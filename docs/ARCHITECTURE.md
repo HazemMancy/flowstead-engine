@@ -242,7 +242,9 @@ pub struct CubicEos { /* components, config, per-component critical constants an
 //   { z, v, A, B, n_roots, root, mixture }. M2-2 (D45): CubicEos::{ln_phi, eval -> PhaseEval, residual_of,
 //   residual -> Residual}; derived(T, v, &Residual, cp0, M) -> Derived; CubicPackage { set, eos, basis }
 //   ::phase_props(T, P, x, RootChoice) -> PhaseProps (plain f64; Prop and the 4.1 rules are M2-5). The
-//   ThermoModel trait is introduced when the flash needs it (M3), with eval_with_derivs (M2-3).
+//   ThermoModel trait is introduced when the flash needs it (M3). M2-3 (D46): CubicEos::{helmholtz(T, V, n)
+//   -> Helmholtz { f, f_t, f_v, f_n, f_tt, f_tv, f_vv, f_nt, f_nv, f_nn }, pressure(T, V, n) -> PressureEval
+//   { p, dp_dv, dp_dt, dp_dn }, eval_with_derivs -> (PhaseEval, PhaseDerivs), residual_via_helmholtz}.
 
 /// Everything a flash needs from one phase evaluation. Vectors have length = number of components.
 pub struct PhaseEval {

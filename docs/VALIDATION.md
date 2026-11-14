@@ -7,7 +7,7 @@ every value: ours, reference, difference, pass or fail.
 Current state (2026-11-13): passing in the engine's tests: V001 (units), V002 to V005 and V006 (a) (ideal gas, task
 M1-6), V007 (IAPWS-IF97 Region 4, task M1-7). Since task M1-8 these run as case files through `fs-validate`
 (`validation/cases/m1/`, written by `validation/tools/make_cases_m1.py`) and the result is `validation/REPORT.md`;
-Since task M2-2, V006 (b) runs in two parts (run 1 with HYSYS's constants, blocking; run 2 with the engine's
+Since task M2-3, V019 and V020 (items 1, 6, 7, 8) run on 1500 random states. Since task M2-2, V006 (b) runs in two parts (run 1 with HYSYS's constants, blocking; run 2 with the engine's
 database, reported), and V008 to V018 run in full (exact and accuracy) as `validation/cases/m2/` (written by
 `validation/tools/make_cases_m2.py`). Every other case waits for the code it tests.
 Reference values below are final unless marked "awaiting".
@@ -114,8 +114,10 @@ One JSON file per case in `validation/cases/<milestone>/<id>-<slug>.json`:
   input, components by database name with optional tc, pc, omega, molarMass (kg/kmol) and water overrides, optional
   `cp0`, `model.waterAlpha` PR1980, PR1980_HYSYS or Soave; paths `z`, `v`, `n_roots`, `ln_phi[i]`, `h_res`, `s_res`,
   `g_res`, `cp_res`, `cv_res`, and where the data allow `molar_mass`, `density`, `cp`, `cv`, `speed_of_sound`,
-  `joule_thomson`, `h`, `s` (HYSYS-compatible basis), `h_mass`, `s_mass`). Planned, reported "not run (target
-  arrives with <task>)": `thermo.derivatives` (M2-3), `thermo.liquid_density` (M2-4), `flash.stability` (M3-2), `flash.pt` (M3-3),
+  `joule_thomson`, `h`, `s` (HYSYS-compatible basis), `h_mass`, `s_mass`), `thermo.derivatives` and
+  `thermo.limits` (task M2-3: `states` per equation of state and `seed`; paths are the worst deviation of each
+  group, expected 0). Planned, reported "not run (target
+  arrives with <task>)": `thermo.liquid_density` (M2-4), `flash.stability` (M3-2), `flash.pt` (M3-3),
   `flash.p_vf` and `flash.t_vf` (M3-4), `flash.envelope` (M3-5), `flash.ph` and `flash.ps` (M3-6), `api.solve`
   (M3-7; input is then a Flowstead flowsheet). Any other name is refused. Numbers in paths use the shortest
   round-trip form (`200`, `298.15`, `100000`). Values are SI.
@@ -294,10 +296,21 @@ within about 0.3 % of it. The report shows the number; a larger gap is investiga
 PR78 and SRK: 500 random states (2 to 12 components, 100 to 800 K, 1e3 to 1e8 Pa, fixed seed). Every analytical
 derivative against central differences: 1e-6 relative for first derivatives, 1e-5 for second. Gibbs-Duhem sum
 below 1e-9. Symmetry of `d ln phi_i / d n_j` to 1e-10 relative.
+*Amended 2026-11-14 (task M2-3, D46):* also the closed forms of M2-2 against the Helmholtz route, 1e-12. The
+difference quotients follow THERMO-DESIGN section 12 item 4 as amended (step in V relative to V - B; `dv/dP` with a
+volume-based pressure step; rounding noise of `ln phi` quotients not counted), and a property that is a small
+difference of terms of size R or R T (H^r, S^r, Cp^r near the ideal-gas limit) is compared above 16 ulp of those
+terms. Compounds are drawn from the database (44), compositions random, P log-uniform, seed 20261114. Result:
+closed forms 1.3e-14; first derivatives of F 2.7e-8, second 6.1e-8; derivatives at (T, P) 9.9e-7 (band 1e-6);
+Gibbs-Duhem 5.9e-13; symmetry 1.3e-12.
 
 **V020. Limits and consistency.** Tier: identity. THERMO-DESIGN section 12 items 1, 6, 7, 8, 11: closed-form Gibbs
 energy; ideal-gas limit at 1 Pa (`|Z - 1| < 1e-6`); pure-fluid limit of a mixture (1e-9); component-order
 invariance (1e-12); volume translation leaves K-values and entropy unchanged.
+*Amended 2026-11-14 (task M2-3, D46):* the 1 Pa test is the second-virial limit (THERMO-DESIGN section 12 item 6
+as amended), 1e-3 relative; the bound `|Z - 1| < 1e-6` is false for cold heavy mixtures (worst -1.1e-5). Items 1,
+6, 7 and 8 run and pass (closed-form Gibbs energy 1.1e-13; virial limits 2.9e-5; pure-fluid limit 2.7e-11;
+component order 1.4e-14); item 11 (volume translation) arrives with task M2-4.
 
 ### Milestone 3: saturation, stability, flashes, envelope
 

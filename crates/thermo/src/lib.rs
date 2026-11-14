@@ -6,12 +6,14 @@
 //! ([`ideal`], task M1-6); milestone 2 the cubic equations of state ([`cubic`], task M2-1 onwards).
 
 pub mod cubic;
+pub mod helmholtz;
 pub mod ideal;
 pub mod phase;
 
 pub use cubic::{
     CubicConstants, CubicEos, CubicState, EosConfig, EosFamily, KijMatrix, Mixture, RootChoice, WaterAlpha,
 };
+pub use helmholtz::{Helmholtz, PhaseDerivs, PressureEval};
 pub use phase::{CubicPackage, Derived, PhaseEval, PhaseProps, Residual, derived};
 
 use core::fmt;

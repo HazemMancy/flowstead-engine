@@ -599,3 +599,30 @@ S^r) and V018 (Z, density, H^r, molar mass) pass at 1e-8 against the reference s
 1e-7, and the other printed PR values to their digits. All accuracy checks of V009 to V015 and V018 are inside
 their bands (118 milestone-2 checks, all pass). G^r = R T sum x ln phi, Gibbs-Duhem and the P -> 0 limit hold.
 H-1's reproduction of V006 (b) (VALIDATION 8.5 item 6) is matched within 2 J/mol and 0.005 J/(mol K).
+
+## D46. Derivatives through the reduced Helmholtz function (task M2-3, 2026-11-14)
+
+**Decision.** `fs_thermo::helmholtz` implements THERMO-DESIGN 3.1 to 3.5: `helmholtz(T, V, n)` (F and all first
+and second derivatives, extensive), `pressure(T, V, n)`, `eval_with_derivs(T, P, x, root)` (ln phi and its T, P
+and composition derivatives, dv/dT, dv/dP) and `residual_via_helmholtz`. `phase` (M2-2) stays as the independent
+closed form.
+**Changes to the design, made here and written into THERMO-DESIGN.** (1) Section 3.2's `f_B`, `f_BB` and `f_VV`
+are exact but subtract nearly equal numbers at small B/V (up to 1e-4 relative in `f_BB` for a gas at 1 kPa). The
+code uses cancellation-free forms and a power series for `phi(B/V)` below 0.02. (2) Section 2's logarithm is
+taken with `ln_1p`. The M2-2 closed form lost `eps / B` (5e-12 at 1 kPa), found because the two routes disagreed.
+The small-B series is no longer needed. M2-2's validated values are unchanged at their tolerances.
+**Changes to the tests (VALIDATION V019, V020; THERMO-DESIGN 12 items 4 and 6).** The analytical derivatives were
+not at fault in any of them; the references were. (a) The step in V is relative to V - B. (b) `dv/dP` uses a
+pressure step sized by the bulk modulus. (c) A difference quotient of `ln phi`, and a residual property that is a
+small difference of terms of size R or R T, count only above 16 ulp of those terms. (d) The 1 Pa limit is the
+second-virial limit, since `|Z - 1| < 1e-6` is false for cold heavy mixtures.
+**What "reproduce to 1e-12" means.** At the states of V008 to V018, for PR, PR78 and SRK, every quantity (ln phi,
+H^r, S^r, G^r, Cv^r, Cp^r, dP/dT, dP/dv, P) agrees to 1e-12 relative with no allowance. On 1500 random states the
+worst is 1.3e-14 with allowance (c), and P(T, v) is taken relative to the repulsive term R T / (v - b). Without (c)
+the worst is 6e-12, at 1 kPa, in properties about 1e-4 of R.
+**Check.** V019 and V020 in `validation/REPORT.md`, 500 states for each of PR, PR78 and SRK, seed 20261114. First
+derivatives of F are within 2.7e-8 and second within 6.1e-8. Derivatives at (T, P) are within 9.9e-7, close to
+their 1e-6 band; the largest contributions come from differencing, not from the derivatives. Gibbs-Duhem holds to
+5.9e-13 and symmetry to 1.3e-12; the sum rules and G^r hold to 1.4e-10. Euler homogeneity holds, and the water
+alpha switch is one-sided.
+**Open.** V020 item 11 (volume translation) belongs to M2-4.

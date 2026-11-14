@@ -192,9 +192,10 @@ ln(phi_i) = (b_i / b)(Z - 1) - ln(Z - B) - (A / B) (2 sum_j x_j a_ij / a - b_i /
 
 For SRK `d1 - d2 = 1` and `L = ln(1 + B/Z)`. For PR `d1 - d2 = 2 sqrt(2)`.
 
-Numerical note: when `B -> 0` (ideal-gas limit, `P -> 0`) `L / B -> 1 / Z` and `ln(phi_i) -> 0`. For `B < 1e-10`
-use the series `L = (B/Z) [1 - (u/2)(B/Z) + ((u^2 - w)/3)(B/Z)^2]`, where `u = d1 + d2`, `w = d1 d2`
-(expansion of the logarithm; the next term is of order `(B/Z)^4`).
+Numerical note (amended 2026-11-14, D46): evaluate the logarithm as `ln_1p((d1 - d2) B / (Z + d2 B))`. Written as
+`ln((Z + d1 B) / (Z + d2 B))` it loses a relative `eps / B` when `B` is small (5e-12 at `B = 4e-5`, found by
+comparing with section 3). With `ln_1p` no series is needed for the ideal-gas limit (`L / B -> 1 / Z`,
+`ln(phi_i) -> 0`); the series first given here for `B < 1e-10` is dropped.
 
 Check values (PR, methane, Tc 190.564 K, Pc 4.5992 MPa, w 0.01142, 300 K, 5 MPa): `Z = 0.9018278227`,
 `ln(phi) = -0.1038378299`.
@@ -248,6 +249,24 @@ F_nn = F_nT = F_nD = F_DD = 0
 ```
 
 (`f` is homogeneous of degree -1 in `(V, B)`; the relations for `f_B`, `f_BV`, `f_BB` follow from Euler's theorem.)
+
+Numerical form (added 2026-11-14 by task M2-3, D46). The expressions above are exact but three of them subtract
+nearly equal numbers when `eps = B/V` is small (a gas at low pressure): `f_B` loses a relative `eps^-1`, `f_BB`
+`eps^-2`, and `f_VV` as written `eps^-1`. Implement instead, with `p1 = V + d1 B`, `p2 = V + d2 B`, `u = d1 + d2`,
+`w = d1 d2`:
+
+```
+g    = ln_1p(-eps)
+f_VV = (p1 + p2) / (R p1^2 p2^2)
+f_BV = (u V + 2 w B) / (R p1^2 p2^2)
+f    = phi(eps) / (R V),   f_B = phi'(eps) / (R V^2),   f_BB = phi''(eps) / (R V^3)
+phi(eps) = ln((1 + d1 eps) / (1 + d2 eps)) / ((d1 - d2) eps)
+         = sum_k (-1)^k s_k eps^k / (k + 1),   s_0 = 1, s_1 = u, s_k = u s_(k-1) - w s_(k-2)
+```
+
+For `eps < 0.02` use the series (24 terms; `|d1 eps| < 0.05`) for `phi`, `phi'`, `phi''`; above it the closed
+forms `phi' = -(phi - 1/q) / eps`, `phi'' = -(2 phi' + (u + 2 w eps) / q^2) / eps`, `q = (1 + d1 eps)(1 + d2 eps)`
+(the Euler relations in these variables; at `eps = 0.02` they lose 1e-14 and 3e-13). The two join to 1e-11.
 
 ### 3.3 Composition and temperature derivatives of B and D
 
@@ -975,9 +994,18 @@ For random compositions (2 to 12 components drawn from the database), `T` in 100
 2. Gibbs-Duhem: `sum_i x_i (d ln phi_i / d n_j) = 0` for every `j`; the matrix is symmetric (relative 1e-9).
 3. `sum_i x_i d ln phi_i/dP = (Z - 1)/P`; `sum_i x_i d ln phi_i/dT = -H^r / (R T^2)`.
 4. Every analytical derivative of section 3 against a central finite difference with step `1e-5 * max(|x|, 1e-3)`:
-   relative agreement 1e-6 (first derivatives), 1e-5 (second).
+   relative agreement 1e-6 (first derivatives), 1e-5 (second). Amended 2026-11-14 (D46), because the difference
+   quotient, not the derivative, was wrong in three situations: the step in `V` is `1e-5 (V - B)` (for a compressed
+   liquid `1e-5 V` is not small against the free volume); `dv/dP` is differenced with a pressure step that changes
+   `v` by about 1e-5 relative, at most `P / 2`; a quotient of `ln phi` at `(T, P)` counts only above its rounding
+   noise `16 ulp(1) / (2 h)` (`ln phi` carries the rounding of `Z` whatever its own size). Deviations are relative
+   to the larger of the value and the largest element of its vector or matrix.
 5. `G^r = H^r - T S^r`; `Cp^r = dH^r/dT|P` and `Cv^r` against finite differences.
-6. Ideal-gas limit: `P -> 1 Pa`: `|Z - 1| < 1e-6`, `|ln phi_i| < 1e-6`, `|H^r| < 1e-2 J/mol`.
+6. Ideal-gas limit at `P = 1 Pa`. Amended 2026-11-14 (D46): the fixed bounds first written here (`|Z - 1| < 1e-6`,
+   `|ln phi_i| < 1e-6`, `|H^r| < 1e-2 J/mol`) do not hold for cold, heavy mixtures (the worst of 1500 random
+   states has `Z - 1 = -1.1e-5`: `A` is not small at 100 K). The test is the second-virial limit, within 1e-3
+   relative: `Z - 1 = B - A`; `ln phi_i = (b_i - (2 sum_j x_j a_ij - a) / (R T)) P / (R T)`;
+   `H^r = P (b - 2 a / (R T) + T a' / (R T))`.
 7. Pure-fluid limit: a mixture with `x_1 = 1 - 1e-13` gives the pure-component results to 1e-9.
 8. Component-order invariance: permuting the component order permutes the results. (Exact equality is not
    required: summation order changes the last bits. Agreement 1e-12 relative. The determinism rule applies to the
