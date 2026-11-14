@@ -702,3 +702,52 @@ alkyl-naphthenes (the Q12 gaps), and the fraction values are generalized average
 MW as well, pending the owner. For the owner to choose: keep Kesler-Lee; or Riazi-Daubert 1987 for MW (best on
 fractions, the main use of hypotheticals; worst on naphthenes); or Twu (best on pure compounds).
 
+
+## D49. M2-4: volume translation, COSTALD, Rackett; constants checked against the papers (2026-11-14)
+
+**Done.** `fs-thermo::density`: COSTALD saturated volume [HT79] with mixing rules Aa, compressed liquid [T82] with
+the generalized Riedel saturation pressure of the mixture, Rackett (Spencer-Danner form) for one component,
+Peneloux volume shift. `CubicPackage` carries `liquid_density` (default COSTALD, D8) and `volume_shift` (default
+none); `CubicPackage::new` sets the defaults. The liquid method applies to the liquid root (the smallest of several
+real roots, or `RootChoice::Liquid`); a single root counts as vapour until the label of THERMO-DESIGN 4.5 (M2-5).
+D9 blend between `Tr_m` 0.90 and 0.95, EOS above, with notes. A shift `c` changes `v` by `-c`, `H` and `G` by
+`-c P`, `ln phi_i` by `-c_i P / (R T)`, and through `v` the speed of sound and the Joule-Thomson coefficient (4.3
+named the speed of sound only; Joule-Thomson follows from the same `H`); `U = H - P v` and `S`, `Cp`, `Cv` are
+unchanged. COSTALD changes only the reported liquid volume and density; `U` uses the EOS volume.
+**Papers read (owner's folder, D48 item 7).**
+- Hankinson and Thomson, AIChE J. 25 (1979) 653: Table 2 (a to h) agrees with THERMO-DESIGN 4.4 digit for digit;
+  Eq. 18 denominator `Tr - 1.00001`, ranges 0.25 to 0.95 and 0.25 to 1.0; mixing rules Aa (Eqs. 19 to 21, 24)
+  agree. Water V* 43.5669 cm3/mol, omega_SRK -0.65445 (p. 658). Generalized V* Eq. 26 with Table 8; only the
+  "All hydrocarbons" (0.2851686, -0.06379110, 0.01379173) and "Condensable gases" (0.2828447, -0.1183987,
+  0.1050570) rows are unambiguous in the text layer of the copy read; the form `V* = (R Tc / Pc)(a + b w + c w^2)`
+  is confirmed by propane (0.1995 against Table 6's 0.2000 L/mol). The SDR Rackett exponent `1 + (1 - Tr)^(2/7)`
+  is confirmed by Table 1 (1.938 at Tr 0.2, 1.8642 at 0.4).
+- Thomson, Brobst and Hankinson, AIChE J. 28 (1982) 671: the Table 1 values (-9.070217, 62.45326, -135.1102,
+  4.79594, 0.250047, 1.14188, 0.0861488, 0.0344483), Eqs. 17, 18 and the Riedel Eqs. 19 to 23 are in the text
+  layer; Eq. 5 (Tait form) and the letter of each of the first four values are not legible there. Resolved
+  numerically: of the 24 assignments of a, b, d, f, only a = -9.070217, b = 62.45326, d = -135.1102, f = 4.79594
+  reproduces compressed propane, n-heptane, n-octane (CoolProp 8.0.0, Tr 0.5 to 0.85, 10 to 60 MPa) to 0.6 to 0.7 %
+  (paper: 0.45 %); the next best is 1.1 to 2.8 %. The Riedel form reproduces log10 Pr(0.7) = -1 - w (test).
+  **For the owner:** confirm the four letters and Eq. 5 against the printed page (p. 672, 673).
+- Peneloux, Rauzy and Freze, Fluid Phase Equilib. 8 (1982) 7: Eq. 8 `c = 0.40768 (R Tc / Pc)(0.29441 - Z_RA)`
+  agrees with THERMO-DESIGN 4.3; sign convention `v = v_EOS - sum x_i c_i` agrees. Yamada-Gunn
+  `Z_RA = 0.29056 - 0.08775 w` follows from the paper's RKSc3 form `0.00385 + 0.08775 w` (p. 11). Yamada and Gunn
+  (1973) is not in the folder; Gunn and Yamada, AIChE J. 17 (1971) 1341 (received 2026-11-14) is a different
+  correlation (scaling volume; Zsc = 0.2920 - 0.0967 w, Eq. 7) and does not contain it. One witness: original not
+  seen; taken from [P82].
+**Not checked, so not in code.** The Peng-Robinson shift constants 0.50033 and 0.25969 [PCS14]: the folder's
+full-text search does not find them in the Pedersen book (2024 edition; the design cites the 2014 one). PR shifts
+need `c_i` given explicitly; `VolumeShift::peneloux_srk_estimated` is SRK only. Rackett mixing rules (Spencer and
+Danner 1973; not in the folder; [HT79] reports they lose Z_RA's accuracy): Rackett refuses mixtures.
+**Data not entered.** The database has no V*, omega_SRK or Z_RA. [HT79] Table 6 (V*, omega_SRK, Z_RA for 200
+compounds) is scrambled in the text layer of the copy read and was not entered; `costald_estimate` uses Eq. 26
+(hydrocarbon families: "All hydrocarbons"; acid gases and inerts: "Condensable gases"), omega_SRK = database
+omega, marked estimated with a note; other families fall back to the EOS volume with a note. Entering Table 6 is a
+data task (DQ list) once a legible copy is read.
+**Checks.** V021 (new case file, `thermo.liquid_density`): EOS liquid 508.654 kg/m3 to 2.0e-7; COSTALD 490.81
+against 489.447, +0.28 % (band 0.5 %; Table 6's V* would give +0.05 %). Compressed liquids against CoolProp
+(test, band 2.5 % from [HT79] Table 8's 1.89 % for the generalized V*): propane +0.79, +0.85, +0.32 %; n-heptane
++0.09, -0.20, -0.39 %; toluene -1.77 %; cyclohexane +1.46 %. Water saturated at 300 K +0.95 %. D9: density
+continuous across Tr_m 0.90 and 0.95 (1e-6), notes emitted. THERMO-DESIGN 12 item 11 (V020 item 11): with the SRK
+shift on a ternary, `v` shifts by exactly `c`, S, U, Cp, Cv to 1e-12, H and G by `-c P`, ln K unchanged to 1e-12.
+Pure-fluid limit of the COSTALD mixing rules to 1e-9.

@@ -311,6 +311,8 @@ invariance (1e-12); volume translation leaves K-values and entropy unchanged.
 as amended), 1e-3 relative; the bound `|Z - 1| < 1e-6` is false for cold heavy mixtures (worst -1.1e-5). Items 1,
 6, 7 and 8 run and pass (closed-form Gibbs energy 1.1e-13; virial limits 2.9e-5; pure-fluid limit 2.7e-11;
 component order 1.4e-14); item 11 (volume translation) arrives with task M2-4.
+*M2-4 (D49):* item 11 runs as a test of `fs-thermo` (`tests/density.rs`): ternary with the SRK Peneloux shift, v
+shifted by exactly c, S, U, Cp, Cv and ln K to 1e-12.
 
 ### Milestone 3: saturation, stability, flashes, envelope
 
@@ -322,6 +324,9 @@ tolerance 1.5 %); heat of vaporisation 14659.56 J/mol (PR +0.69 %, tolerance 1.5
 489.447 kg/m3: PR from the EOS +3.9 % (tolerance 5 %, reason: untranslated cubic), COSTALD tolerance 0.5 %
 (Hankinson and Thomson report about 0.4 % average for pure liquids); saturated vapour density 21.62953 (PR
 -0.003 %, tolerance 0.5 %).
+*M2-4 (D49):* the liquid-density checks run at the PR P_sat as case `m2/V021-propane-liquid-density.json`
+(`thermo.liquid_density`): EOS 508.654 (2.0e-7), COSTALD 490.81 (+0.28 %, generalized V*). The rest of V021
+waits for the flash (M3).
 
 **V022. Carbon dioxide saturation at 280 K.** Exact: PR `P_sat` 4159668.87 Pa, `Z^L` 0.0923353189, `Z^V`
 0.6412266315; SRK `P_sat` 4198958.08 Pa, `Z^L` 0.1053630538, `Z^V` 0.6577303834. Accuracy (Span and Wagner 1996):

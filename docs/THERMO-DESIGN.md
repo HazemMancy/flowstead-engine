@@ -25,6 +25,8 @@ Two kinds of content, treated differently:
   they entered code before the check, so task M2-7 covers them. Checked 2026-11-14 (D47): Kesler-Lee 1976 (MW,
   Tc, Pc, omega), the Lee-Kesler and Edmister omega forms and Riazi-Daubert 1980 (Pc, Vc), against two secondary
   sources; Riazi-Daubert 1987, Twu 1984 and Lee-Kesler 1975 remain for M2-7 (originals now available).
+  Checked 2026-11-14 (D49): the COSTALD constants of 4.4 against [HT79] Table 2 and [T82] Table 1, the SRK shift and
+  the Yamada-Gunn Z_RA of 4.3 against [P82]. Not yet checked: the PR shift constants of [PCS14].
 
 ---
 
@@ -396,6 +398,9 @@ PR  [PCS14]: c_i = 0.50033 (R Tc_i / Pc_i) (0.25969 - Z_RA,i)
 Z_RA,i = Rackett compressibility; if missing, Z_RA = 0.29056 - 0.08775 w_i   [YG73]
 ```
 
+As built (D49): the SRK line and Z_RA checked against [P82] Eq. 8 and p. 11; the PR line not yet checked, so the
+engine offers no PR estimate (give `c_i`). A shift also changes the Joule-Thomson coefficient, through `H`.
+
 ### 4.4 Liquid density method
 
 `LiquidDensityMethod::Costald` (default, decision D8) replaces the liquid phase molar volume by COSTALD
@@ -412,7 +417,12 @@ Mixtures [HT79]: `Tcm = sum_i sum_j x_i x_j V*_ij Tc_ij / V*m`, `V*_ij Tc_ij = s
 `V*m = (1/4) [sum x_i V*_i + 3 (sum x_i V*_i^(2/3)) (sum x_i V*_i^(1/3))]`, `w_m = sum x_i w_SRK,i`.
 Compressed liquid (Thomson et al. [T82]): `V = V_s [1 - C ln((B + P)/(B + P_s))]` with the paper's generalized
 `B(Tr, w)` and `C(w)`; `P_s` from the paper's generalized vapour pressure for the mixture. The implementer copies
-the remaining coefficients from [T82] into `data/` with the citation.
+the remaining coefficients from [T82] into `data/` with the citation. As built (D49), in
+`crates/thermo/src/density.rs` with the citation: [T82] Eq. 6 `B/Pc = -1 + a tau^(1/3) + b tau^(2/3) + d tau +
+e tau^(4/3)`, `tau = 1 - Tr`, `e = exp(f + g w + h w^2)`, `C = j + k w`, a = -9.070217, b = 62.45326,
+d = -135.1102, f = 4.79594, g = 0.250047, h = 1.14188, j = 0.0861488, k = 0.0344483; `Pcm = (0.291 - 0.080 w_m)
+R Tcm / V*m`; `P_s` by [T82] Eqs. 19 to 23. Pure components use the same mixture formulas (continuous pure limit).
+V* and omega_SRK: [HT79] Table 6 when entered; until then Eq. 26 (Table 8) and the database omega, as estimates.
 
 Outside the valid range (`Tr_m >= 0.95`) COSTALD is not extrapolated: the liquid volume falls back to the EOS
 (translated if a shift is on) and a note says so. To avoid a jump, blend linearly in `Tr_m` between 0.90 and 0.95

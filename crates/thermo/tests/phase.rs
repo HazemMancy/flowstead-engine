@@ -284,11 +284,7 @@ fn v006b_hysys_run1() {
             EosConfig::new(EosFamily::PengRobinson, 1),
         )
         .unwrap();
-        let pkg = CubicPackage {
-            set,
-            eos,
-            basis: Basis::default(),
-        };
+        let pkg = CubicPackage::new(set, eos, Basis::default());
         let p = pkg
             .phase_props(298.15, 101_300.0, &[1.0], RootChoice::MinGibbs)
             .unwrap();

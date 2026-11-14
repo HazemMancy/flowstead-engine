@@ -9,6 +9,7 @@
 
 use crate::ThermoError;
 use crate::cubic::{CubicEos, CubicState, RootChoice};
+use crate::density::{self, LiquidDensityMethod, VolumeShift};
 use crate::ideal::{self, Basis};
 use fs_components::ComponentSet;
 use fs_numerics::{consts::R, math};
@@ -125,7 +126,7 @@ pub struct Derived {
     pub speed_of_sound: f64,
     /// K/Pa.
     pub joule_thomson: f64,
-    /// kg/m3 (untranslated EOS volume; volume shift and the liquid density method are task M2-4).
+    /// kg/m3, from the `v` given ([`CubicPackage::phase_props`] passes the translated volume).
     pub density: f64,
     /// 1/Pa and 1/K.
     pub kappa_t: f64,
@@ -148,12 +149,17 @@ pub fn derived(t: f64, v: f64, r: &Residual, cp0: f64, mw: f64) -> Derived {
     }
 }
 
-/// A component set with its cubic and its enthalpy basis: absolute properties of a phase.
+/// A component set with its cubic, its enthalpy basis, the liquid density method and the volume shift: absolute
+/// properties of a phase.
 #[derive(Debug, Clone)]
 pub struct CubicPackage {
     pub set: ComponentSet,
     pub eos: CubicEos,
     pub basis: Basis,
+    /// THERMO-DESIGN 4.4; default COSTALD (D8).
+    pub liquid_density: LiquidDensityMethod,
+    /// THERMO-DESIGN 4.3; default none (D8).
+    pub volume_shift: VolumeShift,
 }
 
 /// The full property set of one phase on the package's basis.
@@ -183,10 +189,38 @@ pub struct PhaseProps {
 }
 
 impl CubicPackage {
-    /// Properties of one phase at T, P, x with the given root choice.
+    /// The defaults of D8: COSTALD liquid density with the constants of [`density::costald_estimate`], no volume
+    /// shift.
+    pub fn new(set: ComponentSet, eos: CubicEos, basis: Basis) -> Self {
+        let costald = set.iter().map(density::costald_estimate).collect();
+        Self {
+            set,
+            eos,
+            basis,
+            liquid_density: LiquidDensityMethod::Costald(costald),
+            volume_shift: VolumeShift::None,
+        }
+    }
+
+    /// Whether the selected root is the liquid one: the smallest of several real roots, or the root asked for as
+    /// liquid. A single root otherwise counts as vapour until the phase label of THERMO-DESIGN 4.5 (task M2-5).
+    fn is_liquid(&self, t: f64, p: f64, x: &[f64], s: &CubicState) -> Result<bool, ThermoError> {
+        Ok(match s.root {
+            RootChoice::Liquid => true,
+            RootChoice::Vapour => false,
+            RootChoice::MinGibbs => s.n_roots > 1 && s.z < self.eos.solve(t, p, x, RootChoice::Vapour)?.z,
+        })
+    }
+
+    /// Properties of one phase at T, P, x with the given root choice. A volume shift `c` changes `v` by `-c`,
+    /// `H` and `G` by `-c P`, `ln phi_i` by `-c_i P / (R T)`, and through `v` the speed of sound and the
+    /// Joule-Thomson coefficient; `S`, `U`, `Cp`, `Cv` are unchanged (THERMO-DESIGN 4.3). The liquid density
+    /// method then replaces the molar volume and density of a liquid phase only (4.4).
     pub fn phase_props(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseProps, ThermoError> {
         let s = self.eos.solve(t, p, x, root)?;
         let r = self.eos.residual_of(t, p, &s);
+        let c = self.volume_shift.c(x);
+        let v_t = s.v - c;
         let cp0 = ideal::cp(&self.set, t, x)?;
         let h0 = ideal::h(&self.set, t, x, self.basis)?;
         let s0 = ideal::s(&self.set, t, p, x, self.basis)?;
@@ -194,30 +228,44 @@ impl CubicPackage {
         for (c, xi) in self.set.iter().zip(x) {
             mw += xi * c.molar_mass.value;
         }
-        let d = derived(t, s.v, &r, cp0.value, mw);
+        let d = derived(t, v_t, &r, cp0.value, mw);
         let mut notes = cp0.notes;
+        let v_rep = if self.is_liquid(t, p, x, &s)? {
+            let (v, n) = density::liquid_volume(&self.liquid_density, t, p, x, v_t)?;
+            notes.extend(n);
+            v
+        } else {
+            v_t
+        };
         for n in h0.notes.into_iter().chain(s0.notes) {
             if !notes.contains(&n) {
                 notes.push(n);
             }
         }
-        let h = h0.value + r.h;
+        let h = h0.value + r.h - c * p;
         let sv = s0.value + r.s;
+        let rt = R * t;
         Ok(PhaseProps {
             z: s.z,
             n_roots: s.n_roots,
             molar_mass: mw,
-            molar_volume: s.v,
-            density: d.density,
+            molar_volume: v_rep,
+            density: mw / v_rep,
             h,
             s: sv,
             g: h - t * sv,
-            u: h - p * s.v,
+            u: h - p * v_t,
             cp: d.cp,
             cv: d.cv,
             speed_of_sound: d.speed_of_sound,
             joule_thomson: d.joule_thomson,
-            ln_phi: self.eos.ln_phi(&s),
+            ln_phi: self
+                .eos
+                .ln_phi(&s)
+                .into_iter()
+                .enumerate()
+                .map(|(i, l)| l - self.volume_shift.c_i(i) * p / rt)
+                .collect(),
             residual: r,
             notes,
         })
