@@ -934,3 +934,20 @@ compounds, and is left for the DQ-4 parity panel.
 sources are needed (D48). The Drive reader's text of Whitson and Brulé stops at Eq. 5.19, and that of Riazi
 (2005) in chapter 2; the correlation is further in both (Riazi chapter 7). Needed: those pages under 10 MB, or
 the equations transcribed with their equation numbers.
+
+## D56. Kesler-Lee ideal-gas Cp of hypotheticals (2026-11-14; unblocks D55)
+
+**Sources (D48: original not seen, two secondary sources agree, owner's reading).** Kesler, M.G., Lee, B.I.,
+Hydrocarbon Processing 55(3) (1976) 153-158; taken from Chang, Pashikanti and Liu, Refinery Engineering
+(Wiley-VCH, 2012), section 1.8.5, p. 39, Eqs. 1.27 to 1.34, and Riazi, Characterization and Properties of
+Petroleum Fractions (ASTM MNL50, 2005), p. 243, Eq. 6.72. Every coefficient identical between the two, term by
+term. Units: Cp in J/(mol K), M in g/mol, T in K; range 255 to 922 K (0 to 1200 F); error 1 to 2 % (Kesler and
+Lee, as Riazi reports).
+**Built.** `fs_components::kesler_lee_cp(M, Kw, w)` returns the correlation as `CpIdealGas::Polynomial` (it is a
+quadratic in T, so the form is exact), with the range 255.37 to 922.04 K; every hypothetical gets it, source id
+`kesler-lee-1976-cp`, and its estimated list says so. Outside the range the ideal-gas code adds its "outside its
+fitted range" note (test). w = 0 gives no Cp (C undefined).
+**The C term is kept as printed for every Kw (owner's ruling).** Tsonopoulos et al. suggest C = 0 for Kw < 10 or
+Kw > 12.8; Riazi found the original form closer to DIPPR there, so the rule is not applied.
+**Check.** n-heptane (Tb 371.6 K, SG 0.6882, Kw 12.71, w 0.35, M 100.2) at 298 K: 1.636 J/(g K) against the
+printed 1.658 (Riazi 2005, p. 319, from Reid et al.): -1.3 %, inside the stated 1 to 2 %.
