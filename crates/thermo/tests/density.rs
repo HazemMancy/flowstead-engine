@@ -517,6 +517,101 @@ fn peng_robinson_shifts() {
     }
 }
 
+/// (name, T K, saturation pressure Pa, saturated liquid density kg/m3) at Tr 0.5, 0.6, 0.7, 0.8 (points within
+/// 1 K of the triple point left out). Source: the reference equation of state of each fluid, evaluated with
+/// CoolProp 8.0.0 by `validation/reference/liquid_density_reference.py` (section 6). The equations, by the
+/// keys CoolProp cites them under: methane Setzmann-JPCRD-1991; ethane Buecker-JPCRD-2006; propane
+/// Lemmon-JCED-2009; isobutane and n-butane Buecker-JPCRD-2006B; isopentane and hydrogen sulfide
+/// Lemmon-JCED-2006; n-pentane Thol-FPE-2019-alkanes-pentane; n-hexane Thol-FPE-2019-alkanes-hexane; nitrogen
+/// Span-JPCRD-2000; carbon dioxide Span-JPCRD-1996.
+const SHIFT_REFERENCE: &[(&str, f64, f64, f64)] = &[
+    ("Methane", 95.28, 20469.5, 445.328),
+    ("Methane", 114.34, 125590.8, 418.427),
+    ("Methane", 133.39, 447863.0, 388.382),
+    ("Methane", 152.45, 1159918.5, 352.895),
+    ("Ethane", 152.66, 12054.6, 582.100),
+    ("Ethane", 183.19, 94002.2, 545.551),
+    ("Ethane", 213.73, 387518.8, 505.245),
+    ("Ethane", 244.26, 1100311.5, 458.132),
+    ("Propane", 184.95, 7367.4, 631.431),
+    ("Propane", 221.93, 66554.5, 591.275),
+    ("Propane", 258.92, 299446.3, 547.212),
+    ("Propane", 295.91, 898920.2, 495.842),
+    ("Isobutane", 203.91, 5035.5, 653.828),
+    ("Isobutane", 244.69, 50035.2, 611.974),
+    ("Isobutane", 285.47, 237842.6, 566.163),
+    ("Isobutane", 326.25, 738588.4, 512.925),
+    ("N-butane", 212.56, 4816.9, 661.973),
+    ("N-butane", 255.08, 49280.4, 619.745),
+    ("N-butane", 297.59, 239083.7, 573.484),
+    ("N-butane", 340.1, 753771.6, 519.554),
+    ("Isopentane", 230.17, 3557.4, 679.942),
+    ("Isopentane", 276.21, 39365.0, 636.762),
+    ("Isopentane", 322.24, 200064.0, 589.609),
+    ("Isopentane", 368.28, 649287.7, 534.509),
+    ("N-pentane", 234.85, 3041.5, 681.114),
+    ("N-pentane", 281.82, 35782.5, 637.215),
+    ("N-pentane", 328.79, 188920.1, 589.341),
+    ("N-pentane", 375.76, 628579.5, 533.681),
+    ("N-hexane", 253.91, 1963.0, 693.859),
+    ("N-hexane", 304.69, 26590.9, 648.785),
+    ("N-hexane", 355.47, 152437.7, 599.630),
+    ("N-hexane", 406.26, 533928.0, 542.561),
+    ("Nitrogen", 75.72, 83188.1, 813.457),
+    ("Nitrogen", 88.33, 311560.6, 753.574),
+    ("Nitrogen", 100.95, 830753.3, 683.559),
+    ("Carbon dioxide", 243.3, 1434968.6, 1075.098),
+    ("Hydrogen sulfide", 223.86, 171688.1, 929.613),
+    ("Hydrogen sulfide", 261.17, 714100.8, 858.252),
+    ("Hydrogen sulfide", 298.48, 2033675.6, 774.370),
+];
+
+/// The comparison behind the choice of the default Peng-Robinson shift (D51, confirmed by the owner in D52):
+/// mean absolute deviation of the PR saturated liquid density from `SHIFT_REFERENCE`.
+/// All 11 fluids: no shift 5.9 %, Pedersen Eq. 4.49 1.9 %. Methane to n-hexane (the eight of Jhaveri and
+/// Youngren's Table 1): Pedersen 2.0 %, Jhaveri-Youngren 0.7 %.
+/// Not a like-for-like contest: Jhaveri and Youngren fitted s to the saturated liquid volume at Tr = 0.7, which
+/// is inside this test range (their deviation at Tr 0.7 alone is 0.5 %), while Pedersen's constants were fitted
+/// to liquid densities at atmospheric pressure. The numbers describe this range, not the methods in general.
+#[test]
+fn peng_robinson_shift_comparison_against_reference_equations() {
+    let mut sums = [(0.0, 0.0); 5]; // none, Pedersen (all), Pedersen (C1-C6), JY (C1-C6), JY at Tr 0.7
+    for &(name, t, p_sat, want) in SHIFT_REFERENCE {
+        let mut pkg = package(&[name], EosFamily::PengRobinson);
+        pkg.liquid_density = LiquidDensityMethod::Eos;
+        let c = pkg.set.get(0).expect("compound");
+        let consts = [(c.tc.value, c.pc.value, c.omega.value)];
+        let tr = t / c.tc.value;
+        let jy = VolumeShift::jhaveri_youngren(pkg.set.iter()).ok();
+        let mut dev = |shift: VolumeShift| {
+            pkg.volume_shift = shift;
+            let pp = pkg
+                .phase_props_as(t, p_sat, &[1.0], RootChoice::Liquid, fs_thermo::PhaseLabel::Liquid)
+                .expect("liquid");
+            (pp.density / want - 1.0).abs()
+        };
+        let (none, pen) = (dev(VolumeShift::None), dev(VolumeShift::peneloux(true, &consts)));
+        let mut add = |i: usize, d: f64| sums[i] = (sums[i].0 + d, sums[i].1 + 1.0);
+        add(0, none);
+        add(1, pen);
+        if let Some(jy) = jy {
+            let d = dev(jy);
+            add(2, pen);
+            add(3, d);
+            if (tr - 0.7).abs() < 0.01 {
+                add(4, d);
+            }
+        }
+    }
+    let m: Vec<f64> = sums.iter().map(|(s, n)| 100.0 * s / n).collect();
+    println!(
+        "PR shift, mean abs deviation %: none {:.2}, Pedersen {:.2} (C1-C6: {:.2}), Jhaveri-Youngren C1-C6 {:.2} (at Tr 0.7: {:.2})",
+        m[0], m[1], m[2], m[3], m[4]
+    );
+    assert!((m[0] - 5.9).abs() < 0.15 && (m[1] - 1.9).abs() < 0.15, "{m:?}");
+    assert!((m[2] - 2.0).abs() < 0.15 && (m[3] - 0.7).abs() < 0.15, "{m:?}");
+}
+
 /// THERMO-DESIGN 12 item 11 (V020): a volume shift leaves K-values, S, U, Cp and Cv unchanged, shifts v by
 /// exactly c, H and G by -c P, ln phi_i by -c_i P / (R T). Both equations of state with the default shift.
 #[test]

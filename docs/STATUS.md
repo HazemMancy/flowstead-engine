@@ -34,7 +34,7 @@ Update it at the end of every session.
   `validate` job (runs 43514185366, 43514188730) and M1-9 (43521082303, 43521085407). M1-10: n-decane rebuilt
   from NBP, SG, MW: Kesler-Lee Tc -0.27 %, Pc -2.68 %, omega +0.003; Twu +0.24 %, +1.08 %, -0.007 (D43 table).
   CI green for M1-10 (43522060705, 43522066013) M2-1 (43557684162, 43557685051) and M2-2 (43577768139, 43577769001), M2-3 (43579332959, 43579335092) and
-  D47 (43588354167, 43588355515), D48 (43590593952, 43590595908); CI of the D49, D50 and D51 commits: check at the start of the next session.
+  D47 (43588354167, 43588355515), D48 (43590593952, 43590595908); CI of the D49 to D52 commits: check at the start of the next session.
 - **Failing:** blocking: nothing. Non-blocking: V006 (b) run 2 (database constants), liquid water entropy 53.736
   against 53.70 ± 0.01 J/(mol K) and 2982.8 against 2981 ± 1 J/(kg K): the constants alone (D45). M1-10 deviations, pinned by tests (D43, D47): Riazi-Daubert omega for
   n-decane -0.047 (Lee-Kesler) / -0.054 (Edmister), band 0.03; Kesler-Lee MW from Tb and SG +7.9 %, confirmed as the
@@ -46,9 +46,8 @@ Update it at the end of every session.
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: not
   implemented (chapter not readable from the Drive file).
 - **Waiting for the owner:** D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
-  by the paper; HYSYS's Z < 0.3 rule would say vapour). D51: (1) Pedersen chapter 5 alone (under 10 MB) or its C7+ shift equations; (2) the
-  default PR shift: Pedersen now (covers every compound; 1.9 %), Jhaveri-Youngren is better for hydrocarbon-only
-  liquids (0.7 %) but has nothing for N2, CO2, H2S: confirm or switch; (3) experimental mixture densities (the
+  by the paper; HYSYS's Z < 0.3 rule would say vapour). D51: (1) Pedersen chapter 5 alone (under 10 MB) or its C7+ shift equations; (2) settled, D52: Pedersen default,
+  Jhaveri-Youngren a user option; (3) experimental mixture densities (the
   sources of Thomson's Table 3) for a real mixture test; (4) Q12: Wikidata has no critical constants, so another
   source of Tc and Pc is needed for the 18 compounds (open papers, or a compilation the owner approves);
   D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); D46 test amendments to note; D43 default MW correlation: comparison done, no switch made, owner to choose (D48 table);

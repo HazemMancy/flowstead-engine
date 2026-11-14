@@ -74,6 +74,17 @@ def main():
         m = [CP.PropsSI("M", f) for f in fluids]
         v = sum(xi * mi / CP.PropsSI("D", "T", t, "P", p, f) for xi, mi, f in zip(x, m, fluids))
         print(fluids, x, t, p, f"{sum(xi * mi for xi, mi in zip(x, m)) / v:.3f}")
+    print("# 6. volume-shift comparison: saturation at Tr 0.5 to 0.8 (name, T K, P_sat Pa, liquid kg/m3), EOS of each fluid")
+    for name, f in [("Methane", "Methane"), ("Ethane", "Ethane"), ("Propane", "n-Propane"), ("Isobutane", "IsoButane"),
+                    ("N-butane", "n-Butane"), ("Isopentane", "Isopentane"), ("N-pentane", "n-Pentane"),
+                    ("N-hexane", "n-Hexane"), ("Nitrogen", "Nitrogen"), ("Carbon dioxide", "CarbonDioxide"),
+                    ("Hydrogen sulfide", "HydrogenSulfide")]:
+        print(f"// {name}: {CP.get_fluid_param_string(f, 'BibTeX-EOS')}")
+        tc = CP.PropsSI("Tcrit", f)
+        for tr in (0.5, 0.6, 0.7, 0.8):
+            t = round(tr * tc, 2)
+            if t > CP.PropsSI("Ttriple", f) + 1:
+                print(f'("{name}", {t}, {CP.PropsSI("P", "T", t, "Q", 0, f):.1f}, {CP.PropsSI("D", "T", t, "Q", 0, f):.3f}),')
 
 
 if __name__ == "__main__":

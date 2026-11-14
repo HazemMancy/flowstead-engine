@@ -847,3 +847,17 @@ volume, standard molar entropy, enthalpy of vaporization, enthalpy of fusion). I
 three of the 18 and nothing else, so option (a) of Q12 does not work and the database stays at 44 compounds.
 Table 6 has V*, omega_SRK and Z_RA for 13 of the 18 but no critical constants either. Options left: (b) open
 papers per compound; (d) a published compilation the owner approves as a source of Tc and Pc.
+
+## D52. Volume shift and liquid density defaults confirmed (owner, 2026-11-14; closes the question of D51)
+
+**Rulings.** (1) The default Peng-Robinson volume shift, when a shift is turned on, is Pedersen's Eq. 4.49
+(SRK: Eq. 4.46), because it covers every compound. (2) Jhaveri-Youngren (1988) is a user option for
+hydrocarbon-only liquids; it refuses, with a message naming the compound, any compound it has no value for.
+(3) The shift stays off by default and COSTALD stays the default liquid density, which is what HYSYS reports (D8).
+**The comparison is now a test with a cited reference** (`peng_robinson_shift_comparison_against_reference_
+equations`): PR saturated liquid density at Tr 0.5, 0.6, 0.7, 0.8 against the reference equation of state of each
+fluid (CoolProp 8.0.0; equations named in the test). All 11 fluids (methane to n-hexane, nitrogen, CO2, H2S):
+no shift 5.96 %, Pedersen 1.93 %. Methane to n-hexane: Pedersen 2.04 %, Jhaveri-Youngren 0.71 %.
+**Caveat recorded with the numbers.** Jhaveri and Youngren fitted their shift to the saturated liquid volume at
+Tr = 0.7, which is inside the test range (0.46 % at Tr 0.7 alone); Pedersen's constants were fitted to liquid
+densities at atmospheric pressure. The comparison describes this range and is not a general ranking.
