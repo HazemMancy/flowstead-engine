@@ -38,6 +38,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("thermo.derivatives", thermo_derivatives),
     ("thermo.limits", thermo_limits),
     ("thermo.liquid_density", thermo_liquid_density),
+    ("thermo.hysys_ideal_gas", thermo_hysys_ideal_gas),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
@@ -476,6 +477,61 @@ fn thermo_liquid_density(input: &Value) -> Result<Outputs, String> {
         ("density_costald".to_string(), mw / costald.molar_volume),
         ("density_eos".to_string(), mw / eos.molar_volume),
     ]))
+}
+
+/// HYSYS's ideal-gas correlation of one compound (VALIDATION 8.4, 8.5): mass enthalpy `H = a + bT + cT^2 + dT^3
+/// + eT^4 + fT^5` (kJ/kg, T in K), entropy coefficient `g` (kJ/(kg K)), Enthalpy Basis Offset (kJ/kgmole).
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HysysIdealGas {
+    a: f64,
+    b: f64,
+    c: f64,
+    d: f64,
+    e: f64,
+    f: f64,
+    g: f64,
+    offset: f64,
+}
+
+/// V033, V034: one compound, HYSYS's own constants and ideal-gas correlation as inputs, Peng-Robinson departures
+/// on the vapour root. Per state `k`: `h[k]` (J/mol = kJ/kgmole), `cp[k]`, `s[k]` (J/(mol K)), with
+/// `h = MW H(T) + offset + h_res`, `cp = MW dH/dT + cp_res`, `s = MW (b ln T + 2cT + 3/2 dT^2 + 4/3 eT^3 + 5/4 fT^4
+/// + g) - R ln(P / 1 kPa) + s_res` (the datum of VALIDATION 8.5 item 2). The input is that of `thermo.cubic` with
+/// `states` in place of `state` and `hysysIdealGas` added; the composition is the pure compound.
+fn thermo_hysys_ideal_gas(input: &Value) -> Result<Outputs, String> {
+    let mut v = input.clone();
+    let obj = v.as_object_mut().ok_or("input must be an object")?;
+    let ig: HysysIdealGas = serde_json::from_value(obj.remove("hysysIdealGas").ok_or("no hysysIdealGas")?)
+        .map_err(|e| format!("hysysIdealGas: {e}"))?;
+    let states: Vec<State> =
+        serde_json::from_value(obj.remove("states").ok_or("no states")?).map_err(|e| format!("states: {e}"))?;
+    let first = states.first().ok_or("states is empty")?;
+    obj.insert("state".into(), serde_json::json!({"t": first.t, "p": first.p}));
+    obj.insert("composition".into(), serde_json::json!([1.0]));
+    obj.entry("root").or_insert_with(|| serde_json::json!("vapour"));
+    let inp: CubicInput = parse(&v)?;
+    if inp.components.len() != 1 {
+        return Err("thermo.hysys_ideal_gas is for one compound".into());
+    }
+    let b = build(&inp)?;
+    let mw = b.mw.as_ref().and_then(|m| m.first().copied()).ok_or("no molar mass")? * 1e3; // kg/kmol
+    let mut out = Outputs::new();
+    for (k, st) in states.iter().enumerate() {
+        let (t, p) = (st.t, st.p);
+        let s = b.eos.solve(t, p, &[1.0], b.root).map_err(|e| e.to_string())?;
+        let r = b.eos.residual_of(t, p, &s);
+        let (t2, t3) = (t * t, t * t * t);
+        let h_mass = ig.a + t * (ig.b + t * (ig.c + t * (ig.d + t * (ig.e + t * ig.f))));
+        let cp_mass = ig.b + t * (2.0 * ig.c + t * (3.0 * ig.d + t * (4.0 * ig.e + t * 5.0 * ig.f)));
+        let s_mass =
+            ig.b * math::ln(t) + 2.0 * ig.c * t + 1.5 * ig.d * t2 + 4.0 / 3.0 * ig.e * t3 + 1.25 * ig.f * t3 * t + ig.g;
+        let r_gas = fs_numerics::consts::R;
+        out.insert(format!("h[{k}]"), mw * h_mass + ig.offset + r.h);
+        out.insert(format!("cp[{k}]"), mw * cp_mass + r.cp);
+        out.insert(format!("s[{k}]"), mw * s_mass - r_gas * math::ln(p / 1e3) + r.s);
+    }
+    Ok(out)
 }
 
 /// Everything of one phase. Always: `z`, `v`, `n_roots`, `ln_phi[i]`, `h_res`, `s_res`, `g_res`, `cp_res`,

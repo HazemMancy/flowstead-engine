@@ -1,0 +1,1492 @@
+{
+  "id": "V033",
+  "part": "run 1, nitrogen",
+  "title": "PR with HYSYS's constants and correlation, Nitrogen, 1 kPa, 56 temperatures: ideal-gas enthalpy and Cp",
+  "milestone": 2,
+  "target": "thermo.hysys_ideal_gas",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Nitrogen",
+        "tc": 126.19399999999999,
+        "pc": 3394370.1,
+        "omega": 0.039999802,
+        "molarMass": 28.013
+      }
+    ],
+    "states": [
+      {
+        "t": 298.15,
+        "p": 1000.0
+      },
+      {
+        "t": 303.15,
+        "p": 1000.0
+      },
+      {
+        "t": 308.15,
+        "p": 1000.0
+      },
+      {
+        "t": 313.15,
+        "p": 1000.0
+      },
+      {
+        "t": 318.15,
+        "p": 1000.0
+      },
+      {
+        "t": 323.15,
+        "p": 1000.0
+      },
+      {
+        "t": 328.15,
+        "p": 1000.0
+      },
+      {
+        "t": 333.15,
+        "p": 1000.0
+      },
+      {
+        "t": 338.15,
+        "p": 1000.0
+      },
+      {
+        "t": 343.15,
+        "p": 1000.0
+      },
+      {
+        "t": 348.15,
+        "p": 1000.0
+      },
+      {
+        "t": 353.15,
+        "p": 1000.0
+      },
+      {
+        "t": 358.15,
+        "p": 1000.0
+      },
+      {
+        "t": 363.15,
+        "p": 1000.0
+      },
+      {
+        "t": 368.15,
+        "p": 1000.0
+      },
+      {
+        "t": 373.15,
+        "p": 1000.0
+      },
+      {
+        "t": 378.15,
+        "p": 1000.0
+      },
+      {
+        "t": 383.15,
+        "p": 1000.0
+      },
+      {
+        "t": 388.15,
+        "p": 1000.0
+      },
+      {
+        "t": 393.15,
+        "p": 1000.0
+      },
+      {
+        "t": 398.15,
+        "p": 1000.0
+      },
+      {
+        "t": 403.15,
+        "p": 1000.0
+      },
+      {
+        "t": 408.15,
+        "p": 1000.0
+      },
+      {
+        "t": 413.15,
+        "p": 1000.0
+      },
+      {
+        "t": 418.15,
+        "p": 1000.0
+      },
+      {
+        "t": 423.15,
+        "p": 1000.0
+      },
+      {
+        "t": 428.15,
+        "p": 1000.0
+      },
+      {
+        "t": 433.15,
+        "p": 1000.0
+      },
+      {
+        "t": 438.15,
+        "p": 1000.0
+      },
+      {
+        "t": 443.15,
+        "p": 1000.0
+      },
+      {
+        "t": 448.15,
+        "p": 1000.0
+      },
+      {
+        "t": 453.15,
+        "p": 1000.0
+      },
+      {
+        "t": 458.15,
+        "p": 1000.0
+      },
+      {
+        "t": 463.15,
+        "p": 1000.0
+      },
+      {
+        "t": 468.15,
+        "p": 1000.0
+      },
+      {
+        "t": 473.15,
+        "p": 1000.0
+      },
+      {
+        "t": 478.15,
+        "p": 1000.0
+      },
+      {
+        "t": 483.15,
+        "p": 1000.0
+      },
+      {
+        "t": 488.15,
+        "p": 1000.0
+      },
+      {
+        "t": 493.15,
+        "p": 1000.0
+      },
+      {
+        "t": 498.15,
+        "p": 1000.0
+      },
+      {
+        "t": 503.15,
+        "p": 1000.0
+      },
+      {
+        "t": 508.15,
+        "p": 1000.0
+      },
+      {
+        "t": 513.15,
+        "p": 1000.0
+      },
+      {
+        "t": 518.15,
+        "p": 1000.0
+      },
+      {
+        "t": 523.15,
+        "p": 1000.0
+      },
+      {
+        "t": 528.15,
+        "p": 1000.0
+      },
+      {
+        "t": 533.15,
+        "p": 1000.0
+      },
+      {
+        "t": 538.15,
+        "p": 1000.0
+      },
+      {
+        "t": 543.15,
+        "p": 1000.0
+      },
+      {
+        "t": 548.15,
+        "p": 1000.0
+      },
+      {
+        "t": 553.15,
+        "p": 1000.0
+      },
+      {
+        "t": 558.15,
+        "p": 1000.0
+      },
+      {
+        "t": 563.15,
+        "p": 1000.0
+      },
+      {
+        "t": 568.15,
+        "p": 1000.0
+      },
+      {
+        "t": 573.15,
+        "p": 1000.0
+      }
+    ],
+    "hysysIdealGas": {
+      "a": 2.88863,
+      "b": 0.982747,
+      "c": 9.71424e-05,
+      "d": -4.15795e-10,
+      "e": -3.65548e-12,
+      "f": 4.05013e-16,
+      "g": 1.0,
+      "offset": -8529.7038
+    }
+  },
+  "checks": [
+    {
+      "path": "h[0]",
+      "expected": -0.076827677,
+      "tol": {
+        "abs": 0.00426886111040411
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 4 (25 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[0]",
+      "expected": 29.139386,
+      "tol": {
+        "abs": 2.148336820817535e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 4 (25 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[1]",
+      "expected": 145.68652,
+      "tol": {
+        "abs": 0.004356302460197278
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 5 (30 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[1]",
+      "expected": 29.165949,
+      "tol": {
+        "abs": 2.1499315959427108e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 5 (30 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[2]",
+      "expected": 291.58264,
+      "tol": {
+        "abs": 0.004443838886556662
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 6 (35 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[2]",
+      "expected": 29.192495,
+      "tol": {
+        "abs": 2.1515252606280846e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 6 (35 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[3]",
+      "expected": 437.61144,
+      "tol": {
+        "abs": 0.00453145496737341
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 7 (40 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[3]",
+      "expected": 29.219022,
+      "tol": {
+        "abs": 2.1531177821143536e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 7 (40 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[4]",
+      "expected": 583.77282,
+      "tol": {
+        "abs": 0.004619150644669475
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 8 (45 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[4]",
+      "expected": 29.24553,
+      "tol": {
+        "abs": 2.1547091476847638e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 8 (45 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[5]",
+      "expected": 730.06671,
+      "tol": {
+        "abs": 0.00470692586283203
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 9 (50 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[5]",
+      "expected": 29.27202,
+      "tol": {
+        "abs": 2.1562993546651084e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 9 (50 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[6]",
+      "expected": 876.49299,
+      "tol": {
+        "abs": 0.0047947805606156
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 10 (55 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[6]",
+      "expected": 29.298491,
+      "tol": {
+        "abs": 2.157888380423724e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 10 (55 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[7]",
+      "expected": 1023.0516,
+      "tol": {
+        "abs": 0.004882714682144198
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 11 (60 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[7]",
+      "expected": 29.324943,
+      "tol": {
+        "abs": 2.1594762123714947e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 11 (60 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[8]",
+      "expected": 1169.7424,
+      "tol": {
+        "abs": 0.004970728162913436
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 12 (65 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[8]",
+      "expected": 29.351375,
+      "tol": {
+        "abs": 2.16106282796185e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 12 (65 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[9]",
+      "expected": 1316.5653,
+      "tol": {
+        "abs": 0.005058820942792668
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 13 (70 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[9]",
+      "expected": 29.377786,
+      "tol": {
+        "abs": 2.162648204690767e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 13 (70 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[10]",
+      "expected": 1463.5202,
+      "tol": {
+        "abs": 0.005146992960027108
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 14 (75 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[10]",
+      "expected": 29.404178,
+      "tol": {
+        "abs": 2.1642323500967673e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 14 (75 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[11]",
+      "expected": 1610.607,
+      "tol": {
+        "abs": 0.005235244152239957
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 15 (80 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[11]",
+      "expected": 29.430549,
+      "tol": {
+        "abs": 2.1658152317609194e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 15 (80 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[12]",
+      "expected": 1757.8257,
+      "tol": {
+        "abs": 0.005323574466434539
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 16 (85 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[12]",
+      "expected": 29.4569,
+      "tol": {
+        "abs": 2.1673968473068377e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 16 (85 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[13]",
+      "expected": 1905.176,
+      "tol": {
+        "abs": 0.005411983818996415
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 17 (90 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[13]",
+      "expected": 29.483229,
+      "tol": {
+        "abs": 2.168977164400684e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 17 (90 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[14]",
+      "expected": 2052.6579,
+      "tol": {
+        "abs": 0.005500472155695527
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 18 (95 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[14]",
+      "expected": 29.509537,
+      "tol": {
+        "abs": 2.1705561807511624e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 18 (95 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[15]",
+      "expected": 2200.2713,
+      "tol": {
+        "abs": 0.0055890394116883055
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 19 (100 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[15]",
+      "expected": 29.535824,
+      "tol": {
+        "abs": 2.172133884109528e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 19 (100 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[16]",
+      "expected": 2348.0161,
+      "tol": {
+        "abs": 0.005677685521519817
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 20 (105 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[16]",
+      "expected": 29.562088,
+      "tol": {
+        "abs": 2.1737102422695788e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 20 (105 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[17]",
+      "expected": 2495.8922,
+      "tol": {
+        "abs": 0.005766410419125875
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 21 (110 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[17]",
+      "expected": 29.588331,
+      "tol": {
+        "abs": 2.1752852630676597e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 21 (110 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[18]",
+      "expected": 2643.8994,
+      "tol": {
+        "abs": 0.005855214027835175
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 22 (115 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[18]",
+      "expected": 29.614551,
+      "tol": {
+        "abs": 2.176858914382662e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 22 (115 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[19]",
+      "expected": 2792.0377,
+      "tol": {
+        "abs": 0.005944096290371423
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 23 (120 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[19]",
+      "expected": 29.640748,
+      "tol": {
+        "abs": 2.178431184136023e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 23 (120 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[20]",
+      "expected": 2940.3069,
+      "tol": {
+        "abs": 0.00603305712885546
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 24 (125 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[20]",
+      "expected": 29.666923,
+      "tol": {
+        "abs": 2.1800020702917263e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 24 (125 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[21]",
+      "expected": 3088.7069,
+      "tol": {
+        "abs": 0.006122096474807387
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 25 (130 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[21]",
+      "expected": 29.693074,
+      "tol": {
+        "abs": 2.1815715408563008e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 25 (130 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[22]",
+      "expected": 3237.2376,
+      "tol": {
+        "abs": 0.006211214259148698
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 26 (135 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[22]",
+      "expected": 29.719202,
+      "tol": {
+        "abs": 2.183139593878822e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 26 (135 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[23]",
+      "expected": 3385.8988,
+      "tol": {
+        "abs": 0.006300410402204405
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 27 (140 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[23]",
+      "expected": 29.745306,
+      "tol": {
+        "abs": 2.184706207450912e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 27 (140 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[24]",
+      "expected": 3534.6906,
+      "tol": {
+        "abs": 0.006389684853705162
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 28 (145 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[24]",
+      "expected": 29.771386,
+      "tol": {
+        "abs": 2.186271369706739e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 28 (145 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[25]",
+      "expected": 3683.6126,
+      "tol": {
+        "abs": 0.006479037512789397
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 29 (150 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[25]",
+      "expected": 29.797442,
+      "tol": {
+        "abs": 2.1878350688230157e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 29 (150 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[26]",
+      "expected": 3832.6649,
+      "tol": {
+        "abs": 0.006568468328005434
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 30 (155 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[26]",
+      "expected": 29.823474,
+      "tol": {
+        "abs": 2.189397293019003e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 30 (155 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[27]",
+      "expected": 3981.8473,
+      "tol": {
+        "abs": 0.006657977217313631
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 31 (160 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[27]",
+      "expected": 29.84948,
+      "tol": {
+        "abs": 2.190958010556507e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 31 (160 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[28]",
+      "expected": 4131.1597,
+      "tol": {
+        "abs": 0.006747564108088493
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 32 (165 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[28]",
+      "expected": 29.875462,
+      "tol": {
+        "abs": 2.1925172297398795e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 32 (165 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[29]",
+      "expected": 4280.6019,
+      "tol": {
+        "abs": 0.006837228917120809
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 33 (170 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[29]",
+      "expected": 29.901419,
+      "tol": {
+        "abs": 2.194074928916018e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 33 (170 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[30]",
+      "expected": 4430.1739,
+      "tol": {
+        "abs": 0.006926971580619775
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 34 (175 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[30]",
+      "expected": 29.92735,
+      "tol": {
+        "abs": 2.195631086474369e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 34 (175 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[31]",
+      "expected": 4579.8754,
+      "tol": {
+        "abs": 0.007016792004215125
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 35 (180 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[31]",
+      "expected": 29.953256,
+      "tol": {
+        "abs": 2.197185700846922e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 35 (180 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[32]",
+      "expected": 4729.7064,
+      "tol": {
+        "abs": 0.0071066901229592545
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 36 (185 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[32]",
+      "expected": 29.979136,
+      "tol": {
+        "abs": 2.198738750508213e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 36 (185 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[33]",
+      "expected": 4879.6667,
+      "tol": {
+        "abs": 0.007196665851329353
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 37 (190 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[33]",
+      "expected": 30.004989,
+      "tol": {
+        "abs": 2.2002902139753255e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 37 (190 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[34]",
+      "expected": 5029.7562,
+      "tol": {
+        "abs": 0.007286719113229523
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 38 (195 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[34]",
+      "expected": 30.030817,
+      "tol": {
+        "abs": 2.2018400998078884e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 38 (195 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[35]",
+      "expected": 5179.9748,
+      "tol": {
+        "abs": 0.007376849831992912
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 39 (200 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[35]",
+      "expected": 30.056617,
+      "tol": {
+        "abs": 2.2033883666080766e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 39 (200 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[36]",
+      "expected": 5330.3224,
+      "tol": {
+        "abs": 0.007467057930383845
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 40 (205 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[36]",
+      "expected": 30.082391,
+      "tol": {
+        "abs": 2.204935023020611e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 40 (205 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[37]",
+      "expected": 5480.7987,
+      "tol": {
+        "abs": 0.007557343310599943
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 41 (210 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[37]",
+      "expected": 30.108138,
+      "tol": {
+        "abs": 2.2064800477327585e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 41 (210 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[38]",
+      "expected": 5631.4037,
+      "tol": {
+        "abs": 0.007647705904274255
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 42 (215 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[38]",
+      "expected": 30.133857,
+      "tol": {
+        "abs": 2.2080234194743336e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 42 (215 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[39]",
+      "expected": 5782.1372,
+      "tol": {
+        "abs": 0.007738145622477381
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 43 (220 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[39]",
+      "expected": 30.159549,
+      "tol": {
+        "abs": 2.209565137017694e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 43 (220 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[40]",
+      "expected": 5932.9991,
+      "tol": {
+        "abs": 0.007828662385719613
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 44 (225 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[40]",
+      "expected": 30.185213,
+      "tol": {
+        "abs": 2.2111051791777473e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 44 (225 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[41]",
+      "expected": 6083.9893,
+      "tol": {
+        "abs": 0.007919256113953036
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 45 (230 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[41]",
+      "expected": 30.210849,
+      "tol": {
+        "abs": 2.2126435348119433e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 45 (230 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[42]",
+      "expected": 6235.1076,
+      "tol": {
+        "abs": 0.008009926716573686
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 46 (235 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[42]",
+      "expected": 30.236457,
+      "tol": {
+        "abs": 2.2141801928202805e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 46 (235 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[43]",
+      "expected": 6386.3538,
+      "tol": {
+        "abs": 0.008100674102423653
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 47 (240 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[43]",
+      "expected": 30.262036,
+      "tol": {
+        "abs": 2.215715132145303e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 47 (240 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[44]",
+      "expected": 6537.7279,
+      "tol": {
+        "abs": 0.008191498199793224
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 48 (245 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[44]",
+      "expected": 30.287587,
+      "tol": {
+        "abs": 2.2172483517721e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 48 (245 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[45]",
+      "expected": 6689.2296,
+      "tol": {
+        "abs": 0.008282398906422997
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 49 (250 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[45]",
+      "expected": 30.313109,
+      "tol": {
+        "abs": 2.2187798307283085e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 49 (250 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[46]",
+      "expected": 6840.8589,
+      "tol": {
+        "abs": 0.008373376149506024
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 50 (255 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[46]",
+      "expected": 30.338601,
+      "tol": {
+        "abs": 2.2203095480841092e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 50 (255 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[47]",
+      "expected": 6992.6156,
+      "tol": {
+        "abs": 0.008464429835689923
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 51 (260 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[47]",
+      "expected": 30.364064,
+      "tol": {
+        "abs": 2.2218375029522326e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 51 (260 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[48]",
+      "expected": 7144.4995,
+      "tol": {
+        "abs": 0.008555559871079014
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 52 (265 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[48]",
+      "expected": 30.389498,
+      "tol": {
+        "abs": 2.2233636844879517e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 52 (265 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[49]",
+      "expected": 7296.5105,
+      "tol": {
+        "abs": 0.00864676617123645
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 53 (270 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[49]",
+      "expected": 30.414902,
+      "tol": {
+        "abs": 2.2248880718890864e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 53 (270 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[50]",
+      "expected": 7448.6485,
+      "tol": {
+        "abs": 0.008738048651186332
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 54 (275 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[50]",
+      "expected": 30.440276,
+      "tol": {
+        "abs": 2.226410654396005e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 54 (275 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[51]",
+      "expected": 7600.9132,
+      "tol": {
+        "abs": 0.00882940720541584
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 55 (280 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[51]",
+      "expected": 30.46562,
+      "tol": {
+        "abs": 2.2279314212916195e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 55 (280 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[52]",
+      "expected": 7753.3046,
+      "tol": {
+        "abs": 0.00892084175787737
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 56 (285 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[52]",
+      "expected": 30.490933,
+      "tol": {
+        "abs": 2.2294503519013878e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 56 (285 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[53]",
+      "expected": 7905.8225,
+      "tol": {
+        "abs": 0.009012352211990657
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 57 (290 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[53]",
+      "expected": 30.516216,
+      "tol": {
+        "abs": 2.2309674455933163e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 57 (290 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[54]",
+      "expected": 8058.4667,
+      "tol": {
+        "abs": 0.009103938470644894
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 58 (295 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[54]",
+      "expected": 30.541467,
+      "tol": {
+        "abs": 2.2324826717779556e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 58 (295 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "h[55]",
+      "expected": 8211.2371,
+      "tol": {
+        "abs": 0.00919560044620086
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 59 (300 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    },
+    {
+      "path": "cp[55]",
+      "expected": 30.566688,
+      "tol": {
+        "abs": 2.2339960399084022e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Nitrogen-1kPa-sweep.csv row 59 (300 C, 1 kPa)",
+      "tolReason": "8 displayed figures; HYSYS's nitrogen correlation implies MW 28.01299, 3.7e-7 below the displayed 28.013000 (D55); plus 2e-5 of the PR departure"
+    }
+  ]
+}
