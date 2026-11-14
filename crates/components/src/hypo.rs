@@ -40,8 +40,8 @@
 //! When SG is not given it is set from a Watson characterisation factor of 12 (a choice to confirm, D43); when
 //! Tb is not given it is solved from MW with the chosen method's MW correlation.
 
-use crate::{Compound, CompoundId, Family, Origin, Sourced};
-use fs_numerics::{RootTol, brent, math};
+use crate::{Compound, CompoundId, CpIdealGas, Family, Origin, Sourced};
+use fs_numerics::{RootTol, brent, consts::R, math};
 use std::borrow::Cow;
 
 /// K to degrees Rankine.
@@ -265,6 +265,43 @@ fn lk_omega(tb: f64, tc: f64, pc: f64, kw: f64) -> (f64, &'static str) {
 fn edmister_omega(tb: f64, tc: f64, pc: f64) -> f64 {
     3.0 / 7.0 * math::log10(pc / ATM) / (tc / tb - 1.0) - 1.0
 }
+
+// ---- Kesler-Lee ideal-gas heat capacity -------------------------------------------------------------------
+
+/// Ideal-gas Cp of a petroleum fraction (Kesler and Lee 1976; original not seen; taken from Chang, Pashikanti and
+/// Liu, Refinery Engineering, Wiley-VCH, 2012, section 1.8.5, p. 39, Eqs. 1.27 to 1.34, and Riazi, ASTM MNL50,
+/// 2005, p. 243, Eq. 6.72, coefficient for coefficient the same; owner's reading, D56):
+/// `Cp = M [A0 + A1 T + A2 T^2 - C (B0 + B1 T + B2 T^2)]`, Cp in J/(mol K), M in g/mol, T in K,
+/// `A0 = -1.41779 + 0.11828 Kw`, `A1 = -(6.99724 - 8.69326 Kw + 0.27715 Kw^2) 1e-4`, `A2 = -2.2582e-6`,
+/// `B0 = 1.09223 - 2.48245 w`, `B1 = -(3.434 - 7.14 w) 1e-3`, `B2 = -(7.2661 - 9.2561 w) 1e-7`,
+/// `C = [(12.8 - Kw)(10 - Kw) / (10 w)]^2`. The C term is kept for every Kw: the Tsonopoulos et al. rule C = 0
+/// for Kw < 10 or Kw > 12.8 is not applied (Riazi found the original form closer to DIPPR there; D56). Valid
+/// 255 to 922 K (0 to 1200 F): the range of the returned form, so the ideal-gas code notes any use outside it.
+/// Returned as `cp / R`, a quadratic in T. `None` for w = 0 (C undefined).
+pub fn kesler_lee_cp(mw: f64, kw: f64, omega: f64) -> Option<CpIdealGas> {
+    if omega == 0.0 || !(mw.is_finite() && kw.is_finite() && omega.is_finite()) {
+        return None;
+    }
+    let a0 = -1.41779 + 0.11828 * kw;
+    let a1 = -(6.99724 - 8.69326 * kw + 0.27715 * kw * kw) * 1e-4;
+    let a2 = -2.2582e-6;
+    let b0 = 1.09223 - 2.48245 * omega;
+    let b1 = -(3.434 - 7.14 * omega) * 1e-3;
+    let b2 = -(7.2661 - 9.2561 * omega) * 1e-7;
+    let r = (12.8 - kw) * (10.0 - kw) / (10.0 * omega);
+    let c = r * r;
+    let k = mw / R;
+    Some(CpIdealGas::Polynomial {
+        a: [k * (a0 - c * b0), k * (a1 - c * b1), k * (a2 - c * b2), 0.0, 0.0],
+        t_min: KL_CP_T_MIN,
+        t_max: KL_CP_T_MAX,
+    })
+}
+
+/// 0 F and 1200 F in K: the range of the Kesler-Lee Cp.
+pub const KL_CP_T_MIN: f64 = 255.372_222_222_222_2;
+pub const KL_CP_T_MAX: f64 = 922.038_888_888_888_9;
+const KL76_CP: &str = "kesler-lee-1976-cp";
 
 // ---- Twu -------------------------------------------------------------------------------------------------------
 
@@ -579,9 +616,19 @@ pub fn characterise(
         costald_vstar: None,
         costald_omega: None,
         z_ra: None,
-        cp_ig: None,
+        cp_ig: kesler_lee_cp(mw, kw, omega).map(|cp| Sourced {
+            value: cp,
+            source: KL76_CP,
+            note: "Kesler and Lee (1976), via Chang et al. (2012) Eqs. 1.27-1.34 and Riazi (2005) Eq. 6.72; 255 to 922 K",
+        }),
         vapour_pressure: None,
     };
+    if compound.cp_ig.is_some() {
+        est.push(Estimated {
+            property: "ideal-gas heat capacity",
+            method: KL76_CP,
+        });
+    }
     let properties = HypotheticalProperties {
         name,
         normal_boiling_point: tb,
@@ -616,6 +663,19 @@ pub fn estimate_hypotheticals(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The engine's repeat of the owner's check (D56): n-heptane, Tb 371.6 K, SG 0.6882 (Kw 12.71), w 0.35,
+    /// M 100.2: Cp at 298 K is 1.636 J/(g K) by the equation; the printed reference is 1.658 J/(g K) (Riazi 2005,
+    /// p. 319, from Reid et al.), -1.3 %, inside the 1 to 2 % Kesler and Lee give.
+    #[test]
+    fn kesler_lee_cp_of_n_heptane() {
+        let kw = watson_k(371.6, 0.6882);
+        assert!((kw - 12.71).abs() < 0.01, "{kw}");
+        let cp = kesler_lee_cp(100.2, kw, 0.35).unwrap().cp(298.0) / 100.2;
+        assert!((cp - 1.636).abs() < 0.001, "{cp}");
+        assert!((cp / 1.658 - 1.0).abs() < 0.02, "{cp}");
+        assert!(kesler_lee_cp(100.2, kw, 0.0).is_none());
+    }
 
     /// Riazi and Daubert (1987) Tables IV and V print Tc1 and Pc1 for Tb and Tc in degR and Pc in psia:
     /// Tc = 10.6443 exp(-5.1747e-4 Tb - 0.54444 S + 3.5995e-4 Tb S) Tb^0.81067 S^0.53691,

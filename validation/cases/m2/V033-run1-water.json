@@ -1,0 +1,1494 @@
+{
+  "id": "V033",
+  "part": "run 1, water",
+  "title": "PR with HYSYS's constants and correlation, Water, 1 kPa, 56 temperatures: ideal-gas enthalpy and Cp",
+  "milestone": 2,
+  "target": "thermo.hysys_ideal_gas",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": [],
+      "waterAlpha": "PR1980_HYSYS"
+    },
+    "components": [
+      {
+        "name": "Water",
+        "tc": 647.29901,
+        "pc": 22120000.0,
+        "omega": 0.34400001,
+        "molarMass": 18.0151,
+        "water": true
+      }
+    ],
+    "states": [
+      {
+        "t": 298.15,
+        "p": 1000.0
+      },
+      {
+        "t": 303.15,
+        "p": 1000.0
+      },
+      {
+        "t": 308.15,
+        "p": 1000.0
+      },
+      {
+        "t": 313.15,
+        "p": 1000.0
+      },
+      {
+        "t": 318.15,
+        "p": 1000.0
+      },
+      {
+        "t": 323.15,
+        "p": 1000.0
+      },
+      {
+        "t": 328.15,
+        "p": 1000.0
+      },
+      {
+        "t": 333.15,
+        "p": 1000.0
+      },
+      {
+        "t": 338.15,
+        "p": 1000.0
+      },
+      {
+        "t": 343.15,
+        "p": 1000.0
+      },
+      {
+        "t": 348.15,
+        "p": 1000.0
+      },
+      {
+        "t": 353.15,
+        "p": 1000.0
+      },
+      {
+        "t": 358.15,
+        "p": 1000.0
+      },
+      {
+        "t": 363.15,
+        "p": 1000.0
+      },
+      {
+        "t": 368.15,
+        "p": 1000.0
+      },
+      {
+        "t": 373.15,
+        "p": 1000.0
+      },
+      {
+        "t": 378.15,
+        "p": 1000.0
+      },
+      {
+        "t": 383.15,
+        "p": 1000.0
+      },
+      {
+        "t": 388.15,
+        "p": 1000.0
+      },
+      {
+        "t": 393.15,
+        "p": 1000.0
+      },
+      {
+        "t": 398.15,
+        "p": 1000.0
+      },
+      {
+        "t": 403.15,
+        "p": 1000.0
+      },
+      {
+        "t": 408.15,
+        "p": 1000.0
+      },
+      {
+        "t": 413.15,
+        "p": 1000.0
+      },
+      {
+        "t": 418.15,
+        "p": 1000.0
+      },
+      {
+        "t": 423.15,
+        "p": 1000.0
+      },
+      {
+        "t": 428.15,
+        "p": 1000.0
+      },
+      {
+        "t": 433.15,
+        "p": 1000.0
+      },
+      {
+        "t": 438.15,
+        "p": 1000.0
+      },
+      {
+        "t": 443.15,
+        "p": 1000.0
+      },
+      {
+        "t": 448.15,
+        "p": 1000.0
+      },
+      {
+        "t": 453.15,
+        "p": 1000.0
+      },
+      {
+        "t": 458.15,
+        "p": 1000.0
+      },
+      {
+        "t": 463.15,
+        "p": 1000.0
+      },
+      {
+        "t": 468.15,
+        "p": 1000.0
+      },
+      {
+        "t": 473.15,
+        "p": 1000.0
+      },
+      {
+        "t": 478.15,
+        "p": 1000.0
+      },
+      {
+        "t": 483.15,
+        "p": 1000.0
+      },
+      {
+        "t": 488.15,
+        "p": 1000.0
+      },
+      {
+        "t": 493.15,
+        "p": 1000.0
+      },
+      {
+        "t": 498.15,
+        "p": 1000.0
+      },
+      {
+        "t": 503.15,
+        "p": 1000.0
+      },
+      {
+        "t": 508.15,
+        "p": 1000.0
+      },
+      {
+        "t": 513.15,
+        "p": 1000.0
+      },
+      {
+        "t": 518.15,
+        "p": 1000.0
+      },
+      {
+        "t": 523.15,
+        "p": 1000.0
+      },
+      {
+        "t": 528.15,
+        "p": 1000.0
+      },
+      {
+        "t": 533.15,
+        "p": 1000.0
+      },
+      {
+        "t": 538.15,
+        "p": 1000.0
+      },
+      {
+        "t": 543.15,
+        "p": 1000.0
+      },
+      {
+        "t": 548.15,
+        "p": 1000.0
+      },
+      {
+        "t": 553.15,
+        "p": 1000.0
+      },
+      {
+        "t": 558.15,
+        "p": 1000.0
+      },
+      {
+        "t": 563.15,
+        "p": 1000.0
+      },
+      {
+        "t": 568.15,
+        "p": 1000.0
+      },
+      {
+        "t": 573.15,
+        "p": 1000.0
+      }
+    ],
+    "hysysIdealGas": {
+      "a": -5.7296,
+      "b": 1.9145,
+      "c": -0.00039574,
+      "d": 8.76206e-07,
+      "e": -4.95055e-10,
+      "f": 1.03846e-13,
+      "g": 1.0,
+      "offset": -251712.49
+    }
+  },
+  "checks": [
+    {
+      "path": "h[0]",
+      "expected": -241814.93,
+      "tol": {
+        "abs": 0.024185493
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 4 (25 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[0]",
+      "expected": 33.580861,
+      "tol": {
+        "abs": 7.3580861e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 4 (25 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[1]",
+      "expected": -241646.96,
+      "tol": {
+        "abs": 0.024168696
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 5 (30 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[1]",
+      "expected": 33.608508,
+      "tol": {
+        "abs": 7.3608507999999995e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 5 (30 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[2]",
+      "expected": -241478.85,
+      "tol": {
+        "abs": 0.024151885
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 6 (35 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[2]",
+      "expected": 33.637166,
+      "tol": {
+        "abs": 7.3637165999999996e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 6 (35 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[3]",
+      "expected": -241310.59,
+      "tol": {
+        "abs": 0.024135059
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 7 (40 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[3]",
+      "expected": 33.666816,
+      "tol": {
+        "abs": 7.3666815999999995e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 7 (40 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[4]",
+      "expected": -241142.18,
+      "tol": {
+        "abs": 0.024118218
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 8 (45 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[4]",
+      "expected": 33.697439,
+      "tol": {
+        "abs": 7.3697439e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 8 (45 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[5]",
+      "expected": -240973.61,
+      "tol": {
+        "abs": 0.024101360999999998
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 9 (50 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[5]",
+      "expected": 33.729018,
+      "tol": {
+        "abs": 7.3729018e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 9 (50 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[6]",
+      "expected": -240804.89,
+      "tol": {
+        "abs": 0.024084489
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 10 (55 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[6]",
+      "expected": 33.761534,
+      "tol": {
+        "abs": 7.376153399999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 10 (55 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[7]",
+      "expected": -240636.0,
+      "tol": {
+        "abs": 0.024067599999999998
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 11 (60 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[7]",
+      "expected": 33.79497,
+      "tol": {
+        "abs": 7.3794969999999995e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 11 (60 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[8]",
+      "expected": -240466.94,
+      "tol": {
+        "abs": 0.024050694
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 12 (65 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[8]",
+      "expected": 33.829307,
+      "tol": {
+        "abs": 7.3829307e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 12 (65 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[9]",
+      "expected": -240297.7,
+      "tol": {
+        "abs": 0.02403377
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 13 (70 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[9]",
+      "expected": 33.864527,
+      "tol": {
+        "abs": 7.3864526999999994e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 13 (70 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[10]",
+      "expected": -240128.29,
+      "tol": {
+        "abs": 0.024016829
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 14 (75 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[10]",
+      "expected": 33.900614,
+      "tol": {
+        "abs": 7.3900613999999995e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 14 (75 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[11]",
+      "expected": -239958.69,
+      "tol": {
+        "abs": 0.023999869
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 15 (80 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[11]",
+      "expected": 33.937551,
+      "tol": {
+        "abs": 7.3937551e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 15 (80 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[12]",
+      "expected": -239788.91,
+      "tol": {
+        "abs": 0.023982891
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 16 (85 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[12]",
+      "expected": 33.975319,
+      "tol": {
+        "abs": 7.397531899999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 16 (85 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[13]",
+      "expected": -239618.94,
+      "tol": {
+        "abs": 0.023965893999999998
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 17 (90 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[13]",
+      "expected": 34.013902,
+      "tol": {
+        "abs": 7.4013902e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 17 (90 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[14]",
+      "expected": -239448.77,
+      "tol": {
+        "abs": 0.023948876999999997
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 18 (95 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[14]",
+      "expected": 34.053283,
+      "tol": {
+        "abs": 7.4053283e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 18 (95 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[15]",
+      "expected": -239278.4,
+      "tol": {
+        "abs": 0.02393184
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 19 (100 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[15]",
+      "expected": 34.093446,
+      "tol": {
+        "abs": 7.4093445999999995e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 19 (100 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[16]",
+      "expected": -239107.84,
+      "tol": {
+        "abs": 0.023914783999999998
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 20 (105 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[16]",
+      "expected": 34.134373,
+      "tol": {
+        "abs": 7.413437299999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 20 (105 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[17]",
+      "expected": -238937.06,
+      "tol": {
+        "abs": 0.023897705999999998
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 21 (110 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[17]",
+      "expected": 34.176049,
+      "tol": {
+        "abs": 7.4176048999999995e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 21 (110 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[18]",
+      "expected": -238766.07,
+      "tol": {
+        "abs": 0.023880607
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 22 (115 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[18]",
+      "expected": 34.218457,
+      "tol": {
+        "abs": 7.4218457e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 22 (115 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[19]",
+      "expected": -238594.87,
+      "tol": {
+        "abs": 0.023863487
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 23 (120 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[19]",
+      "expected": 34.261582,
+      "tol": {
+        "abs": 7.426158199999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 23 (120 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[20]",
+      "expected": -238423.46,
+      "tol": {
+        "abs": 0.023846345999999997
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 24 (125 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[20]",
+      "expected": 34.305407,
+      "tol": {
+        "abs": 7.4305407e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 24 (125 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[21]",
+      "expected": -238251.82,
+      "tol": {
+        "abs": 0.023829182
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 25 (130 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[21]",
+      "expected": 34.349916,
+      "tol": {
+        "abs": 7.434991599999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 25 (130 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[22]",
+      "expected": -238079.96,
+      "tol": {
+        "abs": 0.023811996
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 26 (135 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[22]",
+      "expected": 34.395094,
+      "tol": {
+        "abs": 7.4395094e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 26 (135 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[23]",
+      "expected": -237907.87,
+      "tol": {
+        "abs": 0.023794786999999998
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 27 (140 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[23]",
+      "expected": 34.440925,
+      "tol": {
+        "abs": 7.4440925e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 27 (140 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[24]",
+      "expected": -237735.55,
+      "tol": {
+        "abs": 0.023777555
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 28 (145 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[24]",
+      "expected": 34.487394,
+      "tol": {
+        "abs": 7.4487394e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 28 (145 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[25]",
+      "expected": -237562.99,
+      "tol": {
+        "abs": 0.023760299
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 29 (150 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[25]",
+      "expected": 34.534487,
+      "tol": {
+        "abs": 7.4534487e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 29 (150 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[26]",
+      "expected": -237390.2,
+      "tol": {
+        "abs": 0.02374302
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 30 (155 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[26]",
+      "expected": 34.582187,
+      "tol": {
+        "abs": 7.4582187e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 30 (155 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[27]",
+      "expected": -237217.17,
+      "tol": {
+        "abs": 0.023725717
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 31 (160 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[27]",
+      "expected": 34.630479,
+      "tol": {
+        "abs": 7.463047899999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 31 (160 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[28]",
+      "expected": -237043.89,
+      "tol": {
+        "abs": 0.023708389
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 32 (165 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[28]",
+      "expected": 34.67935,
+      "tol": {
+        "abs": 7.467934999999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 32 (165 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[29]",
+      "expected": -236870.37,
+      "tol": {
+        "abs": 0.023691036999999998
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 33 (170 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[29]",
+      "expected": 34.728785,
+      "tol": {
+        "abs": 7.4728785e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 33 (170 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[30]",
+      "expected": -236696.61,
+      "tol": {
+        "abs": 0.023673661
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 34 (175 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[30]",
+      "expected": 34.778768,
+      "tol": {
+        "abs": 7.4778768e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 34 (175 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[31]",
+      "expected": -236522.59,
+      "tol": {
+        "abs": 0.023656259
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 35 (180 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[31]",
+      "expected": 34.829287,
+      "tol": {
+        "abs": 7.4829287e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 35 (180 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[32]",
+      "expected": -236348.31,
+      "tol": {
+        "abs": 0.023638831
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 36 (185 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[32]",
+      "expected": 34.880326,
+      "tol": {
+        "abs": 7.488032599999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 36 (185 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[33]",
+      "expected": -236173.78,
+      "tol": {
+        "abs": 0.023621378
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 37 (190 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[33]",
+      "expected": 34.931871,
+      "tol": {
+        "abs": 7.4931871e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 37 (190 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[34]",
+      "expected": -235998.99,
+      "tol": {
+        "abs": 0.023603898999999998
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 38 (195 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[34]",
+      "expected": 34.983909,
+      "tol": {
+        "abs": 7.4983909e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 38 (195 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[35]",
+      "expected": -235823.94,
+      "tol": {
+        "abs": 0.023586394
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 39 (200 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[35]",
+      "expected": 35.036426,
+      "tol": {
+        "abs": 7.5036426e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 39 (200 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[36]",
+      "expected": -235648.63,
+      "tol": {
+        "abs": 0.023568863
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 40 (205 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[36]",
+      "expected": 35.089408,
+      "tol": {
+        "abs": 7.508940799999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 40 (205 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[37]",
+      "expected": -235473.05,
+      "tol": {
+        "abs": 0.023551304999999998
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 41 (210 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[37]",
+      "expected": 35.142842,
+      "tol": {
+        "abs": 7.5142842e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 41 (210 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[38]",
+      "expected": -235297.2,
+      "tol": {
+        "abs": 0.02353372
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 42 (215 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[38]",
+      "expected": 35.196715,
+      "tol": {
+        "abs": 7.519671499999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 42 (215 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[39]",
+      "expected": -235121.08,
+      "tol": {
+        "abs": 0.023516107999999997
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 43 (220 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[39]",
+      "expected": 35.251013,
+      "tol": {
+        "abs": 7.525101299999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 43 (220 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[40]",
+      "expected": -234944.69,
+      "tol": {
+        "abs": 0.023498469
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 44 (225 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[40]",
+      "expected": 35.305723,
+      "tol": {
+        "abs": 7.5305723e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 44 (225 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[41]",
+      "expected": -234768.02,
+      "tol": {
+        "abs": 0.023480802
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 45 (230 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[41]",
+      "expected": 35.360833,
+      "tol": {
+        "abs": 7.5360833e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 45 (230 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[42]",
+      "expected": -234591.08,
+      "tol": {
+        "abs": 0.023463108
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 46 (235 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[42]",
+      "expected": 35.416329,
+      "tol": {
+        "abs": 7.541632899999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 46 (235 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[43]",
+      "expected": -234413.86,
+      "tol": {
+        "abs": 0.023445386
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 47 (240 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[43]",
+      "expected": 35.4722,
+      "tol": {
+        "abs": 7.547219999999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 47 (240 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[44]",
+      "expected": -234236.36,
+      "tol": {
+        "abs": 0.023427635999999998
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 48 (245 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[44]",
+      "expected": 35.528432,
+      "tol": {
+        "abs": 7.5528432e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 48 (245 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[45]",
+      "expected": -234058.57,
+      "tol": {
+        "abs": 0.023409857
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 49 (250 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[45]",
+      "expected": 35.585014,
+      "tol": {
+        "abs": 7.5585014e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 49 (250 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[46]",
+      "expected": -233880.51,
+      "tol": {
+        "abs": 0.023392051
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 50 (255 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[46]",
+      "expected": 35.641932,
+      "tol": {
+        "abs": 7.564193199999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 50 (255 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[47]",
+      "expected": -233702.15,
+      "tol": {
+        "abs": 0.023374215
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 51 (260 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[47]",
+      "expected": 35.699176,
+      "tol": {
+        "abs": 7.5699176e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 51 (260 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[48]",
+      "expected": -233523.51,
+      "tol": {
+        "abs": 0.023356351
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 52 (265 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[48]",
+      "expected": 35.756733,
+      "tol": {
+        "abs": 7.5756732999999994e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 52 (265 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[49]",
+      "expected": -233344.58,
+      "tol": {
+        "abs": 0.023338458
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 53 (270 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[49]",
+      "expected": 35.814591,
+      "tol": {
+        "abs": 7.5814591e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 53 (270 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[50]",
+      "expected": -233165.37,
+      "tol": {
+        "abs": 0.023320537
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 54 (275 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[50]",
+      "expected": 35.872739,
+      "tol": {
+        "abs": 7.5872739e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 54 (275 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[51]",
+      "expected": -232985.86,
+      "tol": {
+        "abs": 0.023302585999999997
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 55 (280 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[51]",
+      "expected": 35.931203,
+      "tol": {
+        "abs": 7.5931203e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 55 (280 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[52]",
+      "expected": -232806.06,
+      "tol": {
+        "abs": 0.023284606
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 56 (285 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[52]",
+      "expected": 35.989895,
+      "tol": {
+        "abs": 7.598989499999999e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 56 (285 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[53]",
+      "expected": -232625.96,
+      "tol": {
+        "abs": 0.023266595999999997
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 57 (290 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[53]",
+      "expected": 36.048844,
+      "tol": {
+        "abs": 7.6048844e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 57 (290 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[54]",
+      "expected": -232445.57,
+      "tol": {
+        "abs": 0.023248557
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 58 (295 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[54]",
+      "expected": 36.108038,
+      "tol": {
+        "abs": 7.6108037999999994e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 58 (295 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "h[55]",
+      "expected": -232264.88,
+      "tol": {
+        "abs": 0.023230488
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 59 (300 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "cp[55]",
+      "expected": 36.167465,
+      "tol": {
+        "abs": 7.6167465e-06
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-H2O-1kPa-sweep.csv row 59 (300 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    }
+  ]
+}

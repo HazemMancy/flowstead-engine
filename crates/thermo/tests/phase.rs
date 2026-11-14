@@ -311,3 +311,33 @@ fn v006b_hysys_run1() {
         );
     }
 }
+
+/// D56: a hypothetical built from Tb and SG gets the Kesler-Lee ideal-gas Cp, so its ideal-gas properties can be
+/// evaluated; outside 255 to 922 K the ideal-gas code notes the extrapolation.
+#[test]
+fn hypothetical_has_kesler_lee_cp_with_range_note() {
+    use fs_components::{Characterisation, HypotheticalSpec, OmegaMethod, PseudoMethod, characterise};
+    let spec = HypotheticalSpec {
+        name: "C7*".into(),
+        nbp: Some(371.6),
+        sg: Some(0.6882),
+        ..Default::default()
+    };
+    let how = Characterisation {
+        critical: PseudoMethod::LeeKesler,
+        omega: OmegaMethod::LeeKesler,
+    };
+    let c = characterise(&spec, how, 0).unwrap();
+    assert!(c.estimated.iter().any(|e| e.property == "ideal-gas heat capacity"));
+    let mut set = ComponentSet::from_names(Database::builtin(), &["Methane"]).unwrap();
+    set.push_hypothetical(c.compound).unwrap();
+    let x = [0.0, 1.0];
+    let inside = fs_thermo::ideal::cp(&set, 400.0, &x).unwrap();
+    assert!(inside.value > 100.0 && inside.notes.is_empty(), "{:?}", inside.notes);
+    let outside = fs_thermo::ideal::cp(&set, 1000.0, &x).unwrap();
+    assert!(
+        outside.notes.iter().any(|n| n.contains("outside its fitted range")),
+        "{:?}",
+        outside.notes
+    );
+}

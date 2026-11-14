@@ -1,0 +1,876 @@
+{
+  "id": "V034",
+  "part": "run 1, ethane",
+  "title": "PR with HYSYS's constants and correlation, Ethane, 1 kPa, 56 temperatures: ideal-gas entropy (HYSYS datum, VALIDATION 8.5)",
+  "milestone": 2,
+  "target": "thermo.hysys_ideal_gas",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Ethane",
+        "tc": 305.428009,
+        "pc": 4883850.1,
+        "omega": 0.0986,
+        "molarMass": 30.069901
+      }
+    ],
+    "states": [
+      {
+        "t": 298.15,
+        "p": 1000.0
+      },
+      {
+        "t": 303.15,
+        "p": 1000.0
+      },
+      {
+        "t": 308.15,
+        "p": 1000.0
+      },
+      {
+        "t": 313.15,
+        "p": 1000.0
+      },
+      {
+        "t": 318.15,
+        "p": 1000.0
+      },
+      {
+        "t": 323.15,
+        "p": 1000.0
+      },
+      {
+        "t": 328.15,
+        "p": 1000.0
+      },
+      {
+        "t": 333.15,
+        "p": 1000.0
+      },
+      {
+        "t": 338.15,
+        "p": 1000.0
+      },
+      {
+        "t": 343.15,
+        "p": 1000.0
+      },
+      {
+        "t": 348.15,
+        "p": 1000.0
+      },
+      {
+        "t": 353.15,
+        "p": 1000.0
+      },
+      {
+        "t": 358.15,
+        "p": 1000.0
+      },
+      {
+        "t": 363.15,
+        "p": 1000.0
+      },
+      {
+        "t": 368.15,
+        "p": 1000.0
+      },
+      {
+        "t": 373.15,
+        "p": 1000.0
+      },
+      {
+        "t": 378.15,
+        "p": 1000.0
+      },
+      {
+        "t": 383.15,
+        "p": 1000.0
+      },
+      {
+        "t": 388.15,
+        "p": 1000.0
+      },
+      {
+        "t": 393.15,
+        "p": 1000.0
+      },
+      {
+        "t": 398.15,
+        "p": 1000.0
+      },
+      {
+        "t": 403.15,
+        "p": 1000.0
+      },
+      {
+        "t": 408.15,
+        "p": 1000.0
+      },
+      {
+        "t": 413.15,
+        "p": 1000.0
+      },
+      {
+        "t": 418.15,
+        "p": 1000.0
+      },
+      {
+        "t": 423.15,
+        "p": 1000.0
+      },
+      {
+        "t": 428.15,
+        "p": 1000.0
+      },
+      {
+        "t": 433.15,
+        "p": 1000.0
+      },
+      {
+        "t": 438.15,
+        "p": 1000.0
+      },
+      {
+        "t": 443.15,
+        "p": 1000.0
+      },
+      {
+        "t": 448.15,
+        "p": 1000.0
+      },
+      {
+        "t": 453.15,
+        "p": 1000.0
+      },
+      {
+        "t": 458.15,
+        "p": 1000.0
+      },
+      {
+        "t": 463.15,
+        "p": 1000.0
+      },
+      {
+        "t": 468.15,
+        "p": 1000.0
+      },
+      {
+        "t": 473.15,
+        "p": 1000.0
+      },
+      {
+        "t": 478.15,
+        "p": 1000.0
+      },
+      {
+        "t": 483.15,
+        "p": 1000.0
+      },
+      {
+        "t": 488.15,
+        "p": 1000.0
+      },
+      {
+        "t": 493.15,
+        "p": 1000.0
+      },
+      {
+        "t": 498.15,
+        "p": 1000.0
+      },
+      {
+        "t": 503.15,
+        "p": 1000.0
+      },
+      {
+        "t": 508.15,
+        "p": 1000.0
+      },
+      {
+        "t": 513.15,
+        "p": 1000.0
+      },
+      {
+        "t": 518.15,
+        "p": 1000.0
+      },
+      {
+        "t": 523.15,
+        "p": 1000.0
+      },
+      {
+        "t": 528.15,
+        "p": 1000.0
+      },
+      {
+        "t": 533.15,
+        "p": 1000.0
+      },
+      {
+        "t": 538.15,
+        "p": 1000.0
+      },
+      {
+        "t": 543.15,
+        "p": 1000.0
+      },
+      {
+        "t": 548.15,
+        "p": 1000.0
+      },
+      {
+        "t": 553.15,
+        "p": 1000.0
+      },
+      {
+        "t": 558.15,
+        "p": 1000.0
+      },
+      {
+        "t": 563.15,
+        "p": 1000.0
+      },
+      {
+        "t": 568.15,
+        "p": 1000.0
+      },
+      {
+        "t": 573.15,
+        "p": 1000.0
+      }
+    ],
+    "hysysIdealGas": {
+      "a": -1.7675,
+      "b": 1.1429,
+      "c": -0.0003236,
+      "d": 4.2431e-06,
+      "e": -3.39316e-09,
+      "f": 8.82096e-13,
+      "g": 1.0,
+      "offset": -96704.162
+    }
+  },
+  "checks": [
+    {
+      "path": "s[0]",
+      "expected": 233.74415,
+      "tol": {
+        "abs": 2.7374414999999998e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 4 (25 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[1]",
+      "expected": 234.62741,
+      "tol": {
+        "abs": 2.7462741e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 5 (30 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[2]",
+      "expected": 235.50561,
+      "tol": {
+        "abs": 2.7550560999999997e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 6 (35 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[3]",
+      "expected": 236.37898,
+      "tol": {
+        "abs": 2.7637898e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 7 (40 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[4]",
+      "expected": 237.24775,
+      "tol": {
+        "abs": 2.7724774999999997e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 8 (45 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[5]",
+      "expected": 238.11211,
+      "tol": {
+        "abs": 2.7811211e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 9 (50 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[6]",
+      "expected": 238.97225,
+      "tol": {
+        "abs": 2.7897225e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 10 (55 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[7]",
+      "expected": 239.82835,
+      "tol": {
+        "abs": 2.7982834999999998e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 11 (60 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[8]",
+      "expected": 240.68059,
+      "tol": {
+        "abs": 2.8068058999999998e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 12 (65 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[9]",
+      "expected": 241.52911,
+      "tol": {
+        "abs": 2.8152911e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 13 (70 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[10]",
+      "expected": 242.37408,
+      "tol": {
+        "abs": 2.8237407999999997e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 14 (75 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[11]",
+      "expected": 243.21562,
+      "tol": {
+        "abs": 2.8321562e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 15 (80 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[12]",
+      "expected": 244.05388,
+      "tol": {
+        "abs": 2.8405387999999998e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 16 (85 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[13]",
+      "expected": 244.88897,
+      "tol": {
+        "abs": 2.8488897e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 17 (90 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[14]",
+      "expected": 245.72102,
+      "tol": {
+        "abs": 2.8572102e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 18 (95 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[15]",
+      "expected": 246.55013,
+      "tol": {
+        "abs": 2.8655012999999998e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 19 (100 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[16]",
+      "expected": 247.37641,
+      "tol": {
+        "abs": 2.8737640999999996e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 20 (105 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[17]",
+      "expected": 248.19995,
+      "tol": {
+        "abs": 2.8819994999999998e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 21 (110 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[18]",
+      "expected": 249.02085,
+      "tol": {
+        "abs": 2.8902084999999998e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 22 (115 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[19]",
+      "expected": 249.8392,
+      "tol": {
+        "abs": 2.8983919999999997e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 23 (120 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[20]",
+      "expected": 250.65506,
+      "tol": {
+        "abs": 2.9065505999999998e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 24 (125 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[21]",
+      "expected": 251.46853,
+      "tol": {
+        "abs": 2.9146852999999995e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 25 (130 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[22]",
+      "expected": 252.27967,
+      "tol": {
+        "abs": 2.9227967e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 26 (135 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[23]",
+      "expected": 253.08855,
+      "tol": {
+        "abs": 2.9308854999999997e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 27 (140 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[24]",
+      "expected": 253.89523,
+      "tol": {
+        "abs": 2.9389522999999997e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 28 (145 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[25]",
+      "expected": 254.69977,
+      "tol": {
+        "abs": 2.9469976999999998e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 29 (150 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[26]",
+      "expected": 255.50223,
+      "tol": {
+        "abs": 2.9550222999999997e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 30 (155 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[27]",
+      "expected": 256.30265,
+      "tol": {
+        "abs": 2.9630265e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 31 (160 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[28]",
+      "expected": 257.1011,
+      "tol": {
+        "abs": 2.9710109999999996e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 32 (165 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[29]",
+      "expected": 257.8976,
+      "tol": {
+        "abs": 2.9789759999999998e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 33 (170 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[30]",
+      "expected": 258.6922,
+      "tol": {
+        "abs": 2.986922e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 34 (175 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[31]",
+      "expected": 259.48495,
+      "tol": {
+        "abs": 2.9948495e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 35 (180 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[32]",
+      "expected": 260.27588,
+      "tol": {
+        "abs": 3.0027587999999994e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 36 (185 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[33]",
+      "expected": 261.06503,
+      "tol": {
+        "abs": 3.0106502999999995e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 37 (190 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[34]",
+      "expected": 261.85242,
+      "tol": {
+        "abs": 3.0185242e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 38 (195 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[35]",
+      "expected": 262.63808,
+      "tol": {
+        "abs": 3.0263808e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 39 (200 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[36]",
+      "expected": 263.42205,
+      "tol": {
+        "abs": 3.0342205e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 40 (205 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[37]",
+      "expected": 264.20434,
+      "tol": {
+        "abs": 3.0420433999999997e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 41 (210 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[38]",
+      "expected": 264.98499,
+      "tol": {
+        "abs": 3.0498498999999997e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 42 (215 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[39]",
+      "expected": 265.764,
+      "tol": {
+        "abs": 3.05764e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 43 (220 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[40]",
+      "expected": 266.54141,
+      "tol": {
+        "abs": 3.0654141e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 44 (225 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[41]",
+      "expected": 267.31723,
+      "tol": {
+        "abs": 3.0731723e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 45 (230 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[42]",
+      "expected": 268.09147,
+      "tol": {
+        "abs": 3.0809147e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 46 (235 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[43]",
+      "expected": 268.86416,
+      "tol": {
+        "abs": 3.0886416e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 47 (240 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[44]",
+      "expected": 269.63529,
+      "tol": {
+        "abs": 3.0963529e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 48 (245 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[45]",
+      "expected": 270.4049,
+      "tol": {
+        "abs": 3.104049e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 49 (250 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[46]",
+      "expected": 271.17298,
+      "tol": {
+        "abs": 3.1117298e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 50 (255 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[47]",
+      "expected": 271.93954,
+      "tol": {
+        "abs": 3.1193954e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 51 (260 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[48]",
+      "expected": 272.7046,
+      "tol": {
+        "abs": 3.127046e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 52 (265 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[49]",
+      "expected": 273.46816,
+      "tol": {
+        "abs": 3.1346816e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 53 (270 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[50]",
+      "expected": 274.23023,
+      "tol": {
+        "abs": 3.1423023e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 54 (275 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[51]",
+      "expected": 274.99081,
+      "tol": {
+        "abs": 3.1499081e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 55 (280 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[52]",
+      "expected": 275.74991,
+      "tol": {
+        "abs": 3.1574991e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 56 (285 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[53]",
+      "expected": 276.50752,
+      "tol": {
+        "abs": 3.1650752e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 57 (290 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[54]",
+      "expected": 277.26366,
+      "tol": {
+        "abs": 3.1726366e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 58 (295 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    },
+    {
+      "path": "s[55]",
+      "expected": 278.01832,
+      "tol": {
+        "abs": 3.1801832e-05
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13, batch 1 R3-Ethane-1kPa-sweep.csv row 59 (300 C, 1 kPa)",
+      "tolReason": "8 displayed figures, typed inputs exact; plus 2e-5 of the PR departure (VALIDATION 8.4)"
+    }
+  ]
+}

@@ -7,6 +7,9 @@ Update it at the end of every session.
 
 - **Phase:** milestone 2. M2-1 to M2-7 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
+- **This session (2026-11-14, [Opus]):** PR #2 merged, CI green (runs 43622009742, 43622026889). V033 and V034
+  as case files (D55): 1083 checks against HYSYS, all pass (nitrogen with a documented 5e-7 band). Kesler-Lee Cp
+  of hypotheticals (D56) from the owner's two sources: n-heptane -1.3 % against Riazi p. 319.
 - **Last session (2026-11-14, [Fable]):** D54 (owner's rulings: HYSYS water-alpha switch default, paper's switch
   an option; API-form molar mass kept and cited through Riazi 2005; PR78 m verified). M2-7 (D53): every literature constant checked and listed in
   `data/LITERATURE_CONSTANTS.md`; two differences reported, nothing changed. Before it: PR #1 (M2-4, M2-5, D49 to D52) merged with CI green on all 18 checks
@@ -18,7 +21,7 @@ Update it at the end of every session.
   corrected against the paper), `Prop`, the 4.1 reporting rules, overall properties of 4.2. Before it, M2-4 (D49): COSTALD (saturated and compressed), Rackett (pure), Peneloux
   shift, D9 blend; constants checked against Hankinson-Thomson 1979, Thomson 1982, Peneloux 1982 in the owner's
   folder. Earlier the same day: M2-3 (D46), D47, D48.
-- **Passing:** `validation/REPORT.md`: 34 case files, 357 checks, 354 pass, 0 blocking failures, 0 not run.
+- **Passing:** `validation/REPORT.md`: 46 case files, 1440 checks, 1437 pass, 0 blocking failures, 0 not run.
   D51: COSTALD with Table 6 constants: nonpolar saturated liquids mean 0.36 % over 31 compounds (worst COS
   -2.9 %, H2S -2.1 %); NIST WebBook at 25 C within 0.43 %; compressed liquids worst +0.99 %; V021 +0.009 %;
   mixtures with a usable reference within 0.5 %. PR shift against reference densities: none 5.9 %, Pedersen
@@ -61,7 +64,8 @@ Update it at the end of every session.
 - **Not validated:** no flash yet. Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: not
   implemented (chapter not readable from the Drive file).
-- **Waiting for the owner:** D54: confirm the PR78 limit omega = 0.491 as printed with Pedersen Eq. 4.42 (the
+- **Waiting for the owner:** D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
+  (R9) coming. D54: confirm the PR78 limit omega = 0.491 as printed with Pedersen Eq. 4.42 (the
   page cannot be opened from here; Whitson and Brulé print 0.49). D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour). D51: (1) Pedersen chapter 5 alone (under 10 MB) or its C7+ shift equations; (2) settled, D52: Pedersen default,
   Jhaveri-Youngren a user option; (3) experimental mixture densities (the
@@ -73,9 +77,26 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** the Kesler-Lee Cp of hypotheticals, and the
-k_ij data. DQ-1 to DQ-4 can be interleaved. Small follow-up any time: V033 and V034 (HYSYS ideal-gas
-H, Cp, S of six compounds) as case files, since their targets now exist. The next [Fable] task is M3-2.
+**[Opus]** DQ-1 to DQ-4 (not started; plan below), then the k_ij data when the owner's HYSYS R9 readout arrives.
+
+Plan for DQ-1 to DQ-4 (from the session of 2026-11-14, nothing written yet):
+- DQ-1 in `data/tools/build_components.py`: compare every independent source that has a value, not only the first
+  by priority. Pairs available: molar mass NASA header against CoolProp; Tb CoolProp against Wikidata `boiling
+  point` (several statements: take the nearest, 0.5 K); ideal-gas Cp NASA against CoolProp's EOS ideal part at
+  300, 500, 800 K (1 %); Tc, Pc, Tb, hf, s against the NIST spot values (exists). Wikidata `mass` is often the
+  monoisotopic mass: not a molar-mass witness. Wikidata has no Tc or Pc (D51). Report agreements and
+  disagreements per compound in `data/components_check.md`.
+- DQ-2 (D37 item 2): H(298.15) from the Cp coefficients against hf (NASA self-check exists); omega against the
+  Lee-Kesler estimate from Tb, Tc, Pc (0.03); Zc = Pc Vc / (R Tc) in 0.20 to 0.31; Cp positive, continuous at range
+  joins, non-decreasing in T within 0.2 %; molar mass against the formula with standard atomic weights (0.05 %).
+  Each check needs a fixture that fails it. Decide where the checks live (data script with a Python fixture test
+  added to CI, or `crates/components/build/datafile.rs` whose fixture tests already run in CI).
+- DQ-3: a grade per value (verified: two sources agree and the checks pass; single source; estimated: a
+  correlation, method named) as `<column>_grade` in the CSV, `grade = "..."` in the TOML, and a `grade` field on
+  `Sourced` (constructed in `build/datafile.rs` lines with `Sourced {{` and in `src/hypo.rs`; hypotheticals:
+  estimated, user values: single source).
+- DQ-4: a HYSYS parity panel of about 30 compounds across the families plus the flagged ones, as batch 2 request
+  R10 in `docs/HYSYS_REQUESTS.md` with one fill-in CSV (R1-style fields), R7 to R9 already planned. DQ-1 to DQ-4 can be interleaved. The next [Fable] task is M3-2.
 
 ## Data quality tasks (D37)
 
@@ -208,3 +229,5 @@ Each starts with a design session that extends the docs.
 | 2026-11-14 | [Fable] | D52 (owner's rulings on the shift defaults); PR #1 merged, CI green; M2-6 benchmarks recorded. |
 | 2026-11-14 | [Fable] | M2-7: literature constants checked against the papers and listed; water-alpha range and Riazi-Daubert MW differences reported (D53). |
 | 2026-11-14 | [Fable] | D54: owner's rulings on D53 applied; PR #2 for M2-6 and M2-7. |
+| 2026-11-14 | [Opus] | PR #2 merged; V033, V034 case files (1083 checks pass; HYSYS's nitrogen MW found); Kesler-Lee Cp blocked (D55). |
+| 2026-11-14 | [Opus] | Kesler-Lee ideal-gas Cp of hypotheticals from two sources (D56). |

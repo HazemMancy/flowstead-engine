@@ -471,9 +471,13 @@ after dividing by R.
 **V033. Ideal-gas enthalpy and Cp, six compounds** (R3, 1.000 kPa, 25 to 300 C every 5 C; methane from -100 C):
 361 states, molar enthalpy and molar Cp. At 1 kPa the PR departure is below 0.2 J/mol for these compounds and is
 included in the engine's value anyway. Activates: now (enthalpy basis settled, D22).
+*Case files 2026-11-14 (D55):* `m2/V033-run1-*.json`, target `thermo.hysys_ideal_gas`, HYSYS inputs, all 361
+states. Five compounds within 1e-7; nitrogen within 5e-7 of the mass-basis part (HYSYS uses a molecular weight of
+about 28.01299 for its correlation, 3.7e-7 below the displayed value). Run 2 (engine database) not yet a case.
 
 **V034. Ideal-gas entropy, six compounds** (same states as V033): molar entropy, with `EntropyDatum::HysysCompatible`
 and the datum of section 8.5 given as case input (HYSYS's polynomial, g = 1 kJ/(kg K), 1 kPa). Active.
+*Case files 2026-11-14 (D55):* `m2/V034-run1-*.json`; same result as V033 (nitrogen: the same factor).
 
 **V035. Pressure dependence of the entropy** (R3 and R4, methane at 25 C, 1.000, 6.895, 100.0 and 1000 kPa):
 differences `S(P1) - S(P2)` and `H(P1) - H(P2)`. Independent of the entropy datum, so it activates now.
