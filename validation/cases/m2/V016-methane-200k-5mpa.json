@@ -1,0 +1,53 @@
+{
+  "id": "V016",
+  "part": "methane 200 K",
+  "title": "SRK, Methane, 200 K, 5 MPa: Z",
+  "milestone": 2,
+  "target": "thermo.cubic",
+  "input": {
+    "model": {
+      "eos": "SRK",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "state": {
+      "t": 200.0,
+      "p": 5000000.0
+    }
+  },
+  "checks": [
+    {
+      "path": "z",
+      "expected": 0.5534696886,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (SRK)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "z",
+      "expected": 0.549626,
+      "tol": {
+        "rel": 0.015
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Setzmann and Wagner (1991), reference EOS via CoolProp 8.0.0",
+      "tolReason": "SRK against the same reference (V016)"
+    }
+  ]
+}

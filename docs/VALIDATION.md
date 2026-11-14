@@ -7,8 +7,10 @@ every value: ours, reference, difference, pass or fail.
 Current state (2026-11-13): passing in the engine's tests: V001 (units), V002 to V005 and V006 (a) (ideal gas, task
 M1-6), V007 (IAPWS-IF97 Region 4, task M1-7). Since task M1-8 these run as case files through `fs-validate`
 (`validation/cases/m1/`, written by `validation/tools/make_cases_m1.py`) and the result is `validation/REPORT.md`;
-V006 (b) is in the suite and reported "not run" until its target exists. Every other case waits for the code it
-tests.
+V006 (b) is in the suite and reported "not run" until its target exists. Since task M2-1 the Z values of V008 to
+V018 (exact and against the real fluid) run as `validation/cases/m2/` (written by
+`validation/tools/make_cases_m2.py`); the other checks of those cases arrive with M2-2. Every other case waits for
+the code it tests.
 Reference values below are final unless marked "awaiting".
 
 ## 1. Kinds of reference and how each is used
@@ -107,7 +109,9 @@ One JSON file per case in `validation/cases/<milestone>/<id>-<slug>.json`:
   unit, value, si, optional patmPa; paths `si[i]`, `back[i]`), `components.cp_ig` (component, `t` list; paths
   `cp(<T> K)`), `components.cp_integrals` (`steps`, `from`; worst normalised deviations), `components.vapour_pressure`
   (component, `t` and `p` lists; paths `psat(<T> K)`, `tsat(<p> Pa)`), `thermo.ideal_reference_identity` (worst
-  deviations). Planned, reported "not run (target arrives with <task>)": `thermo.phase_props` (M2-2),
+  deviations), `thermo.cubic` (task M2-1: `model` with `eos` PR, PR78 or SRK and `kij` as `[i, j, k0]` or
+  `[i, j, k0, k1, k2]`; `components` with tc, pc, omega inline, optional `water`; `composition`; `state`; optional
+  `root` minGibbs (default), vapour or liquid; paths `z`, `v`, `n_roots`). Planned, reported "not run (target arrives with <task>)": `thermo.phase_props` (M2-2),
   `thermo.derivatives` (M2-3), `thermo.liquid_density` (M2-4), `flash.stability` (M3-2), `flash.pt` (M3-3),
   `flash.p_vf` and `flash.t_vf` (M3-4), `flash.envelope` (M3-5), `flash.ph` and `flash.ps` (M3-6), `api.solve`
   (M3-7; input is then a Flowstead flowsheet). Any other name is refused. Numbers in paths use the shortest

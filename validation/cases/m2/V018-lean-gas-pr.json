@@ -1,0 +1,85 @@
+{
+  "id": "V018",
+  "part": "PR",
+  "title": "PR, lean natural gas, 313.15 K, 7.0 MPa: Z",
+  "milestone": 2,
+  "target": "thermo.cubic",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Nitrogen",
+        "tc": 126.192,
+        "pc": 3395800.0,
+        "omega": 0.0372,
+        "molarMass": 28.0134
+      },
+      {
+        "name": "Carbon dioxide",
+        "tc": 304.1282,
+        "pc": 7377300.0,
+        "omega": 0.22394,
+        "molarMass": 44.0098
+      },
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      },
+      {
+        "name": "Ethane",
+        "tc": 305.322,
+        "pc": 4872200.0,
+        "omega": 0.0995,
+        "molarMass": 30.069
+      },
+      {
+        "name": "Propane",
+        "tc": 369.89,
+        "pc": 4251200.0,
+        "omega": 0.1521,
+        "molarMass": 44.0956
+      }
+    ],
+    "composition": [
+      0.01,
+      0.02,
+      0.88,
+      0.06,
+      0.03
+    ],
+    "state": {
+      "t": 313.15,
+      "p": 7000000.0
+    }
+  },
+  "checks": [
+    {
+      "path": "z",
+      "expected": 0.8565191337,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "z",
+      "expected": 0.878833,
+      "tol": {
+        "rel": 0.032
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "GERG-2008 (Kunz and Wagner 2012) via CoolProp 8.0.0",
+      "tolReason": "PR density +2.6 %"
+    }
+  ]
+}

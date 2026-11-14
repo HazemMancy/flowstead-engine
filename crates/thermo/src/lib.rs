@@ -3,9 +3,14 @@
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
 //! Design: docs/ARCHITECTURE.md section 4.4, docs/THERMO-DESIGN.md. Milestone 1 provides the ideal gas
-//! ([`ideal`], task M1-6); the cubic equations of state follow in milestone 2.
+//! ([`ideal`], task M1-6); milestone 2 the cubic equations of state ([`cubic`], task M2-1 onwards).
 
+pub mod cubic;
 pub mod ideal;
+
+pub use cubic::{
+    CubicConstants, CubicEos, CubicState, EosConfig, EosFamily, KijMatrix, Mixture, RootChoice, WaterAlpha,
+};
 
 use core::fmt;
 
@@ -16,6 +21,8 @@ pub enum ThermoError {
     InvalidInput { what: &'static str, value: f64 },
     /// A compound lacks data the requested calculation needs.
     MissingData { compound: String, property: &'static str },
+    /// The cubic has no root above B at this state (THERMO-DESIGN 1.5; not expected for A, B > 0).
+    NoRoot { t: f64, p: f64 },
 }
 
 impl fmt::Display for ThermoError {
@@ -23,6 +30,7 @@ impl fmt::Display for ThermoError {
         match self {
             Self::InvalidInput { what, value } => write!(f, "invalid {what}: {value}"),
             Self::MissingData { compound, property } => write!(f, "{compound} has no {property} in the database"),
+            Self::NoRoot { t, p } => write!(f, "the equation of state has no volume root at {t} K, {p} Pa"),
         }
     }
 }

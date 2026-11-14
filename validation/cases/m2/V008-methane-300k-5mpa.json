@@ -1,0 +1,41 @@
+{
+  "id": "V008",
+  "title": "PR, Methane, 300 K, 5 MPa: Z",
+  "milestone": 2,
+  "target": "thermo.cubic",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "state": {
+      "t": 300.0,
+      "p": 5000000.0
+    }
+  },
+  "checks": [
+    {
+      "path": "z",
+      "expected": 0.9018278227,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    }
+  ]
+}

@@ -558,3 +558,24 @@ MPa, omega 0.4884, Vc 0.6098 m3/kmol).**
 
 The done-when bands (Tc 1 %, Pc 3 %, omega 0.03) hold for Kesler-Lee and Twu with either omega method. Riazi-Daubert
 meets Tc and Pc but not omega; the deviation is pinned by the test, not hidden by a wider band.
+
+## D44. The cubic equation of state (task M2-1, 2026-11-14)
+
+**Decision.** `fs_thermo::cubic` implements THERMO-DESIGN 1.1 to 1.6 for PR, PR78 and SRK. Omega_a and Omega_b
+are the exact values (D7). `sqrt(alpha) = a0 + b0 (1 - sqrt(Tr))` is one code path: (1, m) for the Soave form and
+(A, B) or (1, m_hi) for the PR 1980 water alpha. The switch is on Tr = 0.85, the jump is kept, and the derivatives
+are those of the branch T is on. `WaterAlpha::PR1980` (general m above the switch) is the default for PR;
+`PR1980_HYSYS` (m_hi = 0.87865) is for cases compared with HYSYS; SRK always uses the Soave form for water. The
+mixing rule gives a, da/dT, d2a/dT2 with k_ij(T) = k0 + k1 T + k2 / T, plus sum_j x_j a_ij for M2-2's fugacities.
+The roots come from `cubic_real_roots`; roots with Z <= B are dropped, with the bisection fallback of 1.5, and
+MinGibbs takes the larger root on a tie. Inputs (T, P, composition length, sum within 1e-10, constants) are
+checked, and `ThermoError::NoRoot` is new.
+**Choices.** k_ij live in `KijMatrix` (zero unless set). The database table and the Chueh-Prausnitz default
+(DATA_SOURCES section 3) come with the k_ij data, not in this task. Volume shift and the liquid density switch
+are M2-4. The `ThermoModel` trait, `PhaseEval` and fugacities are M2-2. Water is recognised in `from_set` by
+`Family::Water`.
+**Check.** Z of V008, V010 to V015 (PR), V016 (SRK, 7 states), V017 (k_ij 0.0133) and V018 (PR and SRK) within
+1e-10 of the reference script, the rounding of the printed digits. Against the real fluid, every Z deviation is
+the one VALIDATION states and within its band (CO2 at 320 K: PR +5.9 %, SRK +13 %). The critical point is a triple
+root (Z_c = 0.3074 PR, 1/3 SRK). Analytical da/dT and d2a/dT2 agree with differences (PR, PR78, SRK, k_ij(T)). The
+water-alpha check values of THERMO-DESIGN 1.2 hold (1.072685 below the switch, a falls by 0.8 % across it).

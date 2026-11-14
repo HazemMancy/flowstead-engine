@@ -1,0 +1,53 @@
+{
+  "id": "V016",
+  "part": "nitrogen 150 K",
+  "title": "SRK, Nitrogen, 150 K, 5 MPa: Z",
+  "milestone": 2,
+  "target": "thermo.cubic",
+  "input": {
+    "model": {
+      "eos": "SRK",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Nitrogen",
+        "tc": 126.192,
+        "pc": 3395800.0,
+        "omega": 0.0372,
+        "molarMass": 28.0134
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "state": {
+      "t": 150.0,
+      "p": 5000000.0
+    }
+  },
+  "checks": [
+    {
+      "path": "z",
+      "expected": 0.6729442306,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (SRK)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "z",
+      "expected": 0.664917,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Span et al. (2000), reference EOS via CoolProp 8.0.0",
+      "tolReason": "SRK against the same reference (V016)"
+    }
+  ]
+}

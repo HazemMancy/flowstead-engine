@@ -33,6 +33,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("components.cp_integrals", components_cp_integrals),
     ("components.vapour_pressure", components_vapour_pressure),
     ("thermo.ideal_reference_identity", thermo_ideal_reference_identity),
+    ("thermo.cubic", thermo_cubic),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
@@ -302,4 +303,103 @@ fn thermo_ideal_reference_identity(input: &Value) -> Result<Outputs, String> {
     let mut out: Outputs = names.iter().zip(w).map(|(k, v)| ((*k).to_string(), v)).collect();
     out.insert("compounds with literature values".into(), n);
     Ok(out)
+}
+
+// ---- thermo.cubic (V008 to V018, Z) ----------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct CubicModel {
+    eos: String,
+    /// [i, j, k0] or [i, j, k0, k1, k2].
+    #[serde(default)]
+    kij: Vec<Vec<f64>>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+#[allow(
+    dead_code,
+    reason = "name and molarMass are part of the case format; the cubic needs Tc, Pc, omega"
+)]
+struct CubicComponent {
+    name: String,
+    tc: f64,
+    pc: f64,
+    omega: f64,
+    #[serde(default)]
+    molar_mass: Option<f64>,
+    #[serde(default)]
+    water: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct State {
+    t: f64,
+    p: f64,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CubicInput {
+    model: CubicModel,
+    components: Vec<CubicComponent>,
+    composition: Vec<f64>,
+    state: State,
+    #[serde(default)]
+    root: Option<String>,
+}
+
+/// `z`, `v` (m3/mol) and `n_roots` from the cubic, constants inline (exact cases). Root: "minGibbs" (default),
+/// "vapour" or "liquid".
+fn thermo_cubic(input: &Value) -> Result<Outputs, String> {
+    use fs_thermo::{CubicConstants, CubicEos, EosConfig, EosFamily, RootChoice};
+    let inp: CubicInput = parse(input)?;
+    let family = match inp.model.eos.as_str() {
+        "PR" => EosFamily::PengRobinson,
+        "PR78" => EosFamily::PengRobinson78,
+        "SRK" => EosFamily::Srk,
+        e => return Err(format!("unknown eos '{e}'")),
+    };
+    let n = inp.components.len();
+    let mut cfg = EosConfig::new(family, n);
+    for k in &inp.model.kij {
+        let (i, j) = match (k.first(), k.get(1)) {
+            (Some(&i), Some(&j)) if i >= 0.0 && j >= 0.0 && i.fract() == 0.0 && j.fract() == 0.0 => {
+                (i as usize, j as usize)
+            }
+            _ => return Err(format!("kij entry {k:?}: needs integer indices")),
+        };
+        let c = |m: usize| k.get(m).copied().unwrap_or(0.0);
+        if !(k.len() == 3 || k.len() == 5) {
+            return Err(format!("kij entry {k:?}: [i, j, k0] or [i, j, k0, k1, k2]"));
+        }
+        cfg.kij.set(i, j, c(2), c(3), c(4)).map_err(|e| e.to_string())?;
+    }
+    let consts = inp
+        .components
+        .iter()
+        .map(|c| CubicConstants {
+            tc: c.tc,
+            pc: c.pc,
+            omega: c.omega,
+            water: c.water,
+        })
+        .collect();
+    let root = match inp.root.as_deref() {
+        None | Some("minGibbs") => RootChoice::MinGibbs,
+        Some("vapour") => RootChoice::Vapour,
+        Some("liquid") => RootChoice::Liquid,
+        Some(r) => return Err(format!("unknown root '{r}'")),
+    };
+    let eos = CubicEos::new(consts, cfg).map_err(|e| e.to_string())?;
+    let s = eos
+        .solve(inp.state.t, inp.state.p, &inp.composition, root)
+        .map_err(|e| e.to_string())?;
+    Ok(Outputs::from([
+        ("z".to_string(), s.z),
+        ("v".to_string(), s.v),
+        ("n_roots".to_string(), f64::from(s.n_roots)),
+    ]))
 }

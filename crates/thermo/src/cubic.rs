@@ -1,0 +1,476 @@
+//! Cubic equations of state: Peng-Robinson (1976), Peng-Robinson 1978 and Soave-Redlich-Kwong (task M2-1).
+//!
+//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//!
+//! THERMO-DESIGN 1.1 to 1.6: parameters, alpha functions (Soave form; Peng-Robinson 1980 water alpha with its
+//! switch at Tr = 0.85, discontinuity kept), van der Waals one-fluid mixing with k_ij(T) = k0 + k1 T + k2 / T,
+//! the cubic in Z and root selection. Fugacity and residual properties follow in task M2-2.
+
+use crate::ThermoError;
+use fs_components::{ComponentSet, Family};
+use fs_numerics::{RootTol, brent, consts::R, cubic_real_roots, math};
+
+const SQRT2: f64 = core::f64::consts::SQRT_2;
+
+/// Which cubic.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum EosFamily {
+    #[default]
+    PengRobinson,
+    PengRobinson78,
+    Srk,
+}
+
+impl EosFamily {
+    /// (d1, d2, Omega_a, Omega_b) of THERMO-DESIGN 1.1 (exact critical-point solutions, D7).
+    #[allow(
+        clippy::excessive_precision,
+        reason = "digits as THERMO-DESIGN 1.1 prints them; they round to the same f64"
+    )]
+    pub fn constants(self) -> (f64, f64, f64, f64) {
+        match self {
+            Self::PengRobinson | Self::PengRobinson78 => (
+                1.0 + SQRT2,
+                1.0 - SQRT2,
+                0.457_235_528_921_382_18,
+                0.077_796_073_903_888_455,
+            ),
+            Self::Srk => (1.0, 0.0, 0.427_480_233_540_341_40, 0.086_640_349_964_957_721),
+        }
+    }
+
+    /// m(omega) of THERMO-DESIGN 1.2.
+    pub fn m(self, w: f64) -> f64 {
+        match self {
+            Self::PengRobinson => 0.37464 + 1.54226 * w - 0.26992 * w * w,
+            Self::PengRobinson78 if w > 0.491 => 0.379_642 + 1.485_03 * w - 0.164_423 * w * w + 0.016_666 * w * w * w,
+            Self::PengRobinson78 => 0.37464 + 1.54226 * w - 0.26992 * w * w,
+            Self::Srk => 0.480 + 1.574 * w - 0.176 * w * w,
+        }
+    }
+
+    fn is_pr(self) -> bool {
+        matches!(self, Self::PengRobinson | Self::PengRobinson78)
+    }
+}
+
+/// Alpha function of water (THERMO-DESIGN 1.2, D22, D29, D31).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum WaterAlpha {
+    /// Peng and Robinson (1980): sqrt(alpha) = a + b (1 - sqrt(Tr)) below `tr_switch`, 1 + m_hi (1 - sqrt(Tr))
+    /// from it; `m_hi = None` is the general m(omega) (the shipped default, D31).
+    PengRobinson1980 {
+        a: f64,
+        b: f64,
+        tr_switch: f64,
+        m_hi: Option<f64>,
+    },
+    /// The general Soave form, as for every other compound (continuous).
+    Soave,
+}
+
+impl WaterAlpha {
+    /// The default of Peng-Robinson: A = 1.0085677, B = 0.82154, switch at Tr = 0.85, general m above.
+    pub const PR1980: Self = Self::PengRobinson1980 {
+        a: 1.008_567_7,
+        b: 0.821_54,
+        tr_switch: 0.85,
+        m_hi: None,
+    };
+    /// As HYSYS behaves (VALIDATION 8.5): m_hi = 0.87865. For validation cases that compare with HYSYS only.
+    pub const PR1980_HYSYS: Self = Self::PengRobinson1980 {
+        a: 1.008_567_7,
+        b: 0.821_54,
+        tr_switch: 0.85,
+        m_hi: Some(0.87865),
+    };
+}
+
+/// Binary interaction parameters, k_ij(T) = k0 + k1 T + k2 / T, symmetric, zero on the diagonal. Pairs not set
+/// are zero (the database table and the Chueh-Prausnitz default arrive with the k_ij data).
+#[derive(Debug, Clone, PartialEq)]
+pub struct KijMatrix {
+    n: usize,
+    /// (k0, k1, k2) per pair, row-major n x n.
+    k: Vec<[f64; 3]>,
+}
+
+impl KijMatrix {
+    pub fn zero(n: usize) -> Self {
+        Self {
+            n,
+            k: vec![[0.0; 3]; n * n],
+        }
+    }
+
+    /// Set the pair (i, j) and (j, i). Refuses i == j, an index out of range or a non-finite coefficient.
+    pub fn set(&mut self, i: usize, j: usize, k0: f64, k1: f64, k2: f64) -> Result<(), ThermoError> {
+        if i == j || i >= self.n || j >= self.n {
+            return Err(ThermoError::InvalidInput {
+                what: "k_ij pair index",
+                value: if i >= self.n { i } else { j } as f64,
+            });
+        }
+        for v in [k0, k1, k2] {
+            if !v.is_finite() {
+                return Err(ThermoError::InvalidInput {
+                    what: "k_ij coefficient",
+                    value: v,
+                });
+            }
+        }
+        self.k[i * self.n + j] = [k0, k1, k2];
+        self.k[j * self.n + i] = [k0, k1, k2];
+        Ok(())
+    }
+
+    pub fn len(&self) -> usize {
+        self.n
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.n == 0
+    }
+
+    /// (k, dk/dT, d2k/dT2) at T.
+    pub fn at(&self, i: usize, j: usize, t: f64) -> (f64, f64, f64) {
+        let [k0, k1, k2] = self.k[i * self.n + j];
+        (k0 + k1 * t + k2 / t, k1 - k2 / (t * t), 2.0 * k2 / (t * t * t))
+    }
+}
+
+/// The constants one component brings to the cubic.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CubicConstants {
+    pub tc: f64,
+    pub pc: f64,
+    pub omega: f64,
+    /// Water gets the configured water alpha (Peng-Robinson only).
+    pub water: bool,
+}
+
+/// Model choices of the cubic. Volume shift and the liquid density method arrive with task M2-4.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EosConfig {
+    pub family: EosFamily,
+    /// Used for water in Peng-Robinson; SRK always uses the Soave form (THERMO-DESIGN 1.2).
+    pub water_alpha: WaterAlpha,
+    pub kij: KijMatrix,
+}
+
+impl EosConfig {
+    /// The family with its default water alpha and all k_ij zero.
+    pub fn new(family: EosFamily, n: usize) -> Self {
+        Self {
+            family,
+            water_alpha: if family.is_pr() {
+                WaterAlpha::PR1980
+            } else {
+                WaterAlpha::Soave
+            },
+            kij: KijMatrix::zero(n),
+        }
+    }
+}
+
+/// Which root to return (THERMO-DESIGN 1.6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RootChoice {
+    /// The largest root.
+    Vapour,
+    /// The smallest root.
+    Liquid,
+    /// The lower residual Gibbs energy of the largest and the smallest root; the larger on an exact tie.
+    MinGibbs,
+}
+
+/// Mixture parameters at T and x, with temperature derivatives and sum_j x_j a_ij (for fugacities, M2-2).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Mixture {
+    pub a: f64,
+    pub da_dt: f64,
+    pub d2a_dt2: f64,
+    pub b: f64,
+    /// sum_j x_j a_ij, per component.
+    pub a_i: Vec<f64>,
+    /// b_i, per component.
+    pub b_i: Vec<f64>,
+}
+
+/// One solution of the cubic at T, P, x.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CubicState {
+    pub z: f64,
+    /// Molar volume from the EOS (untranslated), m3/mol.
+    pub v: f64,
+    /// Dimensionless A = a P / (R T)^2 and B = b P / (R T).
+    pub a_dimless: f64,
+    pub b_dimless: f64,
+    /// Real roots above B at this state.
+    pub n_roots: u8,
+    pub root: RootChoice,
+    pub mixture: Mixture,
+}
+
+/// A cubic equation of state for a fixed list of components.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CubicEos {
+    consts: Vec<CubicConstants>,
+    config: EosConfig,
+    ac: Vec<f64>,
+    b: Vec<f64>,
+    m: Vec<f64>,
+    d1: f64,
+    d2: f64,
+}
+
+impl CubicEos {
+    /// From per-component constants (exact validation cases give them inline).
+    pub fn new(consts: Vec<CubicConstants>, config: EosConfig) -> Result<Self, ThermoError> {
+        if consts.is_empty() {
+            return Err(ThermoError::InvalidInput {
+                what: "number of components",
+                value: 0.0,
+            });
+        }
+        if config.kij.len() != consts.len() {
+            return Err(ThermoError::InvalidInput {
+                what: "k_ij matrix size",
+                value: config.kij.len() as f64,
+            });
+        }
+        for c in &consts {
+            for (what, v) in [("critical temperature, K", c.tc), ("critical pressure, Pa", c.pc)] {
+                if !(v.is_finite() && v > 0.0) {
+                    return Err(ThermoError::InvalidInput { what, value: v });
+                }
+            }
+            if !c.omega.is_finite() {
+                return Err(ThermoError::InvalidInput {
+                    what: "acentric factor",
+                    value: c.omega,
+                });
+            }
+        }
+        if let WaterAlpha::PengRobinson1980 { a, b, tr_switch, m_hi } = config.water_alpha {
+            let ok = a.is_finite() && b.is_finite() && tr_switch > 0.0 && m_hi.is_none_or(f64::is_finite);
+            if !ok {
+                return Err(ThermoError::InvalidInput {
+                    what: "water alpha constants",
+                    value: tr_switch,
+                });
+            }
+        }
+        let (d1, d2, oa, ob) = config.family.constants();
+        let ac = consts.iter().map(|c| oa * R * R * c.tc * c.tc / c.pc).collect();
+        let b = consts.iter().map(|c| ob * R * c.tc / c.pc).collect();
+        let m = consts.iter().map(|c| config.family.m(c.omega)).collect();
+        Ok(Self {
+            consts,
+            config,
+            ac,
+            b,
+            m,
+            d1,
+            d2,
+        })
+    }
+
+    /// From a component set: Tc, Pc and omega from the compounds; water is the compound of family `Water`.
+    pub fn from_set(set: &ComponentSet, family: EosFamily) -> Result<Self, ThermoError> {
+        let consts: Vec<CubicConstants> = set
+            .iter()
+            .map(|c| CubicConstants {
+                tc: c.tc.value,
+                pc: c.pc.value,
+                omega: c.omega.value,
+                water: c.family == Family::Water,
+            })
+            .collect();
+        let n = consts.len();
+        Self::new(consts, EosConfig::new(family, n))
+    }
+
+    pub fn config(&self) -> &EosConfig {
+        &self.config
+    }
+
+    pub fn len(&self) -> usize {
+        self.consts.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.consts.is_empty()
+    }
+
+    /// (d1, d2) of the family.
+    pub fn d(&self) -> (f64, f64) {
+        (self.d1, self.d2)
+    }
+
+    /// (a_i, da_i/dT, d2a_i/dT2) of component i at T (THERMO-DESIGN 1.2). With the PR 1980 water alpha the
+    /// derivatives are one-sided at the switch: the branch of `T` is used (never difference across it).
+    pub fn a_pure(&self, i: usize, t: f64) -> (f64, f64, f64) {
+        let c = &self.consts[i];
+        let (a0, b0) = match (c.water && self.config.family.is_pr(), self.config.water_alpha) {
+            (true, WaterAlpha::PengRobinson1980 { a, b, tr_switch, m_hi }) => {
+                if t / c.tc < tr_switch {
+                    (a, b)
+                } else {
+                    (1.0, m_hi.unwrap_or(self.m[i]))
+                }
+            }
+            _ => (1.0, self.m[i]),
+        };
+        // sqrt(alpha) = a0 + b0 (1 - sqrt(Tr)); the general form is a0 = 1, b0 = m.
+        let stc = (t * c.tc).sqrt();
+        let s = a0 + b0 * (1.0 - (t / c.tc).sqrt());
+        let ac = self.ac[i];
+        (ac * s * s, -ac * b0 * s / stc, ac * b0 * (a0 + b0) / (2.0 * t * stc))
+    }
+
+    /// Mixture parameters at T and x (THERMO-DESIGN 1.3). Sums run in component order.
+    pub fn mixture(&self, t: f64, x: &[f64]) -> Mixture {
+        let n = self.len();
+        let pure: Vec<(f64, f64, f64)> = (0..n).map(|i| self.a_pure(i, t)).collect();
+        let (mut a, mut da, mut d2a) = (0.0, 0.0, 0.0);
+        let mut a_i = vec![0.0; n];
+        for i in 0..n {
+            let (ai, dai, d2ai) = pure[i];
+            for j in 0..n {
+                let (aj, daj, d2aj) = pure[j];
+                let (aij, daij, d2aij) = if i == j {
+                    (ai, dai, d2ai)
+                } else {
+                    let r = (ai * aj).sqrt();
+                    let num = ai * daj + aj * dai;
+                    let r1 = num / (2.0 * r);
+                    let r2 = (2.0 * dai * daj + ai * d2aj + aj * d2ai) / (2.0 * r) - num * num / (4.0 * r * r * r);
+                    let (k, k1, k2) = self.config.kij.at(i, j, t);
+                    (
+                        (1.0 - k) * r,
+                        (1.0 - k) * r1 - k1 * r,
+                        (1.0 - k) * r2 - 2.0 * k1 * r1 - k2 * r,
+                    )
+                };
+                a_i[i] += x[j] * aij;
+                a += x[i] * x[j] * aij;
+                da += x[i] * x[j] * daij;
+                d2a += x[i] * x[j] * d2aij;
+            }
+        }
+        let mut b = 0.0;
+        for (xi, bi) in x.iter().zip(&self.b) {
+            b += xi * bi;
+        }
+        Mixture {
+            a,
+            da_dt: da,
+            d2a_dt2: d2a,
+            b,
+            a_i,
+            b_i: self.b.clone(),
+        }
+    }
+
+    /// Reduced residual Gibbs energy g(Z) of THERMO-DESIGN 1.6.
+    fn gibbs(&self, z: f64, a: f64, b: f64) -> f64 {
+        let (d1, d2) = (self.d1, self.d2);
+        z - 1.0 - math::ln(z - b) - a / ((d1 - d2) * b) * math::ln((z + d1 * b) / (z + d2 * b))
+    }
+
+    /// Solve the cubic at T, P, x and select the root (THERMO-DESIGN 1.4 to 1.6). `x` must have one entry per
+    /// component, each finite and not negative, summing to 1 within 1e-10.
+    pub fn solve(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<CubicState, ThermoError> {
+        for (what, v) in [("temperature, K", t), ("pressure, Pa", p)] {
+            if !(v.is_finite() && v > 0.0) {
+                return Err(ThermoError::InvalidInput { what, value: v });
+            }
+        }
+        if x.len() != self.len() {
+            return Err(ThermoError::InvalidInput {
+                what: "composition length",
+                value: x.len() as f64,
+            });
+        }
+        let mut sum = 0.0;
+        for &xi in x {
+            if !(xi.is_finite() && xi >= 0.0) {
+                return Err(ThermoError::InvalidInput {
+                    what: "mole fraction",
+                    value: xi,
+                });
+            }
+            sum += xi;
+        }
+        if !((sum - 1.0).abs() <= 1e-10) {
+            return Err(ThermoError::InvalidInput {
+                what: "sum of mole fractions",
+                value: sum,
+            });
+        }
+        let mix = self.mixture(t, x);
+        let rt = R * t;
+        let a_ = mix.a * p / (rt * rt);
+        let b_ = mix.b * p / rt;
+        let (u, w) = (self.d1 + self.d2, self.d1 * self.d2);
+        let c2 = (u - 1.0) * b_ - 1.0;
+        let c1 = a_ + w * b_ * b_ - u * b_ * (b_ + 1.0);
+        let c0 = -(a_ * b_ + w * b_ * b_ * (b_ + 1.0));
+        let roots = cubic_real_roots(c2, c1, c0);
+        let mut zs: Vec<f64> = roots.as_slice().iter().copied().filter(|&z| z > b_).collect();
+        if zs.is_empty() {
+            // A root above B always exists (f(B) < 0, f -> +inf); recover one lost to rounding (1.5).
+            let f = |z: f64| Ok::<_, ()>(((z + c2) * z + c1) * z + c0);
+            let hi = (2.0 * b_ + 2.0).max(2.0);
+            let r = brent(f, b_ * (1.0 + 1e-14), hi, RootTol::x(1e-15, 0.0), 300)
+                .map_err(|_| ThermoError::NoRoot { t, p })?;
+            zs.push(r.x);
+        }
+        let (lo, hi) = (zs[0], zs[zs.len() - 1]);
+        let z = match root {
+            RootChoice::Vapour => hi,
+            RootChoice::Liquid => lo,
+            RootChoice::MinGibbs => {
+                if zs.len() > 1 && self.gibbs(lo, a_, b_) < self.gibbs(hi, a_, b_) {
+                    lo
+                } else {
+                    hi
+                }
+            }
+        };
+        Ok(CubicState {
+            z,
+            v: z * rt / p,
+            a_dimless: a_,
+            b_dimless: b_,
+            n_roots: zs.len() as u8,
+            root,
+            mixture: mix,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// V008 and V016 (methane, 300 K, 5 MPa) in the library tests, so they also run on wasm32 in CI.
+    #[test]
+    fn v008_on_every_target() {
+        let c = CubicConstants {
+            tc: 190.564,
+            pc: 4_599_200.0,
+            omega: 0.01142,
+            water: false,
+        };
+        for (family, z) in [
+            (EosFamily::PengRobinson, 0.901_827_822_7),
+            (EosFamily::Srk, 0.923_910_910_6),
+        ] {
+            let eos = CubicEos::new(vec![c], EosConfig::new(family, 1));
+            let s = eos.and_then(|e| e.solve(300.0, 5e6, &[1.0], RootChoice::MinGibbs));
+            assert!(s.is_ok_and(|s| (s.z / z - 1.0).abs() < 1e-8));
+        }
+    }
+}

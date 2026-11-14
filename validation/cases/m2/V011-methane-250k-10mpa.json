@@ -1,0 +1,52 @@
+{
+  "id": "V011",
+  "title": "PR, Methane, 250 K, 10 MPa: Z",
+  "milestone": 2,
+  "target": "thermo.cubic",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "state": {
+      "t": 250.0,
+      "p": 10000000.0
+    }
+  },
+  "checks": [
+    {
+      "path": "z",
+      "expected": 0.669388521,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "z",
+      "expected": 0.686495,
+      "tol": {
+        "rel": 0.03
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Setzmann and Wagner (1991), reference EOS via CoolProp 8.0.0",
+      "tolReason": "PR -2.49 %"
+    }
+  ]
+}

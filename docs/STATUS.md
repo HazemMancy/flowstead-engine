@@ -5,33 +5,35 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 1. M1-1 to M1-4 and M1-6 to M1-10 done (M1-10 with one deviation, below); M1-5 done for 44 of 62
-  compounds (18 gaps, Q12). Milestone 1 is complete apart from those.
-- **Last session (2026-11-13, [Opus]):** M1-7 (D40), M1-8 (D41), M1-9 (D42) and M1-10: hypothetical components
-  by Riazi-Daubert, Kesler-Lee, Twu, Lee-Kesler / Edmister omega, method recorded per property (D43).
-- **Passing:** `validation/REPORT.md`: 11 case files, 209 checks, 200 pass, 0 blocking failures, 8 not run (V006 (b),
-  waits for M2-2). V001 (85 vectors, both directions); V002 to V004 (worst +0.35 %, propane, within the 1 % band for
+- **Phase:** milestone 2. M2-1 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
+  62 compounds, 18 gaps, Q12).
+- **Last session (2026-11-13 to 14, [Opus]):** M1-7 to M1-10 (D40 to D43) and M2-1: the cubic EOS (PR, PR78,
+  SRK), water alpha, k_ij(T) mixing, roots and root selection; Z cases V008 to V018 in the suite (D44).
+- **Passing:** `validation/REPORT.md`: 29 case files, 242 checks, 233 pass, 0 blocking failures, 8 not run (V006 (b),
+  waits for M2-2). M2-1: Z of V008, V010 to V018 exact within 1e-10; against the real fluid all within their bands
+  (V009 -1.9 %, V014 CO2 PR +5.9 %, SRK +13 %). V001 (85 vectors, both directions); V002 to V004 (worst +0.35 %, propane, within the 1 % band for
   fitted Cp); V005 (worst 3.3e-12 normalised); V006 (a) (exact); V007 (worst 1.8e-9 relative). Engine tests also:
   NASA's own closed form over 34 compounds (0.043 J/mol, 3e-6 J/(mol K)); HYSYS methane entropy at 25 C, 1 kPa
   within 0.001. WebBook against CoolProp, 10 values: 8 within 1e-7, V011 Z 5.9e-6 (gas constant), V021 propane
   P_sat 1.5e-6 (two implementations), D42. fmt, clippy clean; wasm32 build passes. CI green for M1-8 incl. the
   `validate` job (runs 43514185366, 43514188730) and M1-9 (43521082303, 43521085407). M1-10: n-decane rebuilt
   from NBP, SG, MW: Kesler-Lee Tc -0.27 %, Pc -2.68 %, omega +0.003; Twu +0.24 %, +1.08 %, -0.007 (D43 table).
-  CI of the M1-10 commit: check at the start of the next session.
+  CI green for M1-10 (43522060705, 43522066013); CI of the M2-1 commit: check at the start of the next session.
 - **Failing:** blocking: nothing. M1-10 deviations, pinned by tests (D43): Riazi-Daubert omega for n-decane
   -0.047 (Lee-Kesler) / -0.054 (Edmister), band 0.03; Kesler-Lee MW from Tb and SG +7.9 % (suspected coefficient,
   M2-7 checks it first). Non-blocking: V002 methane at 1000 K, database 73.68 against the extrapolated
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
-- **Not validated:** no equation of state yet.
+- **Not validated:** fugacities and residual properties (M2-2); no flash yet.
 - **Waiting for the owner:** Q12 (the 18 gaps; allow `query.wikidata.org` and `www.wikidata.org` in the environment
   settings); D41, D42 and D43 choices to confirm; the Kesler-Lee 1976 and Riazi-Daubert papers for M2-7; HYSYS batch 2 (R7, R8, R9); the thermophys species list; the five papers for M2-7 and H-4.
 
 ## Next step
 
-**[Opus] M2-1** (CubicEos). Before or with it: M2-7 for the M1-10 correlations (Kesler-Lee MW first; needs the
-papers), and the Kesler-Lee Cp of hypotheticals. DQ-1 to DQ-4 can be interleaved. Small follow-up any time: V033 and V034 (HYSYS ideal-gas
+**[Opus] M2-2** (closed-form ln phi, residual H, S, Cp, Cv; `phase_props`; target `thermo.phase_props`, which also
+runs V006 (b)). Alongside: M2-7 for the M1-10 correlations (Kesler-Lee MW first; needs the papers), the Kesler-Lee
+Cp of hypotheticals, and the k_ij data (database table, Chueh-Prausnitz default). DQ-1 to DQ-4 can be interleaved. Small follow-up any time: V033 and V034 (HYSYS ideal-gas
 H, Cp, S of six compounds) as case files, since their targets now exist. The next [Fable] task is M2-3.
 
 ## Data quality tasks (D37)
@@ -62,7 +64,7 @@ H, Cp, S of six compounds) as case files, since their targets now exist. The nex
 
 | Task | Tag | What | Done when |
 |---|---|---|---|
-| M2-1 | [Opus] | `CubicEos`: parameters, alpha and its derivatives (incl. `WaterAlpha` of THERMO-DESIGN 1.2, switch on Tr, discontinuity kept), mixing rules with `k_ij(T)` (THERMO-DESIGN 1.1 to 1.4), cubic solution, root selection (1.6) | V008, V010 to V016 `Z` values pass |
+| M2-1 | [Opus] | **Done 2026-11-14 (D44); V008, V010 to V016 Z pass, V017, V018 too.** `CubicEos`: parameters, alpha and its derivatives (incl. `WaterAlpha` of THERMO-DESIGN 1.2, switch on Tr, discontinuity kept), mixing rules with `k_ij(T)` (THERMO-DESIGN 1.1 to 1.4), cubic solution, root selection (1.6) | V008, V010 to V016 `Z` values pass |
 | M2-2 | [Opus] | Closed-form `ln phi` (section 2) and closed-form residual H, S, Cv, Cp (3.6); `phase_props` with Cp, Cv, speed of sound, Joule-Thomson (section 4) | V008 to V018 exact and accuracy checks pass |
 | M2-3 | [Fable] | Derivatives through the reduced Helmholtz function (THERMO-DESIGN 3.1 to 3.5): `eval_with_derivs`, `pressure`; must reproduce M2-2's closed forms to 1e-12 | V019 and V020 pass |
 | M2-4 | [Opus] | Volume translation (4.3) and COSTALD (4.4), Rackett; liquid density method switch and the blend near Tr = 0.95 | V021 liquid-density checks pass; identity 11 of THERMO-DESIGN 12 |
@@ -154,3 +156,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-13 | [Opus] | M1-8: validation runner, M1 case files, REPORT.md, CI job (D41). |
 | 2026-11-13 | [Opus] | M1-9: 10 reference values checked against the NIST WebBook; CoolProp values confirmed (D42). |
 | 2026-11-13 | [Opus] | M1-10: hypothetical components, four correlations, method per property; n-decane check (D43). |
+| 2026-11-14 | [Opus] | M2-1: cubic EOS (PR, PR78, SRK), water alpha, k_ij(T), root selection; Z of V008 to V018 pass (D44). |

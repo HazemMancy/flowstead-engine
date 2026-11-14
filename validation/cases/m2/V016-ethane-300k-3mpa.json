@@ -1,0 +1,53 @@
+{
+  "id": "V016",
+  "part": "ethane 300 K",
+  "title": "SRK, Ethane, 300 K, 3 MPa: Z",
+  "milestone": 2,
+  "target": "thermo.cubic",
+  "input": {
+    "model": {
+      "eos": "SRK",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Ethane",
+        "tc": 305.322,
+        "pc": 4872200.0,
+        "omega": 0.0995,
+        "molarMass": 30.069
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "state": {
+      "t": 300.0,
+      "p": 3000000.0
+    }
+  },
+  "checks": [
+    {
+      "path": "z",
+      "expected": 0.7282920404,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (SRK)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "z",
+      "expected": 0.725896,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Buecker and Wagner (2006), reference EOS via CoolProp 8.0.0",
+      "tolReason": "SRK against the same reference (V016)"
+    }
+  ]
+}

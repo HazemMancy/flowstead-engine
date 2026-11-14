@@ -1,0 +1,53 @@
+{
+  "id": "V016",
+  "part": "propane 350 K",
+  "title": "SRK, Propane, 350 K, 1 MPa: Z",
+  "milestone": 2,
+  "target": "thermo.cubic",
+  "input": {
+    "model": {
+      "eos": "SRK",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Propane",
+        "tc": 369.89,
+        "pc": 4251200.0,
+        "omega": 0.1521,
+        "molarMass": 44.0956
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "state": {
+      "t": 350.0,
+      "p": 1000000.0
+    }
+  },
+  "checks": [
+    {
+      "path": "z",
+      "expected": 0.8975829763,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (SRK)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "z",
+      "expected": 0.896979,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Lemmon, McLinden and Wagner (2009), reference EOS via CoolProp 8.0.0",
+      "tolReason": "SRK against the same reference (V016)"
+    }
+  ]
+}

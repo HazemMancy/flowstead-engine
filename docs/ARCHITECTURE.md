@@ -236,6 +236,10 @@ pub struct EosConfig {
 }
 
 pub struct CubicEos { /* components, config, per-component critical constants and m(omega) */ }
+// As built (M2-1, D44): CubicEos::new(Vec<CubicConstants { tc, pc, omega, water }>, EosConfig { family,
+//   water_alpha, kij: KijMatrix }) or CubicEos::from_set(set, family); a_pure(i, T) -> (a, da/dT, d2a/dT2);
+//   mixture(T, x) -> Mixture { a, da_dt, d2a_dt2, b, a_i, b_i }; solve(T, P, x, RootChoice) -> CubicState
+//   { z, v, A, B, n_roots, root, mixture }. The ThermoModel trait and PhaseEval arrive with M2-2.
 
 /// Everything a flash needs from one phase evaluation. Vectors have length = number of components.
 pub struct PhaseEval {
