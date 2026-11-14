@@ -861,3 +861,35 @@ no shift 5.96 %, Pedersen 1.93 %. Methane to n-hexane: Pedersen 2.04 %, Jhaveri-
 **Caveat recorded with the numbers.** Jhaveri and Youngren fitted their shift to the saturated liquid volume at
 Tr = 0.7, which is inside the test range (0.46 % at Tr 0.7 alone); Pedersen's constants were fitted to liquid
 densities at atmospheric pressure. The comparison describes this range and is not a general ranking.
+
+## D53. M2-7: literature constants checked against their sources; two differences reported (2026-11-14)
+
+**List.** `data/LITERATURE_CONSTANTS.md`: every literature constant of the engine and the design, where it is in
+the code, what it was checked against (original paper, owner's transcription, or two secondary sources) and the
+result. Read in this task from the owner's folder: Lee and Kesler (1975), Riazi and Daubert (1987), Peng and
+Robinson (1980), and Whitson and Brulé (2000) for the cubic constants and the Wilson equation.
+**Agree.** Lee-Kesler omega (Eqs. 17, 19): all eight constants; the pressure is the reduced vapour pressure at the
+normal boiling point, so the reference is 1 atm (settles D47 and D48 item 2; Whitson and Brulé's 14.7 psia is a
+rounding). Riazi-Daubert 1987 Tc and Pc (Tables IV, V, rows Tc1, Pc1, degR and psia): the code's K and bar
+constants are the paper's converted, to 1e-4 (test). PR Omega_a, Omega_b, m(omega) and the water-alpha constants
+1.0085677 and 0.82154 (Peng and Robinson 1980 Eqs. 1 to 3, 6). SRK constants and m(omega), Wilson's 5.373 =
+(7/3) ln 10 (Whitson and Brulé Eqs. 4.12, 4.17, 3.157; one secondary witness each, originals not in the folder).
+**Difference 1, not changed: where the water alpha applies.** Peng and Robinson (1980) use Eq. 6 for
+`sqrt(Tr) < 0.85`, that is Tr < 0.7225 (467.5 K); the engine switches at Tr = 0.85 (550 K), because that is how
+HYSYS was found to behave from 56 saturation points (D29, VALIDATION 8.5). At the paper's switch the two branches
+nearly join (sqrt(alpha) 1.13180 against 1.13099, 0.07 %); at the engine's they do not (1.07269 against 1.06815,
+0.4 %, about 0.8 % in `a`), which is the discontinuity THERMO-DESIGN 1.2 has to work around. `WaterAlpha` already
+takes the switch as a parameter. For the owner: keep HYSYS's behaviour as the default (the benchmark rule), and
+say whether the paper's switch should be offered as an option.
+**Difference 2, not changed: Riazi-Daubert 1987 molar mass.** The code's constants under the name
+"riazi-daubert-1987" are the API Technical Data Book revision (Riazi 2005 Eq. 2.51), not Table VII row M1 of the
+paper. n-decane: 144.35 (code) against 144.06 (paper) and 142.28 (true); n-hexane 85.29 against 82.87 (86.18);
+benzene 79.97 against 81.33 (78.11); n-hexadecane 232.9 against 238.4 (226.4). The API form is the more accurate
+on these four. For the owner: keep the API constants and rename the method's source to say so (recommended), or
+switch to the paper's. A test pins both values so neither changes unnoticed.
+**Not witnessed.** PR78 `m` for omega > 0.491: Whitson and Brulé print it rounded (0.3796, 1.485, 0.1644,
+0.01667; omega > 0.49), which agrees with the design's 0.379642, 1.48503, 0.164423, 0.016666 to those digits; the
+full digits and the 0.491 limit need GPA RR-28 or another source. Powers of ten in the Riazi-Daubert tables are
+not legible in the copy read: mantissas from the paper, exponents from Riazi (2005).
+**Still open from the M2-7 scope.** The Kesler-Lee ideal-gas Cp of hypotheticals and the k_ij data are separate
+tasks (STATUS).

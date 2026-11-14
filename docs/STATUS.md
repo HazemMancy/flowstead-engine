@@ -5,9 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 2. M2-1 to M2-6 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
+- **Phase:** milestone 2. M2-1 to M2-7 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
-- **Last session (2026-11-14, [Fable]):** PR #1 (M2-4, M2-5, D49 to D52) merged with CI green on all 18 checks
+- **Last session (2026-11-14, [Fable]):** M2-7 (D53): every literature constant checked and listed in
+  `data/LITERATURE_CONSTANTS.md`; two differences reported, nothing changed. Before it: PR #1 (M2-4, M2-5, D49 to D52) merged with CI green on all 18 checks
   (runs 43616336396, 43616366584). M2-6: Criterion benchmarks of `eval` and `eval_with_derivs` (numbers below).
   Before that, D51: Hankinson-Thomson Table 6 entered for 39 compounds; Rackett for
   mixtures; PR volume shift (Pedersen default, Jhaveri-Youngren option); polar warning; density tests against
@@ -36,7 +37,7 @@ Update it at the end of every session.
   `validate` job (runs 43514185366, 43514188730) and M1-9 (43521082303, 43521085407). M1-10: n-decane rebuilt
   from NBP, SG, MW: Kesler-Lee Tc -0.27 %, Pc -2.68 %, omega +0.003; Twu +0.24 %, +1.08 %, -0.007 (D43 table).
   CI green for M1-10 (43522060705, 43522066013) M2-1 (43557684162, 43557685051) and M2-2 (43577768139, 43577769001), M2-3 (43579332959, 43579335092) and
-  D47 (43588354167, 43588355515), D48 (43590593952, 43590595908); PR #1 (D49 to D52) green; CI of the M2-6 commit: check at the start of the next session.
+  D47 (43588354167, 43588355515), D48 (43590593952, 43590595908); PR #1 (D49 to D52) green; CI of the M2-6 and M2-7 commits: check at the start of the next session.
 - **Benchmarks (M2-6, tracked, not gating):** `cargo bench -p fs-thermo --bench eval`; Peng-Robinson, 320 K,
   5 MPa, database compounds, methane-rich composition. Median time per call, vapour root / liquid root, on a
   shared cloud machine (Intel Xeon 2.10 GHz, 4 cores, rustc 1.97.0, 2026-11-14; a repeat of the 5-component case gave 0.42 us against 0.55, so read these to about 25 %):
@@ -59,7 +60,10 @@ Update it at the end of every session.
 - **Not validated:** no flash yet. Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: not
   implemented (chapter not readable from the Drive file).
-- **Waiting for the owner:** D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
+- **Waiting for the owner:** D53: (1) water alpha: the paper switches at sqrt(Tr) = 0.85, the engine at
+  Tr = 0.85 as HYSYS does: offer the paper's switch as an option? (2) "Riazi-Daubert 1987" molar mass uses the API
+  Data Book constants, not the paper's: rename the source (recommended) or switch? (3) GPA RR-28 for the full
+  digits of the PR78 m(omega). D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour). D51: (1) Pedersen chapter 5 alone (under 10 MB) or its C7+ shift equations; (2) settled, D52: Pedersen default,
   Jhaveri-Youngren a user option; (3) experimental mixture densities (the
   sources of Thomson's Table 3) for a real mixture test; (4) Q12: Wikidata has no critical constants, so another
@@ -70,9 +74,7 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]**
-M2-7 (literature constants: Riazi-Daubert 1987, Twu 1984, Lee-Kesler 1975, COSTALD, Thomson, Peneloux,
-Pedersen, PR 1980, Venkatarathnam-Oellrich; originals in the owner's folder), the Kesler-Lee Cp of hypotheticals, and the
+**[Opus]** the Kesler-Lee Cp of hypotheticals, and the
 k_ij data. DQ-1 to DQ-4 can be interleaved. Small follow-up any time: V033 and V034 (HYSYS ideal-gas
 H, Cp, S of six compounds) as case files, since their targets now exist. The next [Fable] task is M3-2.
 
@@ -110,7 +112,7 @@ H, Cp, S of six compounds) as case files, since their targets now exist. The nex
 | M2-4 | [Opus] | **Done 2026-11-14 (D49).** Volume translation (4.3) and COSTALD (4.4), Rackett; liquid density method switch and the blend near Tr = 0.95 | V021 liquid-density checks pass; identity 11 of THERMO-DESIGN 12 |
 | M2-5 | [Opus] | **Done 2026-11-14 (D50).** Phase label (4.5) and the rules of 4.1 for where a property is reported (`Prop`) | unit tests on the label for the states of V008 to V015 and V021 |
 | M2-6 | [Opus] | **Done 2026-11-14 ([Fable]); numbers in "Now".** Criterion benchmarks: `eval` and `eval_with_derivs` for 5, 12, 30 components | numbers recorded in STATUS |
-| M2-7 | [Opus] | Check every literature constant flagged at the top of THERMO-DESIGN against its paper; record table / equation numbers in `data/` notes | list committed; mismatches reported to the owner before any change |
+| M2-7 | [Opus] | **Done 2026-11-14 ([Fable], D53); two differences with the owner.** Check every literature constant flagged at the top of THERMO-DESIGN against its paper; record table / equation numbers in `data/` notes | list committed; mismatches reported to the owner before any change |
 
 ## Milestone 3: stability, flashes, envelope
 
@@ -205,3 +207,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-14 | [Opus] | M2-5: phase label (VO11, design formula corrected), `Prop`, reporting rules of 4.1, overall properties (D50). |
 | 2026-11-14 | [Fable] | D51: Table 6 data for 39 compounds, Rackett mixtures, PR shift (Pedersen default, Jhaveri-Youngren option), polar warning, NIST density tests; Wikidata has no critical constants (Q12 open). |
 | 2026-11-14 | [Fable] | D52 (owner's rulings on the shift defaults); PR #1 merged, CI green; M2-6 benchmarks recorded. |
+| 2026-11-14 | [Fable] | M2-7: literature constants checked against the papers and listed; water-alpha range and Riazi-Daubert MW differences reported (D53). |

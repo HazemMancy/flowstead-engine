@@ -25,6 +25,8 @@ Two kinds of content, treated differently:
   they entered code before the check, so task M2-7 covers them. Checked 2026-11-14 (D47): Kesler-Lee 1976 (MW,
   Tc, Pc, omega), the Lee-Kesler and Edmister omega forms and Riazi-Daubert 1980 (Pc, Vc), against two secondary
   sources; Riazi-Daubert 1987, Twu 1984 and Lee-Kesler 1975 remain for M2-7 (originals now available).
+  All checked 2026-11-14 (M2-7, D53): the list is `data/LITERATURE_CONSTANTS.md`; two differences are with the
+  owner (the range of the water alpha, the Riazi-Daubert 1987 molar-mass constants).
   Checked 2026-11-14 (D50): the phase-label criterion of 4.5 against [VO11]; its formula was incomplete and is
   corrected. Checked 2026-11-14 (D49): the COSTALD constants of 4.4 against [HT79] Table 2 and [T82] Table 1, the SRK shift and
   the Yamada-Gunn Z_RA of 4.3 against [P82]. Not yet checked: the PR shift constants of [PCS14].
@@ -94,7 +96,9 @@ implementation must handle, because a discontinuous `a(T)` breaks the assumption
   never iterate forever);
 - derivatives with respect to T are one-sided at the switch; never difference across it.
 `WaterAlpha::Soave` gives the plain general form (continuous). The constants A and B are confirmed against HYSYS
-to 1e-6 in `sqrt(alpha)`; they still have to be checked against the paper (task H-4).
+to 1e-6 in `sqrt(alpha)`; they agree with Peng and Robinson (1980) Eq. 6 (D53). The paper applies the
+form for `sqrt(Tr) < 0.85` (Tr < 0.7225), where the two branches nearly join; the switch at Tr = 0.85 here is
+HYSYS's behaviour, kept as the benchmark.
 SRK keeps the Soave form for water until a HYSYS SRK value says otherwise.
 
 For every other compound the Soave alpha form is used at all temperatures, including above the critical temperature (the original papers do

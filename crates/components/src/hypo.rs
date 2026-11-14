@@ -605,3 +605,49 @@ pub fn estimate_hypotheticals(
         .map(|(s, i)| characterise(s, how, i).map(|c| c.properties))
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Riazi and Daubert (1987) Tables IV and V print Tc1 and Pc1 for Tb and Tc in degR and Pc in psia:
+    /// Tc = 10.6443 exp(-5.1747e-4 Tb - 0.54444 S + 3.5995e-4 Tb S) Tb^0.81067 S^0.53691,
+    /// Pc = 6.162e6 exp(-4.725e-3 Tb - 4.8014 S + 3.1939e-3 Tb S) Tb^-0.4844 S^4.0846.
+    /// The code's constants (K, bar; Riazi 2005 Eqs. 2.65, 2.66) are these converted (task M2-7, D53).
+    #[test]
+    fn rd87_constants_are_the_papers_converted() {
+        for (tb, sg) in [(341.87, 0.664), (447.27, 0.734_586), (560.0, 0.7772), (353.22, 0.8829)] {
+            let t = tb * RANKINE;
+            let tc = 10.6443
+                * math::exp(-5.1747e-4 * t - 0.54444 * sg + 3.5995e-4 * t * sg)
+                * math::pow(t, 0.81067)
+                * math::pow(sg, 0.53691)
+                / RANKINE;
+            let pc = 6.162e6
+                * math::exp(-4.725e-3 * t - 4.8014 * sg + 3.1939e-3 * t * sg)
+                * math::pow(t, -0.4844)
+                * math::pow(sg, 4.0846)
+                * PSI;
+            assert!((rd87_tc(tb, sg) / tc - 1.0).abs() < 1e-4, "Tc at {tb} K");
+            assert!((rd87_pc(tb, sg) / pc - 1.0).abs() < 2e-4, "Pc at {tb} K");
+        }
+    }
+
+    /// The MW constants in the code are the API Technical Data Book ones (Riazi 2005 Eq. 2.51), not those of
+    /// Table VII, row M1, of the 1987 paper: M = 581.96 exp(5.43076e-4 Tb - 9.53384 S + 1.11056e-3 Tb S)
+    /// Tb^0.97476 S^6.51274, Tb in degR. Recorded difference (D53): n-decane 144.35 against the paper's 144.06;
+    /// n-hexane 85.29 against 82.87. Pinned so a change of either set is noticed; the owner decides which stays.
+    #[test]
+    fn rd87_mw_is_the_api_form_not_the_1987_paper() {
+        let paper = |tb: f64, sg: f64| {
+            let t = tb * RANKINE;
+            581.96
+                * math::exp(5.43076e-4 * t - 9.53384 * sg + 1.11056e-3 * t * sg)
+                * math::pow(t, 0.97476)
+                * math::pow(sg, 6.51274)
+        };
+        let (c10, c6) = ((447.27, 0.734_586), (341.87, 0.664));
+        assert!((rd87_mw(c10.0, c10.1) - 144.35).abs() < 0.01 && (paper(c10.0, c10.1) - 144.06).abs() < 0.01);
+        assert!((rd87_mw(c6.0, c6.1) - 85.29).abs() < 0.01 && (paper(c6.0, c6.1) - 82.87).abs() < 0.01);
+    }
+}

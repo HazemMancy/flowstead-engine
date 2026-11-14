@@ -1,0 +1,31 @@
+# Literature constants: where each was checked (task M2-7)
+
+Every correlation constant the engine or its design takes from the literature, with the place it was checked
+against. "Original" means the paper itself was read (owner's folder, 2026-11-14); "owner" means the owner's
+transcription from the printed source; "secondary" means the original could not be obtained and two secondary
+sources agree (DATA_SOURCES 5.4). Decisions: D47 to D52, D53 (this list). No PDF is in the repository.
+
+| Constants | Where in the engine | Checked against | Status |
+|---|---|---|---|
+| PR: Omega_a 0.45724, Omega_b 0.07780, m = 0.37464 + 1.54226 w - 0.26992 w^2 | `thermo/cubic.rs` (exact Omega values, D7) | Peng and Robinson (1980) Eqs. 1 to 3 (original, restating PR 1976); Whitson and Brulé (2000) Eqs. 4.21 | agrees |
+| SRK: Omega_a 0.42748, Omega_b 0.08664, m = 0.480 + 1.574 w - 0.176 w^2 | `thermo/cubic.rs` | Whitson and Brulé Eqs. 4.12, 4.17 (secondary, one witness; Soave 1972 not in the folder) | agrees |
+| PR78: m = 0.379642 + 1.48503 w - 0.164423 w^2 + 0.016666 w^3 for w > 0.491 | `thermo/cubic.rs` | Whitson and Brulé Eq. 4.22 prints it rounded: 0.3796 + 1.485 w - 0.1644 w^2 + 0.01667 w^3 for w > 0.49 | agrees to the 4 digits printed; the full digits and 0.491 are **not witnessed** (GPA RR-28 not in the folder) |
+| Water alpha (PR): sqrt(alpha) = 1.0085677 + 0.82154 (1 - sqrt(Tr)) | `thermo/cubic.rs` `WaterAlpha::PR1980` | Peng and Robinson (1980) Eq. 6 (original) | constants agree. **Range differs:** the paper applies it for sqrt(Tr) < 0.85 (Tr < 0.7225, 467.5 K); the engine switches at Tr = 0.85 (550 K), as HYSYS was found to behave (D29, VALIDATION 8.5). Reported to the owner, not changed (D53) |
+| Wilson K: exp[5.373 (1 + w)(1 - Tc/T)] Pc/P | design only (THERMO-DESIGN 7.2; code in M3) | Whitson and Brulé Eq. 3.157, with the note 5.37 = (7/3) ln 10 = 5.3727 (secondary, one witness; Wilson 1969 not in the folder) | agrees |
+| Phase label: Pi > 1 liquid; Pi of Eq. 17 | `thermo/label.rs` | Venkatarathnam and Oellrich (2011) Eqs. 15 to 17, A.2 to A.15 (original) | agrees after the design was corrected (D50) |
+| COSTALD saturated: a to h | `thermo/density.rs` | Hankinson and Thomson (1979) Table 2, Eqs. 16 to 21, 24 (original; owner) | agrees (D49, D51) |
+| COSTALD V*, omega_SRK, Z_RA per compound | `data/compounds/*.toml` | Hankinson and Thomson (1979) Table 6 (owner) | entered for 39 compounds (D51) |
+| COSTALD generalized V*: Table 8 rows | `thermo/density.rs` | Hankinson and Thomson (1979) Eq. 26, Table 8 (original) | agrees ("All hydrocarbons", "Condensable gases" rows only) |
+| COSTALD compressed: a, b, d, f, g, h, j, k; Zcm = 0.291 - 0.080 w; Riedel Eqs. 19 to 23 | `thermo/density.rs` | Thomson, Brobst and Hankinson (1982) Table 1, Eqs. 5 to 8, 17 to 23 (original; owner) | agrees (D49, D51) |
+| Rackett: exponent 1 + (1 - Tr)^(2/7); mixture rules | `thermo/density.rs` | Hankinson and Thomson (1979) Eq. 5, Table 1; Spencer and Danner (1973) Eqs. 9 to 16 (owner) | agrees (D51) |
+| Z_RA = 0.29056 - 0.08775 w | `thermo/density.rs` | Peneloux et al. (1982) p. 11; Pedersen et al. (2024) Eq. 4.47 (owner); Chang et al. Eq. 1.22 (owner). Yamada and Gunn (1973) not seen | agrees, three witnesses |
+| SRK shift: 0.40768, 0.29441 | `thermo/density.rs` | Peneloux et al. (1982) Eq. 8 (original); Pedersen et al. (2024) Eq. 4.46 (owner) | agrees |
+| PR shift: 0.50033, 0.25969 | `thermo/density.rs` | Pedersen et al. (2024) Eq. 4.49 (owner) | agrees |
+| Jhaveri-Youngren s, d, e | `thermo/density.rs` | Jhaveri and Youngren (1988) Tables 1, 2, Eq. 18 (owner) | agrees (D51) |
+| Lee-Kesler omega: 5.92714, 6.09648, 1.28862, 0.169347; 15.2518, 15.6875, 13.4721, 0.43577 | `components/hypo.rs` `lk_omega` | Lee and Kesler (1975) Eqs. 17, 19 (original) | agrees. The pressure in Eq. 19 is the reduced vapour pressure at the normal boiling point, so the reference is 1 atm, as the code has it (settles D47, D48 item 2) |
+| Kesler-Lee MW, Tc, Pc, omega (Tbr > 0.8) | `components/hypo.rs` | Whitson and Brulé; Riazi (2005) (secondary, two witnesses; original not obtainable) | agrees (D47) |
+| Edmister omega | `components/hypo.rs` | Whitson and Brulé Eqs. 5.62, 3.158; DESIGN II guide (secondary) | agrees (D48) |
+| Twu (1984): all constants | `components/hypo.rs` | Twu (1984) Eqs. 1 to 4, 8, 11 to 23 (original) | agrees (D48) |
+| Riazi-Daubert 1987 Tc, Pc (Tb, SG) | `components/hypo.rs` `RD87_TC`, `RD87_PC` | Riazi and Daubert (1987) Tables IV, V, rows Tc1, Pc1 (original, degR and psia; mantissas legible, powers of ten from Riazi 2005 Eqs. 2.65, 2.66) | agrees: the code's K and bar constants are the paper's converted (test `rd87_constants_are_the_papers_converted`) |
+| Riazi-Daubert 1987 MW (Tb, SG) | `components/hypo.rs` `RD87_MW` | Riazi and Daubert (1987) Table VII, row M1 (original) | **differs:** the code has the later API Technical Data Book constants (Riazi 2005 Eq. 2.51: 42.965, 2.097e-4, -7.78712, 2.08476e-3, 1.26007, 4.98308, Tb in K), not the paper's (581.96, 5.43076e-4, -9.53384, 1.11056e-3, 0.97476, 6.51274, Tb in degR). Reported to the owner, not changed (D53) |
+| Riazi-Daubert 1980 Vc | `components/hypo.rs` | Whitson and Brulé Eq. 5.64; Riazi (2005) Eq. 2.98 (secondary, two witnesses) | agrees (D47, D48) |
