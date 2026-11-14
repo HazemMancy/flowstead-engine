@@ -77,7 +77,8 @@ fn n_decane_rebuilt_from_nbp_sg_mw() {
 }
 
 /// Without MW, each method's MW correlation estimates it: Riazi-Daubert and Twu within 3 % of 142.28 for
-/// n-decane; Kesler-Lee +7.9 %, pinned until M2-7 checks its coefficients.
+/// n-decane; Kesler-Lee +7.9 %, pinned. Its coefficients agree with two secondary sources (D47); +7.9 % is within
+/// the correlation's own accuracy (Riazi 2005, Table 2.14: 8.2 % average deviation over 625 fractions).
 #[test]
 fn molar_mass_estimates_for_n_decane() {
     for critical in [PseudoMethod::RiaziDaubert, PseudoMethod::LeeKesler, PseudoMethod::Twu] {
@@ -98,7 +99,7 @@ fn molar_mass_estimates_for_n_decane() {
         let d = p.molecular_weight / 142.28168 - 1.0;
         println!("{critical:?}: MW {:.3} ({:+.2} %)", p.molecular_weight, 100.0 * d);
         if critical == PseudoMethod::LeeKesler {
-            // Known deviation, recorded (D43): the coefficients are to be checked against the paper (M2-7).
+            // The correlation's own deviation for n-decane, recorded (D43, D47); coefficients confirmed.
             assert!((d - 0.0792).abs() < 0.001, "Kesler-Lee MW changed: {d:+.4}");
         } else {
             assert!(d.abs() < 0.03, "{critical:?}: {}", p.molecular_weight);

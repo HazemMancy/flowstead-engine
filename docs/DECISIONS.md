@@ -626,3 +626,36 @@ their 1e-6 band; the largest contributions come from differencing, not from the 
 5.9e-13 and symmetry to 1.3e-12; the sum rules and G^r hold to 1.4e-10. Euler homogeneity holds, and the water
 alpha switch is one-sided.
 **Open.** V020 item 11 (volume translation) belongs to M2-4.
+
+## D47. Kesler-Lee 1976 checked against secondary sources; the 7.9 % settled; Riazi-Daubert Vc corrected (2026-11-14)
+
+**Owner's instruction.** Kesler and Lee (1976) is not available online. Check its equations against two secondary
+sources, cite them with the original in DATA_SOURCES, and settle the n-decane MW difference of D43. Do not commit
+the source pages.
+**Sources.** From the owner's folder: Whitson and Brulé, Phase Behavior, SPE Monograph 20 (2000), and Riazi,
+Characterization and Properties of Petroleum Fractions, ASTM MNL50 (2005). Both cite Kesler and Lee (1976). The
+folder's API Technical Data Book (class C) was not used.
+**Result.** Every coefficient of the Kesler-Lee MW, Tc and Pc equations and of the omega forms in
+`crates/components/src/hypo.rs` agrees with Whitson and Brulé (Eqs. 5.46, 5.52, 5.56, 5.60, 5.61, 5.62; degR,
+psia). It also agrees with Riazi (Eqs. 2.54, 2.69, 2.70, 2.105, 2.107; K, bar), whose coefficients are the degR
+ones times 1.8^k (for example 4.6523 x 1.8 = 8.3741 and 720.79 / 1.8^2 = 222.466). Nothing was mistyped.
+**The 7.9 % is the correlation, not the code.** For n-decane (NBP 447.27 K, SG 0.734586) the Kesler-Lee MW is
+153.55 against 142.28. Riazi's Table 2.14 gives the correlation an 8.2 % average and 28.2 % maximum deviation over
+625 petroleum fractions (MW 70 to 700), against 3.9 % for Riazi-Daubert (API) and 5.0 % for Twu. The test keeps
+the value pinned as a regression check, now labelled as the correlation's own deviation. This supports D43's
+recommendation: keep Kesler-Lee for Tc and Pc (in band), and for MW from Tb and SG prefer Twu (-0.02 %) or
+Riazi-Daubert (+1.45 %). The default is the owner's choice (D43, still open).
+**Correction found on the way.** The Riazi-Daubert (1980) Vc is a molar volume: vc [ft3/lb-mol] = 7.0434e-7
+Tb^2.3829 SG^-1.683, Tb in degR (Whitson and Brulé Eq. 5.64). M1-10 had these constants but read the result as
+ft3/lb and multiplied by MW, then replaced them with constants typed from memory (7.5214e-3, 0.2896, -0.7666) that
+neither book contains. Restored. n-decane Vc: 0.6208 against 0.6098 m3/kmol (+1.8 %; it was -3.6 %). Riazi's book
+uses a different Vc form, so this equation has one secondary witness, plus the order-of-magnitude check against
+Whitson and Brulé's Eq. 5.63.
+**Also confirmed.** Riazi-Daubert (1980) Pc (Whitson and Brulé Eq. 5.58) and the Lee-Kesler omega constants (also in
+Jamialahmadi et al., Pet. Sci. 9 (2012) 370, Eqs. 5 and 6). Whitson and Brulé write the omega forms with pc / 14.7
+psia; the code uses 1 atm (14.696). The difference, 3e-4 in ln, is to be settled from Lee and Kesler (1975) in M2-7.
+**Remaining for M2-7.** Riazi-Daubert (1987), Twu (1984) and Lee-Kesler (1975) against their originals, which are
+now in the owner's folder with the M2-4 and M2-5 papers. The Kesler-Lee ideal-gas Cp is not in code yet.
+**Check.** fs-components tests pass with the corrected Vc. The D43 table changes only in Vc: Kesler-Lee and
+Riazi-Daubert +1.8 % (was -3.6 %), Twu -2.0 %.
+

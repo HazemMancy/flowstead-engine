@@ -67,7 +67,7 @@ where the digits were obtained (which file, with which licence). Both must be ac
 | Standard (ideal) liquid density at 60 F | compounds below their critical temperature at 60 F: COSTALD (Hankinson and Thomson 1979), saturated liquid at 60 F, from the engine's constants (A). The eight compounds supercritical at 60 F (methane, ethylene, N2, O2, Ar, H2, He, CO): owner-approved exception, section 7 (D26) | computed in the build from the database constants; owner's HYSYS readout | decision D21. No value from GPA 2145 |
 | Binary interaction parameters, PR and SRK | Peng and Robinson 1976; Robinson and Peng GPA RR-28 1978; Nishiumi, Arai and Takeuchi 1988 (generalised hydrocarbon-hydrocarbon and with CO2, N2, H2S); Gao, Daubert et al. 1992; Peng and Robinson 1976b and Soreide and Whitson 1992 for water pairs (all A: journal articles) | the papers | missing pairs: 0 for hydrocarbon-hydrocarbon by default, with the Chueh-Prausnitz estimate from Vc available as an option; every pair shows its source or "default" in the `interactionParameters` API |
 | Volume-shift parameters | Peneloux, Rauzy and Freze 1982 (SRK); Pedersen, Christensen and Shaikh 2014 form for PR (A / B) | computed from Z_RA | off by default (D8) |
-| Pseudo-component correlations | Riazi and Daubert 1980, 1987; Kesler and Lee 1976; Lee and Kesler 1975; Twu 1984; Edmister 1958 (A: published equations) | the papers | the method is recorded on each hypothetical |
+| Pseudo-component correlations | Riazi and Daubert 1980, 1987; Kesler and Lee 1976; Lee and Kesler 1975; Twu 1984; Edmister 1958 (A: published equations) | the papers; for Kesler and Lee 1976 and Riazi and Daubert 1980, which could not be obtained, two secondary sources that cite them (section 5.4): Whitson, C.H., Brulé, M.R., Phase Behavior, SPE Monograph 20, Society of Petroleum Engineers, Richardson, 2000, Eqs. 5.46, 5.52, 5.56, 5.58, 5.60 to 5.62, 5.64; Riazi, M.R., Characterization and Properties of Petroleum Fractions, ASTM MNL50, ASTM International, 2005, Eqs. 2.54, 2.69, 2.70, 2.105, 2.107 and Table 2.14 | the method is recorded on each hypothetical; checked 2026-11-14 (DECISIONS D47) |
 | Structure-based estimates | Joback and Reid 1987 group table (A) | the paper | groups identified by name, not by another program's numbering |
 | Viscosity | Chung, Ajlan, Lee and Starling 1988; Lee, Gonzalez and Eakin 1966; Lohrenz, Bray and Clark 1964; Pedersen et al. corresponding states (A) | the papers | |
 | Thermal conductivity | Chung et al. 1988; Ely and Hanley 1983 (A) | the papers | |
@@ -135,6 +135,14 @@ it. Section 3 has been changed accordingly (pipe fittings, standard liquid densi
 
 Correlations published in journals (Lee-Kesler, Riazi-Daubert, Twu, COSTALD, Passut-Danner and so on) are taken
 from the journal article, never from the Data Book or Engineering Data Book that reprints them.
+
+When the journal article cannot be obtained (owner, 2026-11-14; DECISIONS D47), the equations are checked against
+two independent secondary sources that cite the original (textbooks or monographs, never the API Technical Data
+Book or another class C source), every coefficient compared, unit conversions between the two verified. The
+original is cited first and the secondary sources with their equation numbers beside it, in this file and in the
+code. Copies of the secondary sources are not stored in the repository. Applied so far: Kesler and Lee (1976),
+Hydrocarbon Process. 55(3) 153-158, and Riazi and Daubert (1980), Hydrocarbon Process. 59(3) 115-116, checked
+against Whitson and Brulé (2000) and Riazi (2005).
 
 ### 5.5 Textbook appendices (Poling, Prausnitz and O'Connell; Reid, Prausnitz and Poling)
 

@@ -13,10 +13,16 @@
 //! - Twu (1984), Fluid Phase Equilib. 16, 137: n-alkane reference and SG perturbation for Tc, Pc, Vc, MW.
 //! - Edmister (1958), Petroleum Refiner 37(4), 173: omega from Tb, Tc, Pc.
 //!
-//! **Every coefficient below is flagged for task M2-7** (check against the paper, table and equation numbers
-//! recorded). They were typed from the published forms, not copied from another program. Known on n-decane
-//! (D43): Kesler-Lee MW +7.9 % (suspect a coefficient, or the correlation's own error; check first); Riazi-Daubert
-//! with the Lee-Kesler omega -0.047.
+//! Checked (D47, 2026-11-14). Kesler and Lee (1976) is not obtainable; its equations were checked against two
+//! independent secondary sources that cite it: Whitson and Brule, Phase Behavior, SPE Monograph 20 (2000), section
+//! 5.4 and 5.5, Eqs. 5.46 (MW), 5.52 (Tc), 5.56 (Pc), 5.60 (Lee-Kesler omega), 5.61 (Kesler-Lee omega), 5.62
+//! (Edmister), 5.58 (Riazi-Daubert 1980 Pc), 5.64 (Riazi-Daubert 1980 Vc), all in degR and psia; and Riazi,
+//! Characterization and Properties of Petroleum Fractions, ASTM MNL50 (2005), Eqs. 2.54, 2.69, 2.70, 2.105, 2.107,
+//! in K and bar, which convert exactly into the same coefficients. Every coefficient of those equations below
+//! agrees with both (Vc: with Whitson and Brule only). The Kesler-Lee MW gives +7.9 % for n-decane: that is the
+//! correlation's own accuracy (Riazi Table 2.14: 8.2 % average, 28.2 % maximum over 625 petroleum fractions), not a
+//! transcription error. Still flagged for task M2-7 (originals now in the owner's folder): Riazi and Daubert (1987),
+//! Twu (1984), Lee and Kesler (1975, the 1 atm reference of the omega forms; Whitson and Brule write 14.7 psia).
 //!
 //! Inputs and outputs are SI (K, Pa, kg/kmol, m3/kmol); the correlations' own units are converted at the edges.
 //! When SG is not given it is set from a Watson characterisation factor of 12 (a choice to confirm, D43); when
@@ -186,9 +192,11 @@ fn rd87_mw(tb: f64, sg: f64) -> f64 {
     rd87(RD87_MW, tb, sg)
 }
 
-/// Vc in m3/kmol: Vc [ft3/lb] = 7.5214e-3 Tb^0.2896 SG^-0.7666 (Tb in degR), times MW (Riazi and Daubert 1980).
-fn rd80_vc(tb: f64, sg: f64, mw: f64) -> f64 {
-    7.5214e-3 * math::pow(tb * RANKINE, 0.2896) * math::pow(sg, -0.7666) * FT3_PER_LB * mw
+/// Vc in m3/kmol: vc [ft3/lb-mol] = 7.0434e-7 Tb^2.3829 SG^-1.683 (Tb in degR) (Riazi and Daubert 1980; Whitson
+/// and Brule 2000, Eq. 5.64). A molar volume: M1-10 first read it as ft3/lb and multiplied by MW (150 times too
+/// large) and replaced it with constants that neither book has; corrected in D47.
+fn rd80_vc(tb: f64, sg: f64) -> f64 {
+    7.0434e-7 * math::pow(tb * RANKINE, 2.3829) * math::pow(sg, -1.683) * FT3_PER_LBMOL
 }
 
 // ---- Kesler-Lee ------------------------------------------------------------------------------------------------
@@ -469,7 +477,7 @@ pub fn characterise(
     let pc = pick(spec.pc, pc_e, "critical pressure", crit_id, &mut est);
     let (vc, vc_id) = match vc_e {
         Some(v) => (v, TWU84),
-        None => (rd80_vc(tb, sg, mw), RD80),
+        None => (rd80_vc(tb, sg), RD80),
     };
     est.push(Estimated {
         property: "critical volume",

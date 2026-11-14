@@ -7,8 +7,9 @@ Update it at the end of every session.
 
 - **Phase:** milestone 2. M2-1 to M2-3 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
-- **Last session (2026-11-14, [Fable]):** M2-3: derivatives through the reduced Helmholtz function; V019 and
-  V020 run on 1500 random states; two numerical corrections to THERMO-DESIGN and four to the tests (D46).
+- **Last session (2026-11-14, [Opus]):** M2-3 closed (D46, [Fable]); then the owner's papers: Kesler-Lee 1976
+  checked against Whitson-Brulé (2000) and Riazi (2005), the n-decane MW +7.9 % settled as the correlation's own
+  error, and the Riazi-Daubert 1980 Vc corrected (units) (D47).
 - **Passing:** `validation/REPORT.md`: 33 case files, 354 checks, 351 pass, 0 blocking failures, 0 not run.
   Milestone 2: 137 of 137 (V008 to V018 exact at 1e-8, accuracy inside every band; V019, V020). M2-3: Helmholtz
   route against the closed forms 1e-12 at the V008 to V018 states with no allowance, 1.3e-14 on 1500 random states
@@ -23,20 +24,22 @@ Update it at the end of every session.
   CI green for M1-10 (43522060705, 43522066013) M2-1 (43557684162, 43557685051) and M2-2 (43577768139, 43577769001); CI of the M2-3 commit: check at the start
   of the next session.
 - **Failing:** blocking: nothing. Non-blocking: V006 (b) run 2 (database constants), liquid water entropy 53.736
-  against 53.70 ± 0.01 J/(mol K) and 2982.8 against 2981 ± 1 J/(kg K): the constants alone (D45). M1-10 deviations, pinned by tests (D43): Riazi-Daubert omega for n-decane
-  -0.047 (Lee-Kesler) / -0.054 (Edmister), band 0.03; Kesler-Lee MW from Tb and SG +7.9 % (suspected coefficient,
-  M2-7 checks it first). Non-blocking: V002 methane at 1000 K, database 73.68 against the extrapolated
+  against 53.70 ± 0.01 J/(mol K) and 2982.8 against 2981 ± 1 J/(kg K): the constants alone (D45). M1-10 deviations, pinned by tests (D43, D47): Riazi-Daubert omega for
+  n-decane -0.047 (Lee-Kesler) / -0.054 (Edmister), band 0.03; Kesler-Lee MW from Tb and SG +7.9 %, confirmed as the
+  correlation's own accuracy (8.2 % average over 625 fractions), not a coefficient. Non-blocking: V002 methane at 1000 K, database 73.68 against the extrapolated
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
 - **Not validated:** liquid density methods and V020 item 11, volume translation (M2-4); no flash yet.
 - **Waiting for the owner:** Q12 (the 18 gaps; allow `query.wikidata.org` and `www.wikidata.org` in the environment
-  settings); D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); D46 test amendments to note; the Kesler-Lee 1976 and Riazi-Daubert papers for M2-7; HYSYS batch 2 (R7, R8, R9); the thermophys species list; the five papers for M2-7 and H-4.
+  settings); D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); D46 test amendments to note; D43 default MW correlation (Twu recommended, D47); HYSYS batch 2 (R7, R8, R9); the thermophys species list. Papers received 2026-11-14 in the owner's Drive folder (Kesler-Lee 1976 not
+  available: checked via two secondary sources, D47).
 
 ## Next step
 
 **[Opus] M2-4** (volume shift, COSTALD, Rackett; V020 item 11), then M2-5 (phase label, `Prop`), M2-6 (benchmarks),
-M2-7 (literature constants; Kesler-Lee MW first; needs the papers), the Kesler-Lee Cp of hypotheticals, and the
+M2-7 (literature constants: Riazi-Daubert 1987, Twu 1984, Lee-Kesler 1975, COSTALD, Thomson, Peneloux,
+Pedersen, PR 1980, Venkatarathnam-Oellrich; originals in the owner's folder), the Kesler-Lee Cp of hypotheticals, and the
 k_ij data. DQ-1 to DQ-4 can be interleaved. Small follow-up any time: V033 and V034 (HYSYS ideal-gas
 H, Cp, S of six compounds) as case files, since their targets now exist. The next [Fable] task is M3-2.
 
@@ -163,3 +166,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-14 | [Opus] | M2-1: cubic EOS (PR, PR78, SRK), water alpha, k_ij(T), root selection; Z of V008 to V018 pass (D44). |
 | 2026-11-14 | [Opus] | M2-2: ln phi, residual and derived properties, phase_props; V008 to V018 pass; V006 (b) run 1 passes (D45). |
 | 2026-11-14 | [Fable] | M2-3: Helmholtz-function derivatives; closed forms reproduced to 1e-12; V019, V020 pass on 1500 random states (D46). |
+| 2026-11-14 | [Opus] | Kesler-Lee 1976 checked via two secondary sources; n-decane MW +7.9 % is the correlation's; Riazi-Daubert Vc units corrected (D47). |

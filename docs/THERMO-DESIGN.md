@@ -22,7 +22,9 @@ Two kinds of content, treated differently:
   cited paper and records the table or equation number in the source note. A mismatch is reported to the owner
   and fixed here first. The same applies to the pseudo-component correlations of `crates/components/src/hypo.rs`
   (Riazi-Daubert 1980 and 1987, Kesler-Lee 1976, Lee-Kesler 1975, Twu 1984, Edmister 1958; task M1-10, D43):
-  they entered code before the check, so task M2-7 covers them, Kesler-Lee's MW first.
+  they entered code before the check, so task M2-7 covers them. Checked 2026-11-14 (D47): Kesler-Lee 1976 (MW,
+  Tc, Pc, omega), the Lee-Kesler and Edmister omega forms and Riazi-Daubert 1980 (Pc, Vc), against two secondary
+  sources; Riazi-Daubert 1987, Twu 1984 and Lee-Kesler 1975 remain for M2-7 (originals now available).
 
 ---
 
