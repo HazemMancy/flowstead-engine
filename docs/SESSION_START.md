@@ -5,7 +5,7 @@ Everything a session needs is in the repository; nothing depends on an earlier c
 message, changing only the last line:
 
 ```
-You are the lead engineer of Flowstead Engine (repo HazemMancy/flowstead-engine, branch ccr-6c9db35d-kedprn).
+You are the lead engineer of Flowstead Engine (repo HazemMancy/flowstead-engine, default branch ccr-6c9db35d-kedprn).
 Read, in this order and before anything else: docs/STATUS.md, then the sections of docs/ARCHITECTURE.md,
 docs/THERMO-DESIGN.md, docs/VALIDATION.md, docs/DATA_SOURCES.md and docs/DECISIONS.md that the next task names.
 Do not read the whole repository. Follow the rules in docs/STATUS.md ("Model tags", "How to work") and the brief

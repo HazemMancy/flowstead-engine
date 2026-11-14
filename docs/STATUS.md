@@ -77,7 +77,26 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** DQ-1 to DQ-4, then the k_ij data when the owner's HYSYS R9 readout arrives. DQ-1 to DQ-4 can be interleaved. The next [Fable] task is M3-2.
+**[Opus]** DQ-1 to DQ-4 (not started; plan below), then the k_ij data when the owner's HYSYS R9 readout arrives.
+
+Plan for DQ-1 to DQ-4 (from the session of 2026-11-14, nothing written yet):
+- DQ-1 in `data/tools/build_components.py`: compare every independent source that has a value, not only the first
+  by priority. Pairs available: molar mass NASA header against CoolProp; Tb CoolProp against Wikidata `boiling
+  point` (several statements: take the nearest, 0.5 K); ideal-gas Cp NASA against CoolProp's EOS ideal part at
+  300, 500, 800 K (1 %); Tc, Pc, Tb, hf, s against the NIST spot values (exists). Wikidata `mass` is often the
+  monoisotopic mass: not a molar-mass witness. Wikidata has no Tc or Pc (D51). Report agreements and
+  disagreements per compound in `data/components_check.md`.
+- DQ-2 (D37 item 2): H(298.15) from the Cp coefficients against hf (NASA self-check exists); omega against the
+  Lee-Kesler estimate from Tb, Tc, Pc (0.03); Zc = Pc Vc / (R Tc) in 0.20 to 0.31; Cp positive, continuous at range
+  joins, non-decreasing in T within 0.2 %; molar mass against the formula with standard atomic weights (0.05 %).
+  Each check needs a fixture that fails it. Decide where the checks live (data script with a Python fixture test
+  added to CI, or `crates/components/build/datafile.rs` whose fixture tests already run in CI).
+- DQ-3: a grade per value (verified: two sources agree and the checks pass; single source; estimated: a
+  correlation, method named) as `<column>_grade` in the CSV, `grade = "..."` in the TOML, and a `grade` field on
+  `Sourced` (constructed in `build/datafile.rs` lines with `Sourced {{` and in `src/hypo.rs`; hypotheticals:
+  estimated, user values: single source).
+- DQ-4: a HYSYS parity panel of about 30 compounds across the families plus the flagged ones, as batch 2 request
+  R10 in `docs/HYSYS_REQUESTS.md` with one fill-in CSV (R1-style fields), R7 to R9 already planned. DQ-1 to DQ-4 can be interleaved. The next [Fable] task is M3-2.
 
 ## Data quality tasks (D37)
 
