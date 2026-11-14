@@ -7,10 +7,12 @@
 
 pub mod cubic;
 pub mod ideal;
+pub mod phase;
 
 pub use cubic::{
     CubicConstants, CubicEos, CubicState, EosConfig, EosFamily, KijMatrix, Mixture, RootChoice, WaterAlpha,
 };
+pub use phase::{CubicPackage, Derived, PhaseEval, PhaseProps, Residual, derived};
 
 use core::fmt;
 

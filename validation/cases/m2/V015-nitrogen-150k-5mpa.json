@@ -1,8 +1,8 @@
 {
   "id": "V015",
-  "title": "PR, Nitrogen, 150 K, 5 MPa: Z",
+  "title": "PR, Nitrogen, 150 K, 5 MPa: Z, ln phi, residual and derived properties",
   "milestone": 2,
-  "target": "thermo.cubic",
+  "target": "thermo.phase_props",
   "input": {
     "model": {
       "eos": "PR",
@@ -29,6 +29,61 @@
     {
       "path": "z",
       "expected": 0.6391034741,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "ln_phi[0]",
+      "expected": -0.3551261844,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "h_res",
+      "expected": -1574.784039,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "s_res",
+      "expected": -7.54587688,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "cp_res",
+      "expected": 34.88079923,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "cv_res",
+      "expected": 1.83576795,
       "tol": {
         "rel": 1e-08
       },

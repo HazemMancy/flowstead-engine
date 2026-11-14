@@ -7,10 +7,9 @@ every value: ours, reference, difference, pass or fail.
 Current state (2026-11-13): passing in the engine's tests: V001 (units), V002 to V005 and V006 (a) (ideal gas, task
 M1-6), V007 (IAPWS-IF97 Region 4, task M1-7). Since task M1-8 these run as case files through `fs-validate`
 (`validation/cases/m1/`, written by `validation/tools/make_cases_m1.py`) and the result is `validation/REPORT.md`;
-V006 (b) is in the suite and reported "not run" until its target exists. Since task M2-1 the Z values of V008 to
-V018 (exact and against the real fluid) run as `validation/cases/m2/` (written by
-`validation/tools/make_cases_m2.py`); the other checks of those cases arrive with M2-2. Every other case waits for
-the code it tests.
+Since task M2-2, V006 (b) runs in two parts (run 1 with HYSYS's constants, blocking; run 2 with the engine's
+database, reported), and V008 to V018 run in full (exact and accuracy) as `validation/cases/m2/` (written by
+`validation/tools/make_cases_m2.py`). Every other case waits for the code it tests.
 Reference values below are final unless marked "awaiting".
 
 ## 1. Kinds of reference and how each is used
@@ -111,8 +110,12 @@ One JSON file per case in `validation/cases/<milestone>/<id>-<slug>.json`:
   (component, `t` and `p` lists; paths `psat(<T> K)`, `tsat(<p> Pa)`), `thermo.ideal_reference_identity` (worst
   deviations), `thermo.cubic` (task M2-1: `model` with `eos` PR, PR78 or SRK and `kij` as `[i, j, k0]` or
   `[i, j, k0, k1, k2]`; `components` with tc, pc, omega inline, optional `water`; `composition`; `state`; optional
-  `root` minGibbs (default), vapour or liquid; paths `z`, `v`, `n_roots`). Planned, reported "not run (target arrives with <task>)": `thermo.phase_props` (M2-2),
-  `thermo.derivatives` (M2-3), `thermo.liquid_density` (M2-4), `flash.stability` (M3-2), `flash.pt` (M3-3),
+  `root` minGibbs (default), vapour or liquid; paths `z`, `v`, `n_roots`), `thermo.phase_props` (task M2-2: the same
+  input, components by database name with optional tc, pc, omega, molarMass (kg/kmol) and water overrides, optional
+  `cp0`, `model.waterAlpha` PR1980, PR1980_HYSYS or Soave; paths `z`, `v`, `n_roots`, `ln_phi[i]`, `h_res`, `s_res`,
+  `g_res`, `cp_res`, `cv_res`, and where the data allow `molar_mass`, `density`, `cp`, `cv`, `speed_of_sound`,
+  `joule_thomson`, `h`, `s` (HYSYS-compatible basis), `h_mass`, `s_mass`). Planned, reported "not run (target
+  arrives with <task>)": `thermo.derivatives` (M2-3), `thermo.liquid_density` (M2-4), `flash.stability` (M3-2), `flash.pt` (M3-3),
   `flash.p_vf` and `flash.t_vf` (M3-4), `flash.envelope` (M3-5), `flash.ph` and `flash.ps` (M3-6), `api.solve`
   (M3-7; input is then a Flowstead flowsheet). Any other name is refused. Numbers in paths use the shortest
   round-trip form (`200`, `298.15`, `100000`). Values are SI.
@@ -192,6 +195,11 @@ Tolerance: one unit in the last digit HYSYS displayed (4 significant figures). R
 rounding of the typed pressure. These checks need the HYSYS-compatible settings of section 8.3 (heats of formation,
 water alpha function, entropy datum); they stay failing or "awaiting" until those are settled, and V024 is not
 counted as passed before they pass.
+*Amended 2026-11-14 (task M2-2, D45):* as V024 (D31), two runs. Run 1 takes HYSYS's critical constants and molar
+mass as inputs (batch 1) and is blocking at the tolerance above: it passes (methane H -74 918.3, S 183.478; water
+H -286 221.6, S 53.7008). Run 2 uses the engine's database (literature constants, D31): methane passes; liquid
+water's entropy is 53.736 J/(mol K) (+0.036) and 2982.8 J/(kg K) (+1.8), caused by Tc, Pc and omega alone. Run 2 is
+reported, not blocking, until the owner sets its tolerance.
 
 **V007. Water saturation pressure (IAPWS-IF97 Region 4).** Tier: exact against the release's verification table
 (Table 35): `T` = 300, 500, 600 K gives `p_s` = 0.353658941e-2, 0.263889776e1, 0.123443146e2 MPa; and the backward
@@ -209,7 +217,9 @@ tests the equation of state, not the Cp correlation.
 **V008. PR, methane, 300 K, 5 MPa (gas).** Exact: `Z` 0.9018278227; `ln phi` -0.1038378299; `H^r` -902.357957
 J/mol; `S^r` -2.14450410 J/(mol K); `Cp^r` 5.66931949; `Cv^r` 0.59911316 J/(mol K). With `cp0` = 35.77752:
 `Cp` 41.446836, `Cv` 28.062167 J/(mol K), speed of sound 434.96817 m/s, Joule-Thomson 4.31824053e-6 K/Pa,
-density 35.659160 kg/m3 (derived values: tolerance 1e-7).
+density 35.659160 kg/m3 (derived values: tolerance 1e-7). *Amended 2026-11-14 (D45):* the case files carry `cp0` to full
+precision from the same reference equation (35.77751628 here; CoolProp 8.0.0), because the 7-digit value printed
+above moves Cv by 1.3e-7. The same holds for the other `cp0` values of V010 to V014.
 
 **V009. Same state against the real fluid.** Accuracy. Reference: `Z` 0.919550, density 34.97171 kg/m3, `Cp`
 41.23421, `Cv` 28.26156 J/(mol K), speed of sound 439.2547 m/s, Joule-Thomson 3.942829e-6 K/Pa.

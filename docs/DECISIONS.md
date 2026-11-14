@@ -579,3 +579,23 @@ are M2-4. The `ThermoModel` trait, `PhaseEval` and fugacities are M2-2. Water is
 the one VALIDATION states and within its band (CO2 at 320 K: PR +5.9 %, SRK +13 %). The critical point is a triple
 root (Z_c = 0.3074 PR, 1/3 SRK). Analytical da/dT and d2a/dT2 agree with differences (PR, PR78, SRK, k_ij(T)). The
 water-alpha check values of THERMO-DESIGN 1.2 hold (1.072685 below the switch, a falls by 0.8 % across it).
+
+## D45. Fugacities, residual and single-phase properties (task M2-2, 2026-11-14)
+
+**Decision.** `fs_thermo::phase` has the closed forms of THERMO-DESIGN 2 and 3.6: `ln_phi` (with the small-B series
+below 1e-10), residual H, S, G, Cv, Cp, dP/dT|v and dP/dv|T for one mole. `derived` gives Cp, Cv, speed of sound,
+Joule-Thomson, density, kappa_T and beta_P (section 4), and `CubicPackage::phase_props` adds the ideal-gas part on
+the basis (D31). Every value is returned for now; where each is reported (`Prop`, section 4.1) is M2-5. The
+`ThermoModel` trait waits for the flash (M3), which will use it with M2-3's derivatives.
+**Validation amendments.** (1) The `cp0` inputs of V008 to V014 carry the reference equation's value to full
+precision (CoolProp 8.0.0 `Cp0molar`), not the 7 digits printed. With 35.77752, V008's Cv is off by 1.3e-7 against
+a 1e-7 band; with 35.77751628 every derived value passes. (2) V006 (b) gets two runs, as V024 (D31). Run 1 uses
+HYSYS's Tc, Pc, omega and molar mass and is blocking: it passes. Run 2 uses the database. Liquid water's entropy is
+then 53.736 against 53.70 ± 0.01 J/(mol K) (mass: 2982.8 against 2981 ± 1), and is reported, not blocking.
+**Choice to confirm.** The run-2 tolerance for V006 (b): the display tolerance as now (water entropy fails by
+0.036), or an engineering tolerance like V024 run 2's (e.g. 0.1 % on entropy).
+**Check.** V008, V010 to V015 (Z, ln phi, H^r, S^r, Cp^r, Cv^r), V016 (Z, ln phi, H^r), V017 (both ln phi, H^r,
+S^r) and V018 (Z, density, H^r, molar mass) pass at 1e-8 against the reference script. V008's derived values pass at
+1e-7, and the other printed PR values to their digits. All accuracy checks of V009 to V015 and V018 are inside
+their bands (118 milestone-2 checks, all pass). G^r = R T sum x ln phi, Gibbs-Duhem and the P -> 0 limit hold.
+H-1's reproduction of V006 (b) (VALIDATION 8.5 item 6) is matched within 2 J/mol and 0.005 J/(mol K).

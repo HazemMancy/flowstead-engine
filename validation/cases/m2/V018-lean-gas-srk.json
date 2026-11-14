@@ -1,9 +1,9 @@
 {
   "id": "V018",
   "part": "SRK",
-  "title": "SRK, lean natural gas, 313.15 K, 7.0 MPa: Z",
+  "title": "SRK, lean natural gas, 313.15 K, 7.0 MPa: Z, density, H^r",
   "milestone": 2,
-  "target": "thermo.cubic",
+  "target": "thermo.phase_props",
   "input": {
     "model": {
       "eos": "SRK",
@@ -71,8 +71,30 @@
       "tolReason": "same model, two independent implementations agree to 1e-12"
     },
     {
+      "path": "density",
+      "expected": 55.867596,
+      "tol": {
+        "rel": 1e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (SRK)",
+      "tolReason": "derived value printed to 8 digits in VALIDATION"
+    },
+    {
       "path": "z",
       "expected": 0.878833,
+      "tol": {
+        "rel": 0.015
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "GERG-2008 (Kunz and Wagner 2012) via CoolProp 8.0.0",
+      "tolReason": "SRK density -0.78 %"
+    },
+    {
+      "path": "density",
+      "expected": 56.3042,
       "tol": {
         "rel": 0.015
       },

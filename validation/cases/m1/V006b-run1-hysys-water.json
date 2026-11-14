@@ -1,7 +1,7 @@
 {
   "id": "V006",
-  "part": "b, water",
-  "title": "Water at 25 C, 101.3 kPa, Peng-Robinson, against HYSYS (SI: J/mol, J/kg, J/(mol K), J/(kg K))",
+  "part": "b, run 1, water",
+  "title": "Water liquid at 25 C, 101.3 kPa, Peng-Robinson with HYSYS's constants, against HYSYS (SI)",
   "milestone": 1,
   "target": "thermo.phase_props",
   "input": {
@@ -10,7 +10,11 @@
     },
     "components": [
       {
-        "name": "Water"
+        "name": "Water",
+        "tc": 647.29901,
+        "pc": 22120000.0,
+        "omega": 0.34400001,
+        "molarMass": 18.0151
       }
     ],
     "composition": [

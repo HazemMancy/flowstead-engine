@@ -1,0 +1,70 @@
+{
+  "id": "V006",
+  "part": "b, run 2, methane",
+  "title": "Methane vapour at 25 C, 101.3 kPa, Peng-Robinson with the engine's database, against HYSYS (SI)",
+  "milestone": 1,
+  "target": "thermo.phase_props",
+  "input": {
+    "model": {
+      "eos": "PR"
+    },
+    "components": [
+      {
+        "name": "Methane"
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "state": {
+      "t": 298.15,
+      "p": 101300.0
+    }
+  },
+  "checks": [
+    {
+      "path": "h",
+      "expected": -74920.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed; run 2 tolerance not set yet (D45)"
+    },
+    {
+      "path": "h_mass",
+      "expected": -4670000.0,
+      "tol": {
+        "abs": 1000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed; run 2 tolerance not set yet (D45)"
+    },
+    {
+      "path": "s",
+      "expected": 183.5,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed; run 2 tolerance not set yet (D45)"
+    },
+    {
+      "path": "s_mass",
+      "expected": 11440.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed; run 2 tolerance not set yet (D45)"
+    }
+  ]
+}

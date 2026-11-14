@@ -1,9 +1,9 @@
 {
   "id": "V018",
   "part": "PR",
-  "title": "PR, lean natural gas, 313.15 K, 7.0 MPa: Z",
+  "title": "PR, lean natural gas, 313.15 K, 7.0 MPa: Z, density, H^r",
   "milestone": 2,
-  "target": "thermo.cubic",
+  "target": "thermo.phase_props",
   "input": {
     "model": {
       "eos": "PR",
@@ -71,8 +71,52 @@
       "tolReason": "same model, two independent implementations agree to 1e-12"
     },
     {
+      "path": "density",
+      "expected": 57.771047,
+      "tol": {
+        "rel": 1e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "derived value printed to 8 digits in VALIDATION"
+    },
+    {
+      "path": "h_res",
+      "expected": -1437.42757,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "molar_mass",
+      "expected": 18.405002,
+      "tol": {
+        "rel": 1e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "derived value printed to 8 digits in VALIDATION"
+    },
+    {
       "path": "z",
       "expected": 0.878833,
+      "tol": {
+        "rel": 0.032
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "GERG-2008 (Kunz and Wagner 2012) via CoolProp 8.0.0",
+      "tolReason": "PR density +2.6 %"
+    },
+    {
+      "path": "density",
+      "expected": 56.3042,
       "tol": {
         "rel": 0.032
       },

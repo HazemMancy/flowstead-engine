@@ -1,0 +1,74 @@
+{
+  "id": "V006",
+  "part": "b, run 1, methane",
+  "title": "Methane vapour at 25 C, 101.3 kPa, Peng-Robinson with HYSYS's constants, against HYSYS (SI)",
+  "milestone": 1,
+  "target": "thermo.phase_props",
+  "input": {
+    "model": {
+      "eos": "PR"
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.69900499999997,
+        "pc": 4640680.2,
+        "omega": 0.0114984,
+        "molarMass": 16.0429
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "state": {
+      "t": 298.15,
+      "p": 101300.0
+    }
+  },
+  "checks": [
+    {
+      "path": "h",
+      "expected": -74920.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "h_mass",
+      "expected": -4670000.0,
+      "tol": {
+        "abs": 1000.0
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "s",
+      "expected": 183.5,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "s_mass",
+      "expected": 11440.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    }
+  ]
+}

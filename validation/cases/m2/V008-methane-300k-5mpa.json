@@ -1,8 +1,8 @@
 {
   "id": "V008",
-  "title": "PR, Methane, 300 K, 5 MPa: Z",
+  "title": "PR, Methane, 300 K, 5 MPa: Z, ln phi, residual and derived properties",
   "milestone": 2,
-  "target": "thermo.cubic",
+  "target": "thermo.phase_props",
   "input": {
     "model": {
       "eos": "PR",
@@ -23,7 +23,8 @@
     "state": {
       "t": 300.0,
       "p": 5000000.0
-    }
+    },
+    "cp0": 35.77751627968782
   },
   "checks": [
     {
@@ -36,6 +37,116 @@
       "blocking": true,
       "source": "validation/reference/cubic_reference.py (PR)",
       "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "ln_phi[0]",
+      "expected": -0.1038378299,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "h_res",
+      "expected": -902.357957,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "s_res",
+      "expected": -2.1445041,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "cp_res",
+      "expected": 5.66931949,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "cv_res",
+      "expected": 0.59911316,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "cp",
+      "expected": 41.446836,
+      "tol": {
+        "rel": 1e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "derived value printed to 8 digits in VALIDATION"
+    },
+    {
+      "path": "cv",
+      "expected": 28.062167,
+      "tol": {
+        "rel": 1e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "derived value printed to 8 digits in VALIDATION"
+    },
+    {
+      "path": "speed_of_sound",
+      "expected": 434.96817,
+      "tol": {
+        "rel": 1e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "derived value printed to 8 digits in VALIDATION"
+    },
+    {
+      "path": "joule_thomson",
+      "expected": 4.31824053e-06,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "derived value printed to 9 digits in VALIDATION"
+    },
+    {
+      "path": "density",
+      "expected": 35.65916,
+      "tol": {
+        "rel": 1e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "derived value printed to 8 digits in VALIDATION"
     }
   ]
 }

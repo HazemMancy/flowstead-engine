@@ -1,8 +1,8 @@
 {
   "id": "V012",
-  "title": "PR, Ethane, 300 K, 3 MPa: Z",
+  "title": "PR, Ethane, 300 K, 3 MPa: Z, ln phi, residual and derived properties",
   "milestone": 2,
-  "target": "thermo.cubic",
+  "target": "thermo.phase_props",
   "input": {
     "model": {
       "eos": "PR",
@@ -23,7 +23,8 @@
     "state": {
       "t": 300.0,
       "p": 3000000.0
-    }
+    },
+    "cp0": 52.69762366969565
   },
   "checks": [
     {
@@ -38,6 +39,72 @@
       "tolReason": "same model, two independent implementations agree to 1e-12"
     },
     {
+      "path": "ln_phi[0]",
+      "expected": -0.2653309822,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "h_res",
+      "expected": -2211.877688,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "s_res",
+      "expected": -5.1668411,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "cp_res",
+      "expected": 21.85644224,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "cv_res",
+      "expected": 1.27874434,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "speed_of_sound",
+      "expected": 249.6789,
+      "tol": {
+        "rel": 1e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (PR)",
+      "tolReason": "derived value printed to 7 digits in VALIDATION"
+    },
+    {
       "path": "z",
       "expected": 0.725896,
       "tol": {
@@ -47,6 +114,17 @@
       "blocking": true,
       "source": "Buecker and Wagner (2006), reference EOS via CoolProp 8.0.0",
       "tolReason": "PR -2.66 %"
+    },
+    {
+      "path": "speed_of_sound",
+      "expected": 254.1104,
+      "tol": {
+        "rel": 0.025
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Buecker and Wagner (2006), reference EOS via CoolProp 8.0.0",
+      "tolReason": "PR -1.7 %"
     }
   ]
 }

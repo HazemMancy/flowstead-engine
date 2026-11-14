@@ -1,8 +1,8 @@
 {
   "id": "V009",
-  "title": "PR, Methane, 300 K, 5 MPa, against the real fluid: Z",
+  "title": "PR, Methane, 300 K, 5 MPa, against the real fluid",
   "milestone": 2,
-  "target": "thermo.cubic",
+  "target": "thermo.phase_props",
   "input": {
     "model": {
       "eos": "PR",
@@ -23,7 +23,8 @@
     "state": {
       "t": 300.0,
       "p": 5000000.0
-    }
+    },
+    "cp0": 35.77751627968782
   },
   "checks": [
     {
@@ -35,7 +36,62 @@
       "tier": "accuracy",
       "blocking": true,
       "source": "Setzmann and Wagner (1991), reference EOS via CoolProp 8.0.0",
-      "tolReason": "PR without volume shift over-predicts gas density by about 2 % here (V009: -1.93 %)"
+      "tolReason": "PR without volume shift over-predicts gas density by about 2 % here"
+    },
+    {
+      "path": "density",
+      "expected": 34.97171,
+      "tol": {
+        "rel": 0.025
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Setzmann and Wagner (1991), reference EOS via CoolProp 8.0.0",
+      "tolReason": "as Z"
+    },
+    {
+      "path": "cp",
+      "expected": 41.23421,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Setzmann and Wagner (1991), reference EOS via CoolProp 8.0.0",
+      "tolReason": "PR +0.52 %"
+    },
+    {
+      "path": "cv",
+      "expected": 28.26156,
+      "tol": {
+        "rel": 0.015
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Setzmann and Wagner (1991), reference EOS via CoolProp 8.0.0",
+      "tolReason": "PR -0.71 %"
+    },
+    {
+      "path": "speed_of_sound",
+      "expected": 439.2547,
+      "tol": {
+        "rel": 0.015
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Setzmann and Wagner (1991), reference EOS via CoolProp 8.0.0",
+      "tolReason": "PR -0.98 %"
+    },
+    {
+      "path": "joule_thomson",
+      "expected": 3.942829e-06,
+      "tol": {
+        "rel": 0.11
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Setzmann and Wagner (1991), reference EOS via CoolProp 8.0.0",
+      "tolReason": "a derivative property; known weakness of two-parameter cubics (PR +9.5 %)"
     }
   ]
 }

@@ -115,17 +115,27 @@ def main():
 
     hy = "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)"
     last = "one unit in the last digit HYSYS displayed"
-    for part, comp, rows in (
-        ("b, methane", "Methane", [("h", -74920.0, 10.0), ("h_mass", -4670e3, 1e3), ("s", 183.5, 0.1),
-                                   ("s_mass", 11440.0, 10.0)]),
-        ("b, water", "Water", [("h", -286200.0, 100.0), ("h_mass", -15890e3, 10e3), ("s", 53.70, 0.01),
-                               ("s_mass", 2981.0, 1.0)])):
-        write(f"V006b-hysys-{comp.lower()}.json", {
-            "id": "V006", "part": part, "title": f"{comp} at 25 C, 101.3 kPa, Peng-Robinson, against HYSYS (SI: J/mol, J/kg, J/(mol K), J/(kg K))",
-            "milestone": 1, "target": "thermo.phase_props",
-            "input": {"model": {"eos": "PR"}, "components": [{"name": comp}], "composition": [1.0],
-                      "state": {"t": 298.15, "p": 101300.0}},
-            "checks": [check(p, v, "black-box", hy, last, abs_=a) for p, v, a in rows]})
+    # Run 1: HYSYS's critical constants and molar mass as inputs (batch1-filled.csv rows 8 to 11, 53 to 56),
+    # blocking at display precision. Run 2: the engine's database (D31: literature constants ship); reported, not
+    # blocking, until the owner sets its tolerance (D45; V024 run 2 has its own, D31).
+    hysys_constants = {
+        "Methane": {"tc": -82.450995 + 273.15, "pc": 4640680.2, "omega": 0.011498400, "molarMass": 16.042900},
+        "Water": {"tc": 374.14901 + 273.15, "pc": 22120000.0, "omega": 0.34400001, "molarMass": 18.015100},
+    }
+    for comp, rows in (
+        ("Methane", [("h", -74920.0, 10.0), ("h_mass", -4670e3, 1e3), ("s", 183.5, 0.1), ("s_mass", 11440.0, 10.0)]),
+        ("Water", [("h", -286200.0, 100.0), ("h_mass", -15890e3, 10e3), ("s", 53.70, 0.01), ("s_mass", 2981.0, 1.0)])):
+        state = "vapour" if comp == "Methane" else "liquid"
+        for run, blocking, extra in ((1, True, hysys_constants[comp]), (2, False, {})):
+            how = "HYSYS's constants" if run == 1 else "the engine's database"
+            write(f"V006b-run{run}-hysys-{comp.lower()}.json", {
+                "id": "V006", "part": f"b, run {run}, {comp.lower()}",
+                "title": f"{comp} {state} at 25 C, 101.3 kPa, Peng-Robinson with {how}, against HYSYS (SI)",
+                "milestone": 1, "target": "thermo.phase_props",
+                "input": {"model": {"eos": "PR"}, "components": [dict({"name": comp}, **extra)], "composition": [1.0],
+                          "state": {"t": 298.15, "p": 101300.0}},
+                "checks": [check(p, v, "black-box", hy, last + ("" if run == 1 else "; run 2 tolerance not set yet (D45)"),
+                                 abs_=a, blocking=blocking) for p, v, a in rows]})
 
     rel = "IAPWS R7-97(2012), Table 35"
     write("V007-water-saturation.json", {

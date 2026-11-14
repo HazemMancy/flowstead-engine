@@ -1,9 +1,9 @@
 {
   "id": "V016",
   "part": "ethane 300 K",
-  "title": "SRK, Ethane, 300 K, 3 MPa: Z",
+  "title": "SRK, Ethane, 300 K, 3 MPa: Z, ln phi, H^r",
   "milestone": 2,
-  "target": "thermo.cubic",
+  "target": "thermo.phase_props",
   "input": {
     "model": {
       "eos": "SRK",
@@ -30,6 +30,28 @@
     {
       "path": "z",
       "expected": 0.7282920404,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (SRK)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "ln_phi[0]",
+      "expected": -0.2422589589,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (SRK)",
+      "tolReason": "same model, two independent implementations agree to 1e-12"
+    },
+    {
+      "path": "h_res",
+      "expected": -2158.268328,
       "tol": {
         "rel": 1e-08
       },

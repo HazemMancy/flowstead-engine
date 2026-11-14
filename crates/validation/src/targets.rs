@@ -34,11 +34,11 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("components.vapour_pressure", components_vapour_pressure),
     ("thermo.ideal_reference_identity", thermo_ideal_reference_identity),
     ("thermo.cubic", thermo_cubic),
+    ("thermo.phase_props", thermo_phase_props),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
 const PLANNED: &[(&str, &str)] = &[
-    ("thermo.phase_props", "M2-2"),
     ("thermo.derivatives", "M2-3"),
     ("thermo.liquid_density", "M2-4"),
     ("flash.stability", "M3-2"),
@@ -305,7 +305,7 @@ fn thermo_ideal_reference_identity(input: &Value) -> Result<Outputs, String> {
     Ok(out)
 }
 
-// ---- thermo.cubic (V008 to V018, Z) ----------------------------------------------------------------------------
+// ---- thermo.cubic and thermo.phase_props (V006 b, V008 to V018) ------------------------------------------------
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -314,23 +314,22 @@ struct CubicModel {
     /// [i, j, k0] or [i, j, k0, k1, k2].
     #[serde(default)]
     kij: Vec<Vec<f64>>,
+    /// "PR1980" (default for PR), "PR1980_HYSYS" or "Soave".
+    #[serde(default)]
+    water_alpha: Option<String>,
 }
 
+/// A component by database name; tc, pc, omega, molarMass (kg/kmol) and water override the database (exact
+/// cases give them all, HYSYS run-1 cases give HYSYS's constants).
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
-#[allow(
-    dead_code,
-    reason = "name and molarMass are part of the case format; the cubic needs Tc, Pc, omega"
-)]
-struct CubicComponent {
+struct CaseComponent {
     name: String,
-    tc: f64,
-    pc: f64,
-    omega: f64,
-    #[serde(default)]
+    tc: Option<f64>,
+    pc: Option<f64>,
+    omega: Option<f64>,
     molar_mass: Option<f64>,
-    #[serde(default)]
-    water: bool,
+    water: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -341,21 +340,30 @@ struct State {
 }
 
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
 struct CubicInput {
     model: CubicModel,
-    components: Vec<CubicComponent>,
+    components: Vec<CaseComponent>,
     composition: Vec<f64>,
     state: State,
     #[serde(default)]
     root: Option<String>,
+    /// Ideal-gas Cp of the mixture, J/(mol K), when the case fixes it (exact cases).
+    #[serde(default)]
+    cp0: Option<f64>,
 }
 
-/// `z`, `v` (m3/mol) and `n_roots` from the cubic, constants inline (exact cases). Root: "minGibbs" (default),
-/// "vapour" or "liquid".
-fn thermo_cubic(input: &Value) -> Result<Outputs, String> {
-    use fs_thermo::{CubicConstants, CubicEos, EosConfig, EosFamily, RootChoice};
-    let inp: CubicInput = parse(input)?;
+struct Built {
+    eos: fs_thermo::CubicEos,
+    /// The database compounds, when every name is in the database (for the ideal-gas part).
+    set: Option<ComponentSet>,
+    /// kg/mol per component, when known.
+    mw: Option<Vec<f64>>,
+    root: fs_thermo::RootChoice,
+}
+
+fn build(inp: &CubicInput) -> Result<Built, String> {
+    use fs_thermo::{CubicConstants, CubicEos, EosConfig, EosFamily, RootChoice, WaterAlpha};
     let family = match inp.model.eos.as_str() {
         "PR" => EosFamily::PengRobinson,
         "PR78" => EosFamily::PengRobinson78,
@@ -364,29 +372,54 @@ fn thermo_cubic(input: &Value) -> Result<Outputs, String> {
     };
     let n = inp.components.len();
     let mut cfg = EosConfig::new(family, n);
+    match inp.model.water_alpha.as_deref() {
+        None => {}
+        Some("PR1980") => cfg.water_alpha = WaterAlpha::PR1980,
+        Some("PR1980_HYSYS") => cfg.water_alpha = WaterAlpha::PR1980_HYSYS,
+        Some("Soave") => cfg.water_alpha = WaterAlpha::Soave,
+        Some(w) => return Err(format!("unknown waterAlpha '{w}'")),
+    }
     for k in &inp.model.kij {
-        let (i, j) = match (k.first(), k.get(1)) {
-            (Some(&i), Some(&j)) if i >= 0.0 && j >= 0.0 && i.fract() == 0.0 && j.fract() == 0.0 => {
-                (i as usize, j as usize)
-            }
-            _ => return Err(format!("kij entry {k:?}: needs integer indices")),
-        };
-        let c = |m: usize| k.get(m).copied().unwrap_or(0.0);
         if !(k.len() == 3 || k.len() == 5) {
             return Err(format!("kij entry {k:?}: [i, j, k0] or [i, j, k0, k1, k2]"));
         }
+        let index = |v: f64| (v >= 0.0 && v.fract() == 0.0 && v < 1e6).then_some(v as usize);
+        let (Some(i), Some(j)) = (index(k[0]), index(k[1])) else {
+            return Err(format!("kij entry {k:?}: needs integer indices"));
+        };
+        let c = |m: usize| k.get(m).copied().unwrap_or(0.0);
         cfg.kij.set(i, j, c(2), c(3), c(4)).map_err(|e| e.to_string())?;
     }
-    let consts = inp
-        .components
-        .iter()
-        .map(|c| CubicConstants {
-            tc: c.tc,
-            pc: c.pc,
-            omega: c.omega,
-            water: c.water,
-        })
-        .collect();
+    let names: Vec<&str> = inp.components.iter().map(|c| c.name.as_str()).collect();
+    let set = ComponentSet::from_names(Database::builtin(), &names).ok();
+    let mut consts = Vec::with_capacity(n);
+    let mut mw = Some(Vec::with_capacity(n));
+    for (k, c) in inp.components.iter().enumerate() {
+        let db = set.as_ref().and_then(|s| s.get(k));
+        let need = |v: Option<f64>, f: fn(&fs_components::Compound) -> f64, what: &str| {
+            v.or_else(|| db.map(f))
+                .ok_or_else(|| format!("{}: no {what} given and not in the database", c.name))
+        };
+        consts.push(CubicConstants {
+            tc: need(c.tc, |d| d.tc.value, "tc")?,
+            pc: need(c.pc, |d| d.pc.value, "pc")?,
+            omega: need(c.omega, |d| d.omega.value, "omega")?,
+            water: c
+                .water
+                .unwrap_or_else(|| db.is_some_and(|d| d.family == fs_components::Family::Water)),
+        });
+        let m = c
+            .molar_mass
+            .map(|m| m * 1e-3)
+            .or_else(|| db.map(|d| d.molar_mass.value));
+        mw = match (mw, m) {
+            (Some(mut v), Some(m)) => {
+                v.push(m);
+                Some(v)
+            }
+            _ => None,
+        };
+    }
     let root = match inp.root.as_deref() {
         None | Some("minGibbs") => RootChoice::MinGibbs,
         Some("vapour") => RootChoice::Vapour,
@@ -394,12 +427,77 @@ fn thermo_cubic(input: &Value) -> Result<Outputs, String> {
         Some(r) => return Err(format!("unknown root '{r}'")),
     };
     let eos = CubicEos::new(consts, cfg).map_err(|e| e.to_string())?;
-    let s = eos
-        .solve(inp.state.t, inp.state.p, &inp.composition, root)
+    Ok(Built { eos, set, mw, root })
+}
+
+/// `z`, `v` (m3/mol) and `n_roots` from the cubic.
+fn thermo_cubic(input: &Value) -> Result<Outputs, String> {
+    let inp: CubicInput = parse(input)?;
+    let b = build(&inp)?;
+    let s = b
+        .eos
+        .solve(inp.state.t, inp.state.p, &inp.composition, b.root)
         .map_err(|e| e.to_string())?;
     Ok(Outputs::from([
         ("z".to_string(), s.z),
         ("v".to_string(), s.v),
         ("n_roots".to_string(), f64::from(s.n_roots)),
     ]))
+}
+
+/// Everything of one phase. Always: `z`, `v`, `n_roots`, `ln_phi[i]`, `h_res`, `s_res`, `g_res`, `cp_res`,
+/// `cv_res` (J/mol, J/(mol K)). With molar masses: `molar_mass` (kg/kmol), `density` (kg/m3). With cp0 (given, or
+/// from the database): `cp`, `cv`, `speed_of_sound` (m/s), `joule_thomson` (K/Pa). With database compounds:
+/// `h`, `s` on the HYSYS-compatible basis (D31) and `h_mass`, `s_mass` (J/kg, J/(kg K)).
+fn thermo_phase_props(input: &Value) -> Result<Outputs, String> {
+    let inp: CubicInput = parse(input)?;
+    let b = build(&inp)?;
+    let (t, p, x) = (inp.state.t, inp.state.p, &inp.composition);
+    let s = b.eos.solve(t, p, x, b.root).map_err(|e| e.to_string())?;
+    let r = b.eos.residual_of(t, p, &s);
+    let mut out = Outputs::from([
+        ("z".to_string(), s.z),
+        ("v".to_string(), s.v),
+        ("n_roots".to_string(), f64::from(s.n_roots)),
+        ("h_res".to_string(), r.h),
+        ("s_res".to_string(), r.s),
+        ("g_res".to_string(), r.g),
+        ("cp_res".to_string(), r.cp),
+        ("cv_res".to_string(), r.cv),
+    ]);
+    for (i, l) in b.eos.ln_phi(&s).into_iter().enumerate() {
+        out.insert(format!("ln_phi[{i}]"), l);
+    }
+    let mw =
+        b.mw.as_ref()
+            .map(|m| m.iter().zip(x).map(|(m, xi)| m * xi).sum::<f64>());
+    let cp0 = match (inp.cp0, &b.set) {
+        (Some(c), _) => Some(c),
+        (None, Some(set)) => ideal::cp(set, t, x).ok().map(|n| n.value),
+        (None, None) => None,
+    };
+    if let Some(m) = mw {
+        out.insert("molar_mass".into(), m * 1e3);
+        out.insert("density".into(), m / s.v);
+    }
+    if let (Some(m), Some(c)) = (mw, cp0) {
+        let d = fs_thermo::derived(t, s.v, &r, c, m);
+        out.insert("cp".into(), d.cp);
+        out.insert("cv".into(), d.cv);
+        out.insert("speed_of_sound".into(), d.speed_of_sound);
+        out.insert("joule_thomson".into(), d.joule_thomson);
+    }
+    if let Some(set) = &b.set {
+        let basis = Basis::default();
+        if let (Ok(h0), Ok(s0)) = (ideal::h(set, t, x, basis), ideal::s(set, t, p, x, basis)) {
+            let (h, sv) = (h0.value + r.h, s0.value + r.s);
+            out.insert("h".into(), h);
+            out.insert("s".into(), sv);
+            if let Some(m) = mw {
+                out.insert("h_mass".into(), h / m);
+                out.insert("s_mass".into(), sv / m);
+            }
+        }
+    }
+    Ok(out)
 }

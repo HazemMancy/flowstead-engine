@@ -1,7 +1,7 @@
 {
   "id": "V006",
-  "part": "b, methane",
-  "title": "Methane at 25 C, 101.3 kPa, Peng-Robinson, against HYSYS (SI: J/mol, J/kg, J/(mol K), J/(kg K))",
+  "part": "b, run 2, water",
+  "title": "Water liquid at 25 C, 101.3 kPa, Peng-Robinson with the engine's database, against HYSYS (SI)",
   "milestone": 1,
   "target": "thermo.phase_props",
   "input": {
@@ -10,7 +10,7 @@
     },
     "components": [
       {
-        "name": "Methane"
+        "name": "Water"
       }
     ],
     "composition": [
@@ -24,47 +24,47 @@
   "checks": [
     {
       "path": "h",
-      "expected": -74920.0,
+      "expected": -286200.0,
       "tol": {
-        "abs": 10.0
+        "abs": 100.0
       },
       "tier": "black-box",
-      "blocking": true,
+      "blocking": false,
       "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
-      "tolReason": "one unit in the last digit HYSYS displayed"
+      "tolReason": "one unit in the last digit HYSYS displayed; run 2 tolerance not set yet (D45)"
     },
     {
       "path": "h_mass",
-      "expected": -4670000.0,
+      "expected": -15890000.0,
       "tol": {
-        "abs": 1000.0
+        "abs": 10000.0
       },
       "tier": "black-box",
-      "blocking": true,
+      "blocking": false,
       "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
-      "tolReason": "one unit in the last digit HYSYS displayed"
+      "tolReason": "one unit in the last digit HYSYS displayed; run 2 tolerance not set yet (D45)"
     },
     {
       "path": "s",
-      "expected": 183.5,
+      "expected": 53.7,
       "tol": {
-        "abs": 0.1
+        "abs": 0.01
       },
       "tier": "black-box",
-      "blocking": true,
+      "blocking": false,
       "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
-      "tolReason": "one unit in the last digit HYSYS displayed"
+      "tolReason": "one unit in the last digit HYSYS displayed; run 2 tolerance not set yet (D45)"
     },
     {
       "path": "s_mass",
-      "expected": 11440.0,
+      "expected": 2981.0,
       "tol": {
-        "abs": 10.0
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": true,
+      "blocking": false,
       "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.1)",
-      "tolReason": "one unit in the last digit HYSYS displayed"
+      "tolReason": "one unit in the last digit HYSYS displayed; run 2 tolerance not set yet (D45)"
     }
   ]
 }
