@@ -70,11 +70,20 @@ pub enum WaterAlpha {
 }
 
 impl WaterAlpha {
-    /// The default of Peng-Robinson: A = 1.0085677, B = 0.82154, switch at Tr = 0.85, general m above.
+    /// The default of Peng-Robinson: A = 1.0085677, B = 0.82154 (Peng and Robinson 1980, Eq. 6), switch at
+    /// Tr = 0.85 as derived from our own HYSYS results (VALIDATION 8.5), general m above.
     pub const PR1980: Self = Self::PengRobinson1980 {
         a: 1.008_567_7,
         b: 0.821_54,
         tr_switch: 0.85,
+        m_hi: None,
+    };
+    /// As Peng and Robinson (1980) state it: Eq. 6 for sqrt(Tr) < 0.85, that is Tr < 0.7225, the general form
+    /// from there. An option; the default switch at Tr = 0.85 is what our HYSYS runs show (D29, D53, D54).
+    pub const PR1980_PAPER: Self = Self::PengRobinson1980 {
+        a: 1.008_567_7,
+        b: 0.821_54,
+        tr_switch: 0.7225,
         m_hi: None,
     };
     /// As HYSYS behaves (VALIDATION 8.5): m_hi = 0.87865. For validation cases that compare with HYSYS only.

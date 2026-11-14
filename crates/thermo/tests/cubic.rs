@@ -171,6 +171,20 @@ fn water_alpha_switch() {
         assert!(rel(da, (ap - am) / (2.0 * h)) < 1e-7);
         assert!(rel(d2a, (ap - 2.0 * a0 + am) / (h * h)) < 1e-4);
     }
+    // The paper's switch (sqrt(Tr) = 0.85, Tr = 0.7225): the branches nearly join, 1.13180 against 1.13099 (D53).
+    let paper = water(WaterAlpha::PR1980_PAPER);
+    let tp = 0.7225 * tc;
+    let (lo, hi) = (sqrt_alpha(&paper, tp * (1.0 - 1e-12)), sqrt_alpha(&paper, tp));
+    assert!(
+        (lo - 1.131_799).abs() < 1e-5 && (hi - 1.0 - m * 0.15).abs() < 1e-12,
+        "{lo} {hi}"
+    );
+    assert!((lo / hi - 1.0).abs() < 1e-3);
+    // Between the two switches the option and the default differ; outside they are the same.
+    assert!(rel(sqrt_alpha(&paper, 500.0), sqrt_alpha(&w, 500.0)) > 1e-3);
+    for t in [400.0, 600.0] {
+        assert!(rel(sqrt_alpha(&paper, t), sqrt_alpha(&w, t)) < 1e-15);
+    }
     // The Soave option is continuous.
     let s = water(WaterAlpha::Soave);
     assert!((sqrt_alpha(&s, ts * (1.0 - 1e-12)) - sqrt_alpha(&s, ts)).abs() < 1e-9);
