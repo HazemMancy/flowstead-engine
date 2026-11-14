@@ -751,3 +751,30 @@ against 489.447, +0.28 % (band 0.5 %; Table 6's V* would give +0.05 %). Compress
 continuous across Tr_m 0.90 and 0.95 (1e-6), notes emitted. THERMO-DESIGN 12 item 11 (V020 item 11): with the SRK
 shift on a ternary, `v` shifts by exactly `c`, S, U, Cp, Cv to 1e-12, H and G by `-c P`, ln K unchanged to 1e-12.
 Pure-fluid limit of the COSTALD mixing rules to 1e-9.
+
+## D50. M2-5: phase label and where properties are reported (2026-11-14)
+
+**Paper check.** Venkatarathnam and Oellrich, Fluid Phase Equilib. 301 (2011) 225 (owner's folder). Criterion
+Pi > 1 liquid or liquid-like, Pi <= 1 vapour (Eqs. 15, 16) and `d2P/dv dT` (A.2) agree with THERMO-DESIGN 4.5.
+**Mismatch, fixed in the design first:** 4.5 gave `Pi = v (d2P/dv dT)/(dP/dT)|v`; the paper's Eq. 17 has a
+second term, `- v (d2P/dv2)|T / (dP/dv)|T`. With one term the sign test is wrong (methane 300 K, 5 MPa: full
+Pi 0.73). The code uses Eq. 17 with the Appendix A derivatives; `d2P/dv2` of A.8 confirmed by derivation and by
+central differences (test, 1e-5).
+**High-temperature gas ([VO11] Sec. 4).** PR reproduces the paper's limitation: nitrogen at 700 K, 14.5 MPa has
+Pi 1.031, at 1000 K, 3 MPa 1.0065. The paper's remedy is applied: a single-root state with Pi > 1 and T above the
+Kay pseudo-critical temperature is searched down its isobar (32 geometric steps to that temperature); Pi <= 1
+found means vapour (rule `PhaseIdentificationHighTemperature`), else liquid-like. Below the pseudo-critical
+temperature no search (compressed liquids cost nothing extra).
+**Built.** `label.rs`: `PhaseLabel`, `LabelRule` (roots, phase identification, its high-T form, flash),
+`Prop<T>` and `ReasonCode` (ARCHITECTURE 7.2; `ZVapourOnly`, `SinglePhaseProperty`, `NotFinite`).
+`PhaseProps` carries the label, the rule, Pi; `z` is `NotApplicable(ZVapourOnly)` for a liquid; speed of sound
+and Joule-Thomson are `Prop` (`NotCalculated(NotFinite)` on an unstable root). `phase_props_as` keeps a flash's
+label (rule 3). The liquid density method of D49 now follows the label (it followed the root choice). `overall`
+(4.2): mole-weighted M, v, rho, H, S, `cp_mole_weighted`; Z, speed of sound, Joule-Thomson `NotApplicable
+(SinglePhaseProperty)` with more than one phase present. The supercritical note is made for pure components
+(T > Tc, P > Pc); for mixtures it waits for the envelope (M3-5).
+**Labels (PR).** V008, V010 to V013, V015: vapour (Pi 0.73, -0.95, 0.72, -0.09, 0.66, 0.19). V014, CO2 320 K,
+10 MPa: liquid-like (Pi 1.36), with the supercritical note. V021: rule 1 (Pi 7.57 liquid root, 0.38 vapour root).
+**For the owner.** V014's label differs from what HYSYS's documented rule (Z < 0.3 and compressibility below
+0.1/P for liquid; quoted in [VO11] p. 226) would give (Z = 0.39: vapour). The engine follows THERMO-DESIGN 4.5;
+say if HYSYS's convention should be offered as an option for parity.

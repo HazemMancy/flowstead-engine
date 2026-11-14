@@ -25,7 +25,8 @@ Two kinds of content, treated differently:
   they entered code before the check, so task M2-7 covers them. Checked 2026-11-14 (D47): Kesler-Lee 1976 (MW,
   Tc, Pc, omega), the Lee-Kesler and Edmister omega forms and Riazi-Daubert 1980 (Pc, Vc), against two secondary
   sources; Riazi-Daubert 1987, Twu 1984 and Lee-Kesler 1975 remain for M2-7 (originals now available).
-  Checked 2026-11-14 (D49): the COSTALD constants of 4.4 against [HT79] Table 2 and [T82] Table 1, the SRK shift and
+  Checked 2026-11-14 (D50): the phase-label criterion of 4.5 against [VO11]; its formula was incomplete and is
+  corrected. Checked 2026-11-14 (D49): the COSTALD constants of 4.4 against [HT79] Table 2 and [T82] Table 1, the SRK shift and
   the Yamada-Gunn Z_RA of 4.3 against [P82]. Not yet checked: the PR shift constants of [PCS14].
 
 ---
@@ -439,15 +440,24 @@ Needed because the contract reports a vapour fraction and phase keys. No number 
 2. One real root: use the criterion of Venkatarathnam and Oellrich [VO11]:
 
 ```
-Pi = v * (d2P/dv dT) / (dP/dT)|v          Pi > 1 -> liquid,  Pi <= 1 -> vapour
+Pi = v [ (d2P/dv dT) / (dP/dT)|v  -  (d2P/dv2)|T / (dP/dv)|T ]      Pi > 1 -> liquid,  Pi <= 1 -> vapour
 d2P/dv dT = -R/(v - b)^2 + a' (2v + (d1 + d2) b) / ((v + d1 b)(v + d2 b))^2
+d2P/dv2   = 2 R T/(v - b)^3 - 2 a g6 (g2^2 + g6 + g3^2),  g2 = 1/(v + d1 b), g3 = 1/(v + d2 b), g6 = g2 g3
 ```
+
+Corrected 2026-11-14 (D50) against [VO11] Eq. 17 and Appendix A (Eqs. A.6 to A.15): the first version of this
+section had only the first term. Criterion (Eqs. 15, 16) and `d2P/dv dT` (A.2) were right. [VO11] Sec. 4: a hot
+gas can have Pi > 1 (PR nitrogen 700 K, 14.5 MPa: 1.031); as the paper prescribes, a single-root state with
+Pi > 1 is a vapour when Pi <= 1 on the same isobar at a lower temperature (searched down to the Kay
+pseudo-critical temperature, 32 geometric steps; below it no search). [VO11] Sec. 5.5 (real water below 320 K has
+Pi < 1) does not arise with the cubic: PR water at 300 K has Pi 15.6.
 
 3. A phase from a converged two-phase flash keeps the label the flash gave it (the one with the larger `Z` is the
    vapour), whatever rule 2 would say.
 
 A fluid above its cricondenbar and cricondentherm gets a label from rule 2 and a note "supercritical / dense phase:
-the vapour or liquid label is a convention here".
+the vapour or liquid label is a convention here". As built (D50): for a pure component (Tc, Pc); for mixtures the
+note waits for the phase envelope (M3-5).
 
 ---
 

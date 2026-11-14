@@ -9,6 +9,7 @@ pub mod cubic;
 pub mod density;
 pub mod helmholtz;
 pub mod ideal;
+pub mod label;
 pub mod phase;
 
 pub use cubic::{
@@ -16,7 +17,8 @@ pub use cubic::{
 };
 pub use density::{CostaldConstants, LiquidDensityMethod, VolumeShift};
 pub use helmholtz::{Helmholtz, PhaseDerivs, PressureEval};
-pub use phase::{CubicPackage, Derived, PhaseEval, PhaseProps, Residual, derived};
+pub use label::{LabelRule, PhaseLabel, Prop, ReasonCode};
+pub use phase::{CubicPackage, Derived, OverallProps, PhaseEval, PhaseProps, Residual, derived, overall};
 
 use core::fmt;
 
