@@ -10,12 +10,22 @@
 //!   characteristic volume Eq. 26 with Table 8 (rows "All hydrocarbons" and "Condensable gases"); SDR Rackett
 //!   Eq. 5, exponent 2/7 confirmed by Table 1.
 //! - [T82] Thomson, G.H., Brobst, K.R., Hankinson, R.W., AIChE J. 28 (1982) 671-676: Tait form Eq. 5, B Eq. 6, e
-//!   Eq. 7, C Eq. 8, Table 1; mixture Pc Eqs. 17, 18; generalized Riedel vapour pressure Eqs. 19 to 23. The text
-//!   layer of the copy read lists Table 1's values in an order that does not show which of a, b, d, f each is;
-//!   the assignment used is the only one of the 24 that reproduces reference compressed-liquid data (D49).
+//!   Eq. 7, C Eq. 8, Table 1; mixture Pc Eqs. 17, 18; generalized Riedel vapour pressure Eqs. 19 to 23. Table 1's
+//!   letters (a, b, d; f, g, h; j, k; no "c") and Eq. 5 are confirmed by the owner's transcription from the
+//!   printed page (D51); the same assignment had been singled out numerically in D49.
 //! - [P82] Peneloux, A., Rauzy, E., Freze, R., Fluid Phase Equilib. 8 (1982) 7-23: translation v = v_EOS - sum
 //!   x_i c_i (Eq. 3 and p. 9); SRK c, Eq. 8; Yamada-Gunn Z_RA = 0.29056 - 0.08775 w, from the RKSc3 form (p. 11).
-//!   [YG73] Yamada, T., Gunn, R.D., J. Chem. Eng. Data 18 (1973) 234-236: original not seen; taken from [P82].
+//!   [YG73] Yamada, T., Gunn, R.D., J. Chem. Eng. Data 18 (1973) 234-236: original not seen; taken from [P82]
+//!   and from [PCS24] Eq. 4.47.
+//! - [PCS24] Pedersen, K.S., Christensen, P.L., Shaikh, J.A., Phase Behavior of Petroleum Reservoir Fluids, 3rd
+//!   ed., CRC Press, 2024, section 4.5 (p. 108 to 111): SRK shift Eq. 4.46 (= [P82] Eq. 8), Z_RA Eq. 4.47,
+//!   Peng-Robinson shift Eq. 4.49. Owner's transcription of 2026-11-14 (D51); for nonhydrocarbons and
+//!   hydrocarbons lighter than C7.
+//! - [JY88] Jhaveri, B.S., Youngren, G.K., SPE Reservoir Engineering 3 (1988) 1033-1040: Peng-Robinson shift
+//!   s = c / b, Table 1 (methane to n-hexane), Eq. 18 with Table 2 (heavier than hexane). Owner's transcription.
+//! - [SD73] Spencer, C.F., Danner, R.P., J. Chem. Eng. Data 18 (1973) 230-234: Rackett for mixtures, Eqs. 10,
+//!   11 with the Chueh-Prausnitz critical temperature, Eqs. 13 to 16. Owner's transcription.
+//! - V*, the COSTALD acentric factor and Z_RA of a compound: [HT79] Table 6, in `data/compounds` (D51).
 
 use crate::ThermoError;
 use fs_components::{Compound, Family};
@@ -56,31 +66,51 @@ pub struct CostaldConstants {
     pub pc: f64,
     /// Characteristic volume V*, m3/mol.
     pub vstar: f64,
-    /// SRK acentric factor.
+    /// SRK acentric factor (for water the value [HT79] fitted with V*).
     pub omega_srk: f64,
-    /// True when V* or omega_SRK is an estimate (see [`costald_estimate`]).
+    /// True when V* or omega_SRK is an estimate ([HT79] Eq. 26), not a Table 6 value.
     pub estimated: bool,
+    /// True for a polar compound: COSTALD was developed for nonpolar and slightly polar liquids ([T82]).
+    pub polar: bool,
 }
 
 /// [HT79] Eq. 26 rows of Table 8: V* = (R Tc / Pc) (a + b w + c w^2).
 const HT_GEN_HYDROCARBON: [f64; 3] = [0.285_168_6, -0.063_791_10, 0.013_791_73];
 const HT_GEN_CONDENSABLE: [f64; 3] = [0.282_844_7, -0.118_398_7, 0.105_057_0];
-/// [HT79] p. 658: water's V* (43.5669 cm3/mol) and omega_SRK, fitted by the authors.
-const HT_WATER_VSTAR: f64 = 43.5669e-6;
-const HT_WATER_OMEGA_SRK: f64 = -0.654_45;
 
-/// COSTALD constants of a database compound. The database has no V* or omega_SRK yet (Table 6 of [HT79] is to
-/// be entered with its source, D49), so V* comes from [HT79] Eq. 26 and omega_SRK is the database omega; both are
-/// marked estimated. Water uses [HT79]'s own values. `None` for families [HT79] gives no generalization for.
-pub fn costald_estimate(c: &Compound) -> Option<CostaldConstants> {
+/// Polar compounds for the COSTALD warning: water, alcohols, glycols, amines, and the polar liquids [T82] tested
+/// (ammonia, nitrous oxide, sulfur dioxide), or a dipole moment of 1 debye (3.33564e-30 C m) or more.
+fn is_polar(c: &Compound) -> bool {
+    matches!(
+        c.family,
+        Family::Water | Family::Alcohol | Family::Glycol | Family::Amine
+    ) || ["7664-41-7", "10024-97-2", "7446-09-5"].contains(&c.cas)
+        || c.dipole.is_some_and(|d| d.value >= 3.335_64e-30)
+}
+
+/// Hydrogen and helium: [HT79] correlated them with temperature-dependent critical constants, which the engine
+/// does not use, so they get no COSTALD constants (the liquid volume then comes from the EOS, with a note).
+fn is_quantum_gas(c: &Compound) -> bool {
+    ["1333-74-0", "7440-59-7"].contains(&c.cas)
+}
+
+/// COSTALD constants of a compound: V* and the acentric factor of [HT79] Table 6 from the database; without
+/// them, V* from [HT79] Eq. 26 with the database acentric factor, marked estimated (hydrocarbon families: "All
+/// hydrocarbons"; acid gases and inerts: "Condensable gases"). `None` for hydrogen, helium and the families
+/// [HT79] gives no generalization for.
+pub fn costald_constants(c: &Compound) -> Option<CostaldConstants> {
     let (tc, pc, w) = (c.tc.value, c.pc.value, c.omega.value);
-    if c.family == Family::Water {
+    if is_quantum_gas(c) {
+        return None;
+    }
+    if let (Some(v), Some(wc)) = (c.costald_vstar, c.costald_omega) {
         return Some(CostaldConstants {
             tc,
             pc,
-            vstar: HT_WATER_VSTAR,
-            omega_srk: HT_WATER_OMEGA_SRK,
+            vstar: v.value,
+            omega_srk: wc.value,
             estimated: false,
+            polar: is_polar(c),
         });
     }
     let k = match c.family {
@@ -94,6 +124,7 @@ pub fn costald_estimate(c: &Compound) -> Option<CostaldConstants> {
         vstar: R * tc / pc * (k[0] + k[1] * w + k[2] * w * w),
         omega_srk: w,
         estimated: true,
+        polar: is_polar(c),
     })
 }
 
@@ -197,21 +228,125 @@ pub fn costald_volume(t: f64, p: f64, c: &[CostaldConstants], x: &[f64]) -> Resu
 }
 
 /// Saturated liquid volume of a pure component by the Rackett equation as modified by Spencer and Danner
-/// ([HT79] Eq. 5), m3/mol. No mixing rules are implemented: [HT79] reports that those of Spencer and Danner
-/// (1973) lose the accuracy of Z_RA, and that paper is not in the owner's folder.
+/// ([HT79] Eq. 5; [SD73] Eq. 9), m3/mol.
 pub fn rackett_pure(t: f64, tc: f64, pc: f64, z_ra: f64) -> f64 {
     let tr = (t / tc).min(1.0);
     R * tc / pc * math::pow(z_ra, 1.0 + math::pow(1.0 - tr, 2.0 / 7.0))
 }
 
-/// Yamada-Gunn estimate of the Rackett compressibility, Z_RA = 0.29056 - 0.08775 w ([P82] p. 11, citing [YG73]).
+/// Yamada-Gunn estimate of the Rackett compressibility, Z_RA = 0.29056 - 0.08775 w ([P82] p. 11; [PCS24]
+/// Eq. 4.47).
 pub fn z_ra_yamada_gunn(omega: f64) -> f64 {
     0.290_56 - 0.087_75 * omega
 }
 
-/// Peneloux volume shift for SRK, m3/mol ([P82] Eq. 8).
+/// The constants one component brings to the Rackett equation for mixtures.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RackettConstants {
+    /// K, Pa, m3/mol.
+    pub tc: f64,
+    pub pc: f64,
+    pub vc: f64,
+    pub z_ra: f64,
+    /// True when Z_RA is the Yamada-Gunn estimate, not a [HT79] Table 6 value.
+    pub estimated: bool,
+    /// Mole fraction above which [SD73] found the mixture rule unreliable (carbon dioxide 0.5, hydrogen 0.45).
+    pub max_fraction: Option<f64>,
+}
+
+/// Rackett constants of a compound; `None` without a critical volume (needed by the mixing rule).
+pub fn rackett_constants(c: &Compound) -> Option<RackettConstants> {
+    let vc = c.vc?.value;
+    let (z_ra, estimated) = match c.z_ra {
+        Some(z) => (z.value, false),
+        None => (z_ra_yamada_gunn(c.omega.value), true),
+    };
+    Some(RackettConstants {
+        tc: c.tc.value,
+        pc: c.pc.value,
+        vc,
+        z_ra,
+        estimated,
+        max_fraction: match c.cas {
+            "124-38-9" => Some(0.5),
+            "1333-74-0" => Some(0.45),
+            _ => None,
+        },
+    })
+}
+
+/// Critical temperature of a mixture by the Chueh-Prausnitz rule ([SD73] Eqs. 13 to 16), K.
+pub fn chueh_prausnitz_tcm(c: &[RackettConstants], x: &[f64]) -> f64 {
+    let sum: f64 = c.iter().zip(x).map(|(ci, xi)| xi * ci.vc).sum();
+    let mut tcm = 0.0;
+    for (ci, xi) in c.iter().zip(x) {
+        for (cj, xj) in c.iter().zip(x) {
+            let (a, b) = (math::cbrt(ci.vc), math::cbrt(cj.vc));
+            let r = (a * b).sqrt() / (0.5 * (a + b));
+            // 1 - k_ij = r^3 (Eq. 16).
+            tcm += (xi * ci.vc / sum) * (xj * cj.vc / sum) * (ci.tc * cj.tc).sqrt() * r * r * r;
+        }
+    }
+    tcm
+}
+
+/// Bubble-point liquid volume of a mixture by the Rackett equation ([SD73] Eqs. 10, 11), m3/mol, with the
+/// reduced temperature of the mixture. One component gives [`rackett_pure`].
+pub fn rackett_volume(t: f64, c: &[RackettConstants], x: &[f64]) -> (f64, f64) {
+    let tcm = chueh_prausnitz_tcm(c, x);
+    let (mut tp, mut z) = (0.0, 0.0);
+    for (ci, xi) in c.iter().zip(x) {
+        tp += xi * ci.tc / ci.pc;
+        z += xi * ci.z_ra;
+    }
+    let tr = t / tcm;
+    (
+        R * tp * math::pow(z, 1.0 + math::pow((1.0 - tr).max(0.0), 2.0 / 7.0)),
+        tr,
+    )
+}
+
+/// Peneloux volume shift for SRK, m3/mol ([P82] Eq. 8; [PCS24] Eq. 4.46).
 pub fn peneloux_c_srk(tc: f64, pc: f64, z_ra: f64) -> f64 {
     0.407_68 * R * tc / pc * (0.294_41 - z_ra)
+}
+
+/// Peneloux-type volume shift for Peng-Robinson, m3/mol ([PCS24] Eq. 4.49).
+pub fn peneloux_c_pr(tc: f64, pc: f64, z_ra: f64) -> f64 {
+    0.500_33 * R * tc / pc * (0.259_69 - z_ra)
+}
+
+/// [JY88] Table 1: s = c / b for Peng-Robinson, by CAS number (methane, ethane, propane, isobutane, n-butane,
+/// isopentane, n-pentane, n-hexane).
+const JY_TABLE_1: [(&str, f64); 8] = [
+    ("74-82-8", -0.1540),
+    ("74-84-0", -0.1002),
+    ("74-98-6", -0.085_01),
+    ("75-28-5", -0.079_35),
+    ("106-97-8", -0.064_13),
+    ("78-78-4", -0.043_50),
+    ("109-66-0", -0.041_83),
+    ("110-54-3", -0.014_78),
+];
+/// Molar mass of n-hexane, kg/mol: [JY88] Eq. 18 is for hydrocarbons heavier than hexane.
+const JY_M_HEXANE: f64 = 0.086_18;
+
+/// [JY88] shift parameter s = c / b of a compound for Peng-Robinson: Table 1, or Eq. 18 `s = 1 - d / M^e` (M in
+/// g/mol) with Table 2 by family for hydrocarbons heavier than hexane (paraffins: n-alkanes; naphthenes:
+/// n-alkylcyclohexanes; aromatics: n-alkylbenzenes; olefins: the paper's a priori average). `None` for anything
+/// else: [JY88] has no value for nonhydrocarbons or for other light hydrocarbons.
+pub fn jhaveri_youngren_s(c: &Compound) -> Option<f64> {
+    if let Some((_, s)) = JY_TABLE_1.iter().find(|(cas, _)| *cas == c.cas) {
+        return Some(*s);
+    }
+    let (d, e) = match c.family {
+        Family::Paraffin => (2.258, 0.1823),
+        Family::Naphthene => (3.004, 0.2324),
+        Family::Aromatic => (2.516, 0.2008),
+        Family::Olefin => (2.5927, 0.2051),
+        _ => return None,
+    };
+    (c.molar_mass.value > JY_M_HEXANE).then(|| 1.0 - d / math::pow(c.molar_mass.value * 1e3, e))
 }
 
 /// How the liquid volume is computed (THERMO-DESIGN 4.4).
@@ -222,8 +357,33 @@ pub enum LiquidDensityMethod {
     /// COSTALD (default, D8), one entry per component; a component without constants makes the EOS volume be
     /// used, with a note.
     Costald(Vec<Option<CostaldConstants>>),
-    /// Rackett for one component (no mixing rules, see [`rackett_pure`]): Tc (K), Pc (Pa), Z_RA.
-    Rackett { tc: f64, pc: f64, z_ra: f64 },
+    /// Rackett ([SD73] for mixtures), one entry per component; a component without constants makes the EOS
+    /// volume be used, with a note. A saturated (bubble-point) volume: the pressure has no effect.
+    Rackett(Vec<Option<RackettConstants>>),
+}
+
+/// Where the `c_i` of a volume shift come from; named in the notes of every result that uses the shift.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ShiftMethod {
+    /// [PCS24] Eq. 4.46 (SRK) or 4.49 (Peng-Robinson) with Z_RA of Eq. 4.47. The default when a shift is on
+    /// (D51).
+    Peneloux,
+    /// [JY88] Table 1 and Eq. 18; Peng-Robinson, hydrocarbons only.
+    JhaveriYoungren,
+    /// Given by the caller.
+    Given,
+}
+
+impl ShiftMethod {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Peneloux => {
+                "Peneloux (Pedersen et al. 2024, Eq. 4.46 for SRK, 4.49 for Peng-Robinson; Z_RA by Eq. 4.47)"
+            }
+            Self::JhaveriYoungren => "Jhaveri-Youngren (1988), Table 1 and Eq. 18",
+            Self::Given => "given c_i",
+        }
+    }
 }
 
 /// Volume translation (THERMO-DESIGN 4.3). Off by default (D8).
@@ -231,27 +391,57 @@ pub enum LiquidDensityMethod {
 pub enum VolumeShift {
     None,
     /// `c_i` per component, m3/mol; v = v_EOS - sum x_i c_i.
-    Peneloux(Vec<f64>),
+    Constant {
+        c: Vec<f64>,
+        method: ShiftMethod,
+    },
 }
 
 impl VolumeShift {
-    /// The SRK shift of [P82] Eq. 8 for each component, with Z_RA from Yamada-Gunn (the database has no Z_RA).
-    /// For Peng-Robinson the constants of THERMO-DESIGN 4.3 (Pedersen et al.) are not yet checked against the
-    /// book (D49), so no estimate is offered: give `c_i` explicitly.
-    pub fn peneloux_srk_estimated(consts: &[(f64, f64, f64)]) -> Self {
-        Self::Peneloux(
-            consts
+    /// The default shift when one is asked for (D51): [PCS24] Eq. 4.46 for SRK, Eq. 4.49 for Peng-Robinson
+    /// (both variants), Z_RA by Eq. 4.47, from (Tc, Pc, omega) per component. The book fits these to
+    /// nonhydrocarbons and hydrocarbons lighter than C7.
+    pub fn peneloux(peng_robinson: bool, consts: &[(f64, f64, f64)]) -> Self {
+        let f = if peng_robinson { peneloux_c_pr } else { peneloux_c_srk };
+        Self::Constant {
+            c: consts
                 .iter()
-                .map(|&(tc, pc, w)| peneloux_c_srk(tc, pc, z_ra_yamada_gunn(w)))
+                .map(|&(tc, pc, w)| f(tc, pc, z_ra_yamada_gunn(w)))
                 .collect(),
-        )
+            method: ShiftMethod::Peneloux,
+        }
+    }
+
+    /// The [JY88] shift for Peng-Robinson: `c_i = s_i b_i`, `b_i = 0.07780 R Tc / Pc`. Refused when a compound
+    /// has no [JY88] value (nonhydrocarbons; light hydrocarbons outside Table 1).
+    pub fn jhaveri_youngren<'a>(set: impl IntoIterator<Item = &'a Compound>) -> Result<Self, ThermoError> {
+        let mut c = Vec::new();
+        for k in set {
+            let s = jhaveri_youngren_s(k).ok_or_else(|| ThermoError::MissingData {
+                compound: k.name.to_string(),
+                property: "Jhaveri-Youngren volume shift (hydrocarbons of its Table 1 or heavier than hexane only)",
+            })?;
+            c.push(s * 0.077_80 * R * k.tc.value / k.pc.value);
+        }
+        Ok(Self::Constant {
+            c,
+            method: ShiftMethod::JhaveriYoungren,
+        })
+    }
+
+    /// `c_i` given by the caller, m3/mol.
+    pub fn given(c: Vec<f64>) -> Self {
+        Self::Constant {
+            c,
+            method: ShiftMethod::Given,
+        }
     }
 
     /// `sum x_i c_i`, m3/mol.
     pub fn c(&self, x: &[f64]) -> f64 {
         match self {
             Self::None => 0.0,
-            Self::Peneloux(c) => c.iter().zip(x).map(|(c, x)| c * x).sum(),
+            Self::Constant { c, .. } => c.iter().zip(x).map(|(c, x)| c * x).sum(),
         }
     }
 
@@ -259,8 +449,28 @@ impl VolumeShift {
     pub fn c_i(&self, i: usize) -> f64 {
         match self {
             Self::None => 0.0,
-            Self::Peneloux(c) => c.get(i).copied().unwrap_or(0.0),
+            Self::Constant { c, .. } => c.get(i).copied().unwrap_or(0.0),
         }
+    }
+
+    /// The note that states the method in a result; `None` when no shift is on.
+    pub fn note(&self) -> Option<String> {
+        match self {
+            Self::None => None,
+            Self::Constant { method, .. } => Some(format!("volume shift: {}", method.label())),
+        }
+    }
+}
+
+/// Blend of a correlation volume with the EOS volume between `Tr_m` 0.90 and 0.95, the EOS alone above (D9;
+/// applied to COSTALD and to Rackett so the reported density is continuous).
+fn blend(name: &str, tr: f64, v_corr: f64, v_eos: f64, notes: &mut Vec<String>) -> f64 {
+    if tr > COSTALD_BLEND_START {
+        let w = (tr - COSTALD_BLEND_START) / (COSTALD_TR_MAX - COSTALD_BLEND_START);
+        notes.push(format!("{name} blended with the EOS volume (0.90 < Tr_m < 0.95)"));
+        (1.0 - w) * v_corr + w * v_eos
+    } else {
+        v_corr
     }
 }
 
@@ -274,33 +484,51 @@ pub fn liquid_volume(
 ) -> Result<(f64, Vec<String>), ThermoError> {
     match method {
         LiquidDensityMethod::Eos => Ok((v_eos, Vec::new())),
-        LiquidDensityMethod::Rackett { tc, pc, z_ra } => {
-            if x.len() != 1 {
-                return Err(ThermoError::InvalidInput {
-                    what: "Rackett liquid density: number of components (one only, no mixing rules)",
-                    value: x.len() as f64,
-                });
+        LiquidDensityMethod::Rackett(c) => {
+            let Some(consts) = c.iter().copied().collect::<Option<Vec<_>>>() else {
+                return Ok((
+                    v_eos,
+                    vec!["Rackett: a component has no critical volume; liquid volume from the EOS".into()],
+                ));
+            };
+            let mut notes = Vec::new();
+            let present = || consts.iter().zip(x).filter(|(_, xi)| **xi > 0.0);
+            if present().any(|(k, _)| k.estimated) {
+                notes.push("Rackett: Z_RA estimated (Yamada-Gunn)".into());
             }
-            Ok((rackett_pure(t, *tc, *pc, *z_ra), Vec::new()))
+            if present().count() > 1 && present().any(|(k, xi)| k.max_fraction.is_some_and(|m| *xi > m)) {
+                notes.push(
+                    "Rackett: outside the tested range of the mixing rule (Spencer and Danner 1973: carbon dioxide                      above 0.5 or hydrogen above 0.45 mole fraction; errors can exceed 30 %)"
+                        .into(),
+                );
+            }
+            let (v, tr) = rackett_volume(t, &consts, x);
+            if tr >= COSTALD_TR_MAX {
+                notes.push(format!(
+                    "Rackett not used above Tr_m {COSTALD_TR_MAX}; liquid volume from the EOS"
+                ));
+                return Ok((v_eos, notes));
+            }
+            let v = blend("Rackett", tr, v, v_eos, &mut notes);
+            Ok((v, notes))
         }
         LiquidDensityMethod::Costald(c) => {
-            let mut consts = Vec::with_capacity(c.len());
-            for ci in c {
-                match ci {
-                    Some(k) => consts.push(*k),
-                    None => {
-                        return Ok((
-                            v_eos,
-                            vec![
-                                "COSTALD: a component has no characteristic volume; liquid volume from the EOS".into(),
-                            ],
-                        ));
-                    }
-                }
-            }
+            let Some(consts) = c.iter().copied().collect::<Option<Vec<_>>>() else {
+                return Ok((
+                    v_eos,
+                    vec!["COSTALD: a component has no characteristic volume; liquid volume from the EOS".into()],
+                ));
+            };
             let mut notes = Vec::new();
-            if consts.iter().zip(x).any(|(k, &xi)| k.estimated && xi > 0.0) {
+            let present = || consts.iter().zip(x).filter(|(_, xi)| **xi > 0.0);
+            if present().any(|(k, _)| k.estimated) {
                 notes.push("COSTALD: characteristic volume estimated (Hankinson-Thomson Eq. 26)".into());
+            }
+            if present().any(|(k, _)| k.polar) {
+                notes.push(
+                    "COSTALD: polar component present; the correlation is for nonpolar and slightly polar liquids                      (Thomson et al. 1982: 2.6 % average error for polar liquids)"
+                        .into(),
+                );
             }
             let m = costald_mixture(&consts, x);
             let tr = t / m.tcm;
@@ -314,12 +542,8 @@ pub fn liquid_volume(
                 notes.push(format!("COSTALD extrapolated below Tr_m {COSTALD_TR_MIN}"));
             }
             let cv = costald_volume(t, p, &consts, x)?;
-            if tr > COSTALD_BLEND_START {
-                let w = (tr - COSTALD_BLEND_START) / (COSTALD_TR_MAX - COSTALD_BLEND_START);
-                notes.push("COSTALD blended with the EOS volume (0.90 < Tr_m < 0.95)".into());
-                return Ok(((1.0 - w) * cv.v + w * v_eos, notes));
-            }
-            Ok((cv.v, notes))
+            let v = blend("COSTALD", tr, cv.v, v_eos, &mut notes);
+            Ok((v, notes))
         }
     }
 }

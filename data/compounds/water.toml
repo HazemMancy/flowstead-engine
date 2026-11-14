@@ -65,6 +65,24 @@ unit = "J/mol/K"
 source = "owner-hysys-v15-batch1"
 note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), computed from the readout's enthalpy polynomial and entropy coefficient (D28, D31; VALIDATION 8.5)"
 
+[costald_vstar]
+value = 0.0435669
+unit = "L/mol"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) p. 658: V* and the acentric factor fitted together for water (Table 6 prints V* 0.04357 and the SRK acentric factor 0.3852)"
+
+[costald_omega]
+value = -0.65445
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) p. 658: V* and the acentric factor fitted together for water (Table 6 prints V* 0.04357 and the SRK acentric factor 0.3852)"
+
+[z_ra]
+value = 0.2338
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) p. 658: V* and the acentric factor fitted together for water (Table 6 prints V* 0.04357 and the SRK acentric factor 0.3852)"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259

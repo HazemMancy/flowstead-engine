@@ -41,6 +41,24 @@ unit = "K"
 source = "coolprop"
 note = "CoolProp 8.0.0, fluid Neopentane (EOS Lemmon-JCED-2006)"
 
+[costald_vstar]
+value = 0.3126
+unit = "L/mol"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
+[costald_omega]
+value = 0.1975
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
+[z_ra]
+value = 0.2756
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
 [cp_ig]
 form = "sum"
 r = 8.314472

@@ -53,6 +53,24 @@ unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
 note = "NASA Glenn thermo.inp (2f79a64), species C3H6,propylene: Hf:TRC(4/88) w2600. Chao,1975. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
+[costald_vstar]
+value = 0.1829
+unit = "L/mol"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
+[costald_omega]
+value = 0.1455
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
+[z_ra]
+value = 0.2779
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259

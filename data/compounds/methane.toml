@@ -71,6 +71,24 @@ unit = "kg/m3"
 source = "owner-hysys-v15-batch1"
 note = "convention: no liquid exists at 60 F (D26), batch1-filled.csv row 216"
 
+[costald_vstar]
+value = 0.09939
+unit = "L/mol"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
+[costald_omega]
+value = 0.0074
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
+[z_ra]
+value = 0.2892
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259

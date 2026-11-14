@@ -448,7 +448,7 @@ fn thermo_cubic(input: &Value) -> Result<Outputs, String> {
 
 /// Liquid density of the selected root (default: liquid) by the package's methods (THERMO-DESIGN 4.4, D8):
 /// `density_eos` (untranslated EOS) and `density_costald` (COSTALD with the constants of
-/// `costald_estimate`), kg/m3. Needs database compounds; tc, pc, omega overrides apply to the EOS only.
+/// `costald_constants`), kg/m3. Needs database compounds; tc, pc, omega overrides apply to the EOS only.
 fn thermo_liquid_density(input: &Value) -> Result<Outputs, String> {
     use fs_thermo::{CubicPackage, LiquidDensityMethod, RootChoice};
     let mut inp: CubicInput = parse(input)?;

@@ -639,7 +639,8 @@ Still open, for the owner:
   DATA_SOURCES plans), V024 run 2 with an agreed tolerance (proposed 0.0005 on phase fraction, 0.001 on
   composition, 0.5 % on density), run 1 with HYSYS inputs stays exact; (b) HYSYS's constants as a further
   exception, for 4-figure parity out of the box. Recommendation: (a).
-- **Q12. The 18 compounds without open critical constants** (DECISIONS D36): n-C13, n-C14, n-C16, n-C20,
+- **Q12. The 18 compounds without open critical constants** (DECISIONS D36; option (a) tried 2026-11-14 and
+  does not work: Wikidata has no critical-constant properties, D51): n-C13, n-C14, n-C16, n-C20,
   1,3-butadiene, acetylene, methylcyclopentane, methylcyclohexane, MEG, DEG, TEG, MEA, DEA, MDEA, methyl and ethyl
   mercaptan, CS2, sulfolane. Options: (a) Wikidata (CC0) for molar mass, formula, Tc, Pc, Tb, and the acentric
   factor estimated by the Lee-Kesler vapour-pressure correlation (Lee and Kesler, AIChE J. 21 (1975) 510) from Tb,

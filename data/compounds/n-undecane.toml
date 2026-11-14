@@ -41,6 +41,24 @@ unit = "K"
 source = "coolprop"
 note = "CoolProp 8.0.0, fluid n-Undecane (EOS Aleksandrov-TE-2011)"
 
+[costald_vstar]
+value = 0.6865
+unit = "L/mol"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
+[costald_omega]
+value = 0.5422
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
+[z_ra]
+value = 0.2499
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 659"
+
 [cp_ig]
 form = "sum"
 r = 8.314472

@@ -59,6 +59,24 @@ unit = "J/mol/K"
 source = "owner-hysys-v15-batch1"
 note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), computed from the readout's enthalpy polynomial and entropy coefficient (D28, D31; VALIDATION 8.5)"
 
+[costald_vstar]
+value = 0.09384
+unit = "L/mol"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 660"
+
+[costald_omega]
+value = 0.2373
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 660"
+
+[z_ra]
+value = 0.2722
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 660"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259

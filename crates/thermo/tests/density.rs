@@ -1,4 +1,7 @@
-//! Task M2-4: COSTALD, Rackett, volume translation (THERMO-DESIGN 4.3, 4.4; D9, D49).
+//! Task M2-4: COSTALD, Rackett, volume translation (THERMO-DESIGN 4.3, 4.4; D9, D49, D51).
+//!
+//! Reference densities: `validation/reference/liquid_density_reference.py` (NIST WebBook fluid.cgi, and the
+//! reference equations of state through CoolProp 8.0.0; mixtures by CoolProp's multi-fluid model), run 2026-11-14.
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 #![allow(
@@ -13,8 +16,9 @@
 use fs_components::{ComponentSet, Database};
 use fs_numerics::consts::R;
 use fs_thermo::density::{
-    self, COSTALD_BLEND_START, COSTALD_TR_MAX, costald_estimate, costald_mixture, costald_saturated, costald_volume,
-    peneloux_c_srk, rackett_pure, riedel_reduced_vp, z_ra_yamada_gunn,
+    self, COSTALD_BLEND_START, COSTALD_TR_MAX, costald_constants, costald_mixture, costald_saturated, costald_volume,
+    jhaveri_youngren_s, peneloux_c_srk, rackett_constants, rackett_pure, rackett_volume, riedel_reduced_vp,
+    z_ra_yamada_gunn,
 };
 use fs_thermo::ideal::Basis;
 use fs_thermo::{
@@ -29,6 +33,19 @@ fn package(names: &[&str], family: EosFamily) -> CubicPackage {
     let s = set(names);
     let eos = CubicEos::from_set(&s, family).expect("eos");
     CubicPackage::new(s, eos, Basis::default())
+}
+
+fn costald_of(names: &[&str]) -> (ComponentSet, Vec<density::CostaldConstants>) {
+    let s = set(names);
+    let k = s
+        .iter()
+        .map(|c| costald_constants(c).expect("COSTALD constants"))
+        .collect();
+    (s, k)
+}
+
+fn molar_mass(s: &ComponentSet, x: &[f64]) -> f64 {
+    s.iter().zip(x).map(|(c, x)| c.molar_mass.value * x).sum()
 }
 
 /// V021: propane, saturated liquid at 300 K. COSTALD against Lemmon et al. (2009) 489.447 kg/m3, tolerance 0.5 %
@@ -47,9 +64,9 @@ fn v021_propane_saturated_liquid_density() {
         100.0 * dev
     );
     assert!(dev.abs() < 0.005, "COSTALD {:+.3} %", 100.0 * dev);
-    assert!(pp.notes.iter().any(|n| n.contains("estimated")));
+    // Table 6 constants: nothing estimated, nothing polar.
+    assert!(!pp.notes.iter().any(|n| n.contains("COSTALD")), "{:?}", pp.notes);
 
-    // The same with the EOS method and V021's exact constants.
     let c = CubicConstants {
         tc: 369.89,
         pc: 4_251_200.0,
@@ -59,19 +76,172 @@ fn v021_propane_saturated_liquid_density() {
     let eos = CubicEos::new(vec![c], EosConfig::new(EosFamily::PengRobinson, 1)).expect("eos");
     let mut exact = CubicPackage::new(set(&["Propane"]), eos, Basis::default());
     exact.liquid_density = LiquidDensityMethod::Eos;
-    let mw = 44.0956e-3;
     let pp = exact
         .phase_props(300.0, p_sat, &[1.0], RootChoice::Liquid)
         .expect("liquid");
-    let rho = pp.density * mw / pp.molar_mass;
+    let rho = pp.density * 44.0956e-3 / pp.molar_mass;
     assert!((rho / 508.654 - 1.0).abs() < 1e-6, "EOS {rho}");
 }
 
-/// Compressed liquids against the reference equations of state (CoolProp 8.0.0), with the generalized V* of
-/// [HT79] Eq. 26. Thomson et al. report 0.45 % average for nonpolar liquids with fitted V*; the generalized V*
-/// ("All hydrocarbons" of [HT79] Table 8) carries 1.89 % on average by itself, so the band is 2.5 %. Recorded
-/// 2026-11-14: propane +0.79, +0.85, +0.32 %; n-heptane +0.09, -0.20, -0.39 %; toluene -1.77 %; cyclohexane
-/// +1.46 % (D49). Table 6 characteristic volumes, once entered, are expected to bring these to the 0.5 % level.
+/// Saturated liquid at 298.15 K against the NIST Chemistry WebBook (fluid.cgi, 12 digits, read 2026-11-14):
+/// the transcription check of the owner's notes (propane 492.4, n-butane 572.9, n-hexane 656.8, benzene 869.9
+/// kg/m3 from Table 6) repeated by the engine. Band 0.5 %, the paper's level for pure liquids.
+#[test]
+fn nist_webbook_saturated_liquids_at_25_c() {
+    let cases = [
+        ("Propane", 492.3628, 492.4),
+        ("N-butane", 572.8348, 572.9),
+        ("N-hexane", 654.7635, 656.8),
+        ("Benzene", 873.5859, 869.9),
+    ];
+    for (name, nist, owner) in cases {
+        let (s, k) = costald_of(&[name]);
+        let rho = molar_mass(&s, &[1.0]) / costald_saturated(298.15 / k[0].tc, k[0].vstar, k[0].omega_srk);
+        println!(
+            "{name}: {rho:.2} kg/m3, NIST {nist} ({:+.3} %)",
+            100.0 * (rho / nist - 1.0)
+        );
+        assert!((rho / nist - 1.0).abs() < 0.005, "{name}: {rho}");
+        assert!(
+            (rho / owner - 1.0).abs() < 0.002,
+            "{name}: {rho} against the owner's check {owner}"
+        );
+    }
+}
+
+/// (name, T K, saturated liquid density kg/m3) at Tr 0.6 and 0.8, reference equations of state.
+const SATURATED: &[(&str, f64, f64)] = &[
+    ("Nitrogen", 75.72, 813.457),
+    ("Nitrogen", 100.95, 683.559),
+    ("Oxygen", 92.76, 1128.303),
+    ("Oxygen", 123.68, 948.998),
+    ("Carbon monoxide", 79.72, 801.529),
+    ("Carbon monoxide", 106.29, 670.174),
+    ("Carbon dioxide", 243.3, 1075.098),
+    ("Hydrogen sulfide", 223.86, 929.613),
+    ("Hydrogen sulfide", 298.48, 774.370),
+    ("Sulfur dioxide", 258.38, 1473.988),
+    ("Sulfur dioxide", 344.51, 1223.324),
+    ("Carbonyl sulfide", 227.26, 1165.083),
+    ("Carbonyl sulfide", 303.02, 975.861),
+    ("Ammonia", 243.34, 677.305),
+    ("Ammonia", 324.45, 560.754),
+    ("Water", 388.26, 946.995),
+    ("Water", 517.68, 806.903),
+    ("Methane", 114.34, 418.427),
+    ("Methane", 152.45, 352.895),
+    ("Ethane", 183.19, 545.551),
+    ("Ethane", 244.26, 458.132),
+    ("Propane", 221.93, 591.275),
+    ("Propane", 295.91, 495.842),
+    ("Isobutane", 244.69, 611.974),
+    ("Isobutane", 326.25, 512.925),
+    ("N-butane", 255.08, 619.745),
+    ("N-butane", 340.1, 519.554),
+    ("Isopentane", 276.21, 636.762),
+    ("Isopentane", 368.28, 534.509),
+    ("N-pentane", 281.82, 637.215),
+    ("N-pentane", 375.76, 533.681),
+    ("Neopentane", 260.24, 624.189),
+    ("Neopentane", 346.99, 524.343),
+    ("N-hexane", 304.69, 648.785),
+    ("N-hexane", 406.26, 542.561),
+    ("N-heptane", 324.74, 656.696),
+    ("N-heptane", 432.98, 549.727),
+    ("N-octane", 341.24, 662.801),
+    ("N-octane", 454.99, 552.699),
+    ("N-nonane", 356.73, 667.040),
+    ("N-nonane", 475.64, 557.507),
+    ("N-decane", 370.62, 669.396),
+    ("N-decane", 494.16, 557.572),
+    ("N-undecane", 383.28, 671.071),
+    ("N-undecane", 511.04, 558.474),
+    ("N-dodecane", 394.86, 673.281),
+    ("N-dodecane", 526.48, 557.384),
+    ("Ethylene", 169.41, 567.610),
+    ("Ethylene", 225.88, 475.530),
+    ("Propylene", 218.53, 618.653),
+    ("Propylene", 291.37, 517.727),
+    ("1-butene", 251.57, 642.859),
+    ("1-butene", 335.43, 537.552),
+    ("Isobutene", 250.85, 643.565),
+    ("Isobutene", 334.47, 539.060),
+    ("Cyclopentane", 307.03, 731.546),
+    ("Cyclopentane", 409.38, 613.199),
+    ("Cyclohexane", 332.16, 741.145),
+    ("Cyclohexane", 442.88, 619.291),
+    ("Benzene", 337.21, 831.222),
+    ("Benzene", 449.62, 693.255),
+    ("Toluene", 355.05, 807.930),
+    ("Toluene", 473.4, 675.950),
+    ("Ethylbenzene", 370.27, 797.769),
+    ("Ethylbenzene", 493.7, 667.276),
+    ("o-Xylene", 378.16, 806.379),
+    ("o-Xylene", 504.21, 675.040),
+    ("m-Xylene", 370.13, 795.728),
+    ("m-Xylene", 493.51, 665.136),
+    ("p-Xylene", 369.7, 792.979),
+    ("p-Xylene", 492.93, 662.747),
+    ("Nitrous oxide", 185.71, 1227.424),
+    ("Nitrous oxide", 247.62, 1020.383),
+];
+
+/// Every database compound with [HT79] Table 6 constants, saturated at Tr 0.6 and 0.8, COSTALD and Rackett
+/// against the reference equations of state. Printed per compound; bands below.
+#[test]
+fn table_6_saturated_liquids_against_reference_equations() {
+    let (mut worst_c, mut worst_r, mut sum_c, mut sum_r, mut n) = (0.0_f64, 0.0_f64, 0.0, 0.0, 0.0);
+    let (mut worst_polar, mut worst_name) = (0.0_f64, "");
+    for &(name, t, want) in SATURATED {
+        let s = set(&[name]);
+        let c = s.get(0).expect("compound");
+        assert!(c.costald_vstar.is_some(), "{name} has no Table 6 V*");
+        let k = costald_constants(c).expect("constants");
+        assert!(!k.estimated);
+        let m = c.molar_mass.value;
+        let dc = m / costald_saturated(t / k.tc, k.vstar, k.omega_srk) / want - 1.0;
+        let z = c.z_ra.expect("Z_RA").value;
+        let dr = m / rackett_pure(t, c.tc.value, c.pc.value, z) / want - 1.0;
+        println!(
+            "{name:18} {t:7.2} K  COSTALD {:+6.2} %  Rackett {:+6.2} %",
+            100.0 * dc,
+            100.0 * dr
+        );
+        if k.polar {
+            if dc.abs() > worst_polar {
+                (worst_polar, worst_name) = (dc.abs(), name);
+            }
+            continue;
+        }
+        worst_c = worst_c.max(dc.abs());
+        worst_r = worst_r.max(dr.abs());
+        sum_c += dc.abs();
+        sum_r += dr.abs();
+        n += 1.0;
+    }
+    println!(
+        "nonpolar: COSTALD mean {:.2} % worst {:.2} %; Rackett mean {:.2} % worst {:.2} %; polar worst {:.2} % ({worst_name})",
+        100.0 * sum_c / n,
+        100.0 * worst_c,
+        100.0 * sum_r / n,
+        100.0 * worst_r,
+        100.0 * worst_polar
+    );
+    assert!(sum_c / n < COSTALD_MEAN_BAND && worst_c < COSTALD_WORST_BAND);
+    assert!(sum_r / n < RACKETT_MEAN_BAND && worst_r < RACKETT_WORST_BAND);
+    assert!(worst_polar < POLAR_WORST_BAND);
+}
+// Recorded 2026-11-14 (D51): COSTALD nonpolar mean 0.36 % ([HT79]: 0.37 %), worst -2.95 % (carbonyl sulfide;
+// next hydrogen sulfide -2.09 %, carbon monoxide -1.00 %, all others within 0.8 %); Rackett mean 0.65 %, worst
+// +5.18 % (carbonyl sulfide; next hydrogen sulfide -2.25 %); polar worst -1.40 % (nitrous oxide; water -1.27 %).
+const COSTALD_MEAN_BAND: f64 = 0.005;
+const COSTALD_WORST_BAND: f64 = 0.035;
+const RACKETT_MEAN_BAND: f64 = 0.01;
+const RACKETT_WORST_BAND: f64 = 0.055;
+const POLAR_WORST_BAND: f64 = 0.02;
+
+/// Compressed liquids against the reference equations of state, with Table 6 constants and the generalized
+/// saturation pressure of [T82]. Thomson et al. report 0.45 % average for nonpolar liquids.
 #[test]
 fn compressed_liquids_against_reference_equations() {
     let cases: &[(&str, f64, f64, f64)] = &[
@@ -83,34 +253,84 @@ fn compressed_liquids_against_reference_equations() {
         ("N-heptane", 450.0, 50e6, 624.3396),
         ("Toluene", 350.0, 10e6, 823.2662),
         ("Cyclohexane", 330.0, 30e6, 770.9065),
+        ("N-decane", 400.0, 30e6, 681.6423),
+        ("Benzene", 350.0, 40e6, 856.3872),
     ];
     let mut worst = 0.0_f64;
     for &(name, t, p, want) in cases {
-        let s = set(&[name]);
-        let c = s.get(0).expect("compound");
-        let k = costald_estimate(c).expect("hydrocarbon");
-        let v = costald_volume(t, p, &[k], &[1.0]).expect("costald");
-        let dev = c.molar_mass.value / v.v / want - 1.0;
+        let (s, k) = costald_of(&[name]);
+        let v = costald_volume(t, p, &k, &[1.0]).expect("costald");
+        let dev = molar_mass(&s, &[1.0]) / v.v / want - 1.0;
         println!("{name} {t} K {p} Pa: {:+.3} %", 100.0 * dev);
         worst = worst.max(dev.abs());
     }
     println!("worst {:.3} %", 100.0 * worst);
-    assert!(worst < 0.025, "worst {:.3} %", 100.0 * worst);
+    assert!(worst < COMPRESSED_BAND, "worst {:.3} %", 100.0 * worst);
+}
+// Recorded 2026-11-14: worst +0.99 % (cyclohexane 330 K, 30 MPa), n-heptane 450 K 50 MPa -0.63 %, others within 0.6 %.
+const COMPRESSED_BAND: f64 = 0.012;
+
+/// Liquid mixtures at T, P: COSTALD ([HT79] rules Aa, [T82]) and Rackett ([SD73] with the Chueh-Prausnitz
+/// critical temperature). [T82]: 0.37 % for LNG / LPG mixtures, 1.6 % for all mixtures; [SD73]: 1.76 % average.
+/// References: the first two from CoolProp's multi-fluid model (GERG-2008 pairs with fitted parameters); the
+/// next two are near-ideal liquid pairs, taken as ideal mixing of the pure reference volumes (excess volumes of
+/// such pairs are a few tenths of a percent). The last two are printed only: CoolProp's model for these
+/// asymmetric pairs is not a reference (for n-pentane / n-octane it is 2.6 % below ideal mixing), and the two
+/// correlations differ by up to 8 % on methane / n-decane, so no reference of known quality exists here (D51).
+#[test]
+fn mixtures_against_references() {
+    type Case = (&'static [&'static str], &'static [f64], f64, f64, f64, bool);
+    let cases: &[Case] = &[
+        (
+            &["Methane", "Ethane", "Propane"],
+            &[0.90, 0.07, 0.03],
+            115.0,
+            1e6,
+            453.551,
+            true,
+        ),
+        (&["Propane", "N-butane"], &[0.5, 0.5], 300.0, 2e6, 538.786, true),
+        (&["N-pentane", "N-octane"], &[0.4, 0.6], 330.0, 1e6, 646.155, true),
+        (&["Benzene", "Toluene"], &[0.5, 0.5], 320.0, 1e6, 846.384, true),
+        (&["Ethane", "N-heptane"], &[0.3, 0.7], 320.0, 5e6, 623.333, false),
+        (&["Methane", "N-decane"], &[0.3, 0.7], 340.0, 15e6, 661.620, false),
+    ];
+    let (mut worst_c, mut worst_r) = (0.0_f64, 0.0_f64);
+    for &(names, x, t, p, want, counted) in cases {
+        let (s, k) = costald_of(names);
+        let m = molar_mass(&s, x);
+        let dc = m / costald_volume(t, p, &k, x).expect("costald").v / want - 1.0;
+        let r: Vec<_> = s.iter().map(|c| rackett_constants(c).expect("rackett")).collect();
+        let (v, tr) = rackett_volume(t, &r, x);
+        let dr = m / v / want - 1.0;
+        println!(
+            "{names:?} {t} K: COSTALD {:+.2} %, Rackett {:+.2} % (Tr_m {tr:.3}){}",
+            100.0 * dc,
+            100.0 * dr,
+            if counted { "" } else { " [not a reference]" }
+        );
+        if counted {
+            worst_c = worst_c.max(dc.abs());
+            worst_r = worst_r.max(dr.abs());
+        }
+    }
+    assert!(worst_c < 0.01, "COSTALD worst {:.2} %", 100.0 * worst_c);
+    assert!(worst_r < 0.0176, "Rackett worst {:.2} %", 100.0 * worst_r);
 }
 
 /// The Tait correction vanishes at the generalized saturation pressure and the volume falls with pressure.
 #[test]
 fn tait_reduces_to_saturated_volume() {
-    let s = set(&["N-heptane"]);
-    let k = costald_estimate(s.get(0).expect("heptane")).expect("constants");
-    let v = costald_volume(400.0, 1e6, &[k], &[1.0]).expect("costald");
-    let at_ps = costald_volume(400.0, v.p_sat, &[k], &[1.0]).expect("costald");
+    let (_, k) = costald_of(&["N-heptane"]);
+    let v = costald_volume(400.0, 1e6, &k, &[1.0]).expect("costald");
+    let at_ps = costald_volume(400.0, v.p_sat, &k, &[1.0]).expect("costald");
     assert!((at_ps.v / at_ps.v_sat - 1.0).abs() < 1e-14);
-    let hi = costald_volume(400.0, 5e7, &[k], &[1.0]).expect("costald");
+    let hi = costald_volume(400.0, 5e7, &k, &[1.0]).expect("costald");
     assert!(hi.v < v.v);
 }
 
-/// [T82] Eqs. 19 to 23 reproduce the definition of the acentric factor: log10 Pr(0.7) = -1 - w, Pr(1) = 1.
+/// [T82] Eqs. 19 to 23 reproduce the definition of the acentric factor: log10 Pr(0.7) = -1 - w, Pr(1) = 1. This
+/// also settles the owner's note that "log" there is base 10.
 #[test]
 fn riedel_generalized_vapour_pressure() {
     for w in [0.0, 0.15, 0.35] {
@@ -131,6 +351,92 @@ fn rackett_exponent_of_hankinson_thomson_table_1() {
     }
 }
 
+/// The mixing rules give the pure component back (THERMO-DESIGN 12 item 7), for COSTALD and for Rackett.
+#[test]
+fn mixing_rules_have_the_pure_limit() {
+    let (s, k) = costald_of(&["Propane", "N-heptane"]);
+    let m = costald_mixture(&k[..1], &[1.0]);
+    assert!((m.tcm / k[0].tc - 1.0).abs() < 1e-14 && (m.vstar_m / k[0].vstar - 1.0).abs() < 1e-14);
+    let v = |x: [f64; 2]| costald_volume(300.0, 2e6, &k, &x).expect("costald").v;
+    let (a, b, mid) = (v([1.0, 0.0]), v([0.0, 1.0]), v([0.5, 0.5]));
+    assert!(a < mid && mid < b, "{a} {mid} {b}");
+    assert!((v([1.0 - 1e-13, 1e-13]) / a - 1.0).abs() < 1e-9);
+    let r: Vec<_> = s.iter().map(|c| rackett_constants(c).expect("rackett")).collect();
+    let (vm, tr) = rackett_volume(300.0, &r, &[1.0, 0.0]);
+    assert!((vm / rackett_pure(300.0, r[0].tc, r[0].pc, r[0].z_ra) - 1.0).abs() < 1e-13);
+    assert!((tr - 300.0 / r[0].tc).abs() < 1e-13);
+    let (near, _) = rackett_volume(300.0, &r, &[1.0 - 1e-13, 1e-13]);
+    assert!((near / vm - 1.0).abs() < 1e-9);
+}
+
+/// D9: the reported liquid density is continuous in T across Tr_m = 0.90 and 0.95 for both correlations, and
+/// the notes say which method was used.
+#[test]
+fn blend_is_continuous_and_noted() {
+    let mut pkg = package(&["Propane"], EosFamily::PengRobinson);
+    let tc = pkg.set.get(0).expect("propane").tc.value;
+    let rackett = LiquidDensityMethod::Rackett(pkg.set.iter().map(rackett_constants).collect());
+    let costald = pkg.liquid_density.clone();
+    for (method, name) in [(costald, "COSTALD"), (rackett, "Rackett")] {
+        pkg.liquid_density = method;
+        let rho = |tr: f64| {
+            // 6 MPa is above P_sat up to Tc: one liquid root.
+            let pp = pkg
+                .phase_props_as(tr * tc, 6e6, &[1.0], RootChoice::Liquid, fs_thermo::PhaseLabel::Liquid)
+                .expect("liquid");
+            (pp.density, pp.notes)
+        };
+        for edge in [COSTALD_BLEND_START, COSTALD_TR_MAX] {
+            let (lo, _) = rho(edge - 1e-9);
+            let (hi, _) = rho(edge + 1e-9);
+            assert!((hi / lo - 1.0).abs() < 1e-6, "{name} Tr {edge}: {lo} {hi}");
+        }
+        assert!(rho(0.93).1.iter().any(|n| n.contains("blended") && n.contains(name)));
+        assert!(rho(0.97).1.iter().any(|n| n.contains("from the EOS")));
+        assert!(
+            !rho(0.8)
+                .1
+                .iter()
+                .any(|n| n.contains("blended") || n.contains("from the EOS"))
+        );
+    }
+}
+
+/// Polar liquids: a warning in the notes (water, methanol by the estimate route has none: no constants, EOS
+/// volume with its own note; ammonia from Table 6). Hydrogen has no COSTALD constants.
+#[test]
+fn polar_warning_and_missing_constants() {
+    for name in ["Water", "Ammonia", "Sulfur dioxide", "Nitrous oxide"] {
+        let s = set(&[name]);
+        assert!(
+            costald_constants(s.get(0).expect("compound")).expect("constants").polar,
+            "{name}"
+        );
+    }
+    let pkg = package(&["Water"], EosFamily::PengRobinson);
+    let pp = pkg.phase_props(350.0, 1e6, &[1.0], RootChoice::Liquid).expect("liquid");
+    assert!(
+        pp.notes.iter().any(|n| n.contains("polar component present")),
+        "{:?}",
+        pp.notes
+    );
+    let dev = pp.density / 973.70 - 1.0; // IAPWS-95 at 350 K, 1 MPa: 974.13; saturated 973.70
+    assert!(dev.abs() < 0.03, "water {:+.2} %", 100.0 * dev);
+    let pkg = package(&["Propane", "Methanol"], EosFamily::PengRobinson);
+    let pp = pkg
+        .phase_props(280.0, 2e6, &[0.5, 0.5], RootChoice::Liquid)
+        .expect("liquid");
+    assert!(
+        pp.notes.iter().any(|n| n.contains("no characteristic volume")),
+        "{:?}",
+        pp.notes
+    );
+    for name in ["Hydrogen", "Helium", "Methanol"] {
+        let s = set(&[name]);
+        assert!(costald_constants(s.get(0).expect("compound")).is_none(), "{name}");
+    }
+}
+
 /// [P82] p. 11: the RKSc3 shift equals Eq. 8 with the Yamada-Gunn Z_RA.
 #[test]
 fn peneloux_with_yamada_gunn() {
@@ -140,118 +446,141 @@ fn peneloux_with_yamada_gunn() {
     assert!((c / rksc3 - 1.0).abs() < 1e-12);
 }
 
-/// The mixing rules give the pure component back, and the mixture volume is between the pure ones.
+/// The two Peng-Robinson shifts (D51). The owner's notes: s = c / b is -0.192, -0.113, -0.029 for methane,
+/// propane, n-hexane by Pedersen Eq. 4.49 and -0.154, -0.085, -0.015 by Jhaveri-Youngren. Then the saturated
+/// liquid density of propane at Tr 0.6 and 0.8 with each (recorded: none +7.05, +4.32 %; Peneloux -1.89,
+/// -2.90 %; Jhaveri-Youngren +0.17, -1.22 %).
 #[test]
-fn costald_mixing_rules() {
-    let s = set(&["Propane", "N-heptane"]);
-    let k: Vec<_> = s.iter().map(|c| costald_estimate(c).expect("hc")).collect();
-    let m = costald_mixture(&k[..1], &[1.0]);
-    assert!((m.tcm / k[0].tc - 1.0).abs() < 1e-14 && (m.vstar_m / k[0].vstar - 1.0).abs() < 1e-14);
-    let v = |x: [f64; 2]| costald_volume(300.0, 2e6, &k, &x).expect("costald").v;
-    let (a, b, mid) = (v([1.0, 0.0]), v([0.0, 1.0]), v([0.5, 0.5]));
-    assert!(a < mid && mid < b, "{a} {mid} {b}");
-    // Pure-fluid limit (THERMO-DESIGN 12 item 7).
-    assert!((v([1.0 - 1e-13, 1e-13]) / a - 1.0).abs() < 1e-9);
-}
-
-/// D9: the reported liquid density is continuous in T across Tr_m = 0.90 and 0.95, and the notes say which
-/// method was used.
-#[test]
-fn blend_is_continuous_and_noted() {
-    let pkg = package(&["Propane"], EosFamily::PengRobinson);
-    let tc = pkg.set.get(0).expect("propane").tc.value;
-    let p = 6e6; // above P_sat up to Tc: one liquid root
-    let rho = |tr: f64| {
-        let pp = pkg.phase_props(tr * tc, p, &[1.0], RootChoice::Liquid).expect("liquid");
-        (pp.density, pp.notes)
-    };
-    for edge in [COSTALD_BLEND_START, COSTALD_TR_MAX] {
-        let (lo, _) = rho(edge - 1e-9);
-        let (hi, _) = rho(edge + 1e-9);
-        assert!((hi / lo - 1.0).abs() < 1e-6, "Tr {edge}: {lo} {hi}");
+fn peng_robinson_shifts() {
+    let names = ["Methane", "Propane", "N-hexane"];
+    let s = set(&names);
+    let consts: Vec<_> = s.iter().map(|c| (c.tc.value, c.pc.value, c.omega.value)).collect();
+    let pen = VolumeShift::peneloux(true, &consts);
+    let jy = VolumeShift::jhaveri_youngren(s.iter()).expect("hydrocarbons");
+    for (i, (want_pen, want_jy)) in [(-0.192, -0.154), (-0.113, -0.085), (-0.029, -0.015)]
+        .into_iter()
+        .enumerate()
+    {
+        let b = 0.07780 * R * consts[i].0 / consts[i].1;
+        assert!(
+            (pen.c_i(i) / b - want_pen).abs() < 2e-3,
+            "{}: {}",
+            names[i],
+            pen.c_i(i) / b
+        );
+        assert!(
+            (jy.c_i(i) / b - want_jy).abs() < 1e-3,
+            "{}: {}",
+            names[i],
+            jy.c_i(i) / b
+        );
     }
-    assert!(rho(0.93).1.iter().any(|n| n.contains("blended")));
-    assert!(rho(0.97).1.iter().any(|n| n.contains("from the EOS")));
-    assert!(
-        !rho(0.8)
-            .1
-            .iter()
-            .any(|n| n.contains("blended") || n.contains("from the EOS"))
-    );
-}
-
-/// Water uses [HT79]'s own V* and omega_SRK; saturated liquid at 300 K against IAPWS-95 (CoolProp) 996.513 kg/m3.
-/// [HT79] reports that water could not be fitted well by Eqs. 16 to 18; the deviation is recorded, band 2 %.
-#[test]
-fn water_costald() {
-    let s = set(&["Water"]);
-    let c = s.get(0).expect("water");
-    let k = costald_estimate(c).expect("water");
-    assert!(!k.estimated);
-    let v = costald_saturated(300.0 / k.tc, k.vstar, k.omega_srk);
-    let dev = c.molar_mass.value / v / 996.513 - 1.0;
-    println!("water 300 K saturated COSTALD {:+.3} %", 100.0 * dev);
-    assert!(dev.abs() < 0.02);
+    // Heavier than hexane: Eq. 18 with Table 2 (n-heptane 100.2 g/mol: s = 1 - 2.258 / M^0.1823 = +0.025).
+    let c7 = set(&["N-heptane"]);
+    let s7 = jhaveri_youngren_s(c7.get(0).expect("heptane")).expect("s");
+    assert!((s7 - 0.0252).abs() < 5e-4, "{s7}");
+    // Not covered: nonhydrocarbons and light hydrocarbons outside Table 1.
+    for name in ["Nitrogen", "Carbon dioxide", "Ethylene"] {
+        let one = set(&[name]);
+        assert!(VolumeShift::jhaveri_youngren(one.iter()).is_err(), "{name}");
+    }
+    // Propane, saturated liquid at Tr 0.6 and 0.8 (PR liquid root at the reference saturation pressure).
+    for (t, p_sat, want) in [(221.93, 67_370.0, 591.275), (295.91, 897_900.0, 495.842)] {
+        let mut pkg = package(&["Propane"], EosFamily::PengRobinson);
+        pkg.liquid_density = LiquidDensityMethod::Eos;
+        let c = [(
+            pkg.set.get(0).expect("propane").tc.value,
+            pkg.set.get(0).expect("propane").pc.value,
+            0.1521,
+        )];
+        let mut out = Vec::new();
+        for shift in [
+            VolumeShift::None,
+            VolumeShift::peneloux(true, &c),
+            VolumeShift::jhaveri_youngren(pkg.set.iter()).expect("propane"),
+        ] {
+            pkg.volume_shift = shift;
+            let pp = pkg
+                .phase_props_as(t, p_sat, &[1.0], RootChoice::Liquid, fs_thermo::PhaseLabel::Liquid)
+                .expect("liquid");
+            assert_eq!(
+                pp.notes.iter().any(|n| n.starts_with("volume shift: ")),
+                pkg.volume_shift != VolumeShift::None
+            );
+            out.push(100.0 * (pp.density / want - 1.0));
+        }
+        println!(
+            "propane {t} K: none {:+.2} %, Peneloux {:+.2} %, Jhaveri-Youngren {:+.2} %",
+            out[0], out[1], out[2]
+        );
+        assert!(out[0] > 4.0 && out[1].abs() < 3.5 && out[2].abs() < 1.5, "{out:?}");
+    }
 }
 
 /// THERMO-DESIGN 12 item 11 (V020): a volume shift leaves K-values, S, U, Cp and Cv unchanged, shifts v by
-/// exactly c, H and G by -c P, ln phi_i by -c_i P / (R T).
+/// exactly c, H and G by -c P, ln phi_i by -c_i P / (R T). Both equations of state with the default shift.
 #[test]
 fn volume_translation_identity_11() {
     let names = ["Methane", "Propane", "N-heptane"];
     let x = [0.2, 0.3, 0.5];
     let y = [0.8, 0.15, 0.05];
     let (t, p) = (320.0, 3e6);
-    let base = {
-        let mut k = package(&names, EosFamily::Srk);
-        k.liquid_density = LiquidDensityMethod::Eos;
-        k
-    };
-    let consts: Vec<_> = base
-        .set
-        .iter()
-        .map(|c| (c.tc.value, c.pc.value, c.omega.value))
-        .collect();
-    let mut shifted = base.clone();
-    shifted.volume_shift = VolumeShift::peneloux_srk_estimated(&consts);
-    let ci: Vec<f64> = (0..3).map(|i| shifted.volume_shift.c_i(i)).collect();
-    assert!(ci.iter().all(|&c| c > 0.0 && c.is_finite()));
-    for (comp, root) in [(x, RootChoice::Liquid), (y, RootChoice::Vapour)] {
-        let a = base.phase_props(t, p, &comp, root).expect("base");
-        let b = shifted.phase_props(t, p, &comp, root).expect("shifted");
-        let c: f64 = ci.iter().zip(&comp).map(|(c, x)| c * x).sum();
-        assert!((a.molar_volume - b.molar_volume - c).abs() <= 1e-15 * a.molar_volume.max(c));
-        let close = |u: f64, v: f64, scale: f64| (u - v).abs() <= 1e-12 * scale;
-        assert!(close(a.s, b.s, a.s.abs()) && close(a.cp, b.cp, a.cp) && close(a.cv, b.cv, a.cv));
-        assert!(close(a.u, b.u, a.u.abs().max(1.0)), "{} {}", a.u, b.u);
-        assert!(close(a.h - c * p, b.h, a.h.abs().max(1.0)));
-        assert!(close(a.g - c * p, b.g, a.g.abs().max(1.0)));
-        for ((la, lb), c) in a.ln_phi.iter().zip(&b.ln_phi).zip(&ci) {
-            assert!(close(la - c * p / (R * t), *lb, 1.0));
+    for family in [EosFamily::Srk, EosFamily::PengRobinson] {
+        let base = {
+            let mut k = package(&names, family);
+            k.liquid_density = LiquidDensityMethod::Eos;
+            k
+        };
+        let consts: Vec<_> = base
+            .set
+            .iter()
+            .map(|c| (c.tc.value, c.pc.value, c.omega.value))
+            .collect();
+        let mut shifted = base.clone();
+        shifted.volume_shift = VolumeShift::peneloux(family != EosFamily::Srk, &consts);
+        let ci: Vec<f64> = (0..3).map(|i| shifted.volume_shift.c_i(i)).collect();
+        assert!(ci.iter().all(|c| c.is_finite() && *c != 0.0));
+        for (comp, root) in [(x, RootChoice::Liquid), (y, RootChoice::Vapour)] {
+            let a = base.phase_props(t, p, &comp, root).expect("base");
+            let b = shifted.phase_props(t, p, &comp, root).expect("shifted");
+            let c: f64 = ci.iter().zip(&comp).map(|(c, x)| c * x).sum();
+            assert!((a.molar_volume - b.molar_volume - c).abs() <= 1e-15 * a.molar_volume.max(c.abs()));
+            let close = |u: f64, v: f64, scale: f64| (u - v).abs() <= 1e-12 * scale;
+            assert!(close(a.s, b.s, a.s.abs()) && close(a.cp, b.cp, a.cp) && close(a.cv, b.cv, a.cv));
+            assert!(close(a.u, b.u, a.u.abs().max(1.0)), "{} {}", a.u, b.u);
+            assert!(close(a.h - c * p, b.h, a.h.abs().max(1.0)));
+            assert!(close(a.g - c * p, b.g, a.g.abs().max(1.0)));
+            for ((la, lb), c) in a.ln_phi.iter().zip(&b.ln_phi).zip(&ci) {
+                assert!(close(la - c * p / (R * t), *lb, 1.0));
+            }
         }
-    }
-    // K-values: ln K_i = ln phi_i^L - ln phi_i^V, unchanged by the shift.
-    let k = |pkg: &CubicPackage| {
-        let l = pkg.phase_props(t, p, &x, RootChoice::Liquid).expect("l").ln_phi;
-        let v = pkg.phase_props(t, p, &y, RootChoice::Vapour).expect("v").ln_phi;
-        l.iter().zip(&v).map(|(l, v)| l - v).collect::<Vec<_>>()
-    };
-    for (a, b) in k(&base).iter().zip(k(&shifted)) {
-        assert!((a - b).abs() < 1e-12, "{a} {b}");
+        let k = |pkg: &CubicPackage| {
+            let l = pkg.phase_props(t, p, &x, RootChoice::Liquid).expect("l").ln_phi;
+            let v = pkg.phase_props(t, p, &y, RootChoice::Vapour).expect("v").ln_phi;
+            l.iter().zip(&v).map(|(l, v)| l - v).collect::<Vec<_>>()
+        };
+        for (a, b) in k(&base).iter().zip(k(&shifted)) {
+            assert!((a - b).abs() < 1e-12, "{a} {b}");
+        }
     }
 }
 
-/// Rackett is for one component only.
+/// Rackett notes: outside the tested range of the mixing rule; a component without a critical volume.
 #[test]
-fn rackett_refuses_mixtures() {
-    let m = LiquidDensityMethod::Rackett {
-        tc: 369.89,
-        pc: 4.2512e6,
-        z_ra: 0.2766,
-    };
-    assert!(density::liquid_volume(&m, 300.0, 1e6, &[0.5, 0.5], 1e-4).is_err());
-    let (v, _) = density::liquid_volume(&m, 300.0, 1e6, &[1.0], 1e-4).expect("pure");
-    // Propane, Z_RA 0.2766 of [P82] Table 1: about 489 kg/m3 at 300 K.
-    let rho = 44.0956e-3 / v;
-    assert!((rho / 489.447 - 1.0).abs() < 0.01, "{rho}");
+fn rackett_notes() {
+    let s = set(&["Carbon dioxide", "Propane"]);
+    let m = LiquidDensityMethod::Rackett(s.iter().map(rackett_constants).collect());
+    let (_, notes) = density::liquid_volume(&m, 250.0, 3e6, &[0.7, 0.3], 1e-4).expect("volume");
+    assert!(
+        notes.iter().any(|n| n.contains("outside the tested range")),
+        "{notes:?}"
+    );
+    let (_, notes) = density::liquid_volume(&m, 250.0, 3e6, &[0.2, 0.8], 1e-4).expect("volume");
+    assert!(
+        !notes.iter().any(|n| n.contains("outside the tested range")),
+        "{notes:?}"
+    );
+    let m = LiquidDensityMethod::Rackett(vec![None]);
+    let (v, notes) = density::liquid_volume(&m, 250.0, 3e6, &[1.0], 1e-4).expect("volume");
+    assert!(v == 1e-4 && notes.iter().any(|n| n.contains("no critical volume")));
 }

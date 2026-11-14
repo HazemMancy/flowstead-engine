@@ -121,6 +121,11 @@ pub struct CompoundFile {
     pub s_ig_298: Option<Value>,
     pub s_ig_datum_hysys: Option<Value>,
     pub std_liquid_density: Option<Value>,
+    /// COSTALD characteristic volume V* and the acentric factor COSTALD uses with it, and the Rackett
+    /// compressibility (Hankinson and Thomson 1979, Table 6; DECISIONS D51).
+    pub costald_vstar: Option<Value>,
+    pub costald_omega: Option<Value>,
+    pub z_ra: Option<Value>,
     pub cp_ig: Option<CpEntry>,
     pub vapour_pressure: Option<VpEntry>,
 }
@@ -166,6 +171,8 @@ fn unit_factor(property: &str, unit: &str) -> Option<f64> {
         "hf_ig_298" | "hf_ig_298_hysys" | "gf_ig_298" => &[("J/mol", 1.0), ("kJ/mol", 1e3), ("kJ/kgmole", 1.0)],
         "s_ig_298" | "s_ig_datum_hysys" => &[("J/mol/K", 1.0), ("kJ/kgmole/K", 1.0)],
         "std_liquid_density" => &[("kg/m3", 1.0)],
+        "costald_vstar" => &[("m3/mol", 1.0), ("L/mol", 1e-3)],
+        "costald_omega" | "z_ra" => &[("-", 1.0)],
         _ => &[],
     };
     table.iter().find(|(u, _)| *u == unit).map(|(_, f)| *f)
@@ -448,7 +455,7 @@ fn check_compound(
         ("pc", &c.pc),
         ("omega", &c.omega),
     ];
-    let optional: [(&'static str, &Option<Value>); 10] = [
+    let optional: [(&'static str, &Option<Value>); 13] = [
         ("vc", &c.vc),
         ("tb", &c.tb),
         ("tm", &c.tm),
@@ -459,6 +466,9 @@ fn check_compound(
         ("s_ig_298", &c.s_ig_298),
         ("s_ig_datum_hysys", &c.s_ig_datum_hysys),
         ("std_liquid_density", &c.std_liquid_density),
+        ("costald_vstar", &c.costald_vstar),
+        ("costald_omega", &c.costald_omega),
+        ("z_ra", &c.z_ra),
     ];
     for (prop, v) in required
         .into_iter()
@@ -470,7 +480,17 @@ fn check_compound(
     }
     // Physical sanity: a mistyped unit or digit should not pass.
     let get = |k: &str| si.get(k).copied();
-    let positive = ["molar_mass", "tc", "pc", "vc", "tb", "tm", "std_liquid_density"];
+    let positive = [
+        "molar_mass",
+        "tc",
+        "pc",
+        "vc",
+        "tb",
+        "tm",
+        "std_liquid_density",
+        "costald_vstar",
+        "z_ra",
+    ];
     for k in positive {
         if let Some(x) = get(k)
             && !(x > 0.0)
@@ -730,7 +750,7 @@ pub fn render(l: &Loaded) -> String {
         let aliases: Vec<String> = d.aliases.iter().map(|a| format!("{a:?}")).collect();
         let _ = writeln!(
             s,
-            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        cp_ig: {}, vapour_pressure: {} }},",
+            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        costald_vstar: {}, costald_omega: {}, z_ra: {},\n        cp_ig: {}, vapour_pressure: {} }},",
             d.name,
             aliases.join(", "),
             d.cas,
@@ -750,6 +770,9 @@ pub fn render(l: &Loaded) -> String {
             opt(c, "s_ig_298", &d.s_ig_298),
             opt(c, "s_ig_datum_hysys", &d.s_ig_datum_hysys),
             opt(c, "std_liquid_density", &d.std_liquid_density),
+            opt(c, "costald_vstar", &d.costald_vstar),
+            opt(c, "costald_omega", &d.costald_omega),
+            opt(c, "z_ra", &d.z_ra),
             cp_code(&d.cp_ig),
             vp_code(&d.vapour_pressure),
         );

@@ -146,6 +146,15 @@ against Whitson and Brulé (2000) and Riazi (2005); Edmister (1958) against Whit
 guide. The citation form is "original not seen; taken from [source, equation or page]" with the full original
 reference (owner, 2026-11-14, D48). If two sources disagree the constant stays flagged and the owner is told.
 
+Liquid density and volume shift (D49, D51): Hankinson and Thomson, AIChE J. 25 (1979) 653 (equations, Table 2;
+Table 6 per compound, committed as `data/liquid_density/hankinson-thomson-1979-table6.csv` from the owner's
+transcription, source id `hankinson-thomson-1979`); Thomson, Brobst and Hankinson, AIChE J. 28 (1982) 671; Peneloux,
+Rauzy and Freze, Fluid Phase Equilib. 8 (1982) 7; Spencer and Danner, J. Chem. Eng. Data 18 (1973) 230 (owner's
+transcription); Jhaveri and Youngren, SPE Reservoir Engineering 3 (1988) 1033 (owner's transcription); Pedersen,
+Christensen and Shaikh, Phase Behavior of Petroleum Reservoir Fluids, 3rd ed., CRC Press, 2024, Eqs. 4.46, 4.47,
+4.49 (owner's transcription; the book is read, never copied). Wikidata (CC0) was tried for the 18 missing
+compounds on 2026-11-14: it has no critical-temperature or critical-pressure property (D51).
+
 ### 5.5 Textbook appendices (Poling, Prausnitz and O'Connell; Reid, Prausnitz and Poling)
 
 The property tables in these books are compilations. Individual values are facts drawn from the literature, but a

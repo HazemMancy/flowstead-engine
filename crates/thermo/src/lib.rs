@@ -15,7 +15,7 @@ pub mod phase;
 pub use cubic::{
     CubicConstants, CubicEos, CubicState, EosConfig, EosFamily, KijMatrix, Mixture, RootChoice, WaterAlpha,
 };
-pub use density::{CostaldConstants, LiquidDensityMethod, VolumeShift};
+pub use density::{CostaldConstants, LiquidDensityMethod, RackettConstants, ShiftMethod, VolumeShift};
 pub use helmholtz::{Helmholtz, PhaseDerivs, PressureEval};
 pub use label::{LabelRule, PhaseLabel, Prop, ReasonCode};
 pub use phase::{CubicPackage, Derived, OverallProps, PhaseEval, PhaseProps, Residual, derived, overall};

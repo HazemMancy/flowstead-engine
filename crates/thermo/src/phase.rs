@@ -195,10 +195,10 @@ pub struct PhaseProps {
 }
 
 impl CubicPackage {
-    /// The defaults of D8: COSTALD liquid density with the constants of [`density::costald_estimate`], no volume
-    /// shift.
+    /// The defaults of D8: COSTALD liquid density with the constants of [`density::costald_constants`], no
+    /// volume shift.
     pub fn new(set: ComponentSet, eos: CubicEos, basis: Basis) -> Self {
-        let costald = set.iter().map(density::costald_estimate).collect();
+        let costald = set.iter().map(density::costald_constants).collect();
         Self {
             set,
             eos,
@@ -254,6 +254,7 @@ impl CubicPackage {
             Some(l) => (l, LabelRule::Flash, self.eos.phase_identification(t, &s)),
             None => self.eos.phase_label(t, p, x, &s)?,
         };
+        notes.extend(self.volume_shift.note());
         if label_rule != LabelRule::Flash && self.eos.is_supercritical_pure(t, p, x) {
             notes.push(NOTE_SUPERCRITICAL.into());
         }

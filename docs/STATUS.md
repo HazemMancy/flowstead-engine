@@ -7,11 +7,18 @@ Update it at the end of every session.
 
 - **Phase:** milestone 2. M2-1 to M2-5 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
-- **Last session (2026-11-14, [Opus]):** M2-5 (D50): phase label by Venkatarathnam-Oellrich (design formula
+- **Last session (2026-11-14, [Fable]):** D51: Hankinson-Thomson Table 6 entered for 39 compounds; Rackett for
+  mixtures; PR volume shift (Pedersen default, Jhaveri-Youngren option); polar warning; density tests against
+  NIST and the reference equations; Wikidata tried for Q12 (it has no critical constants).
+- **Session before (2026-11-14, [Opus]):** M2-5 (D50): phase label by Venkatarathnam-Oellrich (design formula
   corrected against the paper), `Prop`, the 4.1 reporting rules, overall properties of 4.2. Before it, M2-4 (D49): COSTALD (saturated and compressed), Rackett (pure), Peneloux
   shift, D9 blend; constants checked against Hankinson-Thomson 1979, Thomson 1982, Peneloux 1982 in the owner's
   folder. Earlier the same day: M2-3 (D46), D47, D48.
 - **Passing:** `validation/REPORT.md`: 34 case files, 357 checks, 354 pass, 0 blocking failures, 0 not run.
+  D51: COSTALD with Table 6 constants: nonpolar saturated liquids mean 0.36 % over 31 compounds (worst COS
+  -2.9 %, H2S -2.1 %); NIST WebBook at 25 C within 0.43 %; compressed liquids worst +0.99 %; V021 +0.009 %;
+  mixtures with a usable reference within 0.5 %. PR shift against reference densities: none 5.9 %, Pedersen
+  1.9 %, Jhaveri-Youngren 0.7 % (C1 to C6).
   M2-5 (D50): labels of V008 to V015 and V021 as expected (V014 CO2 320 K, 10 MPa: liquid-like, Pi 1.36);
   Pi against finite differences 1e-5; hot nitrogen (Pi > 1) labelled vapour by the paper's Sec. 4 rule.
   M2-4 (D49): V021 EOS liquid density exact (2.0e-7), COSTALD propane +0.28 % (band 0.5 %); compressed liquids
@@ -27,7 +34,7 @@ Update it at the end of every session.
   `validate` job (runs 43514185366, 43514188730) and M1-9 (43521082303, 43521085407). M1-10: n-decane rebuilt
   from NBP, SG, MW: Kesler-Lee Tc -0.27 %, Pc -2.68 %, omega +0.003; Twu +0.24 %, +1.08 %, -0.007 (D43 table).
   CI green for M1-10 (43522060705, 43522066013) M2-1 (43557684162, 43557685051) and M2-2 (43577768139, 43577769001), M2-3 (43579332959, 43579335092) and
-  D47 (43588354167, 43588355515), D48 (43590593952, 43590595908); CI of the D49 and D50 commits: check at the start of the next session.
+  D47 (43588354167, 43588355515), D48 (43590593952, 43590595908); CI of the D49, D50 and D51 commits: check at the start of the next session.
 - **Failing:** blocking: nothing. Non-blocking: V006 (b) run 2 (database constants), liquid water entropy 53.736
   against 53.70 ± 0.01 J/(mol K) and 2982.8 against 2981 ± 1 J/(kg K): the constants alone (D45). M1-10 deviations, pinned by tests (D43, D47): Riazi-Daubert omega for
   n-decane -0.047 (Lee-Kesler) / -0.054 (Edmister), band 0.03; Kesler-Lee MW from Tb and SG +7.9 %, confirmed as the
@@ -35,14 +42,16 @@ Update it at the end of every session.
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
-- **Not validated:** no flash yet. M2-4 limits (D49): COSTALD V* generalized (HT79 Table 6 not entered); PR
-  volume-shift estimate not offered (Pedersen constants unchecked); Rackett pure only.
+- **Not validated:** no flash yet. Liquid density of asymmetric mixtures (methane with C7+): no reference of known
+  quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: not
+  implemented (chapter not readable from the Drive file).
 - **Waiting for the owner:** D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
-  by the paper; HYSYS's Z < 0.3 rule would say vapour). D49: confirm the letters of Thomson 1982 Table 1 and its Eq. 5 against the printed
-  page; a legible copy of Hankinson-Thomson 1979 Table 6 (V*, omega_SRK, Z_RA) for data entry; the Pedersen page
-  with 0.50033 / 0.25969 (PR shift); Yamada-Gunn 1973 if wanted as a second witness (the 1971 paper sent is a
-  different correlation); Q12 (the 18 gaps; allow `query.wikidata.org` and `www.wikidata.org` in the environment
-  settings); D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); D46 test amendments to note; D43 default MW correlation: comparison done, no switch made, owner to choose (D48 table);
+  by the paper; HYSYS's Z < 0.3 rule would say vapour). D51: (1) Pedersen chapter 5 alone (under 10 MB) or its C7+ shift equations; (2) the
+  default PR shift: Pedersen now (covers every compound; 1.9 %), Jhaveri-Youngren is better for hydrocarbon-only
+  liquids (0.7 %) but has nothing for N2, CO2, H2S: confirm or switch; (3) experimental mixture densities (the
+  sources of Thomson's Table 3) for a real mixture test; (4) Q12: Wikidata has no critical constants, so another
+  source of Tc and Pc is needed for the 18 compounds (open papers, or a compilation the owner approves);
+  D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); D46 test amendments to note; D43 default MW correlation: comparison done, no switch made, owner to choose (D48 table);
   PetroWiki has moved to onepetro.org (say if that host should be tried); DWSIM cross-check not done (needs D17 amended); HYSYS batch 2 (R7, R8, R9); the thermophys species list. Papers received 2026-11-14 in the owner's Drive folder (Kesler-Lee 1976 not
   available: checked via two secondary sources, D47).
 
@@ -181,3 +190,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-14 | [Fable] | Owner's rulings on sources and defaults (D48): Twu checked against the paper; MW comparison by family; no default switched. |
 | 2026-11-14 | [Opus] | M2-4: COSTALD, Rackett, Peneloux shift, D9 blend; constants checked against the papers; V021 liquid density and identity 11 pass (D49). |
 | 2026-11-14 | [Opus] | M2-5: phase label (VO11, design formula corrected), `Prop`, reporting rules of 4.1, overall properties (D50). |
+| 2026-11-14 | [Fable] | D51: Table 6 data for 39 compounds, Rackett mixtures, PR shift (Pedersen default, Jhaveri-Youngren option), polar warning, NIST density tests; Wikidata has no critical constants (Q12 open). |

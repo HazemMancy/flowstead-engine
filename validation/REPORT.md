@@ -423,5 +423,5 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V020 | component order worst rel | identity | 1.436972165111564e-14 | 0 | 1.4e-14 | 1e-12 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
 | V020 | states | identity | 1500 | 1500 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | the case input |
 | V021 | density_eos | exact | 508.6541008380879 | 508.654 | 1.0e-4 (2.0e-7 rel) | 1e-6 rel | pass | validation/reference/cubic_reference.py (PR), VALIDATION V021 |
-| V021 | density_costald | accuracy | 490.8131116250321 | 489.447 | 1.4e0 (2.8e-3 rel) | 5e-3 rel | pass | Lemmon, McLinden and Wagner (2009), reference EOS via CoolProp 8.0.0 |
+| V021 | density_costald | accuracy | 489.49274547379304 | 489.447 | 4.6e-2 (9.3e-5 rel) | 5e-3 rel | pass | Lemmon, McLinden and Wagner (2009), reference EOS via CoolProp 8.0.0 |
 | V021 | density_eos | accuracy | 508.6541008380879 | 489.447 | 1.9e1 (3.9e-2 rel) | 5e-2 rel | pass | Lemmon, McLinden and Wagner (2009), reference EOS via CoolProp 8.0.0 |

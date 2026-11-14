@@ -1,5 +1,5 @@
 {
-  "run": "2026-11-13T20:51:18+00:00",
+  "run": "2026-11-14T16:18:51+00:00",
   "script": "data/tools/build_components.py",
   "sources": {
     "nasa": {
@@ -31,7 +31,7 @@
     "wikidata": {
       "endpoint": "https://query.wikidata.org/sparql",
       "licence": "CC0 1.0",
-      "status": "not reachable in this run: URLError: <urlopen error Tunnel connection failed: 403 Forbidden>"
+      "status": "used"
     },
     "nist_spot": {
       "site": "https://webbook.nist.gov",

@@ -46,7 +46,7 @@
       "tier": "accuracy",
       "blocking": true,
       "source": "Lemmon, McLinden and Wagner (2009), reference EOS via CoolProp 8.0.0",
-      "tolReason": "VALIDATION V021: Hankinson and Thomson report about 0.4 % for pure liquids; V* generalized (HT79 Eq. 26), D49"
+      "tolReason": "VALIDATION V021: Hankinson and Thomson report about 0.4 % for pure liquids; V* and omega_SRK of HT79 Table 6 (D51)"
     },
     {
       "path": "density_eos",

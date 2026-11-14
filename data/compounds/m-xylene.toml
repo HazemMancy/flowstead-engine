@@ -41,6 +41,24 @@ unit = "K"
 source = "coolprop"
 note = "CoolProp 8.0.0, fluid m-Xylene (EOS Zhou-JPCRD-2012)"
 
+[costald_vstar]
+value = 0.374
+unit = "L/mol"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 660"
+
+[costald_omega]
+value = 0.3216
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 660"
+
+[z_ra]
+value = 0.2592
+unit = "-"
+source = "hankinson-thomson-1979"
+note = "Hankinson and Thomson (1979) Table 6, p. 660"
+
 [cp_ig]
 form = "sum"
 r = 8.314472

@@ -40,6 +40,19 @@ def source_id(text):
     raise SystemExit(f"no source id for '{text}'")
 
 
+HT79_CSV = os.path.join(DATA, "liquid_density", "hankinson-thomson-1979-table6.csv")
+# Not taken from Table 6: hydrogen and helium were correlated with temperature-dependent critical constants
+# (Prausnitz and Chueh), which the engine does not use (DECISIONS D51).
+HT79_SKIP = ["Hydrogen", "Helium"]
+# Water: the paper fits V* and the acentric factor together for COSTALD (p. 658); Table 6 prints the SRK value.
+HT79_WATER = (43.5669e-3, -0.65445)
+
+
+def ht79_table():
+    """Hankinson and Thomson (1979) Table 6 by lower-case compound name."""
+    return {r["compound"].lower(): r for r in csv.DictReader(open(HT79_CSV, encoding="utf-8"))}
+
+
 def q(s):
     return json.dumps(s, ensure_ascii=True)
 
@@ -84,6 +97,9 @@ def sources_toml(manifest):
          "release", "A", "IAPWS releases are free to use with citation", "equations and coefficients typed from the release (section 8, Table 34)", "2026-11-13", "http://www.iapws.org/relguide/IF97-Rev.html"),
         ("wikidata", "Wikidata, the free knowledge base (query.wikidata.org); the item of each value is named in its note",
          "dataset", "A", "CC0 1.0", "Wikidata SPARQL endpoint", manifest["run"][:10], "https://www.wikidata.org"),
+        ("hankinson-thomson-1979", "Hankinson, R. W., Thomson, G. H. A new correlation for saturated densities of liquids and their mixtures. AIChE J. 25 (1979) 653-663, Table 6 (characteristic volume, SRK acentric factor, Rackett compressibility)",
+         "journal", "A", "published values, cited (DATA_SOURCES section 5: correlations and their parameters from the journal article)",
+         "data/liquid_density/hankinson-thomson-1979-table6.csv, transcribed by the owner from the article, 2026-11-14", "2026-11-14", "https://doi.org/10.1002/aic.690250412"),
         ("owner-hysys-v15-batch1", "HYSYS V15 readout, batch 1: Aspen HYSYS V15 (41.0.0.842) values read by the owner, 2026-11-13 (validation/hysys/2026-11-13-batch1)",
          "owner-readout", "owner-exception", "owner-approved exception, DECISIONS D26, D27, D31; only the pairs the build whitelists",
          "validation/hysys/2026-11-13-batch1/raw/batch1-filled.csv", "2026-11-13", ""),
@@ -130,6 +146,7 @@ def main():
     ident = {r["name"]: r for r in csv.DictReader(open(os.path.join(DATA, "tools", "component_list.csv"), encoding="utf-8"))}
     manifest = json.load(open(os.path.join(DATA, "components.sources.json"), encoding="utf-8"))
     hy = hysys_readout()
+    ht79 = ht79_table()
 
     comp_dir = os.path.join(DATA, "compounds")
     for old in os.listdir(comp_dir):
@@ -139,8 +156,8 @@ def main():
         fh.write(sources_toml(manifest))
 
     written, gaps = [], []
-    props = [p[0] for p in REQUIRED + OPTIONAL] + ["hf_ig_298_hysys", "s_ig_datum_hysys", "std_liquid_density", "cp_ig",
-                                                     "vapour_pressure"]
+    props = [p[0] for p in REQUIRED + OPTIONAL] + ["hf_ig_298_hysys", "s_ig_datum_hysys", "std_liquid_density", "costald_vstar",
+                                                     "costald_omega", "z_ra", "cp_ig", "vapour_pressure"]
     coverage = {}
     for row in rows:
         name = row["name"]
@@ -179,6 +196,21 @@ def main():
             cov["std_liquid_density"] = "owner"
         else:
             cov["std_liquid_density"] = "-"
+        t6 = None if name in HT79_SKIP else ht79.get(name.lower())
+        cov["costald_vstar"] = cov["costald_omega"] = cov["z_ra"] = "-"
+        if t6:
+            where = f"Hankinson and Thomson (1979) Table 6, p. {t6['page']}" + (f"; {t6['note']}" if t6["note"] else "")
+            vstar, w_c = t6["vstar_L_per_mol"], t6["omega_srk"]
+            if name == "Water":
+                vstar, w_c = HT79_WATER
+                where = ("Hankinson and Thomson (1979) p. 658: V* and the acentric factor fitted together for water "
+                         "(Table 6 prints V* 0.04357 and the SRK acentric factor 0.3852)")
+            lines += value_table("costald_vstar", vstar, "L/mol", "hankinson-thomson-1979", where)
+            lines += value_table("costald_omega", w_c, "-", "hankinson-thomson-1979", where)
+            cov["costald_vstar"] = cov["costald_omega"] = "hankinson-thomson-1979"
+            if t6["z_ra"]:
+                lines += value_table("z_ra", t6["z_ra"], "-", "hankinson-thomson-1979", where)
+                cov["z_ra"] = "hankinson-thomson-1979"
         if row["cp_form"]:
             lines += cp_table(row)
             cov["cp_ig"] = f"{source_id(row['cp_coefficients_source'])} ({row['cp_form']})"
@@ -198,7 +230,7 @@ def main():
         written.append(name)
         coverage[name] = cov
 
-    short = {"nasa-glenn-thermo-inp": "NASA", "coolprop": "CoolProp", "iapws-95": "IAPWS", "iapws-if97": "IF97", "wikidata": "Wikidata", "owner": "owner", "-": "-"}
+    short = {"nasa-glenn-thermo-inp": "NASA", "coolprop": "CoolProp", "iapws-95": "IAPWS", "iapws-if97": "IF97", "wikidata": "Wikidata", "hankinson-thomson-1979": "HT79", "owner": "owner", "-": "-"}
     doc = ["# Data coverage", "",
            "Generated by `data/tools/generate_compounds.py`; do not edit. Which properties each compound of the first",
            "database has, and from which source (docs/DATA_SOURCES.md sections 4 and 8; owner exceptions: DECISIONS D26,",
