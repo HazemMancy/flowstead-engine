@@ -174,6 +174,9 @@ impl std::error::Error for HypotheticalError {}
 // ---- Method ids (the `source` of an estimated value) ------------------------------------------------------------
 
 const RD87: &str = "riazi-daubert-1987";
+/// Molar mass (and a boiling point found from it) with the Riazi-Daubert method: the API form of the correlation,
+/// as reprinted in Riazi (2005), Eq. 2.51, p. 55; not the constants of the 1987 paper (D53, D54).
+const RD_MW_API: &str = "riazi-daubert-api-form-riazi-2005-eq-2.51";
 const RD80: &str = "riazi-daubert-1980";
 const KL76: &str = "kesler-lee-1976";
 const LK75: &str = "lee-kesler-1975";
@@ -409,6 +412,10 @@ pub fn characterise(
         PseudoMethod::LeeKesler => KL76,
         PseudoMethod::Twu => TWU84,
     };
+    let mw_id = match how.critical {
+        PseudoMethod::RiaziDaubert => RD_MW_API,
+        _ => crit_id,
+    };
 
     // Tb and SG.
     let (tb, sg) = match (spec.nbp, spec.sg, spec.molar_mass) {
@@ -446,7 +453,7 @@ pub fn characterise(
             let tb = brent(f, a, b, RootTol::x(1e-13, 0.0), 200).map_err(|_| none())?.x;
             est.push(Estimated {
                 property: "normal boiling point",
-                method: crit_id,
+                method: mw_id,
             });
             if sg.is_none() {
                 est.push(Estimated {
@@ -484,7 +491,7 @@ pub fn characterise(
                 value
             })
         };
-    let mw = pick(spec.molar_mass, mw_e, "molar mass", crit_id, &mut est);
+    let mw = pick(spec.molar_mass, mw_e, "molar mass", mw_id, &mut est);
     let tc = pick(spec.tc, tc_e, "critical temperature", crit_id, &mut est);
     let pc = pick(spec.pc, pc_e, "critical pressure", crit_id, &mut est);
     let (vc, vc_id) = match vc_e {
@@ -633,7 +640,7 @@ mod tests {
         }
     }
 
-    /// The MW constants in the code are the API Technical Data Book ones (Riazi 2005 Eq. 2.51), not those of
+    /// The MW constants in the code are the API form as reprinted in Riazi (2005), Eq. 2.51, p. 55, not those of
     /// Table VII, row M1, of the 1987 paper: M = 581.96 exp(5.43076e-4 Tb - 9.53384 S + 1.11056e-3 Tb S)
     /// Tb^0.97476 S^6.51274, Tb in degR. Recorded difference (D53): n-decane 144.35 against the paper's 144.06;
     /// n-hexane 85.29 against 82.87. Pinned so a change of either set is noticed; the owner decides which stays.

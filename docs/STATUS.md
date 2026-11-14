@@ -7,7 +7,8 @@ Update it at the end of every session.
 
 - **Phase:** milestone 2. M2-1 to M2-7 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
-- **Last session (2026-11-14, [Fable]):** M2-7 (D53): every literature constant checked and listed in
+- **Last session (2026-11-14, [Fable]):** D54 (owner's rulings: HYSYS water-alpha switch default, paper's switch
+  an option; API-form molar mass kept and cited through Riazi 2005; PR78 m verified). M2-7 (D53): every literature constant checked and listed in
   `data/LITERATURE_CONSTANTS.md`; two differences reported, nothing changed. Before it: PR #1 (M2-4, M2-5, D49 to D52) merged with CI green on all 18 checks
   (runs 43616336396, 43616366584). M2-6: Criterion benchmarks of `eval` and `eval_with_derivs` (numbers below).
   Before that, D51: Hankinson-Thomson Table 6 entered for 39 compounds; Rackett for
@@ -60,10 +61,8 @@ Update it at the end of every session.
 - **Not validated:** no flash yet. Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: not
   implemented (chapter not readable from the Drive file).
-- **Waiting for the owner:** D53: (1) water alpha: the paper switches at sqrt(Tr) = 0.85, the engine at
-  Tr = 0.85 as HYSYS does: offer the paper's switch as an option? (2) "Riazi-Daubert 1987" molar mass uses the API
-  Data Book constants, not the paper's: rename the source (recommended) or switch? (3) GPA RR-28 for the full
-  digits of the PR78 m(omega). D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
+- **Waiting for the owner:** D54: confirm the PR78 limit omega = 0.491 as printed with Pedersen Eq. 4.42 (the
+  page cannot be opened from here; Whitson and Brulé print 0.49). D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour). D51: (1) Pedersen chapter 5 alone (under 10 MB) or its C7+ shift equations; (2) settled, D52: Pedersen default,
   Jhaveri-Youngren a user option; (3) experimental mixture densities (the
   sources of Thomson's Table 3) for a real mixture test; (4) Q12: Wikidata has no critical constants, so another
@@ -208,3 +207,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-14 | [Fable] | D51: Table 6 data for 39 compounds, Rackett mixtures, PR shift (Pedersen default, Jhaveri-Youngren option), polar warning, NIST density tests; Wikidata has no critical constants (Q12 open). |
 | 2026-11-14 | [Fable] | D52 (owner's rulings on the shift defaults); PR #1 merged, CI green; M2-6 benchmarks recorded. |
 | 2026-11-14 | [Fable] | M2-7: literature constants checked against the papers and listed; water-alpha range and Riazi-Daubert MW differences reported (D53). |
+| 2026-11-14 | [Fable] | D54: owner's rulings on D53 applied; PR #2 for M2-6 and M2-7. |

@@ -893,3 +893,21 @@ full digits and the 0.491 limit need GPA RR-28 or another source. Powers of ten 
 not legible in the copy read: mantissas from the paper, exponents from Riazi (2005).
 **Still open from the M2-7 scope.** The Kesler-Lee ideal-gas Cp of hypotheticals and the k_ij data are separate
 tasks (STATUS).
+
+## D54. Owner's rulings on the M2-7 differences (2026-11-14; closes D53)
+
+**Water alpha.** The default switch stays at Tr = 0.85: HYSYS is the benchmark. It is derived from HYSYS results
+the owner ran (56 saturation points, VALIDATION 8.5), not from HYSYS code or documentation; DATA_SOURCES says so.
+The paper's switch (sqrt(Tr) = 0.85, Tr = 0.7225) is offered as an option: `WaterAlpha::PR1980_PAPER`, in
+validation cases `"waterAlpha": "PR1980_PAPER"`. A test shows the option and the default agree outside
+467.5 to 550 K and that the paper's branches join to 0.07 %.
+**Riazi-Daubert molar mass.** The API constants stay. They are cited as "API form, as reprinted in Riazi (2005),
+Eq. 2.51, p. 55", never as the API Technical Data Book, which has not been seen. The method id on a hypothetical's
+molar mass (and on a boiling point found from it) is now `riazi-daubert-api-form-riazi-2005-eq-2.51`; Tc and Pc
+keep `riazi-daubert-1987`. In the table of D53 the first number of each pair ("code") is the API form and the
+second is the 1987 paper.
+**PR78 m(omega).** Verified by the owner from Pedersen, Christensen and Shaikh (3rd ed., 2024), Eq. 4.42,
+section 4.4, p. 108: 0.379642, 1.48503, -0.164423, 0.016666; second source Whitson and Brulé Eq. 4.22 (rounded).
+GPA RR-28 is not needed. **The limit 0.491 was not checked by the assistant:** the Drive reader cannot reach that
+page of the book (D51), and Whitson and Brulé print 0.49. The owner is asked to confirm the limit as printed with
+Eq. 4.42; the engine keeps 0.491.

@@ -112,7 +112,7 @@ One JSON file per case in `validation/cases/<milestone>/<id>-<slug>.json`:
   `[i, j, k0, k1, k2]`; `components` with tc, pc, omega inline, optional `water`; `composition`; `state`; optional
   `root` minGibbs (default), vapour or liquid; paths `z`, `v`, `n_roots`), `thermo.phase_props` (task M2-2: the same
   input, components by database name with optional tc, pc, omega, molarMass (kg/kmol) and water overrides, optional
-  `cp0`, `model.waterAlpha` PR1980, PR1980_HYSYS or Soave; paths `z`, `v`, `n_roots`, `ln_phi[i]`, `h_res`, `s_res`,
+  `cp0`, `model.waterAlpha` PR1980, PR1980_HYSYS, PR1980_PAPER or Soave; paths `z`, `v`, `n_roots`, `ln_phi[i]`, `h_res`, `s_res`,
   `g_res`, `cp_res`, `cv_res`, and where the data allow `molar_mass`, `density`, `cp`, `cv`, `speed_of_sound`,
   `joule_thomson`, `h`, `s` (HYSYS-compatible basis), `h_mass`, `s_mass`), `thermo.derivatives` and
   `thermo.limits` (task M2-3: `states` per equation of state and `seed`; paths are the worst deviation of each

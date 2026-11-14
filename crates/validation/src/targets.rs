@@ -315,7 +315,7 @@ struct CubicModel {
     /// [i, j, k0] or [i, j, k0, k1, k2].
     #[serde(default)]
     kij: Vec<Vec<f64>>,
-    /// "PR1980" (default for PR), "PR1980_HYSYS" or "Soave".
+    /// "PR1980" (default for PR), "PR1980_HYSYS", "PR1980_PAPER" or "Soave".
     #[serde(default)]
     water_alpha: Option<String>,
 }
@@ -377,6 +377,7 @@ fn build(inp: &CubicInput) -> Result<Built, String> {
         None => {}
         Some("PR1980") => cfg.water_alpha = WaterAlpha::PR1980,
         Some("PR1980_HYSYS") => cfg.water_alpha = WaterAlpha::PR1980_HYSYS,
+        Some("PR1980_PAPER") => cfg.water_alpha = WaterAlpha::PR1980_PAPER,
         Some("Soave") => cfg.water_alpha = WaterAlpha::Soave,
         Some(w) => return Err(format!("unknown waterAlpha '{w}'")),
     }

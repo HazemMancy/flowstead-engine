@@ -66,7 +66,7 @@ a_i(T) = a_ci alpha_i(T)
 | Model | m(w) | Source |
 |---|---|---|
 | PR | 0.37464 + 1.54226 w - 0.26992 w^2 | [PR76] |
-| PR78 | as PR for w <= 0.491; 0.379642 + 1.48503 w - 0.164423 w^2 + 0.016666 w^3 for w > 0.491 | [PR78] |
+| PR78 | as PR for w <= 0.491; 0.379642 + 1.48503 w - 0.164423 w^2 + 0.016666 w^3 for w > 0.491 | [PR78]; coefficients verified from Pedersen et al. (2024) Eq. 4.42 and Whitson and Brulé Eq. 4.22 (D54) |
 | SRK | 0.480 + 1.574 w - 0.176 w^2 | [S72] |
 
 Water in Peng-Robinson (decisions D22, D29). For water the alpha function is the water-specific one of Peng and
@@ -98,7 +98,8 @@ implementation must handle, because a discontinuous `a(T)` breaks the assumption
 `WaterAlpha::Soave` gives the plain general form (continuous). The constants A and B are confirmed against HYSYS
 to 1e-6 in `sqrt(alpha)`; they agree with Peng and Robinson (1980) Eq. 6 (D53). The paper applies the
 form for `sqrt(Tr) < 0.85` (Tr < 0.7225), where the two branches nearly join; the switch at Tr = 0.85 here is
-HYSYS's behaviour, kept as the benchmark.
+HYSYS's behaviour, derived from the owner's HYSYS runs and kept as the default; `WaterAlpha::PR1980_PAPER` gives the
+paper's switch (D54).
 SRK keeps the Soave form for water until a HYSYS SRK value says otherwise.
 
 For every other compound the Soave alpha form is used at all temperatures, including above the critical temperature (the original papers do
