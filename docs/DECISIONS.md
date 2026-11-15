@@ -1006,3 +1006,39 @@ R10 also answers R7 (heat of formation) and R8 (entropy datum).
 (`grades_reach_the_api`, `hypothetical_values_are_graded`, `every_value_needs_a_grade_of_the_three`); no property
 value in `data/components.csv` changed (compared column by column with the previous table); the validation report
 is unchanged (1440 checks).
+
+## D58. Owner's rulings on D50, D51 and D57 (owner, 2026-11-15)
+
+1. **Propylene glycol acentric factor: 0.71956** (closes D57 item 1). CoolProp 8.0.0 stores 0.32684 for
+   `PropyleneGlycol`, which is R134a's acentric factor to five figures. The table now takes the definition,
+   `-log10(Psat(0.7 Tc) / Pc) - 1`, with the vapour pressure of the same reference equation (Eisenbach,
+   JPCRD 2021), applied by rule in `build_components.py` (`OMEGA_FROM_DEFINITION`; nothing typed in). Lee-Kesler
+   from its Tb, Tc, Pc gives 0.7152, which agrees within 0.005. Grade: single source (no independent second
+   source), with the cross-check stated in the value's note. Both physics checks now pass (0 failures in 261).
+   The fixture `test_fail_omega_of_another_fluid` puts R134a's value back and both checks refuse it.
+2. **Isobutene ideal-gas Cp, NASA -1.07 % against CoolProp at 500 K:** accepted as a documented, non-blocking
+   difference. The general 1 % limit is not widened. Listed in `components_check.md` with the ruling.
+3. **Methane heat of formation and entropy, NASA against NIST-JANAF:** keep NASA (D35). Listed with the ruling.
+4. **Phase label (closes the D50 question):** the physical label of THERMO-DESIGN 4.5 stays the default. A
+   HYSYS-style option is offered: `CubicPackage::label_convention = LabelConvention::HysysStyle`. With it, a
+   single-root state is liquid when `Z < 0.3` and `P kappa_T < 0.1`, else vapour (label rule `HysysStyle`).
+   The rule is HYSYS's documented convention as quoted by Venkatarathnam and Oellrich (2011) p. 226. It was not
+   taken from HYSYS's code, has not been checked against HYSYS output, and is marked "for HYSYS parity only" in
+   the code. V014 (CO2, 320 K, 10 MPa, Z 0.39) is liquid-like by default and vapour with the option (test).
+5. **Critical constants of the 18 missing compounds (Q12): Wikidata first.** Tried again on 2026-11-15:
+   Wikidata has no property whose English label contains "critical". The only quantities it holds for these
+   compounds are vapour pressure, autoignition and sublimation temperatures. All 18 are still missing, and the
+   list went to the owner: n-tridecane, n-tetradecane, n-hexadecane, n-eicosane, 1,3-butadiene, acetylene,
+   methylcyclopentane, methylcyclohexane, ethylene glycol, diethylene glycol, triethylene glycol,
+   monoethanolamine, diethanolamine, methyl diethanolamine, methyl mercaptan, ethyl mercaptan, carbon
+   disulfide, sulfolane.
+6. **One fill-in sheet for HYSYS batch 2:** R7, R8 and R10 are merged into `docs/hysys/batch2.csv` / `.tsv`,
+   607 rows, with no (compound, value) asked twice and nothing batch 1 already holds. That is R10 for the 30
+   panel compounds (551 rows), plus R7 (heat of formation) and R8 (vapour stream at 25 C, 1 kPa) for the 14
+   other database compounds. The separate R10 sheet is removed. R9 (k_ij) stays separate.
+7. **Experimental mixture densities (D51 item 3):** deferred.
+8. **Pedersen p. 108 (the PR78 omega limit, D54) and the chapter 5 volume-shift pages (D51 item 1):** coming as
+   screenshots. Nothing changes until they are read and checked.
+**Check.** `python3 -m unittest discover -s data/tools -p "test_*.py"` (33 tests);
+`cargo test -p fs-thermo --test label` (`hysys_style_label_option`); `data/components_check.md` (0 physics
+failures; three disagreements, each with its ruling).

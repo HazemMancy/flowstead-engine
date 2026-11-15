@@ -14,8 +14,8 @@ use fs_components::{ComponentSet, Database};
 use fs_numerics::consts::R;
 use fs_thermo::ideal::Basis;
 use fs_thermo::{
-    CubicConstants, CubicEos, CubicPackage, EosConfig, EosFamily, LabelRule, PhaseLabel, Prop, ReasonCode, RootChoice,
-    overall,
+    CubicConstants, CubicEos, CubicPackage, EosConfig, EosFamily, LabelConvention, LabelRule, PhaseLabel, Prop,
+    ReasonCode, RootChoice, overall,
 };
 
 fn eos(family: EosFamily, c: &[(f64, f64, f64)]) -> CubicEos {
@@ -244,4 +244,59 @@ fn overall_properties_of_two_phases() {
     let one = overall(&[(1.0, &v), (0.0, &l)]).unwrap();
     assert_eq!((one.n_phases, one.z.clone()), (1, v.z.clone()));
     assert!(overall(&[(0.5, &v), (0.4, &l)]).is_err());
+}
+
+/// D58: the HYSYS-style option, for parity only. V014 (dense CO2) is liquid-like by the default rule and vapour
+/// by the HYSYS-style one (Z 0.39); a compressed liquid and a gas get the same label under both; several roots
+/// are decided by rule 1 whatever the option.
+#[test]
+fn hysys_style_label_option() {
+    let pr = EosFamily::PengRobinson;
+    let co2 = eos(pr, &[CO2]);
+    let s = co2.solve(320.0, 10e6, &[1.0], RootChoice::MinGibbs).unwrap();
+    let (l, rule, _) = co2
+        .phase_label_with(320.0, 10e6, &[1.0], &s, LabelConvention::PhaseIdentification)
+        .unwrap();
+    assert_eq!((l, rule), (PhaseLabel::Liquid, LabelRule::PhaseIdentification));
+    let (l, rule, _) = co2
+        .phase_label_with(320.0, 10e6, &[1.0], &s, LabelConvention::HysysStyle)
+        .unwrap();
+    assert_eq!((l, rule), (PhaseLabel::Vapour, LabelRule::HysysStyle));
+    assert!(s.z > 0.3);
+    // Compressed liquid propane, 250 K, 5 MPa (one root) and methane gas, 300 K, 5 MPa.
+    let c3 = eos(pr, &[PROPANE]);
+    let s = c3.solve(250.0, 5e6, &[1.0], RootChoice::MinGibbs).unwrap();
+    assert_eq!(s.n_roots, 1);
+    for conv in [LabelConvention::PhaseIdentification, LabelConvention::HysysStyle] {
+        assert_eq!(
+            c3.phase_label_with(250.0, 5e6, &[1.0], &s, conv).unwrap().0,
+            PhaseLabel::Liquid
+        );
+    }
+    let c1 = eos(pr, &[(190.564, 4_599_200.0, 0.011_42)]);
+    let s = c1.solve(300.0, 5e6, &[1.0], RootChoice::MinGibbs).unwrap();
+    for conv in [LabelConvention::PhaseIdentification, LabelConvention::HysysStyle] {
+        assert_eq!(
+            c1.phase_label_with(300.0, 5e6, &[1.0], &s, conv).unwrap().0,
+            PhaseLabel::Vapour
+        );
+    }
+    let p_sat = 997_429.80;
+    let s = c3.solve(300.0, p_sat, &[1.0], RootChoice::Liquid).unwrap();
+    let (l, rule, _) = c3
+        .phase_label_with(300.0, p_sat, &[1.0], &s, LabelConvention::HysysStyle)
+        .unwrap();
+    assert_eq!((l, rule), (PhaseLabel::Liquid, LabelRule::Roots));
+    // The package option reaches phase_props; the default is the physical rule.
+    let mut pkg = package(&["Carbon dioxide"]);
+    assert_eq!(pkg.label_convention, LabelConvention::PhaseIdentification);
+    assert_eq!(
+        pkg.phase_props(320.0, 10e6, &[1.0], RootChoice::MinGibbs)
+            .unwrap()
+            .label,
+        PhaseLabel::Liquid
+    );
+    pkg.label_convention = LabelConvention::HysysStyle;
+    let pp = pkg.phase_props(320.0, 10e6, &[1.0], RootChoice::MinGibbs).unwrap();
+    assert_eq!((pp.label, pp.label_rule), (PhaseLabel::Vapour, LabelRule::HysysStyle));
 }

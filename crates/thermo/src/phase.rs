@@ -11,7 +11,7 @@ use crate::ThermoError;
 use crate::cubic::{CubicEos, CubicState, RootChoice};
 use crate::density::{self, LiquidDensityMethod, VolumeShift};
 use crate::ideal::{self, Basis};
-use crate::label::{LabelRule, NOTE_SUPERCRITICAL, PhaseLabel, Prop, ReasonCode};
+use crate::label::{LabelConvention, LabelRule, NOTE_SUPERCRITICAL, PhaseLabel, Prop, ReasonCode};
 use fs_components::ComponentSet;
 use fs_numerics::{consts::R, math};
 
@@ -161,6 +161,8 @@ pub struct CubicPackage {
     pub liquid_density: LiquidDensityMethod,
     /// THERMO-DESIGN 4.3; default none (D8).
     pub volume_shift: VolumeShift,
+    /// How a single-root state is labelled; default the phase identification parameter (D58).
+    pub label_convention: LabelConvention,
 }
 
 /// The full property set of one phase on the package's basis. Where a property is reported follows
@@ -205,6 +207,7 @@ impl CubicPackage {
             basis,
             liquid_density: LiquidDensityMethod::Costald(costald),
             volume_shift: VolumeShift::None,
+            label_convention: LabelConvention::PhaseIdentification,
         }
     }
 
@@ -252,7 +255,7 @@ impl CubicPackage {
         let mut notes = cp0.notes;
         let (label, label_rule, pi) = match given {
             Some(l) => (l, LabelRule::Flash, self.eos.phase_identification(t, &s)),
-            None => self.eos.phase_label(t, p, x, &s)?,
+            None => self.eos.phase_label_with(t, p, x, &s, self.label_convention)?,
         };
         notes.extend(self.volume_shift.note());
         if label_rule != LabelRule::Flash && self.eos.is_supercritical_pure(t, p, x) {

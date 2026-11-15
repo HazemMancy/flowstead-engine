@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write the fill-in sheet of HYSYS request R10, the parity panel (DECISIONS D37 item 4, task DQ-4).
+"""Write the fill-in sheet of HYSYS batch 2: requests R7, R8 and R10 in one sheet with no value asked twice
+(DECISIONS D37 item 4, D57, D58).
 
 Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 
@@ -10,7 +11,11 @@ Run from the repository root, after data/tools/build_components.py:
 Inputs:  data/tools/hysys_panel.csv        the panel: about 30 compounds across the families, chosen by hand
          data/components.sources.json      dq_flags: compounds the automatic checks flag (added to the panel)
          validation/hysys/2026-11-13-batch1/points.csv   values the owner has already sent (not asked again)
-Outputs: docs/hysys/batch2-R10.csv and .tsv one row per value to read, in the layout of docs/hysys/batch1.csv
+Outputs: docs/hysys/batch2.csv and .tsv    one row per value to read, in the layout of docs/hysys/batch1.csv
+
+Rows: R10 for the panel compounds (all component-view fields and the 25 C, 1 kPa vapour stream); for every other
+compound of the engine's database, R7 (heat of formation) and R8 (the same vapour stream: the entropy datum).
+Values batch 1 already holds are left out.
 
 HYSYS values are test references for parity only (D25); none becomes an engine constant.
 """
@@ -51,11 +56,24 @@ FIELDS = [
 HEADER = ["Request", "Component", "T [C]", "P [kPa]", "Stream / where", "Property", "Unit", "HYSYS value"]
 
 
+def json_names(compound_dir):
+    """Names of the compounds in the engine's database (the `name` line of each generated TOML file)."""
+    out = []
+    for f in os.listdir(compound_dir):
+        if f.endswith(".toml"):
+            for line in open(os.path.join(compound_dir, f), encoding="utf-8"):
+                if line.startswith("name = "):
+                    out.append(json.loads(line[len("name = "):]))
+                    break
+    return out
+
+
 def main():
     panel = list(csv.DictReader(open(os.path.join(TOOLS, "hysys_panel.csv"), encoding="utf-8")))
     ident = {r["name"]: r for r in csv.DictReader(open(os.path.join(TOOLS, "component_list.csv"), encoding="utf-8"))}
     manifest = json.load(open(os.path.join(ROOT, "data", "components.sources.json"), encoding="utf-8"))
     names = [p["name"] for p in panel]
+    database = sorted(json_names(os.path.join(ROOT, "data", "compounds")))
     for f in manifest.get("dq_flags", []):
         if f["compound"] not in names:
             names.append(f["compound"])  # every flagged compound joins the panel
@@ -66,28 +84,41 @@ def main():
     for r in csv.DictReader(open(os.path.join(ROOT, "validation", "hysys", "2026-11-13-batch1", "points.csv"), encoding="utf-8")):
         if r["File"] == "batch1-filled.csv" and r["HYSYS value"].strip():
             have.add((r["Component"], r["Property"]))
-    rows, complete = [], []
+    rows, complete, seen = [], [], set()
+    stream = (("Molar enthalpy", "kJ/kgmole"), ("Molar entropy", "kJ/kgmole-C"), ("Molar heat capacity (Cp)", "kJ/kgmole-C"))
+    where = "pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)"
+
+    def add(req, hname, t, p, place, prop, unit):
+        if (hname, prop) in have or (hname, prop) in seen:
+            return False
+        seen.add((hname, prop))
+        rows.append([req, hname, t, p, place, prop, unit, ""])
+        return True
+
     for n in names:
         hname = ident[n]["hysys_name"] or n
-        todo = [(p, u) for p, u in FIELDS if (hname, p) not in have]
-        if not todo:
+        added = [add("R10", hname, "", "", "component view", p, u) for p, u in FIELDS]
+        added += [add("R10", hname, "25", "1.000", where, p, u) for p, u in stream]
+        if not any(added):
             complete.append(n)
-        for p, u in todo:
-            rows.append(["R10", hname, "", "", "component view", p, u, ""])
-        # Ideal-gas probe for the entropy datum (R8 for this compound): one vapour stream at 25 C, 1.000 kPa.
-        if (hname, "Molar entropy") not in have:
-            for p, u in (("Molar enthalpy", "kJ/kgmole"), ("Molar entropy", "kJ/kgmole-C"), ("Molar heat capacity (Cp)", "kJ/kgmole-C")):
-                rows.append(["R10", hname, "25", "1.000", "pure stream, vapour (lowest pressure HYSYS reports vapour if not)", p, u, ""])
+    others = [n for n in database if n not in names]
+    for n in others:
+        hname = ident[n]["hysys_name"] or n
+        add("R7", hname, "", "", "component view", "Heat of formation (25 C)", "kJ/kgmole")
+        for p, u in stream:
+            add("R8", hname, "25", "1.000", where, p, u)
     os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, "batch2-R10.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(OUT, "batch2.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\r\n")
         w.writerow(HEADER)
         w.writerows(rows)
-    with open(os.path.join(OUT, "batch2-R10.tsv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(OUT, "batch2.tsv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\r\n")
         w.writerow(HEADER)
         w.writerows(rows)
-    print(f"R10: {len(names)} compounds ({len(names) - len(panel)} added by the flags), {len(rows)} rows; "
+    count = {r: sum(1 for x in rows if x[0] == r) for r in ("R7", "R8", "R10")}
+    print(f"batch 2: {len(rows)} rows (R10 {count['R10']}, R7 {count['R7']}, R8 {count['R8']}); panel {len(names)} compounds "
+          f"({len(names) - len(panel)} added by the flags), R7/R8 for {len(others)} more; "
           f"already complete from batch 1: {', '.join(complete) or 'none'}")
 
 

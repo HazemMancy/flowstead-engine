@@ -21,9 +21,9 @@ R10	Isobutane			component view	COSTALD volume	m3/kgmole
 R10	Isobutane			component view	COSTALD (SRK) acentricity	-	
 R10	Isobutane			component view	Rackett parameter Zra	-	
 R10	Isobutane			component view	Dipole moment	Debye	
-R10	Isobutane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Isobutane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Isobutane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Isobutane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Isobutane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Isobutane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	n-Butane			component view	Heat of formation (25 C)	kJ/kgmole	
 R10	n-Butane			component view	Ideal gas enthalpy coefficient a	as shown	
 R10	n-Butane			component view	Ideal gas enthalpy coefficient b	as shown	
@@ -39,9 +39,9 @@ R10	n-Butane			component view	COSTALD volume	m3/kgmole
 R10	n-Butane			component view	COSTALD (SRK) acentricity	-	
 R10	n-Butane			component view	Rackett parameter Zra	-	
 R10	n-Butane			component view	Dipole moment	Debye	
-R10	n-Butane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	n-Butane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	n-Butane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	n-Butane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	n-Butane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	n-Butane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Isopentane			component view	Molecular weight	kg/kgmole	
 R10	Isopentane			component view	Critical temperature	C	
 R10	Isopentane			component view	Critical pressure	kPa	
@@ -64,9 +64,9 @@ R10	Isopentane			component view	COSTALD volume	m3/kgmole
 R10	Isopentane			component view	COSTALD (SRK) acentricity	-	
 R10	Isopentane			component view	Rackett parameter Zra	-	
 R10	Isopentane			component view	Dipole moment	Debye	
-R10	Isopentane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Isopentane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Isopentane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Isopentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Isopentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Isopentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	N-pentane			component view	Molecular weight	kg/kgmole	
 R10	N-pentane			component view	Critical temperature	C	
 R10	N-pentane			component view	Critical pressure	kPa	
@@ -89,9 +89,9 @@ R10	N-pentane			component view	COSTALD volume	m3/kgmole
 R10	N-pentane			component view	COSTALD (SRK) acentricity	-	
 R10	N-pentane			component view	Rackett parameter Zra	-	
 R10	N-pentane			component view	Dipole moment	Debye	
-R10	N-pentane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	N-pentane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	N-pentane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	N-pentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	N-pentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	N-pentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	n-Hexane			component view	Heat of formation (25 C)	kJ/kgmole	
 R10	n-Hexane			component view	Ideal gas enthalpy coefficient a	as shown	
 R10	n-Hexane			component view	Ideal gas enthalpy coefficient b	as shown	
@@ -107,9 +107,9 @@ R10	n-Hexane			component view	COSTALD volume	m3/kgmole
 R10	n-Hexane			component view	COSTALD (SRK) acentricity	-	
 R10	n-Hexane			component view	Rackett parameter Zra	-	
 R10	n-Hexane			component view	Dipole moment	Debye	
-R10	n-Hexane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	n-Hexane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	n-Hexane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	n-Hexane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	n-Hexane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	n-Hexane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	N-heptane			component view	Molecular weight	kg/kgmole	
 R10	N-heptane			component view	Critical temperature	C	
 R10	N-heptane			component view	Critical pressure	kPa	
@@ -132,9 +132,9 @@ R10	N-heptane			component view	COSTALD volume	m3/kgmole
 R10	N-heptane			component view	COSTALD (SRK) acentricity	-	
 R10	N-heptane			component view	Rackett parameter Zra	-	
 R10	N-heptane			component view	Dipole moment	Debye	
-R10	N-heptane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	N-heptane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	N-heptane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	N-heptane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	N-heptane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	N-heptane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	N-octane			component view	Molecular weight	kg/kgmole	
 R10	N-octane			component view	Critical temperature	C	
 R10	N-octane			component view	Critical pressure	kPa	
@@ -157,9 +157,9 @@ R10	N-octane			component view	COSTALD volume	m3/kgmole
 R10	N-octane			component view	COSTALD (SRK) acentricity	-	
 R10	N-octane			component view	Rackett parameter Zra	-	
 R10	N-octane			component view	Dipole moment	Debye	
-R10	N-octane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	N-octane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	N-octane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	N-octane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	N-octane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	N-octane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	N-decane			component view	Molecular weight	kg/kgmole	
 R10	N-decane			component view	Critical temperature	C	
 R10	N-decane			component view	Critical pressure	kPa	
@@ -182,9 +182,9 @@ R10	N-decane			component view	COSTALD volume	m3/kgmole
 R10	N-decane			component view	COSTALD (SRK) acentricity	-	
 R10	N-decane			component view	Rackett parameter Zra	-	
 R10	N-decane			component view	Dipole moment	Debye	
-R10	N-decane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	N-decane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	N-decane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	N-decane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	N-decane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	N-decane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Ethylene			component view	Heat of formation (25 C)	kJ/kgmole	
 R10	Ethylene			component view	Ideal gas enthalpy coefficient a	as shown	
 R10	Ethylene			component view	Ideal gas enthalpy coefficient b	as shown	
@@ -200,9 +200,9 @@ R10	Ethylene			component view	COSTALD volume	m3/kgmole
 R10	Ethylene			component view	COSTALD (SRK) acentricity	-	
 R10	Ethylene			component view	Rackett parameter Zra	-	
 R10	Ethylene			component view	Dipole moment	Debye	
-R10	Ethylene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Ethylene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Ethylene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Ethylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Ethylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Ethylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Propylene			component view	Molecular weight	kg/kgmole	
 R10	Propylene			component view	Critical temperature	C	
 R10	Propylene			component view	Critical pressure	kPa	
@@ -225,9 +225,9 @@ R10	Propylene			component view	COSTALD volume	m3/kgmole
 R10	Propylene			component view	COSTALD (SRK) acentricity	-	
 R10	Propylene			component view	Rackett parameter Zra	-	
 R10	Propylene			component view	Dipole moment	Debye	
-R10	Propylene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Propylene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Propylene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Propylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Propylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Propylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Isobutene			component view	Molecular weight	kg/kgmole	
 R10	Isobutene			component view	Critical temperature	C	
 R10	Isobutene			component view	Critical pressure	kPa	
@@ -250,9 +250,9 @@ R10	Isobutene			component view	COSTALD volume	m3/kgmole
 R10	Isobutene			component view	COSTALD (SRK) acentricity	-	
 R10	Isobutene			component view	Rackett parameter Zra	-	
 R10	Isobutene			component view	Dipole moment	Debye	
-R10	Isobutene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Isobutene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Isobutene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Isobutene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Isobutene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Isobutene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Cyclopentane			component view	Molecular weight	kg/kgmole	
 R10	Cyclopentane			component view	Critical temperature	C	
 R10	Cyclopentane			component view	Critical pressure	kPa	
@@ -275,9 +275,9 @@ R10	Cyclopentane			component view	COSTALD volume	m3/kgmole
 R10	Cyclopentane			component view	COSTALD (SRK) acentricity	-	
 R10	Cyclopentane			component view	Rackett parameter Zra	-	
 R10	Cyclopentane			component view	Dipole moment	Debye	
-R10	Cyclopentane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Cyclopentane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Cyclopentane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Cyclopentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Cyclopentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Cyclopentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Cyclohexane			component view	Molecular weight	kg/kgmole	
 R10	Cyclohexane			component view	Critical temperature	C	
 R10	Cyclohexane			component view	Critical pressure	kPa	
@@ -300,9 +300,9 @@ R10	Cyclohexane			component view	COSTALD volume	m3/kgmole
 R10	Cyclohexane			component view	COSTALD (SRK) acentricity	-	
 R10	Cyclohexane			component view	Rackett parameter Zra	-	
 R10	Cyclohexane			component view	Dipole moment	Debye	
-R10	Cyclohexane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Cyclohexane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Cyclohexane	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Cyclohexane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Cyclohexane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Cyclohexane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Benzene			component view	Heat of formation (25 C)	kJ/kgmole	
 R10	Benzene			component view	Ideal gas enthalpy coefficient a	as shown	
 R10	Benzene			component view	Ideal gas enthalpy coefficient b	as shown	
@@ -318,9 +318,9 @@ R10	Benzene			component view	COSTALD volume	m3/kgmole
 R10	Benzene			component view	COSTALD (SRK) acentricity	-	
 R10	Benzene			component view	Rackett parameter Zra	-	
 R10	Benzene			component view	Dipole moment	Debye	
-R10	Benzene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Benzene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Benzene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Benzene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Benzene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Benzene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Toluene			component view	Molecular weight	kg/kgmole	
 R10	Toluene			component view	Critical temperature	C	
 R10	Toluene			component view	Critical pressure	kPa	
@@ -343,9 +343,9 @@ R10	Toluene			component view	COSTALD volume	m3/kgmole
 R10	Toluene			component view	COSTALD (SRK) acentricity	-	
 R10	Toluene			component view	Rackett parameter Zra	-	
 R10	Toluene			component view	Dipole moment	Debye	
-R10	Toluene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Toluene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Toluene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Toluene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Toluene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Toluene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	p-Xylene			component view	Molecular weight	kg/kgmole	
 R10	p-Xylene			component view	Critical temperature	C	
 R10	p-Xylene			component view	Critical pressure	kPa	
@@ -368,9 +368,9 @@ R10	p-Xylene			component view	COSTALD volume	m3/kgmole
 R10	p-Xylene			component view	COSTALD (SRK) acentricity	-	
 R10	p-Xylene			component view	Rackett parameter Zra	-	
 R10	p-Xylene			component view	Dipole moment	Debye	
-R10	p-Xylene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	p-Xylene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	p-Xylene	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	p-Xylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	p-Xylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	p-Xylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Hydrogen			component view	Heat of formation (25 C)	kJ/kgmole	
 R10	Hydrogen			component view	Ideal gas enthalpy coefficient a	as shown	
 R10	Hydrogen			component view	Ideal gas enthalpy coefficient b	as shown	
@@ -386,9 +386,9 @@ R10	Hydrogen			component view	COSTALD volume	m3/kgmole
 R10	Hydrogen			component view	COSTALD (SRK) acentricity	-	
 R10	Hydrogen			component view	Rackett parameter Zra	-	
 R10	Hydrogen			component view	Dipole moment	Debye	
-R10	Hydrogen	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Hydrogen	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Hydrogen	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Hydrogen	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Hydrogen	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Hydrogen	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Carbon monoxide			component view	Heat of formation (25 C)	kJ/kgmole	
 R10	Carbon monoxide			component view	Ideal gas enthalpy coefficient a	as shown	
 R10	Carbon monoxide			component view	Ideal gas enthalpy coefficient b	as shown	
@@ -404,9 +404,9 @@ R10	Carbon monoxide			component view	COSTALD volume	m3/kgmole
 R10	Carbon monoxide			component view	COSTALD (SRK) acentricity	-	
 R10	Carbon monoxide			component view	Rackett parameter Zra	-	
 R10	Carbon monoxide			component view	Dipole moment	Debye	
-R10	Carbon monoxide	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Carbon monoxide	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Carbon monoxide	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Carbon monoxide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Carbon monoxide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Carbon monoxide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	H2S			component view	Heat of formation (25 C)	kJ/kgmole	
 R10	H2S			component view	Ideal gas enthalpy coefficient a	as shown	
 R10	H2S			component view	Ideal gas enthalpy coefficient b	as shown	
@@ -422,9 +422,9 @@ R10	H2S			component view	COSTALD volume	m3/kgmole
 R10	H2S			component view	COSTALD (SRK) acentricity	-	
 R10	H2S			component view	Rackett parameter Zra	-	
 R10	H2S			component view	Dipole moment	Debye	
-R10	H2S	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	H2S	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	H2S	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	H2S	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	H2S	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	H2S	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Carbonyl sulfide			component view	Molecular weight	kg/kgmole	
 R10	Carbonyl sulfide			component view	Critical temperature	C	
 R10	Carbonyl sulfide			component view	Critical pressure	kPa	
@@ -447,9 +447,9 @@ R10	Carbonyl sulfide			component view	COSTALD volume	m3/kgmole
 R10	Carbonyl sulfide			component view	COSTALD (SRK) acentricity	-	
 R10	Carbonyl sulfide			component view	Rackett parameter Zra	-	
 R10	Carbonyl sulfide			component view	Dipole moment	Debye	
-R10	Carbonyl sulfide	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Carbonyl sulfide	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Carbonyl sulfide	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Carbonyl sulfide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Carbonyl sulfide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Carbonyl sulfide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Methanol			component view	Molecular weight	kg/kgmole	
 R10	Methanol			component view	Critical temperature	C	
 R10	Methanol			component view	Critical pressure	kPa	
@@ -472,9 +472,9 @@ R10	Methanol			component view	COSTALD volume	m3/kgmole
 R10	Methanol			component view	COSTALD (SRK) acentricity	-	
 R10	Methanol			component view	Rackett parameter Zra	-	
 R10	Methanol			component view	Dipole moment	Debye	
-R10	Methanol	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Methanol	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Methanol	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Methanol	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Methanol	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Methanol	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Ethanol			component view	Molecular weight	kg/kgmole	
 R10	Ethanol			component view	Critical temperature	C	
 R10	Ethanol			component view	Critical pressure	kPa	
@@ -497,9 +497,9 @@ R10	Ethanol			component view	COSTALD volume	m3/kgmole
 R10	Ethanol			component view	COSTALD (SRK) acentricity	-	
 R10	Ethanol			component view	Rackett parameter Zra	-	
 R10	Ethanol			component view	Dipole moment	Debye	
-R10	Ethanol	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Ethanol	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Ethanol	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Ethanol	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Ethanol	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Ethanol	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Propylene glycol			component view	Molecular weight	kg/kgmole	
 R10	Propylene glycol			component view	Critical temperature	C	
 R10	Propylene glycol			component view	Critical pressure	kPa	
@@ -522,9 +522,9 @@ R10	Propylene glycol			component view	COSTALD volume	m3/kgmole
 R10	Propylene glycol			component view	COSTALD (SRK) acentricity	-	
 R10	Propylene glycol			component view	Rackett parameter Zra	-	
 R10	Propylene glycol			component view	Dipole moment	Debye	
-R10	Propylene glycol	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Propylene glycol	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Propylene glycol	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Propylene glycol	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Propylene glycol	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Propylene glycol	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
 R10	Ammonia			component view	Molecular weight	kg/kgmole	
 R10	Ammonia			component view	Critical temperature	C	
 R10	Ammonia			component view	Critical pressure	kPa	
@@ -547,6 +547,62 @@ R10	Ammonia			component view	COSTALD volume	m3/kgmole
 R10	Ammonia			component view	COSTALD (SRK) acentricity	-	
 R10	Ammonia			component view	Rackett parameter Zra	-	
 R10	Ammonia			component view	Dipole moment	Debye	
-R10	Ammonia	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar enthalpy	kJ/kgmole	
-R10	Ammonia	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar entropy	kJ/kgmole-C	
-R10	Ammonia	25	1.000	pure stream, vapour (lowest pressure HYSYS reports vapour if not)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R10	Ammonia	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R10	Ammonia	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R10	Ammonia	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	1-butene			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	1-butene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	1-butene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	1-butene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	Argon			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	Argon	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	Argon	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	Argon	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	Ethylbenzene			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	Ethylbenzene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	Ethylbenzene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	Ethylbenzene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	Helium			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	Helium	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	Helium	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	Helium	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	N-dodecane			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	N-dodecane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	N-dodecane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	N-dodecane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	N-nonane			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	N-nonane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	N-nonane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	N-nonane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	N-undecane			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	N-undecane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	N-undecane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	N-undecane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	Neopentane			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	Neopentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	Neopentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	Neopentane	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	Nitrous oxide			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	Nitrous oxide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	Nitrous oxide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	Nitrous oxide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	Oxygen			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	Oxygen	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	Oxygen	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	Oxygen	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	R134a			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	R134a	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	R134a	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	R134a	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	Sulfur dioxide			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	Sulfur dioxide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	Sulfur dioxide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	Sulfur dioxide	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	m-Xylene			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	m-Xylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	m-Xylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	m-Xylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	
+R7	o-Xylene			component view	Heat of formation (25 C)	kJ/kgmole	
+R8	o-Xylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar enthalpy	kJ/kgmole	
+R8	o-Xylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar entropy	kJ/kgmole-C	
+R8	o-Xylene	25	1.000	pure stream, vapour (if HYSYS shows liquid: the lowest pressure at which it shows vapour, in the P column)	Molar heat capacity (Cp)	kJ/kgmole-C	

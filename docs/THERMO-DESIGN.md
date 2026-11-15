@@ -468,6 +468,11 @@ Pi > 1 is a vapour when Pi <= 1 on the same isobar at a lower temperature (searc
 pseudo-critical temperature, 32 geometric steps; below it no search). [VO11] Sec. 5.5 (real water below 320 K has
 Pi < 1) does not arise with the cubic: PR water at 300 K has Pi 15.6.
 
+Option for HYSYS parity only (D58): `LabelConvention::HysysStyle` replaces rule 2. A single-root state is liquid
+when `Z < 0.3` and `P kappa_T < 0.1`, else vapour. This is HYSYS's documented convention as quoted in [VO11]
+p. 226. It is not a physical criterion: dense CO2 at 320 K, 10 MPa (Z 0.39) becomes vapour. Rules 1 and 3 are
+unchanged.
+
 3. A phase from a converged two-phase flash keeps the label the flash gave it (the one with the larger `Z` is the
    vapour), whatever rule 2 would say.
 

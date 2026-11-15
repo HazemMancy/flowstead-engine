@@ -1,5 +1,5 @@
 {
-  "run": "2026-11-14T21:47:42+00:00",
+  "run": "2026-11-15T03:49:45+00:00",
   "script": "data/tools/build_components.py",
   "sources": {
     "nasa": {
@@ -106,27 +106,20 @@
     {
       "compound": "Methane",
       "quantity": "hf",
-      "why": "disagrees with NIST WebBook by +270 J/mol"
+      "why": "disagrees with NIST WebBook by +270 J/mol",
+      "ruling": "accepted (D58): NASA kept as the literature value (Gurvich/TRC lineage, D35); JANAF differs"
     },
     {
       "compound": "Methane",
       "quantity": "s",
-      "why": "disagrees with NIST WebBook by +0.1211 J/(mol K)"
+      "why": "disagrees with NIST WebBook by +0.1211 J/(mol K)",
+      "ruling": "accepted (D58): same lineage as the heat of formation"
     },
     {
       "compound": "Isobutene",
       "quantity": "cp",
-      "why": "disagrees with CoolProp ideal-gas part by -1.395 J/(mol K)"
-    },
-    {
-      "compound": "Propylene glycol",
-      "quantity": "omega_definition",
-      "why": "fails: 0.32684 against 0.71956 from the vapour pressure at 0.7 Tc (-0.39272, limit 0.005)"
-    },
-    {
-      "compound": "Propylene glycol",
-      "quantity": "omega",
-      "why": "fails: 0.3268 against 0.7152 (-0.3884, limit 0.03)"
+      "why": "disagrees with CoolProp ideal-gas part by -1.395 J/(mol K)",
+      "ruling": "accepted, non-blocking (D58): 1.07 % against a 1 % limit; the limit is not widened"
     }
   ],
   "nasa_reader_selfcheck": [
