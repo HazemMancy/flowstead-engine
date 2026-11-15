@@ -16,6 +16,6 @@ mod sum;
 
 pub use cubic::{CubicRoots, cubic_real_roots};
 pub use error::NumericsError;
-pub use linalg::{DenseMatrix, cholesky_solve, lu_solve, modified_cholesky_solve};
+pub use linalg::{DenseMatrix, TrustRegionStep, cholesky_solve, lu_solve, modified_cholesky_solve, trust_region_step};
 pub use roots::{Root, RootError, RootTol, brent, safeguarded_newton};
 pub use sum::sum;

@@ -9,7 +9,11 @@ publish.workspace = true
 authors.workspace = true
 
 [dependencies]
+fs-numerics.workspace = true
 fs-thermo.workspace = true
+
+[dev-dependencies]
+fs-components.workspace = true
 
 [lints]
 workspace = true

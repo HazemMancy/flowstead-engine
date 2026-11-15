@@ -1,0 +1,143 @@
+{
+  "id": "V023",
+  "part": "stability, PR, 233.15 K",
+  "title": "PR, C1 / C2 / C3 0.80 / 0.15 / 0.05, 233.15 K, 3.0 MPa, k_ij = 0: phase stability",
+  "milestone": 3,
+  "target": "flash.stability",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142
+      },
+      {
+        "name": "Ethane",
+        "tc": 305.322,
+        "pc": 4872200.0,
+        "omega": 0.0995
+      },
+      {
+        "name": "Propane",
+        "tc": 369.89,
+        "pc": 4251200.0,
+        "omega": 0.1521
+      }
+    ],
+    "composition": [
+      0.8,
+      0.15,
+      0.05
+    ],
+    "state": {
+      "t": 233.15,
+      "p": 3000000.0
+    }
+  },
+  "checks": [
+    {
+      "path": "stable",
+      "expected": 0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (stability_ss: plain successive substitution to 1e-15, written from THERMO-DESIGN 7 independently of the engine)",
+      "tolReason": "a verdict: exact"
+    },
+    {
+      "path": "feed_z",
+      "expected": 0.7698382688,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (stability_ss: plain successive substitution to 1e-15, written from THERMO-DESIGN 7 independently of the engine)",
+      "tolReason": "same model, two implementations; printed to 10 digits"
+    },
+    {
+      "path": "liquid_like.w[0]",
+      "expected": 0.266343593,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (stability_ss: plain successive substitution to 1e-15, written from THERMO-DESIGN 7 independently of the engine)",
+      "tolReason": "same model and constants, two implementations; VALIDATION V023 tolerance 1e-8"
+    },
+    {
+      "path": "liquid_like.w[1]",
+      "expected": 0.3808830565,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (stability_ss: plain successive substitution to 1e-15, written from THERMO-DESIGN 7 independently of the engine)",
+      "tolReason": "same model and constants, two implementations; VALIDATION V023 tolerance 1e-8"
+    },
+    {
+      "path": "liquid_like.w[2]",
+      "expected": 0.5576051166,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (stability_ss: plain successive substitution to 1e-15, written from THERMO-DESIGN 7 independently of the engine)",
+      "tolReason": "same model and constants, two implementations; VALIDATION V023 tolerance 1e-8"
+    },
+    {
+      "path": "liquid_like.tm",
+      "expected": -0.2048317662,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (stability_ss: plain successive substitution to 1e-15, written from THERMO-DESIGN 7 independently of the engine)",
+      "tolReason": "same model and constants, two implementations; VALIDATION V023 tolerance 1e-8"
+    },
+    {
+      "path": "tm_min",
+      "expected": -0.2048317662,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (stability_ss: plain successive substitution to 1e-15, written from THERMO-DESIGN 7 independently of the engine)",
+      "tolReason": "same model and constants, two implementations; VALIDATION V023 tolerance 1e-8"
+    },
+    {
+      "path": "liquid_like.converged",
+      "expected": 1,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (stability_ss: plain successive substitution to 1e-15, written from THERMO-DESIGN 7 independently of the engine)",
+      "tolReason": "the liquid-like trial reaches a non-trivial stationary point"
+    },
+    {
+      "path": "vapour_like.converged",
+      "expected": 0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (stability_ss: plain successive substitution to 1e-15, written from THERMO-DESIGN 7 independently of the engine)",
+      "tolReason": "the vapour-like trial collapses to the feed (reference: trivial)"
+    }
+  ]
+}

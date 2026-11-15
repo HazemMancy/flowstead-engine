@@ -1042,3 +1042,37 @@ is unchanged (1440 checks).
 **Check.** `python3 -m unittest discover -s data/tools -p "test_*.py"` (33 tests);
 `cargo test -p fs-thermo --test label` (`hysys_style_label_option`); `data/components_check.md` (0 physics
 failures; three disagreements, each with its ruling).
+
+## D59. M3-2: phase stability analysis (2026-11-15)
+
+**Model tag.** M3-2 is a [Fable] task. The core (`stability.rs`, the trust-region step, the `ThermoModel` trait)
+was written on Fable on 2026-11-14. On 2026-11-15 the owner switched the session to Opus and asked for M3-2 to
+continue; the tests, validation target, case files and documents were done on Opus. The owner may want a
+[Fable] review of `crates/flash/src/stability.rs` before M3-3 builds on it.
+**Built.** `fs_flash::stability` (THERMO-DESIGN 7.1 to 7.5): Wilson trials in the documented order (vapour-like,
+liquid-like, ideal-gas, then supplied ones); up to 4 successive-substitution steps, then the second-order method
+in `alpha = 2 sqrt(W)` inside a trust region; Michelsen's trivial-solution test; the verdict with the tolerances
+of section 11. `fs_flash::tm` evaluates the tangent plane distance of any `W` independently. New in
+`fs-numerics`: `trust_region_step` (More-Sorensen, secant on `1/|d|`, 5 unit tests including indefinite, hard-case
+and 200 random matrices). New in `fs-thermo`: the `ThermoModel` trait of ARCHITECTURE 4.4, with
+`n_components()` and `critical(i)` in place of `components()` and `label()` (the flash needs critical constants
+for Wilson K-values, and labels come from the package), implemented for `CubicEos`. `FlashError` { InvalidInput,
+Thermo, Numerics }.
+**Departures from the design**, written into THERMO-DESIGN 7.6: (1) the trust-region subproblem is solved for its
+radius (More-Sorensen), not by a modified Cholesky step; (2) the early trivial-solution test is applied only
+while `tm >= 0`; (3) at the end of the iteration a tiny unshifted Newton step is judged by the residual, because
+the change in `tm` is below its rounding; (4) Wilson `ln K` limited to +-100; (5) duplicate negative trials
+merged at 1e-6.
+**Results.** V023 stability, PR and SRK, at 233.15 K (unstable) and 300 K (stable): 26 checks, all pass at 1e-8
+against `stability_ss` in the reference script. That function was added on 2026-11-15: plain successive
+substitution to 1e-15, written independently of the engine. It reproduces THERMO-DESIGN 7.5's PR values to all
+ten digits. Property test: 240 random binaries and ternaries (18 database compounds, PR and SRK, T from 0.5 to
+1.3 of the mole-averaged Tc, P from 0.2 to 15 MPa). Every "unstable" verdict is proved by the independent `tm`;
+every state where a brute-force scan finds tpd < -1e-6 is reported unstable; no stable verdict has a negative scan
+minimum. 67 unstable and 173 stable; 4000 more cases on four other seeds also all agree (run by hand,
+`SEED`, `NCASES`). Pinned cases: liquid-liquid split of methane / n-decane 0.9 / 0.1 at 186 K, 6 MPa
+(tm -0.0106, both phases dense single roots); trivial solution recognised for a dilute gas; pure components
+stable, including at saturation; zero-fraction components left out and restored exactly; same bits on a
+repeat; typed errors for bad input. The flash unit test also runs on wasm32 in CI.
+**Check.** `cargo test -p fs-flash`; `cargo test -p fs-numerics trust_region`; `validation/REPORT.md` (50 cases,
+1466 checks, 0 blocking failures).

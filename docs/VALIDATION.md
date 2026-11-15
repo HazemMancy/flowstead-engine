@@ -116,8 +116,10 @@ One JSON file per case in `validation/cases/<milestone>/<id>-<slug>.json`:
   `g_res`, `cp_res`, `cv_res`, and where the data allow `molar_mass`, `density`, `cp`, `cv`, `speed_of_sound`,
   `joule_thomson`, `h`, `s` (HYSYS-compatible basis), `h_mass`, `s_mass`), `thermo.derivatives` and
   `thermo.limits` (task M2-3: `states` per equation of state and `seed`; paths are the worst deviation of each
-  group, expected 0). Planned, reported "not run (target
-  arrives with <task>)": `thermo.liquid_density` (M2-4), `flash.stability` (M3-2), `flash.pt` (M3-3),
+  group, expected 0), `flash.stability` (task M3-2: the input of `thermo.cubic` without `root`; paths `stable` (1
+  or 0), `tm_min`, `feed_z`, `feed_n_roots`, and per trial `vapour_like.`, `liquid_like.`, `ideal_gas.` followed by
+  `tm`, `w[i]`, `converged` (1 converged, 0 trivial, -1 not converged)). Planned, reported "not run (target
+  arrives with <task>)": `thermo.liquid_density` (M2-4), `flash.pt` (M3-3),
   `flash.p_vf` and `flash.t_vf` (M3-4), `flash.envelope` (M3-5), `flash.ph` and `flash.ps` (M3-6), `api.solve`
   (M3-7; input is then a Flowstead flowsheet). Any other name is refused. Numbers in paths use the shortest
   round-trip form (`200`, `298.15`, `100000`). Values are SI.
@@ -339,7 +341,10 @@ SRK: vapour fraction 0.9430299887; `x` = (0.2837608890, 0.3559070934, 0.36033201
 0.1375608098, 0.0312523263). Tolerance 1e-8 on fractions and compositions (absolute). Stability at the same
 state (PR): the liquid-like trial converges to `W` = (0.2663435930, 0.3808830565, 0.5576051166) with
 `tm` = -0.2048317662 (tolerance 1e-8): unstable. At 300 K, 3.0 MPa the feed is stable, single phase, vapour,
-`Z` = 0.9029077521.
+`Z` = 0.9029077521. SRK (added 2026-11-15, D59): liquid-like `W` = (0.2586313652, 0.3836443972,
+0.5782261562), `tm` = -0.2205019185; at 300 K stable, `Z` = 0.9191000740. Source: `stability_ss` in
+`validation/reference/cubic_reference.py` (plain successive substitution, an independent implementation; it
+reproduces the PR values above to all ten digits). Case files `validation/cases/m3/V023-stability-*.json`.
 
 **V024. The same flash against HYSYS** (blocking, permanent; values of 2026-11-13, section 8.2). Feed C1 / C2 /
 C3 0.8000 / 0.1500 / 0.0500 at -40.00 C (233.15 K), 3000 kPa, 1000 kgmole/h, Peng-Robinson; H2O in the component

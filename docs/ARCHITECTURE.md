@@ -102,6 +102,8 @@ pub fn cholesky_solve(a: &mut DenseMatrix, b: &mut [f64]) -> Result<(), Numerics
 /// Modified Cholesky (added multiple of the identity, Nocedal-Wright Alg. 3.3; DECISIONS D32): shifts the diagonal
 /// until SPD; returns the shift used.
 pub fn modified_cholesky_solve(a: &mut DenseMatrix, b: &mut [f64]) -> Result<f64, NumericsError>;
+/// Trust-region step (M3-2, D59): (H + lambda I) d = -g, smallest lambda >= 0 with |d| <= radius.
+pub fn trust_region_step(h: &DenseMatrix, g: &[f64], radius: f64) -> Result<TrustRegionStep, NumericsError>;
 
 /// Bracketed root finder (Brent). Deterministic iteration count for a given input.
 pub fn brent<F: FnMut(f64) -> Result<f64, E>, E>(f: F, a: f64, b: f64, tol: RootTol, max_iter: u32)
@@ -278,6 +280,9 @@ pub trait ThermoModel: Send + Sync {
     fn label(&self, t: f64, p: f64, x: &[f64], eval: &PhaseEval) -> PhaseKind;
 }
 impl ThermoModel for CubicEos { /* ... */ }
+// As built (M3-2, D59): the trait has n_components() and critical(i) -> Critical { tc, pc, omega } (what the
+//   Wilson estimate needs) in place of components() and label(); eval, eval_with_derivs, residual, pressure as
+//   above. The flash crate depends on the trait only.
 
 /// Full property set of one phase, on the configured enthalpy basis. Built from eval + residual + ideal gas.
 pub struct PhaseProps {
@@ -331,6 +336,11 @@ pub struct UnstableTrial { pub w: Vec<f64>, pub tm: f64, pub start: TrialStart }
 
 pub fn stability(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], opts: &StabilityOptions)
     -> Result<StabilityVerdict, FlashError>;
+// As built (M3-2, D59): stability(...) -> Result<StabilityAnalysis { verdict, feed: PhaseEval, trials:
+//   Vec<TrialReport> }, FlashError>; UnstableTrial also carries `converged`; TrialStart { VapourLike, LiquidLike,
+//   IdealGas, Supplied(k) }; StabilityOptions { tol, max_iterations, ss_steps, tm_unstable, tm_unconverged,
+//   extra_trials }; tm(model, T, P, z, W) and wilson_ln_k(model, T, P, i) are public. FlashError { InvalidInput,
+//   Thermo, Numerics }.
 
 pub fn flash_pt(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], o: &FlashOptions) -> Result<FlashResult, FlashError>;
 pub fn flash_ph(model: &dyn ThermoModel, p: f64, h: f64, z: &[f64], t_guess: Option<f64>, o: &FlashOptions) -> Result<FlashResult, FlashError>;

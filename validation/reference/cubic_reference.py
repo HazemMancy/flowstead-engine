@@ -186,6 +186,26 @@ def flash_pt(eos, comps, z, T, P, kij=None, iters=5000):
     return beta, x, y, fl, fv
 
 
+def stability_ss(eos, comps, z, T, P, start, kij=None, iters=20000):
+    """Tangent plane stationary point by plain successive substitution (Michelsen 1982; THERMO-DESIGN 7.1, 7.3
+    without the second-order step): ln W_i <- d_i - ln phi_i(W / sum W), d_i = ln z_i + ln phi_i(z), lowest-Gibbs
+    roots, from Wilson K-values ('vapour': W = z K, 'liquid': W = z / K). Returns (W, tm, residual)."""
+    f = phase(eos, comps, z, T, P, "g", kij)
+    d = [math.log(zi) + lp for zi, lp in zip(z, f["lnphi"])]
+    K = [C[c][1] / P * math.exp(5.373 * (1 + C[c][2]) * (1 - C[c][0] / T)) for c in comps]
+    W = [zi * Ki if start == "vapour" else zi / Ki for zi, Ki in zip(z, K)]
+    res = 1.0
+    for _ in range(iters):
+        sw = sum(W)
+        q = phase(eos, comps, [w / sw for w in W], T, P, "g", kij)
+        s = [math.log(w) + lp - di for w, lp, di in zip(W, q["lnphi"], d)]
+        res = max(abs(v) for v in s)
+        if res < 1e-15:
+            break
+        W = [w * math.exp(-v) for w, v in zip(W, s)]
+    return W, 1.0 - sum(W), res
+
+
 def dew_t(eos, comps, z, P, Tlo, Thi, kij=None):
     """Dew temperature at P by bisection on S(T) = sum(z_i / K_i) - 1 with the incipient liquid converged at each T.
     A liquid that collapses onto the vapour (trivial solution) counts as 'above the dew point'."""
@@ -281,6 +301,16 @@ def main():
         beta, x, y, fl, fv = flash_pt(eos, comps, z, 233.15, 3.0e6)
         print(f"{eos}: beta={beta:.10f}\n   x={[round(v, 10) for v in x]}\n   y={[round(v, 10) for v in y]}"
               f"\n   ZL={fl['Z']:.10f} ZV={fv['Z']:.10f}")
+    print("== stability of the same feed (THERMO-DESIGN 7.5, V023): successive substitution to 1e-15 ==")
+    for eos in ("PR", "SRK"):
+        for T in (233.15, 300.0):
+            f = phase(eos, comps, z, T, 3.0e6, "g")
+            for start in ("vapour", "liquid"):
+                W, tm, res = stability_ss(eos, comps, z, T, 3.0e6, start)
+                xs = sum(W)
+                trivial = sum((w / xs - zi) ** 2 for w, zi in zip(W, z)) < 1e-10
+                print(f"{eos} T={T} feed Z={f['Z']:.10f} {start:6s}-like: W={[round(v, 10) for v in W]} tm={tm:.10f}"
+                      f" residual={res:.1e}{' (trivial)' if trivial else ''}")
     print("== same with kij C1-C2 0.0026, C1-C3 0.0140, C2-C3 0.0011 (case-defined) ==")
     kij = [[0, 0.0026, 0.0140], [0.0026, 0, 0.0011], [0.0140, 0.0011, 0]]
     beta, x, y, fl, fv = flash_pt("PR", comps, z, 233.15, 3.0e6, kij)
