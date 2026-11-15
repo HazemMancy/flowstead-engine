@@ -40,11 +40,12 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("thermo.liquid_density", thermo_liquid_density),
     ("thermo.hysys_ideal_gas", thermo_hysys_ideal_gas),
     ("flash.stability", flash_stability),
+    ("flash.pt", flash_pt),
+    ("flash.pure_saturation", flash_pure_saturation),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
 const PLANNED: &[(&str, &str)] = &[
-    ("flash.pt", "M3-3"),
     ("flash.p_vf", "M3-4"),
     ("flash.t_vf", "M3-4"),
     ("flash.envelope", "M3-5"),
@@ -498,6 +499,162 @@ fn flash_stability(input: &Value) -> Result<Outputs, String> {
         for (i, w) in t.w.iter().enumerate() {
             out.insert(format!("{key}.w[{i}]"), *w);
         }
+    }
+    Ok(out)
+}
+
+/// PT flash (THERMO-DESIGN 8.2, task M3-3). Input: that of `thermo.cubic` without `root`, and optionally
+/// `hysysIdealGas`, one entry per component (HYSYS's ideal-gas correlation and Enthalpy Basis Offset, as in
+/// `thermo.hysys_ideal_gas`). Always: `n_phases`. One phase: `z`, `vapour` (1 or 0). Two phases: `beta`,
+/// `liquid_fraction`, `x[i]`, `y[i]`, `z_l`, `z_v`, `ln_phi_l[i]`, `ln_phi_v[i]`, `fugacity_residual`, `dg`.
+/// With molar masses, per phase (`_v`, `_l`; for one phase no suffix) `molar_mass` (kg/kmol), `molar_density`
+/// (mol/m3) and `density` (kg/m3), both from the equation of state. With `hysysIdealGas`: `h`, `s`, `cp` per
+/// phase (J/mol, J/(mol K); HYSYS's basis and datum, VALIDATION 8.5), and for two phases the mole-weighted
+/// `molar_mass`, `h`, `s`, `cp` of the stream.
+fn flash_pt(input: &Value) -> Result<Outputs, String> {
+    use fs_flash::{FlashOptions, FlashPhase};
+    let mut v = input.clone();
+    let ig: Option<Vec<HysysIdealGas>> = match v.as_object_mut().and_then(|o| o.remove("hysysIdealGas")) {
+        Some(x) => Some(serde_json::from_value(x).map_err(|e| format!("hysysIdealGas: {e}"))?),
+        None => None,
+    };
+    let inp: CubicInput = parse(&v)?;
+    if inp.root.is_some() {
+        return Err("flash.pt takes no root".into());
+    }
+    let b = build(&inp)?;
+    let (t, p) = (inp.state.t, inp.state.p);
+    if ig.as_ref().is_some_and(|g| g.len() != inp.components.len()) {
+        return Err("hysysIdealGas needs one entry per component".into());
+    }
+    let r = fs_flash::flash_pt(&b.eos, t, p, &inp.composition, &FlashOptions::default()).map_err(|e| e.to_string())?;
+    let mut out = Outputs::new();
+    out.insert("n_phases".into(), r.phases.len() as f64);
+    // Properties of one phase under a suffix; returns (molar mass kg/mol, h, s, cp) where available.
+    let props = |ph: &FlashPhase, sfx: &str, out: &mut Outputs| -> Result<[Option<f64>; 4], String> {
+        let x = &ph.x;
+        let mw =
+            b.mw.as_ref()
+                .map(|m| m.iter().zip(x).map(|(m, xi)| m * xi).sum::<f64>());
+        if let Some(m) = mw {
+            out.insert(format!("molar_mass{sfx}"), m * 1e3);
+            out.insert(format!("molar_density{sfx}"), 1.0 / ph.eval.v);
+            out.insert(format!("density{sfx}"), m / ph.eval.v);
+        }
+        let mut hsc = [None; 3];
+        if let (Some(ig), Some(mws)) = (&ig, &b.mw) {
+            let res = b
+                .eos
+                .residual(t, p, x, fs_thermo::RootChoice::MinGibbs)
+                .map_err(|e| e.to_string())?;
+            let (t2, t3) = (t * t, t * t * t);
+            let r_gas = fs_numerics::consts::R;
+            let (mut h, mut s, mut cp) = (res.h, res.s - r_gas * math::ln(p / 1e3), res.cp);
+            for ((g, m), xi) in ig.iter().zip(mws).zip(x) {
+                if *xi > 0.0 {
+                    let mk = m * 1e3;
+                    h += xi * (mk * (g.a + t * (g.b + t * (g.c + t * (g.d + t * (g.e + t * g.f))))) + g.offset);
+                    cp += xi * mk * (g.b + t * (2.0 * g.c + t * (3.0 * g.d + t * (4.0 * g.e + t * 5.0 * g.f))));
+                    s += xi
+                        * (mk
+                            * (g.b * math::ln(t)
+                                + 2.0 * g.c * t
+                                + 1.5 * g.d * t2
+                                + 4.0 / 3.0 * g.e * t3
+                                + 1.25 * g.f * t3 * t
+                                + g.g)
+                            - r_gas * math::ln(*xi));
+                }
+            }
+            out.insert(format!("h{sfx}"), h);
+            out.insert(format!("s{sfx}"), s);
+            out.insert(format!("cp{sfx}"), cp);
+            hsc = [Some(h), Some(s), Some(cp)];
+        }
+        Ok([mw, hsc[0], hsc[1], hsc[2]])
+    };
+    if let [one] = &r.phases[..] {
+        out.insert("z".into(), one.eval.z);
+        out.insert(
+            "vapour".into(),
+            f64::from(u8::from(one.label == fs_thermo::PhaseLabel::Vapour)),
+        );
+        props(one, "", &mut out)?;
+        return Ok(out);
+    }
+    let (vap, liq) = (&r.phases[0], &r.phases[1]);
+    out.insert("beta".into(), vap.fraction);
+    out.insert("liquid_fraction".into(), liq.fraction);
+    out.insert("z_v".into(), vap.eval.z);
+    out.insert("z_l".into(), liq.eval.z);
+    out.insert("fugacity_residual".into(), r.diagnostics.residual);
+    out.insert("dg".into(), r.diagnostics.dg);
+    for i in 0..inp.composition.len() {
+        out.insert(format!("x[{i}]"), liq.x[i]);
+        out.insert(format!("y[{i}]"), vap.x[i]);
+        out.insert(format!("ln_phi_l[{i}]"), liq.eval.ln_phi[i]);
+        out.insert(format!("ln_phi_v[{i}]"), vap.eval.ln_phi[i]);
+    }
+    let pv = props(vap, "_v", &mut out)?;
+    let pl = props(liq, "_l", &mut out)?;
+    for (k, name) in ["molar_mass", "h", "s", "cp"].iter().enumerate() {
+        if let (Some(a), Some(c)) = (pv[k], pl[k]) {
+            let scale = if k == 0 { 1e3 } else { 1.0 };
+            out.insert((*name).to_string(), scale * (vap.fraction * a + liq.fraction * c));
+        }
+    }
+    Ok(out)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PureSaturationInput {
+    model: CubicModel,
+    components: Vec<CaseComponent>,
+    t: f64,
+}
+
+/// Saturation of a pure component at T (THERMO-DESIGN 8.6): `p_sat`, `z_l`, `z_v`, `h_vap` (J/mol, the difference
+/// of the residual enthalpies), `fugacity_residual`, and with a molar mass `density_l`, `density_v` (kg/m3, from
+/// the equation of state).
+fn flash_pure_saturation(input: &Value) -> Result<Outputs, String> {
+    let inp: PureSaturationInput = parse(input)?;
+    if inp.components.len() != 1 {
+        return Err("flash.pure_saturation is for one compound".into());
+    }
+    let t = inp.t;
+    let b = build(&CubicInput {
+        model: inp.model,
+        components: inp.components,
+        composition: vec![1.0],
+        state: State { t, p: 1e5 },
+        root: None,
+        cp0: None,
+    })?;
+    let sat = fs_flash::pure_saturation(&b.eos, t, 0)
+        .map_err(|e| e.to_string())?
+        .ok_or("no saturation state at this temperature (at or above the critical temperature)")?;
+    let hl = b
+        .eos
+        .residual(t, sat.p, &[1.0], fs_thermo::RootChoice::Liquid)
+        .map_err(|e| e.to_string())?;
+    let hv = b
+        .eos
+        .residual(t, sat.p, &[1.0], fs_thermo::RootChoice::Vapour)
+        .map_err(|e| e.to_string())?;
+    let mut out = Outputs::from([
+        ("p_sat".to_string(), sat.p),
+        ("z_l".to_string(), sat.liquid.z),
+        ("z_v".to_string(), sat.vapour.z),
+        ("h_vap".to_string(), hv.h - hl.h),
+        (
+            "fugacity_residual".to_string(),
+            (sat.liquid.ln_phi[0] - sat.vapour.ln_phi[0]).abs(),
+        ),
+    ]);
+    if let Some(m) = b.mw.as_ref().and_then(|m| m.first()) {
+        out.insert("density_l".into(), m / sat.liquid.v);
+        out.insert("density_v".into(), m / sat.vapour.v);
     }
     Ok(out)
 }

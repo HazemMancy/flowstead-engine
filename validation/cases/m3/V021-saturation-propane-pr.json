@@ -1,0 +1,146 @@
+{
+  "id": "V021",
+  "part": "saturation, PR",
+  "title": "PR, Propane saturation at 300 K",
+  "milestone": 3,
+  "target": "flash.pure_saturation",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Propane",
+        "tc": 369.89,
+        "pc": 4251200.0,
+        "omega": 0.1521,
+        "molarMass": 44.0956
+      }
+    ],
+    "t": 300.0
+  },
+  "checks": [
+    {
+      "path": "p_sat",
+      "expected": 997429.8,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "z_l",
+      "expected": 0.0346656705,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "z_v",
+      "expected": 0.8152489356,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "fugacity_residual",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "convergence criterion of THERMO-DESIGN 8.6"
+    },
+    {
+      "path": "h_vap",
+      "expected": 14760.229,
+      "tol": {
+        "abs": 0.001
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "density_l",
+      "expected": 508.654,
+      "tol": {
+        "abs": 0.001
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "density_v",
+      "expected": 21.628775,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "p_sat",
+      "expected": 997682.62,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Lemmon, McLinden, Wagner (2009) via CoolProp 8.0.0 (VALIDATION V021)",
+      "tolReason": "PR vapour pressure of a nonpolar fluid: 0.5 %"
+    },
+    {
+      "path": "h_vap",
+      "expected": 14659.56,
+      "tol": {
+        "rel": 0.015
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Lemmon, McLinden, Wagner (2009) via CoolProp 8.0.0 (VALIDATION V021)",
+      "tolReason": "PR heat of vaporisation: 1.5 %"
+    },
+    {
+      "path": "density_l",
+      "expected": 489.447,
+      "tol": {
+        "rel": 0.05
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Lemmon, McLinden, Wagner (2009) via CoolProp 8.0.0 (VALIDATION V021)",
+      "tolReason": "untranslated cubic liquid density: 5 %"
+    },
+    {
+      "path": "density_v",
+      "expected": 21.62953,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Lemmon, McLinden, Wagner (2009) via CoolProp 8.0.0 (VALIDATION V021)",
+      "tolReason": "saturated vapour density: 0.5 %"
+    }
+  ]
+}

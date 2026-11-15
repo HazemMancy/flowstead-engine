@@ -1,0 +1,168 @@
+{
+  "id": "V023",
+  "part": "flash, PR",
+  "title": "PR, C1 / C2 / C3 0.80 / 0.15 / 0.05, 233.15 K, 3.0 MPa, k_ij = 0: PT flash",
+  "milestone": 3,
+  "target": "flash.pt",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      },
+      {
+        "name": "Ethane",
+        "tc": 305.322,
+        "pc": 4872200.0,
+        "omega": 0.0995,
+        "molarMass": 30.069
+      },
+      {
+        "name": "Propane",
+        "tc": 369.89,
+        "pc": 4251200.0,
+        "omega": 0.1521,
+        "molarMass": 44.0956
+      }
+    ],
+    "composition": [
+      0.8,
+      0.15,
+      0.05
+    ],
+    "state": {
+      "t": 233.15,
+      "p": 3000000.0
+    }
+  },
+  "checks": [
+    {
+      "path": "n_phases",
+      "expected": 2,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "a count"
+    },
+    {
+      "path": "beta",
+      "expected": 0.9442913843,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "x[0]",
+      "expected": 0.2903986154,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "x[1]",
+      "expected": 0.354012311,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "x[2]",
+      "expected": 0.3555890736,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "y[0]",
+      "expected": 0.8300640122,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "y[1]",
+      "expected": 0.1379642623,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "y[2]",
+      "expected": 0.0319717255,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "z_l",
+      "expected": 0.0951734073,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "z_v",
+      "expected": 0.7884913127,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "fugacity_residual",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "convergence criterion of THERMO-DESIGN 8.2"
+    }
+  ]
+}

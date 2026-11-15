@@ -1,0 +1,80 @@
+{
+  "id": "V023",
+  "part": "flash, SRK, 300 K",
+  "title": "SRK, the same feed at 300 K, 3.0 MPa: one phase, vapour",
+  "milestone": 3,
+  "target": "flash.pt",
+  "input": {
+    "model": {
+      "eos": "SRK",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      },
+      {
+        "name": "Ethane",
+        "tc": 305.322,
+        "pc": 4872200.0,
+        "omega": 0.0995,
+        "molarMass": 30.069
+      },
+      {
+        "name": "Propane",
+        "tc": 369.89,
+        "pc": 4251200.0,
+        "omega": 0.1521,
+        "molarMass": 44.0956
+      }
+    ],
+    "composition": [
+      0.8,
+      0.15,
+      0.05
+    ],
+    "state": {
+      "t": 300.0,
+      "p": 3000000.0
+    }
+  },
+  "checks": [
+    {
+      "path": "n_phases",
+      "expected": 1,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "a count"
+    },
+    {
+      "path": "vapour",
+      "expected": 1,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "a label"
+    },
+    {
+      "path": "z",
+      "expected": 0.919100074,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    }
+  ]
+}

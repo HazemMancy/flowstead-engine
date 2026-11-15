@@ -1,0 +1,372 @@
+{
+  "id": "V024",
+  "part": "run 1",
+  "title": "PR with HYSYS's constants and k_ij, C1 / C2 / C3 0.80 / 0.15 / 0.05 (H2O at zero), -40 C, 3000 kPa, against HYSYS: phase split and phase properties",
+  "milestone": 3,
+  "target": "flash.pt",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": [
+        [
+          0,
+          1,
+          0.00224
+        ],
+        [
+          0,
+          2,
+          0.00683
+        ],
+        [
+          0,
+          3,
+          0.5
+        ],
+        [
+          1,
+          2,
+          0.00126
+        ],
+        [
+          1,
+          3,
+          0.5
+        ],
+        [
+          2,
+          3,
+          0.5
+        ]
+      ],
+      "waterAlpha": "PR1980_HYSYS"
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.69900499999997,
+        "pc": 4640680.2,
+        "omega": 0.0114984,
+        "molarMass": 16.0429
+      },
+      {
+        "name": "Ethane",
+        "tc": 305.428009,
+        "pc": 4883850.1,
+        "omega": 0.0986,
+        "molarMass": 30.069901
+      },
+      {
+        "name": "Propane",
+        "tc": 369.89801,
+        "pc": 4256660.2,
+        "omega": 0.1524,
+        "molarMass": 44.097
+      },
+      {
+        "name": "Water",
+        "tc": 647.29901,
+        "pc": 22120000.0,
+        "omega": 0.34400001,
+        "molarMass": 18.0151,
+        "water": true
+      }
+    ],
+    "composition": [
+      0.8,
+      0.15,
+      0.05,
+      0.0
+    ],
+    "state": {
+      "t": 233.15,
+      "p": 3000000.0
+    },
+    "hysysIdealGas": [
+      {
+        "a": -12.98,
+        "b": 2.36459,
+        "c": -0.00213247,
+        "d": 5.6618e-06,
+        "e": -3.72476e-09,
+        "f": 8.60896e-13,
+        "g": 1.0,
+        "offset": -84928.625
+      },
+      {
+        "a": -1.7675,
+        "b": 1.1429,
+        "c": -0.0003236,
+        "d": 4.2431e-06,
+        "e": -3.39316e-09,
+        "f": 8.82096e-13,
+        "g": 1.0,
+        "offset": -96704.162
+      },
+      {
+        "a": 39.4889,
+        "b": 0.395,
+        "c": 0.00211409,
+        "d": 3.96486e-07,
+        "e": -6.67176e-10,
+        "f": 1.67936e-13,
+        "g": 1.0,
+        "offset": -119360.05
+      },
+      {
+        "a": -5.7296,
+        "b": 1.9145,
+        "c": -0.00039574,
+        "d": 8.76206e-07,
+        "e": -4.95055e-10,
+        "f": 1.03846e-13,
+        "g": 1.0,
+        "offset": -251712.49
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "beta",
+      "expected": 0.9458,
+      "tol": {
+        "abs": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "liquid_fraction",
+      "expected": 0.0542,
+      "tol": {
+        "abs": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "y[0]",
+      "expected": 0.8295,
+      "tol": {
+        "abs": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "y[1]",
+      "expected": 0.1382,
+      "tol": {
+        "abs": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "y[2]",
+      "expected": 0.0323,
+      "tol": {
+        "abs": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "x[0]",
+      "expected": 0.2852,
+      "tol": {
+        "abs": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "x[1]",
+      "expected": 0.3551,
+      "tol": {
+        "abs": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "x[2]",
+      "expected": 0.3597,
+      "tol": {
+        "abs": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "molar_mass_v",
+      "expected": 18.89,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "molar_mass_l",
+      "expected": 31.11,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "molar_density_v",
+      "expected": 1959.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "density_v",
+      "expected": 37.0,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "h_v",
+      "expected": -80870.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "h_l",
+      "expected": -105000.0,
+      "tol": {
+        "abs": 100.0
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "s_v",
+      "expected": 147.9,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "s_l",
+      "expected": 104.6,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "cp_v",
+      "expected": 48.03,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "cp_l",
+      "expected": 86.63,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "molar_mass",
+      "expected": 19.55,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "h",
+      "expected": -82180.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "s",
+      "expected": 145.6,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "cp",
+      "expected": 50.12,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    }
+  ]
+}

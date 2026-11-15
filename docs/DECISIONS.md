@@ -1118,3 +1118,63 @@ residual against the larger of 1e-15 and that f64 floor.
   (at most 12 in 20 000 cases), typed errors.
 
 **Check.** `cargo test -p fs-flash`.
+
+## D61. M3-3: the PT flash (2026-11-15, [Fable])
+
+**Built.** `fs_flash::flash_pt` (THERMO-DESIGN 8.2, 8.3) and `fs_flash::pure_saturation` (8.6):
+- Wilson or warm-start K-values, Rachford-Rice (M3-1), three successive-substitution steps and the Gibbs-energy
+  test of step 2;
+- the stability analysis (M3-2) when that test gives no proof, with K-values from its most negative trial;
+- successive substitution with dominant-eigenvalue extrapolation, then Newton minimisation of the Gibbs energy
+  in a trust region;
+- the resolution rules of step 6; the pure-component path by the saturation pressure;
+- `ThermoModel::label` added to the model interface for the label of a single phase.
+
+**Departures from the design**, written into THERMO-DESIGN 8.2 and 8.6 (as built). The ones that matter:
+1. Both phases are evaluated at their lower-Gibbs root, not "liquid root / vapour root". Forcing the largest root
+   gives a false equilibrium for liquid-liquid splits and contradicts the stability analysis.
+2. Newton carries the mole numbers of both phases. Found by the tests: with `l = z - v` a heavy component at 1e-8
+   in the light phase left the residual at 1e-9, and 1 flash in 18 000 did not converge from a poor warm start.
+3. For small steps the decrease of G is measured from the gradients (trapezoidal rule), because the difference
+   of two Gibbs energies is below their rounding. Found by the tests: a state 0.01 Pa inside a bubble point
+   (vapour fraction 6e-8, dG/RT 1e-15) did not converge.
+4. The last resort is Newton started from the unstable trial phase itself, which cannot fall back to one phase.
+5. Pure saturation decides the side of a single root by its volume against the critical volume (no spinodals).
+
+**V026 amended (reported to the owner).** "Vapour fraction monotonic along each isotherm" is physically wrong
+just above the critical temperature (retrograde region); it is now "at most one turning point". The critical
+point of the V025/V026 mixture, located with the flash alone: 374.1536 K, 9853.06 kPa. Its confirmation by the
+envelope and by Heidemann-Khalil is M3-5.
+
+**Results.**
+- Exact values, all at their stated tolerances: V021 and V022 saturation (P_sat to 1e-8 relative, Z to 1e-9,
+  heat of vaporisation, densities), V023 flash PR and SRK (1e-8), V025 (1e-8, ln phi included).
+- V024 run 1 against HYSYS: 22 of 22 checks pass, each within one unit of HYSYS's last displayed digit (phase
+  fractions, compositions, molecular weights, vapour densities, H, S, Cp of the phases and of the stream).
+- Validation suite: 60 cases, 1552 checks, 0 blocking failures (86 new checks).
+- Random mixtures: 400 in CI (2 to 8 database compounds, PR and SRK) and 70 000 more by hand on 14 seeds. Every
+  one returns a result; two-phase results satisfy material balance (1e-12), equal fugacities (1e-10), lower Gibbs
+  energy than the feed and lower-Gibbs roots; one-phase results have no negative stability trial; same bits on a
+  second run; same answer from warm starts (converged and deliberately poor K) and with the components reversed.
+- 150 binaries against a brute-force tangent-plane scan: no one-phase result where the scan finds instability.
+- Near-critical grid (441 points within 1 K and 50 kPa of the critical point): no error, no note.
+- States from 1 kPa to 0.001 Pa inside a bubble point: vapour fractions down to 5.8e-9 resolved.
+- The last-resort route alone (successive substitution switched off) reproduces V023, V025 and 300 random cases.
+- Pure saturation from Tr 0.3 to 0.999999 for four fluids, PR and SRK.
+
+**Not done here.** Overall H, S, V and the liquid density of the flash result (M3-7); V024's liquid density and
+run 2; a third phase (step 7, milestone 4). The stability analysis keeps its own acceptance rule (D59); it has
+not shown the small-step problem of item 3, so it was left unchanged.
+
+**Check.** `cargo test -p fs-flash`; `validation/REPORT.md`.
+
+## D62. Batch 2 stored: R7 and R9 (2026-11-15)
+
+**Decision.** The owner's R7 readout (58 component views) and R9 (PR k_ij) are stored raw with checksums in
+`validation/hysys/2026-11-15-batch2/`, as test references and case inputs only (D25). Nothing enters the database.
+The two stale Enthalpy Basis Offset cells (R134a ID 576, SO2) keep their transcribed value in the raw file; the
+basis rule gives the value to use, and `data/tools/test_hysys_basis.py` proves the cells are stale (they equal
+n-decane's and methanol's). The rule holds for all compounds of batches 1 and 2 to 0.006 kJ/kgmole.
+
+**Not done.** Comparison with the database, run 2 of V033/V034, k_ij work: they wait for R8 and the owner's go.
+
