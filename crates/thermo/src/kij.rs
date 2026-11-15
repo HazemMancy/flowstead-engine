@@ -10,8 +10,10 @@
 //!   Tcj)]^Zcij`, `Zcij = (Zci + Zcj) / 2`. Hydrocarbon pairs only (C1 to C10); an option.
 //! - [N88] Nishiumi, H., Arai, T., Takeuchi, K., Fluid Phase Equilib. 42 (1988) 43-62, Eqs. 17 to 19, Tables 9
 //!   and 10: `k_ij = 1 - m_ij`, `m_ij = C + D r + E r^2`, `C = c1 + c2 |wi - wj|`, `D = d1 + d2 |wi - wj|`,
-//!   `r = Vc(larger) / Vc(smaller)`. Used for the pairs with N2, CO2 or H2S. Printing errors corrected as the
-//!   owner confirmed them (D63): group 6 d1 = -0.0084; Table 9 alkene-alkene is group 2.
+//!   `r = Vc(larger) / Vc(smaller)`. Used for the pairs with N2, CO2 or H2S. Group 6 d1 = -0.0084 and Table 9
+//!   alkene-alkene = group 2 are as printed: the owner's 200 dpi reading (2026-11-15) shows the minus sign and the
+//!   "2", so the earlier "misprints" (D63) were scan quality; the values are unchanged. Tested against Tables 1
+//!   to 8 (`tests/kij_papers.rs`).
 //!
 //! Pairs no source covers get 0 and say so; water pairs wait for milestone 4 (Soreide and Whitson 1992).
 
@@ -132,7 +134,7 @@ fn group(g: u8) -> Option<Group> {
         3 => Group::Eq(1.025, 0.317, -0.0385, -0.0258, 0.0),
         4 => Group::Eq(0.823, 0.0, 0.0673, 0.0, -0.0051),
         5 => Group::Eq(0.883, 0.0, 0.0023, 0.0, 0.0),
-        // d1 printed without a clear sign; -0.0084 (owner, D63 error (a)).
+        // d1 = -0.0084 as printed (the minus sign is visible at 200 dpi; owner, 2026-11-15).
         6 => Group::Eq(0.948, 0.0, -0.0084, 0.0, 0.0),
         7 => Group::Eq(0.982, 0.0, -0.0241, 0.0, 0.0),
         8 => Group::Eq(0.907, 0.0, 0.0109, 0.0, 0.0),
@@ -171,7 +173,7 @@ pub enum NishiumiFamily {
     Acetylene,
 }
 
-/// [N88] Table 9 (symmetric), with alkene-alkene as group 2 (D63 error (b)). `None`: not covered by the paper.
+/// [N88] Table 9 (symmetric), with alkene-alkene as group 2 (as printed; owner, 2026-11-15). `None`: not covered by the paper.
 pub fn nishiumi_group(a: NishiumiFamily, b: NishiumiFamily) -> Option<u8> {
     use NishiumiFamily::*;
     let (a, b) = if a <= b { (a, b) } else { (b, a) };

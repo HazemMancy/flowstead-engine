@@ -1,5 +1,13 @@
 # Q12 checklist: the 18 compounds without critical constants
 
+**Status (owner's digest, 2026-11-15; D76):**
+- **16 of the 18 have Tc and Pc** from the papers (`data/literature/critical-constants.csv`).
+- **In the database:** methyl diethanolamine, sulfolane and carbon disulfide, with an acentric factor from each
+  paper's vapour-pressure equation.
+- **Waiting for an acentric factor:** the 13 IUPAC compounds (proposal in D76).
+- **No critical constants yet:** monoethanolamine and diethanolamine.
+- The part numbers below were confirmed by the owner from the papers. The original checklist follows, unchanged.
+
 Owner's plan (2026-11-15): the critical constants come from the IUPAC series "Vapor-Liquid Critical Properties of
 Elements and Compounds" in J. Chem. Eng. Data. **Glycols and amines first.** A compound enters the database only
 with molar mass, Tc, Pc and the acentric factor (D36). The PDFs are cited, never committed.

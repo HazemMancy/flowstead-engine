@@ -60,7 +60,10 @@ fn random_state(rng: &mut Rng, family: EosFamily) -> Result<RandomState, String>
     }
     let names: Vec<&str> = picked.iter().map(|&k| &*db[k].name).collect();
     let set = ComponentSet::from_names(Database::builtin(), &names).map_err(|e| e.to_string())?;
-    let eos = CubicEos::from_set(&set, family).map_err(|e| e.to_string())?;
+    // The identities are those of the equation of state itself. The HYSYS-parity quantum-gas constants for H2 and
+    // He (D75) are off here: their T-derivatives are taken at fixed Tc, Pc although Tc, Pc vary with T, so they
+    // are not the derivatives of the model's own H(T) by construction.
+    let eos = CubicEos::from_set_with(&set, family, false).map_err(|e| e.to_string())?;
     let mut x: Vec<f64> = (0..nc).map(|_| 0.02 + rng.uniform()).collect();
     let sum: f64 = x.iter().sum();
     for xi in &mut x {
@@ -429,6 +432,7 @@ pub fn limits(states: u32, seed: u64) -> Result<Outputs, String> {
                     family,
                     water_alpha: eos.config().water_alpha,
                     kij: fs_thermo::KijMatrix::zero(1),
+                    quantum: vec![eos.config().quantum[k]],
                 },
             )
             .map_err(e)?;

@@ -1182,7 +1182,9 @@ n-decane's and methanol's). The rule holds for all compounds of batches 1 and 2 
 ## D63. k_ij source plan (2026-11-15, [Opus]; owner's rulings of 2026-11-15 below)
 
 **Finding.** HYSYS's 66 hydrocarbon-hydrocarbon k_ij are Chueh-Prausnitz from Vc with exponent n = 1:
-k_ij = 1 - 2 (Vci Vcj)^(1/6) / (Vci^(1/3) + Vcj^(1/3)), exact to display rounding with HYSYS's Vc. The other 54
+k_ij = 1 - 2 (Vci Vcj)^(1/6) / (Vci^(1/3) + Vcj^(1/3)) with HYSYS's Vc: all within 0.05 % except two near-identical
+pairs whose k_ij is tiny, which differ by under 1e-7 absolute (wording as ruled by the owner, 2026-11-15; see the
+addendum below). The other 54
 pairs (N2, CO2, H2S, H2O) are a fixed table of unknown origin. Numbers: VALIDATION 8.7.
 
 **Proposed plan, nothing entered yet** (D48: constants are checked against the source first):
@@ -1273,6 +1275,30 @@ parity is asserted for these pairs. If wanted, R9 can be an "HYSYS table" option
 
 **Status.** Recorded; not yet in code. The k_ij entry (Chueh-Prausnitz, Gao option, Nishiumi with Tables 9 and 10,
 the tests above, `data/LITERATURE_CONSTANTS.md` rows) is a separate task after M3-7, as the owner ordered.
+
+**Addendum (owner's digest, 2026-11-15): wording and the test data of Gao and Nishiumi.**
+- **Wording (owner, 1c).** HYSYS's hydrocarbon k_ij is Chueh-Prausnitz 1967 Eq. 12 with n = 1, using HYSYS's Vc.
+  The paper's n = 3 is for paraffins and is not what HYSYS uses. Gao and Nishiumi are alternative correlations
+  with their own tests; they do not replace the HYSYS rule.
+  - Count: the owner's text says 53 of 55 R9 pairs are within 0.05 %. Counted here on the repository's R9, which
+    has 12 hydrocarbons and so 66 pairs (methane included): 64 within 0.05 %, and the other two (iC4-nC4, iC5-nC5)
+    under 1e-7 absolute. "Every digit" is not claimed. Test `chueh_prausnitz_n1_within_0_05_percent`.
+- **Gao et al. 1992, Table 1** (`validation/literature/kij/gao1992-table1.csv`, 35 systems). Eq. 8 with the
+  engine's own critical constants is asserted against the "eq.8 kij" column within 0.001.
+  - Why 0.001: the paper rounds to 4 decimals and used Reid, Prausnitz and Sherwood (1977) constants. A Zc
+    difference of 0.005 moves k by about 0.0007; the owner found 0.0005 with HYSYS's constants.
+  - Worst: +0.00072 (methane / n-heptane).
+  - The "fitted" columns are not asserted. Test `gao_1992_table_1`.
+- **Nishiumi et al. 1988, Tables 1 to 8** (`nishiumi1988-tables1-8.csv`, 150 systems). Eq. 17 with Table 10 from
+  the paper's own r and |dw|.
+  - Groups other than 4: within 0.002 (worst 0.0013, CO2 / n-decane).
+  - Group 4 (C18 to C20): within 0.01; Eq. 17 is above the printed values by up to 0.009 there, so group 4 is the
+    less exact one.
+  - Methane-ethane is printed 0.944, a misprint: Eq. 17 gives 0.9944, and 0.994 is asserted. Test
+    `nishiumi_1988_tables_1_to_8`.
+- **Correction to the earlier "errors" list.** Table 10 group 6 d1 = -0.0084 and Table 9 alkene-alkene = 2 are as
+  printed: the owner's 200 dpi reading shows the minus sign and the "2". These were scan quality, not misprints;
+  the values used are unchanged. The PR kappa typo (0.3764 for 0.37464) stands.
 
 ## D64. M3-7: stream properties and a minimal solve (2026-11-15, [Opus])
 
@@ -1770,4 +1796,122 @@ back the PT stream: temperature within 1e-6 K, vapour fraction within 1e-8 (test
 
 **Still open.** M3-9: the reference script's own tracer and published data for methane / n-butane, to give V026 an
 external reference. The three-phase check of envelope points is milestone 4.
+
+## D75. HYSYS's "Modify Tc, Pc for H2, He" identified and built; D66 finding 1 closed (owner's digest, 2026-11-15; built by [Opus])
+
+**Source.** Gunn, Chueh and Prausnitz, AIChE J. 12(5) (1966) 937-941, Eqs. 2 to 5 and Table 1; the same equations
+are restated by Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492, Eqs. 18, 19. Cited, not stored.
+- Equations: Tc = Tc0 / (1 + 21.8 / (m T)) and Pc = Pc0 / (1 + 44.2 / (m T)), m in g/mol, T in K.
+- Table 1: H2 Tc0 43.6 K, Pc0 20.2 atm; He-4 Tc0 10.47 K, Pc0 6.67 atm.
+
+**What reproduces HYSYS** (owner's fit on R8). The effective constants, HYSYS's own acentric factor (not the
+paper's 0), and Tc, Pc held constant when differentiating in T. Including dTc/dT gives an H2 slope of 2.39; plain
+PR has the wrong sign.
+
+**Built.**
+- `fs_thermo::QuantumGas { tc0, pc0, molar_mass }`, with `hydrogen()` and `helium()` from Table 1, and
+  `quantum_gas(cas, m)`.
+- `EosConfig::quantum`, per component. Where set, `a_i` and `b_i` use the effective Tc and Pc at each T, and the
+  T-derivatives are taken at fixed Tc and Pc. The component's own Tc and Pc stay for everything else (Wilson
+  K-values, phase labels).
+- **Default on** (as in HYSYS) for hydrogen and helium, as pure components and in mixtures, through
+  `CubicEos::from_set`; `from_set_with(.., false)` turns it off. The validation targets take `"quantumGases"`
+  (default true).
+
+**Tests.**
+- V038 run 1, hydrogen and helium (HYSYS's constants and acentric factor, R8 subset): the excepted status is
+  removed. 91 checks each are now blocking and pass. With plain PR, 4 blocking checks fail for each, so the test
+  separates the two models.
+- `quantum.rs`: hydrogen's residual enthalpy at 25 C, 104 kPa is -0.1118 J/mol with the effective constants
+  (HYSYS -0.11) and +0.4187 J/mol with plain PR (the wrong sign). The test also covers the limits of Eqs. 2 and 3,
+  and the default for H2 and He only.
+
+**Consequence, recorded.** With the option on, the T-derivatives of hydrogen and helium are not the derivatives of
+the model's own H(T): that is HYSYS's rule, kept for parity. The thermodynamic-identity cases V019 and V020 test the
+equation of state itself, so they run with the option off; with it on they would fail by 4 to 10 % of the residual
+derivatives.
+
+**D66 finding 1 is closed.**
+
+## D76. Q12: critical constants for 16 of the 18 gaps; three compounds enter the database; the owner's ruling (owner's digest, 2026-11-15; entered by [Opus])
+
+**Data.** `data/literature/critical-constants.csv` (Tc, Pc, Vc where given, uncertainty, table and page, grade,
+HYSYS's R7 values beside them), transcribed by the owner. Every paper is in data/SOURCES.toml (class A, journal,
+cited, not stored):
+- **IUPAC series (13 compounds):**
+  - Ambrose and Tsonopoulos 1995 (Part 2): n-C13, n-C14, n-C16, n-C20.
+  - Tsonopoulos and Ambrose 1996 (Part 6): 1,3-butadiene, acetylene.
+  - Daubert 1996 (Part 5): methylcyclopentane, methylcyclohexane.
+  - Kudchadker, Ambrose and Tsonopoulos 2001 (Part 7): EG, DEG, TEG. Very uncertain, because the glycols decompose
+    near Tc (TEG +/-30 K, +/-1 MPa).
+  - Tsonopoulos and Ambrose 2001 (Part 8): methanethiol, ethanethiol.
+- **MDEA:** VonNiederhausern, Wilson and Giles 2006, measured (741.9 +/- 2 K, 4.16 MPa +/- 2 %).
+- **Sulfolane:** Steele, Chirico, Knipmeyer and Nguyen 1997, one consistent **estimated** set (855 K, 7.29 MPa;
+  the compound decomposes). Graded estimated. Alternative recorded: VonNiederhausern 2006 extrapolates Tc
+  868.2 +/- 10 K, with an estimated Pc of 6.06 MPa.
+- **Carbon disulfide:** Seshadri, Viswanath and Kuloor 1968, selected values (552.16 K, 78.0 atm); graded single
+  source, since the primary measurements are of 1882, 1898 and 1943.
+  - Correction to the digest: its Pc of 7.903 MPa is 78.0 atm rounded. The stored value is 78.0 atm exactly,
+    7.90335 MPa. The consistency test below caught the 4.4e-5 difference.
+
+**Acentric factors.** `data/tools/q12_omega.py`, from each paper's own vapour-pressure equation at Tr = 0.7 with its
+own Tc and Pc; test `data/tools/test_q12_omega.py`.
+
+| Compound | omega | Owner's value | Check of the equation |
+|---|---|---|---|
+| MDEA | 0.628360 | 0.6284 | its fit reproduces the paper's measured points at both ends of the range |
+| Sulfolane | 0.523442 | 0.5234 | the paper prints 0.5234 |
+| CS2 | 0.117318 | 0.1173 | about 1 atm at the normal boiling point, 319.4 K |
+
+**In the database now (47 compounds).**
+- Methyl diethanolamine, sulfolane and carbon disulfide: Tc, Pc and Vc from the papers, the acentric factor as
+  above, and the molar mass from the formula (MDEA, sulfolane; `q12-formula-mass`) or NASA (CS2).
+- Generated by `generate_compounds.py` from the literature overlay, which fills only empty cells.
+- By the D66 ruling, as R7 compounds, they also carry HYSYS's heat of formation and entropy datum (whitelisted in
+  `datafile.rs`).
+- MDEA and sulfolane have no ideal-gas Cp yet: they flash, but give no enthalpy.
+
+**Check** (`crates/flash/tests/q12_compounds.rs`):
+- Each paper's equation at Tr = 0.7 equals Pc 10^-(1 + omega) from the database within 1e-5: the entered constants
+  belong together.
+- PR's own Psat there: MDEA +2.68 %, sulfolane +1.13 %, CS2 -0.10 %. This is PR's known error at high omega:
+  measured on database compounds as -0.24 % (propane), +0.74 % (n-decane), +2.97 % (ethanol) and +4.56 %
+  (propylene glycol).
+
+**Not in the database yet.** The 13 IUPAC compounds: the reviews give no acentric factor (3f below).
+Monoethanolamine and diethanolamine: no critical constants (sources the owner is collecting: Herrig 2018 for MEA,
+Kortmann 2016 or a measured source for DEA).
+
+**Owner's ruling (3e): the literature values ship, not HYSYS's.** HYSYS's are case inputs in parity tests only.
+The differences are recorded in DATA_COVERAGE:
+- TEG Pc: 1.419 against 3.3 MPa.
+- MDEA: Tc 677 against 741.9 K; omega 0.997 against 0.628.
+- Sulfolane: 818.6 K / 5.29 MPa against 855 K / 7.29 MPa.
+- n-C16: Tc 6 K lower in HYSYS. n-C20: Pc 8 % higher in HYSYS.
+- EG: 18 K / 19 % lower in HYSYS.
+
+**Propylene glycol, reviewed (reported, not changed).**
+- The database has CoolProp's Eisenbach (2021) reference equation: 674.0 K, 7.292 MPa.
+- Measured: 676.4 +/- 0.3 K, 5.941 MPa (VonNiederhausern 2000). Kudchadker 2001 recommends 676 K, 5.9 MPa.
+- Tc agrees within 2.4 K; **Pc is 23 % above the measurement**. HYSYS has Tc 625 K.
+- A mismatch between the database and a measured source: for the owner to rule before anything changes.
+
+**Acentric factors of the 13 IUPAC compounds (3f): proposal, nothing used.** The owner rules before any source is
+used; NIST, DIPPR and HYSYS values are not shipped. Proposed criteria: an open or owner-held paper with measured
+vapour pressures that bracket Tr = 0.7, fitted by the authors, with the IUPAC Tc and Pc. Candidates named from
+memory, every one **to be confirmed from the paper**:
+- n-alkanes C13 to C20: the Chirico, Nguyen, Steele and Strube series on n-alkane vapour pressures (J. Chem. Eng.
+  Data, late 1980s), and Morgan and Kobayashi's direct measurements for C10 to C28 (Fluid Phase Equilib., 1990s);
+- the glycols: the VonNiederhausern et al. flow-method papers (2000, 2006), if they include EG, DEG or TEG vapour
+  pressures, and the Steele et al. DIPPR-project papers in J. Chem. Eng. Data;
+- methylcyclopentane, methylcyclohexane, 1,3-butadiene, acetylene and the two thiols: to be found; none is
+  proposed here.
+
+**Amine densities (Part 4).** Scholz and Span, Int. J. Thermophys. 42 (2021) 70 (CC BY 4.0, class A).
+- `validation/literature/amine-density/`: MEA 140 points and DEA 120, compressed liquid, 293 to 423 K, 5 to
+  90 MPa, uncertainty about 0.1 % (k = 2).
+- Test `transcription_is_consistent`: every row's printed deviation is consistent with its densities within the
+  rounding of the three printed values.
+- Test `costald_against_scholz_span_2021` (COSTALD with the Chueh-Prausnitz 1969 correction, within 2 %) is
+  written and **ignored, with the reason**, until MEA and DEA have critical constants.
 

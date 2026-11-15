@@ -1,0 +1,4 @@
+name,cas,source_id,omega,grade,note
+Methyl diethanolamine,105-59-9,vonniederhausern-wilson-giles-2006,0.628360,single source,"omega from the paper's vapour-pressure equation (Table 7) at Tr = 0.7 (519.33 K), the bottom edge of its fitted range (519.7 to 738.4 K), with the paper's Tc and Pc (Table 2 A)"
+Sulfolane,126-33-0,steele-chirico-knipmeyer-nguyen-1997,0.523442,estimated,omega from the paper's Wagner equation (Table 5) at Tr = 0.7 with its estimated Tc and pc (the compound decomposes; one consistent estimated set; the paper prints 0.5234)
+Carbon disulfide,75-15-0,seshadri-viswanath-kuloor-1968,0.117318,single source,"omega from the paper's eq. 1 at Tr = 0.7 (386.51 K) with its selected Tc and Pc (Table I); the primary measurements are of 1882, 1898 and 1943"

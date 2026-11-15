@@ -321,6 +321,9 @@ struct CubicModel {
     /// "PR1980" (default for PR), "PR1980_HYSYS", "PR1980_PAPER" or "Soave".
     #[serde(default)]
     water_alpha: Option<String>,
+    /// Quantum-gas effective critical constants for hydrogen and helium (D75); default true, as in the engine.
+    #[serde(default)]
+    quantum_gases: Option<bool>,
 }
 
 /// A component by database name; tc, pc, omega, molarMass (kg/kmol) and water override the database (exact
@@ -431,6 +434,20 @@ fn build(inp: &CubicInput) -> Result<Built, String> {
         Some("liquid") => RootChoice::Liquid,
         Some(r) => return Err(format!("unknown root '{r}'")),
     };
+    if inp.model.quantum_gases.unwrap_or(true) {
+        for (k, c) in inp.components.iter().enumerate() {
+            let cas = match c.name.as_str() {
+                "Hydrogen" => "1333-74-0",
+                "Helium" => "7440-59-7",
+                _ => continue,
+            };
+            let m = mw
+                .as_ref()
+                .and_then(|v| v.get(k).copied())
+                .ok_or_else(|| format!("{}: the quantum-gas constants need the molar mass", c.name))?;
+            cfg.quantum[k] = fs_thermo::quantum_gas(cas, m * 1e3);
+        }
+    }
     let eos = CubicEos::new(consts, cfg).map_err(|e| e.to_string())?;
     Ok(Built { eos, set, mw, root })
 }

@@ -1121,5 +1121,20 @@ others (D66).
   prints it.
 - **Hydrogen and helium in R8** (8.9, D66 finding 1): HYSYS's modified Tc, Pc for H2, He is the likely cause.
   This stays a hypothesis, reported and not asserted, until the candidate open source (Chueh and Prausnitz,
-  I&EC Fundam. 6 (1967) 492) is checked.
+  I&EC Fundam. 6 (1967) 492) is checked. *Closed (D75):* Gunn, Chueh and Prausnitz (1966) reproduce it; V038's
+  hydrogen and helium points are asserted (8.12).
+
+### 8.12 Owner's digest of 2026-11-15: test data from the papers (D63 addendum, D75, D76)
+
+| Test | Reference | Tolerance and reason | Result |
+|---|---|---|---|
+| `kij_papers::gao_1992_table_1` | Gao et al. 1992, Table 1, eq.8 column, 35 systems | 0.001: the paper rounds to 4 decimals and used Reid, Prausnitz and Sherwood (1977) constants; a Zc difference of 0.005 moves k by 0.0007 | all pass; worst +0.00072 (methane / n-heptane) |
+| `kij_papers::nishiumi_1988_tables_1_to_8` | Nishiumi et al. 1988, Tables 1 to 8, 150 systems, from the paper's r and dw | 0.002 (groups other than 4); 0.01 for group 4, which is less exact; methane-ethane asserted at 0.994 (printed 0.944, a misprint) | all pass; worst 0.0013 and 0.0090 |
+| `kij::chueh_prausnitz_n1_within_0_05_percent` | R9, 66 hydrocarbon pairs | 0.05 % relative; the two near-identical pairs under 1e-7 absolute | 64 + 2 |
+| V038 run 1, hydrogen and helium | R8 subset, HYSYS's constants | the R8 rules (display precision) | 91 blocking checks each, all pass with the quantum-gas constants; 4 fail each with plain PR |
+| `quantum::hydrogen_residual_enthalpy_sign` | HYSYS's -0.11 J/mol at 25 C, 104 kPa (owner's R8 analysis) | 0.01 J/mol | -0.1118 (plain PR +0.4187) |
+| `q12_compounds::saturation_at_tr_0_7_against_the_papers` | each paper's vapour-pressure equation | data: 1e-5 against Pc 10^-(1+omega); model: PR within 5 % (its own error grows with omega) | MDEA +2.68 %, sulfolane +1.13 %, CS2 -0.10 % |
+| `data/tools/test_q12_omega.py` | the papers' printed points and omega | the papers' rounding | MDEA 0.62836, sulfolane 0.52344, CS2 0.11732 |
+| `amine_density::transcription_is_consistent` | Scholz and Span 2021, 260 rows | rounding of the three printed values | all consistent |
+| `amine_density::costald_against_scholz_span_2021` | the same, 293 to 423 K, 5 to 90 MPa | 2 % (COSTALD for polar liquids, Thomson et al. 1982: 2.6 %) | ignored, with its reason: MEA and DEA have no critical constants yet |
 

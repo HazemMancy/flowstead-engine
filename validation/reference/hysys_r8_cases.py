@@ -110,7 +110,9 @@ EXCEPT_DIFFERENCES = {"DEGlycol"}
 # (d) alcohols, glycols and amines at 50 kPa and above: H and Cp departures differ by 1e-4 to 1e-3.
 EXCEPT_POLAR = {"Methanol", "Ethanol", "EGlycol", "DEGlycol", "TEGlycol", "12-C3diol", "MEAmine", "DEAmine",
                 "MDEAmine"}
-EXCEPT_COMPOUNDS = {"Hydrogen", "Helium"}
+# Hydrogen and helium were excepted until D75: HYSYS applies the quantum-gas effective critical constants of Gunn,
+# Chueh and Prausnitz (1966), which the engine now does too (default on), so their points are asserted.
+EXCEPT_COMPOUNDS = set()
 EXCEPT_POINTS = {
     ("12-C3diol", "density", (200, 50.01)), ("n-C13", "cp", (275, 104.0)), ("n-C16", "density", (300, 104.0)),
     ("TEGlycol", "density", (300, 104.0)),
@@ -225,7 +227,7 @@ def main():
                            "difference of two displayed values: both half units plus 0.1 unit (R8 rules 1, 2)"})
             total["report" if excepted else "blocking"] += 1
         comp = {"name": name, "tc": c["tc"] + 273.15, "pc": c["pc"] * 1e3, "omega": c["omega"], "molarMass": c["mw"]}
-        inp = {"model": {"eos": "PR"}, "components": [comp],
+        inp = {"model": {"eos": "PR", "quantumGases": True}, "components": [comp],
                "hysysIdealGas": {k: c[k] for k in ("a", "b", "c", "d", "e", "f", "g", "offset")},
                "points": pts, "sDifferences": sd}
         if "vstar" in c and "omega_srk" in c:

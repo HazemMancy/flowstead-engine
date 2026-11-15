@@ -5,6 +5,7 @@ Update it at the end of every session.
 
 ## Now
 
+- **Owner's digest (2026-11-15, [Opus]; D63 addendum, D75, D76; branch claude/new-session-axesba):** Gao (35) and Nishiumi (150) k_ij tables asserted; H2/He quantum-gas constants built (default on), V038 H2/He now blocking and passing (D66 finding 1 closed); Q12 Tc, Pc for 16 of 18 entered, MDEA, sulfolane and CS2 in the database (47 compounds); amine densities stored, their COSTALD test pending; propylene glycol's Pc 23 % above the measurement, reported.
 - **M3-5 (2026-11-15, [Opus]; D74):** phase-envelope tracer and Heidemann-Khalil critical points. PR #12 merged
   before it (CI green on 7c23d92). V018, V023 and V025 envelopes traced end to end; their critical points agree with
   Heidemann-Khalil within 2.3e-5 K and 3.6 Pa; V026's critical point closed. Every point is checked against the PT
@@ -178,10 +179,9 @@ Update it at the end of every session.
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
   (D69), off by default; no density reference on a C7+ mixture yet.
-- **Waiting for the owner:** R12 (HYSYS, tomorrow: which water state at the alpha switch; default unchanged
-  until then, D71). The IUPAC "Vapor-Liquid Critical Properties of Elements and Compounds" papers for Q12 (the 18
-  compounds; checklist `docs/Q12_CHECKLIST.md`, glycols and amines first). Chueh and Prausnitz, I&EC Fundam. 6
-  (1967) 492-498, quantum-gas critical constants for H2, He (D66 finding 1, D70; no action until it arrives).
+- **Waiting for the owner:** R12 (HYSYS: which water state at the alpha switch; default unchanged until then,
+  D71). MEA and DEA critical constants (Herrig 2018, Kortmann 2016). A ruling on the vapour-pressure sources for
+  the 13 IUPAC compounds' acentric factors (D76, 3f). A ruling on propylene glycol's Pc (D76).
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour): settled, D58 (option offered).
@@ -350,3 +350,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | PR #11 merged. Rulings on D71 (primary below the water alpha switch, alternative kept) and D72 applied; R12 requested. |
 | 2026-11-15 | [Opus] | D73: feed streams by vapour fraction, enthalpy or entropy in solve; benchmark 02 refused (needs IAPWS-IF97). |
 | 2026-11-15 | [Opus] | PR #12 merged. M3-5 (D74): envelope tracer, Heidemann-Khalil, route 3 by the envelope; V026 closed, V040 added. Q12 checklist; IF97 to M4-6. |
+| 2026-11-15 | [Opus] | Owner's digest: Gao and Nishiumi tests; H2/He quantum-gas constants (D75); Q12 constants for 16 of 18, three compounds in the database; amine densities (D76). |

@@ -75,6 +75,10 @@ pub const OWNER_EXCEPTIONS: &[(&str, &[&str])] = &[
             "R134a",
             "Propylene glycol",
             "Nitrous oxide",
+            // D76: in the database since the owner's Q12 digest; HYSYS values by the D66 ruling (R7 compounds).
+            "Methyl diethanolamine",
+            "Carbon disulfide",
+            "Sulfolane",
         ],
     ),
     (
@@ -126,6 +130,10 @@ pub const OWNER_EXCEPTIONS: &[(&str, &[&str])] = &[
             "R134a",
             "Propylene glycol",
             "Nitrous oxide",
+            // D76: in the database since the owner's Q12 digest; HYSYS values by the D66 ruling (R7 compounds).
+            "Methyl diethanolamine",
+            "Carbon disulfide",
+            "Sulfolane",
         ],
     ),
 ];
