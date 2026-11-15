@@ -1273,3 +1273,40 @@ parity is asserted for these pairs. If wanted, R9 can be an "HYSYS table" option
 **Status.** Recorded; not yet in code. The k_ij entry (Chueh-Prausnitz, Gao option, Nishiumi with Tables 9 and 10,
 the tests above, `data/LITERATURE_CONSTANTS.md` rows) is a separate task after M3-7, as the owner ordered.
 
+## D64. M3-7: stream properties and a minimal solve (2026-11-15, [Opus])
+
+**Built.** `fs_flash::stream_props(&CubicPackage, &PtFlash) -> StreamProps { t, p, phases: [StreamPhase { label,
+fraction, mass_fraction, volume_fraction, x, props: PhaseProps }], overall: OverallProps, notes }`. Each phase is
+evaluated by the package on the root the flash used; two phases keep the flash's labels, one phase is labelled by
+the package's convention (THERMO-DESIGN 4.5). Overall values and the reporting rules are THERMO-DESIGN 4.1 and 4.2
+(`fs_thermo::overall`). Notes of the flash and of each phase appear once.
+`fs_api::contract` (serde types for the solve subset of the contract, ordered maps) and `fs_api::handle` / `solve`:
+Peng-Robinson, PR78 and SRK by alias, database compounds, the request's k_ij, COSTALD or EOS liquid density, the
+formation basis; feed streams specified by temperature and pressure. Validation: `flash.pt` takes COSTALD
+constants; new target `flash.stream`; V024 run 2 case file.
+
+**Departures, each for the owner to see.**
+1. The valve of the acceptance test is not built: it needs the PH flash, which is task M3-6 ([Fable]). Benchmark
+   05 therefore solves its feed only and reports the valve and its outlet as `not_solved`, each with its reason;
+   the solve is `failed`, never an empty success. Benchmark 05 moves to after M3-6.
+2. `solve` lives in `fs-api` for now and handles feed streams only; `fs-solver` and `fs-unitops` (milestone 6)
+   replace it. Products of units are `not_solved` with a reason.
+3. `handle` returns `{"result": ...}` or `{"error": {"code", "message"}}` so a caller can tell them apart;
+   `elapsedMs` is always 0 (a wall-clock time would make results differ between runs, ARCHITECTURE 8).
+4. A reason code `notImplemented` is added to the closed list (D20) for keys this build does not calculate yet
+   (viscosity: milestone 5; flows of a stream without a flow specification).
+5. Benchmark values recorded from the DWSIM-based engine are compared and printed, not asserted (VALIDATION 1:
+   black box, not gating). Differences: mass enthalpy (basis, D16: formation against DWSIM's ideal gas at 298.15 K),
+   density 01 +1.5 % (DWSIM's default Peneloux shift; ours none, D8), vapour fraction 03 0.94436 against 0.94604
+   (k_ij zero until D63 is entered; with HYSYS's k_ij, V024 run 2 gives 0.94606).
+
+**Finding: COSTALD pressure correction.** At V024 (233.15 K, 3 MPa, liquid C1/C2/C3) saturated COSTALD with
+HYSYS's V* and omega_SRK gives 471.357 kg/m3 (HYSYS 471.3). The engine's compressed-liquid COSTALD (Thomson,
+Brobst and Hankinson 1982, Tait form, D49) gives 476.67 (+1.1 %): the mixture's generalized saturation pressure is
+0.886 MPa, so 2.1 MPa of compression. HYSYS states "Pressure Correction: Chueh-Prausnitz Eq." (R0) and shows
+almost no correction here. Not changed: the owner rules whether a HYSYS-parity option is wanted. The V024 run 1
+checks are split: saturated COSTALD blocking (passes), compressed COSTALD reported non-blocking.
+
+**Check.** `cargo test -p fs-flash --test stream`; `cargo test -p fs-api`; `validation/REPORT.md` (V024 run 1 and
+run 2).
+

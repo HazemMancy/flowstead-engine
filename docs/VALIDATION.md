@@ -412,6 +412,12 @@ and SRK, and the stable state at 300 K), V025, and V024 run 1 (22 checks against
 compositions, molecular weights, vapour densities, H, S and Cp of each phase and of the stream; inputs read from
 the batch-1 file). All pass. Still open in V024: the liquid density (COSTALD with HYSYS's constants), the stream's
 mass density, and run 2 (database constants); they need the stream-property layer of task M3-7.
+*M3-7 (D64), 2026-11-15.* Run 1: liquid by saturated COSTALD with HYSYS's V* and omega_SRK 471.357 kg/m3 (HYSYS
+471.3), molar 15.150 kmol/m3; stream 40.20 kg/m3 and 2.056 kmol/m3: all pass, blocking. The engine's
+compressed-liquid COSTALD gives 476.67 (+1.1 %); reported non-blocking (HYSYS's pressure correction differs, D64).
+Run 2 (`V024-run2-database-stream.json`, target `flash.stream`, database constants, HYSYS's k_ij): 7 of 28 inside
+HYSYS's display tolerance, reported, not blocking (D45); vapour fraction 0.94606 against 0.9458 (section 8.5
+predicted 0.94599 from the constants), liquid density 476.35 against 471.3.
 V026 as far as the flash alone goes is the test `v026_near_critical_grid` (`crates/flash/tests/pt.rs`): the
 critical point is located with the flash itself (374.1536 K, 9853.06 kPa: where the incipient phase at the upper
 boundary changes from the less dense to the denser one); on the 21 x 21 grid 220 points are two-phase and 221
@@ -973,4 +979,12 @@ absolute). Pairs with N2, CO2, H2S: Nishiumi et al. 1988, tested against the pap
 5 to 14 within 0.002; group 4 within 0.01, every row above the table by up to 0.009, cause unexplained). No HYSYS
 parity for those pairs (N2-CO2 -0.016 against -0.020, N2-H2S 0.152 against 0.168, CO2-CH4 0.115 against 0.100).
 The PPR78 rows of the table above are superseded: PPR78 is not used.
+
+### 8.8 Flowstead benchmarks through `fs_api::solve` (2026-11-15; D64)
+
+`crates/api/tests/benchmarks.rs`. Black box (VALIDATION 1): compared and printed, not asserted. Inside the
+recorded tolerance: benchmark 01 19 of 24, 03 11 of 27. Differences: mass enthalpy everywhere (basis, D16);
+density 01 +1.5 % (DWSIM's default volume shift; this engine's default is none, D8); 03 vapour fraction 0.94436
+against 0.94604 and the compositions that follow (k_ij zero until D63 is entered). Benchmark 05 needs the PH flash
+(M3-6): its feed is solved, the valve and the outlet are reported as not solved.
 
