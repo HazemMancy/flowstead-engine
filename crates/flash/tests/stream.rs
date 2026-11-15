@@ -1,0 +1,136 @@
+//! Stream properties of a flash result (task M3-7): identities of THERMO-DESIGN 4.1 and 4.2 on database fluids.
+//!
+//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
+
+use fs_components::{ComponentSet, Database};
+use fs_flash::{FlashOptions, StreamProps, flash_pt, stream_props};
+use fs_thermo::ideal::Basis;
+use fs_thermo::{CubicEos, CubicPackage, EosFamily, LiquidDensityMethod, PhaseLabel, Prop, ReasonCode};
+
+fn package(names: &[&str]) -> CubicPackage {
+    let set = ComponentSet::from_names(Database::builtin(), names).unwrap();
+    let eos = CubicEos::from_set(&set, EosFamily::PengRobinson).unwrap();
+    CubicPackage::new(set, eos, Basis::default())
+}
+
+fn run(pkg: &CubicPackage, t: f64, p: f64, z: &[f64]) -> StreamProps {
+    let r = flash_pt(&pkg.eos, t, p, z, &FlashOptions::default()).unwrap();
+    stream_props(pkg, &r).unwrap()
+}
+
+fn close(a: f64, b: f64, rel: f64) -> bool {
+    (a - b).abs() <= rel * a.abs().max(b.abs())
+}
+
+/// Two phases: overall values are the fraction-weighted phase values (4.2); mole, mass and volume fractions each
+/// sum to one; single-phase properties are not reported for the stream (4.1); the material balance holds.
+#[test]
+fn two_phase_identities() {
+    let pkg = package(&["Methane", "Ethane", "Propane"]);
+    let z = [0.8, 0.15, 0.05];
+    let sp = run(&pkg, 233.15, 3.0e6, &z);
+    assert_eq!(sp.phases.len(), 2);
+    assert_eq!(sp.phases[0].label, PhaseLabel::Vapour);
+    assert_eq!(sp.phases[1].label, PhaseLabel::Liquid);
+    let o = &sp.overall;
+    assert_eq!(o.n_phases, 2);
+    let sum = |f: &dyn Fn(&fs_flash::StreamPhase) -> f64| sp.phases.iter().map(f).sum::<f64>();
+    assert!(close(sum(&|p| p.fraction), 1.0, 1e-14));
+    assert!(close(sum(&|p| p.mass_fraction), 1.0, 1e-14));
+    assert!(close(sum(&|p| p.volume_fraction), 1.0, 1e-14));
+    assert!(close(sum(&|p| p.fraction * p.props.h), o.h, 1e-14));
+    assert!(close(sum(&|p| p.fraction * p.props.s), o.s, 1e-14));
+    assert!(close(sum(&|p| p.fraction * p.props.cp), o.cp_mole_weighted, 1e-14));
+    assert!(close(
+        sum(&|p| p.fraction * p.props.molar_volume),
+        o.molar_volume,
+        1e-14
+    ));
+    assert!(close(o.density, o.molar_mass / o.molar_volume, 1e-14));
+    for (i, zi) in z.iter().enumerate() {
+        assert!((sum(&|p| p.fraction * p.x[i]) - zi).abs() < 1e-12);
+    }
+    for v in [&o.z, &o.speed_of_sound, &o.joule_thomson] {
+        assert_eq!(
+            *v,
+            Prop::NotApplicable {
+                code: ReasonCode::SinglePhaseProperty
+            }
+        );
+    }
+    // Z for the vapour only (4.1); the liquid gets the package's liquid density (COSTALD by default, D8).
+    assert!(matches!(sp.phases[0].props.z, Prop::Value(_)));
+    assert!(matches!(sp.phases[1].props.z, Prop::NotApplicable { .. }));
+    let l = &sp.phases[1];
+    let mut eos_pkg = pkg.clone();
+    eos_pkg.liquid_density = LiquidDensityMethod::Eos;
+    let eos_l = eos_pkg
+        .phase_props_as(233.15, 3.0e6, &l.x, fs_thermo::RootChoice::MinGibbs, PhaseLabel::Liquid)
+        .unwrap();
+    assert!(
+        l.props.molar_volume != eos_l.molar_volume,
+        "COSTALD replaces the EOS liquid volume"
+    );
+    assert!(
+        close(l.props.h, eos_l.h, 1e-14),
+        "the liquid density method changes no enthalpy"
+    );
+}
+
+/// One phase: the stream's values are the phase's, single-phase properties are reported, fractions are 1.
+#[test]
+fn one_phase_equals_its_phase() {
+    let pkg = package(&["Nitrogen", "Carbon dioxide", "Methane", "Ethane", "Propane"]);
+    let z = [0.01, 0.02, 0.88, 0.06, 0.03];
+    let sp = run(&pkg, 313.15, 7.0e6, &z);
+    assert_eq!(sp.phases.len(), 1);
+    let (ph, o) = (&sp.phases[0], &sp.overall);
+    assert_eq!(ph.label, PhaseLabel::Vapour);
+    assert_eq!((ph.fraction, ph.mass_fraction, ph.volume_fraction), (1.0, 1.0, 1.0));
+    assert_eq!((o.h, o.s, o.density), (ph.props.h, ph.props.s, ph.props.density));
+    assert_eq!(o.z, ph.props.z);
+    assert_eq!(o.speed_of_sound, ph.props.speed_of_sound);
+    assert_eq!(o.joule_thomson, ph.props.joule_thomson);
+    assert!(matches!(o.z, Prop::Value(z) if z > 0.8 && z < 1.0));
+    // Equal to evaluating the package directly at the feed, on the lower-Gibbs root the flash uses (D61).
+    let direct = pkg
+        .phase_props(313.15, 7.0e6, &z, fs_thermo::RootChoice::MinGibbs)
+        .unwrap();
+    assert_eq!(direct, ph.props);
+}
+
+/// Notes of the flash and of each phase appear once each.
+#[test]
+fn notes_are_kept_once() {
+    let pkg = package(&["Methane", "Ethane", "Propane"]);
+    let sp = run(&pkg, 233.15, 3.0e6, &[0.8, 0.15, 0.05]);
+    let mut seen = sp.notes.clone();
+    seen.sort();
+    seen.dedup();
+    assert_eq!(seen.len(), sp.notes.len());
+    for ph in &sp.phases {
+        for n in &ph.props.notes {
+            assert!(sp.notes.contains(n));
+        }
+    }
+}
+
+/// A flash result from another component list is refused, not evaluated.
+#[test]
+fn mismatched_result_is_refused() {
+    let pkg = package(&["Methane", "Ethane", "Propane"]);
+    let other = package(&["Methane", "Ethane"]);
+    let r = flash_pt(&other.eos, 233.15, 3.0e6, &[0.8, 0.2], &FlashOptions::default()).unwrap();
+    assert!(stream_props(&pkg, &r).is_err());
+}
+
+/// Same inputs, same bits.
+#[test]
+fn deterministic() {
+    let pkg = package(&["Methane", "Ethane", "Propane"]);
+    let a = run(&pkg, 233.15, 3.0e6, &[0.8, 0.15, 0.05]);
+    let b = run(&pkg, 233.15, 3.0e6, &[0.8, 0.15, 0.05]);
+    assert_eq!(a, b);
+}

@@ -41,6 +41,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("thermo.hysys_ideal_gas", thermo_hysys_ideal_gas),
     ("flash.stability", flash_stability),
     ("flash.pt", flash_pt),
+    ("flash.stream", flash_stream),
     ("flash.pure_saturation", flash_pure_saturation),
 ];
 
@@ -510,12 +511,21 @@ fn flash_stability(input: &Value) -> Result<Outputs, String> {
 /// With molar masses, per phase (`_v`, `_l`; for one phase no suffix) `molar_mass` (kg/kmol), `molar_density`
 /// (mol/m3) and `density` (kg/m3), both from the equation of state. With `hysysIdealGas`: `h`, `s`, `cp` per
 /// phase (J/mol, J/(mol K); HYSYS's basis and datum, VALIDATION 8.5), and for two phases the mole-weighted
-/// `molar_mass`, `h`, `s`, `cp` of the stream.
+/// `molar_mass`, `h`, `s`, `cp` of the stream. With `costald`, one entry per component (`vstar` in m3/kmol and
+/// `omegaSrk`, with the case's Tc and Pc; task M3-7): the liquid's `density_costald_l` (kg/m3) and
+/// `molar_density_costald_l` (mol/m3) by the engine's COSTALD rules (THERMO-DESIGN 4.4, D9), the saturated
+/// COSTALD volume alone as `density_costald_sat_l` and `molar_density_costald_sat_l`, and for two phases
+/// the stream's `density` and `molar_density` from the vapour's EOS volume and that liquid volume
+/// (THERMO-DESIGN 4.2).
 fn flash_pt(input: &Value) -> Result<Outputs, String> {
     use fs_flash::{FlashOptions, FlashPhase};
     let mut v = input.clone();
     let ig: Option<Vec<HysysIdealGas>> = match v.as_object_mut().and_then(|o| o.remove("hysysIdealGas")) {
         Some(x) => Some(serde_json::from_value(x).map_err(|e| format!("hysysIdealGas: {e}"))?),
+        None => None,
+    };
+    let costald: Option<Vec<CaseCostald>> = match v.as_object_mut().and_then(|o| o.remove("costald")) {
+        Some(x) => Some(serde_json::from_value(x).map_err(|e| format!("costald: {e}"))?),
         None => None,
     };
     let inp: CubicInput = parse(&v)?;
@@ -597,10 +607,106 @@ fn flash_pt(input: &Value) -> Result<Outputs, String> {
     }
     let pv = props(vap, "_v", &mut out)?;
     let pl = props(liq, "_l", &mut out)?;
+    if let Some(c) = &costald {
+        let consts = case_costald(&inp, c)?;
+        let (vl, _) = fs_thermo::density::liquid_volume(
+            &fs_thermo::LiquidDensityMethod::Costald(consts.clone()),
+            t,
+            p,
+            &liq.x,
+            liq.eval.v,
+        )
+        .map_err(|e| e.to_string())?;
+        let v_stream = vap.fraction * vap.eval.v + liq.fraction * vl;
+        let flat: Vec<fs_thermo::CostaldConstants> = consts.iter().flatten().copied().collect();
+        let sat = fs_thermo::density::costald_volume(t, p, &flat, &liq.x).map_err(|e| e.to_string())?;
+        out.insert("molar_density_costald_l".into(), 1.0 / vl);
+        out.insert("molar_density_costald_sat_l".into(), 1.0 / sat.v_sat);
+        if let Some(ml) = pl[0] {
+            out.insert("density_costald_sat_l".into(), ml / sat.v_sat);
+        }
+        out.insert("molar_density".into(), 1.0 / v_stream);
+        if let (Some(ml), Some(mv)) = (pl[0], pv[0]) {
+            out.insert("density_costald_l".into(), ml / vl);
+            out.insert("density".into(), (vap.fraction * mv + liq.fraction * ml) / v_stream);
+        }
+    }
     for (k, name) in ["molar_mass", "h", "s", "cp"].iter().enumerate() {
         if let (Some(a), Some(c)) = (pv[k], pl[k]) {
             let scale = if k == 0 { 1e3 } else { 1.0 };
             out.insert((*name).to_string(), scale * (vap.fraction * a + liq.fraction * c));
+        }
+    }
+    Ok(out)
+}
+
+/// Stream properties of a PT flash through the package (task M3-7; THERMO-DESIGN 4.1, 4.2): database compounds,
+/// the package's defaults (COSTALD liquid density, no volume shift, HYSYS-compatible basis, D8, D31). Input: that
+/// of `flash.pt` without `hysysIdealGas`; tc, pc, omega overrides apply to the EOS only. Outputs: `n_phases`;
+/// per phase (`_v`, `_l` for two phases, no suffix for one) `fraction`, `mass_fraction`, `volume_fraction`,
+/// `molar_mass` (kg/kmol), `molar_density` (mol/m3), `density` (kg/m3), `h`, `s`, `cp` (J/mol, J/(mol K)) and
+/// the compositions `x[i]` / `y[i]`; for the stream `stream.molar_mass`, `stream.molar_density`,
+/// `stream.density`, `stream.h`, `stream.s`, `stream.cp` (mole-weighted), and where reported (one phase)
+/// `stream.z`, `stream.speed_of_sound`, `stream.joule_thomson`.
+fn flash_stream(input: &Value) -> Result<Outputs, String> {
+    use fs_thermo::{CubicPackage, Prop};
+    let inp: CubicInput = parse(input)?;
+    if inp.root.is_some() || inp.cp0.is_some() {
+        return Err("flash.stream takes no root and no cp0".into());
+    }
+    let b = build(&inp)?;
+    let set = b.set.ok_or("flash.stream needs database compounds")?;
+    let pkg = CubicPackage::new(set, b.eos, Basis::default());
+    let (t, p) = (inp.state.t, inp.state.p);
+    let r = fs_flash::flash_pt(&pkg.eos, t, p, &inp.composition, &fs_flash::FlashOptions::default())
+        .map_err(|e| e.to_string())?;
+    let sp = fs_flash::stream_props(&pkg, &r).map_err(|e| e.to_string())?;
+    let mut out = Outputs::new();
+    out.insert("n_phases".into(), sp.phases.len() as f64);
+    let two = sp.phases.len() == 2;
+    for ph in &sp.phases {
+        let sfx = match (two, ph.label) {
+            (false, _) => "",
+            (true, fs_thermo::PhaseLabel::Vapour) => "_v",
+            (true, fs_thermo::PhaseLabel::Liquid) => "_l",
+        };
+        let q = &ph.props;
+        for (k, v) in [
+            ("fraction", ph.fraction),
+            ("mass_fraction", ph.mass_fraction),
+            ("volume_fraction", ph.volume_fraction),
+            ("molar_mass", q.molar_mass * 1e3),
+            ("molar_density", 1.0 / q.molar_volume),
+            ("density", q.density),
+            ("h", q.h),
+            ("s", q.s),
+            ("cp", q.cp),
+        ] {
+            out.insert(format!("{k}{sfx}"), v);
+        }
+        let comp = if sfx == "_v" { "y" } else { "x" };
+        for (i, xi) in ph.x.iter().enumerate() {
+            out.insert(format!("{comp}[{i}]"), *xi);
+        }
+    }
+    let o = &sp.overall;
+    for (k, v) in [
+        ("molar_mass", o.molar_mass * 1e3),
+        ("molar_density", 1.0 / o.molar_volume),
+        ("density", o.density),
+        ("h", o.h),
+        ("s", o.s),
+        ("cp", o.cp_mole_weighted),
+    ] {
+        out.insert(format!("stream.{k}"), v);
+    }
+    for (k, v) in [
+        ("z", &o.z),
+        ("speed_of_sound", &o.speed_of_sound),
+        ("joule_thomson", &o.joule_thomson),
+    ] {
+        if let Prop::Value(x) = v {
+            out.insert(format!("stream.{k}"), *x);
         }
     }
     Ok(out)
@@ -688,6 +794,38 @@ fn thermo_liquid_density(input: &Value) -> Result<Outputs, String> {
         ("density_costald".to_string(), mw / costald.molar_volume),
         ("density_eos".to_string(), mw / eos.molar_volume),
     ]))
+}
+
+/// COSTALD constants of one component given by a case: V* (m3/kmol) and the SRK acentric factor.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct CaseCostald {
+    vstar: f64,
+    omega_srk: f64,
+}
+
+/// The case's COSTALD constants with its Tc and Pc (every component must give both).
+fn case_costald(inp: &CubicInput, c: &[CaseCostald]) -> Result<Vec<Option<fs_thermo::CostaldConstants>>, String> {
+    if c.len() != inp.components.len() {
+        return Err("costald needs one entry per component".into());
+    }
+    inp.components
+        .iter()
+        .zip(c)
+        .map(|(k, c)| {
+            let (Some(tc), Some(pc)) = (k.tc, k.pc) else {
+                return Err(format!("costald: component {} needs tc and pc", k.name));
+            };
+            Ok(Some(fs_thermo::CostaldConstants {
+                tc,
+                pc,
+                vstar: c.vstar * 1e-3,
+                omega_srk: c.omega_srk,
+                estimated: false,
+                polar: false,
+            }))
+        })
+        .collect()
 }
 
 /// HYSYS's ideal-gas correlation of one compound (VALIDATION 8.4, 8.5): mass enthalpy `H = a + bT + cT^2 + dT^3

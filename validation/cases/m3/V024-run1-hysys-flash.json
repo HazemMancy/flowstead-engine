@@ -123,6 +123,24 @@
         "g": 1.0,
         "offset": -251712.49
       }
+    ],
+    "costald": [
+      {
+        "vstar": 0.09939,
+        "omegaSrk": 0.0074
+      },
+      {
+        "vstar": 0.14575,
+        "omegaSrk": 0.0983
+      },
+      {
+        "vstar": 0.20008,
+        "omegaSrk": 0.1532
+      },
+      {
+        "vstar": 0.04357,
+        "omegaSrk": -0.65442
+      }
     ]
   },
   "checks": [
@@ -362,6 +380,72 @@
       "expected": 50.12,
       "tol": {
         "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "density_costald_sat_l",
+      "expected": 471.3,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "molar_density_costald_sat_l",
+      "expected": 15150.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "density_costald_l",
+      "expected": 471.3,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed; compressed COSTALD: HYSYS's pressure correction differs (D64)"
+    },
+    {
+      "path": "molar_density_costald_l",
+      "expected": 15150.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed; compressed COSTALD: HYSYS's pressure correction differs (D64)"
+    },
+    {
+      "path": "density",
+      "expected": 40.2,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "molar_density",
+      "expected": 2056.0,
+      "tol": {
+        "abs": 1.0
       },
       "tier": "black-box",
       "blocking": true,
