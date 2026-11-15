@@ -965,3 +965,12 @@ Flash effect (reference script, PR, HYSYS constants), vapour fraction against th
 Chueh-Prausnitz with database Vc +3.8e-5, PPR78 -1.6e-3, all zero -1.7e-3 (HYSYS shows 0.9458, so only the first is
 inside display precision). Rich gas C1 to C10 at 300 K, 5 MPa: +3.0e-4, -1.0e-3, -1.4e-2. At 250 K, 8 MPa: +1.1e-3,
 +1.1e-2, -6.6e-2.
+
+**Owner's rulings (D63, 2026-11-15).** Hydrocarbon pairs: Chueh-Prausnitz, default n = 1 for HYSYS parity.
+Permanent test (with the k_ij task): every R9 hydrocarbon pair with the Vc of the R9 export, 0.1 % relative with a
+1e-6 floor; checked here on all 66 pairs, all pass (64 within 0.05 %; iC4-nC4 and iC5-nC5 differ by under 1e-7
+absolute). Pairs with N2, CO2, H2S: Nishiumi et al. 1988, tested against the paper's own tables (groups 1 to 3 and
+5 to 14 within 0.002; group 4 within 0.01, every row above the table by up to 0.009, cause unexplained). No HYSYS
+parity for those pairs (N2-CO2 -0.016 against -0.020, N2-H2S 0.152 against 0.168, CO2-CH4 0.115 against 0.100).
+The PPR78 rows of the table above are superseded: PPR78 is not used.
+
