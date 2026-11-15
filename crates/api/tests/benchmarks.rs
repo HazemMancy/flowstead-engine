@@ -148,18 +148,47 @@ fn benchmark_03_two_phase_flash() {
     compare("03", &r, &expected);
 }
 
-/// The valve needs the PH flash (M3-6): the feed is solved, the valve and its outlet are reported as not solved,
-/// each with its reason, and the solve as a whole is `failed`, not an empty success.
+/// Benchmark 05 and VALIDATION V028 (M3-6, D71): the valve by a PH flash at the outlet pressure. Identity
+/// (blocking): outlet molar enthalpy equals the inlet's within 1e-6 J/mol, molar flow conserved to 1e-12 relative.
+/// Accuracy: outlet temperature within 3 K of GERG-2008 (CoolProp 8.0.0), 290.1517 K. DWSIM's 288.0347 K is
+/// compared and printed, not asserted.
 #[test]
-fn benchmark_05_reports_what_it_cannot_solve() {
+fn benchmark_05_jt_valve() {
     let (input, expected) = bench("05-jt-valve-letdown");
     let r = solve(&input);
-    assert_eq!(r["status"], "failed");
-    assert_eq!(r["objects"]["hp"]["status"], "solved");
-    for id in ["v", "lp"] {
-        assert_eq!(r["objects"][id]["status"], "not_solved", "{id}");
-        assert!(r["objects"][id]["error"].as_str().is_some_and(|e| !e.is_empty()));
-    }
+    assert_eq!(r["status"], "converged", "{r}");
+    let (hp, v, lp) = (&r["objects"]["hp"], &r["objects"]["v"], &r["objects"]["lp"]);
+    let z = &input["flowsheet"]["objects"][0]["composition"];
+    check_stream(hp, z);
+    check_stream(lp, z);
+    assert_eq!(v["status"], "solved");
+    assert_eq!(v["properties"]["outletPressure"], 2.0e6);
+    assert_eq!(v["properties"]["pressureDrop"], 5.0e6);
+    assert_eq!(lp["properties"]["pressure"], 2.0e6);
+    let molar_h = |s: &Value| {
+        s["properties"]["massEnthalpy"].as_f64().unwrap()
+            * s["phases"]["overall"]["properties"]["molecularWeight"]
+                .as_f64()
+                .unwrap()
+            * 1e-3
+    };
+    let dh = molar_h(lp) - molar_h(hp);
+    assert!(dh.abs() < 1e-6, "outlet minus inlet molar enthalpy {dh:e} J/mol");
+    let (n_in, n_out) = (
+        hp["properties"]["molarFlow"].as_f64().unwrap(),
+        lp["properties"]["molarFlow"].as_f64().unwrap(),
+    );
+    assert!((n_out / n_in - 1.0).abs() <= 1e-12);
+    let t_out = lp["properties"]["temperature"].as_f64().unwrap();
+    println!(
+        "V028: outlet {t_out:.4} K, drop {:.3} K; GERG-2008 290.1517 K ({:+.3} K); DWSIM 288.0347 K ({:+.3} K); \
+         dH {dh:+.2e} J/mol",
+        313.15 - t_out,
+        t_out - 290.1517,
+        t_out - 288.0347
+    );
+    assert!((t_out - 290.1517).abs() <= 3.0, "{t_out}");
+    assert_eq!(lp["properties"]["vapourFraction"], 1.0);
     compare("05", &r, &expected);
 }
 

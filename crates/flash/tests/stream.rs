@@ -134,3 +134,54 @@ fn deterministic() {
     let b = run(&pkg, 233.15, 3.0e6, &[0.8, 0.15, 0.05]);
     assert_eq!(a, b);
 }
+
+/// D65 / D70 ruling 6: a single-phase liquid stream gets the default COSTALD pressure correction with its own
+/// bubble pressure (flash at vapour fraction 0). n-heptane at 25 C, 50 MPa, database constants: the density is
+/// above the saturated one, equals the correction from that bubble pressure, and carries the HYSYS-parity note,
+/// not the "no bubble pressure" note.
+#[test]
+fn single_phase_liquid_gets_the_pressure_correction() {
+    let pkg = package(&["N-heptane"]);
+    let (t, p) = (298.15, 5.0e7);
+    let sp = run(&pkg, t, p, &[1.0]);
+    assert_eq!(sp.phases.len(), 1);
+    let l = &sp.phases[0];
+    assert_eq!(l.label, PhaseLabel::Liquid);
+    let pb = fs_flash::flash_t_vf(&pkg.eos, t, 0.0, &[1.0], &fs_flash::SaturationOptions::default())
+        .unwrap()
+        .primary
+        .p;
+    let want = pkg
+        .phase_props_bubble(t, p, &[1.0], fs_thermo::RootChoice::Liquid, pb)
+        .unwrap();
+    let sat = pkg.phase_props(t, p, &[1.0], fs_thermo::RootChoice::Liquid).unwrap();
+    println!(
+        "n-heptane 25 C, 50 MPa: bubble {:.3} kPa, density {:.4} kg/m3 (saturated {:.4})",
+        pb / 1e3,
+        l.props.density,
+        sat.density
+    );
+    assert_eq!(l.props.density, want.density);
+    assert!(l.props.density > sat.density * 1.03);
+    assert!(l.props.notes.iter().any(|n| n == fs_thermo::density::NOTE_CP69_HYSYS));
+    assert!(
+        !l.props
+            .notes
+            .iter()
+            .any(|n| n == fs_thermo::density::NOTE_CP69_NO_BUBBLE)
+    );
+    // A two-phase liquid is at its bubble pressure: no correction, as before.
+    let two = run(
+        &package(&["Methane", "Ethane", "Propane"]),
+        233.15,
+        3.0e6,
+        &[0.8, 0.15, 0.05],
+    );
+    assert!(
+        two.phases[1]
+            .props
+            .notes
+            .iter()
+            .all(|n| n != fs_thermo::density::NOTE_CP69_NO_BUBBLE)
+    );
+}

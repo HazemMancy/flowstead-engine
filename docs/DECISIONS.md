@@ -1612,7 +1612,7 @@ model minus HYSYS at 10 / 50 MPa, kg/m3):
 
 **Not yet done (ruling 6).** A single-phase liquid in a stream still reports the saturated density with
 `NOTE_CP69_NO_BUBBLE`. The wiring (the bubble pressure from `flash_t_vf` in `stream_props`) follows M3-6, as in
-the order of D67.
+the order of D67. *Done in D72.*
 
 **Hydrogen and helium (D66 finding 1).** HYSYS applies modified Tc and Pc to H2 and He, which is the likely
 cause of the gaps in their residual enthalpy and density in R8.
@@ -1622,3 +1622,73 @@ cause of the gaps in their residual enthalpy and density in R8.
 - Until it is checked, finding 1 stays "reported, not asserted", with this explanation recorded as a hypothesis.
 - Once checked: an option "quantum-gas critical constants for H2, He" (default on, for HYSYS parity), tested
   against R8's H2 and He points.
+
+## D71. M3-6: PH and PS flashes, Stage A; the valve in `solve`; benchmark 05 (2026-11-15, [Opus]; tagged [Fable], run on Opus by the owner's ruling D67)
+
+**Built.**
+- `fs_flash::{flash_ph, flash_ps}(pkg, p, h or s, z, &EnergyFlashOptions) -> EnergyFlash { flash: PtFlash, value,
+  route, evaluations }`, and `flash_energy_of`. THERMO-DESIGN 8.5 Stage A: geometric bracketing (x 1.15, 20 to
+  3000 K), `safeguarded_newton` with Cp (one phase) or the secant (two phases), nested PT flashes warm-started
+  from the last two-phase K-values. Step 5 (a jump of the phase state) solves the vapour fraction at P.
+- Validation targets `flash.ph`, `flash.ps` (no longer planned): the PT flash's h or s at a state, flashed at a
+  pressure.
+- `solve` solves a valve fed by a solved stream (isenthalpic, `outletPressure` or `pressureDrop`), and its outlet
+  stream. This is a stand-in until `fs-unitops` (ARCHITECTURE 4.9).
+
+**Departures from THERMO-DESIGN 8.5 (recorded there).**
+1. Convergence: the solve runs to a 1e-9 K bracket and is accepted at |r| < 1e-7 max(1, |H|). The design's
+   alternative, 1e-9 max(1, |H|) alone, allows 2.5e-6 K on the formation basis, above V027's 1e-6 K.
+2. Pure fluid across the jump: the lever rule at the saturation state, not Brent on beta. Mixtures: Brent on beta
+   with `flash_p_vf`.
+3. Stage B (Michelsen's direct method) is not built; it is optional in the design.
+
+**Finding for the owner: the water alpha jump goes the other way.** THERMO-DESIGN 1.2 expects a PH or PS value
+inside the jump at 0.85 Tc to have no exact solution. With the shipped alphas (`PR1980`, `PR1980_HYSYS`) the
+jump is downward: water liquid at 20 MPa, H -389 J/mol and S -0.95 J/(mol K); vapour at 1 MPa, -3.7 J/mol.
+- A value inside the jump is reached on both sides of the switch, up to about 4 K away for the liquid.
+- The flash returns one of the two states, deterministically (the one its bracket finds), with the note "this is
+  one of two states". The ruled "closer side" handling stays for an upward jump.
+- **Owner's choice needed:** which of the two states is primary (proposal: the one below the switch, as for
+  D11's lower-temperature rule), or whether to report both. Test `water_alpha_jump`.
+
+**Results.**
+- **V027** (identity): 135 round-trip states of the V023, V025 and V018 fluids (28 two-phase), PH and PS. Worst
+  3.5e-9 K and 8.6e-11 in vapour fraction (limits 1e-6 K, 1e-8).
+- **Pure propane at P_sat(300 K):** vapour fractions 0, 0.25, 0.5, 0.75, 1 give 300.000000000 K and the vapour
+  fraction exact to 1e-10.
+- **V027 case files:** 24, each with dt and dvf.
+- **V028 / benchmark 05:** outlet 287.9958 K, a drop of 25.154 K.
+  - Accuracy against GERG-2008: -2.156 K (limit 3 K). PR over-predicts the Joule-Thomson coefficient, as
+    VALIDATION predicted.
+  - Against DWSIM: -0.039 K (0.5 K, non-blocking).
+  - Outlet minus inlet molar enthalpy: 0 J/mol (limit 1e-6); molar flow conserved exactly.
+  - Benchmark 05 is now `converged`, 39 of 50 inside DWSIM's tolerance. The rest is the enthalpy basis (D16)
+    and the densities (DWSIM's default volume shift, D8).
+- Unreachable specifications return `SpecNotReachable` with the reason; the same request gives the same result.
+
+**Not done.** Enthalpy and entropy specifications for a feed stream in `solve` (benchmark 02 needs vapour
+fraction, also not yet). The single-phase liquid wiring of D70 is next.
+
+## D72. The single-phase liquid gets the COSTALD pressure correction (D70 ruling 6; 2026-11-15, [Opus])
+
+**Built.**
+- `fs_flash::stream_props`, for a single-phase liquid, computes the liquid's bubble pressure at T with
+  `flash_t_vf` (vapour fraction 0) when the package's density method uses it (`CubicPackage::needs_bubble_pressure`:
+  the default COSTALD and the as-published option). It then evaluates the phase with
+  `CubicPackage::phase_props_bubble`, so the Chueh-Prausnitz 1969 correction applies with the note
+  `NOTE_CP69_HYSYS`.
+- `fs_thermo` has no flash, so the bubble pressure comes from the caller. `phase_props` alone keeps the saturated
+  density with `NOTE_CP69_NO_BUBBLE`.
+- When no bubble point exists at T, the saturated density stays, with that note and the flash's reason.
+- A liquid of a two-phase flash is unchanged: it is at its bubble pressure (ruling 5).
+- `solve` gets this through `stream_props`, and its info message names the correction.
+
+**Check.** Test `single_phase_liquid_gets_the_pressure_correction`: n-heptane at 25 C and 50 MPa, database
+constants.
+- Bubble pressure 6.203 kPa; density 718.178 kg/m3 against 678.591 saturated. HYSYS gives 717.838 with its own
+  constants (V039, where the engine matches to 0.02).
+- The density equals the correction from that bubble pressure exactly.
+- The note is the HYSYS-parity one, not "no bubble pressure".
+
+**Cost.** One flash at vapour fraction 0 per single-phase liquid stream, about 120 PT flashes with the D68 scan.
+

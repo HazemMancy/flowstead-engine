@@ -1,0 +1,77 @@
+{
+  "id": "V028",
+  "part": "PH flash of the valve outlet",
+  "title": "Lean gas of V018, 313.15 K, 7.0 MPa, isenthalpic to 2.0 MPa (Flowstead benchmark 05), PR, k_ij = 0",
+  "milestone": 3,
+  "target": "flash.ph",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Nitrogen"
+      },
+      {
+        "name": "Carbon dioxide"
+      },
+      {
+        "name": "Methane"
+      },
+      {
+        "name": "Ethane"
+      },
+      {
+        "name": "Propane"
+      }
+    ],
+    "composition": [
+      0.01,
+      0.02,
+      0.88,
+      0.06,
+      0.03
+    ],
+    "from": {
+      "t": 313.15,
+      "p": 7000000.0
+    },
+    "p": 2000000.0
+  },
+  "checks": [
+    {
+      "path": "d_spec",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "V028: outlet molar enthalpy equals the inlet's within 1e-6 J/mol"
+    },
+    {
+      "path": "t",
+      "expected": 290.1517,
+      "tol": {
+        "rel": 0.01033941900047458
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "GERG-2008 mixture model, CoolProp 8.0.0",
+      "tolReason": "3 K: PR over-predicts the Joule-Thomson coefficient of lean gas by about 10 % (V009)"
+    },
+    {
+      "path": "t",
+      "expected": 288.0347,
+      "tol": {
+        "abs": 0.5
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "DWSIM-recorded benchmark 05 (engine 0.2.0, 2026-11-09)",
+      "tolReason": "different k_ij and ideal-gas Cp sources"
+    }
+  ]
+}

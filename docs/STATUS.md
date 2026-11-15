@@ -5,6 +5,14 @@ Update it at the end of every session.
 
 ## Now
 
+- **D72 (2026-11-15, [Opus]):** a single-phase liquid stream now gets the default COSTALD pressure correction
+  from its own bubble pressure (`stream_props` -> `flash_t_vf`); n-heptane at 25 C, 50 MPa: 718.18 kg/m3 against
+  678.59 saturated (HYSYS 717.84 with its constants). This closes D70 ruling 6.
+- **M3-6 (2026-11-15, [Opus]; D71):** PH and PS flashes (Stage A); the valve in `solve`. PR #10 merged before it
+  (CI green on 110790d, runs 43727274438, 43727278619). V027 passes (worst 3.5e-9 K); V028 / benchmark 05: 287.996
+  K, -2.16 K from GERG-2008 (3 K allowed), -0.04 K from DWSIM. Finding: the water alpha jump at 0.85 Tc is
+  downward, so a PH value inside it has two solutions (THERMO-DESIGN 1.2 expected none); one is returned with a
+  note; owner to choose which is primary. Owner's ruling on Pedersen Eq. 5.6 recorded (D69, regression test).
 - **R11 (2026-11-15, [Opus]; D70, VALIDATION 8.11):** batch 3 stored. The default COSTALD pressure correction is
   ruled and no longer provisional: Chueh-Prausnitz 1969 with V*, omega_SRK and the HT79 mixture values, Ps the
   bubble pressure (HYSYS parity, identified from R11). New option: Chueh-Prausnitz 1969 as published; Thomson 1982
@@ -152,12 +160,12 @@ Update it at the end of every session.
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
-- **Not validated:** flashes other than PT; three phases. Benchmark 05 (valve: PH flash, M3-6). Benchmarks against
+- **Not validated:** three phases; the envelope (M3-5). Benchmarks against
   DWSIM are compared only (black box): 01 19 of 24, 03 11 of 27 inside the recorded tolerance; the differences are
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). V026's critical point against the envelope and Heidemann-Khalil (M3-5). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
   (D69), off by default; no density reference on a C7+ mixture yet.
-- **Waiting for the owner:** Chueh and Prausnitz (1967), quantum-gas critical constants for H2, He (D70). Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
+- **Waiting for the owner:** D71: which of the two PH / PS states inside the downward water alpha jump is primary. Chueh and Prausnitz (1967), quantum-gas critical constants for H2, He (D70). Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour): settled, D58 (option offered).
@@ -167,9 +175,7 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** (owner, 2026-11-15: no Fable credits) M3-6, PH and PS flashes (THERMO-DESIGN 8.5; unlocks the valve and
-benchmark 05); then wire the D65 default COSTALD correction for single-phase liquids (their bubble pressure from
-`flash_t_vf`); vapour-fraction specifications in `api.solve` (benchmark 02). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
+**[Opus]** (owner, 2026-11-15: no Fable credits) vapour-fraction, enthalpy and entropy specifications in `api.solve` (benchmark 02). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
 (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
@@ -217,7 +223,7 @@ benchmark 05); then wire the D65 default COSTALD correction for single-phase liq
 | M3-3 | [Fable] | **Done 2026-11-15 (D61); V026 criterion amended; V024 liquid density waits for M3-7.** PT flash (8.2, 8.3): accelerated successive substitution, Newton with trust region, resolution rules, pure-fluid path (8.6) | V021 to V025 pass; V026 near-critical grid passes |
 | M3-4 | [Fable], run on [Opus] (owner, D67) | **Done 2026-11-15 (D68); scan in place of the tracer until M3-5.** Fixed-vapour-fraction flashes (8.4) incl. multiple solutions and the "no solution" reasons | V029 passes; retrograde test fluid returns both dew points |
 | M3-5 | [Fable] | Phase envelope (section 10) with critical point, cricondenbar, cricondentherm, quality lines; Heidemann-Khalil check | V026 critical-point agreement; envelopes of the V018, V023, V025 fluids traced end to end |
-| M3-6 | [Fable], run on [Opus] (owner, D67) | PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch and the water alpha jump at 0.85 Tc (THERMO-DESIGN 1.2 rules) | V027 and V028 pass |
+| M3-6 | [Fable], run on [Opus] (owner, D67) | **Done 2026-11-15 (D71).** PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch and the water alpha jump at 0.85 Tc (THERMO-DESIGN 1.2 rules) | V027 and V028 pass |
 | M3-7 | [Opus] | **Done 2026-11-15 (D64) except the valve: benchmark 05 moves to after M3-6 (PH flash).** `flash` results to stream properties: overall and per-phase property sets, notes, `Prop` handling | benchmark 01, 03, 05 run through a minimal `api.solve` (streams and valve only): 01, 03 run; 05 feed only |
 | M3-8 | [Opus] | Determinism test and hash (ARCHITECTURE section 8), native and wasm in CI | same hash on all CI platforms |
 | M3-9 | [Opus] | Extend the reference script with an envelope tracer and critical point; fill V026's awaiting value; compare with published methane / n-butane data | values committed in VALIDATION |
@@ -320,3 +326,5 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | D69: Pedersen pages (PR78 limit 0.49, C7+ shift and correlations, Table 5.4 fluid). |
 | 2026-11-15 | [Opus] | D70: R11 stored; COSTALD pressure correction ruled (HYSYS parity), as-published option; V039 passes (982 points). |
 | 2026-11-15 | [Opus] | Owner's ruling on the sign of Pedersen Eq. 5.6 recorded (D69; regression test). |
+| 2026-11-15 | [Opus] | PR #10 merged. M3-6 (D71): flash_ph, flash_ps, the valve in solve; V027, V028 pass; benchmark 05 converged. |
+| 2026-11-15 | [Opus] | D72: single-phase liquid streams get the COSTALD pressure correction from their bubble pressure. |

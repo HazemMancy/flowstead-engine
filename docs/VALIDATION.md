@@ -444,6 +444,11 @@ Joule-Thomson coefficient of lean gas by about 10 % (V009), so a PR drop near 25
 the model's deviation. Black-box, not blocking: DWSIM-recorded outlet temperature 288.0347 K (a drop of 25.12 K),
 tolerance 0.5 K, reason "different k_ij and ideal-gas Cp sources".
 
+*M3-6 (D71), 2026-11-15:* V027 and V028 pass. V027: Rust test `v027_round_trips` (135 states, worst 3.5e-9 K and
+8.6e-11 in vapour fraction), `v027_pure_propane_jump` (300.000000000 K at every vapour fraction), and 24 case
+files `V027-*.json` (targets `flash.ph`, `flash.ps`). V028: `V028-jt-valve.json` and benchmark 05 through `solve`:
+287.9958 K, -2.156 K from GERG-2008 (3 K), -0.039 K from DWSIM (0.5 K, non-blocking), enthalpy balance exact.
+
 **V029. A trace of a heavy component and the dew point** (the owner's rule about envelope edges). Lean gas of
 V018 at 2.0 MPa, PR, k_ij = 0, with n-decane added (other components scaled). Exact, dew temperature:
 

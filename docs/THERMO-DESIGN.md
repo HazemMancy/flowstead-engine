@@ -95,6 +95,10 @@ implementation must handle, because a discontinuous `a(T)` breaks the assumption
   side that is closer in the specified property, and attach a note saying so (never report "not converged" and
   never iterate forever);
 - derivatives with respect to T are one-sided at the switch; never difference across it.
+- As built (D71): with `PR1980` and `PR1980_HYSYS` the enthalpy and entropy jump **down** at the switch (water
+  liquid at 20 MPa: -389 J/mol, -0.95 J/(mol K); vapour at 1 MPa: -3.7 J/mol). A value inside the jump is then
+  reached on both sides of the switch (up to about 4 K away for the liquid): the PH / PS flash returns one of the
+  two states, deterministically, with a note. The "no exact solution" handling above is kept for an upward jump.
 `WaterAlpha::Soave` gives the plain general form (continuous). The constants A and B are confirmed against HYSYS
 to 1e-6 in `sqrt(alpha)`; they agree with Peng and Robinson (1980) Eq. 6 (D53). The paper applies the
 form for `sqrt(Tr) < 0.85` (Tr < 0.7225), where the two branches nearly join; the switch at Tr = 0.85 here is
@@ -958,6 +962,13 @@ PS is identical with `s(T, P, z)` (monotonically increasing in `T`) and toleranc
 Round-trip requirement (validation V027): for any `(T, P, z)`, `flash_ph(P, h(T,P,z))` returns `T` within 1e-6 K
 and the same phase fractions within 1e-8, including two-phase pure fluids, where the returned temperature is the
 saturation temperature and the vapour fraction follows from the lever rule.
+
+As built (M3-6, D71): Stage A in `crates/flash/src/ph.rs` (`flash_ph`, `flash_ps`, `EnergyFlash`). Two departures.
+(1) Convergence: the T solve runs to a bracket of 1e-9 K and is accepted at `|r| < 1e-7 max(1, |H_spec|)`; the
+`1e-9 max(1, |H_spec|)` alternative alone allows 2.5e-6 K on the formation basis (|H| ~ 1e5 J/mol), above V027's
+1e-6 K. (2) Step 5 for a pure fluid uses the lever rule at the saturation state (8.6) instead of Brent on beta;
+mixtures use Brent on beta with `flash_p_vf`. The water alpha jump of 1.2 is downward with the shipped alphas, so
+a value inside it has two solutions; see 1.2 and D71. Stage B is not built.
 
 ### 8.6 Pure fluids
 

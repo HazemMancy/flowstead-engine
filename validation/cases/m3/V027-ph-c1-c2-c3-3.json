@@ -1,0 +1,58 @@
+{
+  "id": "V027",
+  "part": "flash.ph, c1-c2-c3, 160.0 K, 3e+06 Pa",
+  "title": "PH round trip: the PT flash's enthalpy at 160.0 K, 3e+06 Pa back to the same state",
+  "milestone": 3,
+  "target": "flash.ph",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Methane"
+      },
+      {
+        "name": "Ethane"
+      },
+      {
+        "name": "Propane"
+      }
+    ],
+    "composition": [
+      0.8,
+      0.15,
+      0.05
+    ],
+    "from": {
+      "t": 160.0,
+      "p": 3000000.0
+    },
+    "p": 3000000.0
+  },
+  "checks": [
+    {
+      "path": "dt",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "V027: temperature back within 1e-6 K"
+    },
+    {
+      "path": "dvf",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "V027: phase fractions back within 1e-8"
+    }
+  ]
+}

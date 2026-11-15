@@ -1,0 +1,66 @@
+{
+  "id": "V027",
+  "part": "flash.ps, lean-gas, 120.0 K, 100000 Pa",
+  "title": "PS round trip: the PT flash's entropy at 120.0 K, 100000 Pa back to the same state",
+  "milestone": 3,
+  "target": "flash.ps",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Nitrogen"
+      },
+      {
+        "name": "Carbon dioxide"
+      },
+      {
+        "name": "Methane"
+      },
+      {
+        "name": "Ethane"
+      },
+      {
+        "name": "Propane"
+      }
+    ],
+    "composition": [
+      0.01,
+      0.02,
+      0.88,
+      0.06,
+      0.03
+    ],
+    "from": {
+      "t": 120.0,
+      "p": 100000.0
+    },
+    "p": 100000.0
+  },
+  "checks": [
+    {
+      "path": "dt",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "V027: temperature back within 1e-6 K"
+    },
+    {
+      "path": "dvf",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "V027: phase fractions back within 1e-8"
+    }
+  ]
+}

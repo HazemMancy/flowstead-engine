@@ -59,7 +59,12 @@ pub fn stream_props(pkg: &CubicPackage, r: &PtFlash) -> Result<StreamProps, Flas
     let mut props = Vec::with_capacity(r.phases.len());
     for ph in &r.phases {
         let pp = if r.phases.len() == 1 {
-            pkg.phase_props(t, p, &ph.x, ph.eval.root)?
+            let pp = pkg.phase_props(t, p, &ph.x, ph.eval.root)?;
+            if pp.label == PhaseLabel::Liquid && pkg.needs_bubble_pressure() {
+                single_liquid(pkg, t, p, &ph.x, ph.eval.root, pp)?
+            } else {
+                pp
+            }
         } else {
             pkg.phase_props_as(t, p, &ph.x, ph.eval.root, ph.label)?
         };
@@ -91,4 +96,26 @@ pub fn stream_props(pkg: &CubicPackage, r: &PtFlash) -> Result<StreamProps, Flas
         overall: ov,
         notes,
     })
+}
+
+/// A single-phase liquid with the default COSTALD (D65, D70 ruling 6): its bubble pressure at T by
+/// `flash_t_vf` at vapour fraction 0, then the Chueh-Prausnitz correction from it. When no bubble point exists at
+/// T (above the mixture's critical region, for example) the saturated density stays, with the note of D65 and
+/// the reason.
+fn single_liquid(
+    pkg: &CubicPackage,
+    t: f64,
+    p: f64,
+    x: &[f64],
+    root: fs_thermo::RootChoice,
+    pp: PhaseProps,
+) -> Result<PhaseProps, FlashError> {
+    match crate::flash_t_vf(&pkg.eos, t, 0.0, x, &crate::SaturationOptions::default()) {
+        Ok(b) => Ok(pkg.phase_props_bubble(t, p, x, root, b.primary.p)?),
+        Err(e) => {
+            let mut pp = pp;
+            pp.notes.push(format!("bubble pressure of the liquid not found ({e})"));
+            Ok(pp)
+        }
+    }
 }
