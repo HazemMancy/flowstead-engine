@@ -1178,3 +1178,26 @@ n-decane's and methanol's). The rule holds for all compounds of batches 1 and 2 
 
 **Not done.** Comparison with the database, run 2 of V033/V034, k_ij work: they wait for R8 and the owner's go.
 
+## D63. k_ij source plan (2026-11-15, [Opus]; proposal, owner's rulings needed)
+
+**Finding.** HYSYS's 66 hydrocarbon-hydrocarbon k_ij are Chueh-Prausnitz from Vc with exponent n = 1:
+k_ij = 1 - 2 (Vci Vcj)^(1/6) / (Vci^(1/3) + Vcj^(1/3)), exact to display rounding with HYSYS's Vc. The other 54
+pairs (N2, CO2, H2S, H2O) are a fixed table of unknown origin. Numbers: VALIDATION 8.7.
+
+**Proposed plan, nothing entered yet** (D48: constants are checked against the source first):
+1. Hydrocarbon pairs: Chueh and Prausnitz, AIChE J. 13 (1967) (page and exact paper to be confirmed; journal equation, class A), with the
+   database's Vc. To check against the paper: the form, and the exponent (as recalled, not checked, the paper's
+   critical-temperature rule corresponds to n = 3; n = 1 is what HYSYS shows, and its source is not yet identified). With the database's Vc
+   the k_ij differ from R9 by up to 0.0019, and V024's vapour fraction by 3.8e-5. Changes DATA_SOURCES section 3,
+   where Chueh-Prausnitz is only an option and the default for missing pairs is 0.
+2. Pairs with N2, CO2, H2S: the papers already planned (Nishiumi, Arai and Takeuchi 1988; Gao et al. 1992), or the
+   PPR78 group method (Jaubert and Mutelet, Fluid Phase Equilib. 224 (2004) 285, and the papers adding CO2, N2,
+   H2S; class A). PPR78 needs a k_ij(T) form the engine does not have (`KijMatrix` is k0 + k1 T + k2 / T,
+   THERMO-DESIGN 1.4). A PPR78 table is available in `thermo` 0.6.1 (MIT), but it names no primary source, so
+   under DATA_SOURCES 5.2 its digits cannot be used until checked against the papers. The papers could not be
+   reached from this session (doi.org and sciencedirect.com are not in the network allowlist).
+3. Water pairs: Soreide and Whitson 1992, as planned, in milestone 4 (M4-5).
+
+**Not done.** No k_ij entered; no engine change. Running the `thermo` package was refused in this session; its
+table was read as text only.
+

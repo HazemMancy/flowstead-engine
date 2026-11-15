@@ -24,3 +24,6 @@ If a script changes, regenerate, update the document and say why in `docs/DECISI
 - `hysys_batch1_analysis.py`: task H-1. Peng-Robinson with HYSYS's own constants against batch 1: ideal-gas
   enthalpy and entropy datum, gas constant, water alpha function, cases V006 (b) and V024, COSTALD. Standard
   library only.
+- `kij_parity.py`: the k_ij source plan (DECISIONS D63, VALIDATION 8.7). Candidate open k_ij sources against HYSYS
+  R9: Chueh-Prausnitz from Vc, and optionally PPR78 from a `thermo` 0.6.1 table read as text (unverified). Output of
+  2026-11-15 in `kij_parity_output.txt`. Standard library only.
