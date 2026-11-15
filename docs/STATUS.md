@@ -5,6 +5,13 @@ Update it at the end of every session.
 
 ## Now
 
+- **D73 (2026-11-15, [Opus]):** feed streams in `solve` by P or T with vapour fraction, or P with mass enthalpy
+  or entropy. Benchmark 02 needs IAPWS-IF97 (milestone 4) and is refused with that reason; its streams with PR
+  give Tsat 373.063 K (steam tables 373.124) and latent heat +0.85 %.
+- **Owner's rulings on D71 and D72 applied (2026-11-15, [Opus]):** PR #11 merged (CI green on 1e23a17, runs
+  43728519483, 43728523737). Water alpha jump: the primary state is the one below the switch, the other is kept as
+  `EnergyFlash::alternative`, with a note (PH and PS, liquid at 20 MPa and vapour at 1 MPa, tested). R12 (HYSYS
+  check of which state HYSYS returns) added to HYSYS_REQUESTS. THERMO-DESIGN 1.2 corrected. D72 approved.
 - **D72 (2026-11-15, [Opus]):** a single-phase liquid stream now gets the default COSTALD pressure correction
   from its own bubble pressure (`stream_props` -> `flash_t_vf`); n-heptane at 25 C, 50 MPa: 718.18 kg/m3 against
   678.59 saturated (HYSYS 717.84 with its constants). This closes D70 ruling 6.
@@ -165,7 +172,7 @@ Update it at the end of every session.
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). V026's critical point against the envelope and Heidemann-Khalil (M3-5). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
   (D69), off by default; no density reference on a C7+ mixture yet.
-- **Waiting for the owner:** D71: which of the two PH / PS states inside the downward water alpha jump is primary. Chueh and Prausnitz (1967), quantum-gas critical constants for H2, He (D70). Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
+- **Waiting for the owner:** R12 (HYSYS: which water state at the alpha switch). Chueh and Prausnitz (1967), quantum-gas critical constants for H2, He (D70). Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour): settled, D58 (option offered).
@@ -175,7 +182,7 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** (owner, 2026-11-15: no Fable credits) vapour-fraction, enthalpy and entropy specifications in `api.solve` (benchmark 02). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
+**[Opus]** (owner, 2026-11-15: no Fable credits) M3-5 (phase envelope tracer, THERMO-DESIGN 10; replaces the D68 scan and closes V026's critical point), unless the owner orders otherwise. Benchmark 02 waits for IAPWS-IF97 (milestone 4). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
 (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
@@ -328,3 +335,5 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | Owner's ruling on the sign of Pedersen Eq. 5.6 recorded (D69; regression test). |
 | 2026-11-15 | [Opus] | PR #10 merged. M3-6 (D71): flash_ph, flash_ps, the valve in solve; V027, V028 pass; benchmark 05 converged. |
 | 2026-11-15 | [Opus] | D72: single-phase liquid streams get the COSTALD pressure correction from their bubble pressure. |
+| 2026-11-15 | [Opus] | PR #11 merged. Rulings on D71 (primary below the water alpha switch, alternative kept) and D72 applied; R12 requested. |
+| 2026-11-15 | [Opus] | D73: feed streams by vapour fraction, enthalpy or entropy in solve; benchmark 02 refused (needs IAPWS-IF97). |

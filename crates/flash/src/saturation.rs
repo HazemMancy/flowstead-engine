@@ -717,3 +717,43 @@ pub fn flash_t_vf(
     }
     solve(model, z, vf, Fixed::Temperature(t), o)
 }
+
+/// A saturation point as a PT-flash result (for `stream_props`; D73): the vapour (`y`, fraction vf) and the liquid
+/// (`x`, fraction 1 - vf). At vf = 0 or 1 only the bulk phase is kept, so a bubble-point stream is one liquid and
+/// a dew-point stream one vapour.
+pub fn saturation_state(model: &dyn ThermoModel, s: &SaturationPoint) -> Result<crate::PtFlash, FlashError> {
+    let mut phases = Vec::with_capacity(2);
+    if s.vf > 0.0 {
+        phases.push(crate::FlashPhase {
+            label: PhaseLabel::Vapour,
+            fraction: s.vf,
+            x: s.y.clone(),
+            eval: model.eval(s.t, s.p, &s.y, RootChoice::Vapour)?,
+        });
+    }
+    if s.vf < 1.0 {
+        phases.push(crate::FlashPhase {
+            label: PhaseLabel::Liquid,
+            fraction: 1.0 - s.vf,
+            x: s.x.clone(),
+            eval: model.eval(s.t, s.p, &s.x, RootChoice::Liquid)?,
+        });
+    }
+    let pure = s.x.iter().filter(|&&v| v > 0.0).count() == 1;
+    Ok(crate::PtFlash {
+        t: s.t,
+        p: s.p,
+        beta: s.vf,
+        phases,
+        diagnostics: crate::FlashDiagnostics {
+            route: if pure { crate::Route::Pure } else { crate::Route::Newton },
+            ss_iterations: 0,
+            dem_extrapolations: 0,
+            newton_iterations: s.iterations as usize,
+            residual: 0.0,
+            dg: 0.0,
+            stability: None,
+        },
+        notes: Vec::new(),
+    })
+}

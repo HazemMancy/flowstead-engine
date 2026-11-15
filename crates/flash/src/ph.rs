@@ -13,8 +13,9 @@
 //!
 //! The water alpha switch at 0.85 Tc (THERMO-DESIGN 1.2) makes the property jump with no change of phase. Upward
 //! (as 1.2 expected), a value inside it has no exact solution: the side closer in the property is returned, with
-//! a note. With the shipped alphas the jump is downward (D71): a value inside it is reached on both sides, the
-//! solve returns one of the two states, and a note says so.
+//! a note. With the shipped alphas the jump is downward (D71): a value inside it is reached on both sides. Both
+//! are solved for; the primary is the state below the switch (D11's lower-temperature rule, owner's ruling), the
+//! other is `EnergyFlash::alternative`, and a note names the switch, both temperatures and the gap.
 //!
 //! Convergence (a departure from the letter of 8.5, D71): the solve runs until the bracket is narrower than 1e-9 K
 //! (Newton converges quadratically, so this costs one or two extra flashes), and the result is accepted when
@@ -110,6 +111,20 @@ pub struct EnergyFlash {
     pub route: EnergyRoute,
     /// PT flashes evaluated in the temperature solve.
     pub evaluations: u32,
+    /// The other state with the specified value, when there are two (inside the downward jump at the water alpha
+    /// switch, D71): never a second primary answer, kept so it is not dropped silently.
+    pub alternative: Option<AlternativeState>,
+}
+
+/// The second state of a PH or PS flash with two solutions (owner's ruling on D71).
+#[derive(Debug, Clone, PartialEq)]
+pub struct AlternativeState {
+    /// K.
+    pub t: f64,
+    pub vapour_fraction: f64,
+    /// The specified property at it.
+    pub value: f64,
+    pub flash: PtFlash,
 }
 
 /// PH flash (THERMO-DESIGN 8.5): `p` Pa, `h` J/mol, `z` the feed.
@@ -237,60 +252,11 @@ fn flash_energy(
     if r0 == 0.0 {
         return Ok(done(f0, target, EnergyRoute::Temperature, sv.evaluations));
     }
-    let up = r0 < 0.0;
-    let (mut ta, mut ra) = (t0, r0);
-    let (lo, hi) = loop {
-        if (up && ta >= T_MAX) || (!up && ta <= T_MIN) {
-            return Err(FlashError::SpecNotReachable {
-                spec: spec.name(),
-                value: target,
-                reason: format!(
-                    "the specified {} is {} that of the fluid at {} K",
-                    spec.name(),
-                    if up { "above" } else { "below" },
-                    if up { T_MAX } else { T_MIN }
-                ),
-            });
-        }
-        let tb = if up {
-            (ta * STEP).min(T_MAX)
-        } else {
-            (ta / STEP).max(T_MIN)
-        };
-        let (rb, _, _) = sv.residual(tb)?;
-        if rb == 0.0 || (rb > 0.0) != (ra > 0.0) {
-            break if up { (ta, tb) } else { (tb, ta) };
-        }
-        (ta, ra) = (tb, rb);
-    };
-
-    // Steps 3, 4: safeguarded Newton on the bracket.
-    let x0 = 0.5 * (lo + hi);
-    let tol = RootTol {
-        x_abs: T_TOL,
-        x_rel: 0.0,
-        f_abs: 0.0,
-    };
-    let root = safeguarded_newton(|t| sv.residual(t).map(|(r, d, _)| (r, d)), x0, lo, hi, tol, o.max_iter);
-    let mut closed = true;
-    let t = match root {
-        Ok(r) => r.x,
-        Err(RootError::MaxIterations { best }) => {
-            closed = false;
-            best.x
-        }
-        Err(RootError::Function { error: Some(e), .. }) => return Err(e),
-        Err(_) => {
-            return Err(FlashError::NotConverged {
-                what: "PH/PS flash: temperature solve",
-                iterations: o.max_iter,
-            });
-        }
-    };
-    let (r, _, mut f) = sv.residual(t)?;
+    let (t, closed) = solve_t(&mut sv, t0, r0, T_MIN, T_MAX)?;
+    let (r, _, f) = sv.residual(t)?;
     if r.abs() < R_TOL * scale {
-        if let Some(n) = water_jump_note(&mut sv, spec)? {
-            f.notes.push(n);
+        if let Some(two) = water_two_states(&mut sv, spec)? {
+            return Ok(two);
         }
         return Ok(done(f, target + r, EnergyRoute::Temperature, sv.evaluations));
     }
@@ -328,6 +294,63 @@ fn flash_energy(
     across_jump(pkg, p, spec, z, evaluations)
 }
 
+/// Steps 2 to 4 from `(t0, r0)` within `[t_lo, t_hi]`: geometric bracketing towards the sign change, then the
+/// safeguarded Newton. Returns the temperature and whether the bracket closed (false: iteration limit).
+fn solve_t(sv: &mut Solver<'_>, t0: f64, r0: f64, t_lo: f64, t_hi: f64) -> Result<(f64, bool), FlashError> {
+    let spec = sv.spec;
+    let target = spec.value();
+    let up = r0 < 0.0;
+    let (mut ta, mut ra) = (t0, r0);
+    let (lo, hi) = loop {
+        if (up && ta >= t_hi) || (!up && ta <= t_lo) {
+            return Err(FlashError::SpecNotReachable {
+                spec: spec.name(),
+                value: target,
+                reason: format!(
+                    "the specified {} is {} that of the fluid at {} K",
+                    spec.name(),
+                    if up { "above" } else { "below" },
+                    if up { t_hi } else { t_lo }
+                ),
+            });
+        }
+        let tb = if up {
+            (ta * STEP).min(t_hi)
+        } else {
+            (ta / STEP).max(t_lo)
+        };
+        let (rb, _, _) = sv.residual(tb)?;
+        if rb == 0.0 || (rb > 0.0) != (ra > 0.0) {
+            break if up { (ta, tb) } else { (tb, ta) };
+        }
+        (ta, ra) = (tb, rb);
+    };
+    let tol = RootTol {
+        x_abs: T_TOL,
+        x_rel: 0.0,
+        f_abs: 0.0,
+    };
+    let max_iter = sv.o.max_iter;
+    sv.last = None;
+    let root = safeguarded_newton(
+        |t| sv.residual(t).map(|(r, d, _)| (r, d)),
+        0.5 * (lo + hi),
+        lo,
+        hi,
+        tol,
+        max_iter,
+    );
+    match root {
+        Ok(r) => Ok((r.x, true)),
+        Err(RootError::MaxIterations { best }) => Ok((best.x, false)),
+        Err(RootError::Function { error: Some(e), .. }) => Err(e),
+        Err(_) => Err(FlashError::NotConverged {
+            what: "PH/PS flash: temperature solve",
+            iterations: max_iter,
+        }),
+    }
+}
+
 /// Temperatures of the water alpha switch (THERMO-DESIGN 1.2) for the water components present.
 fn water_switches(pkg: &CubicPackage, z: &[f64]) -> Vec<f64> {
     let eos = &pkg.eos;
@@ -343,24 +366,61 @@ fn water_switches(pkg: &CubicPackage, z: &[f64]) -> Vec<f64> {
         .collect()
 }
 
-/// A note when the specified value lies inside a downward jump of the property at the water alpha switch: the
-/// property then takes it on both sides of the switch, and the result is one of two states (D71; THERMO-DESIGN
-/// 1.2 expected an upward jump, with no solution).
-fn water_jump_note(sv: &mut Solver<'_>, spec: EnergySpec) -> Result<Option<String>, FlashError> {
+/// Owner's ruling on D71: when the specified value lies inside the downward jump of the property at a water
+/// alpha switch it is reached on both sides. Both states are solved for; the primary is the one below the switch
+/// (D11's lower-temperature rule), the other is kept as `alternative`, and a note names the switch, both
+/// temperatures and the gap. `None` when the value is not inside such a jump.
+fn water_two_states(sv: &mut Solver<'_>, spec: EnergySpec) -> Result<Option<EnergyFlash>, FlashError> {
     let target = spec.value();
+    let scale = target.abs().max(1.0);
     for tsw in water_switches(sv.pkg, sv.z) {
-        let below = sv.flash(tsw * (1.0 - 1e-12))?;
-        let above = sv.flash(tsw * (1.0 + 1e-12))?;
-        let (vb, _) = flash_energy_of(sv.pkg, &below, spec)?;
-        let (va, _) = flash_energy_of(sv.pkg, &above, spec)?;
-        if va < target && target < vb {
-            return Ok(Some(format!(
-                "PH/PS flash: the {} drops by {:.6e} at the water alpha switch ({tsw:.4} K, THERMO-DESIGN 1.2), so \
-                 the specified value is reached on both sides of it; this is one of two states (D71)",
-                spec.name(),
-                vb - va
-            )));
+        let (t_b, t_a) = (tsw * (1.0 - 1e-12), tsw * (1.0 + 1e-12));
+        let (rb, _, _) = sv.residual(t_b)?;
+        let (ra, _, _) = sv.residual(t_a)?;
+        if !(ra < 0.0 && rb > 0.0) {
+            continue;
         }
+        let mut state = |t0: f64, r0: f64, lo: f64, hi: f64| -> Result<Option<(PtFlash, f64)>, FlashError> {
+            let (t, closed) = solve_t(sv, t0, r0, lo, hi)?;
+            let (r, _, f) = sv.residual(t)?;
+            Ok((closed && r.abs() < R_TOL * scale).then_some((f, target + r)))
+        };
+        let (Some((mut lo_f, lo_v)), Some((hi_f, hi_v))) = (state(t_b, rb, T_MIN, t_b)?, state(t_a, ra, t_a, T_MAX)?)
+        else {
+            continue;
+        };
+        let vf = |f: &PtFlash| -> f64 {
+            f.phases
+                .iter()
+                .filter(|ph| ph.label == PhaseLabel::Vapour)
+                .map(|ph| ph.fraction)
+                .fold(0.0, |a, b| a + b)
+        };
+        lo_f.notes.push(format!(
+            "PH/PS flash: the {} drops by {:.6e} at the water alpha switch ({tsw:.4} K, THERMO-DESIGN 1.2), so two \
+             states have the specified value: {:.6} K (vapour fraction {:.8}), returned as primary by the \
+             lower-temperature rule (D11, owner's ruling on D71), and {:.6} K (vapour fraction {:.8}), the \
+             alternative",
+            spec.name(),
+            rb - ra,
+            lo_f.t,
+            vf(&lo_f),
+            hi_f.t,
+            vf(&hi_f)
+        ));
+        let alternative = Some(AlternativeState {
+            t: hi_f.t,
+            vapour_fraction: vf(&hi_f),
+            value: hi_v,
+            flash: hi_f,
+        });
+        return Ok(Some(EnergyFlash {
+            flash: lo_f,
+            value: lo_v,
+            route: EnergyRoute::Temperature,
+            evaluations: sv.evaluations,
+            alternative,
+        }));
     }
     Ok(None)
 }
@@ -371,6 +431,7 @@ fn done(flash: PtFlash, value: f64, route: EnergyRoute, evaluations: u32) -> Ene
         value,
         route,
         evaluations,
+        alternative: None,
     }
 }
 
@@ -469,5 +530,6 @@ fn across_jump(
         value,
         route: EnergyRoute::VapourFraction,
         evaluations,
+        alternative: None,
     })
 }

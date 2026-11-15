@@ -135,6 +135,69 @@ fn benchmark_01_single_phase_gas() {
     assert!(ok > 0 && n > 0);
 }
 
+/// Benchmark 02 (D73) asks for Steam Tables (IAPWS-IF97), milestone 4: refused with the reason. Its two streams
+/// (pure water at 1 atm, vapour fraction 0 and 1) with Peng-Robinson instead test the vapour-fraction
+/// specification: one saturation temperature, only the bulk phase reported. Compared with DWSIM's steam-table
+/// numbers and printed, not asserted.
+#[test]
+fn benchmark_02_dew_bubble_point() {
+    let (input, expected) = bench("02-dew-bubble-point");
+    let doc: Value = serde_json::from_str(&fs_api::handle("solve", &input["flowsheet"].to_string())).unwrap();
+    assert_eq!(doc["result"]["status"], "invalid");
+    assert!(doc.to_string().contains("IAPWS-IF97"));
+    let mut pr = input.clone();
+    pr["flowsheet"]["propertyPackage"] = "Peng-Robinson (PR)".into();
+    let r = solve(&pr);
+    assert_eq!(r["status"], "converged", "{r}");
+    let (b, d) = (&r["objects"]["bubble"], &r["objects"]["dew"]);
+    for (s, vf, phase, absent) in [(b, 0.0, "liquid1", "vapour"), (d, 1.0, "vapour", "liquid1")] {
+        check_stream(s, &input["flowsheet"]["objects"][0]["composition"]);
+        assert_eq!(s["properties"]["vapourFraction"], vf);
+        assert_eq!(s["properties"]["pressure"], 101_325.0);
+        assert!(
+            s["phases"].get(phase).is_some() && s["phases"].get(absent).is_none(),
+            "{s}"
+        );
+    }
+    let t = |s: &Value| s["properties"]["temperature"].as_f64().unwrap();
+    assert_eq!(t(b), t(d));
+    let h = |s: &Value| s["properties"]["massEnthalpy"].as_f64().unwrap();
+    println!(
+        "02 with PR: Tsat {:.4} K (steam tables 373.1243); latent heat {:.1} kJ/kg (steam tables 2256.5)",
+        t(b),
+        (h(d) - h(b)) / 1e3
+    );
+    compare("02 (PR in place of IAPWS-IF97)", &r, &expected);
+}
+
+/// D73: a feed stream given by pressure and mass enthalpy (or entropy) is the PH (PS) flash of that state: the
+/// stream of benchmark 03 given by T, P and by P with its own enthalpy or entropy is the same stream.
+#[test]
+fn feed_by_enthalpy_or_entropy() {
+    let (input, _) = bench("03-two-phase-flash");
+    let base = solve(&input);
+    let feed = &base["objects"]["feed"];
+    let t = feed["properties"]["temperature"].as_f64().unwrap();
+    for key in ["massEnthalpy", "massEntropy"] {
+        let value = if key == "massEnthalpy" {
+            feed["properties"]["massEnthalpy"].as_f64().unwrap()
+        } else {
+            feed["phases"]["overall"]["properties"]["massEntropy"].as_f64().unwrap()
+        };
+        let mut f = input.clone();
+        let specs = f["flowsheet"]["objects"][0]["specs"].as_object_mut().unwrap();
+        specs.remove("temperature");
+        specs.insert(key.into(), serde_json::json!({"si": value}));
+        let r = solve(&f);
+        assert_eq!(r["status"], "converged", "{r}");
+        let g = &r["objects"]["feed"];
+        let dt = g["properties"]["temperature"].as_f64().unwrap() - t;
+        let dvf = g["properties"]["vapourFraction"].as_f64().unwrap()
+            - feed["properties"]["vapourFraction"].as_f64().unwrap();
+        assert!(dt.abs() < 1e-6 && dvf.abs() < 1e-8, "{key}: dT {dt}, dvf {dvf}");
+    }
+}
+
 #[test]
 fn benchmark_03_two_phase_flash() {
     let (input, expected) = bench("03-two-phase-flash");

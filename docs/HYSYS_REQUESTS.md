@@ -157,6 +157,34 @@ for the milestone 3 and 4 cases; hydrate temperatures.
   - Stored in `validation/hysys/2026-11-15-batch3/`; the fluid-package settings are in its README.
   - Case B's bubble pressure in the engine is 75.47 kPa.
 
+### R12. Water at the alpha switch: which of two PH states HYSYS returns (open; DECISIONS D71)
+
+- **Why:** with the water alpha switch at Tr = 0.85, liquid water's enthalpy drops at the switch, so an enthalpy
+  inside the drop is reached at two temperatures, one either side. The engine returns the lower one (owner's
+  ruling on D71). This asks which one HYSYS returns. Test reference only (D25).
+- **Settings:** as R11 (Peng-Robinson, PR options HYSYS, HYSYS's own water). 8 significant figures.
+- **Part 1, the jump.** Pure water stream at **20,000 kPa**, specified by temperature. Read the **molar enthalpy**
+  (kJ/kgmole) at each temperature:
+
+  | T [C] | T [K] | Engine with HYSYS's constants and polynomial, kJ/kgmole |
+  |---|---|---|
+  | 267.00 | 540.15 | -265621.10 |
+  | 272.00 | 545.15 | -265073.23 |
+  | 277.00 | 550.15 | -264509.93 |
+  | 277.10 | 550.25 | -264925.37 |
+  | 282.00 | 555.15 | -264316.21 |
+  | 287.00 | 560.15 | -263669.76 |
+
+  The switch is at 0.85 Tc = 550.2042 K (277.0542 C), so 277.00 and 277.10 C bracket it. The engine's jump there
+  is -427.23 kJ/kgmole: -264503.74 just below, -264930.97 just above.
+- **Part 2, the PH case.** The same stream specified by **pressure 20,000 kPa and molar enthalpy -264717.36
+  kJ/kgmole** (the middle of the jump). Read back **temperature** and **vapour fraction** (8 figures).
+  - Engine with HYSYS's constants: two states, **548.32597 K (275.17597 C)**, the primary, and **551.94311 K
+    (278.79311 C)**, vapour fraction 0 both.
+  - If HYSYS returns the upper state, the owner rules again; the default is not changed before that.
+- **Engine inputs used** (validation target `thermo.hysys_pure_grid`): HYSYS's water Tc 647.29901 K, Pc 22,120 kPa,
+  omega 0.34400001, MW 18.0151, ideal-gas polynomial and offset of batch 1 (case V033), alpha `PR1980_HYSYS`.
+
 ## Received
 
 | Date | What | Recorded in |

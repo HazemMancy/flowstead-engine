@@ -13,13 +13,16 @@ pub mod saturation;
 pub mod stability;
 pub mod stream;
 
-pub use ph::{EnergyFlash, EnergyFlashOptions, EnergyRoute, EnergySpec, flash_energy_of, flash_ph, flash_ps};
+pub use ph::{
+    AlternativeState, EnergyFlash, EnergyFlashOptions, EnergyRoute, EnergySpec, flash_energy_of, flash_ph, flash_ps,
+};
 pub use pt::{FlashDiagnostics, FlashOptions, FlashPhase, PtFlash, PureSaturation, Route, flash_pt, pure_saturation};
 pub use rachford_rice::{
     Formulation, RachfordRice, RachfordRiceOptions, RachfordRiceSolution, rachford_rice, rachford_rice_f,
 };
 pub use saturation::{
-    Fixed, SatRoute, SaturationOptions, SaturationPoint, SaturationResult, flash_p_vf, flash_t_vf, scan_range,
+    Fixed, SatRoute, SaturationOptions, SaturationPoint, SaturationResult, flash_p_vf, flash_t_vf, saturation_state,
+    scan_range,
 };
 pub use stability::{
     StabilityAnalysis, StabilityOptions, StabilityVerdict, TrialOutcome, TrialReport, TrialStart, UnstableTrial,

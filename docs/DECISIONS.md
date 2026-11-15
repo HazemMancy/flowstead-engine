@@ -1648,8 +1648,7 @@ jump is downward: water liquid at 20 MPa, H -389 J/mol and S -0.95 J/(mol K); va
 - A value inside the jump is reached on both sides of the switch, up to about 4 K away for the liquid.
 - The flash returns one of the two states, deterministically (the one its bracket finds), with the note "this is
   one of two states". The ruled "closer side" handling stays for an upward jump.
-- **Owner's choice needed:** which of the two states is primary (proposal: the one below the switch, as for
-  D11's lower-temperature rule), or whether to report both. Test `water_alpha_jump`.
+- **Ruled (owner, 2026-11-15; see the end of this entry).** The primary state is the one below the switch.
 
 **Results.**
 - **V027** (identity): 135 round-trip states of the V023, V025 and V018 fluids (28 two-phase), PH and PS. Worst
@@ -1691,4 +1690,52 @@ constants.
 - The note is the HYSYS-parity one, not "no bubble pressure".
 
 **Cost.** One flash at vapour fraction 0 per single-phase liquid stream, about 120 PT flashes with the D68 scan.
+
+**Owner's ruling on the two states (2026-11-15; applies D11's lower-temperature rule).**
+- Context accepted: THERMO-DESIGN 1.2 is corrected (it assumed an upward jump and no solution).
+- The primary state is the one below the switch, deterministic; the same input gives the same result.
+- The other state is never dropped silently. The result carries a note naming the switch, both temperatures
+  and the gap, and the alternative's T and vapour fraction are in `EnergyFlash::alternative`
+  (`AlternativeState { t, vapour_fraction, value, flash }`). Never two primary answers.
+- HYSYS check: R12 (HYSYS_REQUESTS, batch 3). If HYSYS returns the upper state, the owner rules again; the default
+  is not changed before that.
+
+**Built.** When the converged value lies inside a downward jump, both states are solved explicitly: below, from the
+switch downwards; above, from the switch upwards. Test `water_alpha_jump`, PH and PS, liquid at 20 MPa and
+vapour at 1 MPa, specification in the middle of the jump (engine's database constants):
+
+| State | Gap | Primary, K | Alternative, K |
+|---|---|---|---|
+| Liquid 20 MPa, H | 389.26 J/mol | 548.097236 | 551.855657 |
+| Liquid 20 MPa, S | 0.95478 J/(mol K) | 547.425243 | 552.495095 |
+| Vapour 1 MPa, H | 3.7363 J/mol | 549.981044 | 550.082108 |
+| Vapour 1 MPa, S | 0.0091508 J/(mol K) | 549.963500 | 550.099644 |
+
+Each state reproduces the specification, the note names 550.03 K and both temperatures, and a second run is
+equal bit for bit. The ruled "closer side" handling stays for an upward jump.
+
+**D72 approved (owner, 2026-11-15).** The cost of one bubble-point calculation per single-phase liquid stream is
+accepted. If profiling later shows it matters, propose a cache keyed on composition and T; do not skip the
+correction.
+
+## D73. Feed streams by vapour fraction, enthalpy or entropy in `solve` (2026-11-15, [Opus])
+
+**Built.** `fs_api::solve` takes a feed stream fixed by any of these pairs, in this order of precedence:
+- temperature and pressure (PT flash);
+- pressure, or temperature, with `vapourFraction` (`flash_p_vf` or `flash_t_vf`);
+- pressure with `massEnthalpy` or `massEntropy` (`flash_ph` or `flash_ps`, with the mass value times the feed's
+  molar mass).
+
+A specification left over is ignored with a warning. Other solutions of a vapour-fraction specification (D11) are
+listed as info messages. New `fs_flash::saturation_state(model, &SaturationPoint) -> PtFlash`: at vapour fraction
+0 or 1 only the bulk phase is reported, so a bubble-point stream is one liquid and a dew-point stream one vapour.
+
+**Benchmark 02 cannot run yet.** It asks for Steam Tables (IAPWS-IF97), which is milestone 4, and `solve` refuses
+it with that reason (tested). Its two streams with Peng-Robinson in place of the steam tables do run:
+- pure water at 1 atm, vapour fraction 0 and 1: one saturation temperature, 373.0630 K (steam tables 373.1243);
+- latent heat 2275.6 kJ/kg (steam tables 2256.5, +0.85 %);
+- each stream reports only its bulk phase; 20 of 32 values inside DWSIM's tolerance (compared, not asserted).
+
+**Check.** Benchmark 03's feed given by pressure with its own mass enthalpy, or with its own mass entropy, gives
+back the PT stream: temperature within 1e-6 K, vapour fraction within 1e-8 (test `feed_by_enthalpy_or_entropy`).
 
