@@ -1178,3 +1178,98 @@ n-decane's and methanol's). The rule holds for all compounds of batches 1 and 2 
 
 **Not done.** Comparison with the database, run 2 of V033/V034, k_ij work: they wait for R8 and the owner's go.
 
+## D63. k_ij source plan (2026-11-15, [Opus]; owner's rulings of 2026-11-15 below)
+
+**Finding.** HYSYS's 66 hydrocarbon-hydrocarbon k_ij are Chueh-Prausnitz from Vc with exponent n = 1:
+k_ij = 1 - 2 (Vci Vcj)^(1/6) / (Vci^(1/3) + Vcj^(1/3)), exact to display rounding with HYSYS's Vc. The other 54
+pairs (N2, CO2, H2S, H2O) are a fixed table of unknown origin. Numbers: VALIDATION 8.7.
+
+**Proposed plan, nothing entered yet** (D48: constants are checked against the source first):
+1. Hydrocarbon pairs: Chueh and Prausnitz, AIChE J. 13 (1967) (page and exact paper to be confirmed; journal equation, class A), with the
+   database's Vc. To check against the paper: the form, and the exponent (as recalled, not checked, the paper's
+   critical-temperature rule corresponds to n = 3; n = 1 is what HYSYS shows, and its source is not yet identified). With the database's Vc
+   the k_ij differ from R9 by up to 0.0019, and V024's vapour fraction by 3.8e-5. Changes DATA_SOURCES section 3,
+   where Chueh-Prausnitz is only an option and the default for missing pairs is 0.
+2. Pairs with N2, CO2, H2S: the papers already planned (Nishiumi, Arai and Takeuchi 1988; Gao et al. 1992), or the
+   PPR78 group method (Jaubert and Mutelet, Fluid Phase Equilib. 224 (2004) 285, and the papers adding CO2, N2,
+   H2S; class A). PPR78 needs a k_ij(T) form the engine does not have (`KijMatrix` is k0 + k1 T + k2 / T,
+   THERMO-DESIGN 1.4). A PPR78 table is available in `thermo` 0.6.1 (MIT), but it names no primary source, so
+   under DATA_SOURCES 5.2 its digits cannot be used until checked against the papers. The papers could not be
+   reached from this session (doi.org and sciencedirect.com are not in the network allowlist).
+3. Water pairs: Soreide and Whitson 1992, as planned, in milestone 4 (M4-5).
+
+**Not done.** No k_ij entered; no engine change. Running the `thermo` package was refused in this session; its
+table was read as text only.
+
+**Owner's rulings (2026-11-15).** The owner supplied the three papers and checked them; the numbers below are
+from the papers and the R9 export. The PDFs are cited, never committed. Superseded parts of the proposal above:
+PPR78 is dropped, and Gao 1992 is not an option for N2, CO2 or H2S pairs.
+
+*Q1, hydrocarbon pairs: Chueh-Prausnitz, exponent n a parameter.* Chueh, P.L., Prausnitz, J.M., AIChE J. 13(6)
+(1967) 1099-1107, Eq. 12, p. 1101:
+k_ij = 1 - [ (Vci Vcj)^(1/6) / ((Vci^(1/3) + Vcj^(1/3)) / 2) ]^n. In the paper theory gives n = 6, the authors
+found n = 3 better, and the equation is "useful only for mixtures of paraffins". There k_ij corrects the cross
+critical temperature, Tcij = sqrt(Tci Tcj) (1 - k_ij) (Eq. 11), used in the mixture pseudocritical temperature
+(Eq. 8, with the Lyckman-Eckert liquid-volume correlation) and in the Redlich-Kwong cross term (Eq. 20); it is not a
+Peng-Robinson k_ij in the paper.
+- Default n = 1, labelled "HYSYS parity (D25), not from the 1967 paper": n = 1 is HYSYS's choice. n = 3 is
+  available as the paper's value, which the paper restricts to paraffins.
+- Permanent test: every R9 hydrocarbon pair computed with the Vc of the R9 export (not the database's), tolerance
+  0.1 % relative with an absolute floor of 1e-6. Check made here: the R9 set has 12 hydrocarbons, so 66 pairs (the
+  ruling counted 55); all 66 pass, 64 within 0.05 %. The two outside 0.05 % are iC4-nC4 (1.3287e-5 against
+  1.335e-5) and iC5-nC5 (1.3050e-6 against 1.252e-6), both under 1e-7 absolute, probably from the precision of the
+  exported Vc. The 11 methane pairs differ by up to 4.7e-6 absolute (C1-nC4, 3.8e-4 relative).
+- Gao, Fluid Phase Equilib. 74 (1992) 85-93, optional alternative for hydrocarbon pairs only (it covers C1 to C10
+  paraffins, cycloalkanes, alkenes, aromatics): 1 - k_ij = [2 sqrt(Tci Tcj) / (Tci + Tcj)]^Zcij,
+  Zcij = (Zci + Zcj) / 2 (Eqs. 8, 9). It uses PR76 and the constants of Reid, Prausnitz and Sherwood 1977; its
+  Table 1 ("Our mixing rule" k_ij column) is its test data, computed with those constants.
+
+*Q2, pairs with N2, CO2, H2S: Nishiumi, Arai and Takeuchi, Fluid Phase Equilib. 42 (1988) 43-62.* No PPR78 (it
+needs a temperature-dependent k_ij and its sources are paywalled); no change to the network allowlist.
+k_ij = 1 - m_ij; m_ij = C + D r + E r^2 (Eq. 17); C = c1 + c2 |wi - wj| (Eq. 18); D = d1 + d2 |wi - wj| (Eq. 19);
+r = Vc(larger) / Vc(smaller) (the paper does not state the direction; every r in its tables is >= 1, e.g. CO2-CH4
+1.053). m_ij does not depend on temperature, so `KijMatrix` (k0 only) needs no change.
+
+Table 10, groups (c1, c2, d1, d2, E): 1 (1.041, 0.110, -0.0403, 0.0367, 0); 2 (1.017, -0.417, -0.0124, 0.0852, 0);
+3 (1.025, 0.317, -0.0385, -0.0258, 0); 4 (0.823, 0, 0.0673, 0, -0.0051); 5 (0.883, 0, 0.0023, 0, 0);
+6 (0.948, 0, -0.0084, 0, 0); 7 (0.982, 0, -0.0241, 0, 0); 8 (0.907, 0, 0.0109, 0, 0); 9 (1.090, 0, -0.1435, 0, 0);
+constants m_ij: 10 0.855, 11 0.965, 12 1.016, 13 0.894, 14 0.848.
+
+Table 9, group by pair of families (C1-C16 alkane, cycloalkane, alkene, aromatic, C18-C20 alkane, CO2, N2, H2S,
+acetylene):
+
+| | alkane | cycloalkane | alkene | aromatic | C18-C20 | CO2 | N2 | H2S | acetylene |
+|---|---|---|---|---|---|---|---|---|---|
+| alkane | 1 | 1 | 2 | 3 | 4 | 5 | 7 | 8 | 10 |
+| cycloalkane | | 1 | | 3 | | 5 | | | |
+| alkene | | | 2 | 3 | 4 | 6 | 7 | 8 | 9 |
+| aromatic | | | | 3 | | 6 | 7 | 12 | 11 |
+| C18-C20 | | | | | | 4 | | | |
+| CO2 | | | | | | | 12 | 13 | |
+| N2 | | | | | | | | 14 | |
+
+A pair the table does not cover falls back to the documented default (DATA_SOURCES section 3) and is flagged.
+
+Errors in the paper, each confirmed by the owner against the paper's own tables:
+(a) group 6 d1 is printed without a clear sign; it is -0.0084 (CO2-ethylene 0.937, -propene 0.932, -benzene
+0.925, -toluene 0.919 all fit within 0.0004); (b) Table 9 alkene-alkene is unreadable; it is group 2
+(propene-1-butene: group 2 gives 0.9887, table 0.988; group 3 would give 0.985); (c) Table 1 methane-ethane
+m = 0.944 is a misprint for 0.994 (Eq. 17 gives 0.9944; the other 11 alkane rows tested fit within 0.0005);
+(d) Eq. 6 prints the PR kappa constant as 0.3764; the PR76 value is 0.37464.
+
+Tests, with the paper's own r and |dw| columns: groups 1 to 3 and 5 to 14 within 0.002 (examples: CO2-CH4 0.886,
+N2-CH4 0.956, N2-nC10 0.821, H2S-CH4 0.919, N2-CO2 1.016, H2S-CO2 0.894, H2S-N2 0.848, benzene-CH4 0.974,
+ethylene-CH4 0.977, acetylene-ethylene 0.933; largest deviation found CO2-nC10, 0.0013). Group 4 (C18-C20) within
+0.01: every row tested comes out above the table, by up to 0.009 (nC20-CO2), cause unexplained. Methane-ethane is
+tested against 0.994, citing error (c), never against 0.944.
+
+HYSYS comparison, information only: with the R9 Vc and acentric factors, Nishiumi is close to HYSYS's table but
+not equal (N2-CO2 -0.016 against -0.020; N2-H2S 0.152 against 0.168; CO2-CH4 0.115 against 0.100). No HYSYS
+parity is asserted for these pairs. If wanted, R9 can be an "HYSYS table" option used only as a test reference
+(D25).
+
+*Q3, water pairs:* milestone 4, Soreide and Whitson 1992 (M4-5), confirmed.
+
+**Status.** Recorded; not yet in code. The k_ij entry (Chueh-Prausnitz, Gao option, Nishiumi with Tables 9 and 10,
+the tests above, `data/LITERATURE_CONSTANTS.md` rows) is a separate task after M3-7, as the owner ordered.
+

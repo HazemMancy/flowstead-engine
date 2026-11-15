@@ -1,0 +1,49 @@
+== Chueh-Prausnitz exponent n that reproduces each hydrocarbon R9 value (HYSYS Vc) ==
+  66 pairs; n from 0.9594 (i-Pentane-n-Pentane) to 1.0048 (i-Butane-n-Butane)
+  median n 1.0000; with n = median, worst |dk| 4.99e-06
+  n = 1.0: worst |dk| 0.0000, mean |dk| 0.0000
+  n = 1.2: worst |dk| 0.0085, mean |dk| 0.0016
+  n = 3.0: worst |dk| 0.0816, mean |dk| 0.0153
+  n = 6.0: worst |dk| 0.1911, mean |dk| 0.0371
+== PPR78 original (thermo 0.6.1 table, unverified) against R9, HYSYS Tc/Pc/omega ==
+  T 233.15 K: 105 pairs, 15 missing groups; HC 66 pairs mean 0.0039 worst 0.0119; gas 39 pairs mean 0.0201 worst 0.0608
+  T 298.15 K: 105 pairs, 15 missing groups; HC 66 pairs mean 0.0030 worst 0.0145; gas 39 pairs mean 0.0248 worst 0.0975
+     Nitrogen-n-Hexane: PPR78 +0.0515  R9 +0.1490
+     Nitrogen-Propane: PPR78 +0.0002  R9 +0.0800
+     Nitrogen-n-Butane: PPR78 +0.0135  R9 +0.0900
+     Nitrogen-n-Heptane: PPR78 +0.0687  R9 +0.1439
+     Nitrogen-n-Pentane: PPR78 +0.0330  R9 +0.1000
+     Nitrogen-CO2: PPR78 -0.0581  R9 -0.0200
+     Nitrogen-H2S: PPR78 +0.1309  R9 +0.1676
+     H2S-n-Decane: PPR78 +0.0127  R9 +0.0450
+     missing: ['Nitrogen-H2O', 'CO2-H2O', 'H2S-H2O', 'H2O-Methane', 'H2O-Ethane', 'H2O-Propane'] ...
+  T 373.15 K: 105 pairs, 15 missing groups; HC 66 pairs mean 0.0058 worst 0.0388; gas 39 pairs mean 0.0330 worst 0.1297
+== PPR78 extended (thermo 0.6.1 table, unverified) against R9, HYSYS Tc/Pc/omega ==
+  T 233.15 K: 120 pairs, 0 missing groups; H2O 15 pairs mean 1.3719 worst 2.1442; HC 66 pairs mean 0.0029 worst 0.0124; gas 39 pairs mean 0.0193 worst 0.0614
+  T 298.15 K: 120 pairs, 0 missing groups; H2O 15 pairs mean 0.7110 worst 1.1518; HC 66 pairs mean 0.0033 worst 0.0153; gas 39 pairs mean 0.0248 worst 0.1017
+     H2O-n-Decane: PPR78 +1.6518  R9 +0.5000
+     H2O-n-Nonane: PPR78 +1.6220  R9 +0.5000
+     H2O-n-Octane: PPR78 +1.5946  R9 +0.5000
+     Nitrogen-H2O: PPR78 +0.7529  R9 -0.3156
+     H2O-n-Heptane: PPR78 +1.5634  R9 +0.5000
+     H2O-n-Hexane: PPR78 +1.5244  R9 +0.5000
+     H2O-n-Pentane: PPR78 +1.4791  R9 +0.4800
+     H2O-n-Butane: PPR78 +1.4223  R9 +0.5000
+  T 373.15 K: 120 pairs, 0 missing groups; H2O 15 pairs mean 0.3179 worst 0.7890; HC 66 pairs mean 0.0042 worst 0.0210; gas 39 pairs mean 0.0365 worst 0.1381
+== Chueh-Prausnitz n = 1 with the engine database's Vc against R9, 66 hydrocarbon pairs ==
+  mean |dk| 0.00035; worst Methane-n-Heptane +0.00191, Ethane-n-Heptane +0.00176, Ethane-n-Nonane +0.00112
+== flash V024 C1/C2/C3, 233.15 K, 3 MPa (HYSYS beta 0.9458) (reference script, PR, HYSYS Tc/Pc/omega) ==
+  R9 (HYSYS)                                 beta 0.945787  d beta +0.00e+00  y_heaviest 3.225e-02 (+0.00%)
+  Chueh-Prausnitz n=1, database Vc           beta 0.945825  d beta +3.79e-05  y_heaviest 3.226e-02 (+0.04%)
+  PPR78 original (unverified table), k(T)    beta 0.944152  d beta -1.63e-03  y_heaviest 3.167e-02 (-1.81%)
+  all zero                                   beta 0.944093  d beta -1.69e-03  y_heaviest 3.188e-02 (-1.15%)
+== flash rich gas C1..C10, 300 K, 5 MPa (reference script, PR, HYSYS Tc/Pc/omega) ==
+  R9 (HYSYS)                                 beta 0.744932  d beta +0.00e+00  y_heaviest 2.091e-04 (+0.00%)
+  Chueh-Prausnitz n=1, database Vc           beta 0.745228  d beta +2.96e-04  y_heaviest 2.091e-04 (+0.02%)
+  PPR78 original (unverified table), k(T)    beta 0.743934  d beta -9.98e-04  y_heaviest 2.057e-04 (-1.59%)
+  all zero                                   beta 0.731013  d beta -1.39e-02  y_heaviest 2.117e-04 (+1.27%)
+== flash rich gas, 250 K, 8 MPa (reference script, PR, HYSYS Tc/Pc/omega) ==
+  R9 (HYSYS)                                 beta 0.529272  d beta +0.00e+00  y_heaviest 7.227e-05 (+0.00%)
+  Chueh-Prausnitz n=1, database Vc           beta 0.530369  d beta +1.10e-03  y_heaviest 7.235e-05 (+0.11%)
+  PPR78 original (unverified table), k(T)    beta 0.540133  d beta +1.09e-02  y_heaviest 6.892e-05 (-4.64%)
+  all zero                                   beta 0.463251  d beta -6.60e-02  y_heaviest 7.367e-05 (+1.94%)

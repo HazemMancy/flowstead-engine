@@ -949,3 +949,28 @@ Hig(298.15 K) holds for the six compounds of batch 1 (largest difference 0.004 k
 of batch 2 (largest 0.006, hydrogen). The other two, R134a (ID 576) and SO2, display another compound's offset
 (stale cells, owner's NOTES.md); the rule gives -911166.83 (equal to the displayed offset of the older `1112-F-C2`
 entry with the same numbers) and -306776.13, and those are the values to use.
+
+### 8.7 k_ij source plan: parity against R9 (2026-11-15; D63)
+
+`validation/reference/kij_parity.py`, output in `kij_parity_output.txt`. R9 (120 pairs) is the parity test only.
+
+| Pairs | Candidate (open) | Parity with R9 |
+|---|---|---|
+| 66 hydrocarbon-hydrocarbon | Chueh-Prausnitz from Vc, exponent n = 1 | with HYSYS's Vc: exact (worst 5e-6, display rounding). n = 1.2: worst 0.0085; n = 3: 0.082. With the database's Vc: mean 0.00035, worst 0.0019 (C1-nC7) |
+| 66 hydrocarbon-hydrocarbon | PPR78 (unverified table) | at 298 K mean 0.0030, worst 0.015 |
+| 39 with N2, CO2, H2S | PPR78 (unverified table) | at 298 K mean 0.025, worst 0.10 (N2-nC6: 0.052 against 0.149) |
+| 15 with water | E-PPR78 (unverified table) | at 298 K 1.4 to 1.65 against 0.5: not comparable; water is milestone 4 |
+
+Flash effect (reference script, PR, HYSYS constants), vapour fraction against the R9 result. V024 (233 K, 3 MPa):
+Chueh-Prausnitz with database Vc +3.8e-5, PPR78 -1.6e-3, all zero -1.7e-3 (HYSYS shows 0.9458, so only the first is
+inside display precision). Rich gas C1 to C10 at 300 K, 5 MPa: +3.0e-4, -1.0e-3, -1.4e-2. At 250 K, 8 MPa: +1.1e-3,
++1.1e-2, -6.6e-2.
+
+**Owner's rulings (D63, 2026-11-15).** Hydrocarbon pairs: Chueh-Prausnitz, default n = 1 for HYSYS parity.
+Permanent test (with the k_ij task): every R9 hydrocarbon pair with the Vc of the R9 export, 0.1 % relative with a
+1e-6 floor; checked here on all 66 pairs, all pass (64 within 0.05 %; iC4-nC4 and iC5-nC5 differ by under 1e-7
+absolute). Pairs with N2, CO2, H2S: Nishiumi et al. 1988, tested against the paper's own tables (groups 1 to 3 and
+5 to 14 within 0.002; group 4 within 0.01, every row above the table by up to 0.009, cause unexplained). No HYSYS
+parity for those pairs (N2-CO2 -0.016 against -0.020, N2-H2S 0.152 against 0.168, CO2-CH4 0.115 against 0.100).
+The PPR78 rows of the table above are superseded: PPR78 is not used.
+

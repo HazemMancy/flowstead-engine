@@ -5,6 +5,12 @@ Update it at the end of every session.
 
 ## Now
 
+- **This session, k_ij task started (2026-11-15, [Opus]):** source plan and parity against R9 (D63, VALIDATION
+  8.7). HYSYS's hydrocarbon k_ij are Chueh-Prausnitz with n = 1 (exact); with the database's Vc, worst 0.0019 and
+  V024 vapour fraction +3.8e-5. Gas pairs have no verified open source yet (PPR78 unverified: worst 0.10). Owner's
+  rulings recorded in D63: Chueh-Prausnitz n = 1 for hydrocarbon pairs (66 R9 pairs pass the ruled test), Nishiumi
+  1988 for N2, CO2, H2S pairs, Gao 1992 as a hydrocarbon option, no PPR78, water in milestone 4. Not yet in code. PR #7 merged (CI green on all 20 checks, runs 43698851577,
+  43698856148).
 - **This session (2026-11-15, [Sonnet], after M3-3):** batch 2 R7 and R9 stored (D62, VALIDATION 8.6,
   `validation/hysys/2026-11-15-batch2/`); basis-check test `data/tools/test_hysys_basis.py` added: offset = Hf - MW x
   Hig(298.15) holds for all compounds (batch 1: 0.004, batch 2: 0.006 kJ/kgmole; R134a and SO2 stale cells
@@ -117,8 +123,7 @@ Update it at the end of every session.
 
 **[Fable]** M3-4, flashes at fixed vapour fraction (THERMO-DESIGN 8.4), on top of `flash_pt` and
 `pure_saturation`. Or first **[Opus]** M3-7 (flash results to stream properties), which closes the open parts of
-V024 (liquid density, stream density, run 2). R9 and R7 are stored (D62). **[Opus]** the k_ij data (R9
-values are case inputs only; the engine's own k_ij come from the papers of DATA_SOURCES section 3, D25). When R8
+V024 (liquid density, stream density, run 2). After M3-7: **[Opus]** enter the k_ij of D63 (Chueh-Prausnitz, Gao option, Nishiumi Tables 9 and 10, the ruled tests, LITERATURE_CONSTANTS rows). When R8
 arrives: store it with batch 2, compare R7/R8 with the database per compound, and add run 2 of V033/V034 (D55) for the panel. When the Pedersen screenshots arrive: check p. 108 (D54)
 and the chapter 5 shift equations (D51) before any change.
 
@@ -260,3 +265,5 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | PR #5 merged; M3-1 Rachford-Rice, property tests against a double-double root, three precision defects found and fixed (D60). |
 | 2026-11-15 | [Fable] | PR #6 merged; M3-3 PT flash and pure saturation; V021 to V025 pass incl. HYSYS (V024 run 1); near-critical grid; 70 000 random flashes (D61). |
 | 2026-11-15 | [Sonnet] | Batch 2 R7 and R9 stored (D62, VALIDATION 8.6); basis-check test for all compounds. Nothing else. |
+| 2026-11-15 | [Opus] | PR #7 merged. k_ij source plan and parity against R9 (D63): HYSYS hydrocarbon pairs are Chueh-Prausnitz n = 1. Nothing entered. |
+| 2026-11-15 | [Opus] | Owner's rulings on D63 recorded (Chueh-Prausnitz n = 1, Nishiumi 1988, Gao option, no PPR78). |
