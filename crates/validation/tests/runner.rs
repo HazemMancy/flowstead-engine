@@ -74,13 +74,13 @@ fn non_blocking_and_awaiting_checks_do_not_fail_the_run() {
 
 #[test]
 fn a_planned_target_is_not_run_and_a_missing_path_is_an_error() {
-    let planned = vp_case("1.0", true, "").replace("components.vapour_pressure", "flash.p_vf");
+    let planned = vp_case("1.0", true, "").replace("components.vapour_pressure", "flash.envelope");
     let missing = vp_case("1.0", true, "")
         .replace("psat(300 K)", "psat(301 K)")
         .replace("V007", "V009");
     let dir = fixture("planned", &[("V007-a.json", &planned), ("V009-b.json", &missing)]);
     let r = run(&case::load(&dir, &dir).unwrap());
-    assert_eq!(r[0].outcome, Outcome::NotRun { task: "M3-4" });
+    assert_eq!(r[0].outcome, Outcome::NotRun { task: "M3-5" });
     assert!(matches!(r[1].outcome, Outcome::Error(_)));
     assert_eq!(blocking_failures(&r), 1);
 }

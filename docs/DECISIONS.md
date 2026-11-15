@@ -1419,3 +1419,41 @@ one; the R8 rules were applied as written in the notes (D66), and those numbers 
 
 **Also.** The vapour fraction of a stream with no vapour was written as `-0.0` (an empty f64 sum); fixed, tested.
 
+## D68. M3-4: flashes at fixed vapour fraction (2026-11-15, [Opus]; tagged [Fable], run on Opus by the owner's ruling D67)
+
+**Built.** `fs_flash::{flash_p_vf, flash_t_vf}(model, p or t, vf, z, &SaturationOptions) -> SaturationResult {
+primary, others, notes }`, each `SaturationPoint { t, p, vf, x, y, iterations, route, bulk_tm }`. Newton on
+(ln K, ln T or ln P) with the analytic Jacobian of THERMO-DESIGN 8.4 (from `eval_with_derivs`; liquid on the liquid
+root, vapour on the vapour root), its step limits, from the Wilson estimate or a warm start. Pure fluids: K = 1,
+so the path of THERMO-DESIGN 8.6 (`pure_saturation`, bisection in T for a given pressure). `FlashError::
+SpecNotReachable { spec, value, reason }` added. Validation targets `flash.p_vf`, `flash.t_vf`; V029 case files.
+
+**Departures from the design.**
+1. Route 3 (the envelope tracer, task M3-5) does not exist yet. In its place the free variable is scanned with the
+   PT flash (120 log-spaced points over a range from the critical constants), every change of side of the
+   specification is bracketed and polished by the same Newton from the PT flash on its two-phase side, then by
+   bisection with the PT flash followed by Newton. The scan always runs, so the "above 0.8 of the cricondenbar"
+   trigger is not needed. Cost: about 120 PT flashes per call; revisit with M3-5.
+2. A bracket with no two-phase state in it is a change of label of one supercritical phase, not a saturation point,
+   and is ignored. A point the saturation equations do not converge at (PT flash phase count flickering near a
+   critical point) is not reported; a note says so.
+3. Every candidate must be the stable equilibrium: an interior vapour fraction must be what the PT flash gives at
+   that state; a saturation point's bulk phase must be stable (tm >= -1e-7). Solutions on a metastable branch are
+   rejected with a note (the design reports them as false saturation points; with no three-phase flash yet,
+   rejecting them is the safe reading). If all are rejected: `SpecNotReachable`.
+4. Limitation until M3-5: two solutions closer than the scan's spacing (near a cricondenbar or cricondentherm) can
+   share a scan cell; then only those found by Newton are returned. In 2,500 random mixtures 2 to 3 per 500 such
+   pairs were found back only with a warm start.
+
+**Check.** V029: the four dew temperatures within 1e-4 K and the first-drop n-decane within 1e-6 of the reference
+script (agreement to every printed digit), the liquid fraction 5 K below within 1 %; all from the Newton route.
+Pure propane and CO2: bubble = dew = `pure_saturation` to 1e-7. V023 fluid: PT flash at the found states gives
+the specified vapour fraction to 1e-8; T and P specifications invert each other. Methane / n-butane at 300 K: both
+retrograde dew pressures (5.03, 8.39 MPa), lower primary (D11). Above the cricondenbar: `SpecNotReachable`.
+Random mixtures (24 in CI, 2,500 by hand on five seeds): every solution inverts (cold, or warm-started for the close
+pairs of item 4), is what the PT flash gives, and has a stable bulk phase. Solutions below 0.3 of the heaviest
+component's Tc (far below its melting point) are counted, not checked.
+
+**Not done.** `api.solve` does not take vapour-fraction specifications yet (benchmark 02); the D65 compressed-liquid
+wiring follows M3-6 as the owner ordered.
+

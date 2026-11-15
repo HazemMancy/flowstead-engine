@@ -455,6 +455,8 @@ V018 at 2.0 MPa, PR, k_ij = 0, with n-decane added (other components scaled). Ex
 | 1e-4 | 286.102110 | 0.77116497 | 3.913e-5 |
 
 Tolerance: 1e-4 K on the dew temperature, 1e-6 on the composition, 1 % relative on the liquid fraction.
+*M3-4 (D68), 2026-11-15:* all pass, from the Newton route (case files `V029-*.json`, 13 checks; the reference
+script's printed digits reproduced).
 What it proves: `flash_p_vf(vf = 1)` finds the true dew point of a fluid with a trace heavy end (the Wilson
 initial estimate is tens of kelvin off here); a PT flash 5 K below returns the tiny liquid amount instead of
 "all vapour"; and the engine's latent-heat and first-drop logic (THERMO-DESIGN section 8.4) does not use these

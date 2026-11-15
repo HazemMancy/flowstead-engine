@@ -43,13 +43,13 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("flash.stability", flash_stability),
     ("flash.pt", flash_pt),
     ("flash.stream", flash_stream),
+    ("flash.p_vf", flash_p_vf),
+    ("flash.t_vf", flash_t_vf),
     ("flash.pure_saturation", flash_pure_saturation),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
 const PLANNED: &[(&str, &str)] = &[
-    ("flash.p_vf", "M3-4"),
-    ("flash.t_vf", "M3-4"),
     ("flash.envelope", "M3-5"),
     ("flash.ph", "M3-6"),
     ("flash.ps", "M3-6"),
@@ -723,6 +723,63 @@ fn flash_stream(input: &Value) -> Result<Outputs, String> {
         }
     }
     Ok(out)
+}
+
+/// Input of `flash.p_vf` / `flash.t_vf`: that of `flash.pt` with `vf` added; the state's `p` (or `t`) is the
+/// fixed variable, the other is ignored.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VfInput {
+    model: CubicModel,
+    components: Vec<CaseComponent>,
+    composition: Vec<f64>,
+    state: State,
+    vf: f64,
+}
+
+/// THERMO-DESIGN 8.4 (task M3-4): `n_solutions`; of the primary solution (D11) `t` (K), `p` (Pa), `x[i]`, `y[i]`;
+/// of the others, in order of temperature then pressure, `others.t[k]`, `others.p[k]`.
+fn vf_flash(input: &Value, fixed_p: bool) -> Result<Outputs, String> {
+    let inp: VfInput = parse(input)?;
+    let b = build(&CubicInput {
+        model: inp.model,
+        components: inp.components,
+        composition: inp.composition.clone(),
+        state: State {
+            t: inp.state.t,
+            p: inp.state.p,
+        },
+        root: None,
+        cp0: None,
+    })?;
+    let o = fs_flash::SaturationOptions::default();
+    let r = if fixed_p {
+        fs_flash::flash_p_vf(&b.eos, inp.state.p, inp.vf, &inp.composition, &o)
+    } else {
+        fs_flash::flash_t_vf(&b.eos, inp.state.t, inp.vf, &inp.composition, &o)
+    }
+    .map_err(|e| e.to_string())?;
+    let mut out = Outputs::new();
+    out.insert("n_solutions".into(), (1 + r.others.len()) as f64);
+    out.insert("t".into(), r.primary.t);
+    out.insert("p".into(), r.primary.p);
+    for (i, (x, y)) in r.primary.x.iter().zip(&r.primary.y).enumerate() {
+        out.insert(format!("x[{i}]"), *x);
+        out.insert(format!("y[{i}]"), *y);
+    }
+    for (k, s) in r.others.iter().enumerate() {
+        out.insert(format!("others.t[{k}]"), s.t);
+        out.insert(format!("others.p[{k}]"), s.p);
+    }
+    Ok(out)
+}
+
+fn flash_p_vf(input: &Value) -> Result<Outputs, String> {
+    vf_flash(input, true)
+}
+
+fn flash_t_vf(input: &Value) -> Result<Outputs, String> {
+    vf_flash(input, false)
 }
 
 #[derive(Deserialize)]

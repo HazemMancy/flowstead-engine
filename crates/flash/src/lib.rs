@@ -8,12 +8,16 @@
 
 pub mod pt;
 pub mod rachford_rice;
+pub mod saturation;
 pub mod stability;
 pub mod stream;
 
 pub use pt::{FlashDiagnostics, FlashOptions, FlashPhase, PtFlash, PureSaturation, Route, flash_pt, pure_saturation};
 pub use rachford_rice::{
     Formulation, RachfordRice, RachfordRiceOptions, RachfordRiceSolution, rachford_rice, rachford_rice_f,
+};
+pub use saturation::{
+    Fixed, SatRoute, SaturationOptions, SaturationPoint, SaturationResult, flash_p_vf, flash_t_vf, scan_range,
 };
 pub use stability::{
     StabilityAnalysis, StabilityOptions, StabilityVerdict, TrialOutcome, TrialReport, TrialStart, UnstableTrial,
@@ -36,6 +40,12 @@ pub enum FlashError {
     Numerics(NumericsError),
     /// An iteration reached its limit (THERMO-DESIGN section 11, "On limit: error").
     NotConverged { what: &'static str, iterations: u32 },
+    /// The specification has no solution for this fluid (THERMO-DESIGN 8.4), with the reason.
+    SpecNotReachable {
+        spec: &'static str,
+        value: f64,
+        reason: String,
+    },
 }
 
 impl fmt::Display for FlashError {
@@ -47,6 +57,7 @@ impl fmt::Display for FlashError {
             Self::NotConverged { what, iterations } => {
                 write!(f, "{what} did not converge in {iterations} iterations")
             }
+            Self::SpecNotReachable { spec, value, reason } => write!(f, "{spec} {value}: {reason}"),
         }
     }
 }

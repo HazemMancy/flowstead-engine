@@ -902,6 +902,11 @@ reboiler and condenser curves) they use finite vaporisation steps (default: betw
 curve; the first 10 % vaporised for fire-case latent heat, API 521) and report which definition was used.
 The dew and bubble points themselves are still reported, as what they are.
 
+*As built (M3-4, D68):* route 3 is a scan of the free variable with the PT flash until the tracer of M3-5
+exists; every candidate is checked against the PT flash (interior vapour fraction) or the stability of the bulk
+phase (saturation points) and rejected if metastable; pure fluids follow 8.6; close pairs of solutions near a
+cricondenbar or cricondentherm can be missed by the scan (D68 item 4).
+
 ### 8.5 PH and PS flashes
 
 Source: Michelsen [M87]; [MM07 ch. 14]. Specification `P` and `H_spec` (or `S_spec`), unknown `T` and the phase

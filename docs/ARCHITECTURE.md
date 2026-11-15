@@ -348,6 +348,10 @@ pub fn stability(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], opts: &Stab
 //   FlashDiagnostics { route, ss_iterations, dem_extrapolations, newton_iterations, residual, dg, stability },
 //   notes }. Overall h, s, v and Prop handling arrive with M3-7 (they need the package, not the model).
 //   pure_saturation(model, t, i) -> Option<PureSaturation { p, liquid, vapour, iterations }>.
+//   M3-4 (D68): flash_p_vf / flash_t_vf(model, p or t, vf, z, &SaturationOptions { tol, max_newton, scan_points,
+//   range, flash, warm }) -> SaturationResult { primary, others, notes } of SaturationPoint { t, p, vf, x, y,
+//   iterations, route, bulk_tm }; FlashError::SpecNotReachable { spec, value, reason }. M3-7 (D64):
+//   stream_props(&CubicPackage, &PtFlash) -> StreamProps.
 
 pub fn flash_pt(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], o: &FlashOptions) -> Result<FlashResult, FlashError>;
 pub fn flash_ph(model: &dyn ThermoModel, p: f64, h: f64, z: &[f64], t_guess: Option<f64>, o: &FlashOptions) -> Result<FlashResult, FlashError>;

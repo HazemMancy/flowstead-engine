@@ -1,0 +1,719 @@
+//! Flashes at a fixed vapour fraction: bubble point, dew point, quality (THERMO-DESIGN 8.4, task M3-4).
+//!
+//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//!
+//! Unknowns `ln K_1 .. ln K_C` and `ln T` (pressure given) or `ln P` (temperature given); equations [M80]
+//! `F_i = ln K_i + ln phi_i^V(y) - ln phi_i^L(x)`, `F_(C+1) = sum (y_i - x_i)` with `x_i = z_i / (1 - beta +
+//! beta K_i)`, `y_i = K_i x_i` (not normalised). Full Newton with the analytic Jacobian of THERMO-DESIGN 8.4 and the
+//! step limits there, from the Wilson estimate.
+//!
+//! All solutions (retrograde dew points) and the fall-back when Newton fails: THERMO-DESIGN 8.4 route 3 traces the
+//! quality line with the envelope tracer of section 10, which is task M3-5. Until then (D68) the given variable's
+//! other axis is scanned with the PT flash (which is robust everywhere), every change of side of the specification
+//! is bracketed, and each bracket is polished by the same Newton started from the PT flash on its two-phase side
+//! (bisection with the PT flash if that Newton fails). The primary solution follows D11. Every saturation point
+//! (vapour fraction 0 or 1) is verified with a stability test of the bulk phase.
+
+use crate::{
+    FlashError, FlashOptions, StabilityOptions, StabilityVerdict, flash_pt, pure_saturation, stability, wilson_ln_k,
+};
+use fs_numerics::{DenseMatrix, lu_solve, math};
+use fs_thermo::{PhaseLabel, RootChoice, ThermoModel};
+
+/// Which variable is fixed besides the vapour fraction.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Fixed {
+    /// Pressure, Pa: the temperature is solved for.
+    Pressure(f64),
+    /// Temperature, K: the pressure is solved for.
+    Temperature(f64),
+}
+
+/// How a saturation point was found.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SatRoute {
+    /// Newton from the Wilson estimate.
+    Newton,
+    /// Newton from a PT flash next to a bracket of the scan.
+    ScanNewton,
+    /// Bisection with the PT flash inside a bracket of the scan (Newton from its end failed), then Newton from the
+    /// bisected state.
+    ScanBisection,
+}
+
+/// One state at the specified vapour fraction.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SaturationPoint {
+    /// K, Pa.
+    pub t: f64,
+    pub p: f64,
+    /// The specified vapour fraction.
+    pub vf: f64,
+    /// Liquid and vapour compositions, normalised (at vf = 1 the liquid is the first drop; at vf = 0 the vapour is
+    /// the first bubble).
+    pub x: Vec<f64>,
+    pub y: Vec<f64>,
+    pub iterations: u32,
+    pub route: SatRoute,
+    /// Smallest tangent plane distance of the bulk phase (vf 0 or 1); `None` for 0 < vf < 1.
+    pub bulk_tm: Option<f64>,
+}
+
+/// All solutions; `primary` by the rule of D11 (THERMO-DESIGN 8.4).
+#[derive(Debug, Clone, PartialEq)]
+pub struct SaturationResult {
+    pub primary: SaturationPoint,
+    pub others: Vec<SaturationPoint>,
+    pub notes: Vec<String>,
+}
+
+/// Tolerances and the scan of the fall-back route.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SaturationOptions {
+    /// Newton converges when `max |F| < tol`.
+    pub tol: f64,
+    pub max_newton: u32,
+    /// Points of the scan (log-spaced).
+    pub scan_points: usize,
+    /// Scan range, K or Pa; `None`: from the components' critical constants (see [`scan_range`]).
+    pub range: Option<(f64, f64)>,
+    /// Options of the PT flashes of the scan.
+    pub flash: FlashOptions,
+    /// Warm start (route 1 of THERMO-DESIGN 8.4): ln K and the temperature and pressure of a previous solution;
+    /// tried first.
+    pub warm: Option<(Vec<f64>, f64, f64)>,
+}
+
+impl Default for SaturationOptions {
+    fn default() -> Self {
+        Self {
+            tol: 1e-10,
+            max_newton: 50,
+            scan_points: 120,
+            range: None,
+            flash: FlashOptions::default(),
+            warm: None,
+        }
+    }
+}
+
+/// A vapour fraction of 0 or 1 is a saturation point; a bulk-phase tangent plane distance below this marks a
+/// false saturation point (THERMO-DESIGN 8.4: inside a three-phase region).
+const TM_BOUNDARY: f64 = -1e-7;
+const TRIVIAL: f64 = 1e-8;
+
+fn check_feed(model: &dyn ThermoModel, vf: f64, z: &[f64]) -> Result<Vec<f64>, FlashError> {
+    if !(0.0..=1.0).contains(&vf) {
+        return Err(FlashError::InvalidInput {
+            what: "vapour fraction",
+            value: vf,
+        });
+    }
+    if z.len() != model.n_components() {
+        return Err(FlashError::InvalidInput {
+            what: "composition length",
+            value: z.len() as f64,
+        });
+    }
+    let mut sum = 0.0;
+    for &zi in z {
+        if !(zi.is_finite() && zi >= 0.0) {
+            return Err(FlashError::InvalidInput {
+                what: "mole fraction",
+                value: zi,
+            });
+        }
+        sum += zi;
+    }
+    if !(sum > 0.0) {
+        return Err(FlashError::InvalidInput {
+            what: "sum of mole fractions",
+            value: sum,
+        });
+    }
+    Ok(z.iter().map(|v| v / sum).collect())
+}
+
+fn normalise(v: &[f64]) -> Vec<f64> {
+    let s: f64 = v.iter().sum();
+    v.iter().map(|x| x / s).collect()
+}
+
+/// The Newton system of THERMO-DESIGN 8.4 from `ln_k` and the free variable (ln T or ln P).
+struct Newton<'a> {
+    model: &'a dyn ThermoModel,
+    z: &'a [f64],
+    vf: f64,
+    fixed: Fixed,
+}
+
+/// Residuals, Jacobian, normalised liquid and vapour compositions.
+type System = (Vec<f64>, DenseMatrix, Vec<f64>, Vec<f64>);
+
+struct Converged {
+    t: f64,
+    p: f64,
+    x: Vec<f64>,
+    y: Vec<f64>,
+    iterations: u32,
+}
+
+impl Newton<'_> {
+    fn tp(&self, free: f64) -> (f64, f64) {
+        match self.fixed {
+            Fixed::Pressure(p) => (math::exp(free), p),
+            Fixed::Temperature(t) => (t, math::exp(free)),
+        }
+    }
+
+    /// Residuals and Jacobian at (ln K, free).
+    fn system(&self, ln_k: &[f64], free: f64) -> Result<System, FlashError> {
+        let n = self.z.len();
+        let (t, p) = self.tp(free);
+        let b = self.vf;
+        let k: Vec<f64> = ln_k.iter().map(|&l| math::exp(l)).collect();
+        let x: Vec<f64> = self.z.iter().zip(&k).map(|(z, k)| z / (1.0 - b + b * k)).collect();
+        let y: Vec<f64> = x.iter().zip(&k).map(|(x, k)| k * x).collect();
+        let (sx, sy): (f64, f64) = (x.iter().sum(), y.iter().sum());
+        let (xn, yn) = (normalise(&x), normalise(&y));
+        let (el, dl) = self.model.eval_with_derivs(t, p, &xn, RootChoice::Liquid)?;
+        let (ev, dv) = self.model.eval_with_derivs(t, p, &yn, RootChoice::Vapour)?;
+        let mut f = vec![0.0; n + 1];
+        let mut jac = DenseMatrix::zeros(n + 1);
+        for i in 0..n {
+            f[i] = ln_k[i] + ev.ln_phi[i] - el.ln_phi[i];
+            for kk in 0..n {
+                let (dx, dy) = if self.z[kk] > 0.0 {
+                    (-b * x[kk] * y[kk] / self.z[kk], (1.0 - b) * x[kk] * y[kk] / self.z[kk])
+                } else {
+                    (0.0, 0.0)
+                };
+                let mut v = dv.dlnphi_dn[(i, kk)] / sy * dy - dl.dlnphi_dn[(i, kk)] / sx * dx;
+                if i == kk {
+                    v += 1.0;
+                }
+                jac[(i, kk)] = v;
+            }
+            jac[(i, n)] = match self.fixed {
+                Fixed::Pressure(_) => t * (dv.dlnphi_dt[i] - dl.dlnphi_dt[i]),
+                Fixed::Temperature(_) => p * (dv.dlnphi_dp[i] - dl.dlnphi_dp[i]),
+            };
+        }
+        f[n] = sy - sx;
+        for kk in 0..n {
+            jac[(n, kk)] = if self.z[kk] > 0.0 {
+                x[kk] * y[kk] / self.z[kk]
+            } else {
+                0.0
+            };
+        }
+        Ok((f, jac, xn, yn))
+    }
+
+    fn solve(&self, mut ln_k: Vec<f64>, mut free: f64, o: &SaturationOptions) -> Option<Converged> {
+        let n = self.z.len();
+        for it in 1..=o.max_newton {
+            let Ok((f, mut jac, xn, yn)) = self.system(&ln_k, free) else {
+                return None;
+            };
+            let fmax = f.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+            if !fmax.is_finite() {
+                return None;
+            }
+            let trivial = ln_k
+                .iter()
+                .zip(self.z)
+                .filter(|(_, z)| **z > 0.0)
+                .map(|(l, _)| l * l)
+                .sum::<f64>()
+                < TRIVIAL;
+            if trivial {
+                return None;
+            }
+            if fmax < o.tol {
+                let (t, p) = self.tp(free);
+                return Some(Converged {
+                    t,
+                    p,
+                    x: xn,
+                    y: yn,
+                    iterations: it - 1,
+                });
+            }
+            let mut d: Vec<f64> = f.iter().map(|v| -v).collect();
+            if lu_solve(&mut jac, &mut d).is_err() {
+                return None;
+            }
+            // Step limits of THERMO-DESIGN 8.4.
+            let lim_free = match self.fixed {
+                Fixed::Pressure(_) => 0.1,
+                Fixed::Temperature(_) => 0.5,
+            };
+            let mut scale: f64 = 1.0;
+            for (i, di) in d.iter().enumerate() {
+                let lim = if i == n { lim_free } else { 1.0 };
+                if di.abs() > lim {
+                    scale = scale.min(lim / di.abs());
+                }
+            }
+            if !scale.is_finite() || scale <= 0.0 {
+                return None;
+            }
+            for i in 0..n {
+                ln_k[i] += scale * d[i];
+            }
+            free += scale * d[n];
+        }
+        None
+    }
+}
+
+/// Wilson estimate: the free variable that solves `sum z (K - 1) / (1 - vf + vf K) = 0` with Wilson K-values, by
+/// bisection in its logarithm; returns (ln K, free).
+fn wilson_start(model: &dyn ThermoModel, z: &[f64], vf: f64, fixed: Fixed) -> (Vec<f64>, f64) {
+    let n = z.len();
+    let at = |free: f64| -> Vec<f64> {
+        let (t, p) = match fixed {
+            Fixed::Pressure(p) => (math::exp(free), p),
+            Fixed::Temperature(t) => (t, math::exp(free)),
+        };
+        (0..n).map(|i| wilson_ln_k(model, t, p, i)).collect()
+    };
+    let g = |free: f64| -> f64 {
+        at(free)
+            .iter()
+            .zip(z)
+            .map(|(l, zi)| {
+                let k = math::exp(*l);
+                zi * (k - 1.0) / (1.0 - vf + vf * k)
+            })
+            .sum()
+    };
+    // g rises with T and falls with P.
+    let (mut lo, mut hi) = match fixed {
+        Fixed::Pressure(_) => (math::ln(10.0), math::ln(5000.0)),
+        Fixed::Temperature(_) => (math::ln(1e-3), math::ln(1e10)),
+    };
+    let rising = matches!(fixed, Fixed::Pressure(_));
+    for _ in 0..200 {
+        let mid = 0.5 * (lo + hi);
+        if (g(mid) > 0.0) == rising {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+    let free = 0.5 * (lo + hi);
+    (at(free), free)
+}
+
+/// Default scan range: temperature from max(20 K, 0.25 min Tc) to 2.5 max Tc; pressure from 1 Pa to 6 max Pc.
+pub fn scan_range(model: &dyn ThermoModel, z: &[f64], fixed: Fixed) -> (f64, f64) {
+    let present = (0..model.n_components())
+        .filter(|&i| z[i] > 0.0)
+        .map(|i| model.critical(i));
+    let (mut tmin, mut tmax, mut pmax) = (f64::INFINITY, 0.0_f64, 0.0_f64);
+    for c in present {
+        tmin = tmin.min(c.tc);
+        tmax = tmax.max(c.tc);
+        pmax = pmax.max(c.pc);
+    }
+    match fixed {
+        Fixed::Pressure(_) => ((0.25 * tmin).max(20.0), 2.5 * tmax),
+        Fixed::Temperature(_) => (1.0, 6.0 * pmax),
+    }
+}
+
+/// Side of the specification at one scan point: `beta - vf` with one phase counted as just outside
+/// (vapour above 1, liquid below 0). `None` if the PT flash failed there.
+fn side(
+    model: &dyn ThermoModel,
+    z: &[f64],
+    vf: f64,
+    t: f64,
+    p: f64,
+    o: &FlashOptions,
+) -> Option<(f64, Option<Vec<f64>>)> {
+    let r = flash_pt(model, t, p, z, o).ok()?;
+    if r.phases.len() == 2 {
+        let (v, l) = (&r.phases[0], &r.phases[1]);
+        let ln_k =
+            v.x.iter()
+                .zip(&l.x)
+                .map(|(y, x)| if *x > 0.0 && *y > 0.0 { math::ln(y / x) } else { 0.0 })
+                .collect();
+        return Some((r.beta - vf, Some(ln_k)));
+    }
+    let b = if r.phases[0].label == PhaseLabel::Vapour {
+        1.0 + 1e-9
+    } else {
+        -1e-9
+    };
+    Some((b - vf, None))
+}
+
+fn bulk_tm(model: &dyn ThermoModel, z: &[f64], t: f64, p: f64, o: &StabilityOptions) -> Option<f64> {
+    let a = stability(model, t, p, z, o).ok()?;
+    let m = a.trials.iter().map(|tr| tr.tm).fold(f64::INFINITY, f64::min);
+    Some(match a.verdict {
+        StabilityVerdict::Stable => m.max(0.0),
+        StabilityVerdict::Unstable { .. } => m,
+    })
+}
+
+/// One component present (THERMO-DESIGN 8.6): every vapour fraction is the saturation state, K = 1 (which the
+/// mixture system would take for the trivial solution). Temperature given: [`pure_saturation`]; pressure given:
+/// the temperature at which it equals that pressure, by bisection in T on [`pure_saturation`].
+fn pure(model: &dyn ThermoModel, z: &[f64], i: usize, vf: f64, fixed: Fixed) -> Result<SaturationResult, FlashError> {
+    let tc = model.critical(i).tc;
+    let unreachable = |what: &'static str, value: f64, reason: String| FlashError::SpecNotReachable {
+        spec: what,
+        value,
+        reason,
+    };
+    let (t, p, iterations) = match fixed {
+        Fixed::Temperature(t) => match pure_saturation(model, t, i)? {
+            Some(s) => (t, s.p, s.iterations),
+            None => {
+                return Err(unreachable(
+                    "temperature",
+                    t,
+                    format!("a pure component has no saturation state at or above its critical temperature ({tc} K)"),
+                ));
+            }
+        },
+        Fixed::Pressure(p) => {
+            let (mut lo, mut hi) = (0.2 * tc, tc);
+            let mut top = None;
+            // The highest temperature with a saturation state found (just below Tc).
+            let mut gap = 1.0;
+            for _ in 1..=40 {
+                gap *= 0.5;
+                let tt = tc * (1.0 - gap);
+                if let Some(s) = pure_saturation(model, tt, i)? {
+                    top = Some((tt, s.p));
+                } else {
+                    break;
+                }
+            }
+            let Some((t_top, p_top)) = top else {
+                return Err(unreachable(
+                    "pressure",
+                    p,
+                    "no saturation state found for this component".into(),
+                ));
+            };
+            if p > p_top {
+                return Err(unreachable(
+                    "pressure",
+                    p,
+                    format!("above the critical pressure of this pure component (saturation reaches {p_top:.6e} Pa)"),
+                ));
+            }
+            hi = hi.min(t_top);
+            let mut n = 0;
+            for _ in 0..100 {
+                n += 1;
+                let mid = 0.5 * (lo + hi);
+                match pure_saturation(model, mid, i)? {
+                    Some(s) if s.p > p => hi = mid,
+                    Some(_) => lo = mid,
+                    None => hi = mid,
+                }
+                if hi - lo < 1e-12 * hi {
+                    break;
+                }
+            }
+            (0.5 * (lo + hi), p, n)
+        }
+    };
+    Ok(SaturationResult {
+        primary: SaturationPoint {
+            t,
+            p,
+            vf,
+            x: z.to_vec(),
+            y: z.to_vec(),
+            iterations,
+            route: SatRoute::Newton,
+            bulk_tm: None,
+        },
+        others: Vec::new(),
+        notes: vec!["one component: bubble and dew point coincide (THERMO-DESIGN 8.6)".into()],
+    })
+}
+
+fn solve(
+    model: &dyn ThermoModel,
+    z: &[f64],
+    vf: f64,
+    fixed: Fixed,
+    o: &SaturationOptions,
+) -> Result<SaturationResult, FlashError> {
+    let z = check_feed(model, vf, z)?;
+    let present: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
+    if let [i] = present[..] {
+        return pure(model, &z, i, vf, fixed);
+    }
+    let nw = Newton {
+        model,
+        z: &z,
+        vf,
+        fixed,
+    };
+    let mut found: Vec<SaturationPoint> = Vec::new();
+    let mut unconfirmed: Vec<f64> = Vec::new();
+    let point = |c: Converged, route| SaturationPoint {
+        t: c.t,
+        p: c.p,
+        vf,
+        x: c.x,
+        y: c.y,
+        iterations: c.iterations,
+        route,
+        bulk_tm: None,
+    };
+    if let Some((k, t, p)) = &o.warm
+        && k.len() == z.len()
+    {
+        let free = match fixed {
+            Fixed::Pressure(_) => math::ln(*t),
+            Fixed::Temperature(_) => math::ln(*p),
+        };
+        if let Some(c) = nw.solve(k.clone(), free, o) {
+            found.push(point(c, SatRoute::Newton));
+        }
+    }
+    let (k0, f0) = wilson_start(model, &z, vf, fixed);
+    if let Some(c) = nw.solve(k0, f0, o) {
+        found.push(point(c, SatRoute::Newton));
+    }
+    // The scan (route 3 until the tracer of M3-5).
+    let (lo, hi) = o.range.unwrap_or_else(|| scan_range(model, &z, fixed));
+    let m = o.scan_points.max(2);
+    let grid: Vec<f64> = (0..m)
+        .map(|j| math::exp(math::ln(lo) + (math::ln(hi) - math::ln(lo)) * j as f64 / (m - 1) as f64))
+        .collect();
+    let tp = |v: f64| match fixed {
+        Fixed::Pressure(p) => (v, p),
+        Fixed::Temperature(t) => (t, v),
+    };
+    let sides: Vec<Option<(f64, Option<Vec<f64>>)>> = grid
+        .iter()
+        .map(|&v| {
+            let (t, p) = tp(v);
+            side(model, &z, vf, t, p, &o.flash)
+        })
+        .collect();
+    for j in 0..m - 1 {
+        let (Some((ga, ka)), Some((gb, kb))) = (&sides[j], &sides[j + 1]) else {
+            continue;
+        };
+        if (*ga > 0.0) == (*gb > 0.0) {
+            continue;
+        }
+        let (a, b) = (grid[j], grid[j + 1]);
+        if found.iter().any(|s| {
+            let v = match fixed {
+                Fixed::Pressure(_) => s.t,
+                Fixed::Temperature(_) => s.p,
+            };
+            v >= a * (1.0 - 1e-9) && v <= b * (1.0 + 1e-9)
+        }) {
+            continue;
+        }
+        // Newton from the two-phase side of the bracket, at the bracket's middle.
+        let start = ka.clone().or_else(|| kb.clone());
+        let mid = 0.5 * (math::ln(a) + math::ln(b));
+        let newton = start.and_then(|k| nw.solve(k, mid, o)).filter(|c| {
+            let v = match fixed {
+                Fixed::Pressure(_) => c.t,
+                Fixed::Temperature(_) => c.p,
+            };
+            v >= a * (1.0 - 1e-6) && v <= b * (1.0 + 1e-6)
+        });
+        if let Some(c) = newton {
+            found.push(point(c, SatRoute::ScanNewton));
+            continue;
+        }
+        // Bisection with the PT flash.
+        let (mut la, mut lb, mut g_a) = (math::ln(a), math::ln(b), *ga);
+        let mut k_two = ka.clone().or_else(|| kb.clone());
+        let mut iterations = 0;
+        for _ in 0..80 {
+            iterations += 1;
+            let lm = 0.5 * (la + lb);
+            let (t, p) = tp(math::exp(lm));
+            let Some((gm, km)) = side(model, &z, vf, t, p, &o.flash) else {
+                break;
+            };
+            if km.is_some() {
+                k_two = km;
+            }
+            if (gm > 0.0) == (g_a > 0.0) {
+                la = lm;
+                g_a = gm;
+            } else {
+                lb = lm;
+            }
+        }
+        // A bracket with no two-phase state in it is a change of label of one phase (a supercritical fluid
+        // called liquid on one side and vapour on the other), not a saturation point.
+        let Some(k) = k_two else {
+            continue;
+        };
+        // Confirm with Newton from the bisected state: a point the equations do not hold at (the PT flash's phase
+        // count changing spuriously near a critical point) is not reported.
+        let lm = 0.5 * (la + lb);
+        match nw.solve(k, lm, o) {
+            Some(c) => {
+                let v = match fixed {
+                    Fixed::Pressure(_) => c.t,
+                    Fixed::Temperature(_) => c.p,
+                };
+                if v >= a * (1.0 - 1e-6) && v <= b * (1.0 + 1e-6) {
+                    let mut pt = point(c, SatRoute::ScanBisection);
+                    pt.iterations += iterations;
+                    found.push(pt);
+                } else {
+                    unconfirmed.push(math::exp(lm));
+                }
+            }
+            None => unconfirmed.push(math::exp(lm)),
+        }
+    }
+    if found.is_empty() {
+        let (what, value, axis, unit) = match fixed {
+            Fixed::Pressure(p) => ("pressure", p, "temperature", "K"),
+            Fixed::Temperature(t) => ("temperature", t, "pressure", "Pa"),
+        };
+        let edge = match fixed {
+            Fixed::Pressure(_) => "above the cricondenbar of this fluid (or outside the scanned temperatures)",
+            Fixed::Temperature(_) => "above the cricondentherm of this fluid (or outside the scanned pressures)",
+        };
+        return Err(FlashError::SpecNotReachable {
+            spec: what,
+            value,
+            reason: format!(
+                "no state with vapour fraction {vf} at this {what}: none found by Newton or on a scan of the \
+                 {axis} from {lo:.6e} to {hi:.6e} {unit}; the {what} is {edge}"
+            ),
+        });
+    }
+    // Same solution found twice (Newton and a bracket): keep one.
+    found.sort_by(|a, b| a.t.total_cmp(&b.t).then(a.p.total_cmp(&b.p)));
+    found.dedup_by(|a, b| (a.t / b.t - 1.0).abs() < 1e-7 && (a.p / b.p - 1.0).abs() < 1e-7);
+    // Every candidate must be the stable equilibrium (the PT flash is the arbiter): an interior vapour fraction
+    // must be what the PT flash gives there; at a saturation point the bulk phase must be stable (tm >= -1e-7). A
+    // Newton or scan solution on a metastable branch is rejected, with a note.
+    let mut notes = Vec::new();
+    for v in &unconfirmed {
+        notes.push(format!(
+            "the PT flash changes side near {v:.6e} ({}), but the saturation equations do not converge there: not \
+             reported (near a critical point; the envelope tracer of M3-5 resolves it)",
+            match fixed {
+                Fixed::Pressure(_) => "K",
+                Fixed::Temperature(_) => "Pa",
+            }
+        ));
+    }
+    let mut kept = Vec::with_capacity(found.len());
+    for mut s in found {
+        let ok = if vf <= 0.0 || vf >= 1.0 {
+            s.bulk_tm = bulk_tm(model, &z, s.t, s.p, &o.flash.stability);
+            s.bulk_tm.is_some_and(|tm| tm >= TM_BOUNDARY)
+        } else {
+            flash_pt(model, s.t, s.p, &z, &o.flash).is_ok_and(|f| f.phases.len() == 2 && (f.beta - vf).abs() < 1e-6)
+        };
+        if ok {
+            kept.push(s);
+        } else {
+            notes.push(format!(
+                "a solution of the equations at {:.6} K, {:.6} Pa is not the stable equilibrium (metastable branch) \
+                 and is not reported",
+                s.t, s.p
+            ));
+        }
+    }
+    let mut found = kept;
+    if found.is_empty() {
+        let (what, value) = match fixed {
+            Fixed::Pressure(p) => ("pressure", p),
+            Fixed::Temperature(t) => ("temperature", t),
+        };
+        return Err(FlashError::SpecNotReachable {
+            spec: what,
+            value,
+            reason: format!(
+                "no stable state with vapour fraction {vf}: the solutions found are metastable ({})",
+                notes.join("; ")
+            ),
+        });
+    }
+    // Primary (D11).
+    let key = |s: &SaturationPoint| match fixed {
+        Fixed::Pressure(_) => {
+            if vf >= 0.5 {
+                -s.t
+            } else {
+                s.t
+            }
+        }
+        Fixed::Temperature(_) => {
+            if vf >= 0.5 {
+                s.p
+            } else {
+                -s.p
+            }
+        }
+    };
+    let ip = (0..found.len())
+        .min_by(|&a, &b| key(&found[a]).total_cmp(&key(&found[b])))
+        .unwrap_or(0);
+    let primary = found.remove(ip);
+    for s in &found {
+        notes.push(format!(
+            "another state with vapour fraction {vf} exists at {:.6} K, {:.6} Pa",
+            s.t, s.p
+        ));
+    }
+    Ok(SaturationResult {
+        primary,
+        others: found,
+        notes,
+    })
+}
+
+/// Temperature at pressure `p` (Pa) and vapour fraction `vf` (0: bubble point, 1: dew point).
+pub fn flash_p_vf(
+    model: &dyn ThermoModel,
+    p: f64,
+    vf: f64,
+    z: &[f64],
+    o: &SaturationOptions,
+) -> Result<SaturationResult, FlashError> {
+    if !(p.is_finite() && p > 0.0) {
+        return Err(FlashError::InvalidInput {
+            what: "pressure",
+            value: p,
+        });
+    }
+    solve(model, z, vf, Fixed::Pressure(p), o)
+}
+
+/// Pressure at temperature `t` (K) and vapour fraction `vf`.
+pub fn flash_t_vf(
+    model: &dyn ThermoModel,
+    t: f64,
+    vf: f64,
+    z: &[f64],
+    o: &SaturationOptions,
+) -> Result<SaturationResult, FlashError> {
+    if !(t.is_finite() && t > 0.0) {
+        return Err(FlashError::InvalidInput {
+            what: "temperature",
+            value: t,
+        });
+    }
+    solve(model, z, vf, Fixed::Temperature(t), o)
+}
