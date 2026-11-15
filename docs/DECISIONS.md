@@ -1167,3 +1167,14 @@ run 2; a third phase (step 7, milestone 4). The stability analysis keeps its own
 not shown the small-step problem of item 3, so it was left unchanged.
 
 **Check.** `cargo test -p fs-flash`; `validation/REPORT.md`.
+
+## D62. Batch 2 stored: R7 and R9 (2026-11-15)
+
+**Decision.** The owner's R7 readout (58 component views) and R9 (PR k_ij) are stored raw with checksums in
+`validation/hysys/2026-11-15-batch2/`, as test references and case inputs only (D25). Nothing enters the database.
+The two stale Enthalpy Basis Offset cells (R134a ID 576, SO2) keep their transcribed value in the raw file; the
+basis rule gives the value to use, and `data/tools/test_hysys_basis.py` proves the cells are stale (they equal
+n-decane's and methanol's). The rule holds for all compounds of batches 1 and 2 to 0.006 kJ/kgmole.
+
+**Not done.** Comparison with the database, run 2 of V033/V034, k_ij work: they wait for R8 and the owner's go.
+

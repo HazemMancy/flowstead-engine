@@ -936,3 +936,16 @@ HYSYS's values are an older set (methane Pc 0.9 % above the current value; CO2 a
 Glenn fits, HYSYS's Cp at 1 kPa is higher by up to 3.1 % (CO2 at 25 C), 2.1 % (nitrogen at 260 C) and 1.7 %
 (propane at 25 C); methane, ethane and water within 0.3 to 0.8 %. Consequence: in V033 run 2 (engine database)
 enthalpy changes will differ from HYSYS by up to that fraction; run 1 (HYSYS polynomial as input) stays exact.
+
+### 8.6 Received 2026-11-15: batch 2, R7 and R9 (HYSYS_REQUESTS)
+
+Stored in `validation/hysys/2026-11-15-batch2/` (raw files with checksums, README). R7: component views of 58
+library entries (4,240 values: constants, ideal-gas enthalpy polynomial, Antoine, Gibbs coefficients, COSTALD,
+Rackett, PRSV). R9: Peng-Robinson k_ij for 16 components, 120 pairs, symmetric, constants. Both are test
+references and case inputs only (D25). Not analysed against the database yet.
+
+**Basis check (`data/tools/test_hysys_basis.py`, CI `data-checks`).** Enthalpy Basis Offset = Hf(25 C) - MW x
+Hig(298.15 K) holds for the six compounds of batch 1 (largest difference 0.004 kJ/kgmole) and for 56 of 58 entries
+of batch 2 (largest 0.006, hydrogen). The other two, R134a (ID 576) and SO2, display another compound's offset
+(stale cells, owner's NOTES.md); the rule gives -911166.83 (equal to the displayed offset of the older `1112-F-C2`
+entry with the same numbers) and -306776.13, and those are the values to use.

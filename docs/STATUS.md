@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **This session (2026-11-15, [Sonnet], after M3-3):** batch 2 R7 and R9 stored (D62, VALIDATION 8.6,
+  `validation/hysys/2026-11-15-batch2/`); basis-check test `data/tools/test_hysys_basis.py` added: offset = Hf - MW x
+  Hig(298.15) holds for all compounds (batch 1: 0.004, batch 2: 0.006 kJ/kgmole; R134a and SO2 stale cells
+  replaced by the rule values, proven stale). Nothing else done. R8 still to come. CI: see the PR.
 - **Phase:** milestone 3. M3-1 (Rachford-Rice), M3-2 (stability) and M3-3 (PT flash) done. Milestone 2: M2-1 to M2-7 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
 - **This session (2026-11-15, [Fable]), third part:** PR #6 merged (CI green on all 20 checks, runs 43676023590,
@@ -113,10 +117,9 @@ Update it at the end of every session.
 
 **[Fable]** M3-4, flashes at fixed vapour fraction (THERMO-DESIGN 8.4), on top of `flash_pt` and
 `pure_saturation`. Or first **[Opus]** M3-7 (flash results to stream properties), which closes the open parts of
-V024 (liquid density, stream density, run 2). When the owner's R9 readout arrives: **[Opus]** the k_ij data (R9
-values are case inputs only; the engine's own k_ij come from the papers of DATA_SOURCES section 3, D25). When the
-batch 2 sheet arrives: store it as batch 2 (D25: raw, checksums, `points.csv`), compare with the database per
-compound, and add run 2 of V033/V034 (D55) for the panel. When the Pedersen screenshots arrive: check p. 108 (D54)
+V024 (liquid density, stream density, run 2). R9 and R7 are stored (D62). **[Opus]** the k_ij data (R9
+values are case inputs only; the engine's own k_ij come from the papers of DATA_SOURCES section 3, D25). When R8
+arrives: store it with batch 2, compare R7/R8 with the database per compound, and add run 2 of V033/V034 (D55) for the panel. When the Pedersen screenshots arrive: check p. 108 (D54)
 and the chapter 5 shift equations (D51) before any change.
 
 ## Data quality tasks (D37)
@@ -256,3 +259,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | PR #4 merged; owner's rulings applied (D58); M3-2 stability analysis, V023 stability and the random-mixture property test pass (D59). |
 | 2026-11-15 | [Opus] | PR #5 merged; M3-1 Rachford-Rice, property tests against a double-double root, three precision defects found and fixed (D60). |
 | 2026-11-15 | [Fable] | PR #6 merged; M3-3 PT flash and pure saturation; V021 to V025 pass incl. HYSYS (V024 run 1); near-critical grid; 70 000 random flashes (D61). |
+| 2026-11-15 | [Sonnet] | Batch 2 R7 and R9 stored (D62, VALIDATION 8.6); basis-check test for all compounds. Nothing else. |

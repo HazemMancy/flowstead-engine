@@ -143,4 +143,5 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 |---|---|---|
 | 2026-11-13 | Methane vapour and liquid water at 25 C, 101.3 kPa: H, S | VALIDATION 8.1, case V006 (b) |
 | 2026-11-13 | C1 / C2 / C3 flash at -40 C, 3000 kPa: full property table | VALIDATION 8.2, cases V024, V031, V032 |
+| 2026-11-15 | Batch 2: R7 (58 component views, 4,240 values) and R9 (PR k_ij, 16 components, 120 pairs). R8 and the rest of R10 still open | VALIDATION 8.6, `validation/hysys/2026-11-15-batch2/` |
 | 2026-11-13 | Batch 1, R0 to R6, with 5 C sweeps and extra fields | VALIDATION 8.4, `validation/hysys/2026-11-13-batch1/`, cases V006 (b), V024, V031, V033 to V037 |

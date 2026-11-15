@@ -1,0 +1,18 @@
+n-Nonane|Critical|MISSING|Critical tab not captured: screenshot 074311 shows its ID tab instead
+n-C13|TDep Antoine|NOTE|different form: c = -98.93 (classic Antoine, d = e = 0); range 96.85-266.85 C only, well below Tc 402.65 C
+13-Butadiene|Point (thermo)|NOTE|Heat of Comb shown as <empty> in HYSYS
+Benzene|Point (thermo)|NOTE|COSTALD (SRK) Acentricity shown as 0.48891, far above Critical acentricity 0.215; check in HYSYS
+TEGlycol|TDep Antoine|NOTE|d printed +2.54197e+01 (positive) and e negative, unusual sign; check in HYSYS
+Ethanol|Point (thermo)|NOTE|COSTALD (SRK) Acentricity -0.49754 (negative) vs Critical acentricity 0.644
+TEGlycol|Point (thermo)|NOTE|COSTALD (SRK) Acentricity -0.45581 (negative) vs Critical acentricity 0.690; dipole 0.00000
+DEAmine|Point (thermo)|NOTE|Heat of Comb shown as <empty>; dipole 0.00000
+1112-F-C2 (R134a)|ID|NOTE|CAS Number blank in HYSYS (expected 811-97-2)
+12-C3diol (propylene glycol)|Critical|NOTE|HYSYS acentricity 1.1065100; compare the CoolProp issue (0.32684) and the reference-equation value (0.7196)
+MDEAmine|Point (PP molecular)|NOTE|PRSV kappa -1.00000 looks like a default placeholder
+MDEAmine, SULFOLANE|Point (thermo)|NOTE|Heat of Comb shown as <empty>
+12-C3diol|TDep Antoine|NOTE|classic Antoine form, c = -22.4594, d = e = 0
+n-Heptane|TDep IdealH|NOTE|screenshot 081741 repeats 073126; all six coefficients identical (checked)
+R134a (ID 576)|Point (thermo)|NOTE|Enthalpy Basis Offset shown -285691.06 = n-Decane's value; rule gives -911166.83 (same as the 1112-F-C2 entry). Stale cell in that view: re-read it in HYSYS
+SO2|Point (thermo)|NOTE|Enthalpy Basis Offset shown -210923.03 = Methanol's value; rule gives -306776.13; Heat of Comb 0. Stale cell: re-read it in HYSYS
+n-Nonane|Critical|RESOLVED|captured in 105915
+SO2|all|RESOLVED|captured in 105856-110036
