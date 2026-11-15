@@ -61,6 +61,20 @@ source = "nasa-glenn-thermo-inp"
 grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H12,cyclo-: Cyclohexane. Dorofeeva,1986. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
+[hf_ig_298_hysys]
+value = -123190.0
+unit = "kJ/kgmole"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS parity value (D27, D66), HYSYS V15 readout, batch 2 (R7), Cyclohexane, hysys-archive-batch2.csv row 2454"
+
+[s_ig_datum_hysys]
+value = -55.42549603078804
+unit = "J/mol/K"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), derived from HYSYS V15 batch 2 R7 coefficients of Cyclohexane by the D28 formula (D66), checked against R8"
+
 [costald_vstar]
 value = 0.309
 unit = "L/mol"

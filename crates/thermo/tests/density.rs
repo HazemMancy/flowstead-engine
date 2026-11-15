@@ -64,8 +64,16 @@ fn v021_propane_saturated_liquid_density() {
         100.0 * dev
     );
     assert!(dev.abs() < 0.005, "COSTALD {:+.3} %", 100.0 * dev);
-    // Table 6 constants: nothing estimated, nothing polar.
-    assert!(!pp.notes.iter().any(|n| n.contains("COSTALD")), "{:?}", pp.notes);
+    // Table 6 constants: nothing estimated, nothing polar. The only COSTALD note is D65's: a single-phase
+    // liquid's bubble pressure is not known yet, so the saturated density is reported.
+    assert!(
+        !pp.notes
+            .iter()
+            .any(|n| n.contains("COSTALD") && n != fs_thermo::density::NOTE_CP69_NO_BUBBLE),
+        "{:?}",
+        pp.notes
+    );
+    assert!(pp.notes.iter().any(|n| n == fs_thermo::density::NOTE_CP69_NO_BUBBLE));
 
     let c = CubicConstants {
         tc: 369.89,

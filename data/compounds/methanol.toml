@@ -61,6 +61,20 @@ source = "nasa-glenn-thermo-inp"
 grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species CH3OH: Hf:TRC(6/87) w5030. Chen,1977. (entropy from coefficients at 298.15 K, 1 bar)"
 
+[hf_ig_298_hysys]
+value = -201290.0
+unit = "kJ/kgmole"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS parity value (D27, D66), HYSYS V15 readout, batch 2 (R7), Methanol, hysys-archive-batch2.csv row 3206"
+
+[s_ig_datum_hysys]
+value = 174.6223644459948
+unit = "J/mol/K"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), derived from HYSYS V15 batch 2 R7 coefficients of Methanol by the D28 formula (D66), checked against R8"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259

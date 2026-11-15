@@ -61,6 +61,20 @@ source = "nasa-glenn-thermo-inp"
 grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H6: TRC(10/86)w3200. Pliva,1982,1983,1984. Shimanouchi,1972. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
+[hf_ig_298_hysys]
+value = 82977.0
+unit = "kJ/kgmole"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS parity value (D27, D66), HYSYS V15 readout, batch 2 (R7), Benzene, hysys-archive-batch2.csv row 2478"
+
+[s_ig_datum_hysys]
+value = -14.103140540059494
+unit = "J/mol/K"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), derived from HYSYS V15 batch 2 R7 coefficients of Benzene by the D28 formula (D66), checked against R8"
+
 [costald_vstar]
 value = 0.2564
 unit = "L/mol"

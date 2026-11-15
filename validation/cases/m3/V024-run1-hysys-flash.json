@@ -415,9 +415,9 @@
         "abs": 0.1
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
-      "tolReason": "one unit in the last digit HYSYS displayed; compressed COSTALD: HYSYS's pressure correction differs (D64)"
+      "tolReason": "one unit in the last digit HYSYS displayed"
     },
     {
       "path": "molar_density_costald_l",
@@ -426,9 +426,20 @@
         "abs": 10.0
       },
       "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
+      "tolReason": "one unit in the last digit HYSYS displayed"
+    },
+    {
+      "path": "density_thomson_l",
+      "expected": 471.3,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2)",
-      "tolReason": "one unit in the last digit HYSYS displayed; compressed COSTALD: HYSYS's pressure correction differs (D64)"
+      "tolReason": "one unit in the last digit HYSYS displayed; Thomson 1982 option with its generalized saturation pressure (D64, D65)"
     },
     {
       "path": "density",

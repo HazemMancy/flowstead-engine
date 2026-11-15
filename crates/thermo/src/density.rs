@@ -390,8 +390,14 @@ pub enum LiquidDensityMethod {
     /// The EOS volume (translated when a shift is on).
     Eos,
     /// COSTALD (default, D8), one entry per component; a component without constants makes the EOS volume be
-    /// used, with a note.
+    /// used, with a note. Pressure correction (D65, provisional, HYSYS compressed-liquid case pending):
+    /// Chueh-Prausnitz 1969 with Ps the liquid's bubble pressure and COSTALD's mixture constants (Tcm, V*m,
+    /// omega_SRK,m). A liquid of a two-phase flash is at its bubble pressure, so it gets the saturated volume; a
+    /// single-phase liquid gets the saturated volume with a note until the bubble pressure is available (M3-4).
     Costald(Vec<Option<CostaldConstants>>),
+    /// COSTALD with the compressed-liquid correction of Thomson, Brobst and Hankinson (1982) as published, with
+    /// its own generalized saturation pressure (D49; an option since D65).
+    CostaldThomson1982(Vec<Option<CostaldConstants>>),
     /// Rackett ([SD73] for mixtures), one entry per component; a component without constants makes the EOS
     /// volume be used, with a note. A saturated (bubble-point) volume: the pressure has no effect.
     Rackett(Vec<Option<RackettConstants>>),
@@ -509,13 +515,35 @@ fn blend(name: &str, tr: f64, v_corr: f64, v_eos: f64, notes: &mut Vec<String>) 
     }
 }
 
-/// The liquid molar volume reported, from the (translated) EOS volume `v_eos`, with notes (D9).
+/// Note of the provisional default pressure correction (D65).
+pub const NOTE_CP69_PROVISIONAL: &str =
+    "COSTALD pressure correction: Chueh-Prausnitz 1969 (provisional, HYSYS compressed-liquid case pending, D65)";
+/// Note when a single-phase liquid's bubble pressure is not known yet (D65 item 3).
+pub const NOTE_CP69_NO_BUBBLE: &str = "compressed liquid: saturated COSTALD density reported; the Chueh-Prausnitz \
+     1969 pressure correction needs the liquid's bubble pressure (task M3-4; provisional, HYSYS compressed-liquid \
+     case pending, D65)";
+
+/// The liquid molar volume reported, from the (translated) EOS volume `v_eos`, with notes (D9). The bubble
+/// pressure of the liquid is not known: see [`liquid_volume_at`].
 pub fn liquid_volume(
     method: &LiquidDensityMethod,
     t: f64,
     p: f64,
     x: &[f64],
     v_eos: f64,
+) -> Result<(f64, Vec<String>), ThermoError> {
+    liquid_volume_at(method, t, p, x, v_eos, None)
+}
+
+/// As [`liquid_volume`] with the liquid's bubble pressure `bubble` (Pa) when known: for a liquid of a two-phase
+/// flash it is the system pressure. Used by the default COSTALD pressure correction (D65).
+pub fn liquid_volume_at(
+    method: &LiquidDensityMethod,
+    t: f64,
+    p: f64,
+    x: &[f64],
+    v_eos: f64,
+    bubble: Option<f64>,
 ) -> Result<(f64, Vec<String>), ThermoError> {
     match method {
         LiquidDensityMethod::Eos => Ok((v_eos, Vec::new())),
@@ -547,7 +575,8 @@ pub fn liquid_volume(
             let v = blend("Rackett", tr, v, v_eos, &mut notes);
             Ok((v, notes))
         }
-        LiquidDensityMethod::Costald(c) => {
+        LiquidDensityMethod::Costald(c) | LiquidDensityMethod::CostaldThomson1982(c) => {
+            let thomson = matches!(method, LiquidDensityMethod::CostaldThomson1982(_));
             let Some(consts) = c.iter().copied().collect::<Option<Vec<_>>>() else {
                 return Ok((
                     v_eos,
@@ -577,7 +606,32 @@ pub fn liquid_volume(
                 notes.push(format!("COSTALD extrapolated below Tr_m {COSTALD_TR_MIN}"));
             }
             let cv = costald_volume(t, p, &consts, x)?;
-            let v = blend("COSTALD", tr, cv.v, v_eos, &mut notes);
+            let v_corr = if thomson {
+                cv.v
+            } else {
+                match bubble {
+                    Some(ps) if p <= ps => cv.v_sat,
+                    Some(ps) => match cp69_beta_s(t, m.tcm, m.vstar_m, m.omega_m) {
+                        Some(beta) => {
+                            notes.push(NOTE_CP69_PROVISIONAL.into());
+                            cv.v_sat * cp69_density(1.0, beta, ps, ps) / cp69_density(1.0, beta, p, ps)
+                        }
+                        None => {
+                            notes.push(
+                                "Chueh-Prausnitz 1969: outside 0.4 <= Tr <= 0.98 (or negative acentric factor); \
+                                 saturated COSTALD density reported"
+                                    .into(),
+                            );
+                            cv.v_sat
+                        }
+                    },
+                    None => {
+                        notes.push(NOTE_CP69_NO_BUBBLE.into());
+                        cv.v_sat
+                    }
+                }
+            };
+            let v = blend("COSTALD", tr, v_corr, v_eos, &mut notes);
             Ok((v, notes))
         }
     }

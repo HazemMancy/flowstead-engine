@@ -5,6 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
+- **Owner's rulings D65, D66 applied (2026-11-15, [Opus]; D67):** PR #9 merged (CI green, runs 43709561912,
+  43709567878; main 43712614219). COSTALD default: Chueh-Prausnitz 1969 with Ps = bubble pressure (provisional;
+  the flash's liquid gets no correction; a single-phase liquid the saturated density with a note until M3-4);
+  Thomson 1982 an option. Tables 3, 4 reproduce the paper. HYSYS Hf and entropy datum entered for 38 compounds
+  (V038 run 2: H 25 of 38, S 28 of 38). R11 requested.
 - **R8 (2026-11-15, [Opus]; D66, VALIDATION 8.9):** stored (subset of 1,160 points; full grid checksum recorded).
   V038 run 1, HYSYS's constants: 3,931 asserted vapour checks pass; absolute S on HYSYS's datum 900 of 900.
   Reported for rulings: hydrogen and helium departures, polar compounds' H and Cp above 50 kPa, diethylene
@@ -72,8 +77,8 @@ Update it at the end of every session.
   corrected against the paper), `Prop`, the 4.1 reporting rules, overall properties of 4.2. Before it, M2-4 (D49): COSTALD (saturated and compressed), Rackett (pure), Peneloux
   shift, D9 blend; constants checked against Hankinson-Thomson 1979, Thomson 1982, Peneloux 1982 in the owner's
   folder. Earlier the same day: M2-3 (D46), D47, D48.
-- **Passing:** `validation/REPORT.md`: 175 case files, 7502 checks, 6964 pass, 0 blocking failures, 0 not run
-  (V038 adds 114 files, 5,916 checks, 3,931 blocking).
+- **Passing:** `validation/REPORT.md`: 157 case files, 7467 checks, 7017 pass, 0 blocking failures, 0 not run
+  (V038: 96 files, 3,931 blocking checks).
   M3-7 (D64): V024 run 1 26 checks, 24 blocking pass (the two compressed-COSTALD checks are non-blocking, below);
   `fs_flash::stream_props` 5 tests; `fs-api` 5 tests incl. benchmarks 01, 03, 05 and same bytes twice.
   M3-3 (D61): V023 vapour fraction 0.9442913843 (PR), 0.9430299887 (SRK), V025 0.3135562462, all to 1e-8; V021
@@ -133,8 +138,7 @@ Update it at the end of every session.
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). V026's critical point against the envelope and Heidemann-Khalil (M3-5). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: not
   implemented (chapter not readable from the Drive file).
-- **Waiting for the owner:** rulings on D65 (COSTALD pressure correction: mixture rule, Ps, default) and D66 (R8
-  findings; entering HYSYS's Hf and entropy datum for the R7 compounds). Pedersen p. 108 (PR78 omega limit, D54) and the chapter 5 volume-shift pages
+- **Waiting for the owner:** R11 (batch 3, compressed-liquid density; decides the provisional D65 default). Pedersen p. 108 (PR78 omega limit, D54) and the chapter 5 volume-shift pages
   (D51 item 1) as screenshots. Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D54: confirm the PR78 limit omega = 0.491 as printed with Pedersen Eq. 4.42 (the
@@ -146,11 +150,11 @@ Update it at the end of every session.
 
 ## Next step
 
-Owner: D65 rulings (mixture rule and Ps for the COSTALD pressure correction, default) and the test data still
-missing (Chueh-Prausnitz 1969 Tables 3, 4; Nishiumi's r and |dw| columns; Gao Table 1). Then **[Fable]** M3-4 (fixed vapour fraction) and M3-6 (PH, PS;
-it unlocks the valve and benchmark 05). Owner: rule on the COSTALD pressure correction (D64). When R8
-arrives: store it with batch 2, compare R7/R8 with the database per compound, and add run 2 of V033/V034 (D55) for the panel. When the Pedersen screenshots arrive: check p. 108 (D54)
-and the chapter 5 shift equations (D51) before any change.
+**[Opus]** (owner, 2026-11-15: no Fable credits; M3-4 and M3-6 run on Opus) M3-4, flashes at fixed vapour
+fraction (THERMO-DESIGN 8.4); then wire the D65 default COSTALD correction for single-phase liquids (their bubble
+pressure from M3-4); then M3-6 (PH, PS; unlocks the valve and benchmark 05). Waiting for: R11 (decides the
+provisional COSTALD default), the Nishiumi r and |dw| columns and Gao's Table 1 (test data), the Pedersen
+screenshots (p. 108, D54; chapter 5, D51).
 
 ## Data quality tasks (D37)
 
@@ -195,9 +199,9 @@ and the chapter 5 shift equations (D51) before any change.
 | M3-1 | [Opus] | **Done 2026-11-15 (D60).** Rachford-Rice solver (THERMO-DESIGN 8.1) with negative flash and both formulations | property tests: monotonic `f`, root in window, 1e-15 residual, `beta` near 0 and 1 to full precision |
 | M3-2 | [Fable] | **Done 2026-11-15 (D59; core on [Fable], finished on [Opus]).** Stability analysis (section 7): trials, successive substitution, second-order method with trust region, trivial-solution test, verdict | V023 stability values pass; property tests on random mixtures against a brute-force TPD scan for binaries and ternaries |
 | M3-3 | [Fable] | **Done 2026-11-15 (D61); V026 criterion amended; V024 liquid density waits for M3-7.** PT flash (8.2, 8.3): accelerated successive substitution, Newton with trust region, resolution rules, pure-fluid path (8.6) | V021 to V025 pass; V026 near-critical grid passes |
-| M3-4 | [Fable] | Fixed-vapour-fraction flashes (8.4) incl. multiple solutions and the "no solution" reasons | V029 passes; retrograde test fluid returns both dew points |
+| M3-4 | [Fable], run on [Opus] (owner, D67) | Fixed-vapour-fraction flashes (8.4) incl. multiple solutions and the "no solution" reasons | V029 passes; retrograde test fluid returns both dew points |
 | M3-5 | [Fable] | Phase envelope (section 10) with critical point, cricondenbar, cricondentherm, quality lines; Heidemann-Khalil check | V026 critical-point agreement; envelopes of the V018, V023, V025 fluids traced end to end |
-| M3-6 | [Fable] | PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch and the water alpha jump at 0.85 Tc (THERMO-DESIGN 1.2 rules) | V027 and V028 pass |
+| M3-6 | [Fable], run on [Opus] (owner, D67) | PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch and the water alpha jump at 0.85 Tc (THERMO-DESIGN 1.2 rules) | V027 and V028 pass |
 | M3-7 | [Opus] | **Done 2026-11-15 (D64) except the valve: benchmark 05 moves to after M3-6 (PH flash).** `flash` results to stream properties: overall and per-phase property sets, notes, `Prop` handling | benchmark 01, 03, 05 run through a minimal `api.solve` (streams and valve only): 01, 03 run; 05 feed only |
 | M3-8 | [Opus] | Determinism test and hash (ARCHITECTURE section 8), native and wasm in CI | same hash on all CI platforms |
 | M3-9 | [Opus] | Extend the reference script with an envelope tracer and critical point; fill V026's awaiting value; compare with published methane / n-butane data | values committed in VALIDATION |
@@ -295,3 +299,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | PR #8 merged. M3-7 (D64): stream properties, V024 run 1 complete, run 2 reported, minimal api.solve, benchmarks 01, 03; 05 waits for M3-6. |
 | 2026-11-15 | [Opus] | D63 k_ij entered; benchmark 03 0.94610. D65: Chueh-Prausnitz 1969 built; V024 decides Ps (bubble pressure), not the mixture rule: owner asked. |
 | 2026-11-15 | [Opus] | R8 stored and tested (V038, D66): 3,931 vapour checks pass with HYSYS's constants; findings reported. |
+| 2026-11-15 | [Opus] | PR #9 merged. D67: rulings on D65 and D66 applied (COSTALD default, Tables 3, 4, HYSYS Hf and datum for 38 compounds, R11). |

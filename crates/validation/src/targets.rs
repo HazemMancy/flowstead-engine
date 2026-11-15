@@ -514,8 +514,9 @@ fn flash_stability(input: &Value) -> Result<Outputs, String> {
 /// phase (J/mol, J/(mol K); HYSYS's basis and datum, VALIDATION 8.5), and for two phases the mole-weighted
 /// `molar_mass`, `h`, `s`, `cp` of the stream. With `costald`, one entry per component (`vstar` in m3/kmol and
 /// `omegaSrk`, with the case's Tc and Pc; task M3-7): the liquid's `density_costald_l` (kg/m3) and
-/// `molar_density_costald_l` (mol/m3) by the engine's COSTALD rules (THERMO-DESIGN 4.4, D9), the saturated
-/// COSTALD volume alone as `density_costald_sat_l` and `molar_density_costald_sat_l`, and for two phases
+/// `molar_density_costald_l` (mol/m3) by the engine's default COSTALD rules (THERMO-DESIGN 4.4, D9, D65: the
+/// flash's liquid is at its bubble pressure), the saturated COSTALD volume alone as `density_costald_sat_l` and
+/// `molar_density_costald_sat_l`, the Thomson 1982 option as `density_thomson_l`, and for two phases
 /// the stream's `density` and `molar_density` from the vapour's EOS volume and that liquid volume
 /// (THERMO-DESIGN 4.2).
 fn flash_pt(input: &Value) -> Result<Outputs, String> {
@@ -610,8 +611,18 @@ fn flash_pt(input: &Value) -> Result<Outputs, String> {
     let pl = props(liq, "_l", &mut out)?;
     if let Some(c) = &costald {
         let consts = case_costald(&inp, c)?;
-        let (vl, _) = fs_thermo::density::liquid_volume(
+        // The default COSTALD (D65): the flash's liquid is at its bubble pressure, P.
+        let (vl, _) = fs_thermo::density::liquid_volume_at(
             &fs_thermo::LiquidDensityMethod::Costald(consts.clone()),
+            t,
+            p,
+            &liq.x,
+            liq.eval.v,
+            Some(p),
+        )
+        .map_err(|e| e.to_string())?;
+        let (vth, _) = fs_thermo::density::liquid_volume(
+            &fs_thermo::LiquidDensityMethod::CostaldThomson1982(consts.clone()),
             t,
             p,
             &liq.x,
@@ -625,6 +636,7 @@ fn flash_pt(input: &Value) -> Result<Outputs, String> {
         out.insert("molar_density_costald_sat_l".into(), 1.0 / sat.v_sat);
         if let Some(ml) = pl[0] {
             out.insert("density_costald_sat_l".into(), ml / sat.v_sat);
+            out.insert("density_thomson_l".into(), ml / vth);
         }
         out.insert("molar_density".into(), 1.0 / v_stream);
         if let (Some(ml), Some(mv)) = (pl[0], pv[0]) {

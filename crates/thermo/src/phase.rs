@@ -262,7 +262,9 @@ impl CubicPackage {
             notes.push(NOTE_SUPERCRITICAL.into());
         }
         let v_rep = if label == PhaseLabel::Liquid {
-            let (v, n) = density::liquid_volume(&self.liquid_density, t, p, x, v_t)?;
+            // A liquid of a converged two-phase flash is at its bubble pressure (D65).
+            let bubble = given.map(|_| p);
+            let (v, n) = density::liquid_volume_at(&self.liquid_density, t, p, x, v_t, bubble)?;
             notes.extend(n);
             v
         } else {

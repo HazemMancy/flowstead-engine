@@ -8,50 +8,50 @@ Run of the data: 2026-11-15T03:49:45+00:00. 44 of 62 compounds are in the engine
 
 | Compound | molar_mass | tc | pc | omega | vc | tb | hf_ig_298 | s_ig_298 | hf_ig_298_hysys | s_ig_datum_hysys | std_liquid_density | costald_vstar | costald_omega | z_ra | cp_ig | vapour_pressure |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Hydrogen | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | owner | - | - | - | NASA (nasa9) | - |
-| Helium | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | owner | - | - | - | NASA (nasa9) | - |
+| Hydrogen | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | owner | - | - | - | NASA (nasa9) | - |
+| Helium | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | owner | - | - | - | NASA (nasa9) | - |
 | Nitrogen | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Oxygen | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | owner | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Argon | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | owner | - | - | - | NASA (nasa9) | - |
-| Carbon monoxide | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | owner | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Oxygen | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Argon | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | owner | - | - | - | NASA (nasa9) | - |
+| Carbon monoxide | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | Carbon dioxide | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Hydrogen sulfide | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Sulfur dioxide | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Carbonyl sulfide | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Ammonia | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Hydrogen sulfide | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Sulfur dioxide | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Carbonyl sulfide | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Ammonia | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | Water | IAPWS | IAPWS | IAPWS | IAPWS | IAPWS | IAPWS | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | IF97 (Region 4) |
 | Methane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | Ethane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | Propane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Isobutane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| N-butane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Isopentane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| N-pentane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Neopentane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | - | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
-| N-hexane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| N-heptane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| N-octane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| N-nonane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | - | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
-| N-decane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | - | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
-| N-undecane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | - | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
-| N-dodecane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | - | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
-| Ethylene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | owner | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Propylene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| 1-butene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Isobutene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Cyclopentane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Cyclohexane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Benzene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Toluene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Ethylbenzene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| o-Xylene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | - | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
-| m-Xylene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | - | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
-| p-Xylene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | - | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
-| Methanol | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | - | - | - | NASA (nasa9) | - |
-| Ethanol | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | - | - | - | NASA (nasa9) | - |
-| R134a | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | - | - | - | - | - | CoolProp (sum) | - |
-| Propylene glycol | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | - | - | - | - | - | CoolProp (sum) | - |
-| Nitrous oxide | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | - | - | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Isobutane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| N-butane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Isopentane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| N-pentane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Neopentane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
+| N-hexane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| N-heptane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| N-octane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| N-nonane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
+| N-decane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
+| N-undecane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
+| N-dodecane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
+| Ethylene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Propylene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| 1-butene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Isobutene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Cyclopentane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Cyclohexane | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Benzene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Toluene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| Ethylbenzene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| o-Xylene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
+| m-Xylene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
+| p-Xylene | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
+| Methanol | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | - | - | - | NASA (nasa9) | - |
+| Ethanol | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | - | - | - | NASA (nasa9) | - |
+| R134a | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | - | - | - | CoolProp (sum) | - |
+| Propylene glycol | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | - | - | - | CoolProp (sum) | - |
+| Nitrous oxide | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 
 ## Not in the database: missing required constants
 

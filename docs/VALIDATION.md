@@ -1035,3 +1035,13 @@ median gap 190 J/mol, worst 900; S for none, median gap 161 J/(mol K), worst 418
 heat of formation (D27) and entropy datum (D31) for the batch 1 compounds only; R7 and R8 now give both for the
 others (D66).
 
+### 8.10 After the owner's rulings D65 and D66 (2026-11-15; D67)
+
+- V024 run 1: the default COSTALD of the flash's liquid (at its bubble pressure, no correction) 471.357 kg/m3,
+  blocking, passes (HYSYS 471.3); the Thomson 1982 option 476.67 reported (the 1.1 % gap of D64, from its
+  generalized Ps). Run 2 liquid density 471.03 (was 476.35).
+- Chueh-Prausnitz 1969 Tables 3 and 4 (test 2): see D67 item 4 (paper's own deviations reproduced within 0.19 %
+  and 0.35 %; 28 of 33 ratios within 1 %, the other five where the paper's own deviations differ by more).
+- V038 run 2 with HYSYS's Hf and datum entered (D66 item 4): H 25 of 38, S 28 of 38 within display precision;
+  the rest at 100 to 175 C, from the engine's own ideal-gas Cp. Run 2 cases only for compounds the database has.
+

@@ -174,12 +174,11 @@ def v024():
               h("molar_mass", 19.55, 0.01), h("h", -82180.0, 10.0), h("s", 145.6, 0.1), h("cp", 50.12, 0.01),
               # task M3-7: liquid by COSTALD with HYSYS's V* and omega_SRK, and the stream (THERMO-DESIGN 4.2)
               h("density_costald_sat_l", 471.3, 0.1), h("molar_density_costald_sat_l", 15150.0, 10.0),
-              # the engine's compressed-liquid COSTALD (Thomson et al. 1982) is 1.1 % above HYSYS here (D64):
-              # HYSYS's own pressure correction differs; reported, not blocking
-              dict(h("density_costald_l", 471.3, 0.1), blocking=False,
-                   tolReason=why + "; compressed COSTALD: HYSYS's pressure correction differs (D64)"),
-              dict(h("molar_density_costald_l", 15150.0, 10.0), blocking=False,
-                   tolReason=why + "; compressed COSTALD: HYSYS's pressure correction differs (D64)"),
+              # default COSTALD (D65): the equilibrium liquid is at its bubble pressure, so no pressure correction
+              h("density_costald_l", 471.3, 0.1), h("molar_density_costald_l", 15150.0, 10.0),
+              # the Thomson et al. 1982 option, with its generalized Ps: 1.1 % above HYSYS here (D64, D65)
+              dict(h("density_thomson_l", 471.3, 0.1), blocking=False,
+                   tolReason=why + "; Thomson 1982 option with its generalized saturation pressure (D64, D65)"),
               h("density", 40.20, 0.01), h("molar_density", 2056.0, 1.0)]
     write("V024-run1-hysys-flash.json",
           {"id": "V024", "part": "run 1",

@@ -383,7 +383,8 @@ fn stream_result(model: &Model, sp: &StreamProps, z: &[f64], flow: Option<f64>) 
         .iter()
         .filter(|p| p.label == PhaseLabel::Vapour)
         .map(|p| p.fraction)
-        .sum();
+        // fold from +0.0: an empty f64 sum is -0.0, which would serialise as "-0.0"
+        .fold(0.0, |a, b| a + b);
     let comp = |x: &[f64]| -> BTreeMap<String, f64> { model.names.iter().cloned().zip(x.iter().copied()).collect() };
     let mut props = BTreeMap::new();
     let mut reasons = BTreeMap::new();

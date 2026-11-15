@@ -61,6 +61,20 @@ source = "nasa-glenn-thermo-inp"
 grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C7H8: Hf:TRC(4/98) w3510. Hitchcock,1975. Rudolph,1967. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
+[hf_ig_298_hysys]
+value = 50029.0
+unit = "kJ/kgmole"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS parity value (D27, D66), HYSYS V15 readout, batch 2 (R7), Toluene, hysys-archive-batch2.csv row 2490"
+
+[s_ig_datum_hysys]
+value = 28.344862414279728
+unit = "J/mol/K"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), derived from HYSYS V15 batch 2 R7 coefficients of Toluene by the D28 formula (D66), checked against R8"
+
 [costald_vstar]
 value = 0.3137
 unit = "L/mol"

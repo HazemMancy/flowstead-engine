@@ -47,6 +47,20 @@ source = "coolprop"
 grade = "verified"
 note = "CoolProp 8.0.0, fluid R134a (EOS TillnerRoth-JPCRD-1994)"
 
+[hf_ig_298_hysys]
+value = -895790.0
+unit = "kJ/kgmole"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS parity value (D27, D66), HYSYS V15 readout, batch 2 (R7), R134a, hysys-archive-batch2.csv row 4129"
+
+[s_ig_datum_hysys]
+value = 247.45029263149132
+unit = "J/mol/K"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), derived from HYSYS V15 batch 2 R7 coefficients of R134a by the D28 formula (D66), checked against R8"
+
 [cp_ig]
 form = "sum"
 r = 8.314471
