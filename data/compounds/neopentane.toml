@@ -9,54 +9,63 @@ family = "paraffin"
 value = 72.14878
 unit = "kg/kmol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Neopentane (EOS Lemmon-JCED-2006)"
 
 [tc]
 value = 433.73959183134286
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Neopentane (EOS Lemmon-JCED-2006)"
 
 [pc]
 value = 3196297.459275961
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Neopentane (EOS Lemmon-JCED-2006)"
 
 [omega]
 value = 0.1961
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Neopentane (EOS Lemmon-JCED-2006)"
 
 [vc]
 value = 0.00030581413497410807
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Neopentane (EOS Lemmon-JCED-2006)"
 
 [tb]
 value = 282.65497556424737
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Neopentane (EOS Lemmon-JCED-2006)"
 
 [costald_vstar]
 value = 0.3126
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [costald_omega]
 value = 0.1975
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [z_ra]
 value = 0.2756
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [cp_ig]
@@ -68,4 +77,5 @@ c0 = 4.0
 power = []
 planck = [[14.422, 710.0], [12.868, 1725.0], [17.247, 3280.0], [12.663, 7786.999999999998]]
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Neopentane: ideal-gas part of EOS Lemmon-JCED-2006, converted (max deviation from CoolProp cp0 2.2e-16)"

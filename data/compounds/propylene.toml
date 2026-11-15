@@ -9,66 +9,77 @@ family = "olefin"
 value = 42.079739999999994
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Propylene (EOS Lemmon-PROPYLENE-2013)"
 
 [tc]
 value = 364.2110025913478
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Propylene (EOS Lemmon-PROPYLENE-2013)"
 
 [pc]
 value = 4554993.018414999
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Propylene (EOS Lemmon-PROPYLENE-2013)"
 
 [omega]
 value = 0.146
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Propylene (EOS Lemmon-PROPYLENE-2013)"
 
 [vc]
 value = 0.00018325146107265298
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Propylene (EOS Lemmon-PROPYLENE-2013)"
 
 [tb]
 value = 225.53083898206174
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Propylene (EOS Lemmon-PROPYLENE-2013)"
 
 [hf_ig_298]
 value = 20000.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C3H6,propylene: Hf:TRC(4/88) w2600. Chao,1975. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 266.6675770475592
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C3H6,propylene: Hf:TRC(4/88) w2600. Chao,1975. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [costald_vstar]
 value = 0.1829
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [costald_omega]
 value = 0.1455
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [z_ra]
 value = 0.2779
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [cp_ig]
@@ -81,4 +92,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [5017620.34, -20860.84035, 36.4415634, -0.00388119117, 7.27867719e-07, -7.3212045e-11, 3.052176369e-15], b = [126124.5355, -219.5715757] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C3H6,propylene: Hf:TRC(4/88) w2600. Chao,1975."

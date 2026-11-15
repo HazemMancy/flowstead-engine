@@ -951,3 +951,58 @@ fitted range" note (test). w = 0 gives no Cp (C undefined).
 Kw > 12.8; Riazi found the original form closer to DIPPR there, so the rule is not applied.
 **Check.** n-heptane (Tb 371.6 K, SG 0.6882, Kw 12.71, w 0.35, M 100.2) at 298 K: 1.636 J/(g K) against the
 printed 1.658 (Riazi 2005, p. 319, from Reid et al.): -1.3 %, inside the stated 1 to 2 %.
+
+## D57. Data quality tasks DQ-1 to DQ-4: cross-source agreement, physics checks, grades, HYSYS parity panel (2026-11-14; implements D37)
+
+**DQ-1, cross-source agreement.** `data/tools/build_components.py` now fetches every independent open source that
+has a value, not only the first by priority, and compares it with the value the table uses. Pairs that exist:
+molar mass, CoolProp (or IAPWS-95) against the NASA Glenn record header (0.01 %); normal boiling point, CoolProp
+against every Wikidata `boiling point` statement, the nearest taken (0.5 K), and the NIST average; ideal-gas Cp,
+NASA against the ideal-gas part of CoolProp's reference equation at 300, 500 and 800 K (1 %); Tc, Pc, heat of
+formation, entropy, NIST spot values of six compounds (as before). Wikidata's normalised values cover
+multiplicative units only, so boiling points stated in degrees Celsius or Fahrenheit had no normalised value: the
+witness query reads the stated value and unit and converts by the exact definitions. The values the table
+*takes* from Wikidata are unchanged (normalised ones; none changed in this run). Wikidata `mass` is not used
+(often the monoisotopic mass); Wikidata has no Tc or Pc (D51); no open second source was found for the acentric
+factor or the critical volume. HYSYS is not a witness (D37 item 4). The three Wikidata queries are now batched for
+the whole list (80 s to 11 s).
+**Result (run 2026-11-14).** 129 comparisons, 3 disagree: (1) methane heat of formation, NASA -74 600 against
+NIST-JANAF -74 870 J/mol (+270; known, D35 finding 3: NASA follows Gurvich/TRC); (2) methane entropy at 1 bar,
+186.371 against 186.25 J/(mol K) (+0.12, the same lineage); (3) isobutene ideal-gas Cp at 500 K, NASA 129.34
+against CoolProp's Lemmon-FPE-2005 ideal part 130.74 J/(mol K) (-1.07 %, limit 1 %). All three are listed in
+`data/components_check.md` part 1 and reported to the owner; nothing changed.
+**DQ-2, physics checks** (`data/tools/dq_checks.py`, standard library only; run on every compound by the data build):
+molar mass against the formula with the atomic weights of thermo.inp's own monatomic gases (0.05 %); acentric
+factor against its definition -log10(Psat(0.7 Tc)/Pc) - 1 with the same equation of state's vapour pressure
+(0.005; CoolProp fluids); acentric factor against the Lee-Kesler (1975) estimate from Tb, Tc, Pc (0.03; the
+constants are those of `hypo.rs`, which a test asserts); Zc = Pc Vc/(R Tc) in 0.20 to 0.31; H(298.15 K) from the
+NASA coefficients against the heat of formation (10 J/mol); Cp positive, continuous at range joins (0.1 %), not
+falling by more than 0.2 % up to 1500 K. Each check has a failing fixture in `data/tools/test_dq_checks.py` (33
+tests; the passing fixtures are rows of the committed table, nothing typed), run in CI by the new job
+`data-checks`. Where the checks live: in the data script, not in `build/datafile.rs`, because they need the
+vapour-pressure and Cp evaluations the script already has, and the build check stays a schema and licence gate.
+**Result.** 261 checks, 2 fail, both **propylene glycol's acentric factor**: CoolProp 8.0.0 gives 0.32684, which
+is R134a's to five figures, while its own vapour-pressure curve (Eisenbach-JPCRD-2021) gives 0.7196 and Lee-Kesler
+from its Tb, Tc, Pc gives 0.7152. Most likely a data error in CoolProp's fluid file. **Reported to the owner, not
+changed** (D48): the engine still carries 0.32684 for propylene glycol, graded single source and flagged. The next
+largest definition differences: n-heptane +0.0030, methanol +0.0025, ethanol -0.0021 (rounded published values).
+**DQ-3, grades.** Every value of the nine graded columns gets `<column>_grade` in `data/components.csv`:
+*verified* (at least one independent open source agrees, none disagrees, every physics check that involves the
+value passes), *single source* (everything else, including a disagreeing source or a failed check), *estimated*
+(a correlation, method named). The grade is carried as `grade = "..."` on every value in `data/compounds/*.toml`
+(required; the build refuses a missing or unknown grade, an "estimated" without a method in its note, and a
+"verified" owner readout: fixture test) and as `Sourced::grade` (`fs_components::Grade`) in the API. Owner
+exceptions, Hankinson-Thomson Table 6 constants and the IF97 vapour-pressure equation: single source.
+Hypotheticals: user values single source, correlation values estimated (test). Counts: molar mass 34 verified of
+47; Tb 42 of 46; Cp 33 of 47; Tc 4 and Pc 3 of 44 (NIST spot only); Vc and omega 0 of 44.
+**DQ-4, HYSYS parity panel.** 30 compounds across the twelve families (`data/tools/hysys_panel.csv`, with the
+reason for each), plus every compound the checks flag (`dq_flags` in `data/components.sources.json`; all three
+flagged compounds are already in the panel). Request R10 of `docs/HYSYS_REQUESTS.md`; fill-in sheet
+`docs/hysys/batch2-R10.csv` / `.tsv` (551 rows), generated by `data/tools/hysys_panel.py`, which leaves out every
+value batch 1 already holds (methane, ethane, propane, nitrogen, CO2 and water need nothing more). The fields are
+R1's and R6's plus COSTALD, Rackett and dipole, and one vapour stream at 25 C and 1 kPa: for the panel compounds
+R10 also answers R7 (heat of formation) and R8 (entropy datum).
+**Check.** `python3 -m unittest discover -s data/tools -p "test_*.py"`; `cargo test -p fs-components`
+(`grades_reach_the_api`, `hypothetical_values_are_graded`, `every_value_needs_a_grade_of_the_three`); no property
+value in `data/components.csv` changed (compared column by column with the previous table); the validation report
+is unchanged (1440 checks).

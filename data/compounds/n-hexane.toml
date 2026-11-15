@@ -9,66 +9,77 @@ family = "paraffin"
 value = 86.17536
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Hexane (EOS Thol-FPE-2019-alkanes-hexane)"
 
 [tc]
 value = 507.8199998837351
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Hexane (EOS Thol-FPE-2019-alkanes-hexane)"
 
 [pc]
 value = 3044115.3230223763
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Hexane (EOS Thol-FPE-2019-alkanes-hexane)"
 
 [omega]
 value = 0.3003189315498438
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Hexane (EOS Thol-FPE-2019-alkanes-hexane)"
 
 [vc]
 value = 0.0003695808783346316
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Hexane (EOS Thol-FPE-2019-alkanes-hexane)"
 
 [tb]
 value = 341.8656166337302
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Hexane (EOS Thol-FPE-2019-alkanes-hexane)"
 
 [hf_ig_298]
 value = -166920.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H14,n-hexane: TRC(4/85) tuvw1440. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 388.8500001921803
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H14,n-hexane: TRC(4/85) tuvw1440. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [costald_vstar]
 value = 0.3682
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [costald_omega]
 value = 0.3007
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [z_ra]
 value = 0.2635
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [cp_ig]
@@ -81,4 +92,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [-3106625.684, -7346.08792, 46.9413176, 0.001693963977, 2.068996667e-06, -4.21214168e-10, 2.452345845e-14], b = [523.750312, -254.9967718] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H14,n-hexane: TRC(4/85) tuvw1440."

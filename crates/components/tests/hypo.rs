@@ -331,3 +331,26 @@ fn mw_correlations_by_family() {
         }
     }
 }
+
+/// DQ-3 (DECISIONS D37): a value the user gave is single source; a value from a correlation is estimated.
+#[test]
+fn hypothetical_values_are_graded() {
+    use fs_components::Grade;
+    let c = characterise(
+        &decane_spec(),
+        Characterisation {
+            critical: PseudoMethod::LeeKesler,
+            omega: OmegaMethod::LeeKesler,
+        },
+        0,
+    )
+    .unwrap();
+    let k = &c.compound;
+    assert_eq!(k.tb.unwrap().grade, Grade::SingleSource);
+    assert_eq!(k.molar_mass.grade, Grade::SingleSource);
+    for v in [k.tc, k.pc, k.omega, k.vc.unwrap()] {
+        assert_eq!(v.grade, Grade::Estimated, "{v:?}");
+        assert_ne!(v.source, "user");
+    }
+    assert_eq!(k.cp_ig.unwrap().grade, Grade::Estimated);
+}

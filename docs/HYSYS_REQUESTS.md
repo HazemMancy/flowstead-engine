@@ -101,6 +101,26 @@ Planned so far:
   inputs.
 - Batch 1 archive `hysys-archive-batch1.csv`: received 2026-11-13, stored in `raw/`.
 
+### R10. Parity panel: component constants of 30 compounds (open; DECISIONS D37 item 4, D57)
+
+- **Case:** none; the component property view of each compound, and one pure vapour stream per compound.
+- **Compounds (30, across the families):** methane, ethane, propane, isobutane, n-butane, isopentane, n-pentane,
+  n-hexane, n-heptane, n-octane, n-decane; ethylene, propylene, isobutene; cyclopentane, cyclohexane; benzene,
+  toluene, p-xylene; nitrogen, hydrogen, carbon monoxide; CO2, H2S; carbonyl sulfide; water; methanol, ethanol;
+  propylene glycol; ammonia. Reasons per compound: `data/tools/hysys_panel.csv`. Flagged by the automatic checks
+  and therefore in the panel: methane (heat of formation), isobutene (ideal-gas Cp), propylene glycol (acentric
+  factor).
+- **Field:** as R1 and R6 (molecular weight, Tc, Pc, Vc, acentricity, normal boiling point, heat of formation,
+  ideal liquid density, the ideal-gas enthalpy coefficients a to f and g with their units and range), plus the
+  COSTALD volume and acentricity, Rackett Zra and dipole moment; and a vapour stream at 25 C, 1.000 kPa: molar
+  enthalpy, entropy, Cp (for a compound HYSYS does not show as vapour there, the lowest pressure at which it does,
+  with that pressure written in the P column).
+- **Sheet:** `docs/hysys/batch2-R10.csv` (open in Excel) or `docs/hysys/batch2-R10.tsv` (paste), 551 rows.
+  Values batch 1 already holds are left out, so methane, ethane, propane, nitrogen, CO2 and water have no rows.
+  8 significant figures as in batch 1. If HYSYS shows a different unit, overwrite the Unit cell.
+- **Why:** parity of the engine's database with HYSYS where only HYSYS can answer (D37 item 4); for these
+  compounds R10 also covers R7 and R8. Test references only (D25).
+
 Not needed yet. Likely content: the same ideal-gas probe (R3, one temperature) for the remaining compounds of the
 first database if the entropy datum turns out to be per-compound; a wet gas, a sour gas and a condensate flash
 for the milestone 3 and 4 cases; hydrate temperatures.

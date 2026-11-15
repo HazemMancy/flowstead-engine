@@ -9,78 +9,91 @@ family = "paraffin"
 value = 44.095620000000004
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Propane (EOS Lemmon-JCED-2009)"
 
 [tc]
 value = 369.8900089509634
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Propane (EOS Lemmon-JCED-2009)"
 
 [pc]
 value = 4251165.328013042
 unit = "Pa"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Propane (EOS Lemmon-JCED-2009)"
 
 [omega]
 value = 0.1521
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Propane (EOS Lemmon-JCED-2009)"
 
 [vc]
 value = 0.00019999997506140975
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Propane (EOS Lemmon-JCED-2009)"
 
 [tb]
 value = 231.0362146443224
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Propane (EOS Lemmon-JCED-2009)"
 
 [hf_ig_298]
 value = -104680.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C3H8: Hf:TRC(10/85) w1350. Chao,1973. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 270.3148605281073
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C3H8: Hf:TRC(10/85) w1350. Chao,1973. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [hf_ig_298_hysys]
 value = -103890.0
 unit = "kJ/kgmole"
 source = "owner-hysys-v15-batch1"
+grade = "single source"
 note = "HYSYS parity value (D27), batch1-filled.csv row 42"
 
 [s_ig_datum_hysys]
 value = 200.29440058209727
 unit = "J/mol/K"
 source = "owner-hysys-v15-batch1"
+grade = "single source"
 note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), computed from the readout's enthalpy polynomial and entropy coefficient (D28, D31; VALIDATION 8.5)"
 
 [costald_vstar]
 value = 0.2001
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [costald_omega]
 value = 0.1532
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [z_ra]
 value = 0.2766
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [cp_ig]
@@ -93,4 +106,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [6420731.68, -26597.91134, 45.3435684, -0.00502066392, 9.47121694e-07, -9.57540523e-11, 4.00967288e-15], b = [145558.2459, -281.8374734] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C3H8: Hf:TRC(10/85) w1350. Chao,1973."

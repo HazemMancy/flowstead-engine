@@ -9,66 +9,77 @@ family = "paraffin"
 value = 100.202
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Heptane (EOS Span-IJT-2003B)"
 
 [tc]
 value = 541.2259150893126
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Heptane (EOS Span-IJT-2003B)"
 
 [pc]
 value = 2773824.280294774
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Heptane (EOS Span-IJT-2003B)"
 
 [omega]
 value = 0.349
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Heptane (EOS Span-IJT-2003B)"
 
 [vc]
 value = 0.0004455374474205716
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Heptane (EOS Span-IJT-2003B)"
 
 [tb]
 value = 371.5332767482496
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Heptane (EOS Span-IJT-2003B)"
 
 [hf_ig_298]
 value = -187780.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C7H16,n-heptane: TRC(10/85) tuv1460. TRC(10/84) ptuv1010. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 428.0894451981284
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C7H16,n-heptane: TRC(10/85) tuv1460. TRC(10/84) ptuv1010. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [costald_vstar]
 value = 0.4304
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [costald_omega]
 value = 0.3507
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [z_ra]
 value = 0.2604
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [cp_ig]
@@ -81,4 +92,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [9135632.47, -39233.1969, 78.8978085, -0.00465425193, 2.071774142e-06, -3.4425393e-10, 1.976834775e-14], b = [205070.8295, -485.110402] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C7H16,n-heptane: TRC(10/85) tuv1460. TRC(10/84) ptuv1010."

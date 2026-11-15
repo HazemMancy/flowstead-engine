@@ -9,72 +9,84 @@ family = "acid_gas"
 value = 44.0098
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid CarbonDioxide (EOS Span-JPCRD-1996)"
 
 [tc]
 value = 304.1282000029807
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CarbonDioxide (EOS Span-JPCRD-1996)"
 
 [pc]
 value = 7377298.373446752
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CarbonDioxide (EOS Span-JPCRD-1996)"
 
 [omega]
 value = 0.22394
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CarbonDioxide (EOS Span-JPCRD-1996)"
 
 [vc]
 value = 9.411848338746791e-05
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CarbonDioxide (EOS Span-JPCRD-1996)"
 
 [hf_ig_298]
 value = -393510.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species CO2: Gurvich,1991 pt1 p27 pt2 p24. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 213.787400748204
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species CO2: Gurvich,1991 pt1 p27 pt2 p24. (entropy from coefficients at 298.15 K, 1 bar)"
 
 [hf_ig_298_hysys]
 value = -393790.0
 unit = "kJ/kgmole"
 source = "owner-hysys-v15-batch1"
+grade = "single source"
 note = "HYSYS parity value (D27), batch1-filled.csv row 87"
 
 [s_ig_datum_hysys]
 value = 210.88068025415694
 unit = "J/mol/K"
 source = "owner-hysys-v15-batch1"
+grade = "single source"
 note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), computed from the readout's enthalpy polynomial and entropy coefficient (D28, D31; VALIDATION 8.5)"
 
 [costald_vstar]
 value = 0.09384
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [costald_omega]
 value = 0.2373
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [z_ra]
 value = 0.2722
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [cp_ig]
@@ -88,4 +100,5 @@ ranges = [
   { t_min = 6000.0, t_max = 20000.0, a = [-1544423287.0, 1016847.056, -256.140523, 0.0336940108, -2.181184337e-06, 6.99142084e-11, -8.8423515e-16], b = [-8043214.51, 2254.177493] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species CO2: Gurvich,1991 pt1 p27 pt2 p24."

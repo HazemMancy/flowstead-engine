@@ -9,78 +9,91 @@ family = "water"
 value = 18.015268000000003
 unit = "kg/kmol"
 source = "iapws-95"
+grade = "verified"
 note = "IAPWS R6-95(2018) (Wagner and Pruss 2002), via CoolProp 8.0.0"
 
 [tc]
 value = 647.0959999999873
 unit = "K"
 source = "iapws-95"
+grade = "verified"
 note = "IAPWS R6-95(2018) (Wagner and Pruss 2002), via CoolProp 8.0.0"
 
 [pc]
 value = 22063999.999997754
 unit = "Pa"
 source = "iapws-95"
+grade = "single source"
 note = "IAPWS R6-95(2018) (Wagner and Pruss 2002), via CoolProp 8.0.0"
 
 [omega]
 value = 0.3442920843
 unit = "-"
 source = "iapws-95"
+grade = "single source"
 note = "IAPWS R6-95(2018) (Wagner and Pruss 2002), via CoolProp 8.0.0"
 
 [vc]
 value = 5.594803742735564e-05
 unit = "m3/mol"
 source = "iapws-95"
+grade = "single source"
 note = "IAPWS R6-95(2018) (Wagner and Pruss 2002), via CoolProp 8.0.0"
 
 [tb]
 value = 373.12429584766636
 unit = "K"
 source = "iapws-95"
+grade = "verified"
 note = "IAPWS R6-95(2018) (Wagner and Pruss 2002), via CoolProp 8.0.0"
 
 [hf_ig_298]
 value = -241826.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species H2O: Hf:Cox,1989. Woolley,1987. TRC(10/88) tuv25. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 188.82911552120848
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species H2O: Hf:Cox,1989. Woolley,1987. TRC(10/88) tuv25. (entropy from coefficients at 298.15 K, 1 bar)"
 
 [hf_ig_298_hysys]
 value = -241814.0
 unit = "kJ/kgmole"
 source = "owner-hysys-v15-batch1"
+grade = "single source"
 note = "HYSYS parity value (D27), batch1-filled.csv row 57"
 
 [s_ig_datum_hysys]
 value = 212.08157605854979
 unit = "J/mol/K"
 source = "owner-hysys-v15-batch1"
+grade = "single source"
 note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), computed from the readout's enthalpy polynomial and entropy coefficient (D28, D31; VALIDATION 8.5)"
 
 [costald_vstar]
 value = 0.0435669
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) p. 658: V* and the acentric factor fitted together for water (Table 6 prints V* 0.04357 and the SRK acentric factor 0.3852)"
 
 [costald_omega]
 value = -0.65445
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) p. 658: V* and the acentric factor fitted together for water (Table 6 prints V* 0.04357 and the SRK acentric factor 0.3852)"
 
 [z_ra]
 value = 0.2338
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) p. 658: V* and the acentric factor fitted together for water (Table 6 prints V* 0.04357 and the SRK acentric factor 0.3852)"
 
 [cp_ig]
@@ -93,9 +106,11 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [1034972.096, -2412.698562, 4.64611078, 0.002291998307, -6.83683048e-07, 9.42646893e-11, -4.82238053e-15], b = [-13842.86509, -7.97814851] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species H2O: Hf:Cox,1989. Woolley,1987. TRC(10/88) tuv25."
 
 [vapour_pressure]
 form = "iapws-if97-region4"
 source = "iapws-if97"
+grade = "single source"
 note = "IAPWS R7-97(2012) Region 4, equations 30 and 31; valid 273.15 K to 647.096 K"

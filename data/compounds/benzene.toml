@@ -9,66 +9,77 @@ family = "aromatic"
 value = 78.1118
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Benzene (EOS Thol-HTHP-2012)"
 
 [tc]
 value = 562.0196911219722
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Benzene (EOS Thol-HTHP-2012)"
 
 [pc]
 value = 4906288.781088226
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Benzene (EOS Thol-HTHP-2012)"
 
 [omega]
 value = 0.2108369732700151
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Benzene (EOS Thol-HTHP-2012)"
 
 [vc]
 value = 0.00025627800183011665
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Benzene (EOS Thol-HTHP-2012)"
 
 [tb]
 value = 353.2163505561036
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Benzene (EOS Thol-HTHP-2012)"
 
 [hf_ig_298]
 value = 82880.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H6: TRC(10/86)w3200. Pliva,1982,1983,1984. Shimanouchi,1972. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 269.1590495278616
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H6: TRC(10/86)w3200. Pliva,1982,1983,1984. Shimanouchi,1972. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [costald_vstar]
 value = 0.2564
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [costald_omega]
 value = 0.2137
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [z_ra]
 value = 0.2698
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [cp_ig]
@@ -81,4 +92,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [4538575.72, -22605.02547, 46.940073, -0.00420667683, 7.90799433e-07, -7.9683021e-11, 3.32821208e-15], b = [139146.4686, -286.8751333] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H6: TRC(10/86)w3200. Pliva,1982,1983,1984. Shimanouchi,1972."

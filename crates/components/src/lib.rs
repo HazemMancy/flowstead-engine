@@ -10,13 +10,44 @@
 use core::fmt;
 use std::borrow::Cow;
 
-/// A value and where it comes from.
+/// How far a value has been checked (DECISIONS D37; the evidence is in `data/components_check.md`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Grade {
+    /// At least one independent open source agrees within tolerance, none disagrees, and every physics
+    /// consistency check that involves the value passes.
+    Verified,
+    /// One source: no second source was found, or one disagrees, or a consistency check failed. Also a value the
+    /// user typed in.
+    SingleSource,
+    /// From a correlation; `Sourced::source` or `Sourced::note` names the method.
+    Estimated,
+}
+
+impl Grade {
+    /// The label shown to the user and written in the data files.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Grade::Verified => "verified",
+            Grade::SingleSource => "single source",
+            Grade::Estimated => "estimated",
+        }
+    }
+}
+
+impl fmt::Display for Grade {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// A value, where it comes from, and how far it has been checked.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Sourced<T> {
     pub value: T,
     /// Id of a [`Source`] (or, for an estimated value of a hypothetical, the method id).
     pub source: &'static str,
     pub note: &'static str,
+    pub grade: Grade,
 }
 
 /// Licence class of a source (docs/DATA_SOURCES.md section 2).
@@ -185,7 +216,8 @@ pub use hypo::{
 mod generated {
     #[allow(unused_imports, reason = "which types the generated table needs depends on the data")]
     use super::{
-        Compound, CompoundId, CpIdealGas, Family, LicenceClass, Nasa9Range, Origin, Source, Sourced, VapourPressure,
+        Compound, CompoundId, CpIdealGas, Family, Grade, LicenceClass, Nasa9Range, Origin, Source, Sourced,
+        VapourPressure,
     };
     use std::borrow::Cow;
     include!(concat!(env!("OUT_DIR"), "/compounds.rs"));
@@ -374,6 +406,35 @@ mod tests {
             w.std_liquid_density.is_none(),
             "water's standard density is computed, not taken from HYSYS (D26)"
         );
+    }
+
+    /// DQ-3: the grade of data/components.csv reaches the API (DECISIONS D37, D57).
+    #[test]
+    fn grades_reach_the_api() {
+        let db = Database::builtin();
+        let p = db.find("propane").unwrap();
+        // Molar mass (NASA header), Tc and Pc (NIST), Tb (Wikidata, NIST), Cp (CoolProp) have a second source.
+        for v in [p.molar_mass, p.tc, p.pc, p.tb.unwrap()] {
+            assert_eq!(v.grade, Grade::Verified, "{v:?}");
+        }
+        assert_eq!(p.cp_ig.unwrap().grade, Grade::Verified);
+        // No open second source for the acentric factor or Vc.
+        assert_eq!(p.omega.grade, Grade::SingleSource);
+        assert_eq!(p.vc.unwrap().grade, Grade::SingleSource);
+        // Owner exceptions and Table 6 constants: one source each.
+        let m = db.find("methane").unwrap();
+        assert_eq!(m.hf_ig_298_hysys.unwrap().grade, Grade::SingleSource);
+        assert_eq!(m.costald_vstar.unwrap().grade, Grade::SingleSource);
+        // Methane's NASA heat of formation disagrees with NIST-JANAF by 270 J/mol: not verified.
+        assert_eq!(m.hf_ig_298.unwrap().grade, Grade::SingleSource);
+        // Propylene glycol's acentric factor fails both physics checks: not verified, and nor are the constants
+        // the Lee-Kesler check ties to it.
+        let pg = db.find("propylene glycol").unwrap();
+        assert_eq!(pg.omega.grade, Grade::SingleSource);
+        assert_eq!(pg.tc.grade, Grade::SingleSource);
+        assert_eq!(Grade::Verified.to_string(), "verified");
+        assert_eq!(Grade::SingleSource.as_str(), "single source");
+        assert_eq!(Grade::Estimated.as_str(), "estimated");
     }
 
     #[test]

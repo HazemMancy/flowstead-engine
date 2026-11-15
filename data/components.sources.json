@@ -1,5 +1,5 @@
 {
-  "run": "2026-11-14T16:18:51+00:00",
+  "run": "2026-11-14T21:47:42+00:00",
   "script": "data/tools/build_components.py",
   "sources": {
     "nasa": {
@@ -16,6 +16,60 @@
           8.314509985725314,
           8.314510014310112
         ]
+      },
+      "atomic_weights_from_monatomic_gases": {
+        "Ag": 107.8682,
+        "Ar": 39.948,
+        "B": 10.811,
+        "Ba": 137.327,
+        "Be": 9.012182,
+        "Br": 79.904,
+        "C": 12.0107,
+        "Ca": 40.078,
+        "Cd": 112.411,
+        "Co": 58.9332,
+        "Cr": 51.9961,
+        "Cs": 132.90545,
+        "Cu": 63.546,
+        "D": 2.014102,
+        "F": 18.9984032,
+        "Fe": 55.845,
+        "Ga": 69.723,
+        "Ge": 72.64,
+        "H": 1.00794,
+        "He": 4.002602,
+        "Hg": 200.59,
+        "I": 126.90447,
+        "In": 114.818,
+        "K": 39.0983,
+        "Kr": 83.8,
+        "Li": 6.941,
+        "Mg": 24.305,
+        "Mn": 54.938049,
+        "Mo": 95.94,
+        "N": 14.0067,
+        "Na": 22.98977,
+        "Nb": 92.90638,
+        "Ne": 20.1797,
+        "Ni": 58.6934,
+        "O": 15.9994,
+        "P": 30.973761,
+        "Pb": 207.2,
+        "Rb": 85.4678,
+        "Rn": 222.0176,
+        "S": 32.065,
+        "Sc": 44.95591,
+        "Si": 28.0855,
+        "Sn": 118.71,
+        "Sr": 87.62,
+        "Ta": 180.9479,
+        "Ti": 47.867,
+        "U": 238.02891,
+        "V": 50.9415,
+        "W": 183.84,
+        "Xe": 131.293,
+        "Zn": 65.39,
+        "Zr": 91.224
       }
     },
     "coolprop": {
@@ -48,6 +102,33 @@
       ]
     }
   },
+  "dq_flags": [
+    {
+      "compound": "Methane",
+      "quantity": "hf",
+      "why": "disagrees with NIST WebBook by +270 J/mol"
+    },
+    {
+      "compound": "Methane",
+      "quantity": "s",
+      "why": "disagrees with NIST WebBook by +0.1211 J/(mol K)"
+    },
+    {
+      "compound": "Isobutene",
+      "quantity": "cp",
+      "why": "disagrees with CoolProp ideal-gas part by -1.395 J/(mol K)"
+    },
+    {
+      "compound": "Propylene glycol",
+      "quantity": "omega_definition",
+      "why": "fails: 0.32684 against 0.71956 from the vapour pressure at 0.7 Tc (-0.39272, limit 0.005)"
+    },
+    {
+      "compound": "Propylene glycol",
+      "quantity": "omega",
+      "why": "fails: 0.3268 against 0.7152 (-0.3884, limit 0.03)"
+    }
+  ],
   "nasa_reader_selfcheck": [
     {
       "name": "Hydrogen",

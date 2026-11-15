@@ -37,11 +37,11 @@ cas = "74-82-8"
 formula = "CH4"
 aliases = ["C1"]
 family = "paraffin"
-molar_mass = { value = 16.0428, unit = "kg/kmol", source = "paper-a" }
-tc = { value = 190.564, unit = "K", source = "paper-a" }
-pc = { value = 4599.2, unit = "kPa", source = "paper-a" }
-omega = { value = 0.01142, unit = "-", source = "paper-a" }
-std_liquid_density = { value = 299.39401, unit = "kg/m3", source = "owner-hysys-v15-batch1" }
+molar_mass = { value = 16.0428, unit = "kg/kmol", source = "paper-a", grade = "single source" }
+tc = { value = 190.564, unit = "K", source = "paper-a", grade = "single source" }
+pc = { value = 4599.2, unit = "kPa", source = "paper-a", grade = "single source" }
+omega = { value = 0.01142, unit = "-", source = "paper-a", grade = "single source" }
+std_liquid_density = { value = 299.39401, unit = "kg/m3", source = "owner-hysys-v15-batch1", grade = "single source" }
 "#;
 
 /// A fresh fixture directory with SOURCES.toml and the given compound files.
@@ -77,7 +77,7 @@ fn good_fixture_loads_in_si() {
 #[test]
 fn value_without_a_source_is_refused() {
     let text = METHANE.replace(
-        r#"tc = { value = 190.564, unit = "K", source = "paper-a" }"#,
+        r#"tc = { value = 190.564, unit = "K", source = "paper-a", grade = "single source" }"#,
         r#"tc = { value = 190.564, unit = "K" }"#,
     );
     let m = refused("no-source", SOURCES, &[("methane.toml", &text)]);
@@ -87,8 +87,8 @@ fn value_without_a_source_is_refused() {
 #[test]
 fn unregistered_source_is_refused() {
     let text = METHANE.replace(
-        r#"tc = { value = 190.564, unit = "K", source = "paper-a" }"#,
-        r#"tc = { value = 190.564, unit = "K", source = "my-memory" }"#,
+        r#"tc = { value = 190.564, unit = "K", source = "paper-a", grade = "single source" }"#,
+        r#"tc = { value = 190.564, unit = "K", source = "my-memory", grade = "single source" }"#,
     );
     let m = refused("unregistered", SOURCES, &[("methane.toml", &text)]);
     assert!(m.contains("tc: source 'my-memory' is not in SOURCES.toml"), "{m}");
@@ -113,8 +113,8 @@ fn paid_or_copyleft_source_is_refused() {
 fn owner_readout_only_where_approved() {
     // A critical temperature from the HYSYS readout: not on the D25 list.
     let text = METHANE.replace(
-        r#"tc = { value = 190.564, unit = "K", source = "paper-a" }"#,
-        r#"tc = { value = 190.699, unit = "K", source = "owner-hysys-v15-batch1" }"#,
+        r#"tc = { value = 190.564, unit = "K", source = "paper-a", grade = "single source" }"#,
+        r#"tc = { value = 190.699, unit = "K", source = "owner-hysys-v15-batch1", grade = "single source" }"#,
     );
     let m = refused("owner-tc", SOURCES, &[("methane.toml", &text)]);
     assert!(
@@ -136,7 +136,8 @@ fn wrong_unit_and_unphysical_values_are_refused() {
     let text = METHANE.replace(r#"unit = "kPa""#, r#"unit = "psi""#);
     let m = refused("unit", SOURCES, &[("methane.toml", &text)]);
     assert!(m.contains("pc: unit 'psi' is not accepted"), "{m}");
-    let text = format!("{METHANE}tb = {{ value = 200.0, unit = \"K\", source = \"paper-a\" }}\n");
+    let text =
+        format!("{METHANE}tb = {{ value = 200.0, unit = \"K\", source = \"paper-a\", grade = \"single source\" }}\n");
     let m = refused("tb-above-tc", SOURCES, &[("methane.toml", &text)]);
     assert!(m.contains("tb = 200 K must be below tc"), "{m}");
     let text = METHANE.replace(
@@ -165,7 +166,9 @@ fn vapour_pressure_form_and_source_are_checked() {
         "{SOURCES}\n[sources.iapws-if97]\ncitation = \"IAPWS R7-97(2012)\"\nkind = \"release\"\nlicence_class = \"A\"\n\
          licence = \"cite\"\nobtained = \"the release\"\naccessed = \"2026-11-13\"\n"
     );
-    let good = format!("{METHANE}\n[vapour_pressure]\nform = \"iapws-if97-region4\"\nsource = \"iapws-if97\"\n");
+    let good = format!(
+        "{METHANE}\n[vapour_pressure]\nform = \"iapws-if97-region4\"\nsource = \"iapws-if97\"\ngrade = \"single source\"\n"
+    );
     datafile::load(&fixture("vp-good", &iapws, &[("methane.toml", &good)])).unwrap();
     let m = refused(
         "vp-form",
@@ -184,8 +187,58 @@ fn vapour_pressure_form_and_source_are_checked() {
 }
 
 #[test]
+fn every_value_needs_a_grade_of_the_three() {
+    // No grade at all.
+    let text = METHANE.replace(
+        r#"tc = { value = 190.564, unit = "K", source = "paper-a", grade = "single source" }"#,
+        r#"tc = { value = 190.564, unit = "K", source = "paper-a" }"#,
+    );
+    let m = refused("no-grade", SOURCES, &[("methane.toml", &text)]);
+    assert!(m.contains("missing field `grade`"), "{m}");
+    // A grade that is not one of D37's.
+    let text = METHANE.replacen(r#"grade = "single source""#, r#"grade = "checked""#, 1);
+    let m = refused("bad-grade", SOURCES, &[("methane.toml", &text)]);
+    assert!(
+        m.contains("molar_mass: grade 'checked' is not one of verified, single source, estimated"),
+        "{m}"
+    );
+    // "estimated" must name its method.
+    let text = METHANE.replacen(r#"grade = "single source""#, r#"grade = "estimated""#, 1);
+    let m = refused("estimated-no-method", SOURCES, &[("methane.toml", &text)]);
+    assert!(
+        m.contains("molar_mass: grade 'estimated' needs a note that names the method"),
+        "{m}"
+    );
+    let text = METHANE.replacen(
+        r#"grade = "single source" }"#,
+        r#"grade = "estimated", note = "Joback and Reid (1987)" }"#,
+        1,
+    );
+    let l = datafile::load(&fixture("estimated", SOURCES, &[("methane.toml", &text)])).unwrap();
+    let code = datafile::render(&l);
+    assert!(code.contains("grade: Grade::Estimated"), "{code}");
+    assert!(code.contains("grade: Grade::SingleSource"), "{code}");
+    // The owner's readout is one readout: never "verified".
+    let text = METHANE.replace(
+        r#"source = "owner-hysys-v15-batch1", grade = "single source" }"#,
+        r#"source = "owner-hysys-v15-batch1", grade = "verified" }"#,
+    );
+    let m = refused("owner-verified", SOURCES, &[("methane.toml", &text)]);
+    assert!(
+        m.contains("std_liquid_density: an owner-readout value cannot be graded 'verified'"),
+        "{m}"
+    );
+    let text = METHANE.replacen(r#"grade = "single source""#, r#"grade = "verified""#, 1);
+    let l = datafile::load(&fixture("verified", SOURCES, &[("methane.toml", &text)])).unwrap();
+    assert!(datafile::render(&l).contains("grade: Grade::Verified"));
+}
+
+#[test]
 fn every_problem_is_reported_at_once() {
-    let text = METHANE.replace(r#"source = "paper-a" }"#, r#"source = "nowhere" }"#);
+    let text = METHANE.replace(
+        r#"source = "paper-a", grade = "single source" }"#,
+        r#"source = "nowhere", grade = "single source" }"#,
+    );
     let m = refused("many", SOURCES, &[("methane.toml", &text)]);
     assert_eq!(
         m.lines()

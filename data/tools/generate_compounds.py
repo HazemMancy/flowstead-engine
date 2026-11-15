@@ -115,8 +115,12 @@ def sources_toml(manifest):
     return "\n".join(out)
 
 
-def value_table(key, value, unit, sid, note):
-    return [f"[{key}]", f"value = {f(value)}", f"unit = {q(unit)}", f"source = {q(sid)}", f"note = {q(note)}", ""]
+SINGLE = "single source"
+
+
+def value_table(key, value, unit, sid, note, grade):
+    """One sourced value. grade: verified / single source / estimated (DECISIONS D37; data/components_check.md)."""
+    return [f"[{key}]", f"value = {f(value)}", f"unit = {q(unit)}", f"source = {q(sid)}", f"grade = {q(grade)}", f"note = {q(note)}", ""]
 
 
 def cp_table(row):
@@ -137,7 +141,7 @@ def cp_table(row):
                 "planck = [" + ", ".join(f"[{f(v)}, {f(u)}]" for v, u in coeffs["planck"]) + "]"]
     else:
         raise SystemExit(f"unknown cp form {form}")
-    out += [f"source = {q(sid)}", f"note = {q(row['cp_coefficients_source'])}", ""]
+    out += [f"source = {q(sid)}", f"grade = {q(row['cp_coefficients_grade'])}", f"note = {q(row['cp_coefficients_source'])}", ""]
     return out
 
 
@@ -174,7 +178,7 @@ def main():
         for key, col, unit in REQUIRED + OPTIONAL:
             if row[col]:
                 sid = source_id(row[col + "_source"])
-                lines += value_table(key, row[col], unit, sid, row[col + "_source"])
+                lines += value_table(key, row[col], unit, sid, row[col + "_source"], row[col + "_grade"])
                 cov[key] = sid
             else:
                 cov[key] = "-"
@@ -182,17 +186,17 @@ def main():
         if name in EXC_BATCH1:
             hf, r_ = hy[(hname, "Heat of formation (25 C)")]
             lines += value_table("hf_ig_298_hysys", hf, "kJ/kgmole", "owner-hysys-v15-batch1",
-                                 f"HYSYS parity value (D27), batch1-filled.csv row {r_}")
+                                 f"HYSYS parity value (D27), batch1-filled.csv row {r_}", SINGLE)
             lines += value_table("s_ig_datum_hysys", hysys_entropy_datum(hy, hname), "J/mol/K", "owner-hysys-v15-batch1",
                                  "HYSYS entropy datum s_ig(298.15 K, 1 kPa), computed from the readout's enthalpy polynomial and "
-                                 "entropy coefficient (D28, D31; VALIDATION 8.5)")
+                                 "entropy coefficient (D28, D31; VALIDATION 8.5)", SINGLE)
             cov["hf_ig_298_hysys"] = cov["s_ig_datum_hysys"] = "owner"
         else:
             cov["hf_ig_298_hysys"] = cov["s_ig_datum_hysys"] = "-"
         if name in EXC_DENSITY:
             rho, r_ = hy[(hname, "Ideal Liq Density")]
             lines += value_table("std_liquid_density", rho, "kg/m3", "owner-hysys-v15-batch1",
-                                 f"convention: no liquid exists at 60 F (D26), batch1-filled.csv row {r_}")
+                                 f"convention: no liquid exists at 60 F (D26), batch1-filled.csv row {r_}", SINGLE)
             cov["std_liquid_density"] = "owner"
         else:
             cov["std_liquid_density"] = "-"
@@ -205,11 +209,11 @@ def main():
                 vstar, w_c = HT79_WATER
                 where = ("Hankinson and Thomson (1979) p. 658: V* and the acentric factor fitted together for water "
                          "(Table 6 prints V* 0.04357 and the SRK acentric factor 0.3852)")
-            lines += value_table("costald_vstar", vstar, "L/mol", "hankinson-thomson-1979", where)
-            lines += value_table("costald_omega", w_c, "-", "hankinson-thomson-1979", where)
+            lines += value_table("costald_vstar", vstar, "L/mol", "hankinson-thomson-1979", where, SINGLE)
+            lines += value_table("costald_omega", w_c, "-", "hankinson-thomson-1979", where, SINGLE)
             cov["costald_vstar"] = cov["costald_omega"] = "hankinson-thomson-1979"
             if t6["z_ra"]:
-                lines += value_table("z_ra", t6["z_ra"], "-", "hankinson-thomson-1979", where)
+                lines += value_table("z_ra", t6["z_ra"], "-", "hankinson-thomson-1979", where, SINGLE)
                 cov["z_ra"] = "hankinson-thomson-1979"
         if row["cp_form"]:
             lines += cp_table(row)
@@ -219,7 +223,7 @@ def main():
         if name == "Water":
             # The vapour-pressure equation of water is IAPWS-IF97 Region 4 (DATA_SOURCES section 3, task M1-7); its
             # coefficients are in crates/components/src/vp.rs, checked against the release's tables (V007).
-            lines += ["[vapour_pressure]", f"form = {q('iapws-if97-region4')}", f"source = {q('iapws-if97')}",
+            lines += ["[vapour_pressure]", f"form = {q('iapws-if97-region4')}", f"source = {q('iapws-if97')}", f"grade = {q(SINGLE)}",
                       f"note = {q('IAPWS R7-97(2012) Region 4, equations 30 and 31; valid 273.15 K to 647.096 K')}", ""]
             cov["vapour_pressure"] = "iapws-if97 (Region 4)"
         else:

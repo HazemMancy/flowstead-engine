@@ -9,66 +9,77 @@ family = "sulfur"
 value = 60.0751
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid CarbonylSulfide (EOS Lemmon-JCED-2006)"
 
 [tc]
 value = 378.7702697057428
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CarbonylSulfide (EOS Lemmon-JCED-2006)"
 
 [pc]
 value = 6368799.940027501
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CarbonylSulfide (EOS Lemmon-JCED-2006)"
 
 [omega]
 value = 0.0978
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CarbonylSulfide (EOS Lemmon-JCED-2006)"
 
 [vc]
 value = 0.00013495552101657008
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid CarbonylSulfide (EOS Lemmon-JCED-2006)"
 
 [tb]
 value = 222.98864233929243
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid CarbonylSulfide (EOS Lemmon-JCED-2006)"
 
 [hf_ig_298]
 value = -141700.0
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species COS: Gurvich,1991 pt1 p211 pt2 p200. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 231.65015012464195
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species COS: Gurvich,1991 pt1 p211 pt2 p200. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [costald_vstar]
 value = 0.141
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 661"
 
 [costald_omega]
 value = 0.1021
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 661"
 
 [z_ra]
 value = 0.2709
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 661"
 
 [cp_ig]
@@ -81,4 +92,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [195909.8567, -1756.167688, 8.71043034, -0.000413942496, 1.015243648e-07, -1.159609663e-11, 5.69105386e-16], b = [-8927.09669, -26.36328016] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species COS: Gurvich,1991 pt1 p211 pt2 p200."

@@ -46,6 +46,16 @@ jobs:
       - run: rustup show active-toolchain || rustup toolchain install
       - run: cargo run -p fs-validation --bin fs-validate --locked -- --check
 
+  # Physics checks of the component data and their fixtures (DECISIONS D37, task DQ-2). Standard library only.
+  data-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s data/tools -p "test_*.py" -v
+
   wasm:
     runs-on: ubuntu-latest
     steps:

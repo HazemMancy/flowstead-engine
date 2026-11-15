@@ -9,54 +9,63 @@ family = "aromatic"
 value = 106.16499999999999
 unit = "kg/kmol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid m-Xylene (EOS Zhou-JPCRD-2012)"
 
 [tc]
 value = 616.890000360268
 unit = "K"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid m-Xylene (EOS Zhou-JPCRD-2012)"
 
 [pc]
 value = 3534599.0782215013
 unit = "Pa"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid m-Xylene (EOS Zhou-JPCRD-2012)"
 
 [omega]
 value = 0.326
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid m-Xylene (EOS Zhou-JPCRD-2012)"
 
 [vc]
 value = 0.00037524004108336093
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid m-Xylene (EOS Zhou-JPCRD-2012)"
 
 [tb]
 value = 412.21394789221426
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid m-Xylene (EOS Zhou-JPCRD-2012)"
 
 [costald_vstar]
 value = 0.374
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [costald_omega]
 value = 0.3216
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [z_ra]
 value = 0.2592
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
 [cp_ig]
@@ -68,4 +77,5 @@ c0 = 2.169909
 power = []
 planck = [[4.44312, 159.99999999999994], [2.862794, 189.99999999999997], [24.83298, 1333.0], [16.26077, 3496.0]]
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid m-Xylene: ideal-gas part of EOS Zhou-JPCRD-2012, converted (max deviation from CoolProp cp0 4.4e-16)"

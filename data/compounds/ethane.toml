@@ -9,78 +9,91 @@ family = "paraffin"
 value = 30.069039999999998
 unit = "kg/kmol"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Ethane (EOS Buecker-JPCRD-2006)"
 
 [tc]
 value = 305.3220000000155
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Ethane (EOS Buecker-JPCRD-2006)"
 
 [pc]
 value = 4872199.977781725
 unit = "Pa"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Ethane (EOS Buecker-JPCRD-2006)"
 
 [omega]
 value = 0.099
 unit = "-"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Ethane (EOS Buecker-JPCRD-2006)"
 
 [vc]
 value = 0.0001458387816423405
 unit = "m3/mol"
 source = "coolprop"
+grade = "single source"
 note = "CoolProp 8.0.0, fluid Ethane (EOS Buecker-JPCRD-2006)"
 
 [tb]
 value = 184.56858783246074
 unit = "K"
 source = "coolprop"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid Ethane (EOS Buecker-JPCRD-2006)"
 
 [hf_ig_298]
 value = -83851.544
 unit = "J/mol"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C2H6: Ethane. Pamidimukkala,1982. (header heat of formation at 298.15 K)"
 
 [s_ig_298]
 value = 229.22111064307524
 unit = "J/mol/K"
 source = "nasa-glenn-thermo-inp"
+grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C2H6: Ethane. Pamidimukkala,1982. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
 [hf_ig_298_hysys]
 value = -84738.0
 unit = "kJ/kgmole"
 source = "owner-hysys-v15-batch1"
+grade = "single source"
 note = "HYSYS parity value (D27), batch1-filled.csv row 27"
 
 [s_ig_datum_hysys]
 value = 233.74540611707468
 unit = "J/mol/K"
 source = "owner-hysys-v15-batch1"
+grade = "single source"
 note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), computed from the readout's enthalpy polynomial and entropy coefficient (D28, D31; VALIDATION 8.5)"
 
 [costald_vstar]
 value = 0.1458
 unit = "L/mol"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [costald_omega]
 value = 0.0983
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [z_ra]
 value = 0.2808
 unit = "-"
 source = "hankinson-thomson-1979"
+grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
 [cp_ig]
@@ -93,4 +106,5 @@ ranges = [
   { t_min = 1000.0, t_max = 6000.0, a = [5025782.13, -20330.22397, 33.2255293, -0.00383670341, 7.23840586e-07, -7.3191825e-11, 3.065468699e-15], b = [111596.395, -203.9410584] },
 ]
 source = "nasa-glenn-thermo-inp"
+grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C2H6: Ethane. Pamidimukkala,1982."

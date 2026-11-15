@@ -61,6 +61,8 @@ pub struct Value {
     pub value: f64,
     pub unit: String,
     pub source: String,
+    /// "verified", "single source" or "estimated" (DECISIONS D37; data/components_check.md). Required.
+    pub grade: String,
     pub note: Option<String>,
 }
 
@@ -85,6 +87,7 @@ pub struct CpEntry {
     pub t_min: f64,
     pub t_max: f64,
     pub source: String,
+    pub grade: String,
     pub note: Option<String>,
 }
 
@@ -136,7 +139,53 @@ pub struct CompoundFile {
 pub struct VpEntry {
     pub form: String,
     pub source: String,
+    pub grade: String,
     pub note: Option<String>,
+}
+
+/// The grades of DECISIONS D37 as written in the data files, with the Rust they render to.
+pub const GRADES: &[(&str, &str)] = &[
+    ("verified", "Grade::Verified"),
+    ("single source", "Grade::SingleSource"),
+    ("estimated", "Grade::Estimated"),
+];
+
+/// A grade must be one of the three; "estimated" must name its method in the note; a value read from the owner's
+/// HYSYS is one readout, never "verified".
+fn check_grade(
+    file: &str,
+    property: &str,
+    grade: &str,
+    note: Option<&str>,
+    source: Option<&SourceEntry>,
+    p: &mut Problems,
+) {
+    if !GRADES.iter().any(|(g, _)| *g == grade) {
+        p.push(
+            file,
+            format!("{property}: grade '{grade}' is not one of verified, single source, estimated (D37)"),
+        );
+        return;
+    }
+    if grade == "estimated" && note.is_none_or(|n| n.trim().is_empty()) {
+        p.push(
+            file,
+            format!("{property}: grade 'estimated' needs a note that names the method (D37)"),
+        );
+    }
+    if grade == "verified" && source.is_some_and(|s| s.licence_class == "owner-exception") {
+        p.push(
+            file,
+            format!("{property}: an owner-readout value cannot be graded 'verified' (D37 item 4)"),
+        );
+    }
+}
+
+fn grade_code(grade: &str) -> &'static str {
+    GRADES
+        .iter()
+        .find(|(g, _)| *g == grade)
+        .map_or("Grade::SingleSource", |(_, code)| code)
 }
 
 /// Vapour-pressure forms and the source each must cite.
@@ -282,6 +331,7 @@ fn check_value(
         }
         Some(_) => {}
     }
+    check_grade(file, property, &v.grade, v.note.as_deref(), sources.get(&v.source), p);
     if !v.value.is_finite() {
         p.push(file, format!("{property}: value is not finite"));
         ok = false;
@@ -298,6 +348,14 @@ fn check_value(
 }
 
 fn check_vp(file: &str, vp: &VpEntry, sources: &BTreeMap<String, SourceEntry>, p: &mut Problems) {
+    check_grade(
+        file,
+        "vapour_pressure",
+        &vp.grade,
+        vp.note.as_deref(),
+        sources.get(&vp.source),
+        p,
+    );
     match sources.get(&vp.source) {
         None => p.push(
             file,
@@ -326,15 +384,17 @@ fn vp_code(vp: &Option<VpEntry>) -> String {
             // check_vp has accepted the form; iapws-if97-region4 is the only one so far.
             let body = "VapourPressure::Iapws97Region4";
             format!(
-                "Some(Sourced {{ value: {body}, source: {:?}, note: {:?} }})",
+                "Some(Sourced {{ value: {body}, source: {:?}, note: {:?}, grade: {} }})",
                 v.source,
-                v.note.as_deref().unwrap_or("")
+                v.note.as_deref().unwrap_or(""),
+                grade_code(&v.grade)
             )
         }
     }
 }
 
 fn check_cp(file: &str, cp: &CpEntry, sources: &BTreeMap<String, SourceEntry>, p: &mut Problems) {
+    check_grade(file, "cp_ig", &cp.grade, cp.note.as_deref(), sources.get(&cp.source), p);
     match sources.get(&cp.source) {
         None => p.push(file, format!("cp_ig: source '{}' is not in SOURCES.toml", cp.source)),
         Some(s) if s.licence_class == "owner-exception" => p.push(
@@ -610,10 +670,11 @@ pub fn load(dir: &Path) -> Result<Loaded, Problems> {
 
 fn sourced(c: &Checked, prop: &str, v: &Value) -> String {
     format!(
-        "Sourced {{ value: {:?}, source: {:?}, note: {:?} }}",
+        "Sourced {{ value: {:?}, source: {:?}, note: {:?}, grade: {} }}",
         c.si[prop],
         v.source,
-        v.note.as_deref().unwrap_or("")
+        v.note.as_deref().unwrap_or(""),
+        grade_code(&v.grade)
     )
 }
 
@@ -698,9 +759,10 @@ fn cp_code(cp: &Option<CpEntry>) -> String {
         }
     };
     format!(
-        "Some(Sourced {{ value: {body}, source: {:?}, note: {:?} }})",
+        "Some(Sourced {{ value: {body}, source: {:?}, note: {:?}, grade: {} }})",
         cp.source,
-        cp.note.as_deref().unwrap_or("")
+        cp.note.as_deref().unwrap_or(""),
+        grade_code(&cp.grade)
     )
 }
 
