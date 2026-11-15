@@ -411,6 +411,17 @@ binary).
 - Both are within 0.005 K and 0.65 kPa of the critical point located by the PT flash alone (374.1536 K,
   9853.06 kPa; bisection of its phase count, resolution 1e-4 K, `pt.rs`).
 - Case file `V026-critical-point.json`. The comparison with published data for the binary (M3-9) stays open.
+*M3-9 (D79), 2026-11-15: the reference value is filled.*
+- `validation/reference/m39_critical_envelope.py` uses the Gibbs-form conditions in (T, P, x), with no engine code:
+  374.158166 K, 9853.707020 kPa.
+- Against it: the engine's Heidemann-Khalil differs by 3e-7 K and 0.03 Pa, and its envelope by 1.2e-5 K and
+  0.49 Pa. Case `V026-reference-critical-point.json`; tolerances 1e-6 relative in T and 1e-5 in P, the reference's
+  finite differences.
+- Bubble pressures at 250, 300 and 340 K and dew pressures at 300, 360 and 380 K (lower branch), by successive
+  substitution in the reference script, are matched by the engine's `flash_t_vf` to 1e-9 relative (cases
+  `V026-reference-*.json`).
+- The upper dew pressure at 380 K collapses to the trivial solution under successive substitution and is not used.
+- Published data for the binary: still to come (needs a paper).
 
 **V040. Phase envelopes of the V018, V023 and V025 fluids** (task M3-5, D74). Tier: identity. PR, the constants of
 section 2.
@@ -587,7 +598,7 @@ temperature and method HYSYS uses for this field.
 | Case | What is needed | From |
 |---|---|---|
 | V006 (b) entropy, V034, V036 | HYSYS's entropy datum and water alpha function, derived from batch 1 | task H-1 |
-| V026 | critical point of methane / n-butane 0.5 / 0.5 from the reference script and from published data | task M3-9 |
+| V026 | critical point of methane / n-butane 0.5 / 0.5 from published data (the reference script's value is filled, D79) | a published critical locus for the binary (owner's library) |
 
 Any HYSYS value the owner reports becomes a permanent blocking check, recorded in section 8 with its date and
 case. Default tolerance: one unit in the last digit HYSYS displayed.

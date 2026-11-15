@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **M3-9 (2026-11-15, [Opus]; D79):** the reference script's own critical point for V026 (Gibbs-form conditions):
+  374.158166 K, 9853.707 kPa; the engine's Heidemann-Khalil within 3e-7 K and 0.03 Pa, the envelope within 1.2e-5 K
+  and 0.49 Pa; six bubble and dew pressures matched to 1e-9. Open: published data for the binary (needs a paper).
 - **Owner's answers (2026-11-15, [Opus]; D78):** molar mass from the formula with the CIAAW 2024 abridged standard
   atomic weights (largest change H2S -143 ppm; no validation outcome moved); Q12 checklist cites every source;
   waiting list R12 only; the Cp/Hf/S gap of 15 Q12 compounds recorded with proposed sources (D78). PR #14 green on
@@ -179,7 +182,7 @@ Update it at the end of every session.
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
-- **Not validated:** three phases; V026's critical point against published data (M3-9). Benchmarks against
+- **Not validated:** three phases; V026's critical point against published data (needs a paper; D79). Benchmarks against
   DWSIM are compared only (black box): 01 19 of 24, 03 11 of 27 inside the recorded tolerance; the differences are
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
@@ -202,8 +205,8 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** M3-9 (the reference script's envelope and published methane / n-butane data for V026), or the owner's
-next order. Waiting for R12, the IUPAC papers (Q12) and Chueh and Prausnitz 1967 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
+**[Opus]** the owner's next order. M3-9 is done except published methane / n-butane data (needs a paper); the
+remaining milestone 3 tasks are M3-10 (TV, UV flashes) and M3-11 (Stage B, only if profiling asks). Waiting for R12 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
 the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
@@ -254,7 +257,7 @@ the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 
 | M3-6 | [Fable], run on [Opus] (owner, D67) | **Done 2026-11-15 (D71).** PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch and the water alpha jump at 0.85 Tc (THERMO-DESIGN 1.2 rules) | V027 and V028 pass |
 | M3-7 | [Opus] | **Done 2026-11-15 (D64) except the valve: benchmark 05 moves to after M3-6 (PH flash).** `flash` results to stream properties: overall and per-phase property sets, notes, `Prop` handling | benchmark 01, 03, 05 run through a minimal `api.solve` (streams and valve only): 01, 03 run; 05 feed only |
 | M3-8 | [Opus] | Determinism test and hash (ARCHITECTURE section 8), native and wasm in CI | same hash on all CI platforms |
-| M3-9 | [Opus] | Extend the reference script with an envelope tracer and critical point; fill V026's awaiting value; compare with published methane / n-butane data | values committed in VALIDATION |
+| M3-9 | [Opus] | **Done 2026-11-15 (D79) except published data (needs a paper).** Extend the reference script with an envelope tracer and critical point; fill V026's awaiting value; compare with published methane / n-butane data | values committed in VALIDATION |
 | M3-10 | [Fable] | TV and UV flashes, nested version (8.7) | round-trip identities PT -> TV -> PT and PT -> UV -> PT to 1e-8 |
 | M3-11 | [Fable] | PH / PS Stage B (direct method) if profiling shows the nested version is the bottleneck | same results as Stage A to tolerance; measured speed-up recorded |
 
@@ -364,3 +367,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | Owner's digest: Gao and Nishiumi tests; H2/He quantum-gas constants (D75); Q12 constants for 16 of 18, three compounds in the database; amine densities (D76). |
 | 2026-11-15 | [Opus] | Owner's digest v2 (D77): MEA; seven acentric factors; 55 compounds; MEA density test; V020 amended. |
 | 2026-11-15 | [Opus] | D78: molar masses from CIAAW 2024; Q12 checklist cited; Cp/Hf/S gap and proposals. |
+| 2026-11-15 | [Opus] | M3-9 (D79): reference critical point and saturation pressures for V026. |

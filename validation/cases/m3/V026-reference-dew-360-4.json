@@ -1,0 +1,57 @@
+{
+  "id": "V026",
+  "part": "dew pressure at 360.0 K against the reference script",
+  "title": "Methane / n-butane 0.5 / 0.5, k_ij 0.0133, PR: dew pressure at 360.0 K (a point of the envelope)",
+  "milestone": 3,
+  "target": "flash.t_vf",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": [
+        [
+          0,
+          1,
+          0.0133
+        ]
+      ]
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      },
+      {
+        "name": "N-butane",
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201,
+        "molarMass": 58.1222
+      }
+    ],
+    "composition": [
+      0.5,
+      0.5
+    ],
+    "state": {
+      "t": 360.0,
+      "p": 2975636.912754731
+    },
+    "vf": 1.0
+  },
+  "checks": [
+    {
+      "path": "p",
+      "expected": 2975636.912754731,
+      "tol": {
+        "rel": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/m39_critical_envelope.py (task M3-9; Gibbs-form critical conditions, successive substitution)",
+      "tolReason": "the same equations converged by two methods"
+    }
+  ]
+}

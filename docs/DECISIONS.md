@@ -2045,3 +2045,29 @@ Proposed class A sources, per compound. Each must be checked to cover the compou
   group) give thermodynamic functions for some alkylcyclopentanes and -cyclohexanes; to check.
 - **Fallback (Estimated only, owner's rule):** Joback (class A) for Cp and Hf.
 
+## D79. M3-9: the reference script's critical point and envelope points for V026 (2026-11-15, [Opus])
+
+**Built.** `validation/reference/m39_critical_envelope.py`, on top of `cubic_reference.py` (plain Python, no engine
+code), for methane / n-butane 0.5 / 0.5, k_ij 0.0133, PR, with the constants of VALIDATION section 2.
+- **Critical point** of the binary from the Gibbs-form conditions (d ln f1/dx1)_T,P = 0 and
+  (d2 ln f1/dx1^2)_T,P = 0, a formulation different from the engine's Helmholtz form (Heidemann and Khalil in T, V,
+  n). Five-point differences in x1 (h = 1e-3); Newton in (T, ln P).
+- **Bubble and dew pressures** at a given T by successive substitution.
+
+**Results.**
+- Reference critical point: 374.158166 K, 9853.707020 kPa.
+- Engine against it: Heidemann-Khalil 374.15816574 K, 9853.707047 kPa (3e-7 K, 0.03 Pa); the envelope 374.15818 K,
+  9853.708 kPa (1.2e-5 K, 0.49 Pa).
+- Both are within 0.005 K and 0.65 kPa of the critical point located by the PT flash alone.
+- Saturation pressures:
+  - bubble at 250, 300 and 340 K: 7122.465, 10098.921, 11007.078 kPa;
+  - dew at 300, 360 and 380 K: 542.164, 2975.637, 5508.804 kPa (lower branch);
+  - all reproduced by `flash_t_vf` to 1e-9 relative.
+- New case files: V026 (`V026-reference-*.json`, 7 files).
+- The upper dew pressure at 380 K, 6 K from the critical point, collapses to the trivial solution under successive
+  substitution, so it is not a reference here. The engine's upper dew points are checked against the PT flash
+  (D74).
+
+**Still open.** V026 against published data for the binary: needs a paper with a measured critical locus of
+methane / n-butane (not in the repository). This is the last part of M3-9.
+
