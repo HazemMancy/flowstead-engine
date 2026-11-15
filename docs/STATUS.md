@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **R8 (2026-11-15, [Opus]; D66, VALIDATION 8.9):** stored (subset of 1,160 points; full grid checksum recorded).
+  V038 run 1, HYSYS's constants: 4,017 asserted vapour checks pass; absolute S on HYSYS's datum 900 of 900.
+  Reported for rulings: hydrogen and helium departures, diethylene glycol entropy, four points; run 2 (database
+  basis) far off because HYSYS's Hf and datum are entered only for batch 1 compounds; liquid points reported.
 - **Same session, after PR #9 opened (2026-11-15, [Opus]):** D63 k_ij entered (`fs_thermo::kij`; Chueh-Prausnitz
   n = 1 reproduces all 66 R9 hydrocarbon pairs; Nishiumi for N2/CO2/H2S pairs; `solve` uses them): benchmark 03
   vapour fraction 0.94610 (DWSIM 0.94604), 17 of 27 inside DWSIM's tolerance (11 before). D65: Chueh-Prausnitz
@@ -66,7 +70,8 @@ Update it at the end of every session.
   corrected against the paper), `Prop`, the 4.1 reporting rules, overall properties of 4.2. Before it, M2-4 (D49): COSTALD (saturated and compressed), Rackett (pure), Peneloux
   shift, D9 blend; constants checked against Hankinson-Thomson 1979, Thomson 1982, Peneloux 1982 in the owner's
   folder. Earlier the same day: M2-3 (D46), D47, D48.
-- **Passing:** `validation/REPORT.md`: 61 case files, 1586 checks, 1562 pass, 0 blocking failures, 0 not run.
+- **Passing:** `validation/REPORT.md`: 175 case files, 7502 checks, 7150 pass, 0 blocking failures, 0 not run
+  (V038 adds 114 files, 5,916 checks, 4,017 blocking).
   M3-7 (D64): V024 run 1 26 checks, 24 blocking pass (the two compressed-COSTALD checks are non-blocking, below);
   `fs_flash::stream_props` 5 tests; `fs-api` 5 tests incl. benchmarks 01, 03, 05 and same bytes twice.
   M3-3 (D61): V023 vapour fraction 0.9442913843 (PR), 0.9430299887 (SRK), V025 0.3135562462, all to 1e-8; V021
@@ -126,8 +131,8 @@ Update it at the end of every session.
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). V026's critical point against the envelope and Heidemann-Khalil (M3-5). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: not
   implemented (chapter not readable from the Drive file).
-- **Waiting for the owner:** HYSYS R8 (batch 2 vapour streams; R7 and R9 received 2026-11-15, D62). A ruling on
-  the COSTALD pressure correction (D64). Pedersen p. 108 (PR78 omega limit, D54) and the chapter 5 volume-shift pages
+- **Waiting for the owner:** rulings on D65 (COSTALD pressure correction: mixture rule, Ps, default) and D66 (R8
+  findings; entering HYSYS's Hf and entropy datum for the R7 compounds). Pedersen p. 108 (PR78 omega limit, D54) and the chapter 5 volume-shift pages
   (D51 item 1) as screenshots. Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D54: confirm the PR78 limit omega = 0.491 as printed with Pedersen Eq. 4.42 (the
@@ -287,3 +292,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | Owner's rulings on D63 recorded (Chueh-Prausnitz n = 1, Nishiumi 1988, Gao option, no PPR78). |
 | 2026-11-15 | [Opus] | PR #8 merged. M3-7 (D64): stream properties, V024 run 1 complete, run 2 reported, minimal api.solve, benchmarks 01, 03; 05 waits for M3-6. |
 | 2026-11-15 | [Opus] | D63 k_ij entered; benchmark 03 0.94610. D65: Chueh-Prausnitz 1969 built; V024 decides Ps (bubble pressure), not the mixture rule: owner asked. |
+| 2026-11-15 | [Opus] | R8 stored and tested (V038, D66): 4,017 vapour checks pass with HYSYS's constants; findings reported. |
