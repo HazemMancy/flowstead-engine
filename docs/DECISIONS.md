@@ -2071,3 +2071,35 @@ code), for methane / n-butane 0.5 / 0.5, k_ij 0.0133, PR, with the constants of 
 **Still open.** V026 against published data for the binary: needs a paper with a measured critical locus of
 methane / n-butane (not in the repository). This is the last part of M3-9.
 
+
+## D80. CI runs once per change, and on fewer platforms for pull requests (2026-11-15, [Opus]; owner's order)
+
+**Why.** GitHub Actions minutes were nearly used up (2,700 of 3,000 for the month). Every commit on a pull-request
+branch ran the whole workflow twice (`push` and `pull_request`), each time on four platforms, macOS among them.
+
+**Changed (`.github/workflows/ci.yml`).** The checks themselves are the same. Only where and when they run changed.
+- Triggers: `push` and `pull_request` only for the default branch, plus `workflow_dispatch`. The owner's order
+  said `[main]`. This repository has no `main`: its default branch is `ccr-6c9db35d-kedprn`, and every pull request
+  targets it. With `[main]` alone, CI would never run. Both names are listed, so it keeps working after a rename.
+- `concurrency: ci-${{ github.ref }}` with `cancel-in-progress`, so a newer push cancels the older run on the same ref.
+- `test` matrix: pull requests run `ubuntu-latest` only. Pushes to the default branch and manual runs use all four
+  platforms (ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest).
+- New working rule: run every check locally before pushing (`cargo fmt --check`, `cargo clippy`, `cargo test`,
+  `fs-validate --check`, the data tests), and push in batches.
+
+**Expected minutes. These are estimates, not measured.** The repository is private and its run timings were not
+readable from this session.
+- Assumptions:
+  - Job times without a cache: fmt 1, clippy 3, test on ubuntu 5, on arm 5, on macOS 4, on Windows 7, validate 4,
+    data-checks 1, wasm 3, wasm-test 4 minutes.
+  - Each job is rounded up to whole minutes.
+  - Multipliers: Linux x1, Windows x2, macOS x10. Arm Linux is counted at x1.
+- A full run costs about 80 billed minutes. macOS alone is 40 of them.
+- A pull-request run costs 21 billed minutes.
+- Before: each commit pushed to a PR branch cost 2 x 80 = 160, and the merge push cost 80 more. A PR with 3 pushes
+  cost about 560.
+- After: each commit pushed to a PR branch costs 21 (fewer when cancelled), and the merge push costs 80. A PR with
+  3 pushes costs about 143, roughly a quarter.
+- Trade-off: macOS, Windows and arm failures now show only after the merge. ARCHITECTURE section 10 still runs the
+  determinism hash on all platforms, but only after the merge. A PR that touches platform-sensitive code can be
+  run on all four platforms before the merge by `workflow_dispatch` on its branch.

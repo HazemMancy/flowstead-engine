@@ -5,6 +5,12 @@ Update it at the end of every session.
 
 ## Now
 
+- **D80 (2026-11-15, [Opus]; owner's order, run locally from now on):** CI runs once per change. It runs on a
+  push to the default branch or on a PR into it, and a newer push cancels the older run. PRs test on ubuntu-latest
+  only; the default branch and manual runs test on all four platforms. Estimate: about 21 billed minutes per PR
+  push instead of 160. Local checks on a00d7f6 (Windows) match the cloud state: 230 tests pass (1 ignored, DEA),
+  47 data tests, validation 204 cases with 0 blocking failures, fmt and clippy clean. Rule: every check runs
+  locally before a push, and pushes go in batches.
 - **M3-9 (2026-11-15, [Opus]; D79):** the reference script's own critical point for V026 (Gibbs-form conditions):
   374.158166 K, 9853.707 kPa; the engine's Heidemann-Khalil within 3e-7 K and 0.03 Pa, the envelope within 1.2e-5 K
   and 0.49 Pa; six bubble and dew pressures matched to 1e-9. Open: published data for the binary (needs a paper).
