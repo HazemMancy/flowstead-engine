@@ -442,6 +442,13 @@ R Tcm / V*m`; `P_s` by [T82] Eqs. 19 to 23. Pure components use the same mixture
 V* and omega_SRK: [HT79] Table 6 from the database (D51; 39 compounds); without them Eq. 26 (Table 8) and the
 database omega, as estimates with a note. Hydrogen and helium: none (EOS volume). Polar compounds: a warning note.
 
+As built since D65 and D70: the default pressure correction is not [T82] but Chueh-Prausnitz 1969 (Eqs. 5, 6,
+n = 9), `rho = rho_s [1 + 9 beta_s (P - Ps)]^(1/9)`. Eq. 6 is evaluated at `Tcm` with V*m for vc and w_m (SRK) for
+omega, and Ps is the liquid's bubble pressure. This is HYSYS parity identified from R11 (the paper itself uses vc
+and the Pitzer omega). A liquid of a two-phase flash is at Ps and is not corrected. Options: the paper as
+published (`CostaldCp69Published`, Kay averages of Tc, Vc, omega for a mixture); [T82] as above
+(`CostaldThomson1982`).
+
 `LiquidDensityMethod::Rackett` (D51): pure `v = (R Tc / Pc) Z_RA^(1 + (1 - Tr)^(2/7))`; mixtures (Spencer and
 Danner, J. Chem. Eng. Data 18 (1973) 230, Eqs. 10, 11): `v = R (sum x_i Tc_i / Pc_i) Z_RAm^(1 + (1 - Tr)^(2/7))`,
 `Z_RAm = sum x_i Z_RA,i`, `Tr = T / Tcm`, `Tcm = sum_i sum_j phi_i phi_j Tc_ij` with `phi_i = x_i Vc_i / sum x_j

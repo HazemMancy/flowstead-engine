@@ -1340,6 +1340,12 @@ rule gives 471.357, inside HYSYS's displayed precision; so does Thomson 1982 wit
 **Not done, owner's ruling needed** (asked, per the ruling "If V024 cannot decide, ask me before choosing"): the
 mixture rule; whether Ps = bubble pressure also applies to Thomson 1982; the default. Test 2 needs the rows of the
 paper's Tables 3 and 4 (not supplied). Default unchanged (Thomson 1982 with the generalized Ps).
+**Ruled on R11 (D70, 2026-11-15).** The default is no longer provisional. It is Chueh-Prausnitz 1969 (n = 9) with
+COSTALD's V* in place of vc and omega_SRK in place of omega, the [HT79] mixture values (Tcm, V*m, omega_SRK,m) for a
+mixture, and Ps the liquid's bubble pressure; label "HYSYS parity (D25), identified from R11". **Using V* and
+omega_SRK in place of vc and omega is the engine's reading of HYSYS results (R11), not a statement of the 1969
+paper**, which uses vc and the Pitzer omega. The paper's form is kept as an option, "Chueh-Prausnitz 1969 as
+published". Thomson 1982 stays an option, as published.
 
 ## D66. HYSYS batch 2 R8 stored and tested (case V038; 2026-11-15, [Opus])
 
@@ -1356,6 +1362,10 @@ the R8 notes and recorded here.
    104 kPa is up to 2e-4 above the engine's. Both are far above their critical temperatures (Tr 9 to 110), where
    the PR alpha with HYSYS's negative acentric factors grows large; HYSYS may treat the alpha there differently.
    Not investigated in HYSYS's documentation (not read, D1).
+   **Hypothesis (D70, from R11's settings):** HYSYS's "Modify Tc, Pc for H2, He" is on, in R11 and in the
+   owner's normal setting, so also in R8. Quantum-gas effective critical constants are the likely cause. Candidate
+   open source: Chueh and Prausnitz, Ind. Eng. Chem. Fundam. 6 (1967) 492-498 (cited by Nishiumi 1988); the
+   owner will try to obtain it. Until it is checked, the finding stays reported, not asserted.
 2. Alcohols, glycols and amines (methanol, ethanol, the glycols, MEA, DEA, MDEA, propylene glycol): H and Cp at
    50 and 104 kPa differ by 1e-4 to 1e-3 relative (Cp mostly lower than HYSYS, diethylene glycol higher).
    Diethylene glycol: entropy differences up to 0.16 J/(mol K) apart near its dew point; four single points
@@ -1508,3 +1518,87 @@ book is cited, never committed.
    to 5.12, C_max = 80) is a later characterization task.
 
 **D51 now.** Item 1 (C7+ by Pedersen chapter 5) is done, apart from the Eq. 5.6 sign question above.
+
+## D70. HYSYS batch 3 R11: compressed-liquid density; the COSTALD pressure correction ruled (owner, 2026-11-15; recorded and tested by [Opus]; amends D65, D66)
+
+**Data.** `hysys-batch3-R11.zip`, stored in `validation/hysys/2026-11-15-batch3/` (checksums in its README).
+- Case A: pure n-heptane. Case B: n-butane 0.3 / n-heptane 0.4 / n-decane 0.3.
+- 25 C, 100 to 50,000 kPa in 100 kPa steps, mass density to 8 significant figures, vapour fraction 0.
+- 9 failed points per file (-32767) and the Maximum/Minimum rows are dropped, leaving 491 points each.
+- Test references only (D25).
+
+**HYSYS setup** (owner's screenshots):
+- Peng-Robinson, options HYSYS; enthalpy from the EOS; density COSTALD; Cubic EOS analytical method; phase
+  identification Default.
+- "Modify Tc, Pc for H2, He" on (the owner's normal setting, so R8 too).
+- Viscosity HYSYS; surface tension HYSYS; thermal conductivity API 12A3.2-1. The last is from the API Technical
+  Data Book, a paid source, not usable in milestone 5 (D21).
+- k_ij as R9 (Chueh-Prausnitz n = 1).
+- Stability test Low, Wilson and deleted-phase initiation, 3 phases maximum (information only).
+
+**Owner's finding** (owner session, HYSYS's R7 constants as inputs): HYSYS's correction is Chueh-Prausnitz 1969
+Eqs. 5, 6 (n = 9) with V* for vc, omega_SRK for omega, and the [HT79] mixture values. Evidence (pure n-heptane,
+model minus HYSYS at 10 / 50 MPa, kg/m3):
+
+| Model | 10 MPa | 50 MPa |
+|---|---|---|
+| (omega_SRK, V*) | -0.001 | -0.019 |
+| (omega, Vc) | -0.08 | -0.31 |
+| Thomson 1982 | +1.7 | +6.0 |
+
+- Mixture, largest gap: [HT79] constants 0.021; with a mole-fraction-average omega 0.044; Kay (Tc, Vc, omega)
+  1.27; Kay (Tc, V*, omega_SRK) 1.74.
+- Confidence: the V* choice is decisive. The omega_SRK choice is favoured but weaker, because the two omegas are
+  close for these compounds.
+- A common residual of about -0.02 kg/m3 at 50 MPa is unexplained.
+
+**Rulings (replace the provisional D65 default).**
+1. Default: Chueh-Prausnitz 1969 (n = 9) with vc := V*, omega := omega_SRK. A mixture uses the [HT79] mixture
+   values (Tcm, V*m, omega_SRK,m). Ps = the liquid's bubble pressure (engine PR). Label "HYSYS parity (D25),
+   identified from R11"; "provisional" dropped.
+2. Record in D65 that V* and omega_SRK in place of vc and omega is the engine's reading of HYSYS results, not the
+   1969 paper. The paper's form (vc, Pitzer omega) is an option, "Chueh-Prausnitz 1969 as published".
+3. Thomson 1982 stays a selectable option, as published.
+4. Tests: every valid point of R11-A and R11-B to 0.05 kg/m3, with HYSYS's R7 constants and the engine's own
+   bubble pressure; the 50 / 10 MPa density ratio to 5e-5. Report the residual; do not tune.
+5. Equilibrium liquids (two-phase flash) are unchanged: P = Ps, no correction.
+6. Wire after M3-4 (bubble pressure), as already ruled.
+
+**Built.**
+- The default already had the ruled form (D67). Its note is now `NOTE_CP69_HYSYS` ("HYSYS parity, D25, identified
+  from R11"); "provisional" is dropped there and in `NOTE_CP69_NO_BUBBLE`.
+- New option `LiquidDensityMethod::CostaldCp69Published(costald, (Tc, Vc, omega) per component)`, with
+  `NOTE_CP69_PUBLISHED`. The paper has no mixture rule; for a mixture the engine uses mole-fraction averages of
+  Tc, Vc and omega (Kay). That is the engine's own choice and is stated in the note.
+- New validation target `thermo.compressed_liquid`: Ps from `fs_flash::flash_t_vf` at vapour fraction 0, then
+  each pressure through `liquid_volume_at`.
+- Cases V039 from `validation/reference/hysys_r11_cases.py`. Constants come from batch 2's R7 summary, k_ij from
+  R9 (0.003646, 0.01016, 0.001659, equal to R11's displayed values).
+
+**Result** (engine minus HYSYS, kg/m3; all 982 points and both ratios pass):
+
+| Case | Ps (engine) | 10 MPa | 50 MPa | Mean | Largest | Ratio, engine / HYSYS |
+|---|---|---|---|---|---|---|
+| A | 6.274 kPa | -0.0016 | -0.0197 | -0.0090 | -0.0197 (50 MPa) | 1.043976 / 1.044003 |
+| B | 75.466 kPa | -0.0020 | -0.0212 | -0.0098 | -0.0212 (50 MPa) | 1.045184 / 1.045211 |
+
+- The residual reproduces the owner's: about -0.02 kg/m3 (3e-5) at 50 MPa in both cases, and a ratio low by
+  2.7e-5 in both. Nothing tuned.
+- The options are reported, not asserted, at 0.1 MPa and every 5 MPa. As published: -0.08 at 10 MPa (n-heptane).
+  Thomson 1982: +1.7 at 10 MPa.
+- The engine's Ps for n-heptane is 6.27 kPa; the owner extrapolated HYSYS's to about 6.1. The density changes by
+  about 1e-3 kg/m3 per kPa of Ps, so the 0.17 kPa difference moves it by about 2e-4 kg/m3. That does not explain
+  the residual.
+
+**Not yet done (ruling 6).** A single-phase liquid in a stream still reports the saturated density with
+`NOTE_CP69_NO_BUBBLE`. The wiring (the bubble pressure from `flash_t_vf` in `stream_props`) follows M3-6, as in
+the order of D67.
+
+**Hydrogen and helium (D66 finding 1).** HYSYS applies modified Tc and Pc to H2 and He, which is the likely
+cause of the gaps in their residual enthalpy and density in R8.
+- HYSYS documentation is not read for the formula (D1).
+- Candidate open source: Chueh and Prausnitz, Ind. Eng. Chem. Fundam. 6 (1967) 492-498, on quantum-gas effective
+  critical constants (cited by Nishiumi 1988). The owner will try to obtain it.
+- Until it is checked, finding 1 stays "reported, not asserted", with this explanation recorded as a hypothesis.
+- Once checked: an option "quantum-gas critical constants for H2, He" (default on, for HYSYS parity), tested
+  against R8's H2 and He points.

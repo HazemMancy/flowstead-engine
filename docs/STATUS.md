@@ -5,6 +5,14 @@ Update it at the end of every session.
 
 ## Now
 
+- **R11 (2026-11-15, [Opus]; D70, VALIDATION 8.11):** batch 3 stored. The default COSTALD pressure correction is
+  ruled and no longer provisional: Chueh-Prausnitz 1969 with V*, omega_SRK and the HT79 mixture values, Ps the
+  bubble pressure (HYSYS parity, identified from R11). New option: Chueh-Prausnitz 1969 as published; Thomson 1982
+  stays an option. V039 (982 points, 25 C, 0.1 to 50 MPa) passes to 0.05 kg/m3 with the engine's own bubble
+  pressure. The residual is -0.020 / -0.021 kg/m3 at 50 MPa (as in the owner's session); the 50/10 MPa ratio is
+  low by 2.7e-5 (limit 5e-5). H2/He gaps in R8: hypothesis recorded (HYSYS's modified Tc, Pc), waiting for Chueh
+  and Prausnitz 1967. 202 tests pass; validation 166 cases, 0 blocking failures. PR #10 green on 45cc8fe before
+  this.
 - **Pedersen pages (2026-11-15, [Opus]; D69):** PR78 now switches at omega 0.49 as printed (D54 closed; jump
   +0.004250 in m at the switch). Section 4.5 shift constants: as coded, no difference. C7+ shift Eq. 5.6 and the
   temperature-dependent Eq. 5.9 (Eqs. 5.7, 5.8) built as options, with H, S, Cv, speed of sound and Joule-Thomson
@@ -149,7 +157,7 @@ Update it at the end of every session.
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). V026's critical point against the envelope and Heidemann-Khalil (M3-5). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
   (D69), off by default; no density reference on a C7+ mixture yet.
-- **Waiting for the owner:** R11 (batch 3, compressed-liquid density; decides the provisional D65 default). D69: the sign of Pedersen Eq. 5.6 as printed, and the
+- **Waiting for the owner:** Chueh and Prausnitz (1967), quantum-gas critical constants for H2, He (D70). D69: the sign of Pedersen Eq. 5.6 as printed, and the
   book's shift convention on p. 109. Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
@@ -162,8 +170,7 @@ Update it at the end of every session.
 
 **[Opus]** (owner, 2026-11-15: no Fable credits) M3-6, PH and PS flashes (THERMO-DESIGN 8.5; unlocks the valve and
 benchmark 05); then wire the D65 default COSTALD correction for single-phase liquids (their bubble pressure from
-`flash_t_vf`); vapour-fraction specifications in `api.solve` (benchmark 02). Waiting for: R11 (decides the
-provisional COSTALD default), the Nishiumi r and |dw| columns and Gao's Table 1 (test data), the sign of Pedersen
+`flash_t_vf`); vapour-fraction specifications in `api.solve` (benchmark 02). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data), the sign of Pedersen
 Eq. 5.6 (D69). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
 (Eqs. 5.10 to 5.12) and Table 5.4.
 
@@ -312,3 +319,5 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | R8 stored and tested (V038, D66): 3,931 vapour checks pass with HYSYS's constants; findings reported. |
 | 2026-11-15 | [Opus] | PR #9 merged. D67: rulings on D65 and D66 applied (COSTALD default, Tables 3, 4, HYSYS Hf and datum for 38 compounds, R11). |
 | 2026-11-15 | [Opus] | M3-4 (D68): flash_p_vf, flash_t_vf; V029 passes; 2,500 random mixtures. |
+| 2026-11-15 | [Opus] | D69: Pedersen pages (PR78 limit 0.49, C7+ shift and correlations, Table 5.4 fluid). |
+| 2026-11-15 | [Opus] | D70: R11 stored; COSTALD pressure correction ruled (HYSYS parity), as-published option; V039 passes (982 points). |

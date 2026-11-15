@@ -40,6 +40,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("thermo.liquid_density", thermo_liquid_density),
     ("thermo.hysys_ideal_gas", thermo_hysys_ideal_gas),
     ("thermo.hysys_pure_grid", thermo_hysys_pure_grid),
+    ("thermo.compressed_liquid", thermo_compressed_liquid),
     ("flash.stability", flash_stability),
     ("flash.pt", flash_pt),
     ("flash.stream", flash_stream),
@@ -896,6 +897,90 @@ fn case_costald(inp: &CubicInput, c: &[CaseCostald]) -> Result<Vec<Option<fs_the
             }))
         })
         .collect()
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct CompressedLiquidInput {
+    model: CubicModel,
+    components: Vec<CaseComponent>,
+    composition: Vec<f64>,
+    /// One entry per component, V* in m3/kmol and omegaSrk.
+    costald: Vec<CaseCostald>,
+    /// Critical volume per component, m3/kmol (for the as-published option).
+    vc: Vec<f64>,
+    t: f64,
+    /// Pa.
+    pressures: Vec<f64>,
+    /// Indices into `pressures` of the ratio `density[hi] / density[lo]`.
+    ratio: Option<[usize; 2]>,
+}
+
+/// V039 (R11, D65 as ruled): a single-phase liquid at `t` and each pressure `pressures[k]`, with the engine's own
+/// bubble pressure (`flash_t_vf`, vapour fraction 0) as Ps. Outputs: `p_bubble` (Pa); `density[k]` (kg/m3) by the
+/// default COSTALD (Chueh-Prausnitz 1969 with V*, omega_SRK and the [HT79] mixture values); `density_published[k]`
+/// (Chueh-Prausnitz 1969 as published, critical volume and Pitzer omega) and `density_thomson[k]` (Thomson 1982),
+/// both options; with `ratio`, `density_ratio` of the default.
+fn thermo_compressed_liquid(input: &Value) -> Result<Outputs, String> {
+    use fs_thermo::LiquidDensityMethod as L;
+    let inp: CompressedLiquidInput = parse(input)?;
+    let n = inp.components.len();
+    if inp.vc.len() != n {
+        return Err("vc needs one entry per component".into());
+    }
+    let cubic = CubicInput {
+        model: inp.model,
+        components: inp.components,
+        composition: inp.composition.clone(),
+        state: State { t: inp.t, p: 1e5 },
+        root: Some("liquid".into()),
+        cp0: None,
+    };
+    let consts = case_costald(&cubic, &inp.costald)?;
+    let b = build(&cubic)?;
+    let mw = b.mw.as_ref().ok_or("every component needs a molar mass")?;
+    let x = &inp.composition;
+    let m: f64 = mw.iter().zip(x).map(|(m, x)| m * x).sum();
+    let critical = cubic
+        .components
+        .iter()
+        .zip(&inp.vc)
+        .map(|(c, vc)| Some((c.tc?, vc * 1e-3, c.omega?)))
+        .collect();
+    let methods = [
+        ("density", L::Costald(consts.clone())),
+        ("density_published", L::CostaldCp69Published(consts.clone(), critical)),
+        ("density_thomson", L::CostaldThomson1982(consts)),
+    ];
+    let o = fs_flash::SaturationOptions::default();
+    let pb = fs_flash::flash_t_vf(&b.eos, inp.t, 0.0, x, &o)
+        .map_err(|e| e.to_string())?
+        .primary
+        .p;
+    let mut out = Outputs::new();
+    out.insert("p_bubble".into(), pb);
+    for (k, p) in inp.pressures.iter().enumerate() {
+        let v_eos = b
+            .eos
+            .solve(inp.t, *p, x, fs_thermo::RootChoice::Liquid)
+            .map_err(|e| e.to_string())?
+            .v;
+        for (name, method) in &methods {
+            let (v, _) = fs_thermo::density::liquid_volume_at(method, inp.t, *p, x, v_eos, Some(pb))
+                .map_err(|e| e.to_string())?;
+            out.insert(format!("{name}[{k}]"), m / v);
+        }
+    }
+    if let Some([hi, lo]) = inp.ratio {
+        let d = |k: usize| {
+            out.get(&format!("density[{k}]"))
+                .copied()
+                .ok_or("ratio index out of range")
+        };
+        let r = d(hi)? / d(lo)?;
+        out.insert("density_ratio".into(), r);
+    }
+    Ok(out)
 }
 
 /// HYSYS's ideal-gas correlation of one compound (VALIDATION 8.4, 8.5): mass enthalpy `H = a + bT + cT^2 + dT^3

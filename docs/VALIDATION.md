@@ -1056,3 +1056,23 @@ others (D66).
 - V038 run 2 with HYSYS's Hf and datum entered (D66 item 4): H 25 of 38, S 28 of 38 within display precision;
   the rest at 100 to 175 C, from the engine's own ideal-gas Cp. Run 2 cases only for compounds the database has.
 
+### 8.11 Received 2026-11-15: batch 3 R11, compressed-liquid density (case V039; D70)
+
+- **Data:** `validation/hysys/2026-11-15-batch3/`.
+  - Pure n-heptane (A) and n-butane / n-heptane / n-decane 0.3 / 0.4 / 0.3 (B), 25 C, 0.1 to 50 MPa in 0.1 MPa
+    steps, 8 figures.
+  - 491 valid points each: HYSYS's 9 failed points per file (-32767) and the summary rows are dropped.
+  - HYSYS's settings are in the README there. "Modify Tc, Pc for H2, He" was on, as it was for R8.
+- **Case V039** (`validation/reference/hysys_r11_cases.py`, target `thermo.compressed_liquid`):
+  - Inputs: HYSYS's R7 constants (Tc, Pc, omega, MW, V*, omega_SRK, Vc) and R9 k_ij.
+  - Ps is the engine's own bubble pressure (`flash_t_vf`, vapour fraction 0).
+  - Asserted: every point to 0.05 kg/m3, and the ratio rho(50 MPa) / rho(10 MPa) to 5e-5.
+  - Reported at 0.1 MPa and every 5 MPa, not asserted: the as-published option and Thomson 1982.
+- **Result:** all 982 points and both ratios pass. Engine minus HYSYS at 50 MPa: -0.0197 kg/m3 (A) and -0.0212 (B);
+  means -0.0090 and -0.0098; the ratios are low by 2.7e-5. Engine Ps: 6.274 kPa (A), 75.466 kPa (B). The common
+  -0.02 kg/m3 residual found in the owner's session is reproduced, and is not tuned. Test `v039_residual_report`
+  prints it.
+- **Hydrogen and helium in R8** (8.9, D66 finding 1): HYSYS's modified Tc, Pc for H2, He is the likely cause.
+  This stays a hypothesis, reported and not asserted, until the candidate open source (Chueh and Prausnitz,
+  I&EC Fundam. 6 (1967) 492) is checked.
+
