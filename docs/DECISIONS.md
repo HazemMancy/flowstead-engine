@@ -1076,3 +1076,45 @@ stable, including at saturation; zero-fraction components left out and restored 
 repeat; typed errors for bad input. The flash unit test also runs on wasm32 in CI.
 **Check.** `cargo test -p fs-flash`; `cargo test -p fs-numerics trust_region`; `validation/REPORT.md` (50 cases,
 1466 checks, 0 blocking failures).
+
+## D60. M3-1: the Rachford-Rice solver (2026-11-15)
+
+**Built.** `fs_flash::rachford_rice` follows THERMO-DESIGN 8.1:
+- the window of the asymptotes and the [LN92] bounds;
+- Newton kept inside a bracket, with bisection;
+- the liquid-fraction form when the root is above 0.5;
+- the negative flash [WM89]: roots outside [0, 1] are returned, with positive x and y;
+- "all K above one" and "all K below one" reported as outcomes, not errors;
+- `NotConverged` at 100 iterations (section 11).
+
+`rachford_rice_f` evaluates f and f'. The solution carries `beta` and `liquid`, so the smaller fraction never
+comes from a subtraction.
+
+**Found by the tests and fixed, written into THERMO-DESIGN 8.1 (as built):**
+1. The liquid form's `1/K - 1` lost digits for K near 1. K = 0.9895 gave `c'` 1e-14 off and the root 7e-13 off;
+   it is now `(1 - K)/K`.
+2. A Newton step smaller than one ulp was taken for a failed step and answered with bisection from scratch:
+   56 iterations where 7 suffice. The step criterion is now tested first.
+3. Newton runs on `h(u) = (1 + u c_max)(1 + u c_min) g(u)`, which removes the two poles that bound the window.
+   This is this project's own derivation, not a paper's.
+
+After the three changes, the worst count over 200 000 random cases is 9 iterations (before: 56).
+
+**The 1e-15 residual of the done-when.** Met where f64 allows it. In 155 880 random roots inside [0, 1], 575
+(0.37 %) cannot reach it, because one ulp of `beta` moves f by more than 1e-15. These end on the step criterion,
+the design's second convergence test, with the largest residual 1.6e-13. For every root the test checks the
+residual against the larger of 1e-15 and that f64 floor.
+
+**Tests** (`crates/flash/tests/rachford_rice.rs`, 9 tests, plus 2 unit tests):
+- f strictly decreasing between its asymptotes (500 random K sets, 400 points each).
+- 3000 random cases, 2 to 15 components, K spread up to 1e5 (half each form, 659 roots outside [0, 1]). Each is
+  checked for: the bracket inside the window and the root inside the bracket; the residual against 1e-15 or
+  its f64 floor; positive, normalised x and y; material balance to 1e-13; and the smaller fraction against the
+  exact root of the f64 problem, computed in double-double arithmetic, within its rounding-error bound.
+  100 000 more cases on five seeds, run by hand, all pass.
+- Roots built at 1e-2 to 1e-15 from 0 and from 1, on both sides: the small fraction is recovered within its
+  conditioning, and the right form is chosen.
+- One-sided K, negative flash, absent components and K = 1, warm starts, determinism, the iteration count
+  (at most 12 in 20 000 cases), typed errors.
+
+**Check.** `cargo test -p fs-flash`.

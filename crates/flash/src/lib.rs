@@ -3,10 +3,14 @@
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
 //! Design: docs/ARCHITECTURE.md section 4.5, docs/THERMO-DESIGN.md sections 7 to 10. Built so far: phase
-//! stability analysis ([`stability`], task M3-2).
+//! stability analysis ([`stability`], task M3-2); the Rachford-Rice equation ([`rachford_rice`], task M3-1).
 
+pub mod rachford_rice;
 pub mod stability;
 
+pub use rachford_rice::{
+    Formulation, RachfordRice, RachfordRiceOptions, RachfordRiceSolution, rachford_rice, rachford_rice_f,
+};
 pub use stability::{
     StabilityAnalysis, StabilityOptions, StabilityVerdict, TrialOutcome, TrialReport, TrialStart, UnstableTrial,
     stability, tm, wilson_ln_k,
@@ -25,6 +29,8 @@ pub enum FlashError {
     Thermo(ThermoError),
     /// A linear-algebra step failed (not expected: reported, never hidden).
     Numerics(NumericsError),
+    /// An iteration reached its limit (THERMO-DESIGN section 11, "On limit: error").
+    NotConverged { what: &'static str, iterations: u32 },
 }
 
 impl fmt::Display for FlashError {
@@ -33,6 +39,9 @@ impl fmt::Display for FlashError {
             Self::InvalidInput { what, value } => write!(f, "invalid {what}: {value}"),
             Self::Thermo(e) => write!(f, "{e}"),
             Self::Numerics(e) => write!(f, "{e}"),
+            Self::NotConverged { what, iterations } => {
+                write!(f, "{what} did not converge in {iterations} iterations")
+            }
         }
     }
 }

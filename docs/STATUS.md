@@ -5,9 +5,14 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 3. M3-2 done (stability). Milestone 2: M2-1 to M2-7 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
+- **Phase:** milestone 3. M3-1 (Rachford-Rice) and M3-2 (stability) done. Milestone 2: M2-1 to M2-7 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
-- **This session (2026-11-15, [Opus]; M3-2 core written on [Fable] 2026-11-14):** PR #4 merged (CI green on all
+- **This session (2026-11-15, [Opus]), second part:** PR #5 merged (CI green on all 20 checks, runs 43674617943,
+  43674635638). M3-1 (D60): Rachford-Rice solver; 3000 random cases against a double-double reference root (100 000
+  more by hand), all within their error bounds; worst 9 iterations in 200 000 cases. Three defects found by the
+  tests and fixed (liquid-form cancellation, sub-ulp Newton step, pole-free Newton function). CI of this PR: see
+  the PR.
+- **First part (2026-11-15, [Opus]; M3-2 core written on [Fable] 2026-11-14):** PR #4 merged (CI green on all
   20 checks, runs 43644829271, 43644862488); PR #3 had already been merged. Owner's rulings applied (D58):
   propylene glycol omega 0.71956 (0 physics failures now), isobutene Cp and methane hf/s accepted, HYSYS-style
   label option, Wikidata confirmed to have no critical constants (18 compounds still missing), R7, R8, R10 in one
@@ -96,8 +101,8 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** M3-1, Rachford-Rice (THERMO-DESIGN 8.1), then **[Fable]** M3-3, the PT flash (8.2, 8.3, 8.6), on
-top of `fs_flash::stability` and M3-1. When the owner's R9
+**[Fable]** M3-3, the PT flash (THERMO-DESIGN 8.2, 8.3, 8.6), on top of `fs_flash::stability` (M3-2) and
+`fs_flash::rachford_rice` (M3-1). When the owner's R9
 readout arrives: **[Opus]** the k_ij data (R9 values are case inputs only; the engine's own k_ij come from the
 papers of DATA_SOURCES section 3, D25). When the batch 2 sheet arrives: store it as batch 2 (D25: raw,
 checksums, `points.csv`), compare with the database per compound, and add run 2 of V033/V034 (D55) for the panel.
@@ -143,7 +148,7 @@ When the Pedersen screenshots arrive: check p. 108 (D54) and the chapter 5 shift
 
 | Task | Tag | What | Done when |
 |---|---|---|---|
-| M3-1 | [Opus] | Rachford-Rice solver (THERMO-DESIGN 8.1) with negative flash and both formulations | property tests: monotonic `f`, root in window, 1e-15 residual, `beta` near 0 and 1 to full precision |
+| M3-1 | [Opus] | **Done 2026-11-15 (D60).** Rachford-Rice solver (THERMO-DESIGN 8.1) with negative flash and both formulations | property tests: monotonic `f`, root in window, 1e-15 residual, `beta` near 0 and 1 to full precision |
 | M3-2 | [Fable] | **Done 2026-11-15 (D59; core on [Fable], finished on [Opus]).** Stability analysis (section 7): trials, successive substitution, second-order method with trust region, trivial-solution test, verdict | V023 stability values pass; property tests on random mixtures against a brute-force TPD scan for binaries and ternaries |
 | M3-3 | [Fable] | PT flash (8.2, 8.3): accelerated successive substitution, Newton with trust region, resolution rules, pure-fluid path (8.6) | V021 to V025 pass; V026 near-critical grid passes |
 | M3-4 | [Fable] | Fixed-vapour-fraction flashes (8.4) incl. multiple solutions and the "no solution" reasons | V029 passes; retrograde test fluid returns both dew points |
@@ -238,3 +243,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-14 | [Opus] | Kesler-Lee ideal-gas Cp of hypotheticals from two sources (D56). |
 | 2026-11-14 | [Fable], [Opus] | DQ-1 to DQ-4: cross-source agreement, physics checks with fixtures, grades in CSV/TOML/API, HYSYS parity panel R10; propylene glycol omega reported (D57). |
 | 2026-11-15 | [Opus] | PR #4 merged; owner's rulings applied (D58); M3-2 stability analysis, V023 stability and the random-mixture property test pass (D59). |
+| 2026-11-15 | [Opus] | PR #5 merged; M3-1 Rachford-Rice, property tests against a double-double root, three precision defects found and fixed (D60). |
