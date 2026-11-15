@@ -6,11 +6,11 @@ aliases = ["H2O"]
 family = "water"
 
 [molar_mass]
-value = 18.015268000000003
+value = 18.015
 unit = "kg/kmol"
-source = "iapws-95"
+source = "ciaaw-2024"
 grade = "verified"
-note = "IAPWS R6-95(2018) (Wagner and Pruss 2002), via CoolProp 8.0.0"
+note = "computed from the formula H2O with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species H2O: Hf:Cox,1989. Woolley,1987. TRC(10/88) tuv25."
 
 [tc]
 value = 647.0959999999873

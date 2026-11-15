@@ -393,7 +393,9 @@ mod tests {
         let close = |a: f64, b: f64| (a - b).abs() <= 1e-6 * b.abs();
         let m = db.find("methane").unwrap();
         assert_eq!(m.name, "Methane");
-        assert!(close(m.molar_mass.value, 16.0428e-3), "{}", m.molar_mass.value);
+        // From the formula CH4 with the CIAAW 2024 abridged standard atomic weights (D78): 12.011 + 4 x 1.0080.
+        assert!(close(m.molar_mass.value, 16.043e-3), "{}", m.molar_mass.value);
+        assert_eq!(m.molar_mass.source, "ciaaw-2024");
         assert!(close(m.pc.value, 4.5992e6), "{}", m.pc.value);
         assert_eq!(m.tc.source, "coolprop");
         assert_eq!(m.hf_ig_298.unwrap().source, "nasa-glenn-thermo-inp");

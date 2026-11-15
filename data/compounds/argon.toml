@@ -6,11 +6,11 @@ aliases = ["Ar"]
 family = "inert"
 
 [molar_mass]
-value = 39.948
+value = 39.95
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Argon (EOS Tegeler-JPCRD-1999)"
+note = "computed from the formula Ar with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species Ar: Ref-Elm. Moore,1971. Gordon,1999."
 
 [tc]
 value = 150.68700000001058

@@ -167,10 +167,11 @@ licence = "published values, cited (DATA_SOURCES section 5); the paper is not st
 obtained = "data/literature/, transcribed by the owner from the paper, 2026-11-15"
 accessed = "2026-11-15"
 
-[sources.q12-formula-mass]
-citation = "Molar mass computed from the chemical formula (Wikidata P274, CC0, by CAS) with the atomic weights of NASA thermo.inp (the build's own table); DATA_SOURCES section 3, class A"
+[sources.ciaaw-2024]
+citation = "IUPAC Commission on Isotopic Abundances and Atomic Weights (CIAAW): Abridged Standard Atomic Weights 2024, based on Prohaska, T. et al., Standard atomic weights of the elements 2021 (IUPAC Technical Report), Pure Appl. Chem. 94 (2022) 573-600, with the 2024 revisions; molar masses computed from the formula"
 kind = "dataset"
 licence_class = "A"
-licence = "computed; formula CC0 1.0"
-obtained = "data/q12_molar_mass.csv (data/tools/q12_molar_mass.py)"
+licence = "published values, free to use with citation"
+obtained = "data/atomic_weights/ciaaw-abridged-2024.csv, read from https://www.ciaaw.org/abridged-atomic-weights.htm"
 accessed = "2026-11-15"
+url = "https://www.ciaaw.org"

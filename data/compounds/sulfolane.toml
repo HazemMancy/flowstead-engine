@@ -6,11 +6,11 @@ aliases = []
 family = "other"
 
 [molar_mass]
-value = 120.1701
+value = 120.166
 unit = "kg/kmol"
-source = "q12-formula-mass"
+source = "ciaaw-2024"
 grade = "single source"
-note = "computed from the formula with NASA thermo.inp's atomic weights (data/components.sources.json); formula C4H8O2S from Wikidata http://www.wikidata.org/entity/Q416239 (P274, chemical formula; CC0), by CAS 126-33-0"
+note = "computed from the formula C4H8O2S with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from Wikidata http://www.wikidata.org/entity/Q416239 (P274, chemical formula; CC0), by CAS 126-33-0"
 
 [tc]
 value = 855.0

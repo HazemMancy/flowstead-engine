@@ -6,11 +6,11 @@ aliases = ["MPG"]
 family = "glycol"
 
 [molar_mass]
-value = 76.09442
+value = 76.095
 unit = "kg/kmol"
-source = "coolprop"
-grade = "single source"
-note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
+source = "ciaaw-2024"
+grade = "verified"
+note = "computed from the formula C3H8O2 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from CoolProp 8.0.0, fluid PropyleneGlycol"
 
 [tc]
 value = 673.9999955513622

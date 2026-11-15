@@ -6,11 +6,11 @@ aliases = ["N2O"]
 family = "other"
 
 [molar_mass]
-value = 44.0128
+value = 44.013
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid NitrousOxide (EOS Lemmon-JCED-2006)"
+note = "computed from the formula N2O with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species N2O: Gurvich,1989 pt1 p337 pt2 p210."
 
 [tc]
 value = 309.52067823146285

@@ -6,11 +6,11 @@ aliases = ["i-pentane", "iC5"]
 family = "paraffin"
 
 [molar_mass]
-value = 72.14878
+value = 72.151
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Isopentane (EOS Lemmon-JCED-2006)"
+note = "computed from the formula C5H12 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C5H12,i-pentane: 2-Methylbutane. TRC(10/85) tuvw1350."
 
 [tc]
 value = 460.3497947114459

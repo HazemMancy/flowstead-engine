@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **Owner's answers (2026-11-15, [Opus]; D78):** molar mass from the formula with the CIAAW 2024 abridged standard
+  atomic weights (largest change H2S -143 ppm; no validation outcome moved); Q12 checklist cites every source;
+  waiting list R12 only; the Cp/Hf/S gap of 15 Q12 compounds recorded with proposed sources (D78). PR #14 green on
+  ad07ff7.
 - **Owner's digest v2 (2026-11-15, [Opus]; D77):** MEA from Herrig 2018 (Q12: 17 of 18 with Tc); omegas for n-C13, n-C14, n-C16, n-C20, butadiene, MCP, MCH from the papers (all within 6e-5 of the owner's); 55 compounds in the database; no Lee-Kesler omega shipped (no class A Tb; listed); MEA density test active (PR volume, mean +3.7 %); DEA pending; V020 pure-limit identity amended.
 - **Owner's digest (2026-11-15, [Opus]; D63 addendum, D75, D76; branch claude/new-session-axesba):** Gao (35) and Nishiumi (150) k_ij tables asserted; H2/He quantum-gas constants built (default on), V038 H2/He now blocking and passing (D66 finding 1 closed); Q12 Tc, Pc for 16 of 18 entered, MDEA, sulfolane and CS2 in the database (47 compounds); amine densities stored, their COSTALD test pending; propylene glycol's Pc 23 % above the measurement, reported.
 - **M3-5 (2026-11-15, [Opus]; D74):** phase-envelope tracer and Heidemann-Khalil critical points. PR #12 merged
@@ -180,9 +184,15 @@ Update it at the end of every session.
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
   (D69), off by default; no density reference on a C7+ mixture yet.
-- **Waiting for the owner:** R12 (HYSYS: which water state at the alpha switch; default unchanged until then,
-  D71). DEA critical constants (Nikitin et al. 2025, not obtained). Vapour-pressure papers for acetylene, the thiols
-  and the glycols, or a class A Tb (D77). COSTALD constants for MEA (none in HT79). A ruling on propylene glycol's Pc (D76).
+- **Waiting for the owner:** R12 (tomorrow; HYSYS: which water state at the alpha switch; default unchanged
+  until then, D71).
+- **Open gaps (not waiting):**
+  - DEA critical constants (Nikitin et al. 2025, not obtained).
+  - Acentric factors for acetylene, the thiols and the glycols: no open paper, no class A Tb (D77).
+  - COSTALD constants for MEA (none in HT79).
+  - Propylene glycol's Pc, 23 % above the measurement (D76).
+  - **New:** ideal-gas Cp, Hf and S for the 15 Q12 compounds. Sources are proposed in D78, with a question on
+    whether they should become required properties.
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour): settled, D58 (option offered).
@@ -353,3 +363,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | PR #12 merged. M3-5 (D74): envelope tracer, Heidemann-Khalil, route 3 by the envelope; V026 closed, V040 added. Q12 checklist; IF97 to M4-6. |
 | 2026-11-15 | [Opus] | Owner's digest: Gao and Nishiumi tests; H2/He quantum-gas constants (D75); Q12 constants for 16 of 18, three compounds in the database; amine densities (D76). |
 | 2026-11-15 | [Opus] | Owner's digest v2 (D77): MEA; seven acentric factors; 55 compounds; MEA density test; V020 amended. |
+| 2026-11-15 | [Opus] | D78: molar masses from CIAAW 2024; Q12 checklist cited; Cp/Hf/S gap and proposals. |

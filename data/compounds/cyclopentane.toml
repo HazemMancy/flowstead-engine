@@ -6,11 +6,11 @@ aliases = []
 family = "naphthene"
 
 [molar_mass]
-value = 70.1329
+value = 70.135
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Cyclopentane (EOS Gedanitz-JCED-2015)"
+note = "computed from the formula C5H10 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C5H10,cyclo-: Cyclopentane. Dorofeeva,1986."
 
 [tc]
 value = 511.7200672568634

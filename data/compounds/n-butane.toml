@@ -6,11 +6,11 @@ aliases = ["n-butane", "nC4"]
 family = "paraffin"
 
 [molar_mass]
-value = 58.1222
+value = 58.124
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid n-Butane (EOS Buecker-JPCRD-2006B)"
+note = "computed from the formula C4H10 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C4H10,n-butane: Hf:TRC(10/85) w1350. Chen,1975."
 
 [tc]
 value = 425.125000000008

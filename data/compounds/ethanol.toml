@@ -6,11 +6,11 @@ aliases = ["EtOH"]
 family = "alcohol"
 
 [molar_mass]
-value = 46.06844
+value = 46.069
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Ethanol (EOS Schroeder-JPCRD-2014)"
+note = "computed from the formula C2H6O with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C2H5OH: Hf:TRC(6/87) w5030. Chao,1986."
 
 [tc]
 value = 514.7092848812961

@@ -6,11 +6,11 @@ aliases = []
 family = "naphthene"
 
 [molar_mass]
-value = 84.1595
+value = 84.162
 unit = "kg/kmol"
-source = "q12-formula-mass"
+source = "ciaaw-2024"
 grade = "single source"
-note = "computed from the formula with NASA thermo.inp's atomic weights (data/components.sources.json); formula C6H12 from Wikidata http://www.wikidata.org/entity/Q412979 (P274, chemical formula; CC0), by CAS 96-37-7"
+note = "computed from the formula C6H12 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from Wikidata http://www.wikidata.org/entity/Q412979 (P274, chemical formula; CC0), by CAS 96-37-7"
 
 [tc]
 value = 532.7

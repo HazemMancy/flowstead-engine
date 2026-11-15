@@ -6,11 +6,11 @@ aliases = ["n-tetradecane", "nC14"]
 family = "paraffin"
 
 [molar_mass]
-value = 198.388
+value = 198.394
 unit = "kg/kmol"
-source = "q12-formula-mass"
+source = "ciaaw-2024"
 grade = "single source"
-note = "computed from the formula with NASA thermo.inp's atomic weights (data/components.sources.json); formula C14H30 from Wikidata http://www.wikidata.org/entity/Q150808 (P274, chemical formula; CC0), by CAS 629-59-4"
+note = "computed from the formula C14H30 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from Wikidata http://www.wikidata.org/entity/Q150808 (P274, chemical formula; CC0), by CAS 629-59-4"
 
 [tc]
 value = 693.0

@@ -1993,3 +1993,55 @@ first-order effect of the 1e-13 trace on a near-zero residual enthalpy. The mixt
 statements. Where those statements are referenced to CRC handbooks, the provenance is a paid source. They are not
 changed here; worth a review with DQ-1.
 
+## D78. Owner's answers of 2026-11-15: molar mass from the IUPAC atomic weights; Q12 records; the Cp, Hf, S gap (recorded by [Opus])
+
+**Molar mass (owner's ruling 3).** Computed from the formula, as DATA_SOURCES section 3 says. Wikidata is used only
+to identify the formula from the CAS number.
+- **Atomic weights:** CIAAW, Abridged Standard Atomic Weights 2024, based on "Atomic Weights 2021" (Prohaska et
+  al., Pure Appl. Chem. 94 (2022) 573-600) with the 2024 revisions. Read from ciaaw.org on 2026-11-15 into
+  `data/atomic_weights/ciaaw-abridged-2024.csv` (84 elements, with their uncertainties and footnotes).
+- NASA's table, used since M1, is no longer used for the molar mass.
+- `generate_compounds.py` computes every compound's molar mass from its formula (source `ciaaw-2024`). The grade is
+  verified where the fluid source's own value agrees within the build's 0.05 % molar-mass check, and single
+  source otherwise. The fluid source's value stays in `components.csv`.
+- **Largest changes:** hydrogen sulfide -143 ppm (34.080880 to 34.076: sulfur's abridged weight is 32.06 +/- 0.02),
+  CS2 -127 ppm, SO2 -91 ppm, COS -85 ppm, hydrogen +60 ppm, argon +50 ppm. All are within the abridged weights'
+  stated uncertainty.
+- **Validation:** no case moved outside its tolerance. 21 lines of REPORT.md changed value, none changed outcome;
+  still 197 cases, 0 blocking.
+- Two unit tests that pinned an old value were updated: methane 16.043 (formula) against CoolProp's 16.0428, and
+  the n-decane round trip now compares with the database value.
+- **MEA:** 61.084 from the abridged weights, against Herrig's 61.0831 (+15 ppm, the abridged rounding).
+
+**Q12 records (owner's answer 1).** The IUPAC papers and Chueh and Prausnitz were delivered (transcriptions with
+table and page). They are removed from "waiting for the owner", and docs/Q12_CHECKLIST.md now cites each source.
+
+**Acentric factors (owner's answer 2).** As shipped in D76 and D77: n-alkanes from Ambrose and Walton (measured, not
+Lee-Kesler); MDEA, sulfolane, CS2, MEA, butadiene, MCP, MCH from the cited equations.
+- For acetylene, the thiols and the glycols the owner's rule is Lee-Kesler from a cited class A Tb, graded
+  Estimated.
+- None can be cited (D77): acetylene sublimes at 1 atm; Wikidata has no TEG value; its thiol, EG and DEG values are
+  referenced only to CRC handbooks. So all six are left out, and listed.
+- DEA stays out.
+
+**Ideal-gas Cp, Hf, S: a new gap (owner's answer 4); proposal, nothing used.** 15 Q12 compounds lack them (list in
+the checklist).
+- Nine of these are in the database because the four required constants exist (D36): n-C13, n-C14, n-C16, n-C20,
+  MCP, MCH, MDEA, MEA and sulfolane. They flash but give no enthalpy or entropy.
+- The owner's rule "a compound enters the database only when all required properties exist" is read with D36's
+  required set (molar mass, Tc, Pc, omega).
+- **Question for the owner:** should Cp, Hf and S be required too? If so, these nine leave the database until the
+  gap is filled.
+
+Proposed class A sources, per compound. Each must be checked to cover the compound before use:
+- **MEA:** the ideal-gas part of Herrig's EOS, Table D.1 (Cp). Hf and S from the Active Thermochemical Tables (ATcT)
+  if it lists MEA.
+- **Methanethiol, ethanethiol, EG, MEA (Hf and S):** ATcT, which covers many small C-H-O-N-S molecules; to check
+  each.
+- **Sulfolane:** Steele et al. 1997 (already cited) may give ideal-gas properties derived from its measurements;
+  to check.
+- **n-C13 to n-C20, MCP, MCH, DEG, TEG, MDEA, DEA (Cp):** no open reference-EOS ideal-gas part is known here. A
+  measured or statistical-mechanics source would be needed. The NBS hydrocarbon papers of the 1940s (Rossini's
+  group) give thermodynamic functions for some alkylcyclopentanes and -cyclohexanes; to check.
+- **Fallback (Estimated only, owner's rule):** Joback (class A) for Cp and Hf.
+

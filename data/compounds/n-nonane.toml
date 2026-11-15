@@ -6,11 +6,11 @@ aliases = ["n-nonane", "nC9"]
 family = "paraffin"
 
 [molar_mass]
-value = 128.2551
+value = 128.259
 unit = "kg/kmol"
-source = "coolprop"
-grade = "single source"
-note = "CoolProp 8.0.0, fluid n-Nonane (EOS Lemmon-JCED-2006)"
+source = "ciaaw-2024"
+grade = "verified"
+note = "computed from the formula C9H20 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from CoolProp 8.0.0, fluid n-Nonane"
 
 [tc]
 value = 594.5478132119172

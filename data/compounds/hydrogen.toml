@@ -6,11 +6,11 @@ aliases = ["H2"]
 family = "inert"
 
 [molar_mass]
-value = 2.0158799999999997
+value = 2.016
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Hydrogen (EOS Leachman-JPCRD-2009)"
+note = "computed from the formula H2 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species H2: Ref-Elm. Gurvich,1978 pt1 p103 pt2 p31."
 
 [tc]
 value = 33.1443326883113

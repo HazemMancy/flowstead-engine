@@ -6,11 +6,11 @@ aliases = ["COS"]
 family = "sulfur"
 
 [molar_mass]
-value = 60.0751
+value = 60.07
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid CarbonylSulfide (EOS Lemmon-JCED-2006)"
+note = "computed from the formula COS with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species COS: Gurvich,1991 pt1 p211 pt2 p200."
 
 [tc]
 value = 378.7702697057428

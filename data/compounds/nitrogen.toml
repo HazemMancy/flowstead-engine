@@ -6,11 +6,11 @@ aliases = ["N2"]
 family = "inert"
 
 [molar_mass]
-value = 28.01348
+value = 28.014
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Nitrogen (EOS Span-JPCRD-2000)"
+note = "computed from the formula N2 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species N2: Ref-Elm. Gurvich,1978 pt1 p280 pt2 p207."
 
 [tc]
 value = 126.19199999958556

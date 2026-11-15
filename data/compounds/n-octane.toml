@@ -6,11 +6,11 @@ aliases = ["n-octane", "nC8"]
 family = "paraffin"
 
 [molar_mass]
-value = 114.229
+value = 114.232
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid n-Octane (EOS Beckmueller-IJT-2019-octane)"
+note = "computed from the formula C8H18 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C8H18,n-octane: TRC(4/85) tuvw1490."
 
 [tc]
 value = 568.7399999458576

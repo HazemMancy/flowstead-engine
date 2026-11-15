@@ -6,11 +6,11 @@ aliases = ["NH3"]
 family = "other"
 
 [molar_mass]
-value = 17.03052
+value = 17.031
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Ammonia (EOS Gao-JPCRD-2020)"
+note = "computed from the formula H3N with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species NH3: Gurvich,1989 pt1 p354 pt2 p219. Haar,1968."
 
 [tc]
 value = 405.55999997326353

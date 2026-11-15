@@ -6,11 +6,11 @@ aliases = ["n-decane", "nC10"]
 family = "paraffin"
 
 [molar_mass]
-value = 142.28168
+value = 142.286
 unit = "kg/kmol"
-source = "coolprop"
-grade = "single source"
-note = "CoolProp 8.0.0, fluid n-Decane (EOS Lemmon-JCED-2006)"
+source = "ciaaw-2024"
+grade = "verified"
+note = "computed from the formula C10H22 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from CoolProp 8.0.0, fluid n-Decane"
 
 [tc]
 value = 617.6988452458754

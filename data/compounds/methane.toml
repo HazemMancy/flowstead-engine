@@ -6,11 +6,11 @@ aliases = ["C1", "CH4"]
 family = "paraffin"
 
 [molar_mass]
-value = 16.0428
+value = 16.043
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Methane (EOS Setzmann-JPCRD-1991)"
+note = "computed from the formula CH4 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species CH4: Gurvich,1991 pt1 p44 pt2 p36."
 
 [tc]
 value = 190.56400265128698

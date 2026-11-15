@@ -6,11 +6,11 @@ aliases = []
 family = "aromatic"
 
 [molar_mass]
-value = 106.16499999999999
+value = 106.168
 unit = "kg/kmol"
-source = "coolprop"
-grade = "single source"
-note = "CoolProp 8.0.0, fluid o-Xylene (EOS Zhou-JPCRD-2012)"
+source = "ciaaw-2024"
+grade = "verified"
+note = "computed from the formula C8H10 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from CoolProp 8.0.0, fluid o-Xylene"
 
 [tc]
 value = 630.259003064399

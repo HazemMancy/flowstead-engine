@@ -6,11 +6,11 @@ aliases = ["C3", "C3H8"]
 family = "paraffin"
 
 [molar_mass]
-value = 44.095620000000004
+value = 44.097
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid n-Propane (EOS Lemmon-JCED-2009)"
+note = "computed from the formula C3H8 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C3H8: Hf:TRC(10/85) w1350. Chao,1973."
 
 [tc]
 value = 369.8900089509634

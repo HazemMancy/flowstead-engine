@@ -6,11 +6,11 @@ aliases = ["H2S"]
 family = "acid_gas"
 
 [molar_mass]
-value = 34.08088
+value = 34.076
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid HydrogenSulfide (EOS Lemmon-JCED-2006)"
+note = "computed from the formula H2S with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species H2S: Gurvich,1989 pt1 p298 pt2 p181."
 
 [tc]
 value = 373.1008747131923

@@ -6,11 +6,11 @@ aliases = ["He"]
 family = "inert"
 
 [molar_mass]
-value = 4.002602
+value = 4.0026
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Helium (EOS OrtizVega-JPCRD-2019)"
+note = "computed from the formula He with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species He: Ref-Elm. Moore,1971. Moore,1970a. Gordon,1999."
 
 [tc]
 value = 5.195300013635951

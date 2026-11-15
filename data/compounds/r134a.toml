@@ -6,11 +6,11 @@ aliases = ["1,1,1,2-tetrafluoroethane"]
 family = "refrigerant"
 
 [molar_mass]
-value = 102.032
+value = 102.03
 unit = "kg/kmol"
-source = "coolprop"
-grade = "single source"
-note = "CoolProp 8.0.0, fluid R134a (EOS TillnerRoth-JPCRD-1994)"
+source = "ciaaw-2024"
+grade = "verified"
+note = "computed from the formula C2F4H2 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from CoolProp 8.0.0, fluid R134a"
 
 [tc]
 value = 374.2119665849513

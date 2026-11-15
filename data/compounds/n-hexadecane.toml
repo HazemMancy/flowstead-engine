@@ -6,11 +6,11 @@ aliases = ["n-hexadecane", "nC16"]
 family = "paraffin"
 
 [molar_mass]
-value = 226.4412
+value = 226.448
 unit = "kg/kmol"
-source = "q12-formula-mass"
+source = "ciaaw-2024"
 grade = "single source"
-note = "computed from the formula with NASA thermo.inp's atomic weights (data/components.sources.json); formula C16H34 from Wikidata http://www.wikidata.org/entity/Q150843 (P274, chemical formula; CC0), by CAS 544-76-3"
+note = "computed from the formula C16H34 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from Wikidata http://www.wikidata.org/entity/Q150843 (P274, chemical formula; CC0), by CAS 544-76-3"
 
 [tc]
 value = 723.0

@@ -6,11 +6,11 @@ aliases = ["MDEA"]
 family = "amine"
 
 [molar_mass]
-value = 119.1622
+value = 119.164
 unit = "kg/kmol"
-source = "q12-formula-mass"
+source = "ciaaw-2024"
 grade = "single source"
-note = "computed from the formula with NASA thermo.inp's atomic weights (data/components.sources.json); formula C5H13NO2 from Wikidata http://www.wikidata.org/entity/Q252344 (P274, chemical formula; CC0), by CAS 105-59-9"
+note = "computed from the formula C5H13NO2 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from Wikidata http://www.wikidata.org/entity/Q252344 (P274, chemical formula; CC0), by CAS 105-59-9"
 
 [tc]
 value = 741.9

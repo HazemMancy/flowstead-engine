@@ -6,11 +6,11 @@ aliases = ["n-pentane", "nC5"]
 family = "paraffin"
 
 [molar_mass]
-value = 72.14878
+value = 72.151
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid n-Pentane (EOS Thol-FPE-2019-alkanes-pentane)"
+note = "computed from the formula C5H12 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C5H12,n-pentane: TRC(10/85) tuvw1350."
 
 [tc]
 value = 469.69999987111663

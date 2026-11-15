@@ -6,11 +6,11 @@ aliases = ["O2"]
 family = "inert"
 
 [molar_mass]
-value = 31.9988
+value = 31.998
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Oxygen (EOS Schmidt-FPE-1985,Stewart-JPCRD-1991)"
+note = "computed from the formula O2 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species O2: Ref-Elm. Gurvich,1989 pt1 p94 pt2 p9."
 
 [tc]
 value = 154.59938983528554

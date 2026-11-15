@@ -6,11 +6,11 @@ aliases = ["C2", "C2H6"]
 family = "paraffin"
 
 [molar_mass]
-value = 30.069039999999998
+value = 30.07
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Ethane (EOS Buecker-JPCRD-2006)"
+note = "computed from the formula C2H6 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C2H6: Ethane. Pamidimukkala,1982."
 
 [tc]
 value = 305.3220000000155

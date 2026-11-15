@@ -6,11 +6,11 @@ aliases = ["n-dodecane", "nC12"]
 family = "paraffin"
 
 [molar_mass]
-value = 170.33483999999999
+value = 170.34
 unit = "kg/kmol"
-source = "coolprop"
-grade = "single source"
-note = "CoolProp 8.0.0, fluid n-Dodecane (EOS Lemmon-EF-2004)"
+source = "ciaaw-2024"
+grade = "verified"
+note = "computed from the formula C12H26 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from CoolProp 8.0.0, fluid n-Dodecane"
 
 [tc]
 value = 658.1000268582027

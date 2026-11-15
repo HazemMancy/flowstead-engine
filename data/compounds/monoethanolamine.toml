@@ -6,11 +6,11 @@ aliases = ["MEA"]
 family = "amine"
 
 [molar_mass]
-value = 61.0831
+value = 61.084
 unit = "kg/kmol"
-source = "q12-formula-mass"
+source = "ciaaw-2024"
 grade = "single source"
-note = "computed from the formula with NASA thermo.inp's atomic weights (data/components.sources.json); formula C2H7NO from Wikidata http://www.wikidata.org/entity/Q410387 (P274, chemical formula; CC0), by CAS 141-43-5"
+note = "computed from the formula C2H7NO with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from Wikidata http://www.wikidata.org/entity/Q410387 (P274, chemical formula; CC0), by CAS 141-43-5"
 
 [tc]
 value = 671.4

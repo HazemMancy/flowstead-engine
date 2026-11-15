@@ -6,11 +6,11 @@ aliases = ["butadiene"]
 family = "olefin"
 
 [molar_mass]
-value = 54.09044
+value = 54.092
 unit = "kg/kmol"
-source = "nasa-glenn-thermo-inp"
-grade = "single source"
-note = "NASA Glenn thermo.inp (2f79a64), species C4H6,butadiene: 1,3-butadiene. TRC(10/92) tuvw2820. (header molecular weight)"
+source = "ciaaw-2024"
+grade = "verified"
+note = "computed from the formula C4H6 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C4H6,butadiene: 1,3-butadiene. TRC(10/92) tuvw2820."
 
 [tc]
 value = 425.0

@@ -6,11 +6,11 @@ aliases = ["n-tridecane", "nC13"]
 family = "paraffin"
 
 [molar_mass]
-value = 184.3614
+value = 184.367
 unit = "kg/kmol"
-source = "q12-formula-mass"
+source = "ciaaw-2024"
 grade = "single source"
-note = "computed from the formula with NASA thermo.inp's atomic weights (data/components.sources.json); formula C13H28 from Wikidata http://www.wikidata.org/entity/Q150788 (P274, chemical formula; CC0), by CAS 629-50-5"
+note = "computed from the formula C13H28 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from Wikidata http://www.wikidata.org/entity/Q150788 (P274, chemical formula; CC0), by CAS 629-50-5"
 
 [tc]
 value = 675.0
