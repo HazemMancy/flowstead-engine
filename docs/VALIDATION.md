@@ -449,6 +449,15 @@ tolerance 0.5 K, reason "different k_ij and ideal-gas Cp sources".
 files `V027-*.json` (targets `flash.ph`, `flash.ps`). V028: `V028-jt-valve.json` and benchmark 05 through `solve`:
 287.9958 K, -2.156 K from GERG-2008 (3 K), -0.039 K from DWSIM (0.5 K, non-blocking), enthalpy balance exact.
 
+*Water alpha switch (D71, owner's ruling):* a PH or PS value inside the downward jump at 0.85 Tc has two states;
+the primary is below the switch, the other is kept as the alternative. Test `water_alpha_jump`: liquid at 20 MPa
+and vapour at 1 MPa, PH and PS, primary below 550.03 K, alternative above, both exact, bit for bit. HYSYS
+reference requested: R12.
+
+*D72, single-phase liquid density (owner's approval, 2026-11-15):* n-heptane at 25 C and 50 MPa gives 718.18
+kg/m3 with the database constants, against HYSYS's 717.84 (+0.05 %). With HYSYS's constants (V039) the gap is
+0.02 kg/m3, so the difference is the constants.
+
 **V029. A trace of a heavy component and the dew point** (the owner's rule about envelope edges). Lean gas of
 V018 at 2.0 MPa, PR, k_ij = 0, with n-decane added (other components scaled). Exact, dew temperature:
 

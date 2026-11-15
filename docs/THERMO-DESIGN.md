@@ -95,10 +95,13 @@ implementation must handle, because a discontinuous `a(T)` breaks the assumption
   side that is closer in the specified property, and attach a note saying so (never report "not converged" and
   never iterate forever);
 - derivatives with respect to T are one-sided at the switch; never difference across it.
-- As built (D71): with `PR1980` and `PR1980_HYSYS` the enthalpy and entropy jump **down** at the switch (water
-  liquid at 20 MPa: -389 J/mol, -0.95 J/(mol K); vapour at 1 MPa: -3.7 J/mol). A value inside the jump is then
-  reached on both sides of the switch (up to about 4 K away for the liquid): the PH / PS flash returns one of the
-  two states, deterministically, with a note. The "no exact solution" handling above is kept for an upward jump.
+- **Corrected (owner's ruling on D71):** the two bullets above assumed an upward jump. With `PR1980` and
+  `PR1980_HYSYS` the enthalpy and entropy jump **down** at the switch (water liquid at 20 MPa: -389 J/mol,
+  -0.95 J/(mol K); vapour at 1 MPa: -3.7 J/mol). A value inside the jump then has two solutions, one on each side
+  of the switch, up to about 4 K apart for the liquid. The PH / PS flash returns the state **below** the switch as
+  primary (D11's lower-temperature rule), keeps the other as `EnergyFlash::alternative` (T, vapour fraction), and
+  adds a note naming the switch, both temperatures and the gap; never two primary answers. The "no exact
+  solution, closer side" handling stays for an upward jump. HYSYS check: R12.
 `WaterAlpha::Soave` gives the plain general form (continuous). The constants A and B are confirmed against HYSYS
 to 1e-6 in `sqrt(alpha)`; they agree with Peng and Robinson (1980) Eq. 6 (D53). The paper applies the
 form for `sqrt(Tr) < 0.85` (Tr < 0.7225), where the two branches nearly join; the switch at Tr = 0.85 here is
@@ -968,7 +971,8 @@ As built (M3-6, D71): Stage A in `crates/flash/src/ph.rs` (`flash_ph`, `flash_ps
 `1e-9 max(1, |H_spec|)` alternative alone allows 2.5e-6 K on the formation basis (|H| ~ 1e5 J/mol), above V027's
 1e-6 K. (2) Step 5 for a pure fluid uses the lever rule at the saturation state (8.6) instead of Brent on beta;
 mixtures use Brent on beta with `flash_p_vf`. The water alpha jump of 1.2 is downward with the shipped alphas, so
-a value inside it has two solutions; see 1.2 and D71. Stage B is not built.
+a value inside it has two solutions: the one below the switch is primary, the other is `alternative` (1.2, D71).
+Stage B is not built.
 
 ### 8.6 Pure fluids
 

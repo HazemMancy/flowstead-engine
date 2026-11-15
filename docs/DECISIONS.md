@@ -1648,8 +1648,7 @@ jump is downward: water liquid at 20 MPa, H -389 J/mol and S -0.95 J/(mol K); va
 - A value inside the jump is reached on both sides of the switch, up to about 4 K away for the liquid.
 - The flash returns one of the two states, deterministically (the one its bracket finds), with the note "this is
   one of two states". The ruled "closer side" handling stays for an upward jump.
-- **Owner's choice needed:** which of the two states is primary (proposal: the one below the switch, as for
-  D11's lower-temperature rule), or whether to report both. Test `water_alpha_jump`.
+- **Ruled (owner, 2026-11-15; see the end of this entry).** The primary state is the one below the switch.
 
 **Results.**
 - **V027** (identity): 135 round-trip states of the V023, V025 and V018 fluids (28 two-phase), PH and PS. Worst
@@ -1691,4 +1690,31 @@ constants.
 - The note is the HYSYS-parity one, not "no bubble pressure".
 
 **Cost.** One flash at vapour fraction 0 per single-phase liquid stream, about 120 PT flashes with the D68 scan.
+
+**Owner's ruling on the two states (2026-11-15; applies D11's lower-temperature rule).**
+- Context accepted: THERMO-DESIGN 1.2 is corrected (it assumed an upward jump and no solution).
+- The primary state is the one below the switch, deterministic; the same input gives the same result.
+- The other state is never dropped silently. The result carries a note naming the switch, both temperatures
+  and the gap, and the alternative's T and vapour fraction are in `EnergyFlash::alternative`
+  (`AlternativeState { t, vapour_fraction, value, flash }`). Never two primary answers.
+- HYSYS check: R12 (HYSYS_REQUESTS, batch 3). If HYSYS returns the upper state, the owner rules again; the default
+  is not changed before that.
+
+**Built.** When the converged value lies inside a downward jump, both states are solved explicitly: below, from the
+switch downwards; above, from the switch upwards. Test `water_alpha_jump`, PH and PS, liquid at 20 MPa and
+vapour at 1 MPa, specification in the middle of the jump (engine's database constants):
+
+| State | Gap | Primary, K | Alternative, K |
+|---|---|---|---|
+| Liquid 20 MPa, H | 389.26 J/mol | 548.097236 | 551.855657 |
+| Liquid 20 MPa, S | 0.95478 J/(mol K) | 547.425243 | 552.495095 |
+| Vapour 1 MPa, H | 3.7363 J/mol | 549.981044 | 550.082108 |
+| Vapour 1 MPa, S | 0.0091508 J/(mol K) | 549.963500 | 550.099644 |
+
+Each state reproduces the specification, the note names 550.03 K and both temperatures, and a second run is
+equal bit for bit. The ruled "closer side" handling stays for an upward jump.
+
+**D72 approved (owner, 2026-11-15).** The cost of one bubble-point calculation per single-phase liquid stream is
+accepted. If profiling later shows it matters, propose a cache keyed on composition and T; do not skip the
+correction.
 

@@ -156,10 +156,10 @@ fn deterministic() {
     );
 }
 
-/// THERMO-DESIGN 1.2 and D71: with the default water alpha (switch at Tr = 0.85) a water phase's enthalpy jumps at
-/// 0.85 Tc, downward for the shipped alphas (liquid at 20 MPa: about -389 J/mol). An enthalpy inside the jump is
-/// then reached on both sides of the switch: the flash returns an exact solution with a note saying it is one of
-/// two. Never "not converged".
+/// THERMO-DESIGN 1.2 and the owner's ruling on D71: with the default water alpha (switch at Tr = 0.85, 550.03 K)
+/// a water phase's enthalpy and entropy jump down at the switch, so a value inside the jump has two states. Liquid
+/// at 20 MPa and vapour at 1 MPa, PH and PS: the primary state is below the switch, the alternative above, both
+/// have the specified value, the note names the switch and both temperatures, and the result repeats bit for bit.
 #[test]
 fn water_alpha_jump() {
     let set = ComponentSet::from_names(Database::builtin(), &["Water"]).unwrap();
@@ -178,26 +178,65 @@ fn water_alpha_jump() {
     .unwrap();
     let tsw = 0.85 * w.tc.value;
     let pkg = CubicPackage::new(set, eos, Basis::default());
-    let p = 2.0e7;
-    let h = |t: f64| pkg.phase_props(t, p, &[1.0], RootChoice::Liquid).unwrap().h;
-    let (lo, hi) = (h(tsw * (1.0 - 1e-12)), h(tsw * (1.0 + 1e-12)));
-    println!("water at {tsw:.4} K, 20 MPa: h jumps from {lo:.4} to {hi:.4} J/mol");
-    assert!(hi < lo - 100.0, "the jump is downward");
     let o = EnergyFlashOptions::default();
-    for frac in [0.3, 0.7] {
-        let spec = hi + frac * (lo - hi);
-        let e = flash_ph(&pkg, p, spec, &[1.0], &o).unwrap();
-        println!("h inside the jump ({frac}): T {:.4} K, {:?}", e.flash.t, e.flash.notes);
-        assert!((e.value - spec).abs() < 1e-7 * spec.abs(), "an exact solution");
-        assert!((e.flash.t - tsw).abs() < 10.0);
-        assert!(
-            e.flash.notes.iter().any(|n| n.contains("one of two states")),
-            "{:?}",
-            e.flash.notes
-        );
+    for (p, root) in [(2.0e7, RootChoice::Liquid), (1.0e6, RootChoice::Vapour)] {
+        let at = |t: f64| pkg.phase_props(t, p, &[1.0], root).unwrap();
+        let (b, a) = (at(tsw * (1.0 - 1e-12)), at(tsw * (1.0 + 1e-12)));
+        for entropy in [false, true] {
+            let (vb, va) = if entropy { (b.s, a.s) } else { (b.h, a.h) };
+            assert!(va < vb, "the jump is downward");
+            let spec = va + 0.5 * (vb - va);
+            let run = || {
+                if entropy {
+                    flash_ps(&pkg, p, spec, &[1.0], &o).unwrap()
+                } else {
+                    flash_ph(&pkg, p, spec, &[1.0], &o).unwrap()
+                }
+            };
+            let e = run();
+            let alt = e.alternative.as_ref().expect("the other state is kept");
+            println!(
+                "{p:e} Pa {}: gap {:.6e}; primary {:.6} K, alternative {:.6} K",
+                if entropy { "S" } else { "H" },
+                vb - va,
+                e.flash.t,
+                alt.t
+            );
+            assert!(e.flash.t < tsw && alt.t > tsw, "{} {}", e.flash.t, alt.t);
+            let tol = 1e-7 * spec.abs().max(1.0);
+            assert!((e.value - spec).abs() < tol && (alt.value - spec).abs() < tol);
+            // Each state is a solution: the property at it, recomputed, is the specification.
+            let back = flash_energy_of(
+                &pkg,
+                &alt.flash,
+                if entropy {
+                    EnergySpec::Entropy(0.0)
+                } else {
+                    EnergySpec::Enthalpy(0.0)
+                },
+            )
+            .unwrap()
+            .0;
+            assert!((back - spec).abs() < tol);
+            let expected_vf = if root == RootChoice::Vapour { 1.0 } else { 0.0 };
+            assert_eq!(vapour_fraction(&e.flash), expected_vf);
+            assert_eq!(alt.vapour_fraction, expected_vf);
+            let note = e
+                .flash
+                .notes
+                .iter()
+                .find(|n| n.contains("water alpha switch"))
+                .expect("note");
+            assert!(
+                note.contains("550.03") && note.contains(&format!("{:.6} K", alt.t)),
+                "{note}"
+            );
+            assert_eq!(run(), e, "bit for bit");
+        }
     }
-    // Away from the jump: no note, the round trip exact.
-    let e = flash_ph(&pkg, p, h(500.0), &[1.0], &o).unwrap();
-    assert!((e.flash.t - 500.0).abs() < 1e-6);
+    // Away from the jump: no alternative, no note, the round trip exact.
+    let h = |t: f64| pkg.phase_props(t, 2.0e7, &[1.0], RootChoice::Liquid).unwrap().h;
+    let e = flash_ph(&pkg, 2.0e7, h(500.0), &[1.0], &o).unwrap();
+    assert!((e.flash.t - 500.0).abs() < 1e-6 && e.alternative.is_none());
     assert!(!e.flash.notes.iter().any(|n| n.contains("water alpha")));
 }
