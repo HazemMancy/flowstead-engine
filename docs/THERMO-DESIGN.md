@@ -708,6 +708,22 @@ x_i = z_i / (1 + beta (K_i - 1)),   y_i = K_i x_i
 Inside `flash_pt` the result is physical only for `0 <= beta <= 1`; values outside are kept during iteration
 (negative flash) and resolved in section 8.2 step 6.
 
+As built (task M3-1, D60): `fs_flash::rachford_rice(z, K, &RachfordRiceOptions) -> RachfordRice { TwoPhase(sol),
+AllAboveOne, AllBelowOne }`. Points where the code makes the design precise or departs from it:
+
+1. The form is chosen by the sign of `f(0.5)` (`f(0.5) > 0`: root above 0.5, liquid form). The liquid form's
+   `c_i = 1/K_i - 1` is computed as `(1 - K_i) / K_i`; for `K` near 1, `1/K - 1` loses digits.
+2. Newton runs on `h(u) = (1 + u c_max)(1 + u c_min) g(u)`, which has the root and sign of `g` but not its two
+   bounding poles (both factors are positive inside the window). Derived here, not taken from a paper.
+3. Converged also when the Newton step is below `1e-15 max(1, |u|)`, tested before the bracket test. A step
+   under one ulp leaves `u` unchanged, and the strict bracket test would otherwise answer it with bisection.
+   When `|f| < 1e-15`, one last Newton step is taken.
+4. The residual target `|f| < 1e-15` cannot be met where `|f'| ulp(beta)` exceeds it (steep `f`). Then the step
+   criterion ends the iteration, with `beta` at the f64 floor of the exact root. In 155 880 random roots inside
+   [0, 1], 575 (0.37 %) end that way, the largest residual being 1.6e-13.
+5. Both `beta` and the liquid fraction are returned. The smaller one is the unknown that was solved for, not
+   `1 - ` the other.
+
 ### 8.2 PT flash
 
 Sources: Michelsen [M82b]; [MM07 ch. 10].

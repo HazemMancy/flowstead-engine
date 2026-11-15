@@ -340,7 +340,9 @@ pub fn stability(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], opts: &Stab
 //   Vec<TrialReport> }, FlashError>; UnstableTrial also carries `converged`; TrialStart { VapourLike, LiquidLike,
 //   IdealGas, Supplied(k) }; StabilityOptions { tol, max_iterations, ss_steps, tm_unstable, tm_unconverged,
 //   extra_trials }; tm(model, T, P, z, W) and wilson_ln_k(model, T, P, i) are public. FlashError { InvalidInput,
-//   Thermo, Numerics }.
+//   Thermo, Numerics, NotConverged }. M3-1 (D60): rachford_rice(z, k, &RachfordRiceOptions { f_tol, x_tol,
+//   max_iterations, beta_start }) -> RachfordRice { TwoPhase(RachfordRiceSolution { beta, liquid, x, y,
+//   residual, iterations, formulation, bracket }), AllAboveOne, AllBelowOne }; rachford_rice_f(z, k, beta).
 
 pub fn flash_pt(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], o: &FlashOptions) -> Result<FlashResult, FlashError>;
 pub fn flash_ph(model: &dyn ThermoModel, p: f64, h: f64, z: &[f64], t_guess: Option<f64>, o: &FlashOptions) -> Result<FlashResult, FlashError>;
