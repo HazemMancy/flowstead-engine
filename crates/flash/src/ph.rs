@@ -309,7 +309,11 @@ fn flash_energy(
         // 1.2). No exact solution: the side closer in the specified property, with a note.
         let (vb, _) = flash_energy_of(pkg, &below, spec)?;
         let (va, _) = flash_energy_of(pkg, &above, spec)?;
-        let (mut f, v) = if (vb - target).abs() <= (va - target).abs() { (below, vb) } else { (above, va) };
+        let (mut f, v) = if (vb - target).abs() <= (va - target).abs() {
+            (below, vb)
+        } else {
+            (above, va)
+        };
         f.notes.push(format!(
             "PH/PS flash: the {} jumps at {:.4} K without a change of phase (the water alpha switch at 0.85 Tc, \
              THERMO-DESIGN 1.2); no state has the specified value; the closer side is returned ({:+.6e} from the \

@@ -190,7 +190,11 @@ fn water_alpha_jump() {
         println!("h inside the jump ({frac}): T {:.4} K, {:?}", e.flash.t, e.flash.notes);
         assert!((e.value - spec).abs() < 1e-7 * spec.abs(), "an exact solution");
         assert!((e.flash.t - tsw).abs() < 10.0);
-        assert!(e.flash.notes.iter().any(|n| n.contains("one of two states")), "{:?}", e.flash.notes);
+        assert!(
+            e.flash.notes.iter().any(|n| n.contains("one of two states")),
+            "{:?}",
+            e.flash.notes
+        );
     }
     // Away from the jump: no note, the round trip exact.
     let e = flash_ph(&pkg, p, h(500.0), &[1.0], &o).unwrap();
