@@ -2,10 +2,459 @@
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
-//! Design: docs/ARCHITECTURE.md section 4.9. Skeleton only (task M1-1); the API arrives with milestone 6.
+//! Design: docs/ARCHITECTURE.md sections 4.9, 5, 6. Built so far (task M3-7, D64): a minimal `solve` that
+//! calculates feed material streams specified by temperature and pressure (PT flash and stream properties) with
+//! Peng-Robinson or SRK. Every other object is reported, per object, as not solvable by this build and why; the
+//! flowsheet solver and the unit operations arrive with milestone 6, flashes on other specifications with M3-4 and
+//! M3-6.
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn crate_builds() {}
+pub mod contract;
+
+use contract::{
+    EngineError, Flowsheet, MessageLevel, ObjectResult, ObjectStatus, PhaseResult, Reason, ReasonCode, SimObject,
+    SolveResult, SolveStatus, SolverMessage,
+};
+use fs_components::{ComponentSet, Database};
+use fs_flash::{FlashOptions, StreamProps, flash_pt, stream_props};
+use fs_thermo::ideal::Basis;
+use fs_thermo::{CubicConstants, CubicEos, CubicPackage, EosConfig, EosFamily, LiquidDensityMethod, PhaseLabel, Prop};
+use std::collections::BTreeMap;
+
+/// The engine's version, written into every result.
+pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Methods of the contract (ARCHITECTURE 6) this build does not answer yet: `not_implemented`, never an empty
+/// success.
+const KNOWN_METHODS: &[&str] = &[
+    "propertyPackages",
+    "searchCompounds",
+    "compoundCatalogue",
+    "compoundBasis",
+    "estimateHypotheticals",
+    "interactionParameters",
+    "phaseEnvelope",
+    "criticalPoints",
+    "propertySweep",
+    "comparePackages",
+    "binaryDiagram",
+    "ternary",
+    "pvt",
+    "relief",
+    "depressuring",
+    "pvtRegression",
+    "dynamics",
+    "assay",
+    "petroleumProperties",
+    "structureCompound",
+    "regressVle",
+    "optimise",
+    "findReactions",
+];
+
+fn error_doc(code: &str, message: impl Into<String>) -> String {
+    let e = EngineError {
+        code: code.into(),
+        message: message.into(),
+    };
+    serde_json::json!({ "error": e }).to_string()
+}
+
+/// The only entry point both targets use. Never panics; always returns a JSON document: `{"result": ...}` or
+/// `{"error": {"code", "message"}}`.
+pub fn handle(method: &str, params_json: &str) -> String {
+    match method {
+        "ping" => serde_json::json!({ "result": {
+            "status": "ok", "engineVersion": ENGINE_VERSION, "dwsimVersion": "" } })
+        .to_string(),
+        "solve" => match serde_json::from_str::<Flowsheet>(params_json) {
+            Ok(fs) => serde_json::json!({ "result": solve(&fs) }).to_string(),
+            Err(e) => error_doc(
+                "invalid_request",
+                format!("solve: the flowsheet could not be read: {e}"),
+            ),
+        },
+        "exportDwsim" | "importDwsim" => error_doc(
+            "unsupported",
+            "DWSIM file formats are not read or written by this engine (D19)",
+        ),
+        m if KNOWN_METHODS.contains(&m) => error_doc("not_implemented", format!("{m} is not implemented yet")),
+        m => error_doc("unknown_method", format!("unknown method '{m}'")),
+    }
+}
+
+fn message(level: MessageLevel, text: impl Into<String>, object: Option<&str>) -> SolverMessage {
+    SolverMessage {
+        level,
+        text: text.into(),
+        object_id: object.map(str::to_string),
+    }
+}
+
+fn invalid(messages: Vec<SolverMessage>, text: String) -> SolveResult {
+    let mut messages = messages;
+    messages.push(message(MessageLevel::Error, text, None));
+    SolveResult {
+        status: SolveStatus::Invalid,
+        elapsed_ms: 0,
+        engine_version: ENGINE_VERSION.into(),
+        dwsim_version: String::new(),
+        messages,
+        objects: BTreeMap::new(),
+    }
+}
+
+/// Property package names the app sends, by alias (ARCHITECTURE 6).
+fn family_of(name: Option<&str>) -> Result<EosFamily, String> {
+    let n = name.unwrap_or("").trim().to_ascii_lowercase();
+    match n.as_str() {
+        "peng-robinson (pr)" | "peng-robinson" | "pr" => Ok(EosFamily::PengRobinson),
+        "peng-robinson 1978 (pr78)" | "pr78" => Ok(EosFamily::PengRobinson78),
+        "soave-redlich-kwong (srk)" | "soave-redlich-kwong" | "srk" => Ok(EosFamily::Srk),
+        "" => Err("no property package given".into()),
+        _ => Err(format!(
+            "property package '{}' is not available in this engine (Peng-Robinson, PR78 and SRK are)",
+            name.unwrap_or("")
+        )),
+    }
+}
+
+struct Model {
+    pkg: CubicPackage,
+    names: Vec<String>,
+}
+
+fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> {
+    let family = family_of(fs.property_package.as_deref())?;
+    let names: Vec<&str> = fs.compounds.iter().map(String::as_str).collect();
+    let set = ComponentSet::from_names(Database::builtin(), &names).map_err(|e| e.to_string())?;
+    let consts: Vec<CubicConstants> = set
+        .iter()
+        .map(|c| CubicConstants {
+            tc: c.tc.value,
+            pc: c.pc.value,
+            omega: c.omega.value,
+            water: c.family == fs_components::Family::Water,
+        })
+        .collect();
+    let mut cfg = EosConfig::new(family, consts.len());
+    for bp in &fs.interaction_parameters {
+        let (Some(i), Some(j)) = (set.index_of(&bp.a), set.index_of(&bp.b)) else {
+            return Err(format!(
+                "interaction parameter {} / {}: not a compound of this flowsheet",
+                bp.a, bp.b
+            ));
+        };
+        cfg.kij.set(i, j, bp.kij, 0.0, 0.0).map_err(|e| e.to_string())?;
+    }
+    let eos = CubicEos::new(consts, cfg).map_err(|e| e.to_string())?;
+    let mut pkg = CubicPackage::new(set, eos, Basis::default());
+    match fs.liquid_density.as_deref() {
+        None | Some("costald") => {
+            info.push("liquid density: COSTALD (Hankinson-Thomson 1979, Thomson et al. 1982)".into())
+        }
+        Some("eos") => {
+            pkg.liquid_density = LiquidDensityMethod::Eos;
+            info.push("liquid density: from the equation of state".into());
+        }
+        Some(o) => return Err(format!("liquid density method '{o}' is not available (costald, eos)")),
+    }
+    match fs.volume_shift.as_deref() {
+        None | Some("none") => info.push("volume shift: none".into()),
+        Some(o) => {
+            return Err(format!(
+                "volume shift '{o}' is not available in the contract yet (none)"
+            ));
+        }
+    }
+    match fs.enthalpy_basis.as_deref() {
+        None | Some("formation") => {
+            info.push("enthalpy and entropy: formation basis, HYSYS-compatible heats of formation and datum".into())
+        }
+        Some(o) => return Err(format!("enthalpy basis '{o}' is not available (formation)")),
+    }
+    info.push(format!(
+        "k_ij: {} pair(s) from the request; all other pairs 0 (the engine's own k_ij table is not entered yet, D63)",
+        fs.interaction_parameters.len()
+    ));
+    Ok(Model {
+        pkg,
+        names: fs.compounds.clone(),
+    })
+}
+
+/// Solve a flowsheet. Never fails as a whole: a request that cannot be modelled is `invalid` with the reason;
+/// otherwise every object gets its own status.
+pub fn solve(fs: &Flowsheet) -> SolveResult {
+    let mut info = Vec::new();
+    let model = match build_model(fs, &mut info) {
+        Ok(m) => m,
+        Err(e) => return invalid(Vec::new(), e),
+    };
+    let mut messages: Vec<SolverMessage> = info.into_iter().map(|t| message(MessageLevel::Info, t, None)).collect();
+    let fed: std::collections::BTreeSet<&str> = fs.connections.iter().map(|c| c.to_object.as_str()).collect();
+    let mut objects = BTreeMap::new();
+    for o in &fs.objects {
+        let r = match o.kind.as_str() {
+            "material_stream" if fed.contains(o.id.as_str()) => not_solved(
+                "calculated by the unit upstream of it; unit operations are not solved by this build yet \
+                 (milestone 6)",
+            ),
+            "material_stream" => feed_stream(&model, o, &mut messages),
+            "valve" => not_solved("the valve needs the PH flash (task M3-6) and the flowsheet solver (milestone 6)"),
+            k => not_solved(&format!("'{k}' is not solved by this build yet (milestone 6)")),
+        };
+        if r.status != ObjectStatus::Solved
+            && let Some(e) = &r.error
+        {
+            messages.push(message(MessageLevel::Warning, e.clone(), Some(&o.id)));
+        }
+        objects.insert(o.id.clone(), r);
+    }
+    let all = objects.values().all(|r| r.status == ObjectStatus::Solved);
+    SolveResult {
+        status: if all {
+            SolveStatus::Converged
+        } else {
+            SolveStatus::Failed
+        },
+        elapsed_ms: 0,
+        engine_version: ENGINE_VERSION.into(),
+        dwsim_version: String::new(),
+        messages,
+        objects,
+    }
+}
+
+fn not_solved(why: &str) -> ObjectResult {
+    ObjectResult {
+        status: ObjectStatus::NotSolved,
+        error: Some(why.into()),
+        properties: BTreeMap::new(),
+        phases: None,
+        reasons: BTreeMap::new(),
+    }
+}
+
+fn object_error(why: String) -> ObjectResult {
+    ObjectResult {
+        status: ObjectStatus::Error,
+        error: Some(why),
+        properties: BTreeMap::new(),
+        phases: None,
+        reasons: BTreeMap::new(),
+    }
+}
+
+/// Composition in the flowsheet's compound order; unknown names refused; normalised with a warning when the
+/// fractions do not sum to one.
+fn composition(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) -> Result<Vec<f64>, String> {
+    let mut z = vec![0.0; model.names.len()];
+    for (name, x) in &o.composition {
+        let Some(i) = model.pkg.set.index_of(name) else {
+            return Err(format!("composition: '{name}' is not a compound of this flowsheet"));
+        };
+        if !(x.is_finite() && *x >= 0.0) {
+            return Err(format!("composition: {name} = {x} is not a mole fraction"));
+        }
+        z[i] = *x;
+    }
+    let sum: f64 = z.iter().sum();
+    if !(sum > 0.0) {
+        return Err("composition: no compound has a positive fraction".into());
+    }
+    if (sum - 1.0).abs() > 1e-9 {
+        messages.push(message(
+            MessageLevel::Warning,
+            format!("composition summed to {sum}; normalised"),
+            Some(&o.id),
+        ));
+    }
+    Ok(z.into_iter().map(|x| x / sum).collect())
+}
+
+fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) -> ObjectResult {
+    let spec = |k: &str| o.specs.get(k).map(|s| s.si);
+    let (Some(t), Some(p)) = (spec("temperature"), spec("pressure")) else {
+        let given: Vec<&str> = o.specs.keys().map(String::as_str).collect();
+        return object_error(format!(
+            "this build solves feed streams specified by temperature and pressure; given: {} (vapour fraction: \
+             task M3-4; enthalpy or entropy: task M3-6)",
+            given.join(", ")
+        ));
+    };
+    for k in ["vapourFraction", "massEnthalpy", "massEntropy"] {
+        if o.specs.contains_key(k) {
+            messages.push(message(
+                MessageLevel::Warning,
+                format!("{k} is ignored: temperature and pressure already fix the stream"),
+                Some(&o.id),
+            ));
+        }
+    }
+    let z = match composition(model, o, messages) {
+        Ok(z) => z,
+        Err(e) => return object_error(e),
+    };
+    let r = match flash_pt(&model.pkg.eos, t, p, &z, &FlashOptions::default()) {
+        Ok(r) => r,
+        Err(e) => return object_error(format!("PT flash: {e}")),
+    };
+    let sp = match stream_props(&model.pkg, &r) {
+        Ok(s) => s,
+        Err(e) => return object_error(format!("stream properties: {e}")),
+    };
+    for n in &sp.notes {
+        messages.push(message(MessageLevel::Info, n.clone(), Some(&o.id)));
+    }
+    let mw = sp.overall.molar_mass;
+    let flow = match (spec("molarFlow"), spec("massFlow")) {
+        (Some(n), None) => Some(n),
+        (None, Some(m)) => Some(m / mw),
+        (Some(n), Some(_)) => {
+            messages.push(message(
+                MessageLevel::Warning,
+                "massFlow is ignored: molarFlow already fixes the flow",
+                Some(&o.id),
+            ));
+            Some(n)
+        }
+        (None, None) => None,
+    };
+    stream_result(model, &sp, &z, flow)
+}
+
+fn reason(code: ReasonCode, text: &str) -> Reason {
+    Reason {
+        code,
+        text: text.into(),
+    }
+}
+
+fn put_prop(props: &mut BTreeMap<String, f64>, reasons: &mut BTreeMap<String, Reason>, key: &str, v: &Prop<f64>) {
+    match v {
+        Prop::Value(x) => {
+            props.insert(key.into(), *x);
+        }
+        Prop::NotApplicable { code } | Prop::NotCalculated { code, .. } => {
+            let (c, t) = match code {
+                fs_thermo::ReasonCode::ZVapourOnly => {
+                    (ReasonCode::ZVapourOnly, "Z is reported for a vapour phase only")
+                }
+                fs_thermo::ReasonCode::SinglePhaseProperty => (
+                    ReasonCode::SinglePhaseProperty,
+                    "a single-phase property; the stream has more than one phase",
+                ),
+                fs_thermo::ReasonCode::NotFinite => (ReasonCode::NotFinite, "not a finite number at this state"),
+            };
+            reasons.insert(key.into(), reason(c, t));
+        }
+    }
+}
+
+const NO_FLOW: &str = "the stream has no molarFlow or massFlow specification";
+const NO_VISCOSITY: &str = "transport properties arrive with milestone 5";
+
+/// Map stream properties to the contract's keys, SI: K, Pa, mol/s, kg/s, m3/s, J/kg, J/(kg K), kg/m3, kg/kmol.
+fn stream_result(model: &Model, sp: &StreamProps, z: &[f64], flow: Option<f64>) -> ObjectResult {
+    let o = &sp.overall;
+    let mw = o.molar_mass;
+    let vf: f64 = sp
+        .phases
+        .iter()
+        .filter(|p| p.label == PhaseLabel::Vapour)
+        .map(|p| p.fraction)
+        .sum();
+    let comp = |x: &[f64]| -> BTreeMap<String, f64> { model.names.iter().cloned().zip(x.iter().copied()).collect() };
+    let mut props = BTreeMap::new();
+    let mut reasons = BTreeMap::new();
+    props.insert("temperature".into(), sp.t);
+    props.insert("pressure".into(), sp.p);
+    props.insert("vapourFraction".into(), vf);
+    props.insert("massEnthalpy".into(), o.h / mw);
+    let flows =
+        |props: &mut BTreeMap<String, f64>, reasons: &mut BTreeMap<String, Reason>, n: Option<f64>, m: f64, v: f64| {
+            match n {
+                Some(n) => {
+                    props.insert("molarFlow".into(), n);
+                    props.insert("massFlow".into(), n * m);
+                    props.insert("volumeFlow".into(), n * v);
+                }
+                None => {
+                    for k in ["molarFlow", "massFlow", "volumeFlow"] {
+                        reasons.insert(k.into(), reason(ReasonCode::NotImplemented, NO_FLOW));
+                    }
+                }
+            }
+        };
+    {
+        let (mut p2, mut r2) = (BTreeMap::new(), BTreeMap::new());
+        flows(&mut p2, &mut r2, flow, mw, o.molar_volume);
+        for k in ["molarFlow", "massFlow"] {
+            if let Some(v) = p2.get(k) {
+                props.insert(k.into(), *v);
+            }
+            if let Some(r) = r2.remove(k) {
+                reasons.insert(k.into(), r);
+            }
+        }
+    }
+    let mut phases = BTreeMap::new();
+    // Overall.
+    let mut op = PhaseResult {
+        composition: comp(z),
+        ..PhaseResult::default()
+    };
+    op.properties.insert("temperature".into(), sp.t);
+    op.properties.insert("pressure".into(), sp.p);
+    op.properties.insert("phaseMoleFraction".into(), 1.0);
+    op.properties.insert("massEnthalpy".into(), o.h / mw);
+    op.properties.insert("massEntropy".into(), o.s / mw);
+    // The mole-weighted phase Cp (THERMO-DESIGN 4.1), per kg.
+    op.properties.insert("massHeatCapacity".into(), o.cp_mole_weighted / mw);
+    op.properties.insert("density".into(), o.density);
+    op.properties.insert("molecularWeight".into(), mw * 1e3);
+    flows(&mut op.properties, &mut op.reasons, flow, mw, o.molar_volume);
+    put_prop(&mut op.properties, &mut op.reasons, "compressibilityFactor", &o.z);
+    op.reasons
+        .insert("viscosity".into(), reason(ReasonCode::NotImplemented, NO_VISCOSITY));
+    phases.insert("overall".to_string(), op);
+    let mut liquids = 0;
+    for ph in &sp.phases {
+        let key = match ph.label {
+            PhaseLabel::Vapour => "vapour".to_string(),
+            PhaseLabel::Liquid => {
+                liquids += 1;
+                format!("liquid{liquids}")
+            }
+        };
+        let q = &ph.props;
+        let mut pr = PhaseResult {
+            composition: comp(&ph.x),
+            ..PhaseResult::default()
+        };
+        pr.properties.insert("phaseMoleFraction".into(), ph.fraction);
+        pr.properties.insert("massEnthalpy".into(), q.h / q.molar_mass);
+        pr.properties.insert("massEntropy".into(), q.s / q.molar_mass);
+        pr.properties.insert("massHeatCapacity".into(), q.cp / q.molar_mass);
+        pr.properties.insert("density".into(), q.density);
+        pr.properties.insert("molecularWeight".into(), q.molar_mass * 1e3);
+        flows(
+            &mut pr.properties,
+            &mut pr.reasons,
+            flow.map(|n| n * ph.fraction),
+            q.molar_mass,
+            q.molar_volume,
+        );
+        put_prop(&mut pr.properties, &mut pr.reasons, "compressibilityFactor", &q.z);
+        pr.reasons
+            .insert("viscosity".into(), reason(ReasonCode::NotImplemented, NO_VISCOSITY));
+        phases.insert(key, pr);
+    }
+    ObjectResult {
+        status: ObjectStatus::Solved,
+        error: None,
+        properties: props,
+        phases: Some(phases),
+        reasons,
+    }
 }
