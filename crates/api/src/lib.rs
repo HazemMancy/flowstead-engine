@@ -137,6 +137,7 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         })
         .collect();
     let mut cfg = EosConfig::new(family, consts.len());
+    let mut table = fs_thermo::database_kij(&set, fs_thermo::HydrocarbonKij::default()).map_err(|e| e.to_string())?;
     for bp in &fs.interaction_parameters {
         let (Some(i), Some(j)) = (set.index_of(&bp.a), set.index_of(&bp.b)) else {
             return Err(format!(
@@ -144,8 +145,31 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
                 bp.a, bp.b
             ));
         };
-        cfg.kij.set(i, j, bp.kij, 0.0, 0.0).map_err(|e| e.to_string())?;
+        if i == j {
+            return Err(format!("interaction parameter {} / {}: the same compound", bp.a, bp.b));
+        }
+        table.set_request(i, j, bp.kij).map_err(|e| e.to_string())?;
     }
+    let count = |f: fn(&fs_thermo::KijSource) -> bool| table.entries.iter().filter(|e| f(&e.source)).count();
+    info.push(format!(
+        "k_ij (D63): {} pair(s) Chueh-Prausnitz 1967 n = 1 (HYSYS parity, D25), {} Nishiumi et al. 1988, {} from \
+         the request, {} with no source (0)",
+        count(|s| matches!(s, fs_thermo::KijSource::ChuehPrausnitz1967 { .. })),
+        count(|s| matches!(s, fs_thermo::KijSource::Nishiumi1988 { .. })),
+        count(|s| matches!(s, fs_thermo::KijSource::Request)),
+        count(|s| matches!(s, fs_thermo::KijSource::NotCovered { .. })),
+    ));
+    if family == EosFamily::Srk {
+        info.push("k_ij: the sources were fitted with Peng-Robinson; used for SRK as they are".into());
+    }
+    for e in table.not_covered() {
+        let (a, b) = (
+            set.requested_name(e.i).unwrap_or("?"),
+            set.requested_name(e.j).unwrap_or("?"),
+        );
+        info.push(format!("k_ij {a} / {b}: {}", e.source.label()));
+    }
+    cfg.kij = table.matrix;
     let eos = CubicEos::new(consts, cfg).map_err(|e| e.to_string())?;
     let mut pkg = CubicPackage::new(set, eos, Basis::default());
     match fs.liquid_density.as_deref() {
@@ -172,10 +196,6 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         }
         Some(o) => return Err(format!("enthalpy basis '{o}' is not available (formation)")),
     }
-    info.push(format!(
-        "k_ij: {} pair(s) from the request; all other pairs 0 (the engine's own k_ij table is not entered yet, D63)",
-        fs.interaction_parameters.len()
-    ));
     Ok(Model {
         pkg,
         names: fs.compounds.clone(),
