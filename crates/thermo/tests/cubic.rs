@@ -9,7 +9,7 @@
 )]
 
 use fs_numerics::consts::R;
-use fs_thermo::{CubicConstants, CubicEos, EosConfig, EosFamily, KijMatrix, RootChoice, WaterAlpha};
+use fs_thermo::{CubicConstants, CubicEos, EosConfig, EosFamily, KijMatrix, PR78_OMEGA_SWITCH, RootChoice, WaterAlpha};
 
 /// The constants fixed by the exact cases (VALIDATION section 2).
 fn k(name: &str) -> CubicConstants {
@@ -99,7 +99,7 @@ fn alpha_and_mixture_derivatives() {
         let mut cfg = EosConfig::new(family, 3);
         cfg.kij.set(0, 1, 0.02, 1e-5, 3.0).unwrap();
         cfg.kij.set(1, 2, -0.01, 0.0, 0.0).unwrap();
-        // n-decane-like omega above 0.491 exercises the PR78 branch.
+        // n-decane-like omega above 0.49 exercises the PR78 branch.
         let heavy = CubicConstants {
             tc: 617.7,
             pc: 2.103e6,
@@ -248,4 +248,26 @@ fn bad_input_is_refused() {
     assert!(kij.set(0, 0, 0.1, 0.0, 0.0).is_err());
     assert!(kij.set(0, 2, 0.1, 0.0, 0.0).is_err());
     assert!(CubicEos::new(vec![k("methane")], EosConfig::new(EosFamily::Srk, 2)).is_err());
+}
+
+/// PR78 switch (D54, closed by the owner's ruling): Pedersen, Christensen and Shaikh (3rd ed., 2024), p. 108,
+/// print omega > 0.49 for Eq. 4.42, as do Whitson and Brule. At 0.49 the PR76 form (Eq. 4.40); just above, Eq.
+/// 4.42; the jump between the two forms at the switch is recorded: +0.004250 in m (0.40 % of m).
+#[test]
+fn pr78_switch_at_0_49() {
+    assert_eq!(PR78_OMEGA_SWITCH, 0.49);
+    let pr76 = |w: f64| 0.37464 + 1.54226 * w - 0.26992 * w * w;
+    let eq_4_42 = |w: f64| 0.379_642 + 1.485_03 * w - 0.164_423 * w * w + 0.016_666 * w * w * w;
+    let w = 0.49;
+    assert_eq!(EosFamily::PengRobinson78.m(w), pr76(w));
+    let above = f64::from_bits(w.to_bits() + 1);
+    assert_eq!(EosFamily::PengRobinson78.m(above), eq_4_42(above));
+    assert_eq!(EosFamily::PengRobinson78.m(0.491), eq_4_42(0.491));
+    let jump = eq_4_42(w) - pr76(w);
+    println!(
+        "PR78 m at omega = 0.49: Eq. 4.40 {:.6}, Eq. 4.42 {:.6}, jump {jump:+.6}",
+        pr76(w),
+        eq_4_42(w)
+    );
+    assert!((jump - 0.004_250).abs() < 5e-7, "{jump}");
 }

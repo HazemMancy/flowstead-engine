@@ -66,7 +66,7 @@ a_i(T) = a_ci alpha_i(T)
 | Model | m(w) | Source |
 |---|---|---|
 | PR | 0.37464 + 1.54226 w - 0.26992 w^2 | [PR76] |
-| PR78 | as PR for w <= 0.491; 0.379642 + 1.48503 w - 0.164423 w^2 + 0.016666 w^3 for w > 0.491 | [PR78]; coefficients verified from Pedersen et al. (2024) Eq. 4.42 and Whitson and Brulé Eq. 4.22 (D54) |
+| PR78 | as PR for w <= 0.49; 0.379642 + 1.48503 w - 0.164423 w^2 + 0.016666 w^3 for w > 0.49 | [PR78]; coefficients verified from Pedersen et al. (2024) Eq. 4.42 and Whitson and Brulé Eq. 4.22 (D54); limit 0.49 as printed on p. 108 (D69) |
 | SRK | 0.480 + 1.574 w - 0.176 w^2 | [S72] |
 
 Water in Peng-Robinson (decisions D22, D29). For water the alpha function is the water-specific one of Peng and
@@ -409,7 +409,14 @@ Pedersen, Christensen and Shaikh, 3rd ed., CRC Press, 2024 (section 4.5; SRK: Eq
 there for nonhydrocarbons and hydrocarbons lighter than C7. This is the default when a shift is on. Alternative
 for PR: Jhaveri and Youngren (1988), `c_i = s_i b_i`, Table 1 (C1 to n-C6) and `s = 1 - d / M^e` (Eq. 18,
 Table 2) for heavier hydrocarbons; no values for nonhydrocarbons. The method is stated in the notes of each
-result. A shift also changes the Joule-Thomson coefficient, through `H`. C7+ by Pedersen chapter 5: open.
+result. A shift also changes the Joule-Thomson coefficient, through `H`.
+
+C7+ (D69; Pedersen et al. 2024, section 5.1.2): for a component given its density at 15 C, `c_i = V_i^EOS(288.15 K,
+1 atm) - M_i / rho_i` (Eq. 5.6; sign as needed for the stated identity, open with the owner), so the shifted EOS
+reproduces `rho_i` at 15 C. Option, temperature dependent (Eq. 5.9): `c_i = c0_i + c1_i (T - 288.15)`, `c1_i` from
+the density Eq. 5.7 gives at 353.15 K. With `dc/dT` nonzero, `S` gains `P dc/dT`, `H` gains `-P (c - T dc/dT)`,
+`(dP/dT)_v` gains `(dP/dv)_T dc/dT` (so `Cv`, speed of sound, Joule-Thomson follow); `Cp` is unchanged (linear
+`c`); `ln phi_i` moves by `-c_i(T) P / (R T)`, so K-values are unchanged. Off by default (D8).
 
 ### 4.4 Liquid density method
 

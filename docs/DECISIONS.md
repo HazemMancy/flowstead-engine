@@ -911,6 +911,7 @@ section 4.4, p. 108: 0.379642, 1.48503, -0.164423, 0.016666; second source Whits
 GPA RR-28 is not needed. **The limit 0.491 was not checked by the assistant:** the Drive reader cannot reach that
 page of the book (D51), and Whitson and Brulé print 0.49. The owner is asked to confirm the limit as printed with
 Eq. 4.42; the engine keeps 0.491.
+**Closed by D69 (2026-11-15):** the book prints 0.49; the engine now switches at 0.49.
 
 ## D55. V033 and V034 as case files; HYSYS's hidden nitrogen molecular weight; Kesler-Lee Cp blocked (2026-11-14)
 
@@ -1457,3 +1458,53 @@ component's Tc (far below its melting point) are counted, not checked.
 **Not done.** `api.solve` does not take vapour-fraction specifications yet (benchmark 02); the D65 compressed-liquid
 wiring follows M3-6 as the owner ordered.
 
+
+## D69. Pedersen pages: PR78 limit 0.49, C7+ volume shift and correlations, Table 5.4 fluid (owner's screenshots, 2026-11-15, [Opus]; closes D54, updates D51)
+
+**Source.** Pedersen, Christensen and Shaikh, Phase Behavior of Petroleum Reservoir Fluids, 3rd ed., CRC Press,
+2024: the owner's screenshots of pp. 108 to 111 (sections 4.4, 4.5) and pp. 128 to 132 (sections 5.1.2, 5.1.3). The
+book is cited, never committed.
+
+1. **PR78 limit (closes D54).** The book prints Eq. 4.42 "for omega > 0.49"; Whitson and Brulé also print 0.49.
+   The engine now uses Eq. 4.40 (PR76) for w <= 0.49 and Eq. 4.42 above (`fs_thermo::PR78_OMEGA_SWITCH`). At the
+   switch, Eq. 4.42 is higher by **+0.004250** in m (0.40 % of m = 1.06554); test `pr78_switch_at_0_49`. No
+   database compound lies between 0.49 and 0.491 (n-decane 0.4884, n-undecane 0.539), so no stored case changes.
+   The reference scripts `cubic_reference.py` and `kij_parity.py` use the same limit.
+2. **Defined-component shift, section 4.5 (confirmation).** Eqs. 4.46 (0.40768, 0.29441), 4.49 (0.50033,
+   0.25969) and 4.47 (0.29056, 0.08775) are as coded since D51: **no difference**. The book's range (non-
+   hydrocarbons and hydrocarbons lighter than C7; fitted to C1 to C6 saturated-liquid densities at atmospheric
+   pressure) and the fact that the shift changes volumes, not equilibria (Eqs. 4.50 to 4.52), agree with
+   THERMO-DESIGN 4.3.
+3. **C7+ shift, section 5.1.2 (D51 item 1).** `VolumeShift::pedersen_c7plus(eos, pr, consts, molar_mass, rho15,
+   temperature_dependent)`: Eq. 5.6 for every component with a density at 15 C (the pseudo-components), Eq. 4.46
+   or 4.49 for the others. With `temperature_dependent`, Eq. 5.9: c = c0 + c1 (T - 288.15), c0 from Eq. 5.6, c1
+   so that the shifted EOS gives at 353.15 K the density of Eq. 5.7 (A of Eq. 5.8). The defined components keep a
+   constant shift (the ruling gives no c1 for them). Eq. 5.7 is cited as "Pedersen et al., Eq. 5.7 (attributed by
+   the book to ASTM 1250-80)"; the standard itself is not cited (D21). Default unchanged: no shift (D8).
+   **Sign convention: reported, needs the owner.** The transcription reads c_i = M_i / rho_i - V_i^EOS. With the
+   engine's v = v_EOS - c (the convention of Eqs. 4.46 and 4.49, whose c is positive where the EOS overpredicts
+   the liquid volume), that sign does not reproduce rho_i at 15 C: for C7 of Table 5.4 it gives 670.4 kg/m3,
+   not 726. The stated identity holds only with c_i = V_i^EOS - M_i / rho_i, which is what is coded. It gives
+   positive c0 for C7 to C19 (PR 5.4 to 23.6 cm3/mol), the same sign as Eq. 4.49. Please check the sign as
+   printed in Eq. 5.6 and the book's convention (V = V_EOS - c?) on p. 109.
+   **Temperature-dependent shift in the properties.** With dc/dT nonzero: S gains P dc/dT, H gains
+   -P (c - T dc/dT), (dP/dT)_v gains (dP/dv)_T dc/dT (so Cv, the speed of sound and the Joule-Thomson coefficient
+   follow); Cp is unchanged because c is linear in T; ln phi_i moves by -c_i(T) P / (R T) in every phase, so
+   K-values are unchanged. THERMO-DESIGN 4.3 extended to say so.
+   **Tests** (`crates/thermo/tests/c7plus.rs`): the identity at 15 C and at 353.15 K for all 14 C7+ fractions of
+   Table 5.4, both sets, within 1e-13; S = -dG/dT, v = dG/dP, Cp = dH/dT, Cp - Cv, Joule-Thomson and speed of
+   sound by central differences, both EOS, liquid and vapour; K-values unchanged; a state that has no liquid
+   root at 15 C, 1 atm (methane) is refused.
+4. **Pedersen C7+ correlations (option).** `fs_components::pedersen_c7plus(PedersenSet::{Srk, PengRobinson}, M,
+   rho15)`: Eqs. 5.1 to 5.3 with Table 5.3, omega from m by Eq. 5.4 (SRK) or 5.5 (PR, the PR76 form as printed),
+   with the root through w = 0. Coefficients as in the ruling, with "8.6052 x 10", "7.34043 x 10", "9.73562 x 10"
+   read as exponent 1 and d5 = 1/4 for PR. Test: the owner's sanity values for C7 (M 95, rho 0.726): PR Tc
+   533.74 K, Pc 29.08 atm, omega 0.3340; SRK Tc 531.84 K, Pc 31.03 atm (all as given). On the 14 C7+ fractions
+   Tc and omega rise and Pc falls with M. Not yet wired into `characterise`/`estimate_hypotheticals`: it needs
+   M and rho at 15 C, not Tb and SG at 60 F, and its omega depends on the EOS; that belongs to the
+   characterization task with the plus-fraction split.
+5. **Test fluid.** Table 5.4 (North Sea gas condensate) is stored as `validation/fluids/pedersen-2024-table-5.4.csv`
+   (numbers from a book, cited; README there). Sum 100.000, checked by a test. The plus-fraction split (Eqs. 5.10
+   to 5.12, C_max = 80) is a later characterization task.
+
+**D51 now.** Item 1 (C7+ by Pedersen chapter 5) is done, apart from the Eq. 5.6 sign question above.

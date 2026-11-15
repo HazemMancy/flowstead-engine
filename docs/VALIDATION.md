@@ -553,6 +553,15 @@ GPSA Section 20 data; heavy condensate retrograde dew points; hydrate formation 
 Munck et al. data set; transport properties against the reference correlations; each Flowstead benchmark 01 to 22
 through `api.solve`.
 
+**Stored test fluid (D69).** Pedersen et al. (2024) Table 5.4, North Sea gas condensate:
+`validation/fluids/pedersen-2024-table-5.4.csv` (mol %; M and density at 15 C for C7 to C20+; sum 100.000, tested).
+Used now by `crates/thermo/tests/c7plus.rs`, where every check is an identity, not a reference value. Pedersen Eqs.
+5.1 to 5.5 run on each C7+ fraction and must give Tc and omega rising and Pc falling with M; the owner's C7 values
+(not published) catch coding slips. The Eq. 5.6 and 5.9 shifts must reproduce the densities at 15 C and, by Eq. 5.7,
+at 80 C to 1e-13. The temperature-dependent shift must stay consistent with S, v, Cp, Cv, the Joule-Thomson
+coefficient and the speed of sound. A phase-behaviour case on this fluid waits for the plus-fraction split (Eqs.
+5.10 to 5.12) and a reference.
+
 ## 8. HYSYS values from the owner
 
 Every value the owner reports is recorded here with its date. `*` marks a value the owner typed into HYSYS.

@@ -5,6 +5,13 @@ Update it at the end of every session.
 
 ## Now
 
+- **Pedersen pages (2026-11-15, [Opus]; D69):** PR78 now switches at omega 0.49 as printed (D54 closed; jump
+  +0.004250 in m at the switch). Section 4.5 shift constants: as coded, no difference. C7+ shift Eq. 5.6 and the
+  temperature-dependent Eq. 5.9 (Eqs. 5.7, 5.8) built as options, with H, S, Cv, speed of sound and Joule-Thomson
+  consistent; default still no shift. **Open: the sign of Eq. 5.6** as transcribed contradicts the stated identity
+  under v = v_EOS - c; coded so the identity holds (owner to check p. 129). Pedersen C7+ correlations (Eqs. 5.1 to
+  5.5, Table 5.3) as `fs_components::pedersen_c7plus`, C7 sanity values reproduced; not yet in `characterise`.
+  Table 5.4 fluid stored (`validation/fluids/`). 201 tests pass; validation 164 cases, 0 blocking failures.
 - **M3-4 (2026-11-15, [Opus]; D68):** flashes at fixed vapour fraction. V029 passes (four dew points to the
   reference script's digits, first drop, liquid 5 K below); pure fluids, round trips, a retrograde pair, no-solution
   errors; 2,500 random mixtures by hand. Scan in place of the M3-5 tracer (close pairs near a cricondentherm can be
@@ -140,13 +147,12 @@ Update it at the end of every session.
 - **Not validated:** flashes other than PT; three phases. Benchmark 05 (valve: PH flash, M3-6). Benchmarks against
   DWSIM are compared only (black box): 01 19 of 24, 03 11 of 27 inside the recorded tolerance; the differences are
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). V026's critical point against the envelope and Heidemann-Khalil (M3-5). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
-  quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: not
-  implemented (chapter not readable from the Drive file).
-- **Waiting for the owner:** R11 (batch 3, compressed-liquid density; decides the provisional D65 default). Pedersen p. 108 (PR78 omega limit, D54) and the chapter 5 volume-shift pages
-  (D51 item 1) as screenshots. Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
+  quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
+  (D69), off by default; no density reference on a C7+ mixture yet.
+- **Waiting for the owner:** R11 (batch 3, compressed-liquid density; decides the provisional D65 default). D69: the sign of Pedersen Eq. 5.6 as printed, and the
+  book's shift convention on p. 109. Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
-  (R9) coming. D54: confirm the PR78 limit omega = 0.491 as printed with Pedersen Eq. 4.42 (the
-  page cannot be opened from here; Whitson and Brulé print 0.49). D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
+  (R9) coming. D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour): settled, D58 (option offered).
   D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); D46 test amendments to note; D43 default MW correlation: comparison done, no switch made, owner to choose (D48 table);
   PetroWiki has moved to onepetro.org (say if that host should be tried); DWSIM cross-check not done (needs D17 amended); the thermophys species list. Papers received 2026-11-14 in the owner's Drive folder (Kesler-Lee 1976 not
@@ -157,8 +163,9 @@ Update it at the end of every session.
 **[Opus]** (owner, 2026-11-15: no Fable credits) M3-6, PH and PS flashes (THERMO-DESIGN 8.5; unlocks the valve and
 benchmark 05); then wire the D65 default COSTALD correction for single-phase liquids (their bubble pressure from
 `flash_t_vf`); vapour-fraction specifications in `api.solve` (benchmark 02). Waiting for: R11 (decides the
-provisional COSTALD default), the Nishiumi r and |dw| columns and Gao's Table 1 (test data), the Pedersen
-screenshots (p. 108, D54; chapter 5, D51).
+provisional COSTALD default), the Nishiumi r and |dw| columns and Gao's Table 1 (test data), the sign of Pedersen
+Eq. 5.6 (D69). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
+(Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
 

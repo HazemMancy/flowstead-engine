@@ -471,16 +471,16 @@ fn peng_robinson_shifts() {
     {
         let b = 0.07780 * R * consts[i].0 / consts[i].1;
         assert!(
-            (pen.c_i(i) / b - want_pen).abs() < 2e-3,
+            (pen.c_i(0.0, i) / b - want_pen).abs() < 2e-3,
             "{}: {}",
             names[i],
-            pen.c_i(i) / b
+            pen.c_i(0.0, i) / b
         );
         assert!(
-            (jy.c_i(i) / b - want_jy).abs() < 1e-3,
+            (jy.c_i(0.0, i) / b - want_jy).abs() < 1e-3,
             "{}: {}",
             names[i],
-            jy.c_i(i) / b
+            jy.c_i(0.0, i) / b
         );
     }
     // Heavier than hexane: Eq. 18 with Table 2 (n-heptane 100.2 g/mol: s = 1 - 2.258 / M^0.1823 = +0.025).
@@ -641,7 +641,7 @@ fn volume_translation_identity_11() {
             .collect();
         let mut shifted = base.clone();
         shifted.volume_shift = VolumeShift::peneloux(family != EosFamily::Srk, &consts);
-        let ci: Vec<f64> = (0..3).map(|i| shifted.volume_shift.c_i(i)).collect();
+        let ci: Vec<f64> = (0..3).map(|i| shifted.volume_shift.c_i(t, i)).collect();
         assert!(ci.iter().all(|c| c.is_finite() && *c != 0.0));
         for (comp, root) in [(x, RootChoice::Liquid), (y, RootChoice::Vapour)] {
             let a = base.phase_props(t, p, &comp, root).expect("base");
