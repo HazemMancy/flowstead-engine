@@ -29,5 +29,46 @@ class Q12Omega(unittest.TestCase):
             self.assertAlmostEqual(q.omega(p_of, tc, pc), want[name], delta=6e-5, msg=name)
 
 
+    def test_ambrose_walton_transcription(self):
+        # Every legible printed omega of Table 1 (17 rows; the owner counted 16) from its own row's equation, Tc and pc (the paper's rounding, 3 decimals).
+        import csv
+        with open(os.path.join(q.ROOT, "data", "literature", "ambrose-walton-1989-table1.csv"), encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        legible = 0
+        for r in rows:
+            printed = r["omega printed"]
+            if "?" in printed:
+                continue
+            tc, pc = float(r["Tc [K] (A&W)"]), float(r["pc [MPa] (A&W)"]) * 1e6
+            p = q.wagner(tc, pc, float(r["a"]), float(r["b"]), float(r["c"]), float(r["d"]))
+            self.assertAlmostEqual(q.omega(p, tc, pc), float(printed), delta=5.1e-4, msg=r["alkane"])
+            legible += 1
+        self.assertEqual(legible, 17)
+
+    def test_butadiene_equation(self):
+        # Scott et al. 1945 Eq. 4: 1 atm at the paper's normal boiling point; about the IUPAC pc at its Tc.
+        self.assertAlmostEqual(q.butadiene_p(268.74) / 1e3, 101.30, delta=0.01)
+        self.assertAlmostEqual(q.butadiene_p(425.0) / 1e6, 4.311, delta=0.001)
+
+    def test_willingham_method_against_reference_eos(self):
+        # The constrained Wagner fit on the same paper's cyclohexane, benzene and toluene, with the database's Tc and
+        # pc (CoolProp's reference equations), against the database's omega: within 0.001.
+        import re
+        for name in ["Cyclohexane", "Benzene", "Toluene"]:
+            with open(os.path.join(q.ROOT, "data", "compounds", name.lower() + ".toml"), encoding="utf-8") as fh:
+                text = fh.read()
+            val = lambda k: float(re.search(rf"\[{k}\]\nvalue = ([-0-9.e]+)", text).group(1))
+            tc, pc, w = val("tc"), val("pc"), val("omega")
+            ours = q.omega(q.willingham_p(name, tc, pc), tc, pc)
+            self.assertAlmostEqual(ours, w, delta=1e-3, msg=f"{name}: {ours} against {w}")
+
+    def test_v2_omegas(self):
+        # The owner's session values (digest v2, Q12 addenda 3 and 4).
+        want = {"N-tridecane": 0.6183, "N-tetradecane": 0.6435, "N-hexadecane": 0.7180, "N-eicosane": 0.8651,
+                "1,3-butadiene": 0.1961, "Methylcyclopentane": 0.2313, "Methylcyclohexane": 0.2371}
+        for name, _, _, tc, pc, p_of, _ in q.v2_compounds():
+            self.assertAlmostEqual(q.omega(p_of, tc, pc), want[name], delta=6e-5, msg=name)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1138,3 +1138,13 @@ others (D66).
 | `amine_density::transcription_is_consistent` | Scholz and Span 2021, 260 rows | rounding of the three printed values | all consistent |
 | `amine_density::costald_against_scholz_span_2021` | the same, 293 to 423 K, 5 to 90 MPa | 2 % (COSTALD for polar liquids, Thomson et al. 1982: 2.6 %) | ignored, with its reason: MEA and DEA have no critical constants yet |
 
+### 8.13 Owner's digest v2 (2026-11-15; D77)
+
+| Test | Reference | Tolerance and reason | Result |
+|---|---|---|---|
+| `test_q12_omega.py` (8 checks) | the papers' printed points and omegas; the database's reference-EOS omega for the method check | the papers' rounding; 0.001 for the method check | all pass |
+| `q12_compounds::acentric_factors_of_digest_v2` | each paper's equation, coded again in Rust | 1e-5 (stored to 6 decimals); 0.001 against the plain Antoine extrapolation | all pass; MCP 0.00031, MCH 0.00038 |
+| `amine_density::monoethanolamine_against_scholz_span_2021` | Scholz and Span 2021, 140 points | reported, pinned at the measured size | mean +3.73 %, worst +5.35 % (PR volume: no COSTALD constants for MEA) |
+| `amine_density::diethanolamine_against_scholz_span_2021` | the same, 120 points | 2 % | ignored: DEA has no critical constants |
+| V020 pure-fluid limit (amended, THERMO-DESIGN 12 item 7) | the pure component | 1e-9, after linear extrapolation of the 1e-13 and 2e-13 traces | 6.4e-15 |
+

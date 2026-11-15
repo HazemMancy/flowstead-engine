@@ -1044,24 +1044,24 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V018 (SRK) | density | exact | 55.867595605316424 | 55.867596 | -3.9e-7 (-7.1e-9 rel) | 1e-7 rel | pass | validation/reference/cubic_reference.py (SRK) |
 | V018 (SRK) | z | accuracy | 0.8857013915892031 | 0.878833 | 6.9e-3 (7.8e-3 rel) | 1.5e-2 rel | pass | GERG-2008 (Kunz and Wagner 2012) via CoolProp 8.0.0 |
 | V018 (SRK) | density | accuracy | 55.867595605316424 | 56.3042 | -4.4e-1 (-7.8e-3 rel) | 1.5e-2 rel | pass | GERG-2008 (Kunz and Wagner 2012) via CoolProp 8.0.0 |
-| V019 | closed forms worst rel | identity | 1.4276931337476113e-14 | 0 | 1.4e-14 | 1e-12 abs | pass | closed forms of task M2-2 (THERMO-DESIGN 2 and 3.6) |
-| V019 | F first derivatives worst rel | identity | 2.0676829492485958e-8 | 0 | 2.1e-8 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
-| V019 | F second derivatives worst rel | identity | 6.432476564941466e-8 | 0 | 6.4e-8 | 1e-5 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
-| V019 | ln phi and v derivatives worst rel | identity | 6.441796996408497e-7 | 0 | 6.4e-7 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
-| V019 | Cp^r against dH^r/dT worst rel | identity | 4.634334325631426e-8 | 0 | 4.6e-8 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
-| V019 | Cv^r against dU^r/dT worst rel | identity | 3.2326570139400027e-10 | 0 | 3.2e-10 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
-| V019 | gibbs-duhem worst abs | identity | 1.1520721442809245e-12 | 0 | 1.2e-12 | 1e-9 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
-| V019 | symmetry worst rel | identity | 1.0972238122749296e-11 | 0 | 1.1e-11 | 1e-10 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
-| V019 | sum x dlnphi/dP worst rel | identity | 6.555292689656511e-11 | 0 | 6.6e-11 | 1e-9 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
-| V019 | sum x dlnphi/dT worst rel | identity | 6.9838786002883455e-12 | 0 | 7.0e-12 | 1e-9 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
-| V019 | G^r from ln phi worst rel | identity | 1.765212789564263e-11 | 0 | 1.8e-11 | 1e-9 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
+| V019 | closed forms worst rel | identity | 1.8751864836535898e-14 | 0 | 1.9e-14 | 1e-12 abs | pass | closed forms of task M2-2 (THERMO-DESIGN 2 and 3.6) |
+| V019 | F first derivatives worst rel | identity | 1.2683686893145848e-7 | 0 | 1.3e-7 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
+| V019 | F second derivatives worst rel | identity | 1.7485549115009519e-7 | 0 | 1.7e-7 | 1e-5 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
+| V019 | ln phi and v derivatives worst rel | identity | 4.511725184498694e-7 | 0 | 4.5e-7 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
+| V019 | Cp^r against dH^r/dT worst rel | identity | 2.885823140558839e-7 | 0 | 2.9e-7 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
+| V019 | Cv^r against dU^r/dT worst rel | identity | 4.1188943705842135e-10 | 0 | 4.1e-10 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
+| V019 | gibbs-duhem worst abs | identity | 2.7043367545331876e-12 | 0 | 2.7e-12 | 1e-9 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
+| V019 | symmetry worst rel | identity | 2.6061725559516467e-12 | 0 | 2.6e-12 | 1e-10 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
+| V019 | sum x dlnphi/dP worst rel | identity | 4.408252711574535e-11 | 0 | 4.4e-11 | 1e-9 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
+| V019 | sum x dlnphi/dT worst rel | identity | 2.7974408117565532e-11 | 0 | 2.8e-11 | 1e-9 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
+| V019 | G^r from ln phi worst rel | identity | 2.0675565150296942e-11 | 0 | 2.1e-11 | 1e-9 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
 | V019 | states | identity | 1500 | 1500 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | the case input |
-| V020 | sum x ln phi against the closed form worst rel | identity | 1.3923233299022348e-13 | 0 | 1.4e-13 | 1e-12 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
-| V020 | 1 Pa: Z - 1 against the second virial term worst rel | identity | 1.101394258444937e-5 | 0 | 1.1e-5 | 1e-3 abs | pass | second virial limit of the cubic (VALIDATION V020, amended 2026-11-14) |
-| V020 | 1 Pa: ln phi against the second virial term worst rel | identity | 6.662913110789343e-6 | 0 | 6.7e-6 | 1e-3 abs | pass | second virial limit of the cubic (VALIDATION V020, amended 2026-11-14) |
-| V020 | 1 Pa: H^r against the second virial term worst rel | identity | 1.1114890435038758e-5 | 0 | 1.1e-5 | 1e-3 abs | pass | second virial limit of the cubic (VALIDATION V020, amended 2026-11-14) |
-| V020 | pure-fluid limit worst rel | identity | 1.2471517416594401e-10 | 0 | 1.2e-10 | 1e-9 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
-| V020 | component order worst rel | identity | 8.805604334921318e-15 | 0 | 8.8e-15 | 1e-12 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
+| V020 | sum x ln phi against the closed form worst rel | identity | 2.995694773407053e-14 | 0 | 3.0e-14 | 1e-12 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
+| V020 | 1 Pa: Z - 1 against the second virial term worst rel | identity | 2.748548340596895e-5 | 0 | 2.7e-5 | 1e-3 abs | pass | second virial limit of the cubic (VALIDATION V020, amended 2026-11-14) |
+| V020 | 1 Pa: ln phi against the second virial term worst rel | identity | 1.9120769434350337e-5 | 0 | 1.9e-5 | 1e-3 abs | pass | second virial limit of the cubic (VALIDATION V020, amended 2026-11-14) |
+| V020 | 1 Pa: H^r against the second virial term worst rel | identity | 2.7647075021043683e-5 | 0 | 2.8e-5 | 1e-3 abs | pass | second virial limit of the cubic (VALIDATION V020, amended 2026-11-14) |
+| V020 | pure-fluid limit worst rel | identity | 6.415220475219745e-15 | 0 | 6.4e-15 | 1e-9 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
+| V020 | component order worst rel | identity | 5.440158142216084e-15 | 0 | 5.4e-15 | 1e-12 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
 | V020 | states | identity | 1500 | 1500 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | the case input |
 | V021 | density_eos | exact | 508.6541008380879 | 508.654 | 1.0e-4 (2.0e-7 rel) | 1e-6 rel | pass | validation/reference/cubic_reference.py (PR), VALIDATION V021 |
 | V021 | density_costald | accuracy | 489.5385594444269 | 489.447 | 9.2e-2 (1.9e-4 rel) | 5e-3 rel | pass | Lemmon, McLinden and Wagner (2009), reference EOS via CoolProp 8.0.0 |

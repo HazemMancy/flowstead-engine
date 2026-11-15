@@ -127,6 +127,38 @@ licence = "published values, cited (DATA_SOURCES section 5); the paper is not st
 obtained = "data/literature/, transcribed by the owner from the paper, 2026-11-15"
 accessed = "2026-11-15"
 
+[sources.herrig-2018]
+citation = "Herrig, S. New Helmholtz-energy equations of state for pure fluids and CCS-relevant mixtures. Dissertation, Ruhr-Universitat Bochum, 2018 (open access, hss-opus.ub.ruhr-uni-bochum.de, docId 6284), Table 5.6; Tc measured by Teja and Rosenthal (1991)"
+kind = "journal"
+licence_class = "A"
+licence = "published values, cited (DATA_SOURCES section 5); the paper is not stored"
+obtained = "data/literature/, transcribed by the owner from the paper, 2026-11-15"
+accessed = "2026-11-15"
+
+[sources.ambrose-walton-1989]
+citation = "Ambrose, D., Walton, J. Vapour pressures up to their critical temperatures of normal alkanes and 1-alkanols. Pure Appl. Chem. 61 (1989) 1395-1403, Table 1"
+kind = "journal"
+licence_class = "A"
+licence = "published values, cited (DATA_SOURCES section 5); the paper is not stored"
+obtained = "data/literature/, transcribed by the owner from the paper, 2026-11-15"
+accessed = "2026-11-15"
+
+[sources.scott-et-al-1945]
+citation = "Scott, R. B., Meyers, C. H., Rands, R. D., Brickwedde, F. G., Bekkedahl, N. Thermodynamic properties of 1,3-butadiene in the solid, liquid, and vapor states. J. Res. Natl. Bur. Stand. 35 (1945) 39-85 (RP1661), Eq. 4; US government work"
+kind = "journal"
+licence_class = "A"
+licence = "published values, cited (DATA_SOURCES section 5); the paper is not stored"
+obtained = "data/literature/, transcribed by the owner from the paper, 2026-11-15"
+accessed = "2026-11-15"
+
+[sources.willingham-et-al-1945]
+citation = "Willingham, C. B., Taylor, W. J., Pignocco, J. M., Rossini, F. D. Vapor pressures and boiling points of some paraffin, alkylcyclopentane, alkylcyclohexane, and alkylbenzene hydrocarbons. J. Res. Natl. Bur. Stand. 35 (1945) 219-244 (RP1670), Table 3; US government work"
+kind = "journal"
+licence_class = "A"
+licence = "published values, cited (DATA_SOURCES section 5); the paper is not stored"
+obtained = "data/literature/, transcribed by the owner from the paper, 2026-11-15"
+accessed = "2026-11-15"
+
 [sources.seshadri-viswanath-kuloor-1968]
 citation = "Seshadri, D. N., Viswanath, D. S., Kuloor, N. R. Thermodynamic properties of carbon disulphide. J. Indian Inst. Sci. 50(4) (1968) 295"
 kind = "journal"

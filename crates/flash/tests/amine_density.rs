@@ -10,9 +10,10 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use fs_components::{ComponentSet, Database};
-use fs_flash::{FlashOptions, flash_pt, stream_props};
+use fs_flash::{SaturationOptions, flash_t_vf};
+use fs_thermo::density::liquid_volume_at;
 use fs_thermo::ideal::Basis;
-use fs_thermo::{CubicEos, CubicPackage, EosFamily};
+use fs_thermo::{CubicEos, CubicPackage, EosFamily, RootChoice};
 
 /// Half a unit of the last printed digit of columns 3, 4 and 5 (rho_exp, rho_EOS, deviation), per row.
 fn rounding(file: &str) -> Vec<[f64; 3]> {
@@ -76,23 +77,68 @@ fn transcription_is_consistent() {
     }
 }
 
-/// COSTALD with the Chueh-Prausnitz 1969 correction from the liquid's own bubble pressure (the engine's default,
-/// D72) against every point, within 2 % (COSTALD's stated accuracy for polar liquids is 2.6 %, Thomson et al.
-/// 1982). Pending until monoethanolamine and diethanolamine have critical constants (Q12, D76).
-#[test]
-#[ignore = "monoethanolamine and diethanolamine have no critical constants yet (Q12, D76): they are not in the database"]
-fn costald_against_scholz_span_2021() {
-    for (name, file) in [("Monoethanolamine", MEA), ("Diethanolamine", DEA)] {
-        let set = ComponentSet::from_names(Database::builtin(), &[name]).expect("in the database (Q12)");
-        let eos = CubicEos::from_set(&set, EosFamily::PengRobinson).unwrap();
-        let pkg = CubicPackage::new(set, eos, Basis::default());
-        let mut worst: f64 = 0.0;
-        for [t, p, rho, ..] in table(file) {
-            let r = flash_pt(&pkg.eos, t, p * 1e6, &[1.0], &FlashOptions::default()).unwrap();
-            let d = stream_props(&pkg, &r).unwrap().phases[0].props.density;
-            worst = worst.max((d / rho - 1.0).abs());
+/// The engine's default liquid density (COSTALD with the Chueh-Prausnitz 1969 correction from the liquid's own
+/// bubble pressure, D72) against every point, by the path `stream_props` takes for a single-phase liquid (bubble
+/// pressure by `flash_t_vf`, then `liquid_volume_at`). Called directly because MEA has no ideal-gas Cp yet, which
+/// the full phase properties need and the density does not. Returns the worst and mean relative gaps and the notes.
+fn worst_gap(name: &str, file: &str) -> (f64, f64, Vec<String>) {
+    let set = ComponentSet::from_names(Database::builtin(), &[name]).expect("in the database (Q12)");
+    let mw = set.get(0).unwrap().molar_mass.value;
+    let eos = CubicEos::from_set(&set, EosFamily::PengRobinson).unwrap();
+    let pkg = CubicPackage::new(set, eos, Basis::default());
+    let (mut worst, mut sum, mut notes) = (0.0_f64, 0.0, Vec::new());
+    let rows = table(file);
+    for [t, p, rho, ..] in &rows {
+        let p = p * 1e6;
+        let v_eos = pkg.eos.solve(*t, p, &[1.0], RootChoice::Liquid).unwrap().v;
+        let pb = flash_t_vf(&pkg.eos, *t, 0.0, &[1.0], &SaturationOptions::default())
+            .unwrap()
+            .primary
+            .p;
+        let (v, n) = liquid_volume_at(&pkg.liquid_density, *t, p, &[1.0], v_eos, Some(pb)).unwrap();
+        let d = mw / v / rho - 1.0;
+        worst = if d.abs() > worst.abs() { d } else { worst };
+        sum += d;
+        for m in n {
+            if !notes.contains(&m) {
+                notes.push(m);
+            }
         }
-        println!("{name}: worst |COSTALD / measured - 1| {:.2} %", 100.0 * worst);
-        assert!(worst < 0.02, "{name}: {worst}");
     }
+    (worst, sum / rows.len() as f64, notes)
+}
+
+/// Monoethanolamine (Herrig 2018 constants, D77), 140 points: reported, not tuned. Hankinson and Thomson (1979)
+/// Table 6 has no characteristic volume for MEA and their Eq. 26 does not cover amines, so the engine uses the
+/// Peng-Robinson volume for this liquid, with its note: what is measured here is that volume. The test asserts the
+/// note and that the gap stays what it is now (recorded in VALIDATION 8.13), so a change is noticed.
+#[test]
+fn monoethanolamine_against_scholz_span_2021() {
+    let (worst, mean, notes) = worst_gap("Monoethanolamine", MEA);
+    println!(
+        "MEA, 140 points: mean {:+.2} %, worst {:+.2} %; notes {notes:?}",
+        100.0 * mean,
+        100.0 * worst
+    );
+    assert!(
+        notes
+            .iter()
+            .any(|n| n.contains("no characteristic volume") || n.contains("from the EOS")),
+        "{notes:?}"
+    );
+    // Measured 2026-11-15: mean +3.73 %, worst +5.35 % (the Peng-Robinson volume; no COSTALD constants).
+    assert!(worst.abs() < 0.06 && mean > 0.03 && mean < 0.045, "{worst} {mean}");
+}
+
+/// Diethanolamine, 120 points: pending until it has critical constants (Q12, D76, D77).
+#[test]
+#[ignore = "diethanolamine has no critical constants yet (Q12; the only modern measurement, Nikitin et al. 2025, is not obtained)"]
+fn diethanolamine_against_scholz_span_2021() {
+    let (worst, mean, _) = worst_gap("Diethanolamine", DEA);
+    println!(
+        "DEA, 120 points: mean {:+.2} %, worst {:+.2} %",
+        100.0 * mean,
+        100.0 * worst
+    );
+    assert!(worst.abs() < 0.02, "{worst}");
 }

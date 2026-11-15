@@ -79,6 +79,15 @@ pub const OWNER_EXCEPTIONS: &[(&str, &[&str])] = &[
             "Methyl diethanolamine",
             "Carbon disulfide",
             "Sulfolane",
+            // D77: in the database since the owner's digest v2.
+            "N-tridecane",
+            "N-tetradecane",
+            "N-hexadecane",
+            "N-eicosane",
+            "1,3-butadiene",
+            "Methylcyclopentane",
+            "Methylcyclohexane",
+            "Monoethanolamine",
         ],
     ),
     (
@@ -134,6 +143,15 @@ pub const OWNER_EXCEPTIONS: &[(&str, &[&str])] = &[
             "Methyl diethanolamine",
             "Carbon disulfide",
             "Sulfolane",
+            // D77: in the database since the owner's digest v2.
+            "N-tridecane",
+            "N-tetradecane",
+            "N-hexadecane",
+            "N-eicosane",
+            "1,3-butadiene",
+            "Methylcyclopentane",
+            "Methylcyclohexane",
+            "Monoethanolamine",
         ],
     ),
 ];

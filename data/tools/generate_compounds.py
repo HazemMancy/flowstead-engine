@@ -46,6 +46,10 @@ PAPERS = {
     "tsonopoulos-ambrose-2001": "Tsonopoulos, C., Ambrose, D. Vapor-liquid critical properties of elements and compounds. 8. Organic sulfur, silicon, and tin compounds (C + H + S, Si, and Sn). J. Chem. Eng. Data 46 (2001) 480-485",
     "vonniederhausern-wilson-giles-2006": "VonNiederhausern, D. M., Wilson, G. M., Giles, N. F. Critical point and vapor pressure measurements for 17 compounds by a low residence time flow method. J. Chem. Eng. Data 51 (2006) 1990-1995",
     "steele-chirico-knipmeyer-nguyen-1997": "Steele, W. V., Chirico, R. D., Knipmeyer, S. E., Nguyen, A. Vapor pressure, heat capacity, and density along the saturation line: measurements for ... sulfolane ... J. Chem. Eng. Data 42 (1997) 1021-1036",
+    "herrig-2018": "Herrig, S. New Helmholtz-energy equations of state for pure fluids and CCS-relevant mixtures. Dissertation, Ruhr-Universitat Bochum, 2018 (open access, hss-opus.ub.ruhr-uni-bochum.de, docId 6284), Table 5.6; Tc measured by Teja and Rosenthal (1991)",
+    "ambrose-walton-1989": "Ambrose, D., Walton, J. Vapour pressures up to their critical temperatures of normal alkanes and 1-alkanols. Pure Appl. Chem. 61 (1989) 1395-1403, Table 1",
+    "scott-et-al-1945": "Scott, R. B., Meyers, C. H., Rands, R. D., Brickwedde, F. G., Bekkedahl, N. Thermodynamic properties of 1,3-butadiene in the solid, liquid, and vapor states. J. Res. Natl. Bur. Stand. 35 (1945) 39-85 (RP1661), Eq. 4; US government work",
+    "willingham-et-al-1945": "Willingham, C. B., Taylor, W. J., Pignocco, J. M., Rossini, F. D. Vapor pressures and boiling points of some paraffin, alkylcyclopentane, alkylcyclohexane, and alkylbenzene hydrocarbons. J. Res. Natl. Bur. Stand. 35 (1945) 219-244 (RP1670), Table 3; US government work",
     "seshadri-viswanath-kuloor-1968": "Seshadri, D. N., Viswanath, D. S., Kuloor, N. R. Thermodynamic properties of carbon disulphide. J. Indian Inst. Sci. 50(4) (1968) 295",
 }
 
@@ -373,20 +377,34 @@ def main():
         doc.append(f"| {name} | {cas} | {', '.join(k for k, _ in missing)} | {'; '.join(reasons)} |")
     pg = next(r for r in rows if r["name"] == "Propylene glycol")
     pg_tc, pg_pc = float(pg["tc_K"]), float(pg["pc_Pa"])
-    doc += ["", "## Q12: literature critical constants (D76)", "",
-            "From the owner's digest of 2026-11-15 (`data/literature/critical-constants.csv`; papers cited in "
-            "data/SOURCES.toml, not stored): 16 of the 18 Q12 gaps have Tc and Pc. Three are in the database (they also "
-            "have an acentric factor from their paper's vapour-pressure equation): methyl diethanolamine, sulfolane, "
-            "carbon disulfide. The other 13 wait for an acentric factor. Monoethanolamine and diethanolamine have no "
-            "critical constants yet. The literature values ship; HYSYS's are test inputs only (owner's ruling).", "",
-            "| Compound | Tc, K | Pc, MPa | Grade | Source | HYSYS (R7) Tc, K / Pc, MPa |", "|---|---|---|---|---|---|"]
+    r7_omega = {r["CAS (HYSYS)"]: r["Acentricity"] for r in csv.DictReader(
+        open(os.path.join(BATCH2, "raw", "batch2-R7-components.csv"), encoding="utf-8"))}
+    lit_omega = {r["cas"]: r for r in csv.DictReader(open(os.path.join(LIT, "acentric-factors.csv"), encoding="utf-8"))}
+    in_db = [r["name"] for r in csv.DictReader(open(os.path.join(LIT, "critical-constants.csv"), encoding="utf-8"))
+             if r["name"] in written]
+    doc += ["", "## Q12: literature critical constants (D76, D77)", "",
+            "From the owner's digests of 2026-11-15 (`data/literature/`; papers cited in data/SOURCES.toml, not stored): "
+            f"17 of the 18 Q12 gaps have Tc and Pc; {len(in_db)} are in the database (they also have an acentric factor "
+            "from a paper's vapour-pressure data, or Herrig's set for monoethanolamine). Waiting for an acentric factor "
+            "from a citable source: acetylene, methanethiol, ethanethiol, EG, DEG, TEG. No Estimated (Lee-Kesler) value "
+            "is shipped: the owner's ruling needs a cited class A normal boiling point, and none is available (acetylene "
+            "sublimes at 1 atm; Wikidata has none for TEG, and its values for the thiols, EG and DEG are taken from CRC "
+            "handbooks, which are paid sources). Diethanolamine: no critical constants. The literature values ship; "
+            "HYSYS's are test inputs only (owner's ruling).", "",
+            "| Compound | Tc, K | Pc, MPa | omega | Grade | Source | HYSYS (R7) Tc, K / Pc, MPa / omega |",
+            "|---|---|---|---|---|---|---|"]
     for r in csv.DictReader(open(os.path.join(LIT, "critical-constants.csv"), encoding="utf-8")):
-        doc.append(f"| {r['name']} | {r['tc_K']} | {r['pc_MPa']} | {r['grade']} | {r['source_id']}, {r['where']} | "
-                   f"{r['hysys_tc_K']} / {r['hysys_pc_MPa']} |")
-    doc += ["", "Differences from HYSYS recorded by the owner's ruling (D76): TEG Pc 1.419 (HYSYS) against 3.3 MPa; "
+        om = lit_omega.get(r["cas"], {}).get("omega", "none yet")
+        doc.append(f"| {r['name']} | {r['tc_K']} | {r['pc_MPa']} | {om} | {r['grade']} | {r['source_id']}, {r['where']} | "
+                   f"{r['hysys_tc_K']} / {r['hysys_pc_MPa']} / {r7_omega.get(r['cas'], '-')} |")
+    pg = next(r for r in rows if r["name"] == "Propylene glycol")
+    pg_tc, pg_pc = float(pg["tc_K"]), float(pg["pc_Pa"])
+    doc += ["", "Differences from HYSYS recorded by the owner's rulings (D76, D77): TEG Pc 1.419 (HYSYS) against 3.3 MPa; "
             "MDEA Tc 677 against 741.9 K and acentric factor 0.997 against 0.628; sulfolane 818.6 K / 5.29 MPa against "
             "855 K / 7.29 MPa; n-hexadecane Tc 6 K lower in HYSYS; n-eicosane Pc 8 % higher in HYSYS; ethylene glycol "
-            "18 K / 19 % lower in HYSYS.",
+            "18 K / 19 % lower in HYSYS; monoethanolamine Tc 612 against 671.4 K, Pc 4.45 against 8.125 MPa, acentric "
+            "factor 0.797 against 0.573; the alkane acentric factors are 0.005 to 0.047 higher in HYSYS (n-C16 the "
+            "largest).",
             f"Propylene glycol (in the database from CoolProp, Eisenbach 2021: {pg_tc:.1f} K, {pg_pc / 1e6:.3f} MPa): HYSYS Tc "
             f"625 K; measured 676.4 K, 5.941 MPa (VonNiederhausern et al. 2000, owner's digest); the database's Pc is "
             f"{100 * (pg_pc / 5.941e6 - 1):.0f} % above the measurement, reported to the owner (D76).", ""]

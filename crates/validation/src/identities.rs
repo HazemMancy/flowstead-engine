@@ -436,8 +436,16 @@ pub fn limits(states: u32, seed: u64) -> Result<Outputs, String> {
                 },
             )
             .map_err(e)?;
-            let mut xn = vec![1e-13 / (nc as f64 - 1.0); nc];
-            xn[k] = 1.0 - 1e-13;
+            // The trace has a real first-order effect, 1e-13 times a composition derivative, which is not negligible
+            // against 1e-9 when the pure value itself is near zero (helium's residual enthalpy beside heavy traces,
+            // D77). So the mixture is evaluated at traces of 1e-13 and 2e-13 and extrapolated linearly to zero
+            // (2 a - b) before the comparison: the limit, not the trace, is what must equal the pure component.
+            let trace = |w: f64| {
+                let mut x = vec![w / (nc as f64 - 1.0); nc];
+                x[k] = 1.0 - w;
+                x
+            };
+            let (xn, xn2) = (trace(1e-13), trace(2e-13));
             let ps = one.solve(t, p, &[1.0], RootChoice::MinGibbs).map_err(e)?;
             #[allow(clippy::float_cmp, reason = "as above")]
             let proot = if ps.z == one.solve(t, p, &[1.0], RootChoice::Vapour).map_err(e)?.z {
@@ -445,12 +453,18 @@ pub fn limits(states: u32, seed: u64) -> Result<Outputs, String> {
             } else {
                 RootChoice::Liquid
             };
-            let ms = eos.solve(t, p, &xn, proot).map_err(e)?;
-            let (pr, mr) = (one.residual_of(t, p, &ps), eos.residual_of(t, p, &ms));
-            pure = pure.max(dev(ms.z, ps.z, 0.0));
-            pure = pure.max(dev_above(eos.ln_phi(&ms)[k], one.ln_phi(&ps)[0], 0.0, ulps));
-            pure = pure.max(dev_above(mr.h, pr.h, 0.0, ulps * rt));
-            pure = pure.max(dev_above(mr.s, pr.s, 0.0, ulps * R));
+            let (ms, ms2) = (
+                eos.solve(t, p, &xn, proot).map_err(e)?,
+                eos.solve(t, p, &xn2, proot).map_err(e)?,
+            );
+            let pr = one.residual_of(t, p, &ps);
+            let (mr, mr2) = (eos.residual_of(t, p, &ms), eos.residual_of(t, p, &ms2));
+            let lim = |a: f64, b: f64| 2.0 * a - b;
+            pure = pure.max(dev(lim(ms.z, ms2.z), ps.z, 0.0));
+            let (l1, l2) = (eos.ln_phi(&ms)[k], eos.ln_phi(&ms2)[k]);
+            pure = pure.max(dev_above(lim(l1, l2), one.ln_phi(&ps)[0], 0.0, 3.0 * ulps));
+            pure = pure.max(dev_above(lim(mr.h, mr2.h), pr.h, 0.0, 3.0 * ulps * rt));
+            pure = pure.max(dev_above(lim(mr.s, mr2.s), pr.s, 0.0, 3.0 * ulps * R));
 
             // Item 8: reversed component order gives the same results, permuted (1e-12).
             let order: Vec<usize> = (0..nc).rev().collect();

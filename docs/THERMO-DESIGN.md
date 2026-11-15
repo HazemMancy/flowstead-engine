@@ -1180,7 +1180,11 @@ For random compositions (2 to 12 components drawn from the database), `T` in 100
    states has `Z - 1 = -1.1e-5`: `A` is not small at 100 K). The test is the second-virial limit, within 1e-3
    relative: `Z - 1 = B - A`; `ln phi_i = (b_i - (2 sum_j x_j a_ij - a) / (R T)) P / (R T)`;
    `H^r = P (b - 2 a / (R T) + T a' / (R T))`.
-7. Pure-fluid limit: a mixture with `x_1 = 1 - 1e-13` gives the pure-component results to 1e-9.
+7. Pure-fluid limit: a mixture with `x_1 = 1 - 1e-13` gives the pure-component results to 1e-9. Amended
+   2026-11-15 (D77): the trace has a real first-order effect, 1e-13 times a composition derivative, which is not
+   negligible against 1e-9 when the pure value is near zero (helium's residual enthalpy beside traces of heavy
+   compounds: 1.1e-9). The mixture is evaluated at traces of 1e-13 and 2e-13 and extrapolated linearly to zero
+   (`2 a - b`), and that limit is compared with the pure component (noise allowance tripled for the combination).
 8. Component-order invariance: permuting the component order permutes the results. (Exact equality is not
    required: summation order changes the last bits. Agreement 1e-12 relative. The determinism rule applies to the
    same request, not to permuted requests.)
