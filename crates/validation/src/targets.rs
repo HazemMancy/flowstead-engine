@@ -39,11 +39,11 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("thermo.limits", thermo_limits),
     ("thermo.liquid_density", thermo_liquid_density),
     ("thermo.hysys_ideal_gas", thermo_hysys_ideal_gas),
+    ("flash.stability", flash_stability),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
 const PLANNED: &[(&str, &str)] = &[
-    ("flash.stability", "M3-2"),
     ("flash.pt", "M3-3"),
     ("flash.p_vf", "M3-4"),
     ("flash.t_vf", "M3-4"),
@@ -446,6 +446,60 @@ fn thermo_cubic(input: &Value) -> Result<Outputs, String> {
         ("v".to_string(), s.v),
         ("n_roots".to_string(), f64::from(s.n_roots)),
     ]))
+}
+
+/// Stability analysis of the feed (THERMO-DESIGN 7, task M3-2): `stable` (1 or 0), `tm_min` (the most negative tm,
+/// or the smallest tm of any trial when stable), `feed_z`, `feed_n_roots`, and per trial `<start>.tm`,
+/// `<start>.w[i]`, `<start>.converged` (1 converged, 0 trivial, -1 not converged), with `<start>` one of
+/// `vapour_like`, `liquid_like`, `ideal_gas`. The input is that of `thermo.cubic`; `root` is not used.
+fn flash_stability(input: &Value) -> Result<Outputs, String> {
+    use fs_flash::{StabilityOptions, StabilityVerdict, TrialOutcome, TrialStart, stability};
+    let inp: CubicInput = parse(input)?;
+    if inp.root.is_some() {
+        return Err("flash.stability takes no root: the analysis uses the lower-Gibbs root".into());
+    }
+    let b = build(&inp)?;
+    let a = stability(
+        &b.eos,
+        inp.state.t,
+        inp.state.p,
+        &inp.composition,
+        &StabilityOptions::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    let mut out = Outputs::new();
+    let tm_min = match &a.verdict {
+        StabilityVerdict::Stable => {
+            out.insert("stable".into(), 1.0);
+            a.trials.iter().map(|t| t.tm).fold(f64::INFINITY, f64::min)
+        }
+        StabilityVerdict::Unstable { trials } => {
+            out.insert("stable".into(), 0.0);
+            trials.first().map_or(f64::NAN, |t| t.tm)
+        }
+    };
+    out.insert("tm_min".into(), tm_min);
+    out.insert("feed_z".into(), a.feed.z);
+    out.insert("feed_n_roots".into(), f64::from(a.feed.n_roots));
+    for t in &a.trials {
+        let key = match t.start {
+            TrialStart::VapourLike => "vapour_like",
+            TrialStart::LiquidLike => "liquid_like",
+            TrialStart::IdealGas => "ideal_gas",
+            TrialStart::Supplied(_) => continue,
+        };
+        out.insert(format!("{key}.tm"), t.tm);
+        let c = match t.outcome {
+            TrialOutcome::Converged => 1.0,
+            TrialOutcome::Trivial => 0.0,
+            TrialOutcome::NotConverged => -1.0,
+        };
+        out.insert(format!("{key}.converged"), c);
+        for (i, w) in t.w.iter().enumerate() {
+            out.insert(format!("{key}.w[{i}]"), *w);
+        }
+    }
+    Ok(out)
 }
 
 /// Liquid density of the selected root (default: liquid) by the package's methods (THERMO-DESIGN 4.4, D8):

@@ -154,7 +154,8 @@ Rauzy and Freze, Fluid Phase Equilib. 8 (1982) 7; Spencer and Danner, J. Chem. E
 transcription); Jhaveri and Youngren, SPE Reservoir Engineering 3 (1988) 1033 (owner's transcription); Pedersen,
 Christensen and Shaikh, Phase Behavior of Petroleum Reservoir Fluids, 3rd ed., CRC Press, 2024, Eqs. 4.46, 4.47,
 4.49 (owner's transcription; the book is read, never copied). Wikidata (CC0) was tried for the 18 missing
-compounds on 2026-11-14: it has no critical-temperature or critical-pressure property (D51).
+compounds on 2026-11-14: it has no critical-temperature or critical-pressure property (D51; confirmed
+2026-11-15, no property label contains "critical", D58).
 
 Water alpha of Peng-Robinson (D29, D53, D54): the constants 1.0085677 and 0.82154 are from Peng and Robinson (1980),
 Eq. 6. The temperature at which the engine switches to the general form by default (Tr = 0.85) is derived from
@@ -246,6 +247,8 @@ Notes:
   enthalpy at 298.15 K from the coefficients reproduces each header's heat of formation within 0.001 J/mol.
 - Since the 2021 update most NASA fits start at 300 K; the 298.15 K entropy is then evaluated 1.85 K outside the
   fitted range, and the `_source` column says so.
+- Propylene glycol's acentric factor is not CoolProp's stored value (0.32684, R134a's): it is the definition
+  with the vapour pressure of the same reference equation, 0.71956, applied by rule in the script (D58).
 - Acentric factor and critical volume are not taken from Wikidata; for acetylene they stay empty until a CC-BY
   or other allowed source is chosen.
 - Wikidata was not reachable from the cloud environment on 2026-11-13 (the owner did not allow the host); the

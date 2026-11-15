@@ -1,0 +1,79 @@
+//! The interface the flash algorithms use (docs/ARCHITECTURE.md section 4.4).
+//!
+//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+
+use crate::ThermoError;
+use crate::cubic::{CubicEos, RootChoice};
+use crate::helmholtz::{PhaseDerivs, PressureEval};
+use crate::phase::{PhaseEval, Residual};
+
+/// Critical constants of one component, as the model itself uses them: what the Wilson K-value estimate needs
+/// (THERMO-DESIGN 7.2).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Critical {
+    /// K.
+    pub tc: f64,
+    /// Pa.
+    pub pc: f64,
+    pub omega: f64,
+}
+
+/// A thermodynamic model as a flash sees it: phase evaluations at (T, P, x). Compositions are mole fractions
+/// that sum to one; vectors have one entry per component.
+pub trait ThermoModel: Send + Sync {
+    /// Number of components.
+    fn n_components(&self) -> usize;
+    /// Critical constants of component `i` (`i < n_components()`).
+    fn critical(&self, i: usize) -> Critical;
+    /// Z, v, ln phi.
+    fn eval(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseEval, ThermoError>;
+    /// The same with the derivatives of ln phi and v (THERMO-DESIGN 3.5).
+    fn eval_with_derivs(
+        &self,
+        t: f64,
+        p: f64,
+        x: &[f64],
+        root: RootChoice,
+    ) -> Result<(PhaseEval, PhaseDerivs), ThermoError>;
+    /// Residual properties (real minus ideal gas at the same T, P, x).
+    fn residual(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<Residual, ThermoError>;
+    /// Pressure and its derivatives at T, molar volume `v` and composition (one mole).
+    fn pressure(&self, t: f64, v: f64, x: &[f64]) -> Result<PressureEval, ThermoError>;
+}
+
+impl ThermoModel for CubicEos {
+    fn n_components(&self) -> usize {
+        self.len()
+    }
+
+    fn critical(&self, i: usize) -> Critical {
+        let c = self.constants(i);
+        Critical {
+            tc: c.tc,
+            pc: c.pc,
+            omega: c.omega,
+        }
+    }
+
+    fn eval(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseEval, ThermoError> {
+        CubicEos::eval(self, t, p, x, root)
+    }
+
+    fn eval_with_derivs(
+        &self,
+        t: f64,
+        p: f64,
+        x: &[f64],
+        root: RootChoice,
+    ) -> Result<(PhaseEval, PhaseDerivs), ThermoError> {
+        CubicEos::eval_with_derivs(self, t, p, x, root)
+    }
+
+    fn residual(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<Residual, ThermoError> {
+        CubicEos::residual(self, t, p, x, root)
+    }
+
+    fn pressure(&self, t: f64, v: f64, x: &[f64]) -> Result<PressureEval, ThermoError> {
+        CubicEos::pressure(self, t, v, x)
+    }
+}

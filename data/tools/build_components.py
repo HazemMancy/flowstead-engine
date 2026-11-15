@@ -78,6 +78,14 @@ XTOL = {
 }
 CP_CROSS_T = (300.0, 500.0, 800.0)
 
+# Disagreements the owner has ruled on (DECISIONS D58): still listed, still not graded verified, not to be
+# resolved further. (compound, quantity) -> ruling.
+ACCEPTED = {
+    ("Isobutene", "cp"): "accepted, non-blocking (D58): 1.07 % against a 1 % limit; the limit is not widened",
+    ("Methane", "hf"): "accepted (D58): NASA kept as the literature value (Gurvich/TRC lineage, D35); JANAF differs",
+    ("Methane", "s"): "accepted (D58): same lineage as the heat of formation",
+}
+
 
 def ssl_context():
     for var in ("SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE"):
@@ -226,6 +234,15 @@ def formula_of(sp):
 
 # ---------------------------------------------------------------- CoolProp / IAPWS-95
 
+# Owner's ruling of 2026-11-15 (DECISIONS D58): for these CoolProp fluids the acentric factor CoolProp stores is
+# not used; the table takes the definition (Pitzer), -log10(Psat(0.7 Tc) / Pc) - 1, with the vapour pressure of
+# the same reference equation. Fluid -> why.
+OMEGA_FROM_DEFINITION = {
+    "PropyleneGlycol": "CoolProp 8.0.0 stores 0.32684 for this fluid, R134a's acentric factor; Lee-Kesler from its Tb, "
+                       "Tc, Pc gives 0.7152",
+}
+
+
 def coolprop_values(fluid):
     import CoolProp.CoolProp as CP
     out = {"mw": CP.PropsSI("M", fluid) * 1e3, "tc": CP.PropsSI("Tcrit", fluid), "pc": CP.PropsSI("pcrit", fluid),
@@ -238,6 +255,11 @@ def coolprop_values(fluid):
         out["tb_reason"] = f"none: no normal boiling point, the triple-point pressure {ptrip / 1e3:.1f} kPa is above 101.325 kPa (sublimes)"
     else:
         out["tb"] = CP.PropsSI("T", "P", 101325.0, "Q", 0, fluid)
+    if fluid in OMEGA_FROM_DEFINITION:
+        stored = out["omega"]
+        out["omega"] = -math.log10(CP.PropsSI("P", "T", 0.7 * out["tc"], "Q", 0, fluid) / out["pc"]) - 1.0
+        out["omega_note"] = (f"acentric factor from its definition with the vapour pressure of EOS {out['eos']} at 0.7 Tc "
+                             f"(D58; {OMEGA_FROM_DEFINITION[fluid]}; stored value {stored:.5f} not used)")
     return out
 
 
@@ -557,7 +579,10 @@ def main():
                 if is_water:
                     put(col, float(cpv[key]), f"IAPWS R6-95(2018) (Wagner and Pruss 2002), via CoolProp {CoolProp.__version__}", IAPWS_LIC)
                 else:
-                    put(col, float(cpv[key]), f"CoolProp {CoolProp.__version__}, fluid {c['coolprop_fluid']} (EOS {cpv['eos']})", COOLPROP_LIC)
+                    src = f"CoolProp {CoolProp.__version__}, fluid {c['coolprop_fluid']} (EOS {cpv['eos']})"
+                    if key == "omega" and "omega_note" in cpv:
+                        src += f"; {cpv['omega_note']}"
+                    put(col, float(cpv[key]), src, COOLPROP_LIC)
             elif cpv and key == "tb":
                 put(col, None, cpv["tb_reason"], "")
             elif key == "mw" and sp:
@@ -723,7 +748,8 @@ def main():
         for key, _ in VALUE_COLS:
             for w in d.get(key, []):
                 if not w[5]:
-                    dq_flags.append({"compound": name, "quantity": key, "why": f"disagrees with {w[0]} by {w[3]:+.4g} {UNITS[key]}"})
+                    dq_flags.append({"compound": name, "quantity": key, "why": f"disagrees with {w[0]} by {w[3]:+.4g} {UNITS[key]}",
+                                     "ruling": ACCEPTED.get((name, key), "open")})
     for name, d in physics.items():
         for chk in CHECK_ORDER:
             if d[chk] is not None and not d[chk].ok:
@@ -780,11 +806,13 @@ def main():
         return f"| {name} | {key} | {who} | {ours:.8g} | {ref:.8g} | {d:+.3g} {units[key]} | {lim:.3g} | {where} |"
 
     lines += ["", "### Disagreements", "",
-              "To be resolved from the primary literature (D37 item 1). A value with a disagreeing source is not graded verified.", "",
-              "| Component | Quantity | Second source | Ours | Second source's value | Difference | Tolerance | Where |", "|---|---|---|---|---|---|---|---|"]
+              "To be resolved from the primary literature (D37 item 1), unless the owner has ruled (last column). A value with a",
+              "disagreeing source is not graded verified.", "",
+              "| Component | Quantity | Second source | Ours | Second source's value | Difference | Tolerance | Where | Ruling |",
+              "|---|---|---|---|---|---|---|---|---|"]
     for name, d in witnesses.items():
         for key, _ in VALUE_COLS:
-            lines += [wrow(name, key, w) for w in d.get(key, []) if not w[5]]
+            lines += [wrow(name, key, w) + f" {ACCEPTED.get((name, key), 'open')} |" for w in d.get(key, []) if not w[5]]
     for key, _ in VALUE_COLS:
         rows_k = [(name, w) for name, d in witnesses.items() for w in d.get(key, []) if w[5]]
         if not rows_k:

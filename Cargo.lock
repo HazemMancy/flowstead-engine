@@ -166,6 +166,8 @@ dependencies = [
 name = "fs-flash"
 version = "0.0.0"
 dependencies = [
+ "fs-components",
+ "fs-numerics",
  "fs-thermo",
 ]
 
@@ -228,6 +230,7 @@ version = "0.0.0"
 dependencies = [
  "fs-api",
  "fs-components",
+ "fs-flash",
  "fs-numerics",
  "fs-thermo",
  "fs-units",

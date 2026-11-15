@@ -27,11 +27,11 @@ grade = "single source"
 note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
 
 [omega]
-value = 0.32683872006421466
+value = 0.7195576589502888
 unit = "-"
 source = "coolprop"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
+note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021); acentric factor from its definition with the vapour pressure of EOS Eisenbach-JPCRD-2021 at 0.7 Tc (D58; CoolProp 8.0.0 stores 0.32684 for this fluid, R134a's acentric factor; Lee-Kesler from its Tb, Tc, Pc gives 0.7152; stored value 0.32684 not used)"
 
 [vc]
 value = 0.00022421535870533545
@@ -44,7 +44,7 @@ note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
 value = 461.2236619196856
 unit = "K"
 source = "coolprop"
-grade = "single source"
+grade = "verified"
 note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
 
 [cp_ig]

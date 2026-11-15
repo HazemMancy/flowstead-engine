@@ -5,9 +5,16 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 2. M2-1 to M2-7 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
+- **Phase:** milestone 3. M3-2 done (stability). Milestone 2: M2-1 to M2-7 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
-- **This session (2026-11-14, [Fable] then [Opus]):** DQ-1 to DQ-4 done (D57). CI of the last commit before it
+- **This session (2026-11-15, [Opus]; M3-2 core written on [Fable] 2026-11-14):** PR #4 merged (CI green on all
+  20 checks, runs 43644829271, 43644862488); PR #3 had already been merged. Owner's rulings applied (D58):
+  propylene glycol omega 0.71956 (0 physics failures now), isobutene Cp and methane hf/s accepted, HYSYS-style
+  label option, Wikidata confirmed to have no critical constants (18 compounds still missing), R7, R8, R10 in one
+  607-row sheet. M3-2 (D59): stability analysis; V023 stability 26 of 26 checks pass at 1e-8 (PR and SRK);
+  property test 240 random binaries and ternaries against a brute-force TPD scan, all agree (4000 more by hand,
+  all agree); liquid-liquid split pinned. CI of this session's PR: see the PR (checked at the end of the session).
+- **Session before (2026-11-14, [Fable] then [Opus]):** DQ-1 to DQ-4 done (D57). CI of the last commit before it
   (3ee3e26, PR #3 head) green on all 18 checks (runs 43643331070 push, 43643362395 PR). Cross-source agreement:
   129 comparisons, 3 disagree; physics checks: 261, 2 fail (propylene glycol's acentric factor); grades in the
   CSV, the TOML and `Sourced::grade`; HYSYS parity panel R10 (30 compounds, 551-row sheet). No property value
@@ -26,7 +33,10 @@ Update it at the end of every session.
   corrected against the paper), `Prop`, the 4.1 reporting rules, overall properties of 4.2. Before it, M2-4 (D49): COSTALD (saturated and compressed), Rackett (pure), Peneloux
   shift, D9 blend; constants checked against Hankinson-Thomson 1979, Thomson 1982, Peneloux 1982 in the owner's
   folder. Earlier the same day: M2-3 (D46), D47, D48.
-- **Passing:** `validation/REPORT.md`: 46 case files, 1440 checks, 1437 pass, 0 blocking failures, 0 not run.
+- **Passing:** `validation/REPORT.md`: 50 case files, 1466 checks, 1463 pass, 0 blocking failures, 0 not run.
+  M3-2 (D59): V023 stability PR 233.15 K liquid-like `W` and `tm` -0.2048317662, SRK -0.2205019185, both to 1e-8
+  against the reference script's independent successive substitution; 300 K stable, `Z` to 1e-9. Trust-region
+  step: 5 unit tests incl. 200 random symmetric matrices.
   D51: COSTALD with Table 6 constants: nonpolar saturated liquids mean 0.36 % over 31 compounds (worst COS
   -2.9 %, H2S -2.1 %); NIST WebBook at 25 C within 0.43 %; compressed liquids worst +0.99 %; V021 +0.009 %;
   mixtures with a usable reference within 0.5 %. PR shift against reference densities: none 5.9 %, Pedersen
@@ -60,41 +70,38 @@ Update it at the end of every session.
 
   Both grow about as C^2 (the mixing rule and, for the derivatives, the composition matrix); the derivatives cost
   about 2.5 times an evaluation.
-- **Failing:** blocking: nothing. Data checks (D57, `data/components_check.md`, reported to the owner, nothing
-  changed): propylene glycol acentric factor 0.32684 (CoolProp 8.0.0; R134a's value) against 0.7196 from its own
-  vapour pressure at 0.7 Tc and 0.7152 by Lee-Kesler (limits 0.005, 0.03); isobutene ideal-gas Cp at 500 K, NASA
-  -1.07 % against CoolProp's Lemmon 2005 ideal part (limit 1 %); methane heat of formation, NASA +270 J/mol and
-  entropy +0.12 J/(mol K) against NIST-JANAF (known lineage difference, D35). Non-blocking: V006 (b) run 2 (database constants), liquid water entropy 53.736
+- **Failing:** blocking: nothing. Data checks: 0 physics failures. Accepted differences (D58, listed with the
+  ruling in `data/components_check.md`): isobutene ideal-gas Cp at 500 K, NASA -1.07 % against CoolProp's Lemmon
+  2005 ideal part (limit 1 %, not widened); methane heat of formation NASA +270 J/mol and entropy +0.12 J/(mol K)
+  against NIST-JANAF (NASA kept, D35). Non-blocking: V006 (b) run 2 (database constants), liquid water entropy 53.736
   against 53.70 ± 0.01 J/(mol K) and 2982.8 against 2981 ± 1 J/(kg K): the constants alone (D45). M1-10 deviations, pinned by tests (D43, D47): Riazi-Daubert omega for
   n-decane -0.047 (Lee-Kesler) / -0.054 (Edmister), band 0.03; Kesler-Lee MW from Tb and SG +7.9 %, confirmed as the
   correlation's own accuracy (8.2 % average over 625 fractions), not a coefficient. Non-blocking: V002 methane at 1000 K, database 73.68 against the extrapolated
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
-- **Not validated:** no flash yet. Liquid density of asymmetric mixtures (methane with C7+): no reference of known
+- **Not validated:** no flash yet (stability only). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: not
   implemented (chapter not readable from the Drive file).
-- **Waiting for the owner:** D57: (1) propylene glycol's acentric factor: keep CoolProp's 0.32684 or take the
-  value from its reference equation's vapour pressure (0.7196), or another source; (2) the isobutene Cp and methane
-  hf/s differences (resolve from the primary literature, or accept); (3) HYSYS R10 sheet `docs/hysys/batch2-R10.csv`.
-  D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
+- **Waiting for the owner:** HYSYS R9 (k_ij) and the batch 2 sheet `docs/hysys/batch2.csv` (R7, R8, R10; 607
+  rows), promised for 2026-11-16. Pedersen p. 108 (PR78 omega limit, D54) and the chapter 5 volume-shift pages
+  (D51 item 1) as screenshots. Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
+  D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D54: confirm the PR78 limit omega = 0.491 as printed with Pedersen Eq. 4.42 (the
   page cannot be opened from here; Whitson and Brulé print 0.49). D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
-  by the paper; HYSYS's Z < 0.3 rule would say vapour). D51: (1) Pedersen chapter 5 alone (under 10 MB) or its C7+ shift equations; (2) settled, D52: Pedersen default,
-  Jhaveri-Youngren a user option; (3) experimental mixture densities (the
-  sources of Thomson's Table 3) for a real mixture test; (4) Q12: Wikidata has no critical constants, so another
-  source of Tc and Pc is needed for the 18 compounds (open papers, or a compilation the owner approves);
+  by the paper; HYSYS's Z < 0.3 rule would say vapour): settled, D58 (option offered).
   D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); D46 test amendments to note; D43 default MW correlation: comparison done, no switch made, owner to choose (D48 table);
-  PetroWiki has moved to onepetro.org (say if that host should be tried); DWSIM cross-check not done (needs D17 amended); HYSYS batch 2 (R7, R8, R9); the thermophys species list. Papers received 2026-11-14 in the owner's Drive folder (Kesler-Lee 1976 not
+  PetroWiki has moved to onepetro.org (say if that host should be tried); DWSIM cross-check not done (needs D17 amended); the thermophys species list. Papers received 2026-11-14 in the owner's Drive folder (Kesler-Lee 1976 not
   available: checked via two secondary sources, D47).
 
 ## Next step
 
-**[Opus]** the k_ij data when the owner's HYSYS R9 readout arrives (R9: Peng-Robinson k_ij for the pairs of the
-validation fluids, as case inputs; the engine's own k_ij come from the papers of DATA_SOURCES section 3, never from
-HYSYS, D25). Then, when R10 comes back: store it as batch 2 (D25: raw, checksums, `points.csv`), compare with the
-database per compound, and add run 2 of V033/V034 (D55) for the panel. Owner's answers on D57 (1) and (2) may
-change propylene glycol's acentric factor and need a DECISIONS entry. The next [Fable] task is M3-2.
+**[Opus]** M3-1, Rachford-Rice (THERMO-DESIGN 8.1), then **[Fable]** M3-3, the PT flash (8.2, 8.3, 8.6), on
+top of `fs_flash::stability` and M3-1. When the owner's R9
+readout arrives: **[Opus]** the k_ij data (R9 values are case inputs only; the engine's own k_ij come from the
+papers of DATA_SOURCES section 3, D25). When the batch 2 sheet arrives: store it as batch 2 (D25: raw,
+checksums, `points.csv`), compare with the database per compound, and add run 2 of V033/V034 (D55) for the panel.
+When the Pedersen screenshots arrive: check p. 108 (D54) and the chapter 5 shift equations (D51) before any change.
 
 ## Data quality tasks (D37)
 
@@ -137,7 +144,7 @@ change propylene glycol's acentric factor and need a DECISIONS entry. The next [
 | Task | Tag | What | Done when |
 |---|---|---|---|
 | M3-1 | [Opus] | Rachford-Rice solver (THERMO-DESIGN 8.1) with negative flash and both formulations | property tests: monotonic `f`, root in window, 1e-15 residual, `beta` near 0 and 1 to full precision |
-| M3-2 | [Fable] | Stability analysis (section 7): trials, successive substitution, second-order method with trust region, trivial-solution test, verdict | V023 stability values pass; property tests on random mixtures against a brute-force TPD scan for binaries and ternaries |
+| M3-2 | [Fable] | **Done 2026-11-15 (D59; core on [Fable], finished on [Opus]).** Stability analysis (section 7): trials, successive substitution, second-order method with trust region, trivial-solution test, verdict | V023 stability values pass; property tests on random mixtures against a brute-force TPD scan for binaries and ternaries |
 | M3-3 | [Fable] | PT flash (8.2, 8.3): accelerated successive substitution, Newton with trust region, resolution rules, pure-fluid path (8.6) | V021 to V025 pass; V026 near-critical grid passes |
 | M3-4 | [Fable] | Fixed-vapour-fraction flashes (8.4) incl. multiple solutions and the "no solution" reasons | V029 passes; retrograde test fluid returns both dew points |
 | M3-5 | [Fable] | Phase envelope (section 10) with critical point, cricondenbar, cricondentherm, quality lines; Heidemann-Khalil check | V026 critical-point agreement; envelopes of the V018, V023, V025 fluids traced end to end |
@@ -230,3 +237,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-14 | [Opus] | PR #2 merged; V033, V034 case files (1083 checks pass; HYSYS's nitrogen MW found); Kesler-Lee Cp blocked (D55). |
 | 2026-11-14 | [Opus] | Kesler-Lee ideal-gas Cp of hypotheticals from two sources (D56). |
 | 2026-11-14 | [Fable], [Opus] | DQ-1 to DQ-4: cross-source agreement, physics checks with fixtures, grades in CSV/TOML/API, HYSYS parity panel R10; propylene glycol omega reported (D57). |
+| 2026-11-15 | [Opus] | PR #4 merged; owner's rulings applied (D58); M3-2 stability analysis, V023 stability and the random-mixture property test pass (D59). |

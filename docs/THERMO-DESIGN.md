@@ -468,6 +468,11 @@ Pi > 1 is a vapour when Pi <= 1 on the same isobar at a lower temperature (searc
 pseudo-critical temperature, 32 geometric steps; below it no search). [VO11] Sec. 5.5 (real water below 320 K has
 Pi < 1) does not arise with the cubic: PR water at 300 K has Pi 15.6.
 
+Option for HYSYS parity only (D58): `LabelConvention::HysysStyle` replaces rule 2. A single-root state is liquid
+when `Z < 0.3` and `P kappa_T < 0.1`, else vapour. This is HYSYS's documented convention as quoted in [VO11]
+p. 226. It is not a physical criterion: dense CO2 at 320 K, 10 MPa (Z 0.39) becomes vapour. Rules 1 and 3 are
+unchanged.
+
 3. A phase from a converged two-phase flash keeps the label the flash gave it (the one with the larger `Z` is the
    vapour), whatever rule 2 would say.
 
@@ -650,7 +655,29 @@ a stationary point with `sum_i (W_i/sum W - z_i)^2 < 1e-10` is the trivial one.
 
 Check value: PR, kij = 0, C1/C2/C3 0.80/0.15/0.05 at 233.15 K, 3.0 MPa: the liquid-like trial converges to
 `W = (0.2663435930, 0.3808830565, 0.5576051166)`, `tm = -0.2048317662`: unstable. At 300 K, 3.0 MPa the feed has a
-single cubic root (`Z = 0.9029077521`) and every trial is trivial or positive: stable.
+single cubic root (`Z = 0.9029077521`) and every trial is trivial or positive: stable. SRK at the same state
+(reference script, 2026-11-15): `W = (0.2586313652, 0.3836443972, 0.5782261562)`, `tm = -0.2205019185`; at
+300 K stable, `Z = 0.9191000740`.
+
+### 7.6 As built (task M3-2, D59)
+
+`fs_flash::stability(model, T, P, z, &StabilityOptions)` returns the verdict, the feed's evaluation and a
+report of every trial. `fs_flash::tm(model, T, P, z, W)` evaluates `tm` for any `W`: any negative value is a proof
+of instability. Points where the code makes the design precise, or departs from it:
+
+1. Trust region: the step solves `(H + lambda I) d = -g` with the smallest `lambda >= 0` that keeps `|d| <=
+   radius` (More and Sorensen 1983), by `fs_numerics::trust_region_step`. That replaces "modified Cholesky inside
+   a trust region", which gives no radius control. Radius 1, shrink by 4 on rejection, double after a ratio above
+   0.75, as written in 7.3.
+2. Michelsen's early trivial-solution test (7.4) is applied only while `tm >= 0`. With `tm < 0` near the feed, the
+   trial is leaving the feed along a direction of negative curvature: that is instability in the making, and
+   abandoning it would miss a narrow unstable region.
+3. At the end of the Newton iteration `tm` changes by less than its own rounding. An unshifted, uncut Newton
+   step whose predicted reduction is below `1e-12 max(1, |tm|)` is therefore accepted when it lowers the
+   residual, not `tm`.
+4. Wilson `ln K` is limited to +-100, so that no trial amount overflows. Starting amounts are kept in
+   `[1e-300, 1e300]`. A component missing from a supplied trial starts at 1e-30.
+5. Trials with negative `tm` whose `W` agree to 1e-6 relative are reported once.
 
 ---
 

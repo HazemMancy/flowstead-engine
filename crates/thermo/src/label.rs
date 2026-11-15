@@ -31,6 +31,21 @@ pub enum LabelRule {
     PhaseIdentificationHighTemperature,
     /// Rule 3: given by a converged flash.
     Flash,
+    /// The HYSYS-style option of [`LabelConvention::HysysStyle`] decided a single-root state.
+    HysysStyle,
+}
+
+/// How a single-root state is labelled (DECISIONS D58).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum LabelConvention {
+    /// THERMO-DESIGN 4.5 rule 2: the phase identification parameter of [VO11]. The default.
+    #[default]
+    PhaseIdentification,
+    /// For HYSYS parity only. Liquid when `Z < 0.3` and `P kappa_T < 0.1` (isothermal compressibility below
+    /// 0.1 / P), else vapour. The rule is HYSYS's documented convention as quoted by [VO11] p. 226; it is not
+    /// taken from HYSYS's code and has not been checked against HYSYS output. It is not a physical criterion: a
+    /// dense supercritical fluid (V014, CO2 320 K, 10 MPa, Z 0.39) is called vapour.
+    HysysStyle,
 }
 
 /// Why a property is not given as a number (ARCHITECTURE 7.2).
@@ -139,6 +154,37 @@ impl CubicEos {
             }
         }
         Ok((PhaseLabel::Liquid, LabelRule::PhaseIdentification, pi))
+    }
+
+    /// The label of the solved state under a convention: rule 1 (several roots) always; for one root, rule 2 or
+    /// the HYSYS-style option.
+    pub fn phase_label_with(
+        &self,
+        t: f64,
+        p: f64,
+        x: &[f64],
+        s: &CubicState,
+        convention: LabelConvention,
+    ) -> Result<(PhaseLabel, LabelRule, f64), ThermoError> {
+        if convention == LabelConvention::PhaseIdentification || s.n_roots > 1 {
+            return self.phase_label(t, p, x, s);
+        }
+        let pi = self.phase_identification(t, s);
+        let (d1, d2) = self.d();
+        let m = &s.mixture;
+        let (v, b) = (s.v, m.b);
+        let g1 = 1.0 / (v - b);
+        let g2 = 1.0 / (v + d1 * b);
+        let g3 = 1.0 / (v + d2 * b);
+        let dp_dv = -R * t * g1 * g1 + m.a * (g2 + g3) * g2 * g3;
+        // P kappa_T = -P / (v dP/dv).
+        let p_kappa = -p / (v * dp_dv);
+        let label = if s.z < 0.3 && p_kappa < 0.1 {
+            PhaseLabel::Liquid
+        } else {
+            PhaseLabel::Vapour
+        };
+        Ok((label, LabelRule::HysysStyle, pi))
     }
 
     /// Whether a pure component is above its critical temperature and pressure. For mixtures the test needs the

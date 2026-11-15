@@ -221,6 +221,143 @@ pub fn modified_cholesky_solve(a: &mut DenseMatrix, b: &mut [f64]) -> Result<f64
     Err(NumericsError::ShiftLimit { shift: tau })
 }
 
+/// Result of [`trust_region_step`].
+#[derive(Debug, Clone, PartialEq)]
+pub struct TrustRegionStep {
+    /// The step `d`.
+    pub d: Vec<f64>,
+    /// The shift: `(H + lambda I) d = -g`.
+    pub lambda: f64,
+    /// Predicted reduction of the quadratic model, `-(g.d + d.H.d / 2)`; positive for a descent step.
+    pub predicted: f64,
+    /// Euclidean length of `d`.
+    pub norm: f64,
+}
+
+fn norm2(x: &[f64]) -> f64 {
+    let mut s = 0.0;
+    for v in x {
+        s += v * v;
+    }
+    s.sqrt()
+}
+
+/// Minimise the quadratic model `g.d + d.H.d / 2` inside the ball `|d| <= radius`: solve `(H + lambda I) d = -g`
+/// with the smallest `lambda >= 0` for which the matrix is positive definite and `|d| <= radius` (More and
+/// Sorensen, SIAM J. Sci. Stat. Comput. 4 (1983) 553; Nocedal and Wright, Numerical Optimization, 2nd ed.,
+/// section 4.3). `H` symmetric, possibly indefinite; only its lower triangle is used.
+///
+/// Method: `lambda = 0` is tried first (the Newton step). Otherwise the root of `1/|d(lambda)| - 1/radius`, which
+/// is nearly linear in `lambda` (Hebden), is found by a secant step kept inside a bracket, with bisection when the
+/// secant leaves it. The bracket starts at `[max(0, -min H_ii), |g|/radius + ||H||_F]`: below the first no shift
+/// makes the matrix positive definite, at the second the step is inside the ball. A step with
+/// `0.9 radius <= |d| <= radius` is accepted. In the hard case (g orthogonal to the lowest eigenvector) the
+/// iteration ends at the smallest shift found that keeps the step inside the ball: a descent step shorter than
+/// the radius. At most 60 factorisations.
+pub fn trust_region_step(h: &DenseMatrix, g: &[f64], radius: f64) -> Result<TrustRegionStep, NumericsError> {
+    if h.n != g.len() {
+        return Err(NumericsError::DimensionMismatch {
+            matrix: h.n,
+            vector: g.len(),
+        });
+    }
+    if !(h.all_finite() && g.iter().all(|v| v.is_finite()) && radius.is_finite() && radius > 0.0) {
+        return Err(NumericsError::NonFinite);
+    }
+    let n = h.n;
+    let finish = |d: Vec<f64>, lambda: f64| {
+        // d.H.d from the lower triangle.
+        let mut gd = 0.0;
+        let mut dhd = 0.0;
+        for i in 0..n {
+            gd += g[i] * d[i];
+            dhd += h[(i, i)] * d[i] * d[i];
+            for j in 0..i {
+                dhd += 2.0 * h[(i, j)] * d[i] * d[j];
+            }
+        }
+        let norm = norm2(&d);
+        TrustRegionStep {
+            d,
+            lambda,
+            predicted: -(gd + 0.5 * dhd),
+            norm,
+        }
+    };
+    let gnorm = norm2(g);
+    if gnorm == 0.0 {
+        return Ok(finish(vec![0.0; n], 0.0));
+    }
+    // d(lambda), or None when H + lambda I is not positive definite.
+    let solve = |lambda: f64| -> Option<Vec<f64>> {
+        let mut a = h.clone();
+        for i in 0..n {
+            a[(i, i)] += lambda;
+        }
+        let mut d: Vec<f64> = g.iter().map(|v| -v).collect();
+        cholesky_factor(&mut a).ok()?;
+        cholesky_substitute(&a, &mut d);
+        d.iter().all(|v| v.is_finite()).then_some(d)
+    };
+    if let Some(d) = solve(0.0)
+        && norm2(&d) <= radius
+    {
+        return Ok(finish(d, 0.0));
+    }
+    let mut fro = 0.0_f64;
+    for i in 0..n {
+        for j in 0..=i {
+            let v = h[(i, j)];
+            fro += if i == j { v * v } else { 2.0 * v * v };
+        }
+    }
+    let fro = fro.sqrt();
+    let min_diag = (0..n).map(|i| h[(i, i)]).fold(f64::INFINITY, f64::min);
+    let mut lo = (-min_diag).max(0.0);
+    let mut hi = gnorm / radius + fro;
+    // The best step inside the ball so far, and the last two (lambda, 1/|d|) for the secant.
+    let mut inside: Option<(Vec<f64>, f64)> = None;
+    let mut pts: [Option<(f64, f64)>; 2] = [None, None];
+    let mut lambda = hi;
+    for _ in 0..60 {
+        match solve(lambda) {
+            None => lo = lambda,
+            Some(d) => {
+                let nd = norm2(&d);
+                pts = [pts[1], Some((lambda, 1.0 / nd))];
+                if nd <= radius {
+                    hi = lambda;
+                    let good = nd >= 0.9 * radius;
+                    inside = Some((d, lambda));
+                    if good {
+                        break;
+                    }
+                } else {
+                    lo = lambda;
+                }
+            }
+        }
+        if hi - lo <= 1e-12 * hi.max(1.0) {
+            break;
+        }
+        // Secant on 1/|d| - 1/radius through the last two solved points, else bisection.
+        let mut next = 0.5 * (lo + hi);
+        if let [Some((l0, f0)), Some((l1, f1))] = pts
+            && (f1 - f0).abs() > f64::MIN_POSITIVE
+        {
+            let cand = l1 + (1.0 / radius - f1) * (l1 - l0) / (f1 - f0);
+            if cand > lo && cand < hi {
+                next = cand;
+            }
+        }
+        lambda = next;
+    }
+    match inside {
+        Some((d, lambda)) => Ok(finish(d, lambda)),
+        None => Err(NumericsError::ShiftLimit { shift: hi }),
+    }
+}
+
 #[cfg(test)]
 #[allow(clippy::float_cmp, reason = "tests compare exact and pinned values on purpose")]
 mod tests {
@@ -321,5 +458,88 @@ mod tests {
         let mut b = [1.0, 2.0];
         assert_eq!(lu_solve(&mut a, &mut b), Err(NumericsError::NonFinite));
         assert!(DenseMatrix::from_rows(&[&[1.0, 2.0], &[3.0]]).is_none());
+    }
+
+    #[test]
+    fn trust_region_newton_step_inside_the_ball() {
+        let h = DenseMatrix::from_rows(&[&[4.0, 1.0], &[1.0, 3.0]]).unwrap();
+        let g = [1.0, 2.0];
+        let s = trust_region_step(&h, &g, 10.0).unwrap();
+        assert_eq!(s.lambda, 0.0);
+        // H d = -g: d = (-1/11, -7/11).
+        assert!((s.d[0] + 1.0 / 11.0).abs() < 1e-15 && (s.d[1] + 7.0 / 11.0).abs() < 1e-15);
+        assert!((s.predicted - 0.5 * (1.0 / 11.0 + 14.0 / 11.0)).abs() < 1e-15);
+    }
+
+    #[test]
+    fn trust_region_step_on_the_boundary() {
+        let h = DenseMatrix::from_rows(&[&[4.0, 1.0], &[1.0, 3.0]]).unwrap();
+        let g = [1.0, 2.0];
+        let s = trust_region_step(&h, &g, 0.1).unwrap();
+        assert!(s.lambda > 0.0);
+        assert!(s.norm <= 0.1 && s.norm >= 0.09, "{}", s.norm);
+        // (H + lambda I) d = -g.
+        let hd = h.mul_vec(&s.d).unwrap();
+        for i in 0..2 {
+            assert!((hd[i] + s.lambda * s.d[i] + g[i]).abs() < 1e-13);
+        }
+        assert!(s.predicted > 0.0);
+    }
+
+    #[test]
+    fn trust_region_indefinite_matrix() {
+        // Eigenvalues 2 and -1 (diagonal): the shift must exceed 1 and the step lies on the boundary.
+        let h = DenseMatrix::from_rows(&[&[2.0, 0.0], &[0.0, -1.0]]).unwrap();
+        let g = [1.0, 0.5];
+        let s = trust_region_step(&h, &g, 1.0).unwrap();
+        assert!(s.lambda > 1.0);
+        assert!(s.norm <= 1.0 && s.norm >= 0.9);
+        assert!((s.d[0] + 1.0 / (2.0 + s.lambda)).abs() < 1e-13);
+        assert!((s.d[1] + 0.5 / (s.lambda - 1.0)).abs() < 1e-13);
+        assert!(s.predicted > 0.0);
+    }
+
+    #[test]
+    fn trust_region_hard_case_and_zero_gradient() {
+        // g has no component along the negative-curvature direction: a descent step shorter than the radius.
+        let h = DenseMatrix::from_rows(&[&[2.0, 0.0], &[0.0, -1.0]]).unwrap();
+        let s = trust_region_step(&h, &[1.0, 0.0], 5.0).unwrap();
+        assert!(s.lambda >= 1.0 && s.norm <= 5.0 && s.predicted > 0.0, "{s:?}");
+        let z = trust_region_step(&h, &[0.0, 0.0], 1.0).unwrap();
+        assert_eq!(z.d, vec![0.0, 0.0]);
+        assert!(trust_region_step(&h, &[1.0], 1.0).is_err());
+        assert!(trust_region_step(&h, &[1.0, f64::NAN], 1.0).is_err());
+    }
+
+    #[test]
+    fn trust_region_random_matrices() {
+        // 200 symmetric 4 x 4 matrices, definite or not: the step solves the shifted system, stays in the ball,
+        // and when the shift is positive either reaches 90 % of the radius or sits at the edge of definiteness.
+        let mut seed = 0x9E37_79B9_7F4A_7C15_u64;
+        let mut rnd = || {
+            seed = seed
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            ((seed >> 11) as f64) / ((1_u64 << 53) as f64) * 2.0 - 1.0
+        };
+        for _ in 0..200 {
+            let mut h = DenseMatrix::zeros(4);
+            for i in 0..4 {
+                for j in 0..=i {
+                    let v = rnd();
+                    h[(i, j)] = v;
+                    h[(j, i)] = v;
+                }
+            }
+            let g: Vec<f64> = (0..4).map(|_| rnd()).collect();
+            let radius = 0.05 + (rnd() + 1.0);
+            let s = trust_region_step(&h, &g, radius).unwrap();
+            assert!(s.norm <= radius * (1.0 + 1e-12));
+            assert!(s.predicted > 0.0);
+            let hd = h.mul_vec(&s.d).unwrap();
+            for i in 0..4 {
+                assert!((hd[i] + s.lambda * s.d[i] + g[i]).abs() < 1e-9, "{s:?}");
+            }
+        }
     }
 }

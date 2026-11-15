@@ -140,14 +140,15 @@ class OmegaDefinition(unittest.TestCase):
         self.assertTrue(dq.check_omega_definition(f["omega"] + 0.003, self.psat(f["omega"], f["pc"]), f["pc"]).ok)  # rounding
 
     def test_fail_omega_of_another_fluid(self):
-        """The case found in CoolProp 8.0.0: propylene glycol's acentric factor equals R134a's to five figures and is
-        0.39 away from the value its own vapour pressure gives. If a later CoolProp corrects it, this fixture needs a
-        new example and the table a new look."""
+        """The case found in CoolProp 8.0.0 (DECISIONS D57, D58): it stores R134a's acentric factor for propylene
+        glycol. The table now holds the definition value; the fixture puts R134a's back and both checks refuse it."""
         pg, r134a = fluid("Propylene glycol"), fluid("R134a")
-        self.assertAlmostEqual(pg["omega"], r134a["omega"], places=4)
-        c = dq.check_omega(pg["omega"], pg["tb"], pg["tc"], pg["pc"])
+        self.assertIn("D58", ROWS["Propylene glycol"]["omega_source"])
+        self.assertAlmostEqual(pg["omega"], 0.7196, places=4)
+        self.assertTrue(dq.check_omega(pg["omega"], pg["tb"], pg["tc"], pg["pc"]).ok)
+        c = dq.check_omega(r134a["omega"], pg["tb"], pg["tc"], pg["pc"])
         self.assertFalse(c.ok, c.detail)
-        self.assertFalse(dq.check_omega_definition(pg["omega"], self.psat(dq.lee_kesler_omega(pg["tb"], pg["tc"], pg["pc"]), pg["pc"]), pg["pc"]).ok)
+        self.assertFalse(dq.check_omega_definition(r134a["omega"], self.psat(pg["omega"], pg["pc"]), pg["pc"]).ok)
 
     def test_fail_pc_in_kpa(self):
         f = fluid("Propane")
