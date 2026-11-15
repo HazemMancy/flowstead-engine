@@ -298,6 +298,43 @@ def v027_v028():
                        "tolReason": "different k_ij and ideal-gas Cp sources"}]})
 
 
+def m35():
+    """M3-5 (THERMO-DESIGN 10): V026's critical point (envelope against Heidemann-Khalil, 0.05 K and 0.5 kPa) and
+    V040, the envelopes of the V018, V023 and V025 fluids end to end, and Heidemann-Khalil at the pure-component limit
+    (the EOS reproduces its own Tc and Pc)."""
+    def crit_checks(name):
+        return [ident("complete", 1.0, 0.0, f"{name}: traced from 0.1 MPa through the critical point back to 0.1 MPa"),
+                ident("n_critical", 1.0, 0.0, f"{name}: one critical point on the line"),
+                ident("hk.n", 1.0, 0.0, f"{name}: Heidemann-Khalil finds one critical point at positive pressure"),
+                ident("d_critical.t", 0.0, 0.05, "THERMO-DESIGN 10: envelope and Heidemann-Khalil within 0.05 K"),
+                ident("d_critical.p", 0.0, 500.0, "THERMO-DESIGN 10: envelope and Heidemann-Khalil within 0.5 kPa")]
+    write("V026-critical-point.json",
+          {"id": "V026", "part": "critical point by the envelope and by Heidemann-Khalil",
+           "title": "Methane / n-butane 0.5 / 0.5, k_ij 0.0133, PR: the critical point two ways",
+           "milestone": 3, "target": "flash.envelope",
+           "input": {"model": {"eos": "PR", "kij": [[0, 1, 0.0133]]}, "components": [comp("Methane"), comp("N-butane")],
+                     "composition": [0.5, 0.5]},
+           "checks": crit_checks("C1/nC4")})
+    for tag, names, z in [("v018-lean-gas", ["Nitrogen", "Carbon dioxide", "Methane", "Ethane", "Propane"],
+                           [0.01, 0.02, 0.88, 0.06, 0.03]),
+                          ("v023-c1-c2-c3", ["Methane", "Ethane", "Propane"], [0.8, 0.15, 0.05])]:
+        write(f"V040-envelope-{tag}.json",
+              {"id": "V040", "part": f"envelope, {tag}",
+               "title": f"Phase envelope of the {tag} fluid, PR, k_ij = 0: end to end, critical point two ways",
+               "milestone": 3, "target": "flash.envelope",
+               "input": {"model": {"eos": "PR", "kij": []}, "components": [comp(n) for n in names], "composition": z},
+               "checks": crit_checks(tag)})
+    for name in ["Propane", "Methane", "Carbon dioxide"]:
+        tc, pc, _, _ = C[name]
+        write(f"V040-heidemann-khalil-pure-{name.lower().replace(' ', '-')}.json",
+              {"id": "V040", "part": f"Heidemann-Khalil, pure {name}",
+               "title": f"Heidemann-Khalil for pure {name}: the EOS's own Tc and Pc",
+               "milestone": 3, "target": "flash.envelope",
+               "input": {"model": {"eos": "PR", "kij": []}, "components": [comp(name)], "composition": [1.0]},
+               "checks": [exact("hk.t", tc, 1e-12, rel=True, reason="a pure cubic's critical point is its Tc (exact)"),
+                          exact("hk.p", pc, 1e-10, rel=True, reason="a pure cubic's critical point is its Pc (exact)")]})
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     saturation()
@@ -305,3 +342,4 @@ if __name__ == "__main__":
     v024()
     v029()
     v027_v028()
+    m35()

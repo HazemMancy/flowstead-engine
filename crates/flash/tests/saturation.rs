@@ -262,7 +262,7 @@ fn random_mixtures() {
                         })
                     };
                     if !found(&back) {
-                        // A close pair near a cricondentherm can share a scan cell (until M3-5): warm-started from
+                        // A close pair at a cricondentherm (a near-double root at fixed T, D74): warm-started from
                         // this solution, the temperature specification must return it.
                         let ln_k =
                             sp.x.iter()
@@ -298,7 +298,7 @@ fn random_mixtures() {
     }
     println!(
         "{total} cases: {solved} solved, {unreachable} not reachable, {too_cold} solutions below 0.3 Tc,max, \
-         {close_pairs} found back only warm-started (close pairs, M3-5)"
+         {close_pairs} found back only warm-started (close pairs at a cricondentherm, D74)"
     );
     assert!(solved * 2 > total, "most random states have a solution");
 }

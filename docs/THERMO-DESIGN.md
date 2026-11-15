@@ -927,6 +927,12 @@ The dew and bubble points themselves are still reported, as what they are.
 exists; every candidate is checked against the PT flash (interior vapour fraction) or the stability of the bulk
 phase (saturation points) and rejected if metastable; pure fluids follow 8.6; close pairs of solutions near a
 cricondenbar or cricondentherm can be missed by the scan (D68 item 4).
+*As built (M3-5, D74):* route 3 is now the tracer of section 10: the line of the given vapour fraction from low
+pressure to its critical point, every crossing of the given P or T polished by Newton from the interpolated state.
+The scan of D68 runs only when the trace fails, does not close, or a crossing does not converge (with a note), or
+when `SaturationOptions::force_scan` asks for it. The scan's limit was wider than D68 recorded: it also misses
+upper dew points between the cricondentherm and the critical point (10 points over the V018, V023 and V025
+envelopes), which the traced route finds.
 
 ### 8.5 PH and PS flashes
 
@@ -1104,6 +1110,26 @@ Algorithm for one line of constant `beta` (`beta = 1` dew line, `beta = 0` bubbl
 9. Stop a branch when `P < p_min`, `T < 50 K` (configurable), the point count limit is reached, or the correction
    fails after step halving. Every stop reason is written to `Envelope::notes`.
 
+*As built (M3-5, D74),* `crates/flash/src/envelope.rs` (`phase_envelope`, `critical_points`). Departures and choices:
+- **Roots:** the phase `x` (fraction 1 - beta) takes the liquid root and `y` the vapour root while `ln K_ref >= 0`,
+  where `ref` is the lightest component present (lowest Tc); past the critical point the roles change.
+- **Critical point:** a pair of points is converged at `ln K_ref = +-du` (du = 0.01, else 0.02, else 0.04: never
+  inside the 0.01 of step 7), and the Hermite cubic through that pair is evaluated at `ln K_ref = 0`. The design's
+  cubic through the two traced points either side is the fall-back; it is up to 0.01 K off when the step across
+  is large.
+- **Extrema:** refined as in step 8, from a quadratic (Lagrange) interpolation of every unknown through the three
+  best points, and the converged extremum is inserted into the points. T and P are then monotonic between
+  neighbours, so no crossing of a given T or P hides inside one segment (without it a cricondentherm between two
+  points hid both dew pressures of the temperatures near it).
+- **Stops added to step 9:** above `p_max` (1 GPa), and when the step falls below 1e-10 (a line making no
+  progress). The point limit counts the output points.
+- **Not built:** the three-phase stability check of each point (milestone 4).
+- **Heidemann-Khalil:** the volume is scanned in packing fraction b/v from 0.05 to 0.95 (181 points). At each
+  volume, the temperature where the smallest eigenvalue of `B_ij = sqrt(n_i n_j) d2(A/RT)/dn_i dn_j` (cyclic
+  Jacobi) vanishes is found by Brent, starting from 5 max Tc. Every sign change of the cubic form, a central
+  difference along the eigenvector signed so that it raises the mixture's b, is refined by Brent. Roots at
+  negative pressure (spinodals of a very cold liquid) are dropped.
+
 Each converged envelope point is checked for stability of the bulk phase against a third phase when
 `max_phases >= 3`; where it fails, the two-phase envelope is not the true boundary and the note says so (three-phase
 envelopes are milestone 4+ work).
@@ -1167,7 +1193,7 @@ For random compositions (2 to 12 components drawn from the database), `T` in 100
 
 ## 13. What is deliberately not in this design yet
 
-GERG-2008, IAPWS-95 and IF-97, activity models, CPA, electrolytes, solids other than hydrates, and the full
+GERG-2008, IAPWS-95 and IF-97 (IF-97 is milestone 4, task M4-6; IAPWS-95 milestone 8), activity models, CPA, electrolytes, solids other than hydrates, and the full
 detail of three-phase, hydrate and UV algorithms. Each gets its own design section, written in a session tagged
 [Fable] in `docs/STATUS.md`, before it is implemented.
 

@@ -1,0 +1,96 @@
+{
+  "id": "V026",
+  "part": "critical point by the envelope and by Heidemann-Khalil",
+  "title": "Methane / n-butane 0.5 / 0.5, k_ij 0.0133, PR: the critical point two ways",
+  "milestone": 3,
+  "target": "flash.envelope",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": [
+        [
+          0,
+          1,
+          0.0133
+        ]
+      ]
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      },
+      {
+        "name": "N-butane",
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201,
+        "molarMass": 58.1222
+      }
+    ],
+    "composition": [
+      0.5,
+      0.5
+    ]
+  },
+  "checks": [
+    {
+      "path": "complete",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "C1/nC4: traced from 0.1 MPa through the critical point back to 0.1 MPa"
+    },
+    {
+      "path": "n_critical",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "C1/nC4: one critical point on the line"
+    },
+    {
+      "path": "hk.n",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "C1/nC4: Heidemann-Khalil finds one critical point at positive pressure"
+    },
+    {
+      "path": "d_critical.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.05
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "THERMO-DESIGN 10: envelope and Heidemann-Khalil within 0.05 K"
+    },
+    {
+      "path": "d_critical.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 500.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "THERMO-DESIGN 10: envelope and Heidemann-Khalil within 0.5 kPa"
+    }
+  ]
+}

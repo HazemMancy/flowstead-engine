@@ -5,6 +5,12 @@ Update it at the end of every session.
 
 ## Now
 
+- **M3-5 (2026-11-15, [Opus]; D74):** phase-envelope tracer and Heidemann-Khalil critical points. PR #12 merged
+  before it (CI green on 7c23d92). V018, V023 and V025 envelopes traced end to end; their critical points agree with
+  Heidemann-Khalil within 2.3e-5 K and 3.6 Pa; V026's critical point closed. Every point is checked against the PT
+  flash and the saturation flashes. The traced line replaces the D68 scan as route 3 (twice as fast; the scan
+  missed 10 upper dew points). Also: Q12 checklist (`docs/Q12_CHECKLIST.md`) with molar masses from the formulas;
+  IAPWS-IF97 moved to milestone 4 (M4-6).
 - **D73 (2026-11-15, [Opus]):** feed streams in `solve` by P or T with vapour fraction, or P with mass enthalpy
   or entropy. Benchmark 02 needs IAPWS-IF97 (milestone 4) and is refused with that reason; its streams with PR
   give Tsat 373.063 K (steam tables 373.124) and latent heat +0.85 %.
@@ -167,12 +173,15 @@ Update it at the end of every session.
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
-- **Not validated:** three phases; the envelope (M3-5). Benchmarks against
+- **Not validated:** three phases; V026's critical point against published data (M3-9). Benchmarks against
   DWSIM are compared only (black box): 01 19 of 24, 03 11 of 27 inside the recorded tolerance; the differences are
-  the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). V026's critical point against the envelope and Heidemann-Khalil (M3-5). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
+  the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
   (D69), off by default; no density reference on a C7+ mixture yet.
-- **Waiting for the owner:** R12 (HYSYS: which water state at the alpha switch). Chueh and Prausnitz (1967), quantum-gas critical constants for H2, He (D70). Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
+- **Waiting for the owner:** R12 (HYSYS, tomorrow: which water state at the alpha switch; default unchanged
+  until then, D71). The IUPAC "Vapor-Liquid Critical Properties of Elements and Compounds" papers for Q12 (the 18
+  compounds; checklist `docs/Q12_CHECKLIST.md`, glycols and amines first). Chueh and Prausnitz, I&EC Fundam. 6
+  (1967) 492-498, quantum-gas critical constants for H2, He (D66 finding 1, D70; no action until it arrives).
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour): settled, D58 (option offered).
@@ -182,8 +191,9 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** (owner, 2026-11-15: no Fable credits) M3-5 (phase envelope tracer, THERMO-DESIGN 10; replaces the D68 scan and closes V026's critical point), unless the owner orders otherwise. Benchmark 02 waits for IAPWS-IF97 (milestone 4). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
-(Eqs. 5.10 to 5.12) and Table 5.4.
+**[Opus]** M3-9 (the reference script's envelope and published methane / n-butane data for V026), or the owner's
+next order. Waiting for R12, the IUPAC papers (Q12) and Chueh and Prausnitz 1967 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
+the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
 
@@ -229,7 +239,7 @@ Update it at the end of every session.
 | M3-2 | [Fable] | **Done 2026-11-15 (D59; core on [Fable], finished on [Opus]).** Stability analysis (section 7): trials, successive substitution, second-order method with trust region, trivial-solution test, verdict | V023 stability values pass; property tests on random mixtures against a brute-force TPD scan for binaries and ternaries |
 | M3-3 | [Fable] | **Done 2026-11-15 (D61); V026 criterion amended; V024 liquid density waits for M3-7.** PT flash (8.2, 8.3): accelerated successive substitution, Newton with trust region, resolution rules, pure-fluid path (8.6) | V021 to V025 pass; V026 near-critical grid passes |
 | M3-4 | [Fable], run on [Opus] (owner, D67) | **Done 2026-11-15 (D68); scan in place of the tracer until M3-5.** Fixed-vapour-fraction flashes (8.4) incl. multiple solutions and the "no solution" reasons | V029 passes; retrograde test fluid returns both dew points |
-| M3-5 | [Fable] | Phase envelope (section 10) with critical point, cricondenbar, cricondentherm, quality lines; Heidemann-Khalil check | V026 critical-point agreement; envelopes of the V018, V023, V025 fluids traced end to end |
+| M3-5 | [Fable], run on [Opus] (owner, D67) | **Done 2026-11-15 (D74).** Phase envelope (section 10) with critical point, cricondenbar, cricondentherm, quality lines; Heidemann-Khalil check | V026 critical-point agreement; envelopes of the V018, V023, V025 fluids traced end to end |
 | M3-6 | [Fable], run on [Opus] (owner, D67) | **Done 2026-11-15 (D71).** PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch and the water alpha jump at 0.85 Tc (THERMO-DESIGN 1.2 rules) | V027 and V028 pass |
 | M3-7 | [Opus] | **Done 2026-11-15 (D64) except the valve: benchmark 05 moves to after M3-6 (PH flash).** `flash` results to stream properties: overall and per-phase property sets, notes, `Prop` handling | benchmark 01, 03, 05 run through a minimal `api.solve` (streams and valve only): 01, 03 run; 05 feed only |
 | M3-8 | [Opus] | Determinism test and hash (ARCHITECTURE section 8), native and wasm in CI | same hash on all CI platforms |
@@ -237,7 +247,7 @@ Update it at the end of every session.
 | M3-10 | [Fable] | TV and UV flashes, nested version (8.7) | round-trip identities PT -> TV -> PT and PT -> UV -> PT to 1e-8 |
 | M3-11 | [Fable] | PH / PS Stage B (direct method) if profiling shows the nested version is the bottleneck | same results as Stage A to tolerance; measured speed-up recorded |
 
-## Milestone 4: three phases, water, hydrates
+## Milestone 4: three phases, water, hydrates, IAPWS-IF97
 
 | Task | Tag | What |
 |---|---|---|
@@ -247,6 +257,7 @@ Update it at the end of every session.
 | M4-3 | [Fable] | Water dew point; three-phase envelope checks on two-phase envelope points |
 | M4-4 | [Fable] | Hydrate formation (sI, sII), inhibitors |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |
+| M4-6 | [Fable design, Opus implementation] | IAPWS-IF97 property package (owner's ruling, 2026-11-15): Regions 1, 2 and 4 at least, tested against the verification tables of IAPWS R7-97(2012); unlocks benchmark 02 (refused until then, with its reason). Region 4 saturation exists since M1-7 |
 
 ## Milestone 5: transport properties
 
@@ -284,7 +295,8 @@ Update it at the end of every session.
 ## Milestone 8 and later
 
 Columns (inside-out) [Fable design, Opus implementation], reactors (conversion, equilibrium, Gibbs), safety
-(PSV, depressuring; API 520 / 521), activity models (NRTL, UNIQUAC), CPA, GERG-2008, IAPWS-95 and IF-97 packages.
+(PSV, depressuring; API 520 / 521), activity models (NRTL, UNIQUAC), CPA, GERG-2008, IAPWS-95 package (IF-97 moved
+to milestone 4, M4-6, owner's ruling 2026-11-15).
 Each starts with a design session that extends the docs.
 
 ## Session log
@@ -337,3 +349,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | D72: single-phase liquid streams get the COSTALD pressure correction from their bubble pressure. |
 | 2026-11-15 | [Opus] | PR #11 merged. Rulings on D71 (primary below the water alpha switch, alternative kept) and D72 applied; R12 requested. |
 | 2026-11-15 | [Opus] | D73: feed streams by vapour fraction, enthalpy or entropy in solve; benchmark 02 refused (needs IAPWS-IF97). |
+| 2026-11-15 | [Opus] | PR #12 merged. M3-5 (D74): envelope tracer, Heidemann-Khalil, route 3 by the envelope; V026 closed, V040 added. Q12 checklist; IF97 to M4-6. |

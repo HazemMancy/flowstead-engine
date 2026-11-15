@@ -1,0 +1,49 @@
+{
+  "id": "V040",
+  "part": "Heidemann-Khalil, pure Propane",
+  "title": "Heidemann-Khalil for pure Propane: the EOS's own Tc and Pc",
+  "milestone": 3,
+  "target": "flash.envelope",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Propane",
+        "tc": 369.89,
+        "pc": 4251200.0,
+        "omega": 0.1521,
+        "molarMass": 44.0956
+      }
+    ],
+    "composition": [
+      1.0
+    ]
+  },
+  "checks": [
+    {
+      "path": "hk.t",
+      "expected": 369.89,
+      "tol": {
+        "rel": 1e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "a pure cubic's critical point is its Tc (exact)"
+    },
+    {
+      "path": "hk.p",
+      "expected": 4251200.0,
+      "tol": {
+        "rel": 1e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "a pure cubic's critical point is its Pc (exact)"
+    }
+  ]
+}

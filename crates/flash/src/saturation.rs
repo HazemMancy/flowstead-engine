@@ -8,10 +8,11 @@
 //! step limits there, from the Wilson estimate.
 //!
 //! All solutions (retrograde dew points) and the fall-back when Newton fails: THERMO-DESIGN 8.4 route 3 traces the
-//! quality line with the envelope tracer of section 10, which is task M3-5. Until then (D68) the given variable's
-//! other axis is scanned with the PT flash (which is robust everywhere), every change of side of the specification
-//! is bracketed, and each bracket is polished by the same Newton started from the PT flash on its two-phase side
-//! (bisection with the PT flash if that Newton fails). The primary solution follows D11. Every saturation point
+//! line of the given vapour fraction with the envelope tracer of section 10 (task M3-5, D74), and every crossing of
+//! the given pressure or temperature is polished by the same Newton from the interpolated state. Only when the
+//! trace fails, does not close, or a crossing does not converge does the scan of D68 run as well: the other axis
+//! scanned with the PT flash, each change of side bracketed and polished by Newton (bisection with the PT flash if
+//! that Newton fails). The primary solution follows D11. Every saturation point
 //! (vapour fraction 0 or 1) is verified with a stability test of the bulk phase.
 
 use crate::{
@@ -39,6 +40,8 @@ pub enum SatRoute {
     /// Bisection with the PT flash inside a bracket of the scan (Newton from its end failed), then Newton from the
     /// bisected state.
     ScanBisection,
+    /// Newton from a crossing of the traced line of this vapour fraction (THERMO-DESIGN 8.4 route 3, task M3-5).
+    Envelope,
 }
 
 /// One state at the specified vapour fraction.
@@ -82,6 +85,8 @@ pub struct SaturationOptions {
     /// Warm start (route 1 of THERMO-DESIGN 8.4): ln K and the temperature and pressure of a previous solution;
     /// tried first.
     pub warm: Option<(Vec<f64>, f64, f64)>,
+    /// Use the scan of D68 instead of the traced line (route 3): for tests that compare the two routes.
+    pub force_scan: bool,
 }
 
 impl Default for SaturationOptions {
@@ -93,6 +98,7 @@ impl Default for SaturationOptions {
             range: None,
             flash: FlashOptions::default(),
             warm: None,
+            force_scan: false,
         }
     }
 }
@@ -270,7 +276,7 @@ impl Newton<'_> {
 
 /// Wilson estimate: the free variable that solves `sum z (K - 1) / (1 - vf + vf K) = 0` with Wilson K-values, by
 /// bisection in its logarithm; returns (ln K, free).
-fn wilson_start(model: &dyn ThermoModel, z: &[f64], vf: f64, fixed: Fixed) -> (Vec<f64>, f64) {
+pub(crate) fn wilson_start(model: &dyn ThermoModel, z: &[f64], vf: f64, fixed: Fixed) -> (Vec<f64>, f64) {
     let n = z.len();
     let at = |free: f64| -> Vec<f64> {
         let (t, p) = match fixed {
@@ -488,7 +494,33 @@ fn solve(
     if let Some(c) = nw.solve(k0, f0, o) {
         found.push(point(c, SatRoute::Newton));
     }
-    // The scan (route 3 until the tracer of M3-5).
+    // Route 3 (M3-5): every crossing of the traced line of this vapour fraction, each polished by Newton. The
+    // scan of D68 runs only when the trace fails or a crossing does not converge.
+    let mut route_notes = Vec::new();
+    let need_scan = o.force_scan
+        || match envelope_crossings(model, &z, vf, fixed, &nw, o) {
+            Ok((pts, all)) => {
+                for q in pts {
+                    if !found
+                        .iter()
+                        .any(|s| (s.t / q.t - 1.0).abs() < 1e-7 && (s.p / q.p - 1.0).abs() < 1e-7)
+                    {
+                        found.push(q);
+                    }
+                }
+                if !all {
+                    route_notes
+                        .push("a crossing of the traced line did not converge: the scan of D68 was run too".into());
+                }
+                !all
+            }
+            Err(e) => {
+                route_notes.push(format!(
+                    "the line of this vapour fraction could not be traced ({e}): the scan of D68 was run"
+                ));
+                true
+            }
+        };
     let (lo, hi) = o.range.unwrap_or_else(|| scan_range(model, &z, fixed));
     let m = o.scan_points.max(2);
     let grid: Vec<f64> = (0..m)
@@ -500,12 +532,13 @@ fn solve(
     };
     let sides: Vec<Option<(f64, Option<Vec<f64>>)>> = grid
         .iter()
+        .filter(|_| need_scan)
         .map(|&v| {
             let (t, p) = tp(v);
             side(model, &z, vf, t, p, &o.flash)
         })
         .collect();
-    for j in 0..m - 1 {
+    for j in 0..sides.len().saturating_sub(1) {
         let (Some((ga, ka)), Some((gb, kb))) = (&sides[j], &sides[j + 1]) else {
             continue;
         };
@@ -595,8 +628,8 @@ fn solve(
             spec: what,
             value,
             reason: format!(
-                "no state with vapour fraction {vf} at this {what}: none found by Newton or on a scan of the \
-                 {axis} from {lo:.6e} to {hi:.6e} {unit}; the {what} is {edge}"
+                "no state with vapour fraction {vf} at this {what}: none found by Newton, on the traced line or \
+                 on a scan of the {axis} from {lo:.6e} to {hi:.6e} {unit}; the {what} is {edge}"
             ),
         });
     }
@@ -606,11 +639,11 @@ fn solve(
     // Every candidate must be the stable equilibrium (the PT flash is the arbiter): an interior vapour fraction
     // must be what the PT flash gives there; at a saturation point the bulk phase must be stable (tm >= -1e-7). A
     // Newton or scan solution on a metastable branch is rejected, with a note.
-    let mut notes = Vec::new();
+    let mut notes = route_notes;
     for v in &unconfirmed {
         notes.push(format!(
             "the PT flash changes side near {v:.6e} ({}), but the saturation equations do not converge there: not \
-             reported (near a critical point; the envelope tracer of M3-5 resolves it)",
+             reported (near a critical point)",
             match fixed {
                 Fixed::Pressure(_) => "K",
                 Fixed::Temperature(_) => "Pa",
@@ -756,4 +789,80 @@ pub fn saturation_state(model: &dyn ThermoModel, s: &SaturationPoint) -> Result<
         },
         notes: Vec::new(),
     })
+}
+
+/// Route 3 (THERMO-DESIGN 8.4, task M3-5): the line of vapour fraction `vf` traced from low pressure to the
+/// critical point (its part before the critical point; past it the trace is the line of 1 - vf), and every
+/// segment that crosses the given pressure or temperature polished by Newton from the interpolated state. Returns
+/// the solutions and whether every crossing converged. For a temperature below the line's start, the start
+/// pressure is lowered (1e5, 1e3, 10 Pa).
+fn envelope_crossings(
+    model: &dyn ThermoModel,
+    z: &[f64],
+    vf: f64,
+    fixed: Fixed,
+    nw: &Newton<'_>,
+    o: &SaturationOptions,
+) -> Result<(Vec<SaturationPoint>, bool), FlashError> {
+    let mut eo = crate::EnvelopeOptions::default();
+    if let Fixed::Pressure(p) = fixed {
+        eo.p_min = eo.p_min.min(0.5 * p);
+    }
+    let mut env = crate::phase_envelope(model, z, vf, &eo)?;
+    if let Fixed::Temperature(t) = fixed {
+        for p_min in [1e3, 10.0] {
+            if env.points.first().is_some_and(|p0| p0.t <= t) {
+                break;
+            }
+            eo.p_min = p_min;
+            env = crate::phase_envelope(model, z, vf, &eo)?;
+        }
+    }
+    let pre: Vec<&crate::EnvelopePoint> = env.points.iter().filter(|p| !p.past_critical).collect();
+    let (target, val): (f64, fn(&crate::EnvelopePoint) -> f64) = match fixed {
+        Fixed::Pressure(p) => (p, |e| e.p),
+        Fixed::Temperature(t) => (t, |e| e.t),
+    };
+    let mut out = Vec::new();
+    let mut all = true;
+    for w in pre.windows(2) {
+        let (a, b) = (w[0], w[1]);
+        if (val(a) - target > 0.0) == (val(b) - target > 0.0) {
+            continue;
+        }
+        // Linear interpolation in the logarithm of the crossing variable.
+        let u = (math::ln(target) - math::ln(val(a))) / (math::ln(val(b)) - math::ln(val(a)));
+        let k: Vec<f64> = a.ln_k.iter().zip(&b.ln_k).map(|(x, y)| x + u * (y - x)).collect();
+        let free = match fixed {
+            Fixed::Pressure(_) => math::ln(a.t) + u * (math::ln(b.t) - math::ln(a.t)),
+            Fixed::Temperature(_) => math::ln(a.p) + u * (math::ln(b.p) - math::ln(a.p)),
+        };
+        match nw.solve(k, free, o) {
+            Some(c) => out.push(SaturationPoint {
+                t: c.t,
+                p: c.p,
+                vf,
+                x: c.x,
+                y: c.y,
+                iterations: c.iterations,
+                route: SatRoute::Envelope,
+                bulk_tm: None,
+            }),
+            None => all = false,
+        }
+    }
+    // The stretch from the last point before the critical point to the critical point itself.
+    if let (Some(last), Some(c)) = (pre.last(), env.critical.first()) {
+        let cv = match fixed {
+            Fixed::Pressure(_) => c.p,
+            Fixed::Temperature(_) => c.t,
+        };
+        if (val(last) - target > 0.0) != (cv - target > 0.0) {
+            all = false;
+        }
+    }
+    if !env.complete && env.critical.is_empty() {
+        all = false;
+    }
+    Ok((out, all))
 }
