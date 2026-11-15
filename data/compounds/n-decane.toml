@@ -47,6 +47,20 @@ source = "coolprop"
 grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Decane (EOS Lemmon-JCED-2006)"
 
+[hf_ig_298_hysys]
+value = -249790.0
+unit = "kJ/kgmole"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS parity value (D27, D66), HYSYS V15 readout, batch 2 (R7), n-Decane, hysys-archive-batch2.csv row 1298"
+
+[s_ig_datum_hysys]
+value = 361.18633501713316
+unit = "J/mol/K"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), derived from HYSYS V15 batch 2 R7 coefficients of n-Decane by the D28 formula (D66), checked against R8"
+
 [costald_vstar]
 value = 0.6192
 unit = "L/mol"

@@ -20,7 +20,10 @@
 //! - [PCS24] Pedersen, K.S., Christensen, P.L., Shaikh, J.A., Phase Behavior of Petroleum Reservoir Fluids, 3rd
 //!   ed., CRC Press, 2024, section 4.5 (p. 108 to 111): SRK shift Eq. 4.46 (= [P82] Eq. 8), Z_RA Eq. 4.47,
 //!   Peng-Robinson shift Eq. 4.49. Owner's transcription of 2026-11-14 (D51); for nonhydrocarbons and
-//!   hydrocarbons lighter than C7.
+//!   hydrocarbons lighter than C7. Section 5.1.2 (p. 129 to 130; owner's screenshots, 2026-11-15, D69): C7+
+//!   shift Eq. 5.6 (c = V_EOS - M / rho at 15 C, atmospheric pressure: Pedersen et al., Eq. 5.6, sign as required by Eq. 4.44 and the text on p. 130; the printed sign is inconsistent; owner's ruling, D69), the temperature-dependent form Eq. 5.9
+//!   (Pedersen et al. 2004) with c1 from the density change of Eq. 5.7 and A of Eq. 5.8 (the book attributes Eq.
+//!   5.7 to ASTM 1250-80; cited here only as the book's equation, D21).
 //! - [JY88] Jhaveri, B.S., Youngren, G.K., SPE Reservoir Engineering 3 (1988) 1033-1040: Peng-Robinson shift
 //!   s = c / b, Table 1 (methane to n-hexane), Eq. 18 with Table 2 (heavier than hexane). Owner's transcription.
 //! - [SD73] Spencer, C.F., Danner, R.P., J. Chem. Eng. Data 18 (1973) 230-234: Rackett for mixtures, Eqs. 10,
@@ -28,6 +31,7 @@
 //! - V*, the COSTALD acentric factor and Z_RA of a compound: [HT79] Table 6, in `data/compounds` (D51).
 
 use crate::ThermoError;
+use crate::cubic::{CubicEos, RootChoice};
 use fs_components::{Compound, Family};
 use fs_numerics::{consts::R, math};
 
@@ -390,8 +394,21 @@ pub enum LiquidDensityMethod {
     /// The EOS volume (translated when a shift is on).
     Eos,
     /// COSTALD (default, D8), one entry per component; a component without constants makes the EOS volume be
-    /// used, with a note.
+    /// used, with a note. Pressure correction (D65, HYSYS parity D25, identified from R11): Chueh-Prausnitz 1969
+    /// Eqs. 5, 6 (n = 9) with COSTALD's V* in place of vc and omega_SRK in place of omega, for a mixture the
+    /// [HT79] mixture values (Tcm, V*m, omega_SRK,m); Ps the liquid's bubble pressure. Using V* and omega_SRK is
+    /// the engine's reading of HYSYS results, not a statement of the 1969 paper. A liquid of a two-phase flash is
+    /// at its bubble pressure, so it gets the saturated volume; a single-phase liquid needs its bubble pressure
+    /// from the caller (`liquid_volume_at`), else it gets the saturated volume with a note.
     Costald(Vec<Option<CostaldConstants>>),
+    /// COSTALD saturated volume with Chueh-Prausnitz 1969 as published: the critical volume and the Pitzer acentric
+    /// factor (an option, D65 ruling of R11). The second vector is (Tc K, Vc m3/mol, omega) per component; for a
+    /// mixture the paper gives no rule, and the engine uses mole-fraction averages of the three (Kay), its own
+    /// choice, stated in the note.
+    CostaldCp69Published(Vec<Option<CostaldConstants>>, Vec<Option<(f64, f64, f64)>>),
+    /// COSTALD with the compressed-liquid correction of Thomson, Brobst and Hankinson (1982) as published, with
+    /// its own generalized saturation pressure (D49; an option since D65).
+    CostaldThomson1982(Vec<Option<CostaldConstants>>),
     /// Rackett ([SD73] for mixtures), one entry per component; a component without constants makes the EOS
     /// volume be used, with a note. A saturated (bubble-point) volume: the pressure has no effect.
     Rackett(Vec<Option<RackettConstants>>),
@@ -407,6 +424,12 @@ pub enum ShiftMethod {
     JhaveriYoungren,
     /// Given by the caller.
     Given,
+    /// [PCS24] Eq. 5.6 for the components given a density at 15 C (C7+ pseudo-components), Eq. 4.46 or 4.49
+    /// for the others (D69).
+    PedersenC7Plus,
+    /// As `PedersenC7Plus` with Eq. 5.9 for the C7+ components: c = c0 + c1 (T - 288.15 K), c1 from Eq. 5.7 at
+    /// 353.15 K; the other components keep the constant Eq. 4.46 or 4.49 shift (the ruling gives no c1 for them).
+    PedersenC7PlusT,
 }
 
 impl ShiftMethod {
@@ -417,6 +440,14 @@ impl ShiftMethod {
             }
             Self::JhaveriYoungren => "Jhaveri-Youngren (1988), Table 1 and Eq. 18",
             Self::Given => "given c_i",
+            Self::PedersenC7Plus => {
+                "Pedersen et al. 2024: Eq. 5.6 for C7+ (density at 15 C; sign as required by Eq. 4.44 and the text \
+                 on p. 130, the printed sign is inconsistent), Eq. 4.46 (SRK) or 4.49 (PR) for the others"
+            }
+            Self::PedersenC7PlusT => {
+                "Pedersen et al. 2024: Eq. 5.9 for C7+ (c0 by Eq. 5.6 at 288.15 K, c1 by Eq. 5.7 at 353.15 K), Eq. \
+                 4.46 (SRK) or 4.49 (PR), constant, for the others"
+            }
         }
     }
 }
@@ -430,6 +461,76 @@ pub enum VolumeShift {
         c: Vec<f64>,
         method: ShiftMethod,
     },
+    /// `c_i(T) = c0_i + c1_i (T - PEDERSEN_T0)`, m3/mol and m3/(mol K) ([PCS24] Eq. 5.9). With dc/dT nonzero,
+    /// `S` changes by `P dc/dT` and `H` by `-P (c - T dc/dT)`; `Cp` is unchanged (c is linear in T); `Cv`, the
+    /// speed of sound and the Joule-Thomson coefficient follow from `(dP/dT)_v` of the translated volume.
+    Linear {
+        c0: Vec<f64>,
+        c1: Vec<f64>,
+        method: ShiftMethod,
+    },
+}
+
+/// Reference state of [PCS24] Eqs. 5.6 to 5.9: 15 C, atmospheric pressure.
+pub const PEDERSEN_T0: f64 = 288.15;
+/// Upper temperature of [PCS24] Eq. 5.7 used to fix c1 (80 C).
+pub const PEDERSEN_T1: f64 = 353.15;
+/// Atmospheric pressure, Pa.
+pub const PEDERSEN_P: f64 = 101_325.0;
+
+/// [PCS24] Eqs. 5.7 and 5.8: density at `t1` from the density at `t0`, kg/m3, K.
+/// `rho1 = rho0 exp[-A (t1 - t0) (1 + 0.8 A (t1 - t0))]`, `A = 613.9723 / rho0^2`.
+pub fn pedersen_eq_5_7(rho0: f64, t0: f64, t1: f64) -> f64 {
+    let a = 613.9723 / (rho0 * rho0);
+    let dt = t1 - t0;
+    rho0 * math::exp(-a * dt * (1.0 + 0.8 * a * dt))
+}
+
+/// Molar volume of pure component `i` from the unshifted EOS at `t` and atmospheric pressure, on its liquid root;
+/// refused when the state is not a liquid there (the shift of Eq. 5.6 is defined from a liquid density).
+fn pure_liquid_volume(eos: &CubicEos, i: usize, t: f64) -> Result<f64, ThermoError> {
+    let mut x = vec![0.0; eos.len()];
+    *x.get_mut(i).ok_or(ThermoError::InvalidInput {
+        what: "component index",
+        value: i as f64,
+    })? = 1.0;
+    let st = eos.solve(t, PEDERSEN_P, &x, RootChoice::Liquid)?;
+    if st.n_roots == 1 && eos.phase_identification(t, &st) <= 1.0 {
+        return Err(ThermoError::InvalidInput {
+            what: "C7+ volume shift: no liquid root at atmospheric pressure, temperature (K)",
+            value: t,
+        });
+    }
+    Ok(st.v)
+}
+
+/// [PCS24] Eq. 5.6 at 15 C and atmospheric pressure, m3/mol, from the molar mass (kg/mol) and the density at 15 C
+/// (kg/m3) of component `i`; `V_EOS` from the same EOS, unshifted. Written in the engine's convention
+/// `v = v_EOS - c` (that of Eqs. 4.46 and 4.49), `c_i = V_i^EOS - M_i / rho_i`, so that the shifted EOS reproduces
+/// `rho_i` at 15 C exactly, as the book states. Cited as "Pedersen et al., Eq. 5.6, sign as required by Eq. 4.44 and the text on p. 130; the printed sign is inconsistent" (owner's ruling, D69): the book
+/// prints `c_i = M_i / rho_i - V_i^EOS`, which contradicts its Eq. 4.44 (`V_Pen = V_SRK - c`) and fails the identity
+/// (C7 of Table 5.4: 670.4 kg/m3, not 726). Do not "correct" the sign back: test `printed_sign_fails_identity`.
+pub fn pedersen_c0(eos: &CubicEos, i: usize, molar_mass: f64, rho15: f64) -> Result<f64, ThermoError> {
+    positive("density at 15 C", rho15)?;
+    positive("molar mass", molar_mass)?;
+    Ok(pure_liquid_volume(eos, i, PEDERSEN_T0)? - molar_mass / rho15)
+}
+
+/// [PCS24] Eq. 5.9: `c1_i` such that the shifted EOS gives at 353.15 K the density of Eq. 5.7 (from the density at
+/// 288.15 K), m3/(mol K).
+pub fn pedersen_c1(eos: &CubicEos, i: usize, molar_mass: f64, rho15: f64) -> Result<f64, ThermoError> {
+    let c0 = pedersen_c0(eos, i, molar_mass, rho15)?;
+    let rho1 = pedersen_eq_5_7(rho15, PEDERSEN_T0, PEDERSEN_T1);
+    let c_t1 = pure_liquid_volume(eos, i, PEDERSEN_T1)? - molar_mass / rho1;
+    Ok((c_t1 - c0) / (PEDERSEN_T1 - PEDERSEN_T0))
+}
+
+fn positive(what: &'static str, value: f64) -> Result<(), ThermoError> {
+    if value.is_finite() && value > 0.0 {
+        Ok(())
+    } else {
+        Err(ThermoError::InvalidInput { what, value })
+    }
 }
 
 impl VolumeShift {
@@ -472,19 +573,77 @@ impl VolumeShift {
         }
     }
 
-    /// `sum x_i c_i`, m3/mol.
-    pub fn c(&self, x: &[f64]) -> f64 {
-        match self {
-            Self::None => 0.0,
-            Self::Constant { c, .. } => c.iter().zip(x).map(|(c, x)| c * x).sum(),
+    /// [PCS24] section 5.1.2 (D69): Eq. 5.6 (or Eq. 5.9 when `temperature_dependent`) for every component with a
+    /// density at 15 C in `rho15` (kg/m3; the C7+ pseudo-components), Eq. 4.46 (SRK) or 4.49 (PR) with Eq. 4.47
+    /// for the others. `consts` is (Tc, Pc, omega) and `molar_mass` kg/mol per component, in the order of `eos`.
+    pub fn pedersen_c7plus(
+        eos: &CubicEos,
+        peng_robinson: bool,
+        consts: &[(f64, f64, f64)],
+        molar_mass: &[f64],
+        rho15: &[Option<f64>],
+        temperature_dependent: bool,
+    ) -> Result<Self, ThermoError> {
+        let n = eos.len();
+        if consts.len() != n || molar_mass.len() != n || rho15.len() != n {
+            return Err(ThermoError::InvalidInput {
+                what: "C7+ volume shift: one entry per component",
+                value: n as f64,
+            });
         }
+        let defined = if peng_robinson { peneloux_c_pr } else { peneloux_c_srk };
+        let (mut c0, mut c1) = (Vec::with_capacity(n), Vec::with_capacity(n));
+        for (i, ((&(tc, pc, w), &mw), rho)) in consts.iter().zip(molar_mass).zip(rho15).enumerate() {
+            match rho {
+                Some(rho) => {
+                    c0.push(pedersen_c0(eos, i, mw, *rho)?);
+                    c1.push(if temperature_dependent {
+                        pedersen_c1(eos, i, mw, *rho)?
+                    } else {
+                        0.0
+                    });
+                }
+                None => {
+                    c0.push(defined(tc, pc, z_ra_yamada_gunn(w)));
+                    c1.push(0.0);
+                }
+            }
+        }
+        Ok(if temperature_dependent {
+            Self::Linear {
+                c0,
+                c1,
+                method: ShiftMethod::PedersenC7PlusT,
+            }
+        } else {
+            Self::Constant {
+                c: c0,
+                method: ShiftMethod::PedersenC7Plus,
+            }
+        })
     }
 
-    /// `c_i` of component `i`, m3/mol.
-    pub fn c_i(&self, i: usize) -> f64 {
+    /// `sum x_i c_i(T)`, m3/mol.
+    pub fn c(&self, t: f64, x: &[f64]) -> f64 {
+        x.iter().enumerate().map(|(i, x)| x * self.c_i(t, i)).sum()
+    }
+
+    /// `c_i(T)` of component `i`, m3/mol.
+    pub fn c_i(&self, t: f64, i: usize) -> f64 {
         match self {
             Self::None => 0.0,
             Self::Constant { c, .. } => c.get(i).copied().unwrap_or(0.0),
+            Self::Linear { c0, c1, .. } => {
+                c0.get(i).copied().unwrap_or(0.0) + c1.get(i).copied().unwrap_or(0.0) * (t - PEDERSEN_T0)
+            }
+        }
+    }
+
+    /// `sum x_i dc_i/dT`, m3/(mol K); zero for a constant shift.
+    pub fn dc_dt(&self, x: &[f64]) -> f64 {
+        match self {
+            Self::Linear { c1, .. } => c1.iter().zip(x).map(|(c, x)| c * x).sum(),
+            _ => 0.0,
         }
     }
 
@@ -492,7 +651,9 @@ impl VolumeShift {
     pub fn note(&self) -> Option<String> {
         match self {
             Self::None => None,
-            Self::Constant { method, .. } => Some(format!("volume shift: {}", method.label())),
+            Self::Constant { method, .. } | Self::Linear { method, .. } => {
+                Some(format!("volume shift: {}", method.label()))
+            }
         }
     }
 }
@@ -509,13 +670,62 @@ fn blend(name: &str, tr: f64, v_corr: f64, v_eos: f64, notes: &mut Vec<String>) 
     }
 }
 
-/// The liquid molar volume reported, from the (translated) EOS volume `v_eos`, with notes (D9).
+/// (Tc, vc, omega) of Eq. 6 and the note: the COSTALD mixture values for the default; the Kay averages of the
+/// critical constants for the as-published option (`None` when a present component has none).
+fn cp69_constants(
+    method: &LiquidDensityMethod,
+    m: &CostaldMixture,
+    x: &[f64],
+) -> Option<(f64, f64, f64, &'static str)> {
+    match method {
+        LiquidDensityMethod::CostaldCp69Published(_, k) => {
+            let (mut tc, mut vc, mut w) = (0.0, 0.0, 0.0);
+            for (ki, xi) in k.iter().zip(x) {
+                if *xi > 0.0 {
+                    let (t, v, o) = (*ki)?;
+                    tc += xi * t;
+                    vc += xi * v;
+                    w += xi * o;
+                }
+            }
+            Some((tc, vc, w, NOTE_CP69_PUBLISHED))
+        }
+        _ => Some((m.tcm, m.vstar_m, m.omega_m, NOTE_CP69_HYSYS)),
+    }
+}
+
+/// Note of the default pressure correction (D65 as ruled on R11).
+pub const NOTE_CP69_HYSYS: &str = "COSTALD pressure correction: Chueh-Prausnitz 1969 with COSTALD's V* and \
+     omega_SRK, Ps the bubble pressure (HYSYS parity, D25, identified from R11; D65)";
+/// Note of the as-published option.
+pub const NOTE_CP69_PUBLISHED: &str = "COSTALD pressure correction: Chueh-Prausnitz 1969 as published (critical \
+     volume and Pitzer acentric factor; for a mixture, mole-fraction averages of Tc, Vc, omega: the engine's \
+     choice), Ps the bubble pressure";
+/// Note when a single-phase liquid's bubble pressure is not known (D65 item 3).
+pub const NOTE_CP69_NO_BUBBLE: &str = "compressed liquid: saturated COSTALD density reported; the Chueh-Prausnitz \
+     1969 pressure correction needs the liquid's bubble pressure, not supplied for this phase (D65)";
+
+/// The liquid molar volume reported, from the (translated) EOS volume `v_eos`, with notes (D9). The bubble
+/// pressure of the liquid is not known: see [`liquid_volume_at`].
 pub fn liquid_volume(
     method: &LiquidDensityMethod,
     t: f64,
     p: f64,
     x: &[f64],
     v_eos: f64,
+) -> Result<(f64, Vec<String>), ThermoError> {
+    liquid_volume_at(method, t, p, x, v_eos, None)
+}
+
+/// As [`liquid_volume`] with the liquid's bubble pressure `bubble` (Pa) when known: for a liquid of a two-phase
+/// flash it is the system pressure. Used by the default COSTALD pressure correction (D65).
+pub fn liquid_volume_at(
+    method: &LiquidDensityMethod,
+    t: f64,
+    p: f64,
+    x: &[f64],
+    v_eos: f64,
+    bubble: Option<f64>,
 ) -> Result<(f64, Vec<String>), ThermoError> {
     match method {
         LiquidDensityMethod::Eos => Ok((v_eos, Vec::new())),
@@ -547,7 +757,10 @@ pub fn liquid_volume(
             let v = blend("Rackett", tr, v, v_eos, &mut notes);
             Ok((v, notes))
         }
-        LiquidDensityMethod::Costald(c) => {
+        LiquidDensityMethod::Costald(c)
+        | LiquidDensityMethod::CostaldThomson1982(c)
+        | LiquidDensityMethod::CostaldCp69Published(c, _) => {
+            let thomson = matches!(method, LiquidDensityMethod::CostaldThomson1982(_));
             let Some(consts) = c.iter().copied().collect::<Option<Vec<_>>>() else {
                 return Ok((
                     v_eos,
@@ -577,7 +790,34 @@ pub fn liquid_volume(
                 notes.push(format!("COSTALD extrapolated below Tr_m {COSTALD_TR_MIN}"));
             }
             let cv = costald_volume(t, p, &consts, x)?;
-            let v = blend("COSTALD", tr, cv.v, v_eos, &mut notes);
+            let v_corr = if thomson {
+                cv.v
+            } else {
+                match bubble {
+                    Some(ps) if p <= ps => cv.v_sat,
+                    Some(ps) => match cp69_constants(method, &m, x)
+                        .and_then(|(tc, vc, w, note)| cp69_beta_s(t, tc, vc, w).map(|b| (b, note)))
+                    {
+                        Some((beta, note)) => {
+                            notes.push(note.into());
+                            cv.v_sat * cp69_density(1.0, beta, ps, ps) / cp69_density(1.0, beta, p, ps)
+                        }
+                        None => {
+                            notes.push(
+                                "Chueh-Prausnitz 1969: outside 0.4 <= Tr <= 0.98 (or negative acentric factor, or no \
+                                 critical volume); saturated COSTALD density reported"
+                                    .into(),
+                            );
+                            cv.v_sat
+                        }
+                    },
+                    None => {
+                        notes.push(NOTE_CP69_NO_BUBBLE.into());
+                        cv.v_sat
+                    }
+                }
+            };
+            let v = blend("COSTALD", tr, v_corr, v_eos, &mut notes);
             Ok((v, notes))
         }
     }

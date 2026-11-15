@@ -292,9 +292,16 @@ mod tests {
         // Pressure term: doubling P lowers s by R ln 2.
         let s_hi = s(&set, 400.0, 4.0e5, &[0.5, 0.5], lit).unwrap().value;
         assert!((s_mix - s_hi - R * math::ln(2.0)).abs() < 1e-12);
-        // HYSYS reference set on a compound without HYSYS values: literature used, with a note.
-        let iso = one("Isobutane");
-        let v = h(&iso, 350.0, &[1.0], Basis::default()).unwrap();
+        // HYSYS reference set on a compound without HYSYS values: literature used, with a note. Every database
+        // compound has them since D66, so the test removes them from a copy of isobutane.
+        let mut iso = one("Methane");
+        let mut c = one("Isobutane").get(0).unwrap().clone();
+        c.name = "Isobutane without HYSYS values".to_string().into();
+        c.aliases = &[];
+        c.hf_ig_298_hysys = None;
+        c.s_ig_datum_hysys = None;
+        iso.push_hypothetical(c).unwrap();
+        let v = h(&iso, 350.0, &[0.0, 1.0], Basis::default()).unwrap();
         assert!(
             v.notes.iter().any(|n| n.contains("no HYSYS heat of formation")),
             "{:?}",

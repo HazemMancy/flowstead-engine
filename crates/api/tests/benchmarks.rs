@@ -163,6 +163,15 @@ fn benchmark_05_reports_what_it_cannot_solve() {
     compare("05", &r, &expected);
 }
 
+/// A stream with no vapour reports vapourFraction 0, never "-0.0".
+#[test]
+fn no_negative_zero() {
+    let f = r#"{"propertyPackage":"Peng-Robinson (PR)","compounds":["N-heptane"],"objects":[{"id":"s","type":"material_stream","specs":{"temperature":{"si":298.15},"pressure":{"si":1e6}},"composition":{"N-heptane":1}}]}"#;
+    let doc = fs_api::handle("solve", f);
+    assert!(doc.contains("\"vapourFraction\":0.0"), "{doc}");
+    assert!(!doc.contains("-0.0"), "{doc}");
+}
+
 #[test]
 fn same_request_same_bytes() {
     let (input, _) = bench("03-two-phase-flash");

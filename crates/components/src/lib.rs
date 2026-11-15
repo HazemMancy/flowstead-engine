@@ -206,7 +206,10 @@ pub struct Compound {
 
 mod cp;
 mod hypo;
+mod pedersen;
 mod vp;
+
+pub use pedersen::{PedersenError, PedersenProps, PedersenSet, pedersen_c7plus};
 
 pub use hypo::{
     Characterisation, Characterised, Estimated, HypotheticalError, HypotheticalProperties, HypotheticalSpec,

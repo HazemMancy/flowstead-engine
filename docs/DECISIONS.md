@@ -819,7 +819,7 @@ saturated liquid density against the reference equations, Tr 0.5 to 0.8, mean ab
 Eq. 4.46 gives 1.7 % (6.3 % unshifted). So for a hydrocarbon-only liquid Jhaveri-Youngren is the better choice;
 the owner may want it as the default for such fluids. The shift stays off by default (D8): liquid density comes
 from COSTALD.
-**C7+ (Pedersen chapter 5): not done.** The Drive file is the whole book (16 MB): the text reader stops in
+**C7+ (Pedersen chapter 5): not done** (done since D69, with Eq. 5.6's sign corrected as the book's Eq. 4.44 requires; the printed sign is inconsistent; owner's ruling). The Drive file is the whole book (16 MB): the text reader stops in
 chapter 3 and the download limit is 10 MB, so chapter 5 could not be read. Eqs. 4.46 and 4.49 are applied to
 heavier database compounds outside the range the book states for them. Needed: chapter 5 alone (under 10 MB) or
 its equations transcribed.
@@ -911,6 +911,7 @@ section 4.4, p. 108: 0.379642, 1.48503, -0.164423, 0.016666; second source Whits
 GPA RR-28 is not needed. **The limit 0.491 was not checked by the assistant:** the Drive reader cannot reach that
 page of the book (D51), and Whitson and Brulé print 0.49. The owner is asked to confirm the limit as printed with
 Eq. 4.42; the engine keeps 0.491.
+**Closed by D69 (2026-11-15):** the book prints 0.49; the engine now switches at 0.49.
 
 ## D55. V033 and V034 as case files; HYSYS's hidden nitrogen molecular weight; Kesler-Lee Cp blocked (2026-11-14)
 
@@ -1339,6 +1340,12 @@ rule gives 471.357, inside HYSYS's displayed precision; so does Thomson 1982 wit
 **Not done, owner's ruling needed** (asked, per the ruling "If V024 cannot decide, ask me before choosing"): the
 mixture rule; whether Ps = bubble pressure also applies to Thomson 1982; the default. Test 2 needs the rows of the
 paper's Tables 3 and 4 (not supplied). Default unchanged (Thomson 1982 with the generalized Ps).
+**Ruled on R11 (D70, 2026-11-15).** The default is no longer provisional. It is Chueh-Prausnitz 1969 (n = 9) with
+COSTALD's V* in place of vc and omega_SRK in place of omega, the [HT79] mixture values (Tcm, V*m, omega_SRK,m) for a
+mixture, and Ps the liquid's bubble pressure; label "HYSYS parity (D25), identified from R11". **Using V* and
+omega_SRK in place of vc and omega is the engine's reading of HYSYS results (R11), not a statement of the 1969
+paper**, which uses vc and the Pitzer omega. The paper's form is kept as an option, "Chueh-Prausnitz 1969 as
+published". Thomson 1982 stays an option, as published.
 
 ## D66. HYSYS batch 2 R8 stored and tested (case V038; 2026-11-15, [Opus])
 
@@ -1355,6 +1362,10 @@ the R8 notes and recorded here.
    104 kPa is up to 2e-4 above the engine's. Both are far above their critical temperatures (Tr 9 to 110), where
    the PR alpha with HYSYS's negative acentric factors grows large; HYSYS may treat the alpha there differently.
    Not investigated in HYSYS's documentation (not read, D1).
+   **Hypothesis (D70, from R11's settings):** HYSYS's "Modify Tc, Pc for H2, He" is on, in R11 and in the
+   owner's normal setting, so also in R8. Quantum-gas effective critical constants are the likely cause. Candidate
+   open source: Chueh and Prausnitz, Ind. Eng. Chem. Fundam. 6 (1967) 492-498 (cited by Nishiumi 1988); the
+   owner will try to obtain it. Until it is checked, the finding stays reported, not asserted.
 2. Alcohols, glycols and amines (methanol, ethanol, the glycols, MEA, DEA, MDEA, propylene glycol): H and Cp at
    50 and 104 kPa differ by 1e-4 to 1e-3 relative (Cp mostly lower than HYSYS, diethylene glycol higher).
    Diethylene glycol: entropy differences up to 0.16 J/(mol K) apart near its dew point; four single points
@@ -1370,3 +1381,244 @@ the R8 notes and recorded here.
    better and reproduces the six stored batch 1 datums exactly; R8's 4 figures alone would give only +/- 0.05.
    No 8-figure readout is needed (VALIDATION 8.9).
 
+## D67. Owner's rulings on D65 and D66 (owner, 2026-11-15; recorded by [Opus])
+
+**Note.** D102 and D153 cited in the owner's R8 notes are decisions of the Flowstead app repository, not of this
+one; the R8 rules were applied as written in the notes (D66), and those numbers are not used here.
+
+**D65, COSTALD pressure correction.**
+1. Ps = the bubble pressure of the liquid, for Chueh-Prausnitz 1969. A liquid of a two-phase flash is at its
+   bubble pressure, so it gets no pressure correction whatever the method. The 1.1 % gap of D64 came from the
+   generalized saturation pressure, not from a correlation.
+2. Thomson et al. 1982 stays as published, with its own generalized saturation pressure, as an option
+   (`LiquidDensityMethod::CostaldThomson1982`); not the default.
+3. Default, provisional until R11 (below): Chueh-Prausnitz 1969, Ps = bubble pressure, mixture constants by
+   COSTALD's own mixing rule (Tcm, V*m, omega_SRK,m; Hankinson and Thomson 1979), which keeps the compressed
+   liquid consistent with the saturated COSTALD density it corrects. Labelled "provisional, HYSYS compressed-liquid
+   case pending" in DATA_SOURCES and in the result notes. As built: `LiquidDensityMethod::Costald` with
+   `density::liquid_volume_at(.., bubble)`; the package passes the system pressure for a liquid of a two-phase
+   flash; a single-phase liquid reports the saturated density with the note `NOTE_CP69_NO_BUBBLE` until the
+   bubble pressure is wired after M3-4.
+4. Test 2, the paper's Tables 3 and 4 (owner's transcription; ratios, not absolute volumes; database critical
+   constants, the paper's being unavailable to us; Table 4 with the engine's PR saturation pressure; 523.16 K
+   excluded). Result: Eqs. 5 and 6 as implemented reproduce the paper's own deviations, (1 + d_P) / (1 + d_ref) -
+   1, within 0.19 % (n-butane) and 0.35 % (n-heptane; the systematic part from the database constants and the
+   engine's Ps). On the owner's criterion, the ratio within 1 % of the data: 9 of 13 n-butane rows and 19 of 20
+   n-heptane rows. The five outside are exactly the rows where the paper's own deviations differ by more than 1 %
+   between the row and its reference: n-butane 250 F 5000 psia (-1.25 %; the paper's own -1.20 %), 280 F 1000,
+   5000, 10000 psia (+1.59, +1.21, +1.86 %; the paper's -1.3 % at saturation), n-heptane 473.16 K 5000 bar
+   (+2.52 %; the paper's +2.1 % against -0.5 %). Nothing tuned. `crates/flash/tests/cp69_tables.rs` asserts the
+   agreement with the paper and the count of those rows.
+5. R11 added to HYSYS_REQUESTS (batch 3): pure n-heptane and an n-butane / n-heptane / n-decane liquid at 25 C up
+   to 50 MPa; both checked single-phase liquid with the engine at every listed pressure (case B's bubble pressure
+   70 to 80 kPa).
+
+**D66, R8.**
+1. to 3. Hydrogen and helium departures, alcohols / glycols / amines H and Cp at 50 to 104 kPa, diethylene glycol
+   near its dew point and the single points: known deviations, reported only, not tuned; HYSYS documentation not
+   read (D1).
+4. Entered: HYSYS's heat of formation (R7) and the D31 entropy datum from R7's polynomial by the D28 formula for
+   the 38 database compounds R7 covers, source `owner-hysys-v15-batch2` (generated by
+   `data/tools/generate_compounds.py`; the build's whitelist `OWNER_EXCEPTIONS` extended). Every database compound
+   now has both; the literature values stay selectable. R7 compounds without a database entry (the 18 gaps of Q12,
+   SO3) get them when they enter the database. R134a and SO2: neither value uses the stale offset cells.
+   V038 run 2 re-run: H within display precision for 25 of 38 compounds (4 before), S for 28 of 38 (0 before);
+   at 25 C every compound agrees except the near-zero enthalpies of H2, He, Ar, O2 (of order 1e-5 J/mol); the
+   rest are at 100 or 175 C, where the engine's own ideal-gas Cp is integrated (n-octane -174 J/mol, propylene
+   glycol -3570 J/mol and +9 J/(mol K) at 175 C).
+5. No 8-figure readout; R8 stays the check of the derived datums.
+
+**Also.** The vapour fraction of a stream with no vapour was written as `-0.0` (an empty f64 sum); fixed, tested.
+
+## D68. M3-4: flashes at fixed vapour fraction (2026-11-15, [Opus]; tagged [Fable], run on Opus by the owner's ruling D67)
+
+**Built.** `fs_flash::{flash_p_vf, flash_t_vf}(model, p or t, vf, z, &SaturationOptions) -> SaturationResult {
+primary, others, notes }`, each `SaturationPoint { t, p, vf, x, y, iterations, route, bulk_tm }`. Newton on
+(ln K, ln T or ln P) with the analytic Jacobian of THERMO-DESIGN 8.4 (from `eval_with_derivs`; liquid on the liquid
+root, vapour on the vapour root), its step limits, from the Wilson estimate or a warm start. Pure fluids: K = 1,
+so the path of THERMO-DESIGN 8.6 (`pure_saturation`, bisection in T for a given pressure). `FlashError::
+SpecNotReachable { spec, value, reason }` added. Validation targets `flash.p_vf`, `flash.t_vf`; V029 case files.
+
+**Departures from the design.**
+1. Route 3 (the envelope tracer, task M3-5) does not exist yet. In its place the free variable is scanned with the
+   PT flash (120 log-spaced points over a range from the critical constants), every change of side of the
+   specification is bracketed and polished by the same Newton from the PT flash on its two-phase side, then by
+   bisection with the PT flash followed by Newton. The scan always runs, so the "above 0.8 of the cricondenbar"
+   trigger is not needed. Cost: about 120 PT flashes per call; revisit with M3-5.
+2. A bracket with no two-phase state in it is a change of label of one supercritical phase, not a saturation point,
+   and is ignored. A point the saturation equations do not converge at (PT flash phase count flickering near a
+   critical point) is not reported; a note says so.
+3. Every candidate must be the stable equilibrium: an interior vapour fraction must be what the PT flash gives at
+   that state; a saturation point's bulk phase must be stable (tm >= -1e-7). Solutions on a metastable branch are
+   rejected with a note (the design reports them as false saturation points; with no three-phase flash yet,
+   rejecting them is the safe reading). If all are rejected: `SpecNotReachable`.
+4. Limitation until M3-5: two solutions closer than the scan's spacing (near a cricondenbar or cricondentherm) can
+   share a scan cell; then only those found by Newton are returned. In 2,500 random mixtures 2 to 3 per 500 such
+   pairs were found back only with a warm start.
+
+**Check.** V029: the four dew temperatures within 1e-4 K and the first-drop n-decane within 1e-6 of the reference
+script (agreement to every printed digit), the liquid fraction 5 K below within 1 %; all from the Newton route.
+Pure propane and CO2: bubble = dew = `pure_saturation` to 1e-7. V023 fluid: PT flash at the found states gives
+the specified vapour fraction to 1e-8; T and P specifications invert each other. Methane / n-butane at 300 K: both
+retrograde dew pressures (5.03, 8.39 MPa), lower primary (D11). Above the cricondenbar: `SpecNotReachable`.
+Random mixtures (24 in CI, 2,500 by hand on five seeds): every solution inverts (cold, or warm-started for the close
+pairs of item 4), is what the PT flash gives, and has a stable bulk phase. Solutions below 0.3 of the heaviest
+component's Tc (far below its melting point) are counted, not checked.
+
+**Not done.** `api.solve` does not take vapour-fraction specifications yet (benchmark 02); the D65 compressed-liquid
+wiring follows M3-6 as the owner ordered.
+
+
+## D69. Pedersen pages: PR78 limit 0.49, C7+ volume shift and correlations, Table 5.4 fluid (owner's screenshots, 2026-11-15, [Opus]; closes D54, updates D51)
+
+**Source.** Pedersen, Christensen and Shaikh, Phase Behavior of Petroleum Reservoir Fluids, 3rd ed., CRC Press,
+2024: the owner's screenshots of pp. 108 to 111 (sections 4.4, 4.5) and pp. 128 to 132 (sections 5.1.2, 5.1.3). The
+book is cited, never committed.
+
+1. **PR78 limit (closes D54).** The book prints Eq. 4.42 "for omega > 0.49"; Whitson and Brulé also print 0.49.
+   The engine now uses Eq. 4.40 (PR76) for w <= 0.49 and Eq. 4.42 above (`fs_thermo::PR78_OMEGA_SWITCH`). At the
+   switch, Eq. 4.42 is higher by **+0.004250** in m (0.40 % of m = 1.06554); test `pr78_switch_at_0_49`. No
+   database compound lies between 0.49 and 0.491 (n-decane 0.4884, n-undecane 0.539), so no stored case changes.
+   The reference scripts `cubic_reference.py` and `kij_parity.py` use the same limit.
+2. **Defined-component shift, section 4.5 (confirmation).** Eqs. 4.46 (0.40768, 0.29441), 4.49 (0.50033,
+   0.25969) and 4.47 (0.29056, 0.08775) are as coded since D51: **no difference**. The book's range (non-
+   hydrocarbons and hydrocarbons lighter than C7; fitted to C1 to C6 saturated-liquid densities at atmospheric
+   pressure) and the fact that the shift changes volumes, not equilibria (Eqs. 4.50 to 4.52), agree with
+   THERMO-DESIGN 4.3.
+3. **C7+ shift, section 5.1.2 (D51 item 1).** `VolumeShift::pedersen_c7plus(eos, pr, consts, molar_mass, rho15,
+   temperature_dependent)`: Eq. 5.6 for every component with a density at 15 C (the pseudo-components), Eq. 4.46
+   or 4.49 for the others. With `temperature_dependent`, Eq. 5.9: c = c0 + c1 (T - 288.15), c0 from Eq. 5.6, c1
+   so that the shifted EOS gives at 353.15 K the density of Eq. 5.7 (A of Eq. 5.8). The defined components keep a
+   constant shift (the ruling gives no c1 for them). Eq. 5.7 is cited as "Pedersen et al., Eq. 5.7 (attributed by
+   the book to ASTM 1250-80)"; the standard itself is not cited (D21). Default unchanged: no shift (D8).
+   **Sign convention (ruled by the owner, 2026-11-15; see the end of this entry).** The transcription reads c_i = M_i / rho_i - V_i^EOS. With the
+   engine's v = v_EOS - c (the convention of Eqs. 4.46 and 4.49, whose c is positive where the EOS overpredicts
+   the liquid volume), that sign does not reproduce rho_i at 15 C: for C7 of Table 5.4 it gives 670.4 kg/m3,
+   not 726. The stated identity holds only with c_i = V_i^EOS - M_i / rho_i, which is what is coded. It gives
+   positive c0 for C7 to C19 (PR 5.4 to 23.6 cm3/mol), the same sign as Eq. 4.49. Please check the sign as
+   printed in Eq. 5.6 and the book's convention (V = V_EOS - c?) on p. 109.
+   **Temperature-dependent shift in the properties.** With dc/dT nonzero: S gains P dc/dT, H gains
+   -P (c - T dc/dT), (dP/dT)_v gains (dP/dv)_T dc/dT (so Cv, the speed of sound and the Joule-Thomson coefficient
+   follow); Cp is unchanged because c is linear in T; ln phi_i moves by -c_i(T) P / (R T) in every phase, so
+   K-values are unchanged. THERMO-DESIGN 4.3 extended to say so.
+   **Tests** (`crates/thermo/tests/c7plus.rs`): the identity at 15 C and at 353.15 K for all 14 C7+ fractions of
+   Table 5.4, both sets, within 1e-13; S = -dG/dT, v = dG/dP, Cp = dH/dT, Cp - Cv, Joule-Thomson and speed of
+   sound by central differences, both EOS, liquid and vapour; K-values unchanged; a state that has no liquid
+   root at 15 C, 1 atm (methane) is refused.
+4. **Pedersen C7+ correlations (option).** `fs_components::pedersen_c7plus(PedersenSet::{Srk, PengRobinson}, M,
+   rho15)`: Eqs. 5.1 to 5.3 with Table 5.3, omega from m by Eq. 5.4 (SRK) or 5.5 (PR, the PR76 form as printed),
+   with the root through w = 0. Coefficients as in the ruling, with "8.6052 x 10", "7.34043 x 10", "9.73562 x 10"
+   read as exponent 1 and d5 = 1/4 for PR. Test: the owner's sanity values for C7 (M 95, rho 0.726): PR Tc
+   533.74 K, Pc 29.08 atm, omega 0.3340; SRK Tc 531.84 K, Pc 31.03 atm (all as given). On the 14 C7+ fractions
+   Tc and omega rise and Pc falls with M. Not yet wired into `characterise`/`estimate_hypotheticals`: it needs
+   M and rho at 15 C, not Tb and SG at 60 F, and its omega depends on the EOS; that belongs to the
+   characterization task with the plus-fraction split.
+5. **Test fluid.** Table 5.4 (North Sea gas condensate) is stored as `validation/fluids/pedersen-2024-table-5.4.csv`
+   (numbers from a book, cited; README there). Sum 100.000, checked by a test. The plus-fraction split (Eqs. 5.10
+   to 5.12, C_max = 80) is a later characterization task.
+
+**D51 now.** Item 1 (C7+ by Pedersen chapter 5) is done.
+
+**Ruling on the sign of Eq. 5.6 (owner, 2026-11-15; closes the question above).**
+- **What the book prints** (checked against the owner's screenshots):
+  - Eq. 5.6, p. 129: c_i = M_i / rho_i - V_i^EOS. The transcription is exact.
+  - p. 109: Eq. 4.44 V_Pen = V_SRK - c and Eq. 4.45 b_Pen = b_SRK - c. This is the convention of Eqs. 4.46 and
+    4.49 and the engine's v = v_EOS - c.
+  - Text after Eq. 5.6, p. 130: "Equation 5.6 ensures that the Peneloux volume of pseudocomponent i agrees with
+    the experimentally determined density at 15 C and atmospheric pressure."
+- **Why the engine's sign:** under Eq. 4.44 that identity needs V_EOS - c = M / rho, so c_i = V_i^EOS - M_i / rho_i.
+  The printed sign contradicts Eq. 4.44 and the book's stated purpose. With it, C7 of Table 5.4 gives
+  670.4 kg/m3, not 726. The engine's c comes out positive for C7 to C19, the same sign as Eq. 4.49 for light
+  components; that is physically consistent, since PR overestimates heavy-liquid volumes.
+- **Ruling:** keep c_i = V_i^EOS - M_i / rho_i (V_i^EOS from the same EOS, unshifted, at 15 C and atmospheric
+  pressure). Eq. 5.9 uses the same convention: c_i = c0_i + c1_i (T - 288.15), with c0_i from the corrected
+  Eq. 5.6.
+- **Citation:** "Pedersen et al., Eq. 5.6, sign as required by Eq. 4.44 and the text on p. 130; the printed sign is
+  inconsistent".
+- **Tests:** stay as built; the identity test is the proof. New regression test `printed_sign_fails_identity`
+  (`crates/thermo/tests/c7plus.rs`): with the printed sign, C7 comes out at 670.4 kg/m3 and no fraction meets
+  the identity. It is there so the sign is never "corrected" back.
+
+## D70. HYSYS batch 3 R11: compressed-liquid density; the COSTALD pressure correction ruled (owner, 2026-11-15; recorded and tested by [Opus]; amends D65, D66)
+
+**Data.** `hysys-batch3-R11.zip`, stored in `validation/hysys/2026-11-15-batch3/` (checksums in its README).
+- Case A: pure n-heptane. Case B: n-butane 0.3 / n-heptane 0.4 / n-decane 0.3.
+- 25 C, 100 to 50,000 kPa in 100 kPa steps, mass density to 8 significant figures, vapour fraction 0.
+- 9 failed points per file (-32767) and the Maximum/Minimum rows are dropped, leaving 491 points each.
+- Test references only (D25).
+
+**HYSYS setup** (owner's screenshots):
+- Peng-Robinson, options HYSYS; enthalpy from the EOS; density COSTALD; Cubic EOS analytical method; phase
+  identification Default.
+- "Modify Tc, Pc for H2, He" on (the owner's normal setting, so R8 too).
+- Viscosity HYSYS; surface tension HYSYS; thermal conductivity API 12A3.2-1. The last is from the API Technical
+  Data Book, a paid source, not usable in milestone 5 (D21).
+- k_ij as R9 (Chueh-Prausnitz n = 1).
+- Stability test Low, Wilson and deleted-phase initiation, 3 phases maximum (information only).
+
+**Owner's finding** (owner session, HYSYS's R7 constants as inputs): HYSYS's correction is Chueh-Prausnitz 1969
+Eqs. 5, 6 (n = 9) with V* for vc, omega_SRK for omega, and the [HT79] mixture values. Evidence (pure n-heptane,
+model minus HYSYS at 10 / 50 MPa, kg/m3):
+
+| Model | 10 MPa | 50 MPa |
+|---|---|---|
+| (omega_SRK, V*) | -0.001 | -0.019 |
+| (omega, Vc) | -0.08 | -0.31 |
+| Thomson 1982 | +1.7 | +6.0 |
+
+- Mixture, largest gap: [HT79] constants 0.021; with a mole-fraction-average omega 0.044; Kay (Tc, Vc, omega)
+  1.27; Kay (Tc, V*, omega_SRK) 1.74.
+- Confidence: the V* choice is decisive. The omega_SRK choice is favoured but weaker, because the two omegas are
+  close for these compounds.
+- A common residual of about -0.02 kg/m3 at 50 MPa is unexplained.
+
+**Rulings (replace the provisional D65 default).**
+1. Default: Chueh-Prausnitz 1969 (n = 9) with vc := V*, omega := omega_SRK. A mixture uses the [HT79] mixture
+   values (Tcm, V*m, omega_SRK,m). Ps = the liquid's bubble pressure (engine PR). Label "HYSYS parity (D25),
+   identified from R11"; "provisional" dropped.
+2. Record in D65 that V* and omega_SRK in place of vc and omega is the engine's reading of HYSYS results, not the
+   1969 paper. The paper's form (vc, Pitzer omega) is an option, "Chueh-Prausnitz 1969 as published".
+3. Thomson 1982 stays a selectable option, as published.
+4. Tests: every valid point of R11-A and R11-B to 0.05 kg/m3, with HYSYS's R7 constants and the engine's own
+   bubble pressure; the 50 / 10 MPa density ratio to 5e-5. Report the residual; do not tune.
+5. Equilibrium liquids (two-phase flash) are unchanged: P = Ps, no correction.
+6. Wire after M3-4 (bubble pressure), as already ruled.
+
+**Built.**
+- The default already had the ruled form (D67). Its note is now `NOTE_CP69_HYSYS` ("HYSYS parity, D25, identified
+  from R11"); "provisional" is dropped there and in `NOTE_CP69_NO_BUBBLE`.
+- New option `LiquidDensityMethod::CostaldCp69Published(costald, (Tc, Vc, omega) per component)`, with
+  `NOTE_CP69_PUBLISHED`. The paper has no mixture rule; for a mixture the engine uses mole-fraction averages of
+  Tc, Vc and omega (Kay). That is the engine's own choice and is stated in the note.
+- New validation target `thermo.compressed_liquid`: Ps from `fs_flash::flash_t_vf` at vapour fraction 0, then
+  each pressure through `liquid_volume_at`.
+- Cases V039 from `validation/reference/hysys_r11_cases.py`. Constants come from batch 2's R7 summary, k_ij from
+  R9 (0.003646, 0.01016, 0.001659, equal to R11's displayed values).
+
+**Result** (engine minus HYSYS, kg/m3; all 982 points and both ratios pass):
+
+| Case | Ps (engine) | 10 MPa | 50 MPa | Mean | Largest | Ratio, engine / HYSYS |
+|---|---|---|---|---|---|---|
+| A | 6.274 kPa | -0.0016 | -0.0197 | -0.0090 | -0.0197 (50 MPa) | 1.043976 / 1.044003 |
+| B | 75.466 kPa | -0.0020 | -0.0212 | -0.0098 | -0.0212 (50 MPa) | 1.045184 / 1.045211 |
+
+- The residual reproduces the owner's: about -0.02 kg/m3 (3e-5) at 50 MPa in both cases, and a ratio low by
+  2.7e-5 in both. Nothing tuned.
+- The options are reported, not asserted, at 0.1 MPa and every 5 MPa. As published: -0.08 at 10 MPa (n-heptane).
+  Thomson 1982: +1.7 at 10 MPa.
+- The engine's Ps for n-heptane is 6.27 kPa; the owner extrapolated HYSYS's to about 6.1. The density changes by
+  about 1e-3 kg/m3 per kPa of Ps, so the 0.17 kPa difference moves it by about 2e-4 kg/m3. That does not explain
+  the residual.
+
+**Not yet done (ruling 6).** A single-phase liquid in a stream still reports the saturated density with
+`NOTE_CP69_NO_BUBBLE`. The wiring (the bubble pressure from `flash_t_vf` in `stream_props`) follows M3-6, as in
+the order of D67.
+
+**Hydrogen and helium (D66 finding 1).** HYSYS applies modified Tc and Pc to H2 and He, which is the likely
+cause of the gaps in their residual enthalpy and density in R8.
+- HYSYS documentation is not read for the formula (D1).
+- Candidate open source: Chueh and Prausnitz, Ind. Eng. Chem. Fundam. 6 (1967) 492-498, on quantum-gas effective
+  critical constants (cited by Nishiumi 1988). The owner will try to obtain it.
+- Until it is checked, finding 1 stays "reported, not asserted", with this explanation recorded as a hypothesis.
+- Once checked: an option "quantum-gas critical constants for H2, He" (default on, for HYSYS parity), tested
+  against R8's H2 and He points.

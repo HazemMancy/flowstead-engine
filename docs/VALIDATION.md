@@ -455,6 +455,8 @@ V018 at 2.0 MPa, PR, k_ij = 0, with n-decane added (other components scaled). Ex
 | 1e-4 | 286.102110 | 0.77116497 | 3.913e-5 |
 
 Tolerance: 1e-4 K on the dew temperature, 1e-6 on the composition, 1 % relative on the liquid fraction.
+*M3-4 (D68), 2026-11-15:* all pass, from the Newton route (case files `V029-*.json`, 13 checks; the reference
+script's printed digits reproduced).
 What it proves: `flash_p_vf(vf = 1)` finds the true dew point of a fluid with a trace heavy end (the Wilson
 initial estimate is tens of kelvin off here); a PT flash 5 K below returns the tiny liquid amount instead of
 "all vapour"; and the engine's latent-heat and first-drop logic (THERMO-DESIGN section 8.4) does not use these
@@ -550,6 +552,15 @@ conditions; water with dissolved CO2 and H2S; sour gas (H2S and CO2 above 10 %) 
 GPSA Section 20 data; heavy condensate retrograde dew points; hydrate formation temperatures against the
 Munck et al. data set; transport properties against the reference correlations; each Flowstead benchmark 01 to 22
 through `api.solve`.
+
+**Stored test fluid (D69).** Pedersen et al. (2024) Table 5.4, North Sea gas condensate:
+`validation/fluids/pedersen-2024-table-5.4.csv` (mol %; M and density at 15 C for C7 to C20+; sum 100.000, tested).
+Used now by `crates/thermo/tests/c7plus.rs`, where every check is an identity, not a reference value. Pedersen Eqs.
+5.1 to 5.5 run on each C7+ fraction and must give Tc and omega rising and Pc falling with M; the owner's C7 values
+(not published) catch coding slips. The Eq. 5.6 and 5.9 shifts must reproduce the densities at 15 C and, by Eq. 5.7,
+at 80 C to 1e-13. The temperature-dependent shift must stay consistent with S, v, Cp, Cv, the Joule-Thomson
+coefficient and the speed of sound. A phase-behaviour case on this fluid waits for the plus-fraction split (Eqs.
+5.10 to 5.12) and a reference.
 
 ## 8. HYSYS values from the owner
 
@@ -1034,4 +1045,34 @@ asserted vapour temperature at 0.01 kPa, 56 compounds, reported (rule 4): H with
 median gap 190 J/mol, worst 900; S for none, median gap 161 J/(mol K), worst 418. Expected: the engine has HYSYS's
 heat of formation (D27) and entropy datum (D31) for the batch 1 compounds only; R7 and R8 now give both for the
 others (D66).
+
+### 8.10 After the owner's rulings D65 and D66 (2026-11-15; D67)
+
+- V024 run 1: the default COSTALD of the flash's liquid (at its bubble pressure, no correction) 471.357 kg/m3,
+  blocking, passes (HYSYS 471.3); the Thomson 1982 option 476.67 reported (the 1.1 % gap of D64, from its
+  generalized Ps). Run 2 liquid density 471.03 (was 476.35).
+- Chueh-Prausnitz 1969 Tables 3 and 4 (test 2): see D67 item 4 (paper's own deviations reproduced within 0.19 %
+  and 0.35 %; 28 of 33 ratios within 1 %, the other five where the paper's own deviations differ by more).
+- V038 run 2 with HYSYS's Hf and datum entered (D66 item 4): H 25 of 38, S 28 of 38 within display precision;
+  the rest at 100 to 175 C, from the engine's own ideal-gas Cp. Run 2 cases only for compounds the database has.
+
+### 8.11 Received 2026-11-15: batch 3 R11, compressed-liquid density (case V039; D70)
+
+- **Data:** `validation/hysys/2026-11-15-batch3/`.
+  - Pure n-heptane (A) and n-butane / n-heptane / n-decane 0.3 / 0.4 / 0.3 (B), 25 C, 0.1 to 50 MPa in 0.1 MPa
+    steps, 8 figures.
+  - 491 valid points each: HYSYS's 9 failed points per file (-32767) and the summary rows are dropped.
+  - HYSYS's settings are in the README there. "Modify Tc, Pc for H2, He" was on, as it was for R8.
+- **Case V039** (`validation/reference/hysys_r11_cases.py`, target `thermo.compressed_liquid`):
+  - Inputs: HYSYS's R7 constants (Tc, Pc, omega, MW, V*, omega_SRK, Vc) and R9 k_ij.
+  - Ps is the engine's own bubble pressure (`flash_t_vf`, vapour fraction 0).
+  - Asserted: every point to 0.05 kg/m3, and the ratio rho(50 MPa) / rho(10 MPa) to 5e-5.
+  - Reported at 0.1 MPa and every 5 MPa, not asserted: the as-published option and Thomson 1982.
+- **Result:** all 982 points and both ratios pass. Engine minus HYSYS at 50 MPa: -0.0197 kg/m3 (A) and -0.0212 (B);
+  means -0.0090 and -0.0098; the ratios are low by 2.7e-5. Engine Ps: 6.274 kPa (A), 75.466 kPa (B). The common
+  -0.02 kg/m3 residual found in the owner's session is reproduced, and is not tuned. Test `v039_residual_report`
+  prints it.
+- **Hydrogen and helium in R8** (8.9, D66 finding 1): HYSYS's modified Tc, Pc for H2, He is the likely cause.
+  This stays a hypothesis, reported and not asserted, until the candidate open source (Chueh and Prausnitz,
+  I&EC Fundam. 6 (1967) 492) is checked.
 

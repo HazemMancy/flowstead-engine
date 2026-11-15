@@ -39,11 +39,15 @@ impl EosFamily {
         }
     }
 
-    /// m(omega) of THERMO-DESIGN 1.2.
+    /// m(omega) of THERMO-DESIGN 1.2. PR78: Eq. 4.40 (the PR76 form) for omega <= 0.49 and Eq. 4.42 above, the
+    /// limit as printed by Pedersen, Christensen and Shaikh (3rd ed., 2024), section 4.4, p. 108 (owner's ruling,
+    /// closes D54); at the switch Eq. 4.42 is higher by 0.00425.
     pub fn m(self, w: f64) -> f64 {
         match self {
             Self::PengRobinson => 0.37464 + 1.54226 * w - 0.26992 * w * w,
-            Self::PengRobinson78 if w > 0.491 => 0.379_642 + 1.485_03 * w - 0.164_423 * w * w + 0.016_666 * w * w * w,
+            Self::PengRobinson78 if w > PR78_OMEGA_SWITCH => {
+                0.379_642 + 1.485_03 * w - 0.164_423 * w * w + 0.016_666 * w * w * w
+            }
             Self::PengRobinson78 => 0.37464 + 1.54226 * w - 0.26992 * w * w,
             Self::Srk => 0.480 + 1.574 * w - 0.176 * w * w,
         }
@@ -53,6 +57,9 @@ impl EosFamily {
         matches!(self, Self::PengRobinson | Self::PengRobinson78)
     }
 }
+
+/// Acentric factor above which PR78 uses Pedersen et al. (2024) Eq. 4.42 (p. 108; D54, closed).
+pub const PR78_OMEGA_SWITCH: f64 = 0.49;
 
 /// Alpha function of water (THERMO-DESIGN 1.2, D22, D29, D31).
 #[derive(Debug, Clone, Copy, PartialEq)]

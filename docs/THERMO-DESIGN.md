@@ -66,7 +66,7 @@ a_i(T) = a_ci alpha_i(T)
 | Model | m(w) | Source |
 |---|---|---|
 | PR | 0.37464 + 1.54226 w - 0.26992 w^2 | [PR76] |
-| PR78 | as PR for w <= 0.491; 0.379642 + 1.48503 w - 0.164423 w^2 + 0.016666 w^3 for w > 0.491 | [PR78]; coefficients verified from Pedersen et al. (2024) Eq. 4.42 and Whitson and Brulé Eq. 4.22 (D54) |
+| PR78 | as PR for w <= 0.49; 0.379642 + 1.48503 w - 0.164423 w^2 + 0.016666 w^3 for w > 0.49 | [PR78]; coefficients verified from Pedersen et al. (2024) Eq. 4.42 and Whitson and Brulé Eq. 4.22 (D54); limit 0.49 as printed on p. 108 (D69) |
 | SRK | 0.480 + 1.574 w - 0.176 w^2 | [S72] |
 
 Water in Peng-Robinson (decisions D22, D29). For water the alpha function is the water-specific one of Peng and
@@ -409,7 +409,14 @@ Pedersen, Christensen and Shaikh, 3rd ed., CRC Press, 2024 (section 4.5; SRK: Eq
 there for nonhydrocarbons and hydrocarbons lighter than C7. This is the default when a shift is on. Alternative
 for PR: Jhaveri and Youngren (1988), `c_i = s_i b_i`, Table 1 (C1 to n-C6) and `s = 1 - d / M^e` (Eq. 18,
 Table 2) for heavier hydrocarbons; no values for nonhydrocarbons. The method is stated in the notes of each
-result. A shift also changes the Joule-Thomson coefficient, through `H`. C7+ by Pedersen chapter 5: open.
+result. A shift also changes the Joule-Thomson coefficient, through `H`.
+
+C7+ (D69; Pedersen et al. 2024, section 5.1.2): for a component given its density at 15 C, `c_i = V_i^EOS(288.15 K,
+1 atm) - M_i / rho_i` (Eq. 5.6, sign as required by Eq. 4.44 and the text on p. 130; the printed sign is inconsistent; D69), so the shifted EOS
+reproduces `rho_i` at 15 C. Option, temperature dependent (Eq. 5.9): `c_i = c0_i + c1_i (T - 288.15)`, `c1_i` from
+the density Eq. 5.7 gives at 353.15 K. With `dc/dT` nonzero, `S` gains `P dc/dT`, `H` gains `-P (c - T dc/dT)`,
+`(dP/dT)_v` gains `(dP/dv)_T dc/dT` (so `Cv`, speed of sound, Joule-Thomson follow); `Cp` is unchanged (linear
+`c`); `ln phi_i` moves by `-c_i(T) P / (R T)`, so K-values are unchanged. Off by default (D8).
 
 ### 4.4 Liquid density method
 
@@ -434,6 +441,13 @@ d = -135.1102, f = 4.79594, g = 0.250047, h = 1.14188, j = 0.0861488, k = 0.0344
 R Tcm / V*m`; `P_s` by [T82] Eqs. 19 to 23. Pure components use the same mixture formulas (continuous pure limit).
 V* and omega_SRK: [HT79] Table 6 from the database (D51; 39 compounds); without them Eq. 26 (Table 8) and the
 database omega, as estimates with a note. Hydrogen and helium: none (EOS volume). Polar compounds: a warning note.
+
+As built since D65 and D70: the default pressure correction is not [T82] but Chueh-Prausnitz 1969 (Eqs. 5, 6,
+n = 9), `rho = rho_s [1 + 9 beta_s (P - Ps)]^(1/9)`. Eq. 6 is evaluated at `Tcm` with V*m for vc and w_m (SRK) for
+omega, and Ps is the liquid's bubble pressure. This is HYSYS parity identified from R11 (the paper itself uses vc
+and the Pitzer omega). A liquid of a two-phase flash is at Ps and is not corrected. Options: the paper as
+published (`CostaldCp69Published`, Kay averages of Tc, Vc, omega for a mixture); [T82] as above
+(`CostaldThomson1982`).
 
 `LiquidDensityMethod::Rackett` (D51): pure `v = (R Tc / Pc) Z_RA^(1 + (1 - Tr)^(2/7))`; mixtures (Spencer and
 Danner, J. Chem. Eng. Data 18 (1973) 230, Eqs. 10, 11): `v = R (sum x_i Tc_i / Pc_i) Z_RAm^(1 + (1 - Tr)^(2/7))`,
@@ -901,6 +915,11 @@ composition from `beta = 0` or `beta = 1` exactly. Where a boiling range or late
 reboiler and condenser curves) they use finite vaporisation steps (default: between 5 % and 95 % vaporised for a
 curve; the first 10 % vaporised for fire-case latent heat, API 521) and report which definition was used.
 The dew and bubble points themselves are still reported, as what they are.
+
+*As built (M3-4, D68):* route 3 is a scan of the free variable with the PT flash until the tracer of M3-5
+exists; every candidate is checked against the PT flash (interior vapour fraction) or the stability of the bulk
+phase (saturation points) and rejected if metastable; pure fluids follow 8.6; close pairs of solutions near a
+cricondenbar or cricondentherm can be missed by the scan (D68 item 4).
 
 ### 8.5 PH and PS flashes
 

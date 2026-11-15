@@ -61,6 +61,20 @@ source = "nasa-glenn-thermo-inp"
 grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C5H12,i-pentane: 2-Methylbutane. TRC(10/85) tuvw1350. (entropy from coefficients at 298.15 K, 1 bar; evaluated 1.85 K outside the fitted range)"
 
+[hf_ig_298_hysys]
+value = -154590.0
+unit = "kJ/kgmole"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS parity value (D27, D66), HYSYS V15 readout, batch 2 (R7), i-Pentane, hysys-archive-batch2.csv row 1021"
+
+[s_ig_datum_hysys]
+value = 158.12288814699426
+unit = "J/mol/K"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), derived from HYSYS V15 batch 2 R7 coefficients of i-Pentane by the D28 formula (D66), checked against R8"
+
 [costald_vstar]
 value = 0.3096
 unit = "L/mol"

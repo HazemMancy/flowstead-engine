@@ -242,8 +242,20 @@ impl CubicPackage {
     ) -> Result<PhaseProps, ThermoError> {
         let s = self.eos.solve(t, p, x, root)?;
         let r = self.eos.residual_of(t, p, &s);
-        let c = self.volume_shift.c(x);
+        let c = self.volume_shift.c(t, x);
+        let dc = self.volume_shift.dc_dt(x);
         let v_t = s.v - c;
+        // A temperature-dependent shift (THERMO-DESIGN 4.3, D69): P(T, v_t) = P_EOS(T, v_t + c(T)), so
+        // (dP/dT)_v gains (dP/dv)_T dc/dT; Cp is unchanged (c linear in T) and Cv follows from Cp - Cv.
+        let r_t = if dc == 0.0 {
+            r
+        } else {
+            let mut q = r;
+            let pt = r.dp_dt_v + r.dp_dv_t * dc;
+            q.cv += t * (pt * pt - r.dp_dt_v * r.dp_dt_v) / r.dp_dv_t;
+            q.dp_dt_v = pt;
+            q
+        };
         let cp0 = ideal::cp(&self.set, t, x)?;
         let h0 = ideal::h(&self.set, t, x, self.basis)?;
         let s0 = ideal::s(&self.set, t, p, x, self.basis)?;
@@ -251,7 +263,7 @@ impl CubicPackage {
         for (c, xi) in self.set.iter().zip(x) {
             mw += xi * c.molar_mass.value;
         }
-        let d = derived(t, v_t, &r, cp0.value, mw);
+        let d = derived(t, v_t, &r_t, cp0.value, mw);
         let mut notes = cp0.notes;
         let (label, label_rule, pi) = match given {
             Some(l) => (l, LabelRule::Flash, self.eos.phase_identification(t, &s)),
@@ -262,7 +274,9 @@ impl CubicPackage {
             notes.push(NOTE_SUPERCRITICAL.into());
         }
         let v_rep = if label == PhaseLabel::Liquid {
-            let (v, n) = density::liquid_volume(&self.liquid_density, t, p, x, v_t)?;
+            // A liquid of a converged two-phase flash is at its bubble pressure (D65).
+            let bubble = given.map(|_| p);
+            let (v, n) = density::liquid_volume_at(&self.liquid_density, t, p, x, v_t, bubble)?;
             notes.extend(n);
             v
         } else {
@@ -273,8 +287,8 @@ impl CubicPackage {
                 notes.push(n);
             }
         }
-        let h = h0.value + r.h - c * p;
-        let sv = s0.value + r.s;
+        let h = h0.value + r.h - (c - t * dc) * p;
+        let sv = s0.value + r.s + dc * p;
         let rt = R * t;
         Ok(PhaseProps {
             label,
@@ -303,7 +317,7 @@ impl CubicPackage {
                 .ln_phi(&s)
                 .into_iter()
                 .enumerate()
-                .map(|(i, l)| l - self.volume_shift.c_i(i) * p / rt)
+                .map(|(i, l)| l - self.volume_shift.c_i(t, i) * p / rt)
                 .collect(),
             residual: r,
             notes,

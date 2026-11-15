@@ -64,8 +64,16 @@ fn v021_propane_saturated_liquid_density() {
         100.0 * dev
     );
     assert!(dev.abs() < 0.005, "COSTALD {:+.3} %", 100.0 * dev);
-    // Table 6 constants: nothing estimated, nothing polar.
-    assert!(!pp.notes.iter().any(|n| n.contains("COSTALD")), "{:?}", pp.notes);
+    // Table 6 constants: nothing estimated, nothing polar. The only COSTALD note is D65's: a single-phase
+    // liquid's bubble pressure is not known yet, so the saturated density is reported.
+    assert!(
+        !pp.notes
+            .iter()
+            .any(|n| n.contains("COSTALD") && n != fs_thermo::density::NOTE_CP69_NO_BUBBLE),
+        "{:?}",
+        pp.notes
+    );
+    assert!(pp.notes.iter().any(|n| n == fs_thermo::density::NOTE_CP69_NO_BUBBLE));
 
     let c = CubicConstants {
         tc: 369.89,
@@ -463,16 +471,16 @@ fn peng_robinson_shifts() {
     {
         let b = 0.07780 * R * consts[i].0 / consts[i].1;
         assert!(
-            (pen.c_i(i) / b - want_pen).abs() < 2e-3,
+            (pen.c_i(0.0, i) / b - want_pen).abs() < 2e-3,
             "{}: {}",
             names[i],
-            pen.c_i(i) / b
+            pen.c_i(0.0, i) / b
         );
         assert!(
-            (jy.c_i(i) / b - want_jy).abs() < 1e-3,
+            (jy.c_i(0.0, i) / b - want_jy).abs() < 1e-3,
             "{}: {}",
             names[i],
-            jy.c_i(i) / b
+            jy.c_i(0.0, i) / b
         );
     }
     // Heavier than hexane: Eq. 18 with Table 2 (n-heptane 100.2 g/mol: s = 1 - 2.258 / M^0.1823 = +0.025).
@@ -633,7 +641,7 @@ fn volume_translation_identity_11() {
             .collect();
         let mut shifted = base.clone();
         shifted.volume_shift = VolumeShift::peneloux(family != EosFamily::Srk, &consts);
-        let ci: Vec<f64> = (0..3).map(|i| shifted.volume_shift.c_i(i)).collect();
+        let ci: Vec<f64> = (0..3).map(|i| shifted.volume_shift.c_i(t, i)).collect();
         assert!(ci.iter().all(|c| c.is_finite() && *c != 0.0));
         for (comp, root) in [(x, RootChoice::Liquid), (y, RootChoice::Vapour)] {
             let a = base.phase_props(t, p, &comp, root).expect("base");

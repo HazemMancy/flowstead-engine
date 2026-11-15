@@ -137,12 +137,34 @@ Not needed yet. Likely content: the same ideal-gas probe (R3, one temperature) f
 first database if the entropy datum turns out to be per-compound; a wet gas, a sour gas and a condensate flash
 for the milestone 3 and 4 cases; hydrate temperatures.
 
+## Batch 3
+
+### R11. Compressed-liquid density (received 2026-11-15; DECISIONS D65, D70; VALIDATION 8.11)
+
+- **Settings:** Peng-Robinson package, density method as in batch 1 (COSTALD, as R0 recorded), 8 significant
+  figures.
+- **Case A:** pure n-heptane, 25 C, P = 100, 1000, 5000, 10000, 20000, 50000 kPa.
+- **Case B:** liquid n-butane 0.3 / n-heptane 0.4 / n-decane 0.3 (mole fractions), 25 C, P = 1000, 5000, 10000,
+  20000, 50000 kPa.
+- **Field:** mass density of the (liquid) stream.
+- **Why:** case A decides whether HYSYS corrects a compressed pure liquid, and with which correlation (no mixture
+  rule involved); case B decides the mixture rule of the correction. Test references only (D25).
+- **Checked with the engine before sending (PR, database constants, 2026-11-15):** every listed state is a single
+  liquid phase. Case B's bubble pressure at 25 C lies between 70 and 80 kPa (two phases at 70 kPa, one at 80), so
+  the lowest listed pressure, 1000 kPa, is well inside the liquid region. No change to the lists needed.
+- **Received** (owner, 2026-11-15): both cases at 100 to 50,000 kPa in 100 kPa steps instead of the lists above,
+  at 8 significant figures. HYSYS failed at 9 pressures per file (-32767), which leaves 491 points per file.
+  - Stored in `validation/hysys/2026-11-15-batch3/`; the fluid-package settings are in its README.
+  - Case B's bubble pressure in the engine is 75.47 kPa.
+
 ## Received
 
 | Date | What | Recorded in |
 |---|---|---|
 | 2026-11-13 | Methane vapour and liquid water at 25 C, 101.3 kPa: H, S | VALIDATION 8.1, case V006 (b) |
 | 2026-11-13 | C1 / C2 / C3 flash at -40 C, 3000 kPa: full property table | VALIDATION 8.2, cases V024, V031, V032 |
+| 2026-11-15 | Batch 3 R11: compressed-liquid density, n-heptane and n-C4/n-C7/n-C10 at 25 C, 0.1 to 50 MPa, 491 points each | VALIDATION 8.11, case V039, D70, `validation/hysys/2026-11-15-batch3/` |
+| 2026-11-15 | Owner's rulings D65 and D66; batch 3 R11 requested (above) | DECISIONS D65, D66 |
 | 2026-11-15 | Batch 2 R8: pure-component grid, 58 components x 2,968 points (S, H, Cp, density, VF) | VALIDATION 8.9, case V038, D66 |
 | 2026-11-15 | Batch 2: R7 (58 component views, 4,240 values) and R9 (PR k_ij, 16 components, 120 pairs). R8 and the rest of R10 still open | VALIDATION 8.6, `validation/hysys/2026-11-15-batch2/` |
 | 2026-11-13 | Batch 1, R0 to R6, with 5 C sweeps and extra fields | VALIDATION 8.4, `validation/hysys/2026-11-13-batch1/`, cases V006 (b), V024, V031, V033 to V037 |

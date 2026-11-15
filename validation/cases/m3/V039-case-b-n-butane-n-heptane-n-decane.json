@@ -1,0 +1,6208 @@
+{
+ "id": "V039",
+ "part": "case B, n-butane-n-heptane-n-decane",
+ "title": "Compressed liquid at 25 C, 0.1 to 50 MPa, n-Butane / n-Heptane / n-Decane 0.3 / 0.4 / 0.3: default COSTALD pressure correction against HYSYS (R11; HYSYS failed at 3400, 8600, 13800, 19000, 24200, 29400, 34600, 39800, 45000 kPa, dropped)",
+ "milestone": 3,
+ "target": "thermo.compressed_liquid",
+ "input": {
+  "model": {
+   "eos": "PR",
+   "kij": [
+    [
+     0,
+     1,
+     0.003646
+    ],
+    [
+     0,
+     2,
+     0.01016
+    ],
+    [
+     1,
+     2,
+     0.001659
+    ]
+   ]
+  },
+  "components": [
+   {
+    "name": "N-butane",
+    "tc": 425.19901,
+    "pc": 3796620.1,
+    "omega": 0.20100001,
+    "molarMass": 58.124001
+   },
+   {
+    "name": "N-heptane",
+    "tc": 540.15802,
+    "pc": 2736780.0,
+    "omega": 0.34979001,
+    "molarMass": 100.205
+   },
+   {
+    "name": "N-decane",
+    "tc": 617.5980199999999,
+    "pc": 2107550.0,
+    "omega": 0.48848,
+    "molarMass": 142.285
+   }
+  ],
+  "composition": [
+   0.3,
+   0.4,
+   0.3
+  ],
+  "costald": [
+   {
+    "vstar": 0.25439,
+    "omegaSrk": 0.2008
+   },
+   {
+    "vstar": 0.43044,
+    "omegaSrk": 0.35069
+   },
+   {
+    "vstar": 0.61922,
+    "omegaSrk": 0.4916
+   }
+  ],
+  "vc": [
+   0.25499001,
+   0.42598,
+   0.60197002
+  ],
+  "t": 298.15,
+  "pressures": [
+   100000.0,
+   200000.0,
+   300000.0,
+   400000.0,
+   500000.0,
+   600000.0,
+   700000.0,
+   800000.0,
+   900000.0,
+   1000000.0,
+   1100000.0,
+   1200000.0,
+   1300000.0,
+   1400000.0,
+   1500000.0,
+   1600000.0,
+   1700000.0,
+   1800000.0,
+   1900000.0,
+   2000000.0,
+   2100000.0,
+   2200000.0,
+   2300000.0,
+   2400000.0,
+   2500000.0,
+   2600000.0,
+   2700000.0,
+   2800000.0,
+   2900000.0,
+   3000000.0,
+   3100000.0,
+   3200000.0,
+   3300000.0,
+   3500000.0,
+   3600000.0,
+   3700000.0,
+   3800000.0,
+   3900000.0,
+   4000000.0,
+   4100000.0,
+   4200000.0,
+   4300000.0,
+   4400000.0,
+   4500000.0,
+   4600000.0,
+   4700000.0,
+   4800000.0,
+   4900000.0,
+   5000000.0,
+   5100000.0,
+   5200000.0,
+   5300000.0,
+   5400000.0,
+   5500000.0,
+   5600000.0,
+   5700000.0,
+   5800000.0,
+   5900000.0,
+   6000000.0,
+   6100000.0,
+   6200000.0,
+   6300000.0,
+   6400000.0,
+   6500000.0,
+   6600000.0,
+   6700000.0,
+   6800000.0,
+   6900000.0,
+   7000000.0,
+   7100000.0,
+   7200000.0,
+   7300000.0,
+   7400000.0,
+   7500000.0,
+   7600000.0,
+   7700000.0,
+   7800000.0,
+   7900000.0,
+   8000000.0,
+   8100000.0,
+   8200000.0,
+   8300000.0,
+   8400000.0,
+   8500000.0,
+   8700000.0,
+   8800000.0,
+   8900000.0,
+   9000000.0,
+   9100000.0,
+   9200000.0,
+   9300000.0,
+   9400000.0,
+   9500000.0,
+   9600000.0,
+   9700000.0,
+   9800000.0,
+   9900000.0,
+   10000000.0,
+   10100000.0,
+   10200000.0,
+   10300000.0,
+   10400000.0,
+   10500000.0,
+   10600000.0,
+   10700000.0,
+   10800000.0,
+   10900000.0,
+   11000000.0,
+   11100000.0,
+   11200000.0,
+   11300000.0,
+   11400000.0,
+   11500000.0,
+   11600000.0,
+   11700000.0,
+   11800000.0,
+   11900000.0,
+   12000000.0,
+   12100000.0,
+   12200000.0,
+   12300000.0,
+   12400000.0,
+   12500000.0,
+   12600000.0,
+   12700000.0,
+   12800000.0,
+   12900000.0,
+   13000000.0,
+   13100000.0,
+   13200000.0,
+   13300000.0,
+   13400000.0,
+   13500000.0,
+   13600000.0,
+   13700000.0,
+   13900000.0,
+   14000000.0,
+   14100000.0,
+   14200000.0,
+   14300000.0,
+   14400000.0,
+   14500000.0,
+   14600000.0,
+   14700000.0,
+   14800000.0,
+   14900000.0,
+   15000000.0,
+   15100000.0,
+   15200000.0,
+   15300000.0,
+   15400000.0,
+   15500000.0,
+   15600000.0,
+   15700000.0,
+   15800000.0,
+   15900000.0,
+   16000000.0,
+   16100000.0,
+   16200000.0,
+   16300000.0,
+   16400000.0,
+   16500000.0,
+   16600000.0,
+   16700000.0,
+   16800000.0,
+   16900000.0,
+   17000000.0,
+   17100000.0,
+   17200000.0,
+   17300000.0,
+   17400000.0,
+   17500000.0,
+   17600000.0,
+   17700000.0,
+   17800000.0,
+   17900000.0,
+   18000000.0,
+   18100000.0,
+   18200000.0,
+   18300000.0,
+   18400000.0,
+   18500000.0,
+   18600000.0,
+   18700000.0,
+   18800000.0,
+   18900000.0,
+   19100000.0,
+   19200000.0,
+   19300000.0,
+   19400000.0,
+   19500000.0,
+   19600000.0,
+   19700000.0,
+   19800000.0,
+   19900000.0,
+   20000000.0,
+   20100000.0,
+   20200000.0,
+   20300000.0,
+   20400000.0,
+   20500000.0,
+   20600000.0,
+   20700000.0,
+   20800000.0,
+   20900000.0,
+   21000000.0,
+   21100000.0,
+   21200000.0,
+   21300000.0,
+   21400000.0,
+   21500000.0,
+   21600000.0,
+   21700000.0,
+   21800000.0,
+   21900000.0,
+   22000000.0,
+   22100000.0,
+   22200000.0,
+   22300000.0,
+   22400000.0,
+   22500000.0,
+   22600000.0,
+   22700000.0,
+   22800000.0,
+   22900000.0,
+   23000000.0,
+   23100000.0,
+   23200000.0,
+   23300000.0,
+   23400000.0,
+   23500000.0,
+   23600000.0,
+   23700000.0,
+   23800000.0,
+   23900000.0,
+   24000000.0,
+   24100000.0,
+   24300000.0,
+   24400000.0,
+   24500000.0,
+   24600000.0,
+   24700000.0,
+   24800000.0,
+   24900000.0,
+   25000000.0,
+   25100000.0,
+   25200000.0,
+   25300000.0,
+   25400000.0,
+   25500000.0,
+   25600000.0,
+   25700000.0,
+   25800000.0,
+   25900000.0,
+   26000000.0,
+   26100000.0,
+   26200000.0,
+   26300000.0,
+   26400000.0,
+   26500000.0,
+   26600000.0,
+   26700000.0,
+   26800000.0,
+   26900000.0,
+   27000000.0,
+   27100000.0,
+   27200000.0,
+   27300000.0,
+   27400000.0,
+   27500000.0,
+   27600000.0,
+   27700000.0,
+   27800000.0,
+   27900000.0,
+   28000000.0,
+   28100000.0,
+   28200000.0,
+   28300000.0,
+   28400000.0,
+   28500000.0,
+   28600000.0,
+   28700000.0,
+   28800000.0,
+   28900000.0,
+   29000000.0,
+   29100000.0,
+   29200000.0,
+   29300000.0,
+   29500000.0,
+   29600000.0,
+   29700000.0,
+   29800000.0,
+   29900000.0,
+   30000000.0,
+   30100000.0,
+   30200000.0,
+   30300000.0,
+   30400000.0,
+   30500000.0,
+   30600000.0,
+   30700000.0,
+   30800000.0,
+   30900000.0,
+   31000000.0,
+   31100000.0,
+   31200000.0,
+   31300000.0,
+   31400000.0,
+   31500000.0,
+   31600000.0,
+   31700000.0,
+   31800000.0,
+   31900000.0,
+   32000000.0,
+   32100000.0,
+   32200000.0,
+   32300000.0,
+   32400000.0,
+   32500000.0,
+   32600000.0,
+   32700000.0,
+   32800000.0,
+   32900000.0,
+   33000000.0,
+   33100000.0,
+   33200000.0,
+   33300000.0,
+   33400000.0,
+   33500000.0,
+   33600000.0,
+   33700000.0,
+   33800000.0,
+   33900000.0,
+   34000000.0,
+   34100000.0,
+   34200000.0,
+   34300000.0,
+   34400000.0,
+   34500000.0,
+   34700000.0,
+   34800000.0,
+   34900000.0,
+   35000000.0,
+   35100000.0,
+   35200000.0,
+   35300000.0,
+   35400000.0,
+   35500000.0,
+   35600000.0,
+   35700000.0,
+   35800000.0,
+   35900000.0,
+   36000000.0,
+   36100000.0,
+   36200000.0,
+   36300000.0,
+   36400000.0,
+   36500000.0,
+   36600000.0,
+   36700000.0,
+   36800000.0,
+   36900000.0,
+   37000000.0,
+   37100000.0,
+   37200000.0,
+   37300000.0,
+   37400000.0,
+   37500000.0,
+   37600000.0,
+   37700000.0,
+   37800000.0,
+   37900000.0,
+   38000000.0,
+   38100000.0,
+   38200000.0,
+   38300000.0,
+   38400000.0,
+   38500000.0,
+   38600000.0,
+   38700000.0,
+   38800000.0,
+   38900000.0,
+   39000000.0,
+   39100000.0,
+   39200000.0,
+   39300000.0,
+   39400000.0,
+   39500000.0,
+   39600000.0,
+   39700000.0,
+   39900000.0,
+   40000000.0,
+   40100000.0,
+   40200000.0,
+   40300000.0,
+   40400000.0,
+   40500000.0,
+   40600000.0,
+   40700000.0,
+   40800000.0,
+   40900000.0,
+   41000000.0,
+   41100000.0,
+   41200000.0,
+   41300000.0,
+   41400000.0,
+   41500000.0,
+   41600000.0,
+   41700000.0,
+   41800000.0,
+   41900000.0,
+   42000000.0,
+   42100000.0,
+   42200000.0,
+   42300000.0,
+   42400000.0,
+   42500000.0,
+   42600000.0,
+   42700000.0,
+   42800000.0,
+   42900000.0,
+   43000000.0,
+   43100000.0,
+   43200000.0,
+   43300000.0,
+   43400000.0,
+   43500000.0,
+   43600000.0,
+   43700000.0,
+   43800000.0,
+   43900000.0,
+   44000000.0,
+   44100000.0,
+   44200000.0,
+   44300000.0,
+   44400000.0,
+   44500000.0,
+   44600000.0,
+   44700000.0,
+   44800000.0,
+   44900000.0,
+   45100000.0,
+   45200000.0,
+   45300000.0,
+   45400000.0,
+   45500000.0,
+   45600000.0,
+   45700000.0,
+   45800000.0,
+   45900000.0,
+   46000000.0,
+   46100000.0,
+   46200000.0,
+   46300000.0,
+   46400000.0,
+   46500000.0,
+   46600000.0,
+   46700000.0,
+   46800000.0,
+   46900000.0,
+   47000000.0,
+   47100000.0,
+   47200000.0,
+   47300000.0,
+   47400000.0,
+   47500000.0,
+   47600000.0,
+   47700000.0,
+   47800000.0,
+   47900000.0,
+   48000000.0,
+   48100000.0,
+   48200000.0,
+   48300000.0,
+   48400000.0,
+   48500000.0,
+   48600000.0,
+   48700000.0,
+   48800000.0,
+   48900000.0,
+   49000000.0,
+   49100000.0,
+   49200000.0,
+   49300000.0,
+   49400000.0,
+   49500000.0,
+   49600000.0,
+   49700000.0,
+   49800000.0,
+   49900000.0,
+   50000000.0
+  ],
+  "ratio": [
+   490,
+   97
+  ]
+ },
+ "checks": [
+  {
+   "path": "density[0]",
+   "expected": 681.2295,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density_published[0]",
+   "expected": 681.2295,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "100 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density_thomson[0]",
+   "expected": 681.2295,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "100 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density[1]",
+   "expected": 681.33466,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[2]",
+   "expected": 681.43969,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[3]",
+   "expected": 681.54459,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[4]",
+   "expected": 681.64937,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[5]",
+   "expected": 681.75401,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[6]",
+   "expected": 681.85853,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[7]",
+   "expected": 681.96292,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[8]",
+   "expected": 682.06718,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[9]",
+   "expected": 682.17131,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "1000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[10]",
+   "expected": 682.27532,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "1100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[11]",
+   "expected": 682.3792,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "1200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[12]",
+   "expected": 682.48295,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "1300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[13]",
+   "expected": 682.58658,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "1400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[14]",
+   "expected": 682.69008,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "1500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[15]",
+   "expected": 682.79346,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "1600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[16]",
+   "expected": 682.89671,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "1700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[17]",
+   "expected": 682.99984,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "1800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[18]",
+   "expected": 683.10284,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "1900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[19]",
+   "expected": 683.20572,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "2000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[20]",
+   "expected": 683.30847,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "2100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[21]",
+   "expected": 683.41111,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "2200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[22]",
+   "expected": 683.51361,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "2300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[23]",
+   "expected": 683.616,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "2400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[24]",
+   "expected": 683.71826,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "2500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[25]",
+   "expected": 683.8204,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "2600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[26]",
+   "expected": 683.92242,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "2700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[27]",
+   "expected": 684.02432,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "2800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[28]",
+   "expected": 684.12609,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "2900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[29]",
+   "expected": 684.22775,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "3000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[30]",
+   "expected": 684.32928,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "3100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[31]",
+   "expected": 684.43069,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "3200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[32]",
+   "expected": 684.53199,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "3300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[33]",
+   "expected": 684.73421,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "3500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[34]",
+   "expected": 684.83515,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "3600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[35]",
+   "expected": 684.93597,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "3700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[36]",
+   "expected": 685.03666,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "3800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[37]",
+   "expected": 685.13724,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "3900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[38]",
+   "expected": 685.2377,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "4000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[39]",
+   "expected": 685.33805,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "4100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[40]",
+   "expected": 685.43827,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "4200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[41]",
+   "expected": 685.53838,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "4300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[42]",
+   "expected": 685.63837,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "4400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[43]",
+   "expected": 685.73825,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "4500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[44]",
+   "expected": 685.83801,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "4600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[45]",
+   "expected": 685.93765,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "4700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[46]",
+   "expected": 686.03718,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "4800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[47]",
+   "expected": 686.13659,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "4900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[48]",
+   "expected": 686.23589,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density_published[48]",
+   "expected": 686.23589,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density_thomson[48]",
+   "expected": 686.23589,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density[49]",
+   "expected": 686.33507,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[50]",
+   "expected": 686.43414,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[51]",
+   "expected": 686.5331,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[52]",
+   "expected": 686.63194,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[53]",
+   "expected": 686.73066,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[54]",
+   "expected": 686.82927,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[55]",
+   "expected": 686.92777,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[56]",
+   "expected": 687.02616,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[57]",
+   "expected": 687.12444,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "5900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[58]",
+   "expected": 687.2226,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "6000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[59]",
+   "expected": 687.32065,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "6100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[60]",
+   "expected": 687.41859,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "6200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[61]",
+   "expected": 687.51641,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "6300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[62]",
+   "expected": 687.61413,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "6400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[63]",
+   "expected": 687.71173,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "6500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[64]",
+   "expected": 687.80922,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "6600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[65]",
+   "expected": 687.90661,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "6700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[66]",
+   "expected": 688.00388,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "6800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[67]",
+   "expected": 688.10104,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "6900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[68]",
+   "expected": 688.1981,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "7000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[69]",
+   "expected": 688.29504,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "7100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[70]",
+   "expected": 688.39188,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "7200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[71]",
+   "expected": 688.4886,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "7300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[72]",
+   "expected": 688.58522,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "7400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[73]",
+   "expected": 688.68173,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "7500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[74]",
+   "expected": 688.77813,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "7600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[75]",
+   "expected": 688.87442,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "7700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[76]",
+   "expected": 688.97061,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "7800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[77]",
+   "expected": 689.06669,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "7900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[78]",
+   "expected": 689.16266,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "8000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[79]",
+   "expected": 689.25852,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "8100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[80]",
+   "expected": 689.35428,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "8200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[81]",
+   "expected": 689.44993,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "8300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[82]",
+   "expected": 689.54548,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "8400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[83]",
+   "expected": 689.64092,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "8500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[84]",
+   "expected": 689.83148,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "8700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[85]",
+   "expected": 689.92661,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "8800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[86]",
+   "expected": 690.02163,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "8900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[87]",
+   "expected": 690.11654,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "9000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[88]",
+   "expected": 690.21135,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "9100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[89]",
+   "expected": 690.30606,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "9200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[90]",
+   "expected": 690.40066,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "9300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[91]",
+   "expected": 690.49516,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "9400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[92]",
+   "expected": 690.58956,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "9500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[93]",
+   "expected": 690.68385,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "9600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[94]",
+   "expected": 690.77804,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "9700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[95]",
+   "expected": 690.87212,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "9800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[96]",
+   "expected": 690.96611,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "9900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[97]",
+   "expected": 691.05999,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density_published[97]",
+   "expected": 691.05999,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density_thomson[97]",
+   "expected": 691.05999,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density[98]",
+   "expected": 691.15377,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[99]",
+   "expected": 691.24745,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[100]",
+   "expected": 691.34103,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[101]",
+   "expected": 691.4345,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[102]",
+   "expected": 691.52788,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[103]",
+   "expected": 691.62115,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[104]",
+   "expected": 691.71433,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[105]",
+   "expected": 691.8074,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[106]",
+   "expected": 691.90037,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "10900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[107]",
+   "expected": 691.99325,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "11000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[108]",
+   "expected": 692.08602,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "11100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[109]",
+   "expected": 692.1787,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "11200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[110]",
+   "expected": 692.27127,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "11300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[111]",
+   "expected": 692.36375,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "11400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[112]",
+   "expected": 692.45613,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "11500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[113]",
+   "expected": 692.54841,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "11600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[114]",
+   "expected": 692.64059,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "11700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[115]",
+   "expected": 692.73267,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "11800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[116]",
+   "expected": 692.82465,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "11900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[117]",
+   "expected": 692.91654,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "12000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[118]",
+   "expected": 693.00833,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "12100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[119]",
+   "expected": 693.10003,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "12200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[120]",
+   "expected": 693.19162,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "12300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[121]",
+   "expected": 693.28312,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "12400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[122]",
+   "expected": 693.37452,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "12500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[123]",
+   "expected": 693.46583,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "12600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[124]",
+   "expected": 693.55704,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "12700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[125]",
+   "expected": 693.64816,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "12800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[126]",
+   "expected": 693.73917,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "12900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[127]",
+   "expected": 693.8301,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "13000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[128]",
+   "expected": 693.92093,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "13100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[129]",
+   "expected": 694.01166,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "13200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[130]",
+   "expected": 694.1023,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "13300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[131]",
+   "expected": 694.19284,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "13400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[132]",
+   "expected": 694.28329,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "13500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[133]",
+   "expected": 694.37365,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "13600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[134]",
+   "expected": 694.46391,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "13700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[135]",
+   "expected": 694.64415,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "13900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[136]",
+   "expected": 694.73413,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "14000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[137]",
+   "expected": 694.82402,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "14100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[138]",
+   "expected": 694.91381,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "14200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[139]",
+   "expected": 695.00352,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "14300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[140]",
+   "expected": 695.09313,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "14400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[141]",
+   "expected": 695.18264,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "14500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[142]",
+   "expected": 695.27207,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "14600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[143]",
+   "expected": 695.3614,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "14700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[144]",
+   "expected": 695.45064,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "14800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[145]",
+   "expected": 695.53979,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "14900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[146]",
+   "expected": 695.62885,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density_published[146]",
+   "expected": 695.62885,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density_thomson[146]",
+   "expected": 695.62885,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density[147]",
+   "expected": 695.71782,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[148]",
+   "expected": 695.80669,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[149]",
+   "expected": 695.89548,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[150]",
+   "expected": 695.98418,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[151]",
+   "expected": 696.07278,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[152]",
+   "expected": 696.1613,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[153]",
+   "expected": 696.24972,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[154]",
+   "expected": 696.33806,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[155]",
+   "expected": 696.4263,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "15900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[156]",
+   "expected": 696.51446,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "16000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[157]",
+   "expected": 696.60252,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "16100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[158]",
+   "expected": 696.6905,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "16200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[159]",
+   "expected": 696.77839,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "16300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[160]",
+   "expected": 696.86619,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "16400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[161]",
+   "expected": 696.9539,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "16500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[162]",
+   "expected": 697.04153,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "16600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[163]",
+   "expected": 697.12906,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "16700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[164]",
+   "expected": 697.21651,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "16800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[165]",
+   "expected": 697.30387,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "16900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[166]",
+   "expected": 697.39115,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "17000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[167]",
+   "expected": 697.47833,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "17100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[168]",
+   "expected": 697.56543,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "17200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[169]",
+   "expected": 697.65244,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "17300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[170]",
+   "expected": 697.73937,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "17400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[171]",
+   "expected": 697.82621,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "17500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[172]",
+   "expected": 697.91296,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "17600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[173]",
+   "expected": 697.99962,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "17700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[174]",
+   "expected": 698.0862,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "17800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[175]",
+   "expected": 698.1727,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "17900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[176]",
+   "expected": 698.25911,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "18000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[177]",
+   "expected": 698.34543,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "18100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[178]",
+   "expected": 698.43167,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "18200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[179]",
+   "expected": 698.51782,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "18300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[180]",
+   "expected": 698.60389,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "18400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[181]",
+   "expected": 698.68987,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "18500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[182]",
+   "expected": 698.77577,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "18600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[183]",
+   "expected": 698.86158,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "18700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[184]",
+   "expected": 698.94731,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "18800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[185]",
+   "expected": 699.03296,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "18900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[186]",
+   "expected": 699.204,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "19100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[187]",
+   "expected": 699.28939,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "19200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[188]",
+   "expected": 699.3747,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "19300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[189]",
+   "expected": 699.45993,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "19400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[190]",
+   "expected": 699.54508,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "19500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[191]",
+   "expected": 699.63014,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "19600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[192]",
+   "expected": 699.71512,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "19700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[193]",
+   "expected": 699.80002,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "19800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[194]",
+   "expected": 699.88483,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "19900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[195]",
+   "expected": 699.96956,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density_published[195]",
+   "expected": 699.96956,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density_thomson[195]",
+   "expected": 699.96956,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density[196]",
+   "expected": 700.05421,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[197]",
+   "expected": 700.13878,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[198]",
+   "expected": 700.22327,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[199]",
+   "expected": 700.30768,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[200]",
+   "expected": 700.392,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[201]",
+   "expected": 700.47624,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[202]",
+   "expected": 700.56041,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[203]",
+   "expected": 700.64449,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[204]",
+   "expected": 700.72849,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "20900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[205]",
+   "expected": 700.81241,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "21000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[206]",
+   "expected": 700.89625,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "21100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[207]",
+   "expected": 700.98001,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "21200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[208]",
+   "expected": 701.06369,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "21300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[209]",
+   "expected": 701.14729,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "21400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[210]",
+   "expected": 701.23081,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "21500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[211]",
+   "expected": 701.31425,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "21600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[212]",
+   "expected": 701.39761,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "21700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[213]",
+   "expected": 701.48089,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "21800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[214]",
+   "expected": 701.5641,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "21900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[215]",
+   "expected": 701.64722,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "22000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[216]",
+   "expected": 701.73027,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "22100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[217]",
+   "expected": 701.81324,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "22200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[218]",
+   "expected": 701.89612,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "22300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[219]",
+   "expected": 701.97894,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "22400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[220]",
+   "expected": 702.06167,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "22500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[221]",
+   "expected": 702.14432,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "22600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[222]",
+   "expected": 702.2269,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "22700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[223]",
+   "expected": 702.3094,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "22800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[224]",
+   "expected": 702.39182,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "22900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[225]",
+   "expected": 702.47416,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "23000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[226]",
+   "expected": 702.55643,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "23100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[227]",
+   "expected": 702.63862,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "23200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[228]",
+   "expected": 702.72074,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "23300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[229]",
+   "expected": 702.80277,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "23400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[230]",
+   "expected": 702.88473,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "23500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[231]",
+   "expected": 702.96662,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "23600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[232]",
+   "expected": 703.04842,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "23700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[233]",
+   "expected": 703.13016,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "23800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[234]",
+   "expected": 703.21181,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "23900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[235]",
+   "expected": 703.29339,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "24000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[236]",
+   "expected": 703.3749,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "24100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[237]",
+   "expected": 703.53768,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "24300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[238]",
+   "expected": 703.61896,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "24400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[239]",
+   "expected": 703.70016,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "24500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[240]",
+   "expected": 703.78129,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "24600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[241]",
+   "expected": 703.86234,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "24700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[242]",
+   "expected": 703.94332,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "24800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[243]",
+   "expected": 704.02423,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "24900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[244]",
+   "expected": 704.10506,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density_published[244]",
+   "expected": 704.10506,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density_thomson[244]",
+   "expected": 704.10506,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density[245]",
+   "expected": 704.18581,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[246]",
+   "expected": 704.26649,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[247]",
+   "expected": 704.3471,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[248]",
+   "expected": 704.42764,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[249]",
+   "expected": 704.5081,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[250]",
+   "expected": 704.58848,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[251]",
+   "expected": 704.6688,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[252]",
+   "expected": 704.74904,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[253]",
+   "expected": 704.82921,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "25900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[254]",
+   "expected": 704.9093,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "26000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[255]",
+   "expected": 704.98932,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "26100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[256]",
+   "expected": 705.06927,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "26200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[257]",
+   "expected": 705.14915,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "26300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[258]",
+   "expected": 705.22896,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "26400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[259]",
+   "expected": 705.30869,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "26500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[260]",
+   "expected": 705.38835,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "26600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[261]",
+   "expected": 705.46794,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "26700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[262]",
+   "expected": 705.54746,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "26800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[263]",
+   "expected": 705.6269,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "26900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[264]",
+   "expected": 705.70627,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "27000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[265]",
+   "expected": 705.78558,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "27100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[266]",
+   "expected": 705.86481,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "27200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[267]",
+   "expected": 705.94397,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "27300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[268]",
+   "expected": 706.02306,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "27400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[269]",
+   "expected": 706.10208,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "27500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[270]",
+   "expected": 706.18102,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "27600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[271]",
+   "expected": 706.2599,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "27700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[272]",
+   "expected": 706.33871,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "27800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[273]",
+   "expected": 706.41744,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "27900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[274]",
+   "expected": 706.49611,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "28000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[275]",
+   "expected": 706.57471,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "28100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[276]",
+   "expected": 706.65323,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "28200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[277]",
+   "expected": 706.73169,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "28300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[278]",
+   "expected": 706.81008,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "28400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[279]",
+   "expected": 706.8884,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "28500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[280]",
+   "expected": 706.96664,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "28600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[281]",
+   "expected": 707.04482,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "28700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[282]",
+   "expected": 707.12293,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "28800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[283]",
+   "expected": 707.20097,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "28900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[284]",
+   "expected": 707.27895,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "29000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[285]",
+   "expected": 707.35685,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "29100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[286]",
+   "expected": 707.43468,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "29200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[287]",
+   "expected": 707.51245,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "29300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[288]",
+   "expected": 707.66778,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "29500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[289]",
+   "expected": 707.74534,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "29600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[290]",
+   "expected": 707.82283,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "29700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[291]",
+   "expected": 707.90026,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "29800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[292]",
+   "expected": 707.97762,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "29900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[293]",
+   "expected": 708.05491,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density_published[293]",
+   "expected": 708.05491,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density_thomson[293]",
+   "expected": 708.05491,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density[294]",
+   "expected": 708.13213,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[295]",
+   "expected": 708.20929,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[296]",
+   "expected": 708.28638,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[297]",
+   "expected": 708.3634,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[298]",
+   "expected": 708.44035,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[299]",
+   "expected": 708.51724,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[300]",
+   "expected": 708.59406,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[301]",
+   "expected": 708.67082,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[302]",
+   "expected": 708.74751,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "30900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[303]",
+   "expected": 708.82413,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "31000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[304]",
+   "expected": 708.90069,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "31100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[305]",
+   "expected": 708.97717,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "31200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[306]",
+   "expected": 709.0536,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "31300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[307]",
+   "expected": 709.12996,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "31400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[308]",
+   "expected": 709.20625,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "31500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[309]",
+   "expected": 709.28248,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "31600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[310]",
+   "expected": 709.35864,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "31700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[311]",
+   "expected": 709.43473,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "31800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[312]",
+   "expected": 709.51076,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "31900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[313]",
+   "expected": 709.58673,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "32000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[314]",
+   "expected": 709.66263,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "32100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[315]",
+   "expected": 709.73846,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "32200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[316]",
+   "expected": 709.81424,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "32300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[317]",
+   "expected": 709.88994,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "32400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[318]",
+   "expected": 709.96558,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "32500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[319]",
+   "expected": 710.04116,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "32600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[320]",
+   "expected": 710.11667,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "32700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[321]",
+   "expected": 710.19212,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "32800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[322]",
+   "expected": 710.26751,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "32900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[323]",
+   "expected": 710.34283,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "33000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[324]",
+   "expected": 710.41808,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "33100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[325]",
+   "expected": 710.49328,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "33200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[326]",
+   "expected": 710.56841,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "33300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[327]",
+   "expected": 710.64347,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "33400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[328]",
+   "expected": 710.71847,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "33500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[329]",
+   "expected": 710.79341,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "33600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[330]",
+   "expected": 710.86829,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "33700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[331]",
+   "expected": 710.9431,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "33800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[332]",
+   "expected": 711.01785,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "33900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[333]",
+   "expected": 711.09254,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "34000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[334]",
+   "expected": 711.16717,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "34100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[335]",
+   "expected": 711.24173,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "34200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[336]",
+   "expected": 711.31623,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "34300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[337]",
+   "expected": 711.39066,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "34400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[338]",
+   "expected": 711.46504,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "34500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[339]",
+   "expected": 711.6136,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "34700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[340]",
+   "expected": 711.68779,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "34800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[341]",
+   "expected": 711.76192,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "34900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[342]",
+   "expected": 711.83598,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density_published[342]",
+   "expected": 711.83598,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density_thomson[342]",
+   "expected": 711.83598,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density[343]",
+   "expected": 711.90999,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[344]",
+   "expected": 711.98393,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[345]",
+   "expected": 712.05781,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[346]",
+   "expected": 712.13163,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[347]",
+   "expected": 712.20539,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[348]",
+   "expected": 712.27909,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[349]",
+   "expected": 712.35272,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[350]",
+   "expected": 712.4263,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[351]",
+   "expected": 712.49981,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "35900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[352]",
+   "expected": 712.57327,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "36000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[353]",
+   "expected": 712.64666,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "36100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[354]",
+   "expected": 712.72,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "36200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[355]",
+   "expected": 712.79327,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "36300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[356]",
+   "expected": 712.86648,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "36400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[357]",
+   "expected": 712.93963,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "36500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[358]",
+   "expected": 713.01273,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "36600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[359]",
+   "expected": 713.08576,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "36700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[360]",
+   "expected": 713.15873,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "36800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[361]",
+   "expected": 713.23165,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "36900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[362]",
+   "expected": 713.3045,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "37000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[363]",
+   "expected": 713.37729,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "37100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[364]",
+   "expected": 713.45003,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "37200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[365]",
+   "expected": 713.5227,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "37300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[366]",
+   "expected": 713.59532,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "37400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[367]",
+   "expected": 713.66788,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "37500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[368]",
+   "expected": 713.74038,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "37600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[369]",
+   "expected": 713.81282,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "37700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[370]",
+   "expected": 713.8852,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "37800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[371]",
+   "expected": 713.95752,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "37900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[372]",
+   "expected": 714.02978,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "38000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[373]",
+   "expected": 714.10199,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "38100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[374]",
+   "expected": 714.17413,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "38200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[375]",
+   "expected": 714.24622,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "38300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[376]",
+   "expected": 714.31825,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "38400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[377]",
+   "expected": 714.39022,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "38500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[378]",
+   "expected": 714.46214,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "38600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[379]",
+   "expected": 714.53399,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "38700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[380]",
+   "expected": 714.60579,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "38800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[381]",
+   "expected": 714.67753,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "38900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[382]",
+   "expected": 714.74922,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "39000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[383]",
+   "expected": 714.82084,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "39100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[384]",
+   "expected": 714.89241,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "39200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[385]",
+   "expected": 714.96392,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "39300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[386]",
+   "expected": 715.03538,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "39400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[387]",
+   "expected": 715.10677,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "39500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[388]",
+   "expected": 715.17811,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "39600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[389]",
+   "expected": 715.2494,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "39700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[390]",
+   "expected": 715.39179,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "39900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[391]",
+   "expected": 715.46291,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density_published[391]",
+   "expected": 715.46291,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density_thomson[391]",
+   "expected": 715.46291,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density[392]",
+   "expected": 715.53396,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[393]",
+   "expected": 715.60496,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[394]",
+   "expected": 715.67591,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[395]",
+   "expected": 715.7468,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[396]",
+   "expected": 715.81763,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[397]",
+   "expected": 715.8884,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[398]",
+   "expected": 715.95912,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[399]",
+   "expected": 716.02979,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[400]",
+   "expected": 716.10039,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "40900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[401]",
+   "expected": 716.17095,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "41000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[402]",
+   "expected": 716.24144,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "41100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[403]",
+   "expected": 716.31188,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "41200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[404]",
+   "expected": 716.38227,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "41300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[405]",
+   "expected": 716.4526,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "41400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[406]",
+   "expected": 716.52288,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "41500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[407]",
+   "expected": 716.5931,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "41600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[408]",
+   "expected": 716.66326,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "41700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[409]",
+   "expected": 716.73337,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "41800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[410]",
+   "expected": 716.80343,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "41900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[411]",
+   "expected": 716.87343,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "42000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[412]",
+   "expected": 716.94338,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "42100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[413]",
+   "expected": 717.01327,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "42200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[414]",
+   "expected": 717.0831,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "42300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[415]",
+   "expected": 717.15289,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "42400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[416]",
+   "expected": 717.22262,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "42500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[417]",
+   "expected": 717.29229,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "42600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[418]",
+   "expected": 717.36191,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "42700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[419]",
+   "expected": 717.43148,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "42800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[420]",
+   "expected": 717.50099,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "42900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[421]",
+   "expected": 717.57045,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "43000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[422]",
+   "expected": 717.63985,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "43100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[423]",
+   "expected": 717.7092,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "43200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[424]",
+   "expected": 717.7785,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "43300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[425]",
+   "expected": 717.84775,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "43400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[426]",
+   "expected": 717.91694,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "43500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[427]",
+   "expected": 717.98607,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "43600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[428]",
+   "expected": 718.05516,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "43700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[429]",
+   "expected": 718.12419,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "43800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[430]",
+   "expected": 718.19317,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "43900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[431]",
+   "expected": 718.26209,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "44000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[432]",
+   "expected": 718.33096,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "44100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[433]",
+   "expected": 718.39978,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "44200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[434]",
+   "expected": 718.46855,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "44300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[435]",
+   "expected": 718.53726,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "44400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[436]",
+   "expected": 718.60593,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "44500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[437]",
+   "expected": 718.67453,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "44600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[438]",
+   "expected": 718.74309,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "44700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[439]",
+   "expected": 718.8116,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "44800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[440]",
+   "expected": 718.88005,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "44900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[441]",
+   "expected": 719.0168,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "45100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[442]",
+   "expected": 719.08509,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "45200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[443]",
+   "expected": 719.15334,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "45300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[444]",
+   "expected": 719.22153,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "45400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[445]",
+   "expected": 719.28967,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "45500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[446]",
+   "expected": 719.35776,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "45600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[447]",
+   "expected": 719.4258,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "45700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[448]",
+   "expected": 719.49378,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "45800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[449]",
+   "expected": 719.56172,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "45900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[450]",
+   "expected": 719.6296,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "46000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[451]",
+   "expected": 719.69743,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "46100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[452]",
+   "expected": 719.76522,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "46200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[453]",
+   "expected": 719.83295,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "46300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[454]",
+   "expected": 719.90063,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "46400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[455]",
+   "expected": 719.96825,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "46500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[456]",
+   "expected": 720.03583,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "46600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[457]",
+   "expected": 720.10336,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "46700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[458]",
+   "expected": 720.17084,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "46800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[459]",
+   "expected": 720.23826,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "46900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[460]",
+   "expected": 720.30564,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "47000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[461]",
+   "expected": 720.37296,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "47100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[462]",
+   "expected": 720.44024,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "47200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[463]",
+   "expected": 720.50746,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "47300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[464]",
+   "expected": 720.57464,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "47400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[465]",
+   "expected": 720.64176,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "47500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[466]",
+   "expected": 720.70884,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "47600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[467]",
+   "expected": 720.77586,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "47700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[468]",
+   "expected": 720.84283,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "47800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[469]",
+   "expected": 720.90976,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "47900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[470]",
+   "expected": 720.97663,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "48000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[471]",
+   "expected": 721.04346,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "48100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[472]",
+   "expected": 721.11024,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "48200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[473]",
+   "expected": 721.17696,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "48300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[474]",
+   "expected": 721.24364,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "48400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[475]",
+   "expected": 721.31027,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "48500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[476]",
+   "expected": 721.37685,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "48600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[477]",
+   "expected": 721.44338,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "48700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[478]",
+   "expected": 721.50986,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "48800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[479]",
+   "expected": 721.57629,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "48900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[480]",
+   "expected": 721.64267,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "49000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[481]",
+   "expected": 721.70901,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "49100 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[482]",
+   "expected": 721.77529,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "49200 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[483]",
+   "expected": 721.84153,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "49300 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[484]",
+   "expected": 721.90772,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "49400 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[485]",
+   "expected": 721.97386,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "49500 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[486]",
+   "expected": 722.03995,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "49600 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[487]",
+   "expected": 722.10599,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "49700 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[488]",
+   "expected": 722.17198,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "49800 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[489]",
+   "expected": 722.23793,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "49900 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density[490]",
+   "expected": 722.30383,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "50000 kPa; owner's ruling: 0.05 kg/m3 (D65, R11)"
+  },
+  {
+   "path": "density_published[490]",
+   "expected": 722.30383,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "50000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density_thomson[490]",
+   "expected": 722.30383,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "50000 kPa; an option, reported against HYSYS, not asserted (D65)"
+  },
+  {
+   "path": "density_ratio",
+   "expected": 1.045211472885299,
+   "tol": {
+    "abs": 5e-05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11)",
+   "tolReason": "rho(50 MPa) / rho(10 MPa), independent of the saturated density and Ps; owner's ruling 5e-5"
+  }
+ ]
+}

@@ -47,6 +47,20 @@ source = "coolprop"
 grade = "verified"
 note = "CoolProp 8.0.0, fluid n-Nonane (EOS Lemmon-JCED-2006)"
 
+[hf_ig_298_hysys]
+value = -229190.0
+unit = "kJ/kgmole"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS parity value (D27, D66), HYSYS V15 readout, batch 2 (R7), n-Nonane, hysys-archive-batch2.csv row 1286"
+
+[s_ig_datum_hysys]
+value = 320.2768674262968
+unit = "J/mol/K"
+source = "owner-hysys-v15-batch2"
+grade = "single source"
+note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), derived from HYSYS V15 batch 2 R7 coefficients of n-Nonane by the D28 formula (D66), checked against R8"
+
 [costald_vstar]
 value = 0.5529
 unit = "L/mol"

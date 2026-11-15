@@ -62,3 +62,11 @@ licence_class = "owner-exception"
 licence = "owner-approved exception, DECISIONS D26, D27, D31; only the pairs the build whitelists"
 obtained = "validation/hysys/2026-11-13-batch1/raw/batch1-filled.csv"
 accessed = "2026-11-13"
+
+[sources.owner-hysys-v15-batch2]
+citation = "HYSYS V15 readout, batch 2 (R7): Aspen HYSYS V15 component views read by the owner, 2026-11-15 (validation/hysys/2026-11-15-batch2); entropy datums derived from the R7 coefficients (D66), checked against R8"
+kind = "owner-readout"
+licence_class = "owner-exception"
+licence = "owner-approved exception, DECISIONS D27, D31, D66 item 4; only the pairs the build whitelists"
+obtained = "validation/hysys/2026-11-15-batch2/raw/hysys-archive-batch2.csv"
+accessed = "2026-11-15"

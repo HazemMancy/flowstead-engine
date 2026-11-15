@@ -74,13 +74,13 @@ fn non_blocking_and_awaiting_checks_do_not_fail_the_run() {
 
 #[test]
 fn a_planned_target_is_not_run_and_a_missing_path_is_an_error() {
-    let planned = vp_case("1.0", true, "").replace("components.vapour_pressure", "flash.p_vf");
+    let planned = vp_case("1.0", true, "").replace("components.vapour_pressure", "flash.envelope");
     let missing = vp_case("1.0", true, "")
         .replace("psat(300 K)", "psat(301 K)")
         .replace("V007", "V009");
     let dir = fixture("planned", &[("V007-a.json", &planned), ("V009-b.json", &missing)]);
     let r = run(&case::load(&dir, &dir).unwrap());
-    assert_eq!(r[0].outcome, Outcome::NotRun { task: "M3-4" });
+    assert_eq!(r[0].outcome, Outcome::NotRun { task: "M3-5" });
     assert!(matches!(r[1].outcome, Outcome::Error(_)));
     assert_eq!(blocking_failures(&r), 1);
 }
@@ -117,4 +117,54 @@ fn the_repository_cases_pass() {
     let cases = case::load(&root, &root.join("validation").join("cases")).unwrap_or_else(|e| panic!("{:?}", e.0));
     let r = run(&cases);
     assert_eq!(blocking_failures(&r), 0);
+}
+
+/// V039 (R11, D65 as ruled): the residual of the default COSTALD pressure correction against HYSYS, reported (the
+/// owner's ruling: report, do not tune); the case files assert each point to 0.05 kg/m3.
+#[test]
+fn v039_residual_report() {
+    for f in [
+        "V039-case-a-n-heptane.json",
+        "V039-case-b-n-butane-n-heptane-n-decane.json",
+    ] {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../validation/cases/m3")
+            .join(f);
+        let case: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let fs_validation::targets::Run::Ran(out) =
+            fs_validation::targets::run("thermo.compressed_liquid", &case["input"])
+        else {
+            panic!("{f}: did not run");
+        };
+        let p = case["input"]["pressures"].as_array().unwrap();
+        let (mut worst, mut at, mut sum) = (0.0_f64, 0.0, 0.0);
+        let mut n = 0;
+        for c in case["checks"].as_array().unwrap() {
+            let path = c["path"].as_str().unwrap();
+            let Some(k) = path.strip_prefix("density[").and_then(|s| s.strip_suffix(']')) else {
+                continue;
+            };
+            let k: usize = k.parse().unwrap();
+            let d = out[path] - c["expected"].as_f64().unwrap();
+            if [10e6, 50e6].contains(&p[k].as_f64().unwrap()) {
+                println!(
+                    "{f} {:.0} kPa: engine - HYSYS {d:+.4} kg/m3",
+                    p[k].as_f64().unwrap() / 1e3
+                );
+            }
+            if d.abs() > worst.abs() {
+                (worst, at) = (d, p[k].as_f64().unwrap());
+            }
+            sum += d;
+            n += 1;
+        }
+        println!(
+            "{f}: bubble pressure {:.3} kPa; {n} points, mean {:+.4}, largest {worst:+.4} kg/m3 at {:.0} kPa; ratio {:.6}",
+            out["p_bubble"] / 1e3,
+            sum / n as f64,
+            at / 1e3,
+            out["density_ratio"]
+        );
+        assert!(worst.abs() < 0.05);
+    }
 }

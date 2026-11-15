@@ -1,0 +1,93 @@
+{
+  "id": "V029",
+  "part": "5 K below the dew point, n-decane 0.0001",
+  "title": "The same gas 5 K below its dew point: the PT flash returns the tiny liquid amount",
+  "milestone": 3,
+  "target": "flash.pt",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Nitrogen",
+        "tc": 126.192,
+        "pc": 3395800.0,
+        "omega": 0.0372,
+        "molarMass": 28.0134
+      },
+      {
+        "name": "Carbon dioxide",
+        "tc": 304.1282,
+        "pc": 7377300.0,
+        "omega": 0.22394,
+        "molarMass": 44.0098
+      },
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      },
+      {
+        "name": "Ethane",
+        "tc": 305.322,
+        "pc": 4872200.0,
+        "omega": 0.0995,
+        "molarMass": 30.069
+      },
+      {
+        "name": "Propane",
+        "tc": 369.89,
+        "pc": 4251200.0,
+        "omega": 0.1521,
+        "molarMass": 44.0956
+      },
+      {
+        "name": "N-decane",
+        "tc": 617.7,
+        "pc": 2103000.0,
+        "omega": 0.4884,
+        "molarMass": 142.2817
+      }
+    ],
+    "composition": [
+      0.009999000000000001,
+      0.019998000000000002,
+      0.879912,
+      0.059994,
+      0.029997,
+      0.0001
+    ],
+    "state": {
+      "t": 281.10211,
+      "p": 2000000.0
+    }
+  },
+  "checks": [
+    {
+      "path": "n_phases",
+      "expected": 2,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "a count"
+    },
+    {
+      "path": "liquid_fraction",
+      "expected": 3.913e-05,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "1 % relative: the reference prints 4 figures"
+    }
+  ]
+}

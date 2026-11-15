@@ -27,6 +27,8 @@ C = {  # the constants of cubic_reference.py: Tc K, Pc Pa, omega, M kg/kmol
     "Propane": (369.89, 4.2512e6, 0.1521, 44.0956),
     "Carbon dioxide": (304.1282, 7.3773e6, 0.22394, 44.0098),
     "N-butane": (425.125, 3.796e6, 0.201, 58.1222),
+    "Nitrogen": (126.192, 3.3958e6, 0.0372, 28.0134),
+    "N-decane": (617.7, 2.103e6, 0.4884, 142.2817),
 }
 
 
@@ -174,12 +176,11 @@ def v024():
               h("molar_mass", 19.55, 0.01), h("h", -82180.0, 10.0), h("s", 145.6, 0.1), h("cp", 50.12, 0.01),
               # task M3-7: liquid by COSTALD with HYSYS's V* and omega_SRK, and the stream (THERMO-DESIGN 4.2)
               h("density_costald_sat_l", 471.3, 0.1), h("molar_density_costald_sat_l", 15150.0, 10.0),
-              # the engine's compressed-liquid COSTALD (Thomson et al. 1982) is 1.1 % above HYSYS here (D64):
-              # HYSYS's own pressure correction differs; reported, not blocking
-              dict(h("density_costald_l", 471.3, 0.1), blocking=False,
-                   tolReason=why + "; compressed COSTALD: HYSYS's pressure correction differs (D64)"),
-              dict(h("molar_density_costald_l", 15150.0, 10.0), blocking=False,
-                   tolReason=why + "; compressed COSTALD: HYSYS's pressure correction differs (D64)"),
+              # default COSTALD (D65): the equilibrium liquid is at its bubble pressure, so no pressure correction
+              h("density_costald_l", 471.3, 0.1), h("molar_density_costald_l", 15150.0, 10.0),
+              # the Thomson et al. 1982 option, with its generalized Ps: 1.1 % above HYSYS here (D64, D65)
+              dict(h("density_thomson_l", 471.3, 0.1), blocking=False,
+                   tolReason=why + "; Thomson 1982 option with its generalized saturation pressure (D64, D65)"),
               h("density", 40.20, 0.01), h("molar_density", 2056.0, 1.0)]
     write("V024-run1-hysys-flash.json",
           {"id": "V024", "part": "run 1",
@@ -221,8 +222,41 @@ def v024():
            "checks": checks2})
 
 
+def v029():
+    """V029 (VALIDATION, task M3-4): dew temperatures at 2.0 MPa of V018's lean gas with traces of n-decane, PR,
+    k_ij = 0; the reference script's dew_t (bisection with a converged incipient liquid at each T)."""
+    names = ["Nitrogen", "Carbon dioxide", "Methane", "Ethane", "Propane", "N-decane"]
+    z0 = [0.01, 0.02, 0.88, 0.06, 0.03]
+    rows = [(0.0, 219.984484, None, None), (1e-6, 236.025610, 0.38188688, 1.827e-6),
+            (1e-5, 256.965470, 0.62283977, 6.539e-6), (1e-4, 286.102110, 0.77116497, 3.913e-5)]
+    for dec, t, x10, liq in rows:
+        z = [v * (1 - dec) for v in z0] + [dec]
+        tag = "0" if dec == 0 else f"{dec:.0e}".replace("-0", "-")
+        checks = [exact("t", t, 1e-4, reason="dew temperature as printed by the reference script (6 decimals)")]
+        if x10 is not None:
+            checks.append(exact("x[5]", x10, 1e-6, reason="first-drop n-decane as printed (8 decimals)"))
+        write(f"V029-dew-decane-{tag}.json",
+              {"id": "V029", "part": f"dew point, n-decane {dec:g}",
+               "title": f"Lean gas of V018 with {dec:g} n-decane, PR, 2.0 MPa: dew temperature (flash at vapour fraction 1)",
+               "milestone": 3, "target": "flash.p_vf",
+               "input": {"model": {"eos": "PR", "kij": []}, "components": [comp(n) for n in names], "composition": z,
+                         "state": {"t": 250.0, "p": 2.0e6}, "vf": 1.0},
+               "checks": checks})
+        if liq is not None:
+            write(f"V029-below-dew-decane-{tag}.json",
+                  {"id": "V029", "part": f"5 K below the dew point, n-decane {dec:g}",
+                   "title": f"The same gas 5 K below its dew point: the PT flash returns the tiny liquid amount",
+                   "milestone": 3, "target": "flash.pt",
+                   "input": {"model": {"eos": "PR", "kij": []}, "components": [comp(n) for n in names],
+                             "composition": z, "state": {"t": t - 5.0, "p": 2.0e6}},
+                   "checks": [exact("n_phases", 2, 0.0, reason="a count"),
+                              exact("liquid_fraction", liq, 0.01, rel=True,
+                                    reason="1 % relative: the reference prints 4 figures")]})
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     saturation()
     flashes()
     v024()
+    v029()

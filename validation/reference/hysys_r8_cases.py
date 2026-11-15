@@ -5,7 +5,7 @@ Not part of the engine. Standard library only. Inputs, all committed:
   validation/hysys/2026-11-15-batch2/r8-subset.csv            (the documented subset, hysys_r8_subset.py)
   validation/hysys/2026-11-15-batch2/raw/hysys-batch2-R8-phase-boundary.csv
   validation/hysys/2026-11-15-batch2/raw/hysys-archive-batch2.csv   (R7: HYSYS's constants and polynomial)
-  data/components.csv                                           (which compounds the engine's database has)
+  data/compounds/*.toml                                         (which compounds the engine's database has)
 
 Run 1, one file per component (target thermo.hysys_pure_grid): HYSYS's own Tc, Pc, omega, MW, ideal-gas
 polynomial and Enthalpy Basis Offset as inputs (R134a and SO2: the basis-rule offsets, D62). Rules of the
@@ -153,7 +153,11 @@ def slug(s):
 
 def main():
     k7, b = r7(), boundary()
-    db = {r["name"].lower() for r in csv.DictReader(open(os.path.join(ROOT, "data", "components.csv"), encoding="utf-8"))}
+    db = set()  # compounds the engine's database has (a compound file exists: required constants present)
+    for f in os.listdir(os.path.join(ROOT, "data", "compounds")):
+        m = re.search(r'^name = "(.*)"$', open(os.path.join(ROOT, "data", "compounds", f), encoding="utf-8").read(), re.M)
+        if m:
+            db.add(m.group(1).lower())
     grid = {}
     for r in csv.DictReader(open(os.path.join(B2, "r8-subset.csv"), encoding="utf-8")):
         grid.setdefault(r["HYSYS name (R7)"], []).append(r)
