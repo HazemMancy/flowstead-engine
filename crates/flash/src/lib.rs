@@ -6,12 +6,14 @@
 //! flash result ([`stream`], task M3-7); the PT flash ([`pt`], M3-3); phase
 //! stability analysis ([`stability`], task M3-2); the Rachford-Rice equation ([`rachford_rice`], task M3-1).
 
+pub mod ph;
 pub mod pt;
 pub mod rachford_rice;
 pub mod saturation;
 pub mod stability;
 pub mod stream;
 
+pub use ph::{EnergyFlash, EnergyFlashOptions, EnergyRoute, EnergySpec, flash_energy_of, flash_ph, flash_ps};
 pub use pt::{FlashDiagnostics, FlashOptions, FlashPhase, PtFlash, PureSaturation, Route, flash_pt, pure_saturation};
 pub use rachford_rice::{
     Formulation, RachfordRice, RachfordRiceOptions, RachfordRiceSolution, rachford_rice, rachford_rice_f,

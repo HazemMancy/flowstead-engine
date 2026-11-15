@@ -4,9 +4,9 @@
 //!
 //! Design: docs/ARCHITECTURE.md sections 4.9, 5, 6. Built so far (task M3-7, D64): a minimal `solve` that
 //! calculates feed material streams specified by temperature and pressure (PT flash and stream properties) with
-//! Peng-Robinson or SRK. Every other object is reported, per object, as not solvable by this build and why; the
-//! flowsheet solver and the unit operations arrive with milestone 6, flashes on other specifications with M3-4 and
-//! M3-6.
+//! Peng-Robinson or SRK. Task M3-6 (D71) adds the valve: a valve fed by a solved stream gives its outlet stream
+//! by a PH flash at the outlet pressure (isenthalpic). Every other object is reported, per object, as not solvable
+//! by this build and why; the flowsheet solver and the other unit operations arrive with milestone 6.
 
 pub mod contract;
 
@@ -15,7 +15,7 @@ use contract::{
     SolveResult, SolveStatus, SolverMessage,
 };
 use fs_components::{ComponentSet, Database};
-use fs_flash::{FlashOptions, StreamProps, flash_pt, stream_props};
+use fs_flash::{EnergyFlashOptions, FlashOptions, StreamProps, flash_ph, flash_pt, stream_props};
 use fs_thermo::ideal::Basis;
 use fs_thermo::{CubicConstants, CubicEos, CubicPackage, EosConfig, EosFamily, LiquidDensityMethod, PhaseLabel, Prop};
 use std::collections::BTreeMap;
@@ -213,22 +213,68 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
     let mut messages: Vec<SolverMessage> = info.into_iter().map(|t| message(MessageLevel::Info, t, None)).collect();
     let fed: std::collections::BTreeSet<&str> = fs.connections.iter().map(|c| c.to_object.as_str()).collect();
     let mut objects = BTreeMap::new();
+    let mut solved: BTreeMap<String, Solved> = BTreeMap::new();
     for o in &fs.objects {
+        if o.kind == "material_stream" && !fed.contains(o.id.as_str()) {
+            let (r, st) = feed_stream(&model, o, &mut messages);
+            if let Some(st) = st {
+                solved.insert(o.id.clone(), st);
+            }
+            objects.insert(o.id.clone(), r);
+        }
+    }
+    // Valves in sequence: each one whose inlet stream is solved (a chain of valves resolves in as many passes).
+    for _ in 0..fs.objects.len() {
+        let mut progress = false;
+        for o in &fs.objects {
+            if o.kind != "valve" || objects.contains_key(&o.id) {
+                continue;
+            }
+            let inlet = fs
+                .connections
+                .iter()
+                .find(|c| c.to_object == o.id)
+                .map(|c| c.from_object.as_str());
+            let Some(feed) = inlet.and_then(|i| solved.get(i)) else {
+                continue;
+            };
+            let outlet = fs
+                .connections
+                .iter()
+                .find(|c| c.from_object == o.id)
+                .map(|c| c.to_object.clone());
+            let (r, out) = valve(&model, o, feed);
+            if let (Some(id), Some((sr, st))) = (outlet, out) {
+                objects.insert(id.clone(), sr);
+                solved.insert(id, st);
+            }
+            objects.insert(o.id.clone(), r);
+            progress = true;
+        }
+        if !progress {
+            break;
+        }
+    }
+    for o in &fs.objects {
+        if objects.contains_key(&o.id) {
+            continue;
+        }
         let r = match o.kind.as_str() {
-            "material_stream" if fed.contains(o.id.as_str()) => not_solved(
-                "calculated by the unit upstream of it; unit operations are not solved by this build yet \
-                 (milestone 6)",
+            "material_stream" => not_solved(
+                "calculated by the unit upstream of it; that unit is not solved by this build yet (milestone 6)",
             ),
-            "material_stream" => feed_stream(&model, o, &mut messages),
-            "valve" => not_solved("the valve needs the PH flash (task M3-6) and the flowsheet solver (milestone 6)"),
+            "valve" => not_solved("the valve's inlet stream is not solved"),
             k => not_solved(&format!("'{k}' is not solved by this build yet (milestone 6)")),
         };
-        if r.status != ObjectStatus::Solved
+        objects.insert(o.id.clone(), r);
+    }
+    for o in &fs.objects {
+        if let Some(r) = objects.get(&o.id)
+            && r.status != ObjectStatus::Solved
             && let Some(e) = &r.error
         {
             messages.push(message(MessageLevel::Warning, e.clone(), Some(&o.id)));
         }
-        objects.insert(o.id.clone(), r);
     }
     let all = objects.values().all(|r| r.status == ObjectStatus::Solved);
     SolveResult {
@@ -292,15 +338,77 @@ fn composition(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
     Ok(z.into_iter().map(|x| x / sum).collect())
 }
 
-fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) -> ObjectResult {
+/// A solved material stream as a unit downstream needs it: composition, pressure, molar enthalpy, molar flow.
+struct Solved {
+    z: Vec<f64>,
+    p: f64,
+    h: f64,
+    flow: Option<f64>,
+}
+
+/// An isenthalpic valve (D71): outlet pressure from `outletPressure` or `pressureDrop`; the outlet stream by a PH
+/// flash at that pressure with the inlet's composition and molar enthalpy; the molar flow is conserved.
+fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(ObjectResult, Solved)>) {
+    let spec = |k: &str| o.specs.get(k).map(|s| s.si);
+    let p_out = match (spec("outletPressure"), spec("pressureDrop")) {
+        (Some(p), _) => p,
+        (None, Some(dp)) => feed.p - dp,
+        (None, None) => {
+            return (
+                object_error("the valve needs outletPressure or pressureDrop".into()),
+                None,
+            );
+        }
+    };
+    if !(p_out.is_finite() && p_out > 0.0 && p_out <= feed.p) {
+        return (
+            object_error(format!(
+                "outlet pressure {p_out} Pa is not between 0 and the inlet's {} Pa",
+                feed.p
+            )),
+            None,
+        );
+    }
+    let e = match flash_ph(&model.pkg, p_out, feed.h, &feed.z, &EnergyFlashOptions::default()) {
+        Ok(e) => e,
+        Err(e) => return (object_error(format!("PH flash: {e}")), None),
+    };
+    let sp = match stream_props(&model.pkg, &e.flash) {
+        Ok(s) => s,
+        Err(e) => return (object_error(format!("stream properties: {e}")), None),
+    };
+    let mut props = BTreeMap::new();
+    props.insert("outletPressure".into(), p_out);
+    props.insert("pressureDrop".into(), feed.p - p_out);
+    let vr = ObjectResult {
+        status: ObjectStatus::Solved,
+        error: None,
+        properties: props,
+        phases: None,
+        reasons: BTreeMap::new(),
+    };
+    let out = stream_result(model, &sp, &feed.z, feed.flow);
+    let st = Solved {
+        z: feed.z.clone(),
+        p: p_out,
+        h: sp.overall.h,
+        flow: feed.flow,
+    };
+    (vr, Some((out, st)))
+}
+
+fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) -> (ObjectResult, Option<Solved>) {
     let spec = |k: &str| o.specs.get(k).map(|s| s.si);
     let (Some(t), Some(p)) = (spec("temperature"), spec("pressure")) else {
         let given: Vec<&str> = o.specs.keys().map(String::as_str).collect();
-        return object_error(format!(
-            "this build solves feed streams specified by temperature and pressure; given: {} (vapour fraction: \
-             task M3-4; enthalpy or entropy: task M3-6)",
-            given.join(", ")
-        ));
+        return (
+            object_error(format!(
+                "this build solves feed streams specified by temperature and pressure; given: {} (vapour fraction, \
+                 enthalpy or entropy specifications in solve: not yet)",
+                given.join(", ")
+            )),
+            None,
+        );
     };
     for k in ["vapourFraction", "massEnthalpy", "massEntropy"] {
         if o.specs.contains_key(k) {
@@ -313,15 +421,15 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
     }
     let z = match composition(model, o, messages) {
         Ok(z) => z,
-        Err(e) => return object_error(e),
+        Err(e) => return (object_error(e), None),
     };
     let r = match flash_pt(&model.pkg.eos, t, p, &z, &FlashOptions::default()) {
         Ok(r) => r,
-        Err(e) => return object_error(format!("PT flash: {e}")),
+        Err(e) => return (object_error(format!("PT flash: {e}")), None),
     };
     let sp = match stream_props(&model.pkg, &r) {
         Ok(s) => s,
-        Err(e) => return object_error(format!("stream properties: {e}")),
+        Err(e) => return (object_error(format!("stream properties: {e}")), None),
     };
     for n in &sp.notes {
         messages.push(message(MessageLevel::Info, n.clone(), Some(&o.id)));
@@ -340,7 +448,13 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
         }
         (None, None) => None,
     };
-    stream_result(model, &sp, &z, flow)
+    let st = Solved {
+        z: z.clone(),
+        p,
+        h: sp.overall.h,
+        flow,
+    };
+    (stream_result(model, &sp, &z, flow), Some(st))
 }
 
 fn reason(code: ReasonCode, text: &str) -> Reason {

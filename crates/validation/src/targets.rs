@@ -46,16 +46,13 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("flash.stream", flash_stream),
     ("flash.p_vf", flash_p_vf),
     ("flash.t_vf", flash_t_vf),
+    ("flash.ph", flash_ph),
+    ("flash.ps", flash_ps),
     ("flash.pure_saturation", flash_pure_saturation),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
-const PLANNED: &[(&str, &str)] = &[
-    ("flash.envelope", "M3-5"),
-    ("flash.ph", "M3-6"),
-    ("flash.ps", "M3-6"),
-    ("api.solve", "M3-7"),
-];
+const PLANNED: &[(&str, &str)] = &[("flash.envelope", "M3-5"), ("api.solve", "M3-7")];
 
 pub fn is_known(target: &str) -> bool {
     RUNNABLE.iter().any(|(t, _)| *t == target) || PLANNED.iter().any(|(t, _)| *t == target)
@@ -781,6 +778,86 @@ fn flash_p_vf(input: &Value) -> Result<Outputs, String> {
 
 fn flash_t_vf(input: &Value) -> Result<Outputs, String> {
     vf_flash(input, false)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EnergyInput {
+    model: CubicModel,
+    components: Vec<CaseComponent>,
+    composition: Vec<f64>,
+    /// The state whose enthalpy (or entropy) is the specification.
+    from: State,
+    /// Pressure of the PH / PS flash, Pa.
+    p: f64,
+}
+
+/// THERMO-DESIGN 8.5 (task M3-6): the overall molar enthalpy (PH) or entropy (PS) of the PT flash at `from` is
+/// the specification of a flash at `p`. Outputs: `t` (K) and `vf` of the result, `spec` and `d_spec` (result
+/// minus specification; J/mol or J/(mol K)), `vf_from` (vapour fraction at `from`), `dt` = t - from.t, `dvf` =
+/// vf - vf_from, and `route_vf` (1 when the vapour fraction was solved across a jump). Database compounds (the
+/// ideal-gas part and the formation basis come from the database).
+fn energy_flash(input: &Value, entropy: bool) -> Result<Outputs, String> {
+    let inp: EnergyInput = parse(input)?;
+    let b = build(&CubicInput {
+        model: inp.model,
+        components: inp.components,
+        composition: inp.composition.clone(),
+        state: State {
+            t: inp.from.t,
+            p: inp.from.p,
+        },
+        root: None,
+        cp0: None,
+    })?;
+    let set = b.set.ok_or("flash.ph / flash.ps need database compounds")?;
+    let pkg = fs_thermo::CubicPackage::new(set, b.eos, Basis::default());
+    let z = &inp.composition;
+    let r0 = fs_flash::flash_pt(&pkg.eos, inp.from.t, inp.from.p, z, &fs_flash::FlashOptions::default())
+        .map_err(|e| e.to_string())?;
+    let which = |v| {
+        if entropy {
+            fs_flash::EnergySpec::Entropy(v)
+        } else {
+            fs_flash::EnergySpec::Enthalpy(v)
+        }
+    };
+    let (spec, _) = fs_flash::flash_energy_of(&pkg, &r0, which(0.0)).map_err(|e| e.to_string())?;
+    let o = fs_flash::EnergyFlashOptions::default();
+    let e = if entropy {
+        fs_flash::flash_ps(&pkg, inp.p, spec, z, &o)
+    } else {
+        fs_flash::flash_ph(&pkg, inp.p, spec, z, &o)
+    }
+    .map_err(|e| e.to_string())?;
+    let vf = |r: &fs_flash::PtFlash| -> f64 {
+        r.phases
+            .iter()
+            .filter(|ph| ph.label == fs_thermo::PhaseLabel::Vapour)
+            .map(|ph| ph.fraction)
+            .fold(0.0, |a, b| a + b)
+    };
+    let mut out = Outputs::new();
+    out.insert("t".into(), e.flash.t);
+    out.insert("vf".into(), vf(&e.flash));
+    out.insert("spec".into(), spec);
+    out.insert("d_spec".into(), e.value - spec);
+    out.insert("vf_from".into(), vf(&r0));
+    out.insert("dt".into(), e.flash.t - inp.from.t);
+    out.insert("dvf".into(), vf(&e.flash) - vf(&r0));
+    out.insert(
+        "route_vf".into(),
+        f64::from(u8::from(e.route == fs_flash::EnergyRoute::VapourFraction)),
+    );
+    Ok(out)
+}
+
+fn flash_ph(input: &Value) -> Result<Outputs, String> {
+    energy_flash(input, false)
+}
+
+fn flash_ps(input: &Value) -> Result<Outputs, String> {
+    energy_flash(input, true)
 }
 
 #[derive(Deserialize)]

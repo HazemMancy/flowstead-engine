@@ -254,9 +254,54 @@ def v029():
                                     reason="1 % relative: the reference prints 4 figures")]})
 
 
+def ident(path, value, tol, reason):
+    return {"path": path, "expected": value, "tol": {"abs": tol}, "tier": "identity", "blocking": True,
+            "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)", "tolReason": reason}
+
+
+def v027_v028():
+    """V027 (identity): PH and PS round trips at the PT-flash states listed, database constants and basis, PR.
+    V028 (benchmark 05): the lean gas of V018 from 313.15 K, 7.0 MPa through a valve to 2.0 MPa."""
+    fluids = [
+        ("c1-c2-c3", ["Methane", "Ethane", "Propane"], [0.8, 0.15, 0.05], [],
+         [(233.15, 3.0e6), (200.0, 1.0e6), (300.0, 7.0e6), (160.0, 3.0e6)]),
+        ("c1-nc4", ["Methane", "N-butane"], [0.5, 0.5], [[0, 1, 0.0133]],
+         [(310.93, 6.895e6), (300.0, 3.0e6), (420.0, 7.0e6), (260.0, 1.0e5)]),
+        ("lean-gas", ["Nitrogen", "Carbon dioxide", "Methane", "Ethane", "Propane"], [0.01, 0.02, 0.88, 0.06, 0.03], [],
+         [(313.15, 7.0e6), (200.0, 3.0e6), (160.0, 1.0e6), (120.0, 1.0e5)]),
+    ]
+    for tag, names, z, kij, states in fluids:
+        for target in ("flash.ph", "flash.ps"):
+            for k, (t, p) in enumerate(states):
+                write(f"V027-{target.split('.')[1]}-{tag}-{k}.json",
+                      {"id": "V027", "part": f"{target}, {tag}, {t} K, {p:g} Pa",
+                       "title": f"{target.split('.')[1].upper()} round trip: the PT flash's "
+                                f"{'enthalpy' if target == 'flash.ph' else 'entropy'} at {t} K, {p:g} Pa back to "
+                                f"the same state",
+                       "milestone": 3, "target": target,
+                       "input": {"model": {"eos": "PR", "kij": kij}, "components": [{"name": n} for n in names],
+                                 "composition": z, "from": {"t": t, "p": p}, "p": p},
+                       "checks": [ident("dt", 0.0, 1e-6, "V027: temperature back within 1e-6 K"),
+                                  ident("dvf", 0.0, 1e-8, "V027: phase fractions back within 1e-8")]})
+    names = ["Nitrogen", "Carbon dioxide", "Methane", "Ethane", "Propane"]
+    write("V028-jt-valve.json",
+          {"id": "V028", "part": "PH flash of the valve outlet",
+           "title": "Lean gas of V018, 313.15 K, 7.0 MPa, isenthalpic to 2.0 MPa (Flowstead benchmark 05), PR, k_ij = 0",
+           "milestone": 3, "target": "flash.ph",
+           "input": {"model": {"eos": "PR", "kij": []}, "components": [{"name": n} for n in names],
+                     "composition": [0.01, 0.02, 0.88, 0.06, 0.03], "from": {"t": 313.15, "p": 7.0e6}, "p": 2.0e6},
+           "checks": [ident("d_spec", 0.0, 1e-6, "V028: outlet molar enthalpy equals the inlet's within 1e-6 J/mol"),
+                      accuracy("t", 290.1517, 3.0 / 290.1517, "GERG-2008 mixture model, CoolProp 8.0.0",
+                               "3 K: PR over-predicts the Joule-Thomson coefficient of lean gas by about 10 % (V009)"),
+                      {"path": "t", "expected": 288.0347, "tol": {"abs": 0.5}, "tier": "black-box", "blocking": False,
+                       "source": "DWSIM-recorded benchmark 05 (engine 0.2.0, 2026-11-09)",
+                       "tolReason": "different k_ij and ideal-gas Cp sources"}]})
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     saturation()
     flashes()
     v024()
     v029()
+    v027_v028()

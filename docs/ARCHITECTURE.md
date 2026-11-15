@@ -456,7 +456,10 @@ As built (M3-7, D64): `handle(method, params_json)` returns `{"result": ...}` or
 `ping` and `solve` are answered, `exportDwsim` / `importDwsim` are `unsupported`, the other contract methods
 `not_implemented`. `solve` calculates feed material streams by T and P (`flash_pt` then
 `fs_flash::stream_props`) and reports every other object as `not_solved` with its reason until `fs-solver` and
-`fs-unitops` exist (milestone 6). `contract` holds the serde types of that subset with ordered maps.
+`fs-unitops` exist (milestone 6). `contract` holds the serde types of that subset with ordered maps. M3-6 (D71):
+a `valve` whose inlet stream is solved is solved too, isenthalpic, by `flash_ph` at `outletPressure` (or inlet
+pressure minus `pressureDrop`), and gives its outlet stream (molar flow conserved); valves in a chain resolve in
+sequence. This is a stand-in until `fs-unitops`, not the flowsheet solver.
 
 `fs-wasm` exports `handle` through `wasm-bindgen`. `fs-service` maps the HTTP routes of Flowstead's
 `shared/openapi.yaml` onto the same functions.
