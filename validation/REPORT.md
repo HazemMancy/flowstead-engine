@@ -12,11 +12,11 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | exact | 346 | 0 | 0 | 0 |
 | accuracy | 56 | 1 | 0 | 0 |
 | identity | 28 | 0 | 0 | 0 |
-| black-box | 6720 | 351 | 0 | 0 |
+| black-box | 6534 | 537 | 0 | 0 |
 | milestone 1 | 214 | 3 | 0 | 0 |
 | milestone 2 | 1223 | 0 | 0 | 0 |
-| milestone 3 | 5713 | 349 | 0 | 0 |
-| **all** | 7150 | 352 | 0 | 0 |
+| milestone 3 | 5527 | 535 | 0 | 0 |
+| **all** | 6964 | 538 | 0 | 0 |
 
 ## Failures
 
@@ -46,21 +46,132 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V024 (run 2) | stream.density | black-box | 40.25909656858781 | 40.2 | 5.9e-2 (1.5e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2) |
 | V024 (run 2) | stream.h | black-box | -82165.04380333266 | -82180 | 1.5e1 (-1.8e-4 rel) | 1e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2) |
 | V024 (run 2) | stream.cp | black-box | 50.08472624992263 | 50.12 | -3.5e-2 (-7.0e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-13 (VALIDATION 8.2) |
+| V038 (run 1, 12-C3diol) | h[0] | black-box | -502602.85934483114 | -506500 | 3.9e3 (-7.7e-3 rel) | 6.004932034673106e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[0] | black-box | 224.598116164807 | 236.4 | -1.2e1 (-5.0e-2 rel) | 6.033276084847309e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[0] | black-box | -27.64704313571076 | -35.49 | 7.8e0 (-2.2e-1 rel) | 6.661605852355826e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[4] | black-box | -502602.7375587332 | -506800 | 4.2e3 (-8.3e-3 rel) | 6.004932034673106e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[4] | black-box | 224.5979848407426 | 234.5 | -9.9e0 (-4.2e-2 rel) | 6.033276084847309e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[4] | black-box | -27.647116888108513 | -36.48 | 8.8e0 (-2.4e-1 rel) | 6.661605852355826e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[8] | black-box | -502599.81465347094 | -506800 | 4.2e3 (-8.3e-3 rel) | 6.004932034673106e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[8] | black-box | 224.59483371337734 | 234.5 | -9.9e0 (-4.2e-2 rel) | 6.033276084847309e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[8] | black-box | -27.648886762266187 | -36.49 | 8.8e0 (-2.4e-1 rel) | 6.661605852355826e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[9] | black-box | -485207.81321939256 | -488700 | 3.5e3 (-7.1e-3 rel) | 6.00786269240168e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[9] | black-box | 240.0442557416851 | 249.2 | -9.2e0 (-3.7e-2 rel) | 6.0451175422430566e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[9] | black-box | 24.319676151628812 | 17.61 | 6.7e0 (3.8e-1 rel) | 6.74878885957136e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[10] | black-box | 138.23774063740302 | 138.3 | -6.2e-2 (-4.5e-4 rel) | 6.0584347874093974e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[13] | black-box | -502596.52690474264 | -506800 | 4.2e3 (-8.3e-3 rel) | 6.004932034673106e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[13] | black-box | 224.59129084266442 | 234.5 | -9.9e0 (-4.2e-2 rel) | 6.033276084847309e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[13] | black-box | -27.650877081336432 | -36.49 | 8.8e0 (-2.4e-1 rel) | 6.661605852355826e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[14] | black-box | -485204.9444023059 | -488700 | 3.5e3 (-7.2e-3 rel) | 6.00786269240168e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[14] | black-box | 240.03582361152857 | 249.2 | -9.2e0 (-3.7e-2 rel) | 6.0451175422430566e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[14] | black-box | 24.316452420372713 | 17.61 | 6.7e0 (3.8e-1 rel) | 6.74878885957136e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[15] | black-box | -466430.21646359237 | -469300 | 2.9e3 (-6.1e-3 rel) | 6.0117365607038295e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[15] | black-box | 262.17738990427785 | 271 | -8.8e0 (-3.3e-2 rel) | 6.00584347874094e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[15] | black-box | 70.10243402967183 | 65.04 | 5.1e0 (7.8e-2 rel) | 6.843015669813619e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[16] | black-box | 153.13667928591605 | 153.2 | -6.3e-2 (-4.1e-4 rel) | 6.0732663439468385e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[17] | black-box | 161.73058837587723 | 161.8 | -6.9e-2 (-4.3e-4 rel) | 6.0840143564004384e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[0] | black-box | -488721.3893027486 | -493000 | 4.3e3 (-8.7e-3 rel) | 6.000546909943863e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[0] | black-box | 197.99144131907138 | 207.6 | -9.6e0 (-4.6e-2 rel) | 6.03327449619822e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[0] | black-box | -57.266790831059154 | -65.25 | 8.0e0 (-1.2e-1 rel) | 6.876120200665179e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[4] | black-box | -488721.1224755044 | -493200 | 4.5e3 (-9.1e-3 rel) | 6.005469099438634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[4] | black-box | 197.9912763144149 | 206.7 | -8.7e0 (-4.2e-2 rel) | 6.03327449619822e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[4] | black-box | -57.26690333857269 | -65.82 | 8.6e0 (-1.3e-1 rel) | 6.876120200665179e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[7] | black-box | -488714.71853544645 | -493200 | 4.5e3 (-9.1e-3 rel) | 6.005469099438634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[7] | black-box | 197.98731746056797 | 206.7 | -8.7e0 (-4.2e-2 rel) | 6.03327449619822e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[7] | black-box | -57.269603087032436 | -65.82 | 8.6e0 (-1.3e-1 rel) | 6.876120200665179e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[8] | black-box | -473607.20722070045 | -477400 | 3.8e3 (-7.9e-3 rel) | 6.008289053975591e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[8] | black-box | 205.3343852676589 | 213.3 | -8.0e0 (-3.7e-2 rel) | 6.0419538615164706e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[8] | black-box | -12.101988896568287 | -18.79 | 6.7e0 (-3.6e-1 rel) | 6.960123340286472e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[9] | black-box | -457850.59078551445 | -461100 | 3.2e3 (-7.0e-3 rel) | 6.01176661417548e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[9] | black-box | 215.3255591195048 | 222.9 | -7.6e0 (-3.4e-2 rel) | 6.050810647209721e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[9] | black-box | 26.347353988284908 | 21.08 | 5.3e0 (2.5e-1 rel) | 7.044796806920256e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[10] | black-box | 110.0323481663646 | 110.1 | -6.8e-2 (-6.1e-4 rel) | 6.059844853277971e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[10] | black-box | 188.66223530145976 | 188.6 | 6.2e-2 (3.3e-4 rel) | 6.113020804118723e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[11] | black-box | 113.33902509208414 | 113.4 | -6.1e-2 (-5.4e-4 rel) | 6.0659662241984706e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[12] | black-box | -488707.51523936837 | -493200 | 4.5e3 (-9.1e-3 rel) | 6.005469099438634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[12] | black-box | 197.98286745887964 | 206.7 | -8.7e0 (-4.2e-2 rel) | 6.03327449619822e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[12] | black-box | -57.27263875119414 | -65.82 | 8.5e0 (-1.3e-1 rel) | 6.876120200665179e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[13] | black-box | -473600.4887439172 | -477400 | 3.8e3 (-8.0e-3 rel) | 6.008289053975591e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[13] | black-box | 205.32531262750268 | 213.3 | -8.0e0 (-3.7e-2 rel) | 6.0419538615164706e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[13] | black-box | -12.106455997888872 | -18.79 | 6.7e0 (-3.6e-1 rel) | 6.960123340286472e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[14] | black-box | -457844.8991863495 | -461100 | 3.3e3 (-7.1e-3 rel) | 6.01176661417548e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[14] | black-box | 215.30556355183805 | 222.8 | -7.5e0 (-3.4e-2 rel) | 6.050810647209721e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[14] | black-box | 26.340409091558513 | 21.07 | 5.3e0 (2.5e-1 rel) | 7.044796806920256e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[15] | black-box | -441197.2615455668 | -443900 | 2.7e3 (-6.1e-3 rel) | 6.0159150865664245e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[15] | black-box | 229.78472004891105 | 237.2 | -7.4e0 (-3.1e-2 rel) | 6.059844853277971e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[15] | black-box | 60.65931610766414 | 56.54 | 4.1e0 (7.3e-2 rel) | 7.1302080411872314e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[0] | black-box | -642923.7393097789 | -623700 | -1.9e4 (3.1e-2 rel) | 6.006798787606272e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[0] | black-box | 208.12367956747997 | 248.1 | -4.0e1 (-1.6e-1 rel) | 6.0369463743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[0] | black-box | 1111.85332740148 | 1114 | -2.1e0 (-1.9e-3 rel) | 1.6191087728161038e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[0] | black-box | -53.00087207782224 | 17.15 | -7.0e1 (-4.1e0 rel) | 7.149332922324813e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[4] | black-box | -642923.5419824527 | -623800 | -1.9e4 (3.1e-2 rel) | 6.006798787606272e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[4] | black-box | 208.12355981378104 | 248.2 | -4.0e1 (-1.6e-1 rel) | 6.0369463743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[4] | black-box | 1111.85332740148 | 1114 | -2.1e0 (-1.9e-3 rel) | 1.6191087728161038e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[4] | black-box | -53.000964936195686 | 16.75 | -7.0e1 (-4.2e0 rel) | 7.149332922324813e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[8] | black-box | -642918.8060654943 | -623800 | -1.9e4 (3.1e-2 rel) | 6.006798787606272e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[8] | black-box | 208.1206865692263 | 248.2 | -4.0e1 (-1.6e-1 rel) | 6.0369463743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[8] | black-box | 1111.85332740148 | 1114 | -2.1e0 (-1.9e-3 rel) | 1.6191087728161038e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[8] | black-box | -53.00319321792119 | 16.75 | -7.0e1 (-4.2e0 rel) | 7.149332922324813e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[9] | black-box | -625994.947968362 | -604800 | -2.1e4 (3.5e-2 rel) | 6.0098682338037726e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[9] | black-box | 243.77975062211905 | 266.4 | -2.3e1 (-8.5e-2 rel) | 6.0449055243e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[9] | black-box | 1041.1902868435213 | 1059 | -1.8e1 (-1.7e-2 rel) | 1.6181653414831725e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[9] | black-box | -2.5200923230201226 | 56.69 | -5.9e1 (-1.0e0 rel) | 7.240830449439101e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[10] | black-box | -606264.4598749415 | -584000 | -2.2e4 (3.8e-2 rel) | 6.001353461625127e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[10] | black-box | 282.98469306248427 | 289.5 | -6.5e0 (-2.3e-2 rel) | 6.0528646743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[10] | black-box | 966.5915562152466 | 997.8 | -3.1e1 (-3.1e-2 rel) | 1.7711555970907386e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[10] | black-box | 45.55168480603277 | 96.12 | -5.1e1 (-5.3e-1 rel) | 7.330139939691445e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[11] | black-box | 248.21271358272753 | 248.1 | 1.1e-1 (4.5e-4 rel) | 6.0608238243e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[11] | black-box | 204.16533925372912 | 204.3 | -1.3e-1 (-6.6e-4 rel) | 6.141794211114285e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[12] | black-box | -515660.47292120656 | -515600 | -6.0e1 (1.2e-4 rel) | 6.0209717786637725e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[12] | black-box | 273.8951662265644 | 273.8 | 9.5e-2 (3.5e-4 rel) | 6.0661299243e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[12] | black-box | 227.9760531160984 | 228.1 | -1.2e-1 (-5.4e-4 rel) | 6.147584647851095e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[13] | black-box | -642913.4790053744 | -623800 | -1.9e4 (3.1e-2 rel) | 6.006798787606272e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[13] | black-box | 208.11745670340835 | 248.2 | -4.0e1 (-1.6e-1 rel) | 6.0369463743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[13] | black-box | 1111.85332740148 | 1114 | -2.1e0 (-1.9e-3 rel) | 1.6191087728161038e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[13] | black-box | -53.00569883849502 | 16.74 | -7.0e1 (-4.2e0 rel) | 7.149332922324813e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[14] | black-box | -625989.9634998032 | -604800 | -2.1e4 (3.5e-2 rel) | 6.0098682338037726e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[14] | black-box | 243.77348401780336 | 266.4 | -2.3e1 (-8.5e-2 rel) | 6.0449055243e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[14] | black-box | 1041.1902868435213 | 1059 | -1.8e1 (-1.7e-2 rel) | 1.6181653414831725e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[14] | black-box | -2.5236103705328503 | 56.69 | -5.9e1 (-1.0e0 rel) | 7.240830449439101e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[15] | black-box | -606260.1606710211 | -584000 | -2.2e4 (3.8e-2 rel) | 6.001353461625127e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[15] | black-box | 282.9717415514749 | 289.5 | -6.5e0 (-2.3e-2 rel) | 6.0528646743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[15] | black-box | 966.5915562152466 | 997.8 | -3.1e1 (-3.1e-2 rel) | 1.7711555970907386e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[15] | black-box | 45.546511666909794 | 96.11 | -5.1e1 (-5.3e-1 rel) | 7.330139939691445e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[16] | black-box | -515827.04767394677 | -515700 | -1.3e2 (2.5e-4 rel) | 6.0209717786637725e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[16] | black-box | 274.4132265294049 | 274.1 | 3.1e-1 (1.1e-3 rel) | 6.0661299243e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[16] | black-box | 221.68874702583025 | 221.9 | -2.1e-1 (-9.5e-4 rel) | 6.147584647851095e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | ds[6,11] | black-box | 26.94144654031666 | 26.799999999999983 | 1.4e-1 (5.3e-3 rel) | 1.1e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Benzene) | h[9] | black-box | 3020.010132299263 | 3021 | -9.9e-1 (-3.3e-4 rel) | 7.277277915974641e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[15] | black-box | 81.10323483249636 | 81.11 | -6.8e-3 (-8.3e-5 rel) | 6.715450094803647e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[7] | black-box | -452481.980130087 | -452900 | 4.2e2 (-9.2e-4 rel) | 6.004184056538076e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[7] | black-box | 147.65690169650586 | 148.4 | -7.4e-1 (-5.0e-3 rel) | 6.0216093223499995e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[7] | black-box | 1215.1072377111377 | 1111 | 1.0e2 (9.4e-2 rel) | 1.6190573129252166e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[7] | black-box | -165.7274552285661 | -166.5 | 7.7e-1 (-4.6e-3 rel) | 6.067222578876933e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[8] | black-box | -440497.75573166506 | -440900 | 4.0e2 (-9.1e-4 rel) | 6.005979324776826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[8] | black-box | 172.52992061904163 | 173.2 | -6.7e-1 (-3.9e-3 rel) | 6.02626449735e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[8] | black-box | 1114.2054536838473 | 1053 | 6.1e1 (5.8e-2 rel) | 1.618062421701398e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[8] | black-box | -129.9774196892855 | -130.6 | 6.2e-1 (-4.8e-3 rel) | 6.072574117681758e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[11] | black-box | -452478.48253212706 | -452900 | 4.2e2 (-9.3e-4 rel) | 6.004184056538076e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[11] | black-box | 147.65417752862334 | 148.4 | -7.5e-1 (-5.0e-3 rel) | 6.0216093223499995e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[11] | black-box | 1215.1072377111377 | 1111 | 1.0e2 (9.4e-2 rel) | 1.6190573129252166e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[11] | black-box | -165.72943697635148 | -166.5 | 7.7e-1 (-4.6e-3 rel) | 6.067222578876933e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[12] | black-box | -440494.55489602423 | -440800 | 3.1e2 (-6.9e-4 rel) | 6.005979324776826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[12] | black-box | 172.52435880932987 | 173.2 | -6.8e-1 (-3.9e-3 rel) | 6.02626449735e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[12] | black-box | 1114.2054536838473 | 1054 | 6.0e1 (5.7e-2 rel) | 1.6180795749983603e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[12] | black-box | -129.98027760928397 | -130.6 | 6.2e-1 (-4.7e-3 rel) | 6.072574117681758e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[13] | black-box | -426504.2137768442 | -426800 | 3.0e2 (-6.9e-4 rel) | 6.0081237311405765e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[13] | black-box | 201.28839652571457 | 201.9 | -6.1e-1 (-3.0e-3 rel) | 6.03091967235e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[13] | black-box | 1010.024756771529 | 989.6 | 2.0e1 (2.1e-2 rel) | 1.7697490267398225e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[13] | black-box | -95.89652099203232 | -96.39 | 4.9e-1 (-5.1e-3 rel) | 6.7779768183478285e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[10] | black-box | -278414.18547649356 | -278900 | 4.9e2 (-1.7e-3 rel) | 6.003295675510662e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[10] | black-box | 141.23105959017582 | 142.5 | -1.3e0 (-8.9e-3 rel) | 6.016655974743322e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[10] | black-box | -5.406031074353706 | -6.456 | 1.0e0 (-1.6e-1 rel) | 1.1020303966377022e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[15] | black-box | -278411.8611019842 | -278900 | 4.9e2 (-1.8e-3 rel) | 6.003295675510662e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[15] | black-box | 141.22289064443058 | 142.5 | -1.3e0 (-9.0e-3 rel) | 6.016655974743322e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[15] | black-box | -5.409539193799219 | -6.46 | 1.1e0 (-1.6e-1 rel) | 6.5020303966377025e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[17] | black-box | 88.83370802686058 | 88.84 | -6.3e-3 (-7.1e-5 rel) | 6.2434590523036005e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[10] | black-box | 0.009423956298216712 | -0.1433 | 1.5e-1 (-1.1e0 rel) | 6.09745763415e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[15] | black-box | 0.0210693577598402 | -0.2973 | 3.2e-1 (-1.1e0 rel) | 6.09745763415e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[18] | black-box | 0.09569903146907995 | 0.09572 | -2.1e-5 (-2.2e-4 rel) | 1.7641913585240078e-5 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[19] | black-box | 0.08735100931625031 | 0.08737 | -1.9e-5 (-2.2e-4 rel) | 1.7498683555604112e-5 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Hydrogen) | h[10] | black-box | 0.1947343222825076 | -0.05432 | 2.5e-1 (-4.6e0 rel) | 3.032746044649196e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -68,6 +179,50 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, Hydrogen) | h[15] | black-box | 0.41261615585926836 | -0.1118 | 5.2e-1 (-4.7e0 rel) | 3.0381460446491964e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Hydrogen) | density[15] | black-box | 0.08453448332465116 | 0.08456 | -2.6e-5 (-3.0e-4 rel) | 1.7450482791139793e-5 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, m-Xylene) | s[13] | black-box | -30.577403512907978 | -30.57 | -7.4e-3 (2.4e-4 rel) | 7.222466250936865e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[0] | black-box | -466083.87465150363 | -469400 | 3.3e3 (-7.1e-3 rel) | 6.007777636463634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[0] | black-box | 304.7995780624526 | 313 | -8.2e0 (-2.6e-2 rel) | 6.004370606820738e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[0] | black-box | 337.5449552539749 | 331.2 | 6.3e0 (1.9e-2 rel) | 6.130058820139451e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[4] | black-box | -466083.6540088289 | -469600 | 3.5e3 (-7.5e-3 rel) | 6.007777636463634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[4] | black-box | 304.79940518665296 | 312 | -7.2e0 (-2.3e-2 rel) | 6.004370606820738e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[4] | black-box | 337.54484490250724 | 330.6 | 6.9e0 (2.1e-2 rel) | 6.130058820139451e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[8] | black-box | -466078.3584992294 | -469600 | 3.5e3 (-7.5e-3 rel) | 6.007777636463634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[8] | black-box | 304.7952574763964 | 312 | -7.2e0 (-2.3e-2 rel) | 6.004370606820738e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[8] | black-box | 337.54219688579866 | 330.6 | 6.9e0 (2.1e-2 rel) | 6.130058820139451e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[9] | black-box | -442327.36128058855 | -445300 | 3.0e3 (-6.7e-3 rel) | 6.011444280047969e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[9] | black-box | 329.1636211735737 | 335.8 | -6.6e0 (-2.0e-2 rel) | 6.054149603352267e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[9] | black-box | 408.49798298786203 | 403.1 | 5.4e0 (1.3e-2 rel) | 6.14098486221337e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[10] | black-box | -416604.78534990444 | -419100 | 2.5e3 (-6.0e-3 rel) | 6.015912607422462e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[10] | black-box | 357.612416870755 | 363.9 | -6.3e0 (-1.7e-2 rel) | 6.0650943567366465e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[10] | black-box | 471.23243008871066 | 467.1 | 4.1e0 (8.8e-3 rel) | 6.151865805183755e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[13] | black-box | -466072.40195830725 | -469600 | 3.5e3 (-7.5e-3 rel) | 6.007777636463634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[13] | black-box | 304.7905951676071 | 312 | -7.2e0 (-2.3e-2 rel) | 6.004370606820738e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[13] | black-box | 337.5392193784724 | 330.6 | 6.9e0 (2.1e-2 rel) | 6.130058820139451e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[14] | black-box | -442321.92713873496 | -445300 | 3.0e3 (-6.7e-3 rel) | 6.011444280047969e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[14] | black-box | 329.1535956483765 | 335.8 | -6.6e0 (-2.0e-2 rel) | 6.054149603352267e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[14] | black-box | 408.4934645920395 | 403.1 | 5.4e0 (1.3e-2 rel) | 6.14098486221337e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[15] | black-box | -416600.5384567583 | -419100 | 2.5e3 (-6.0e-3 rel) | 6.015912607422462e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[15] | black-box | 357.5883225970202 | 363.9 | -6.3e0 (-1.7e-2 rel) | 6.0650943567366465e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[15] | black-box | 471.22505062452836 | 467.1 | 4.1e0 (8.8e-3 rel) | 6.151865805183755e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[8] | black-box | -264490.0875704157 | -265900 | 1.4e3 (-5.3e-3 rel) | 6.004230668160297e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[8] | black-box | 175.26635655284693 | 178.4 | -3.1e0 (-1.8e-2 rel) | 6.022404641656372e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[8] | black-box | 8.588791483386956 | 5.698 | 2.9e0 (5.1e-1 rel) | 1.2667086239943105e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[9] | black-box | -250850.17847901507 | -252000 | 1.1e3 (-4.6e-3 rel) | 6.000611026609619e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[9] | black-box | 189.27147618891425 | 192.2 | -2.9e0 (-1.5e-2 rel) | 6.02775821547675e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[9] | black-box | 49.33799696283069 | 47.13 | 2.2e0 (4.7e-2 rel) | 6.722717793299372e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[13] | black-box | -264485.76979478664 | -265900 | 1.4e3 (-5.3e-3 rel) | 6.004230668160297e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[13] | black-box | 175.26075792440022 | 178.4 | -3.1e0 (-1.8e-2 rel) | 6.022404641656372e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[13] | black-box | 8.58560558511877 | 5.695 | 2.9e0 (5.1e-1 rel) | 1.2667086239943105e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[14] | black-box | -250846.52921968786 | -252000 | 1.2e3 (-4.6e-3 rel) | 6.000611026609619e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[14] | black-box | 189.2578834604312 | 192.2 | -2.9e0 (-1.5e-2 rel) | 6.02775821547675e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[14] | black-box | 49.332843543349384 | 47.12 | 2.2e0 (4.7e-2 rel) | 6.722717793299372e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[15] | black-box | 113.22246786112146 | 113.3 | -7.8e-2 (-6.8e-4 rel) | 6.0333687242150526e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[10] | black-box | -241650.04325351256 | -241900 | 2.5e2 (-1.0e-3 rel) | 6.0024569428254594e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[10] | black-box | 111.54094891663661 | 112.2 | -6.6e-1 (-5.9e-3 rel) | 6.011752479947972e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[10] | black-box | 16.972251828484744 | 16.43 | 5.4e-1 (3.3e-2 rel) | 6.349725733390827e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[11] | black-box | 50.05341110216035 | 50.06 | -6.6e-3 (-1.3e-4 rel) | 6.145607270040501e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[15] | black-box | -241648.1311539499 | -241900 | 2.5e2 (-1.0e-3 rel) | 6.0024569428254594e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[15] | black-box | 111.53388813103567 | 112.2 | -6.7e-1 (-5.9e-3 rel) | 6.011752479947972e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[15] | black-box | 16.96919258230824 | 16.43 | 5.4e-1 (3.3e-2 rel) | 6.349725733390827e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, n-C11) | h[8] | black-box | -324602.9234224914 | -324900 | 3.0e2 (-9.1e-4 rel) | 6.009813808538735e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, n-C11) | cp[8] | black-box | 323.21396936775864 | 323.8 | -5.9e-1 (-1.8e-3 rel) | 6.069057652906875e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, n-C11) | s[8] | black-box | 238.76053287377988 | 238.2 | 5.6e-1 (2.4e-3 rel) | 6.139911851500437e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -255,16 +410,47 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, SULFOLANE) | h[15] | black-box | -401330.80646607623 | -401800 | 4.7e2 (-1.2e-3 rel) | 6.021576249144732e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, SULFOLANE) | cp[15] | black-box | 256.6878937400244 | 257.5 | -8.1e-1 (-3.2e-3 rel) | 6.074065737533573e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, SULFOLANE) | s[15] | black-box | 86.45485147041572 | 85.84 | 6.1e-1 (7.2e-3 rel) | 7.630933157268676e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[0] | black-box | -798635.9414061042 | -799700 | 1.1e3 (-1.3e-3 rel) | 6.007398383077826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[0] | black-box | 312.2888640047431 | 314.5 | -2.2e0 (-7.0e-3 rel) | 6.0455237353815e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[0] | black-box | 1121.5818883299578 | 1119 | 2.6e0 (2.3e-3 rel) | 1.6191945393009155e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[0] | black-box | 145.8057106443723 | 144 | 1.8e0 (1.3e-2 rel) | 6.012413540762228e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[4] | black-box | -798635.3184095974 | -799700 | 1.1e3 (-1.3e-3 rel) | 6.007398383077826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[4] | black-box | 312.28845992140583 | 314.2 | -1.9e0 (-6.1e-3 rel) | 6.0455237353815e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[4] | black-box | 1121.5818883299578 | 1119 | 2.6e0 (2.3e-3 rel) | 1.6191945393009155e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[4] | black-box | 145.80541141845094 | 143.8 | 2.0e0 (1.4e-2 rel) | 6.124135407622281e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[8] | black-box | -798620.3658584327 | -799700 | 1.1e3 (-1.4e-3 rel) | 6.007398383077826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[8] | black-box | 312.27877090432116 | 314.2 | -1.9e0 (-6.1e-3 rel) | 6.0455237353815e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[8] | black-box | 1121.5818883299578 | 1119 | 2.6e0 (2.3e-3 rel) | 1.6191945393009155e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[8] | black-box | 145.79823326051843 | 143.8 | 2.0e0 (1.4e-2 rel) | 6.124135407622281e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[9] | black-box | -773085.9243223364 | -774000 | 9.1e2 (-1.2e-3 rel) | 6.001123501357206e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[9] | black-box | 369.3052036175714 | 371.1 | -1.8e0 (-4.8e-3 rel) | 6.0567864111315e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[9] | black-box | 1064.5879299126366 | 1059 | 5.6e0 (5.3e-3 rel) | 1.6181653414831725e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[9] | black-box | 221.95277462575464 | 220.4 | 1.6e0 (7.0e-3 rel) | 6.1355665608137905e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[10] | black-box | -743125.8876094095 | -743900 | 7.7e2 (-1.0e-3 rel) | 6.015916344747551e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[10] | black-box | 430.34024566891856 | 432 | -1.7e0 (-3.8e-3 rel) | 6.00680490868815e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[10] | black-box | 1002.0101616735693 | 993.9 | 8.1e0 (8.2e-3 rel) | 1.7704866185092055e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[10] | black-box | 294.94380852343465 | 293.7 | 1.2e0 (4.2e-3 rel) | 6.146966751968267e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[11] | black-box | -708400.9628761176 | -709100 | 7.0e2 (-9.9e-4 rel) | 6.021442376604288e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[11] | black-box | 496.8788666007953 | 498.5 | -1.6e0 (-3.3e-3 rel) | 6.0793117626315e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[11] | black-box | 930.4350865812407 | 919.7 | 1.1e1 (1.2e-2 rel) | 1.7577588721631113e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[11] | black-box | 366.45593032518036 | 365.4 | 1.1e0 (2.9e-3 rel) | 6.158345613655518e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[13] | black-box | -798603.545898771 | -799700 | 1.1e3 (-1.4e-3 rel) | 6.007398383077826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[13] | black-box | 312.26789334785457 | 314.2 | -1.9e0 (-6.1e-3 rel) | 6.0455237353815e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[13] | black-box | 1121.5818883299578 | 1119 | 2.6e0 (2.3e-3 rel) | 1.6191945393009155e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[13] | black-box | 145.79016680774225 | 143.8 | 2.0e0 (1.4e-2 rel) | 6.124135407622281e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[14] | black-box | -773070.2716730587 | -774000 | 9.3e2 (-1.2e-3 rel) | 6.001123501357206e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[14] | black-box | 369.28363103092533 | 371.1 | -1.8e0 (-4.9e-3 rel) | 6.0567864111315e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[14] | black-box | 1064.5879299126366 | 1059 | 5.6e0 (5.3e-3 rel) | 1.6181653414831725e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[14] | black-box | 221.94125992448892 | 220.3 | 1.6e0 (7.5e-3 rel) | 6.1355665608137905e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[15] | black-box | -743112.6329816362 | -743900 | 7.9e2 (-1.1e-3 rel) | 6.015916344747551e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[15] | black-box | 430.29425091012695 | 432 | -1.7e0 (-3.9e-3 rel) | 6.00680490868815e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[15] | black-box | 1002.0101616735693 | 994.1 | 7.9e0 (8.0e-3 rel) | 1.77052092510313e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[15] | black-box | 294.92650467533747 | 293.6 | 1.3e0 (4.5e-3 rel) | 6.146966751968267e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[16] | black-box | -708393.2549656283 | -709100 | 7.1e2 (-1.0e-3 rel) | 6.021442376604288e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[16] | black-box | 496.76363177308457 | 498.4 | -1.6e0 (-3.3e-3 rel) | 6.0793117626315e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[16] | black-box | 930.4350865812407 | 920 | 1.0e1 (1.1e-2 rel) | 1.6157810332054e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[16] | black-box | 366.4273158398851 | 365.4 | 1.0e0 (2.8e-3 rel) | 6.158345613655518e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[17] | black-box | 453.7155108775938 | 453.8 | -8.4e-2 (-1.9e-4 rel) | 6.0868202131315e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[17] | black-box | 3.5128612323966104 | 3.515 | -2.1e-3 (-6.1e-4 rel) | 1.6602938388228048e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 2, 1-Butene) | h | black-box | -540.0163931902697 | -126 | -4.1e2 (3.3e0 rel) | 6e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 2, 1-Butene) | s | black-box | 384.4389957905563 | 174.2 | 2.1e2 (1.2e0 rel) | 6e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -2368,83 +2554,83 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, 1-Butene) | ds[4,9] | black-box | 44.0956208990591 | 44.099999999999994 | -4.4e-3 (-9.9e-5 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1-Butene) | ds[9,14] | black-box | 26.759220001604717 | 26.700000000000017 | 5.9e-2 (2.2e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1-Butene) | ds[14,19] | black-box | 6.127926298412149 | 6.099999999999994 | 2.8e-2 (4.6e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[0] | black-box | -895790.0091737922 | -895800 | 1.0e1 (-1.1e-5 rel) | 6.00673779496242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[0] | black-box | -895790.0091737922 | -895800 | 1.0e1 (-1.1e-5 rel) | 6.00673269341242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[0] | black-box | 85.86477959573433 | 85.86 | 4.8e-3 (5.6e-5 rel) | 6.374435689262768e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[0] | black-box | 0.00041158918833294957 | 0.0004116 | -1.1e-8 (-2.6e-5 rel) | 1.6706029702972017e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[0] | black-box | 285.7397781903085 | 285.7 | 4.0e-2 (1.4e-4 rel) | 6.111368176692221e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[1] | black-box | -888845.7742319937 | -888800 | -4.6e1 (5.2e-5 rel) | 6.009879855092743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[1] | black-box | -888845.7742319937 | -888800 | -4.6e1 (5.2e-5 rel) | 6.009874753542743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[1] | black-box | 98.98083984447891 | 98.98 | 8.4e-4 (8.5e-6 rel) | 6.4641516599099925e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[1] | black-box | 0.00032886293019391904 | 0.0003289 | -3.7e-8 (-1.1e-4 rel) | 1.6564171937093045e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[1] | black-box | 306.4603942987378 | 306.5 | -4.0e-2 (-1.3e-4 rel) | 6.120730947687609e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[2] | black-box | -880990.2588552156 | -881000 | 9.7e0 (-1.1e-5 rel) | 6.001371140086474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[2] | black-box | -880990.2588552156 | -881000 | 9.7e0 (-1.1e-5 rel) | 6.001370629931474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[2] | black-box | 110.20147999761886 | 110.2 | 1.5e-3 (1.3e-5 rel) | 6.055840067768915e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[2] | black-box | 0.00027382605937789254 | 0.0002738 | 2.6e-8 (9.5e-5 rel) | 1.646965727083027e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[2] | black-box | 325.6119347571698 | 325.6 | 1.2e-2 (3.7e-5 rel) | 6.13006113636699e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[3] | black-box | -872357.6922718178 | -872400 | 4.2e1 (-4.8e-5 rel) | 6.018268752733892e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[3] | black-box | -872357.6922718178 | -872400 | 4.2e1 (-4.8e-5 rel) | 6.0182636511838915e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[3] | black-box | 119.73612454066992 | 119.7 | 3.6e-2 (3.0e-4 rel) | 6.065780533145783e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[3] | black-box | 0.0002345696650422376 | 0.0002346 | -3.0e-8 (-1.3e-4 rel) | 1.6402416346737697e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[3] | black-box | 343.40364546735367 | 343.4 | 3.6e-3 (1.1e-5 rel) | 6.1394440595245806e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[4] | black-box | -866230.3026007621 | -866200 | -3.0e1 (3.5e-5 rel) | 6.021730291174805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[4] | black-box | -866230.3026007621 | -866200 | -3.0e1 (3.5e-5 rel) | 6.021725189624805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[4] | black-box | 125.2539588381449 | 125.3 | -4.6e-2 (-3.7e-4 rel) | 6.072725556243008e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[4] | black-box | 0.00021410644466262715 | 0.0002141 | 6.4e-9 (3.0e-5 rel) | 1.6367252087964794e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[4] | black-box | 354.5858826930157 | 354.6 | -1.4e-2 (-4.0e-5 rel) | 6.145758570341264e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[5] | black-box | -895792.7160389828 | -895800 | 7.3e0 (-8.1e-6 rel) | 6.00673779496242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[5] | black-box | -895792.7160389828 | -895800 | 7.3e0 (-8.1e-6 rel) | 6.00673269341242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[5] | black-box | 85.87878608106911 | 85.88 | -1.2e-3 (-1.4e-5 rel) | 6.374435689262768e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[5] | black-box | 0.08276044784241385 | 0.08276 | 4.5e-7 (5.4e-6 rel) | 1.741960685660749e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[5] | black-box | 241.63968499381608 | 241.6 | 4.0e-2 (1.6e-4 rel) | 6.111368176692221e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[6] | black-box | -888847.6628633552 | -888800 | -4.8e1 (5.4e-5 rel) | 6.009879855092743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[6] | black-box | -888847.6628633552 | -888800 | -4.8e1 (5.4e-5 rel) | 6.009874753542743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[6] | black-box | 98.98930586165037 | 98.99 | -6.9e-4 (-7.0e-6 rel) | 6.4641516599099925e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[6] | black-box | 0.06611393054608297 | 0.06612 | -6.1e-6 (-9.2e-5 rel) | 1.71341759951533e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[6] | black-box | 262.36277217620227 | 262.4 | -3.7e-2 (-1.4e-4 rel) | 6.120730947687609e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[7] | black-box | -880991.6315518138 | -881000 | 8.4e0 (-9.5e-6 rel) | 6.001371140086474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[7] | black-box | -880991.6315518138 | -881000 | 8.4e0 (-9.5e-6 rel) | 6.001370629931474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[7] | black-box | 110.20705286424135 | 110.2 | 7.1e-3 (6.4e-5 rel) | 6.055840067768915e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[7] | black-box | 0.055044594171331056 | 0.05505 | -5.4e-6 (-9.8e-5 rel) | 1.694428899777963e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[7] | black-box | 281.5155805819357 | 281.5 | 1.6e-2 (5.5e-5 rel) | 6.13006113636699e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[8] | black-box | -872358.7153269425 | -872400 | 4.1e1 (-4.7e-5 rel) | 6.018268752733892e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[8] | black-box | -872358.7153269425 | -872400 | 4.1e1 (-4.7e-5 rel) | 6.0182636511838915e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[8] | black-box | 119.74001444291338 | 119.7 | 4.0e-2 (3.3e-4 rel) | 6.065780533145783e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[8] | black-box | 0.04715109159564081 | 0.04715 | 1.1e-6 (2.3e-5 rel) | 1.680877795177674e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[8] | black-box | 299.30801602101525 | 299.3 | 8.0e-3 (2.7e-5 rel) | 6.1394440595245806e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[9] | black-box | -866231.15091728 | -866200 | -3.1e1 (3.6e-5 rel) | 6.021730291174805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[9] | black-box | -866231.15091728 | -866200 | -3.1e1 (3.6e-5 rel) | 6.021725189624805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[9] | black-box | 125.25709544968423 | 125.3 | -4.3e-2 (-3.4e-4 rel) | 6.072725556243008e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[9] | black-box | 0.04303695118095193 | 0.04304 | -3.0e-6 (-7.1e-5 rel) | 1.6738277901261317e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[9] | black-box | 310.4905727692419 | 310.5 | -9.4e-3 (-3.0e-5 rel) | 6.145758570341264e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[10] | black-box | -895858.1821315335 | -895900 | 4.2e1 (-4.7e-5 rel) | 6.00673779496242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[10] | black-box | -895858.1821315335 | -895900 | 4.2e1 (-4.7e-5 rel) | 6.00673269341242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[10] | black-box | 86.2233000446247 | 86.22 | 3.3e-3 (3.8e-5 rel) | 6.374435689262768e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[10] | black-box | 2.077952898289294 | 2.078 | -4.7e-5 (-2.3e-5 rel) | 1.6356445510878489e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[10] | black-box | 214.77172556151743 | 214.8 | -2.8e-2 (-1.3e-4 rel) | 6.111368176692221e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[11] | black-box | -888893.1395721344 | -888900 | 6.9e0 (-7.7e-6 rel) | 6.009879855092743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[11] | black-box | -888893.1395721344 | -888900 | 6.9e0 (-7.7e-6 rel) | 6.009874753542743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[11] | black-box | 99.1948751009216 | 99.19 | 4.9e-3 (4.9e-5 rel) | 6.4641516599099925e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[11] | black-box | 1.652459307343797 | 1.652 | 4.6e-4 (2.8e-4 rel) | 1.6283372465818705e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[11] | black-box | 235.55519533955118 | 235.6 | -4.5e-2 (-1.9e-4 rel) | 6.120730947687609e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[12] | black-box | -881024.6189985946 | -881000 | -2.5e1 (2.8e-5 rel) | 6.001371140086474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[12] | black-box | -881024.6189985946 | -881000 | -2.5e1 (2.8e-5 rel) | 6.001370629931474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[12] | black-box | 110.34157982754097 | 110.3 | 4.2e-2 (3.8e-4 rel) | 6.055840067768915e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[12] | black-box | 1.372869107469817 | 1.373 | -1.3e-4 (-9.5e-5 rel) | 1.623551476729363e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[12] | black-box | 254.73869975485766 | 254.7 | 3.9e-2 (1.5e-4 rel) | 6.13006113636699e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[13] | black-box | -872383.2756575681 | -872400 | 1.7e1 (-1.9e-5 rel) | 6.018268752733892e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[13] | black-box | -872383.2756575681 | -872400 | 1.7e1 (-1.9e-5 rel) | 6.0182636511838915e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[13] | black-box | 119.83363676114982 | 119.8 | 3.4e-2 (2.8e-4 rel) | 6.065780533145783e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[13] | black-box | 1.1746937708659968 | 1.175 | -3.1e-4 (-2.6e-4 rel) | 1.6201551239308097e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[13] | black-box | 272.5486033957037 | 272.5 | 4.9e-2 (1.8e-4 rel) | 6.1394440595245806e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[14] | black-box | -866251.5081701577 | -866300 | 4.8e1 (-5.6e-5 rel) | 6.021730291174805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[14] | black-box | -866251.5081701577 | -866300 | 4.8e1 (-5.6e-5 rel) | 6.021725189624805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[14] | black-box | 125.33249910779735 | 125.3 | 3.2e-2 (2.6e-4 rel) | 6.072725556243008e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[14] | black-box | 1.0717133658682099 | 1.072 | -2.9e-4 (-2.7e-4 rel) | 1.6183883343436833e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[14] | black-box | 283.73884585326863 | 283.7 | 3.9e-2 (1.4e-4 rel) | 6.145758570341264e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[15] | black-box | -895933.0075609251 | -895900 | -3.3e1 (3.7e-5 rel) | 6.00673779496242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[15] | black-box | -895933.0075609251 | -895900 | -3.3e1 (3.7e-5 rel) | 6.00673269341242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[15] | black-box | 86.63110849720145 | 86.63 | 1.1e-3 (1.3e-5 rel) | 6.374435689262768e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[15] | black-box | 4.3668001354058035 | 4.367 | -2.0e-4 (-4.6e-5 rel) | 1.674908447834762e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[15] | black-box | 208.51814841655053 | 208.5 | 1.8e-2 (8.7e-5 rel) | 6.111368176692221e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[16] | black-box | -888944.6393686173 | -888900 | -4.5e1 (5.0e-5 rel) | 6.009879855092743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[16] | black-box | -888944.6393686173 | -888900 | -4.5e1 (5.0e-5 rel) | 6.009874753542743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[16] | black-box | 99.43170723970061 | 99.43 | 1.7e-3 (1.7e-5 rel) | 6.4641516599099925e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[16] | black-box | 3.4542363794188975 | 3.455 | -7.6e-4 (-2.2e-4 rel) | 1.6592646410050612e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[16] | black-box | 229.37211418666232 | 229.4 | -2.8e-2 (-1.2e-4 rel) | 6.120730947687609e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[17] | black-box | -881061.8214230154 | -881100 | 3.8e1 (-4.3e-5 rel) | 6.013711400864737e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[17] | black-box | -881061.8214230154 | -881100 | 3.8e1 (-4.3e-5 rel) | 6.0137062993147374e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[17] | black-box | 110.49469803725813 | 110.5 | -5.3e-3 (-4.8e-5 rel) | 6.055840067768915e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[17] | black-box | 2.8628210939239347 | 2.863 | -1.8e-4 (-6.2e-5 rel) | 1.6491098892033255e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[17] | black-box | 248.59076504496443 | 248.6 | -9.2e-3 (-3.7e-5 rel) | 6.13006113636699e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[18] | black-box | -872410.9168556805 | -872400 | -1.1e1 (1.3e-5 rel) | 6.018268752733892e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[18] | black-box | -872410.9168556805 | -872400 | -1.1e1 (1.3e-5 rel) | 6.0182636511838915e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[18] | black-box | 119.93955069435131 | 119.9 | 4.0e-2 (3.3e-4 rel) | 6.065780533145783e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[18] | black-box | 2.446494255953683 | 2.447 | -5.1e-4 (-2.1e-4 rel) | 1.641974117666971e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[18] | black-box | 266.42048928610467 | 266.4 | 2.0e-2 (7.7e-5 rel) | 6.1394440595245806e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 1112-F-C2) | h[19] | black-box | -866274.4003275362 | -866300 | 2.6e1 (-3.0e-5 rel) | 6.021730291174805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 1112-F-C2) | h[19] | black-box | -866274.4003275362 | -866300 | 2.6e1 (-3.0e-5 rel) | 6.021725189624805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | cp[19] | black-box | 125.41759858867856 | 125.4 | 1.8e-2 (1.4e-4 rel) | 6.072725556243008e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | density[19] | black-box | 2.2308861388996912 | 2.231 | -1.1e-4 (-5.1e-5 rel) | 1.6382690055230947e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | s[19] | black-box | 277.61941595379636 | 277.6 | 1.9e-2 (7.0e-5 rel) | 6.145758570341264e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -2479,78 +2665,78 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, 1112-F-C2) | ds[4,9] | black-box | 44.09530992377381 | 44.10000000000002 | -4.7e-3 (-1.1e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | ds[9,14] | black-box | 26.75172691597328 | 26.80000000000001 | -4.8e-2 (-1.8e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 1112-F-C2) | ds[14,19] | black-box | 6.119429899472266 | 6.099999999999966 | 1.9e-2 (3.2e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[0] | black-box | -502602.85934483114 | -506500 | 3.9e3 (-7.7e-3 rel) | 8.964089788554256e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[0] | black-box | 224.598116164807 | 236.4 | -1.2e1 (-5.0e-2 rel) | 1.5032842769382312e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[0] | black-box | -502602.85934483114 | -506500 | 3.9e3 (-7.7e-3 rel) | 6.004932034673106e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[0] | black-box | 224.598116164807 | 236.4 | -1.2e1 (-5.0e-2 rel) | 6.033276084847309e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[0] | black-box | 1028.2193700870348 | 1028 | 2.2e-1 (2.1e-4 rel) | 1.617633589277338e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[0] | black-box | -27.64704313571076 | -35.49 | 7.8e0 (-2.2e-1 rel) | 3.758210608129734e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[1] | black-box | -406080.6571850585 | -406100 | 1.9e1 (-4.8e-5 rel) | 6.877789509925765e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[1] | black-box | 137.67208631341572 | 137.7 | -2.8e-2 (-2.0e-4 rel) | 7.67353448962789e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[0] | black-box | -27.64704313571076 | -35.49 | 7.8e0 (-2.2e-1 rel) | 6.661605852355826e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[1] | black-box | -406080.6571850585 | -406100 | 1.9e1 (-4.8e-5 rel) | 6.0117365607038295e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[1] | black-box | 137.67208631341572 | 137.7 | -2.8e-2 (-2.0e-4 rel) | 6.0584347874093974e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[1] | black-box | 0.00020422325518470652 | 0.0002042 | 2.3e-8 (1.1e-4 rel) | 1.6350270323972026e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[1] | black-box | 279.86584595174025 | 279.9 | -3.4e-2 (-1.2e-4 rel) | 1.9183836681039017e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[2] | black-box | -395194.31152029854 | -395200 | 5.7e0 (-1.4e-5 rel) | 1.4909497428844187e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[2] | black-box | 152.3158501839978 | 152.3 | 1.6e-2 (1.0e-4 rel) | 1.4249734197382985e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[1] | black-box | 279.86584595174025 | 279.9 | -3.4e-2 (-1.2e-4 rel) | 6.0843015669813615e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[2] | black-box | -395194.31152029854 | -395200 | 5.7e0 (-1.4e-5 rel) | 6.016665768297367e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[2] | black-box | 152.3158501839978 | 152.3 | 1.6e-2 (1.0e-4 rel) | 6.0732663439468385e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[2] | black-box | 0.00017494517516243797 | 0.0001749 | 4.5e-8 (2.6e-4 rel) | 1.630001116387222e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[2] | black-box | 302.29736792863105 | 302.3 | -2.6e-3 (-8.7e-6 rel) | 3.562433595107e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[3] | black-box | -387356.3037871584 | -387400 | 4.4e1 (-1.1e-4 rel) | 2.3532785349359536e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[3] | black-box | 161.07862500028637 | 161.1 | -2.1e-2 (-1.3e-4 rel) | 2.0529342071918976e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[2] | black-box | 302.29736792863105 | 302.3 | -2.6e-3 (-8.7e-6 rel) | 6.0944419576251456e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[3] | black-box | -387356.3037871584 | -387400 | 4.4e1 (-1.1e-4 rel) | 6.020594886405731e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[3] | black-box | 161.07862500028637 | 161.1 | -2.1e-2 (-1.3e-4 rel) | 6.0840143564004384e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[3] | black-box | 0.00015968338881797793 | 0.0001597 | -1.7e-8 (-1.0e-4 rel) | 1.627393815248939e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[3] | black-box | 316.6002303842509 | 316.6 | 2.3e-4 (7.3e-7 rel) | 5.132335563785781e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[4] | black-box | -502602.7375587332 | -506800 | 4.2e3 (-8.3e-3 rel) | 8.964089788554256e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[4] | black-box | 224.5979848407426 | 234.5 | -9.9e0 (-4.2e-2 rel) | 1.5032842769382312e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[3] | black-box | 316.6002303842509 | 316.6 | 2.3e-4 (7.3e-7 rel) | 6.101607435375676e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[4] | black-box | -502602.7375587332 | -506800 | 4.2e3 (-8.3e-3 rel) | 6.004932034673106e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[4] | black-box | 224.5979848407426 | 234.5 | -9.9e0 (-4.2e-2 rel) | 6.033276084847309e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[4] | black-box | 1028.2193700870348 | 1028 | 2.2e-1 (2.1e-4 rel) | 1.617633589277338e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[4] | black-box | -27.647116888108513 | -36.48 | 8.8e0 (-2.4e-1 rel) | 3.758210608129734e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[5] | black-box | -406086.0910617823 | -406100 | 1.4e1 (-3.4e-5 rel) | 6.877789509925765e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[5] | black-box | 137.69407752378834 | 137.7 | -5.9e-3 (-4.3e-5 rel) | 7.67353448962789e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[4] | black-box | -27.647116888108513 | -36.48 | 8.8e0 (-2.4e-1 rel) | 6.661605852355826e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[5] | black-box | -406086.0910617823 | -406100 | 1.4e1 (-3.4e-5 rel) | 6.0117365607038295e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[5] | black-box | 137.69407752378834 | 137.7 | -5.9e-3 (-4.3e-5 rel) | 6.0584347874093974e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[5] | black-box | 0.04106676733906631 | 0.04107 | -3.2e-6 (-7.9e-5 rel) | 1.6704485906245403e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[5] | black-box | 235.76321241748587 | 235.8 | -3.7e-2 (-1.6e-4 rel) | 1.9183836681039017e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[6] | black-box | -395198.3699332179 | -395200 | 1.6e0 (-4.1e-6 rel) | 1.4909497428844187e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[6] | black-box | 152.3310995618792 | 152.3 | 3.1e-2 (2.0e-4 rel) | 1.4249734197382985e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[5] | black-box | 235.76321241748587 | 235.8 | -3.7e-2 (-1.6e-4 rel) | 6.0843015669813615e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[6] | black-box | -395198.3699332179 | -395200 | 1.6e0 (-4.1e-6 rel) | 6.016665768297367e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[6] | black-box | 152.3310995618792 | 152.3 | 3.1e-2 (2.0e-4 rel) | 6.0732663439468385e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[6] | black-box | 0.03517288922357426 | 0.03517 | 2.9e-6 (8.2e-5 rel) | 1.6603281454167298e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[6] | black-box | 258.1975856647236 | 258.2 | -2.4e-3 (-9.4e-6 rel) | 3.562433595107e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[7] | black-box | -387359.6786292948 | -387400 | 4.0e1 (-1.0e-4 rel) | 2.3532785349359536e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[7] | black-box | 161.0908673341643 | 161.1 | -9.1e-3 (-5.7e-5 rel) | 2.0529342071918976e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[6] | black-box | 258.1975856647236 | 258.2 | -2.4e-3 (-9.4e-6 rel) | 6.0944419576251456e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[7] | black-box | -387359.6786292948 | -387400 | 4.0e1 (-1.0e-4 rel) | 6.020594886405731e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[7] | black-box | 161.0908673341643 | 161.1 | -9.1e-3 (-5.7e-5 rel) | 6.0840143564004384e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[7] | black-box | 0.0321021003943768 | 0.0321 | 2.1e-6 (6.5e-5 rel) | 1.6055062083249275e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[7] | black-box | 272.50169812217206 | 272.5 | 1.7e-3 (6.2e-6 rel) | 5.132335563785781e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[8] | black-box | -502599.81465347094 | -506800 | 4.2e3 (-8.3e-3 rel) | 8.964089788554256e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[8] | black-box | 224.59483371337734 | 234.5 | -9.9e0 (-4.2e-2 rel) | 1.5032842769382312e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[7] | black-box | 272.50169812217206 | 272.5 | 1.7e-3 (6.2e-6 rel) | 6.101607435375676e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[8] | black-box | -502599.81465347094 | -506800 | 4.2e3 (-8.3e-3 rel) | 6.004932034673106e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[8] | black-box | 224.59483371337734 | 234.5 | -9.9e0 (-4.2e-2 rel) | 6.033276084847309e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[8] | black-box | 1028.2193700870348 | 1028 | 2.2e-1 (2.1e-4 rel) | 1.617633589277338e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[8] | black-box | -27.648886762266187 | -36.49 | 8.8e0 (-2.4e-1 rel) | 3.758210608129734e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[9] | black-box | -485207.81321939256 | -488700 | 3.5e3 (-7.1e-3 rel) | 2.7526383944002134e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[9] | black-box | 240.0442557416851 | 249.2 | -9.2e0 (-3.7e-2 rel) | 3.688379791944628e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[8] | black-box | -27.648886762266187 | -36.49 | 8.8e0 (-2.4e-1 rel) | 6.661605852355826e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[9] | black-box | -485207.81321939256 | -488700 | 3.5e3 (-7.1e-3 rel) | 6.00786269240168e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[9] | black-box | 240.0442557416851 | 249.2 | -9.2e0 (-3.7e-2 rel) | 6.0451175422430566e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[9] | black-box | 930.3694811978434 | 930.4 | -3.1e-2 (-3.3e-5 rel) | 1.7595942749380872e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[9] | black-box | 24.319676151628812 | 17.61 | 6.7e0 (3.8e-1 rel) | 9.22094939622152e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[10] | black-box | -406217.7902292589 | -406200 | -1.8e1 (4.4e-5 rel) | 6.877789509925765e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[10] | black-box | 138.23774063740302 | 138.3 | -6.2e-2 (-4.5e-4 rel) | 7.67353448962789e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[9] | black-box | 24.319676151628812 | 17.61 | 6.7e0 (3.8e-1 rel) | 6.74878885957136e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[10] | black-box | -406217.7902292589 | -406200 | -1.8e1 (4.4e-5 rel) | 6.0117365607038295e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[10] | black-box | 138.23774063740302 | 138.3 | -6.2e-2 (-4.5e-4 rel) | 6.0584347874093974e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[10] | black-box | 1.0326668795598117 | 1.033 | -3.3e-4 (-3.2e-4 rel) | 1.61771935576215e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[10] | black-box | 208.83324220679657 | 208.8 | 3.3e-2 (1.6e-4 rel) | 1.9183836681039017e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[11] | black-box | -395296.292098019 | -395300 | 3.7e0 (-9.4e-6 rel) | 1.4909497428844187e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[11] | black-box | 152.70327960376093 | 152.7 | 3.3e-3 (2.1e-5 rel) | 1.4249734197382985e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[10] | black-box | 208.83324220679657 | 208.8 | 3.3e-2 (1.6e-4 rel) | 6.0843015669813615e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[11] | black-box | -395296.292098019 | -395300 | 3.7e0 (-9.4e-6 rel) | 6.016665768297367e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[11] | black-box | 152.70327960376093 | 152.7 | 3.3e-3 (2.1e-5 rel) | 6.0732663439468385e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[11] | black-box | 0.8805008975610812 | 0.8806 | -9.9e-5 (-1.1e-4 rel) | 1.751051933050816e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[11] | black-box | 231.33764511894924 | 231.3 | 3.8e-2 (1.6e-4 rel) | 3.562433595107e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[12] | black-box | -387440.96130591654 | -387400 | -4.1e1 (1.1e-4 rel) | 2.3532785349359536e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[12] | black-box | 161.38812661985438 | 161.4 | -1.2e-2 (-7.4e-5 rel) | 2.0529342071918976e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[11] | black-box | 231.33764511894924 | 231.3 | 3.8e-2 (1.6e-4 rel) | 6.0944419576251456e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[12] | black-box | -387440.96130591654 | -387400 | -4.1e1 (1.1e-4 rel) | 6.020594886405731e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[12] | black-box | 161.38812661985438 | 161.4 | -1.2e-2 (-7.4e-5 rel) | 6.0840143564004384e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[12] | black-box | 0.8021714635585709 | 0.8022 | -2.9e-5 (-3.6e-5 rel) | 1.7376037482323014e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[12] | black-box | 245.67218632276962 | 245.7 | -2.8e-2 (-1.1e-4 rel) | 5.132335563785781e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[13] | black-box | -502596.52690474264 | -506800 | 4.2e3 (-8.3e-3 rel) | 8.964089788554256e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[13] | black-box | 224.59129084266442 | 234.5 | -9.9e0 (-4.2e-2 rel) | 1.5032842769382312e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[12] | black-box | 245.67218632276962 | 245.7 | -2.8e-2 (-1.1e-4 rel) | 6.101607435375676e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[13] | black-box | -502596.52690474264 | -506800 | 4.2e3 (-8.3e-3 rel) | 6.004932034673106e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[13] | black-box | 224.59129084266442 | 234.5 | -9.9e0 (-4.2e-2 rel) | 6.033276084847309e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[13] | black-box | 1028.2193700870348 | 1028 | 2.2e-1 (2.1e-4 rel) | 1.617633589277338e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[13] | black-box | -27.650877081336432 | -36.49 | 8.8e0 (-2.4e-1 rel) | 3.758210608129734e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[14] | black-box | -485204.9444023059 | -488700 | 3.5e3 (-7.2e-3 rel) | 2.7526383944002134e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[14] | black-box | 240.03582361152857 | 249.2 | -9.2e0 (-3.7e-2 rel) | 3.688379791944628e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[13] | black-box | -27.650877081336432 | -36.49 | 8.8e0 (-2.4e-1 rel) | 6.661605852355826e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[14] | black-box | -485204.9444023059 | -488700 | 3.5e3 (-7.2e-3 rel) | 6.00786269240168e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[14] | black-box | 240.03582361152857 | 249.2 | -9.2e0 (-3.7e-2 rel) | 6.0451175422430566e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[14] | black-box | 930.3694811978434 | 930.4 | -3.1e-2 (-3.3e-5 rel) | 1.7595942749380872e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[14] | black-box | 24.316452420372713 | 17.61 | 6.7e0 (3.8e-1 rel) | 9.22094939622152e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[15] | black-box | -466430.21646359237 | -469300 | 2.9e3 (-6.1e-3 rel) | 6.877789509925765e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[15] | black-box | 262.17738990427785 | 271 | -8.8e0 (-3.3e-2 rel) | 7.67353502962789e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[14] | black-box | 24.316452420372713 | 17.61 | 6.7e0 (3.8e-1 rel) | 6.74878885957136e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[15] | black-box | -466430.21646359237 | -469300 | 2.9e3 (-6.1e-3 rel) | 6.0117365607038295e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[15] | black-box | 262.17738990427785 | 271 | -8.8e0 (-3.3e-2 rel) | 6.00584347874094e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[15] | black-box | 826.1744486807397 | 826.2 | -2.6e-2 (-3.1e-5 rel) | 1.7417205395032756e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[15] | black-box | 70.10243402967183 | 65.04 | 5.1e0 (7.8e-2 rel) | 1.9183836141039017e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[16] | black-box | -395407.6554303224 | -395400 | -7.7e0 (1.9e-5 rel) | 1.4909497428844187e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[16] | black-box | 153.13667928591605 | 153.2 | -6.3e-2 (-4.1e-4 rel) | 1.4249734197382985e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[15] | black-box | 70.10243402967183 | 65.04 | 5.1e0 (7.8e-2 rel) | 6.843015669813619e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[16] | black-box | -395407.6554303224 | -395400 | -7.7e0 (1.9e-5 rel) | 6.016665768297367e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[16] | black-box | 153.13667928591605 | 153.2 | -6.3e-2 (-4.1e-4 rel) | 6.0732663439468385e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[16] | black-box | 1.843943688926849 | 1.845 | -1.1e-3 (-5.7e-4 rel) | 1.6316478328956116e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[16] | black-box | 225.09443522063805 | 225.1 | -5.6e-3 (-2.5e-5 rel) | 3.562433595107e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | h[17] | black-box | -387533.05455848324 | -387500 | -3.3e1 (8.5e-5 rel) | 2.3532785349359536e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | cp[17] | black-box | 161.73058837587723 | 161.8 | -6.9e-2 (-4.3e-4 rel) | 2.0529342071918976e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[16] | black-box | 225.09443522063805 | 225.1 | -5.6e-3 (-2.5e-5 rel) | 6.0944419576251456e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | h[17] | black-box | -387533.05455848324 | -387500 | -3.3e1 (8.5e-5 rel) | 6.020594886405731e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | cp[17] | black-box | 161.73058837587723 | 161.8 | -6.9e-2 (-4.3e-4 rel) | 6.0840143564004384e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | density[17] | black-box | 1.6763789231642172 | 1.677 | -6.2e-4 (-3.7e-4 rel) | 1.62876607900593e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 12-C3diol) | s[17] | black-box | 239.46421862364048 | 239.5 | -3.6e-2 (-1.5e-4 rel) | 5.132335563785781e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 12-C3diol) | s[17] | black-box | 239.46421862364048 | 239.5 | -3.6e-2 (-1.5e-4 rel) | 6.101607435375676e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | ds[1,2] | black-box | -22.431521976890792 | -22.40000000000003 | -3.2e-2 (1.4e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | ds[2,3] | black-box | -14.302862455619845 | -14.300000000000011 | -2.9e-3 (2.0e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 12-C3diol) | ds[5,6] | black-box | -22.434373247237716 | -22.399999999999977 | -3.4e-2 (1.5e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -2677,83 +2863,83 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, 13-Butadiene) | ds[4,9] | black-box | 44.09556677557916 | 44.10000000000002 | -4.4e-3 (-1.0e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 13-Butadiene) | ds[9,14] | black-box | 26.757920103323073 | 26.69999999999999 | 5.8e-2 (2.2e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 13-Butadiene) | ds[14,19] | black-box | 6.126462080227981 | 6.200000000000017 | -7.4e-2 (-1.2e-2 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[0] | black-box | -166090.0201273193 | -166100 | 1.0e1 (-6.0e-5 rel) | 6.003917354969143e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[0] | black-box | -166090.0201273193 | -166100 | 1.0e1 (-6.0e-5 rel) | 6.003913747419092e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[0] | black-box | 122.52013719683833 | 122.5 | 2.0e-2 (1.6e-4 rel) | 6.022887137056685e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[0] | black-box | 0.00029105484905183937 | 0.0002911 | -4.5e-8 (-1.6e-4 rel) | 1.6499332474575206e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[0] | black-box | 234.1966420989816 | 234.2 | -3.4e-3 (-1.4e-5 rel) | 6.060140100957716e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[1] | black-box | -155923.40670922806 | -155900 | -2.3e1 (1.5e-4 rel) | 6.00585845369878e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[1] | black-box | -155923.40670922806 | -155900 | -2.3e1 (1.5e-4 rel) | 6.0058548461487305e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[1] | black-box | 148.2199933452342 | 148.2 | 2.0e-2 (1.3e-4 rel) | 6.02890080454512e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[1] | black-box | 0.00023255491836533904 | 0.0002326 | -4.5e-8 (-1.9e-4 rel) | 1.639898568734522e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[1] | black-box | 264.50514345023 | 264.5 | 5.1e-3 (1.9e-5 rel) | 6.065922243455198e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[2] | black-box | -143912.09155867377 | -143900 | -1.2e1 (8.4e-5 rel) | 6.0082563993928474e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[2] | black-box | -143912.09155867377 | -143900 | -1.2e1 (8.4e-5 rel) | 6.008252791842798e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[2] | black-box | 171.71769861611747 | 171.7 | 1.8e-2 (1.0e-4 rel) | 6.0350714673690936e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[2] | black-box | 0.00019363561606757805 | 0.0001936 | 3.6e-8 (1.8e-4 rel) | 1.633208782919189e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[2] | black-box | 293.7706964265031 | 293.8 | -2.9e-2 (-1.0e-4 rel) | 6.0717607117321375e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[3] | black-box | -130219.74520235778 | -130200 | -2.0e1 (1.5e-4 rel) | 6.011123376356996e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[3] | black-box | -130219.74520235778 | -130200 | -2.0e1 (1.5e-4 rel) | 6.011119768806946e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[3] | black-box | 193.0563385408861 | 193.1 | -4.4e-2 (-2.3e-4 rel) | 6.041410277965197e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[3] | black-box | 0.0001658754947220681 | 0.0001659 | -2.5e-8 (-1.5e-4 rel) | 1.628457319660607e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[3] | black-box | 321.978206288988 | 322 | -2.2e-2 (-6.8e-5 rel) | 6.007766322640042e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[4] | black-box | -120236.67623090006 | -120200 | -3.7e1 (3.1e-4 rel) | 6.0133016829856366e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[4] | black-box | -120236.67623090006 | -120200 | -3.7e1 (3.1e-4 rel) | 6.013298075435587e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[4] | black-box | 206.11294055930597 | 206.1 | 1.3e-2 (6.3e-5 rel) | 6.045735694548655e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[4] | black-box | 0.00015140495455625406 | 0.0001514 | 5.0e-9 (3.3e-5 rel) | 1.6259700916010605e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[4] | black-box | 340.19407787343033 | 340.2 | -5.9e-3 (-1.7e-5 rel) | 6.081636906948068e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[5] | black-box | -166094.49505682805 | -166100 | 5.5e0 (-3.3e-5 rel) | 6.003917354969143e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[5] | black-box | -166094.49505682805 | -166100 | 5.5e0 (-3.3e-5 rel) | 6.003913747419092e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[5] | black-box | 122.54118361307735 | 122.5 | 4.1e-2 (3.4e-4 rel) | 6.022887137056685e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[5] | black-box | 0.05854186859214945 | 0.05854 | 1.9e-6 (3.2e-5 rel) | 1.7004154004178376e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[5] | black-box | 190.09316007584053 | 190.1 | -6.8e-3 (-3.6e-5 rel) | 6.060140100957716e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[6] | black-box | -155926.64439399293 | -155900 | -2.7e1 (1.7e-4 rel) | 6.00585845369878e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[6] | black-box | -155926.64439399293 | -155900 | -2.7e1 (1.7e-4 rel) | 6.0058548461487305e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[6] | black-box | 148.2328900549213 | 148.2 | 3.3e-2 (2.2e-4 rel) | 6.02890080454512e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[6] | black-box | 0.04676075329560771 | 0.04676 | 7.5e-7 (1.6e-5 rel) | 1.6802088165961412e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[6] | black-box | 220.4053969718013 | 220.4 | 5.4e-3 (2.4e-5 rel) | 6.065922243455198e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[7] | black-box | -143914.53825138873 | -143900 | -1.5e1 (1.0e-4 rel) | 6.0082563993928474e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[7] | black-box | -143914.53825138873 | -143900 | -1.5e1 (1.0e-4 rel) | 6.008252791842798e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[7] | black-box | 171.72630553798749 | 171.7 | 2.6e-2 (1.5e-4 rel) | 6.0350714673690936e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[7] | black-box | 0.03892912606764074 | 0.03893 | -8.7e-7 (-2.2e-5 rel) | 1.666777785074589e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[7] | black-box | 249.67289346427532 | 249.7 | -2.7e-2 (-1.1e-4 rel) | 6.0717607117321375e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[8] | black-box | -130221.64836770196 | -130200 | -2.2e1 (1.7e-4 rel) | 6.011123376356996e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[8] | black-box | -130221.64836770196 | -130200 | -2.2e1 (1.7e-4 rel) | 6.011119768806946e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[8] | black-box | 193.06243015749902 | 193.1 | -3.8e-2 (-1.9e-4 rel) | 6.041410277965197e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[8] | black-box | 0.03334535298034198 | 0.03335 | -4.6e-6 (-1.4e-4 rel) | 1.6572062453695745e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[8] | black-box | 277.8815297376648 | 277.9 | -1.8e-2 (-6.6e-5 rel) | 6.077663226400422e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[9] | black-box | -120238.30451769059 | -120200 | -3.8e1 (3.2e-4 rel) | 6.0133016829856366e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[9] | black-box | -120238.30451769059 | -120200 | -3.8e1 (3.2e-4 rel) | 6.013298075435587e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[9] | black-box | 206.11789873006484 | 206.1 | 1.8e-2 (8.7e-5 rel) | 6.045735694548655e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[9] | black-box | 0.030435314750298363 | 0.03044 | -4.7e-6 (-1.5e-4 rel) | 1.6522146359535187e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[9] | black-box | 296.0979039223068 | 296.1 | -2.1e-3 (-7.1e-6 rel) | 6.081636906948068e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[10] | black-box | -166203.4846300615 | -166200 | -3.5e0 (2.1e-5 rel) | 6.003917354969143e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[10] | black-box | -166203.4846300615 | -166200 | -3.5e0 (2.1e-5 rel) | 6.003913747419092e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[10] | black-box | 123.07010416220459 | 123.1 | -3.0e-2 (-2.4e-4 rel) | 6.022887137056685e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[10] | black-box | 1.4810886506312009 | 1.481 | 8.9e-5 (6.0e-5 rel) | 1.6254040328013014e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[10] | black-box | 163.14086284558775 | 163.1 | 4.1e-2 (2.5e-4 rel) | 6.060140100957716e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[11] | black-box | -156004.90577863544 | -156000 | -4.9e0 (3.1e-5 rel) | 6.000585845369878e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[11] | black-box | -156004.90577863544 | -156000 | -4.9e0 (3.1e-5 rel) | 6.000585484614872e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[11] | black-box | 148.54980541418212 | 148.5 | 5.0e-2 (3.4e-4 rel) | 6.02890080454512e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[11] | black-box | 1.1738712673051686 | 1.174 | -1.3e-4 (-1.1e-4 rel) | 1.6201379706338472e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[11] | black-box | 193.54591438568613 | 193.5 | 4.6e-2 (2.4e-4 rel) | 6.065922243455198e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[12] | black-box | -143973.46931760764 | -144000 | 2.7e1 (-1.8e-4 rel) | 6.000825639939285e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[12] | black-box | -143973.46931760764 | -144000 | 2.7e1 (-1.8e-4 rel) | 6.00082527918428e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[12] | black-box | 171.93558332689105 | 171.9 | 3.6e-2 (2.1e-4 rel) | 6.0350714673690936e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[12] | black-box | 0.9736146739173528 | 0.9736 | 1.5e-5 (1.5e-5 rel) | 1.7670044992258398e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[12] | black-box | 222.86091429249456 | 222.9 | -3.9e-2 (-1.8e-4 rel) | 6.0717607117321375e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[13] | black-box | -130267.40187365677 | -130300 | 3.3e1 (-2.5e-4 rel) | 6.011123376356996e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[13] | black-box | -130267.40187365677 | -130300 | 3.3e1 (-2.5e-4 rel) | 6.011119768806946e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[13] | black-box | 193.20972310829353 | 193.2 | 9.7e-3 (5.0e-5 rel) | 6.041410277965197e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[13] | black-box | 0.8322763620833141 | 0.8323 | -2.4e-5 (-2.8e-5 rel) | 1.7427668906179814e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[13] | black-box | 251.09686181935493 | 251.1 | -3.1e-3 (-1.2e-5 rel) | 6.077663226400422e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[14] | black-box | -120277.41941327765 | -120300 | 2.3e1 (-1.9e-4 rel) | 6.0133016829856366e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[14] | black-box | -120277.41941327765 | -120300 | 2.3e1 (-1.9e-4 rel) | 6.013298075435587e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[14] | black-box | 206.2375094064853 | 206.2 | 3.8e-2 (1.8e-4 rel) | 6.045735694548655e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[14] | black-box | 0.7589950690511281 | 0.759 | -4.9e-6 (-6.5e-6 rel) | 1.613019352394455e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[14] | black-box | 269.32537454768794 | 269.3 | 2.5e-2 (9.4e-5 rel) | 6.081636906948068e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[15] | black-box | -166329.973977897 | -166300 | -3.0e1 (1.8e-4 rel) | 6.003917354969143e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[15] | black-box | -166329.973977897 | -166300 | -3.0e1 (1.8e-4 rel) | 6.003913747419092e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[15] | black-box | 123.7260226780026 | 123.7 | 2.6e-2 (2.1e-4 rel) | 6.022887137056685e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[15] | black-box | 3.141262455849402 | 3.142 | -7.4e-4 (-2.3e-4 rel) | 1.653895659055833e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[15] | black-box | 156.7849062338471 | 156.8 | -1.5e-2 (-9.6e-5 rel) | 6.060140100957716e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[16] | black-box | -156094.2522469615 | -156100 | 5.7e0 (-3.7e-5 rel) | 6.00585845369878e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[16] | black-box | -156094.2522469615 | -156100 | 5.7e0 (-3.7e-5 rel) | 6.0058548461487305e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[16] | black-box | 148.92417018030395 | 148.9 | 2.4e-2 (1.6e-4 rel) | 6.02890080454512e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[16] | black-box | 2.466350106049888 | 2.467 | -6.5e-4 (-2.6e-4 rel) | 1.642317183606219e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[16] | black-box | 187.30224936764677 | 187.3 | 2.2e-3 (1.2e-5 rel) | 6.065922243455198e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[17] | black-box | -144040.2446988615 | -144000 | -4.0e1 (2.8e-4 rel) | 6.000825639939285e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[17] | black-box | -144040.2446988615 | -144000 | -4.0e1 (2.8e-4 rel) | 6.00082527918428e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[17] | black-box | 172.17737151402372 | 172.2 | -2.3e-2 (-1.3e-4 rel) | 6.0350714673690936e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[17] | black-box | 2.0366771879132872 | 2.037 | -3.2e-4 (-1.6e-4 rel) | 1.6349412659123906e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[17] | black-box | 216.67273545312221 | 216.7 | -2.7e-2 (-1.3e-4 rel) | 6.0717607117321375e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[18] | black-box | -130319.04392703561 | -130300 | -1.9e1 (1.5e-4 rel) | 6.011123376356996e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[18] | black-box | -130319.04392703561 | -130300 | -1.9e1 (1.5e-4 rel) | 6.011119768806946e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[18] | black-box | 193.37794089730465 | 193.4 | -2.2e-2 (-1.1e-4 rel) | 6.041410277965197e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[18] | black-box | 1.7369722527802536 | 1.737 | -2.8e-5 (-1.6e-5 rel) | 1.6297952768236734e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[18] | black-box | 244.94005233827681 | 244.9 | 4.0e-2 (1.6e-4 rel) | 6.077663226400422e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, 22-Mpropane) | h[19] | black-box | -120321.49814787082 | -120300 | -2.1e1 (1.8e-4 rel) | 6.0133016829856366e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, 22-Mpropane) | h[19] | black-box | -120321.49814787082 | -120300 | -2.1e1 (1.8e-4 rel) | 6.013298075435587e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | cp[19] | black-box | 206.3734666984957 | 206.4 | -2.7e-2 (-1.3e-4 rel) | 6.045735694548655e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | density[19] | black-box | 1.582494500364176 | 1.583 | -5.1e-4 (-3.2e-4 rel) | 1.6271536690914653e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, 22-Mpropane) | s[19] | black-box | 263.1823949158473 | 263.2 | -1.8e-2 (-6.7e-5 rel) | 6.081636906948068e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -3010,86 +3196,86 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, Ammonia) | ds[4,9] | black-box | 44.094637572817646 | 44.10000000000002 | -5.4e-3 (-1.2e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ammonia) | ds[9,14] | black-box | 26.73559110293766 | 26.69999999999999 | 3.6e-2 (1.3e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ammonia) | ds[14,19] | black-box | 6.101282070732196 | 6.099999999999994 | 1.3e-3 (2.1e-4 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[0] | black-box | -0.0009273349007820817 | -0.0009228 | -4.5e-6 (4.9e-3 rel) | 4.7216449781619154e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[0] | black-box | 20.779889165913232 | 20.78 | -1.1e-4 (-5.3e-6 rel) | 7.912943662810521e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[0] | black-box | -0.0009273349007820817 | -0.0009228 | -4.5e-6 (4.9e-3 rel) | 6.0076133378718566e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[0] | black-box | 20.779889165913232 | 20.78 | -1.1e-4 (-5.3e-6 rel) | 6.019991238168726e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[0] | black-box | 0.0001611484395653907 | 0.0001612 | -5.2e-8 (-3.2e-4 rel) | 1.6276511147033748e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[0] | black-box | 196.6540186565363 | 196.7 | -4.6e-2 (-2.3e-4 rel) | 1.9800011118280664e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[1] | black-box | 1558.4942668926035 | 1558 | 4.9e-1 (3.2e-4 rel) | 1.4489206515416622e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[1] | black-box | 20.7800797962295 | 20.78 | 8.0e-5 (3.8e-6 rel) | 1.9404343249607224e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[0] | black-box | 196.6540186565363 | 196.7 | -4.6e-2 (-2.3e-4 rel) | 6.031355838632713e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[1] | black-box | 1558.4942668926035 | 1558 | 4.9e-1 (3.2e-4 rel) | 6.075071174756304e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[1] | black-box | 20.7800797962295 | 20.78 | 8.0e-5 (3.8e-6 rel) | 6.019997251191922e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[1] | black-box | 0.00012875895558822522 | 0.0001288 | -4.1e-8 (-3.2e-4 rel) | 1.62209344648756e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[1] | black-box | 201.3166981969231 | 201.3 | 1.7e-2 (8.3e-5 rel) | 4.854545747715824e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[2] | black-box | 3117.0255968953265 | 3117 | 2.6e-2 (8.2e-6 rel) | 3.618679124587298e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[2] | black-box | 20.780852647001744 | 20.78 | 8.5e-4 (4.1e-5 rel) | 4.0355548124620486e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[1] | black-box | 201.3166981969231 | 201.3 | 1.7e-2 (8.3e-5 rel) | 6.0318044732495385e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[2] | black-box | 3117.0255968953265 | 3117 | 2.6e-2 (8.2e-6 rel) | 6.090071578697235e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[2] | black-box | 20.780852647001744 | 20.78 | 8.5e-4 (4.1e-5 rel) | 6.020003938337652e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[2] | black-box | 0.00010721053879153717 | 0.0001072 | 1.1e-8 (9.8e-5 rel) | 1.6183883343436834e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[2] | black-box | 205.122577900157 | 205.1 | 2.3e-2 (1.1e-4 rel) | 1.0094880201727718e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[3] | black-box | 4675.636705733555 | 4676 | -3.6e-1 (-7.8e-5 rel) | 7.841977219686453e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[3] | black-box | 20.782207178528566 | 20.78 | 2.2e-3 (1.1e-4 rel) | 7.492100693271811e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[2] | black-box | 205.122577900157 | 205.1 | 2.3e-2 (1.1e-4 rel) | 6.032170776275062e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[3] | black-box | 4675.636705733555 | 4676 | -3.6e-1 (-7.8e-5 rel) | 6.105077250793415e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[3] | black-box | 20.782207178528566 | 20.78 | 2.2e-3 (1.1e-4 rel) | 6.020011299605915e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[3] | black-box | 9.184058554556767e-5 | 9.184e-5 | 5.9e-10 (6.4e-6 rel) | 1.7575358793026e-8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[3] | black-box | 208.3383064659566 | 208.3 | 3.8e-2 (1.8e-4 rel) | 1.8739785165716696e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[4] | black-box | 5714.776639533921 | 5715 | -2.2e-1 (-3.9e-5 rel) | 1.2375524766504874e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[4] | black-box | 20.783433241088908 | 20.78 | 3.4e-3 (1.7e-4 rel) | 1.0792300326528562e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[3] | black-box | 208.3383064659566 | 208.3 | 3.8e-2 (1.8e-4 rel) | 6.032480372298401e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[4] | black-box | 5714.776639533921 | 5715 | -2.2e-1 (-3.9e-5 rel) | 6.115084208618795e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[4] | black-box | 20.783433241088908 | 20.78 | 3.4e-3 (1.7e-4 rel) | 6.0200165816306096e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[4] | black-box | 8.382866980208336e-5 | 8.383e-5 | -1.3e-9 (-1.6e-5 rel) | 1.7437960884357246e-8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[4] | black-box | 210.23534353254482 | 210.2 | 3.5e-2 (1.7e-4 rel) | 2.6993287107787677e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[5] | black-box | -0.18548281375339865 | -0.1855 | 1.7e-5 (-9.3e-5 rel) | 4.7216449781679094e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[5] | black-box | 20.780960293413408 | 20.78 | 9.6e-4 (4.6e-5 rel) | 7.912943662810521e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[4] | black-box | 210.23534353254482 | 210.2 | 3.5e-2 (1.7e-4 rel) | 6.032663057418232e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[5] | black-box | -0.18548281375339865 | -0.1855 | 1.7e-5 (-9.3e-5 rel) | 6.067553337871857e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[5] | black-box | 20.780960293413408 | 20.78 | 9.6e-4 (4.6e-5 rel) | 6.019991238168726e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[5] | black-box | 0.03239143735745638 | 0.03239 | 1.4e-6 (4.4e-5 rel) | 1.655559528861185e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[5] | black-box | 152.55942351902237 | 152.6 | -4.1e-2 (-2.7e-4 rel) | 1.9800011118280664e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[6] | black-box | 1558.3724715064545 | 1558 | 3.7e-1 (2.4e-4 rel) | 1.4489206515416622e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[6] | black-box | 20.78073139245739 | 20.78 | 7.3e-4 (3.5e-5 rel) | 1.9404343249607224e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[5] | black-box | 152.55942351902237 | 152.6 | -4.1e-2 (-2.7e-4 rel) | 6.031355838632713e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[6] | black-box | 1558.3724715064545 | 1558 | 3.7e-1 (2.4e-4 rel) | 6.075071174756304e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[6] | black-box | 20.78073139245739 | 20.78 | 7.3e-4 (3.5e-5 rel) | 6.019997251191922e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[6] | black-box | 0.025880709387012014 | 0.02588 | 7.1e-7 (2.7e-5 rel) | 1.6443927325386684e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[6] | black-box | 157.22229257299804 | 157.2 | 2.2e-2 (1.4e-4 rel) | 4.854545747715824e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[7] | black-box | 3116.943625263924 | 3117 | -5.6e-2 (-1.8e-5 rel) | 3.618679124587298e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[7] | black-box | 20.781284215472873 | 20.78 | 1.3e-3 (6.2e-5 rel) | 4.0355548124620486e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[6] | black-box | 157.22229257299804 | 157.2 | 2.2e-2 (1.4e-4 rel) | 6.0318044732495385e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[7] | black-box | 3116.943625263924 | 3117 | -5.6e-2 (-1.8e-5 rel) | 6.090071578697235e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[7] | black-box | 20.781284215472873 | 20.78 | 1.3e-3 (6.2e-5 rel) | 6.020003938337652e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[7] | black-box | 0.02154933269782774 | 0.02155 | -6.7e-7 (-3.1e-5 rel) | 1.636965354953953e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[7] | black-box | 161.02827013690037 | 161 | 2.8e-2 (1.8e-4 rel) | 1.0094885601727716e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[8] | black-box | 4675.581888569331 | 4676 | -4.2e-1 (-8.9e-5 rel) | 7.841977219686453e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[8] | black-box | 20.782510263051442 | 20.78 | 2.5e-3 (1.2e-4 rel) | 7.492100693271811e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[7] | black-box | 161.02827013690037 | 161 | 2.8e-2 (1.8e-4 rel) | 6.003217077627506e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[8] | black-box | 4675.581888569331 | 4676 | -4.2e-1 (-8.9e-5 rel) | 6.105077250793415e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[8] | black-box | 20.782510263051442 | 20.78 | 2.5e-3 (1.2e-4 rel) | 6.020011299605915e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[8] | black-box | 0.018459921525951252 | 0.01846 | -7.8e-8 (-4.3e-6 rel) | 1.631664986192574e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[8] | black-box | 164.24405498345507 | 164.2 | 4.4e-2 (2.7e-4 rel) | 1.8739785165716696e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[9] | black-box | 5714.735464212957 | 5715 | -2.6e-1 (-4.6e-5 rel) | 1.2375524766504874e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[9] | black-box | 20.783678638919245 | 20.78 | 3.7e-3 (1.8e-4 rel) | 1.0792300326528562e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[8] | black-box | 164.24405498345507 | 164.2 | 4.4e-2 (2.7e-4 rel) | 6.032480372298401e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[9] | black-box | 5714.735464212957 | 5715 | -2.6e-1 (-4.6e-5 rel) | 6.115084208618795e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[9] | black-box | 20.783678638919245 | 20.78 | 3.7e-3 (1.8e-4 rel) | 6.0200165816306096e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[9] | black-box | 0.016849513408837655 | 0.01685 | -4.9e-7 (-2.9e-5 rel) | 1.6289033053816292e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[9] | black-box | 166.14111699439235 | 166.1 | 4.1e-2 (2.5e-4 rel) | 2.6993287107787677e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[10] | black-box | -4.613462531051655 | -4.613 | -4.6e-4 (1.0e-4 rel) | 4.72164497822191e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[10] | black-box | 20.806680570304856 | 20.81 | -3.3e-3 (-1.6e-4 rel) | 7.912943662810521e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[9] | black-box | 166.14111699439235 | 166.1 | 4.1e-2 (2.5e-4 rel) | 6.032663057418232e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[10] | black-box | -4.613462531051655 | -4.613 | -4.6e-4 (1.0e-4 rel) | 6.607553337871857e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[10] | black-box | 20.806680570304856 | 20.81 | -3.3e-3 (-1.6e-4 rel) | 6.019991238168726e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[10] | black-box | 0.8062768430030522 | 0.8063 | -2.3e-5 (-2.9e-5 rel) | 1.7383070334077595e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[10] | black-box | 125.82485527801816 | 125.8 | 2.5e-2 (2.0e-4 rel) | 1.9800011118280664e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[11] | black-box | 1555.4509575616107 | 1555 | 4.5e-1 (2.9e-4 rel) | 1.4489206515416622e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[11] | black-box | 20.79636717046412 | 20.8 | -3.6e-3 (-1.7e-4 rel) | 1.9404343789607224e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[10] | black-box | 125.82485527801816 | 125.8 | 2.5e-2 (2.0e-4 rel) | 6.031355838632713e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[11] | black-box | 1555.4509575616107 | 1555 | 4.5e-1 (2.9e-4 rel) | 6.075071174756304e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[11] | black-box | 20.79636717046412 | 20.8 | -3.6e-3 (-1.7e-4 rel) | 6.001999725119192e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[11] | black-box | 0.6440224067199999 | 0.644 | 2.2e-5 (3.5e-5 rel) | 1.6110467232437798e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[11] | black-box | 130.49227339033973 | 130.5 | -7.7e-3 (-5.9e-5 rel) | 4.854545747715824e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[12] | black-box | 3114.9775946607024 | 3115 | -2.2e-2 (-7.2e-6 rel) | 3.618679124587298e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[12] | black-box | 20.791637562604848 | 20.79 | 1.6e-3 (7.9e-5 rel) | 4.0355548124620486e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[11] | black-box | 130.49227339033973 | 130.5 | -7.7e-3 (-5.9e-5 rel) | 6.0318044732495385e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[12] | black-box | 3114.9775946607024 | 3115 | -2.2e-2 (-7.2e-6 rel) | 6.090071578697235e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[12] | black-box | 20.791637562604848 | 20.79 | 1.6e-3 (7.9e-5 rel) | 6.020003938337652e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[12] | black-box | 0.5361687459608228 | 0.5362 | -3.1e-5 (-5.8e-5 rel) | 1.6919759783123412e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[12] | black-box | 134.30059891461806 | 134.3 | 6.0e-4 (4.5e-6 rel) | 1.0094880201727718e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[13] | black-box | 4674.267261835601 | 4674 | 2.7e-1 (5.7e-5 rel) | 7.841977219686453e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[13] | black-box | 20.789780621094685 | 20.79 | -2.2e-4 (-1.1e-5 rel) | 7.492100693271811e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[12] | black-box | 134.30059891461806 | 134.3 | 6.0e-4 (4.5e-6 rel) | 6.032170776275062e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[13] | black-box | 4674.267261835601 | 4674 | 2.7e-1 (5.7e-5 rel) | 6.105077250793415e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[13] | black-box | 20.789780621094685 | 20.79 | -2.2e-4 (-1.1e-5 rel) | 6.020011299605915e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[13] | black-box | 0.45927221271883883 | 0.4593 | -2.8e-5 (-6.0e-5 rel) | 1.6787850929482625e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[13] | black-box | 137.51773387214294 | 137.5 | 1.8e-2 (1.3e-4 rel) | 1.8739785165716696e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[14] | black-box | 5713.748072991374 | 5714 | -2.5e-1 (-4.4e-5 rel) | 1.2375524766504874e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[14] | black-box | 20.789565106544813 | 20.79 | -4.3e-4 (-2.1e-5 rel) | 1.0792300326528562e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[13] | black-box | 137.51773387214294 | 137.5 | 1.8e-2 (1.3e-4 rel) | 6.032480372298401e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[14] | black-box | 5713.748072991374 | 5714 | -2.5e-1 (-4.4e-5 rel) | 6.115084208618795e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[14] | black-box | 20.789565106544813 | 20.79 | -4.3e-4 (-2.1e-5 rel) | 6.0200165816306096e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[14] | black-box | 0.4191965245277361 | 0.4192 | -3.5e-6 (-8.3e-6 rel) | 1.6719066208663435e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[14] | black-box | 139.4153942390226 | 139.4 | 1.5e-2 (1.1e-4 rel) | 2.6993287107787677e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[15] | black-box | -9.590903128843792 | -9.592 | 1.1e-3 (-1.1e-4 rel) | 4.72164497822191e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[15] | black-box | 20.83564065633262 | 20.84 | -4.4e-3 (-2.1e-4 rel) | 7.912943662810521e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[14] | black-box | 139.4153942390226 | 139.4 | 1.5e-2 (1.1e-4 rel) | 6.032663057418232e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[15] | black-box | -9.590903128843792 | -9.592 | 1.1e-3 (-1.1e-4 rel) | 6.607553337871857e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[15] | black-box | 20.83564065633262 | 20.84 | -4.4e-3 (-2.1e-4 rel) | 6.019991238168726e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[15] | black-box | 1.6775575421030595 | 1.678 | -4.4e-4 (-2.6e-4 rel) | 1.6287832323028924e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[15] | black-box | 119.72473387216381 | 119.7 | 2.5e-2 (2.1e-4 rel) | 1.9800011118280664e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[16] | black-box | 1552.168480315502 | 1552 | 1.7e-1 (1.1e-4 rel) | 1.4489206515416622e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[16] | black-box | 20.81394828173893 | 20.81 | 3.9e-3 (1.9e-4 rel) | 1.9404343249607224e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[15] | black-box | 119.72473387216381 | 119.7 | 2.5e-2 (2.1e-4 rel) | 6.031355838632713e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[16] | black-box | 1552.168480315502 | 1552 | 1.7e-1 (1.1e-4 rel) | 6.075071174756304e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[16] | black-box | 20.81394828173893 | 20.81 | 3.9e-3 (1.9e-4 rel) | 6.019997251191922e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[16] | black-box | 1.339519663237055 | 1.34 | -4.8e-4 (-3.6e-4 rel) | 1.6022985417929604e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[16] | black-box | 124.39727037784967 | 124.4 | -2.7e-3 (-2.2e-5 rel) | 4.854545747715824e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[17] | black-box | 3112.7691760001753 | 3113 | -2.3e-1 (-7.4e-5 rel) | 3.618679124587298e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[17] | black-box | 20.803273044046307 | 20.8 | 3.3e-3 (1.6e-4 rel) | 4.0355548664620486e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[16] | black-box | 124.39727037784967 | 124.4 | -2.7e-3 (-2.2e-5 rel) | 6.0318044732495385e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[17] | black-box | 3112.7691760001753 | 3113 | -2.3e-1 (-7.4e-5 rel) | 6.090071578697235e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[17] | black-box | 20.803273044046307 | 20.8 | 3.3e-3 (1.6e-4 rel) | 6.002000393833765e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[17] | black-box | 1.1150272798082002 | 1.115 | 2.7e-5 (2.4e-5 rel) | 1.619125926113066e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[17] | black-box | 128.2082352644298 | 128.2 | 8.2e-3 (6.4e-5 rel) | 1.0094880201727718e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[18] | black-box | 4672.790840090238 | 4673 | -2.1e-1 (-4.5e-5 rel) | 7.841977219686453e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[18] | black-box | 20.797949834571416 | 20.8 | -2.1e-3 (-9.9e-5 rel) | 7.492100747271811e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[17] | black-box | 128.2082352644298 | 128.2 | 8.2e-3 (6.4e-5 rel) | 6.032170776275062e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[18] | black-box | 4672.790840090238 | 4673 | -2.1e-1 (-4.5e-5 rel) | 6.105077250793415e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[18] | black-box | 20.797949834571416 | 20.8 | -2.1e-3 (-9.9e-5 rel) | 6.0020011299605915e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[18] | black-box | 0.9550442516071859 | 0.9552 | -1.6e-4 (-1.6e-4 rel) | 1.7638482925847598e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[18] | black-box | 131.42688737502624 | 131.4 | 2.7e-2 (2.0e-4 rel) | 1.8739785165716696e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | h[19] | black-box | 5712.639335854588 | 5713 | -3.6e-1 (-6.3e-5 rel) | 1.2375524766504874e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | cp[19] | black-box | 20.79617908958766 | 20.8 | -3.8e-3 (-1.8e-4 rel) | 1.0792300380528564e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[18] | black-box | 131.42688737502624 | 131.4 | 2.7e-2 (2.0e-4 rel) | 6.032480372298401e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | h[19] | black-box | 5712.639335854588 | 5713 | -3.6e-1 (-6.3e-5 rel) | 6.115084208618795e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | cp[19] | black-box | 20.79617908958766 | 20.8 | -3.8e-3 (-1.8e-4 rel) | 6.002001658163061e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | density[19] | black-box | 0.8716854090034031 | 0.8718 | -1.1e-4 (-1.3e-4 rel) | 1.7495424429181256e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Argon) | s[19] | black-box | 133.32522005992888 | 133.3 | 2.5e-2 (1.9e-4 rel) | 2.6993287107787677e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Argon) | s[19] | black-box | 133.32522005992888 | 133.3 | 2.5e-2 (1.9e-4 rel) | 6.032663057418232e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | ds[0,1] | black-box | -4.662679540386819 | -4.600000000000023 | -6.3e-2 (1.4e-2 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | ds[1,2] | black-box | -3.8058797032338987 | -3.799999999999983 | -5.9e-3 (1.5e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Argon) | ds[2,3] | black-box | -3.215728565799594 | -3.200000000000017 | -1.6e-2 (4.9e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -3339,83 +3525,83 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, CO) | ds[4,9] | black-box | 44.09420926146319 | 44.099999999999994 | -5.8e-3 (-1.3e-4 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CO) | ds[9,14] | black-box | 26.725308042913184 | 26.69999999999999 | 2.5e-2 (9.5e-4 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CO) | ds[14,19] | black-box | 6.089707550627963 | 6.100000000000023 | -1.0e-2 (-1.7e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[0] | black-box | -142040.0099089419 | -142000 | -4.0e1 (2.8e-4 rel) | 6.00017695312129e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[0] | black-box | -142040.0099089419 | -142000 | -4.0e1 (2.8e-4 rel) | 6.000176652771785e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[0] | black-box | 41.196899882719634 | 41.2 | -3.1e-3 (-7.5e-5 rel) | 6.005925732293827e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[0] | black-box | 0.00024231953717480467 | 0.0002423 | 2.0e-8 (8.1e-5 rel) | 1.6415624385398736e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[0] | black-box | 234.0327532256386 | 234 | 3.3e-2 (1.4e-4 rel) | 6.004944822908367e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[1] | black-box | -138821.05003819356 | -138800 | -2.1e1 (1.5e-4 rel) | 6.002258426727784e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[1] | black-box | -138821.05003819356 | -138800 | -2.1e1 (1.5e-4 rel) | 6.002255423232734e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[1] | black-box | 44.528085487832115 | 44.53 | -1.9e-3 (-4.3e-5 rel) | 6.071529669856068e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[1] | black-box | 0.00019361525096752203 | 0.0001936 | 1.5e-8 (7.9e-5 rel) | 1.633208782919189e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[1] | black-box | 243.64920664529467 | 243.6 | 4.9e-2 (2.0e-4 rel) | 6.050905764167375e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[2] | black-box | -135376.4223087679 | -135400 | 2.4e1 (-1.7e-4 rel) | 6.002849147294729e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[2] | black-box | -135376.4223087679 | -135400 | 2.4e1 (-1.7e-4 rel) | 6.002846143799679e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[2] | black-box | 47.23387947162087 | 47.23 | 3.9e-3 (8.2e-5 rel) | 6.086470810497767e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[2] | black-box | 0.0001612127895286715 | 0.0001612 | 1.3e-8 (7.9e-5 rel) | 1.6276511147033748e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[2] | black-box | 252.0533096346742 | 252.1 | -4.7e-2 (-1.9e-4 rel) | 6.05234411668405e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[3] | black-box | -131748.8613678227 | -131700 | -4.9e1 (3.7e-4 rel) | 6.0035630762792394e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[3] | black-box | -131748.8613678227 | -131700 | -4.9e1 (3.7e-4 rel) | 6.0035600727841896e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[3] | black-box | 49.42356061379508 | 49.42 | 3.6e-3 (7.2e-5 rel) | 6.104447288865077e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[3] | black-box | 0.0001381009291088183 | 0.0001381 | 9.3e-10 (6.7e-6 rel) | 1.623688703105062e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[3] | black-box | 259.53333555648624 | 259.5 | 3.3e-2 (1.3e-4 rel) | 6.053813516185321e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[4] | black-box | -129246.42024452203 | -129200 | -4.6e1 (3.6e-4 rel) | 6.004119298959965e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[4] | black-box | -129246.42024452203 | -129200 | -4.6e1 (3.6e-4 rel) | 6.0041162954649145e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[4] | black-box | 50.645384814506755 | 50.65 | -4.6e-3 (-9.1e-5 rel) | 6.118304078153741e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[4] | black-box | 0.0001260533831909901 | 0.0001261 | -4.7e-8 (-3.7e-4 rel) | 1.621630307469575e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[4] | black-box | 264.1009053839937 | 264.1 | 9.1e-4 (3.4e-6 rel) | 6.0548279862632365e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[5] | black-box | -142041.55800708054 | -142000 | -4.2e1 (2.9e-4 rel) | 6.00017695312129e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[5] | black-box | -142041.55800708054 | -142000 | -4.2e1 (2.9e-4 rel) | 6.000176652771785e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[5] | black-box | 41.20407405608537 | 41.2 | 4.1e-3 (9.9e-5 rel) | 6.005925732293827e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[5] | black-box | 0.04871774654026347 | 0.04872 | -2.3e-6 (-4.6e-5 rel) | 1.6835708628007697e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[5] | black-box | 189.9353963069708 | 189.9 | 3.5e-2 (1.9e-4 rel) | 6.049448229083667e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[6] | black-box | -138822.17552741524 | -138800 | -2.2e1 (1.6e-4 rel) | 6.002258426727784e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[6] | black-box | -138822.17552741524 | -138800 | -2.2e1 (1.6e-4 rel) | 6.002255423232734e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[6] | black-box | 44.5325008076485 | 44.53 | 2.5e-3 (5.6e-5 rel) | 6.071529669856068e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[6] | black-box | 0.038921653573562656 | 0.03892 | 1.7e-6 (4.2e-5 rel) | 1.6667606317776264e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[6] | black-box | 199.55312558360438 | 199.6 | -4.7e-2 (-2.3e-4 rel) | 6.050905764167375e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[7] | black-box | -135377.2764882636 | -135400 | 2.3e1 (-1.7e-4 rel) | 6.002849147294729e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[7] | black-box | -135377.2764882636 | -135400 | 2.3e1 (-1.7e-4 rel) | 6.002846143799679e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[7] | black-box | 47.23683780822046 | 47.24 | -3.2e-3 (-6.7e-5 rel) | 6.086470810497767e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[7] | black-box | 0.03240619478911587 | 0.03241 | -3.8e-6 (-1.2e-4 rel) | 1.6555938354551098e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[7] | black-box | 207.95789515777147 | 208 | -4.2e-2 (-2.0e-4 rel) | 6.005234411668405e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[8] | black-box | -131749.52839389633 | -131700 | -5.0e1 (3.8e-4 rel) | 6.0035630762792394e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[8] | black-box | -131749.52839389633 | -131700 | -5.0e1 (3.8e-4 rel) | 6.0035600727841896e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[8] | black-box | 49.42566231400074 | 49.43 | -4.3e-3 (-8.8e-5 rel) | 6.104447288865077e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[8] | black-box | 0.027759551416415423 | 0.02776 | -4.5e-7 (-1.6e-5 rel) | 1.647617552367598e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[8] | black-box | 215.43830891921527 | 215.4 | 3.8e-2 (1.8e-4 rel) | 6.053813516185321e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[9] | black-box | -129246.9923200807 | -129200 | -4.7e1 (3.6e-4 rel) | 6.004119298959965e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[9] | black-box | -129246.9923200807 | -129200 | -4.7e1 (3.6e-4 rel) | 6.0041162954649145e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[9] | black-box | 50.64709968328807 | 50.65 | -2.9e-3 (-5.7e-5 rel) | 6.118304078153741e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[9] | black-box | 0.02533756959193191 | 0.02534 | -2.4e-6 (-9.6e-5 rel) | 1.6434664545026994e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[9] | black-box | 220.00605235522562 | 220 | 6.1e-3 (2.8e-5 rel) | 6.005482798626324e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[10] | black-box | -142078.8881988309 | -142100 | 2.1e1 (-1.5e-4 rel) | 6.001769531212903e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[10] | black-box | -142078.8881988309 | -142100 | 2.1e1 (-1.5e-4 rel) | 6.001766527717853e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[10] | black-box | 41.378909618546125 | 41.38 | -1.1e-3 (-2.6e-5 rel) | 6.059257322938276e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[10] | black-box | 1.2190742795787368 | 1.219 | 7.4e-5 (6.1e-5 rel) | 1.6209098689971549e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[10] | black-box | 163.1340483032064 | 163.1 | 3.4e-2 (2.1e-4 rel) | 6.049448229083667e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[11] | black-box | -138849.24708158663 | -138800 | -4.9e1 (3.5e-4 rel) | 6.002258426727784e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[11] | black-box | -138849.24708158663 | -138800 | -4.9e1 (3.5e-4 rel) | 6.002255423232734e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[11] | black-box | 44.63930124175907 | 44.64 | -7.0e-4 (-1.6e-5 rel) | 6.071529669856068e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[11] | black-box | 0.9713867827238873 | 0.9714 | -1.3e-5 (-1.4e-5 rel) | 1.766627126692667e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[11] | black-box | 172.78275272967136 | 172.8 | -1.7e-2 (-1.0e-4 rel) | 6.050905764167375e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[12] | black-box | -135397.79766791308 | -135400 | 2.2e0 (-1.6e-5 rel) | 6.002849147294729e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[12] | black-box | -135397.79766791308 | -135400 | 2.2e0 (-1.6e-5 rel) | 6.002846143799679e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[12] | black-box | 47.30814076553931 | 47.31 | -1.9e-3 (-3.9e-5 rel) | 6.086470810497767e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[12] | black-box | 0.807736206599181 | 0.8078 | -6.4e-5 (-7.9e-5 rel) | 1.7385643328621955e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[12] | black-box | 181.20361688768494 | 181.2 | 3.6e-3 (2.0e-5 rel) | 6.05234411668405e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[13] | black-box | -131765.5431846982 | -131800 | 3.4e1 (-2.6e-4 rel) | 6.0035630762792394e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[13] | black-box | -131765.5431846982 | -131800 | 3.4e1 (-2.6e-4 rel) | 6.0035600727841896e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[13] | black-box | 49.476222200803136 | 49.48 | -3.8e-3 (-7.6e-5 rel) | 6.104447288865077e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[13] | black-box | 0.691430005642212 | 0.6914 | 3.0e-5 (4.3e-5 rel) | 1.718597895197972e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[13] | black-box | 188.69336950520074 | 188.7 | -6.6e-3 (-3.5e-5 rel) | 6.053813516185321e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[14] | black-box | -129260.72383750258 | -129300 | 3.9e1 (-3.0e-4 rel) | 6.004119298959965e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[14] | black-box | -129260.72383750258 | -129300 | 3.9e1 (-3.0e-4 rel) | 6.0041162954649145e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[14] | black-box | 50.68832134725473 | 50.69 | -1.7e-3 (-3.3e-5 rel) | 6.118304078153741e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[14] | black-box | 0.6309152933328098 | 0.6309 | 1.5e-5 (2.4e-5 rel) | 1.7082201505357256e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[14] | black-box | 193.26528772674735 | 193.3 | -3.5e-2 (-1.8e-4 rel) | 6.0548279862632365e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[15] | black-box | -142121.28879605516 | -142100 | -2.1e1 (1.5e-4 rel) | 6.001769531212903e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[15] | black-box | -142121.28879605516 | -142100 | -2.1e1 (1.5e-4 rel) | 6.001766527717853e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[15] | black-box | 41.5818733297916 | 41.58 | 1.9e-3 (4.5e-5 rel) | 6.059257322938276e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[15] | black-box | 2.5517562691832802 | 2.552 | -2.4e-4 (-9.6e-5 rel) | 1.643775213848022e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[15] | black-box | 156.95764781124365 | 157 | -4.2e-2 (-2.7e-4 rel) | 6.004944822908367e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[16] | black-box | -138879.83549387864 | -138900 | 2.0e1 (-1.5e-4 rel) | 6.002258426727784e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[16] | black-box | -138879.83549387864 | -138900 | 2.0e1 (-1.5e-4 rel) | 6.002255423232734e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[16] | black-box | 44.76137257291383 | 44.76 | 1.4e-3 (3.1e-5 rel) | 6.071529669856068e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[16] | black-box | 2.027149632150426 | 2.027 | 1.5e-4 (7.4e-5 rel) | 1.634769732942767e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[16] | black-box | 166.6420285079788 | 166.6 | 4.2e-2 (2.5e-4 rel) | 6.050905764167375e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[17] | black-box | -135420.92778849162 | -135400 | -2.1e1 (1.5e-4 rel) | 6.002849147294729e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[17] | black-box | -135420.92778849162 | -135400 | -2.1e1 (1.5e-4 rel) | 6.002846143799679e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[17] | black-box | 47.38904222087189 | 47.39 | -9.6e-4 (-2.0e-5 rel) | 6.086470810497767e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[17] | black-box | 1.6831642206154926 | 1.683 | 1.6e-4 (9.8e-5 rel) | 1.6288689987877043e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[17] | black-box | 175.08122009393634 | 175.1 | -1.9e-2 (-1.1e-4 rel) | 6.05234411668405e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[18] | black-box | -131783.5706221934 | -131800 | 1.6e1 (-1.2e-4 rel) | 6.0035630762792394e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[18] | black-box | -131783.5706221934 | -131800 | 1.6e1 (-1.2e-4 rel) | 6.0035600727841896e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[18] | black-box | 49.533365579602524 | 49.53 | 3.4e-3 (6.8e-5 rel) | 6.104447288865077e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[18] | black-box | 1.4396576569063138 | 1.44 | -3.4e-4 (-2.4e-4 rel) | 1.6024700747625843e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[18] | black-box | 182.58154783222187 | 182.6 | -1.8e-2 (-1.0e-4 rel) | 6.053813516185321e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, COS) | h[19] | black-box | -129276.17281322894 | -129300 | 2.4e1 (-1.8e-4 rel) | 6.004119298959965e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, COS) | h[19] | black-box | -129276.17281322894 | -129300 | 2.4e1 (-1.8e-4 rel) | 6.0041162954649145e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | cp[19] | black-box | 50.73483593898111 | 50.73 | 4.8e-3 (9.5e-5 rel) | 6.118304078153741e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | density[19] | black-box | 1.3132147712126772 | 1.313 | 2.1e-4 (1.6e-4 rel) | 1.6225222789116197e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | s[19] | black-box | 187.15818062545165 | 187.2 | -4.2e-2 (-2.2e-4 rel) | 6.0548279862632365e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -3450,79 +3636,79 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, COS) | ds[4,9] | black-box | 44.09485302876806 | 44.10000000000002 | -5.1e-3 (-1.2e-4 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | ds[9,14] | black-box | 26.740764628478274 | 26.69999999999999 | 4.1e-2 (1.5e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, COS) | ds[14,19] | black-box | 6.107107101295696 | 6.100000000000023 | 7.1e-3 (1.2e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[0] | black-box | 115998.9825992623 | 116000 | -1.0e0 (-8.8e-6 rel) | 6.00021089596564e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[0] | black-box | 115998.9825992623 | 116000 | -1.0e0 (-8.8e-6 rel) | 6.000210515313136e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[0] | black-box | 45.124198651699174 | 45.12 | 4.2e-3 (9.3e-5 rel) | 6.075100667857098e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[0] | black-box | 0.00030710771824887746 | 0.0003071 | 7.7e-9 (2.5e-5 rel) | 1.652677774971503e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[0] | black-box | 269.3901695835952 | 269.4 | -9.8e-3 (-3.6e-5 rel) | 6.062668963841015e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[1] | black-box | 119508.03797897397 | 119500 | 8.0e0 (6.7e-5 rel) | 6.0027285688094935e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[1] | black-box | 119508.03797897397 | 119500 | 8.0e0 (6.7e-5 rel) | 6.0027247622844435e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[1] | black-box | 48.322287347737415 | 48.32 | 2.3e-3 (4.7e-5 rel) | 6.090654213039356e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[1] | black-box | 0.0002453814070131501 | 0.0002454 | -1.9e-8 (-7.6e-5 rel) | 1.642094190745708e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[1] | black-box | 279.8750832423163 | 279.9 | -2.5e-2 (-8.9e-5 rel) | 6.06451619305732e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[2] | black-box | 123229.88882289438 | 123200 | 3.0e1 (2.4e-4 rel) | 6.003477227488197e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[2] | black-box | 123229.88882289438 | 123200 | 3.0e1 (2.4e-4 rel) | 6.003473420963147e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[2] | black-box | 50.82240088027034 | 50.82 | 2.4e-3 (4.7e-5 rel) | 6.109590094464632e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[2] | black-box | 0.00020431557383824453 | 0.0002043 | 1.6e-8 (7.6e-5 rel) | 1.635044185694165e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[2] | black-box | 288.95673065488137 | 289 | -4.3e-2 (-1.5e-4 rel) | 6.006633911095607e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[3] | black-box | 127117.32217095366 | 127100 | 1.7e1 (1.4e-4 rel) | 6.004382036225426e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[3] | black-box | 127117.32217095366 | 127100 | 1.7e1 (1.4e-4 rel) | 6.004378229700376e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[3] | black-box | 52.75897657486997 | 52.76 | -1.0e-3 (-1.9e-5 rel) | 6.1323728572382705e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[3] | black-box | 0.00017502436700879577 | 0.000175 | 2.4e-8 (1.4e-4 rel) | 1.6030018269684185e-6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[3] | black-box | 296.97343131967045 | 297 | -2.7e-2 (-8.9e-5 rel) | 6.00682013767221e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[4] | black-box | 129781.96310834603 | 129800 | -1.8e1 (-1.4e-4 rel) | 6.005086973484289e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[4] | black-box | 129781.96310834603 | 129800 | -1.8e1 (-1.4e-4 rel) | 6.005083166959239e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[4] | black-box | 53.796546249950424 | 53.8 | -3.5e-3 (-6.4e-5 rel) | 6.0149934469513895e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[4] | black-box | 0.0001597557112928366 | 0.0001598 | -4.4e-8 (-2.8e-4 rel) | 1.627410968545901e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[4] | black-box | 301.83723859967813 | 301.8 | 3.7e-2 (1.2e-4 rel) | 6.069487080776799e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[5] | black-box | 115996.07257909914 | 116000 | -3.9e0 (-3.4e-5 rel) | 6.00021089596564e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[5] | black-box | 115996.07257909914 | 116000 | -3.9e0 (-3.4e-5 rel) | 6.000210515313136e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[5] | black-box | 45.136734178728915 | 45.14 | -3.3e-3 (-7.2e-5 rel) | 6.075100667857098e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[5] | black-box | 0.06175830484504858 | 0.06176 | -1.7e-6 (-2.7e-5 rel) | 1.7059387620397277e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[5] | black-box | 225.29027032388134 | 225.3 | -9.7e-3 (-4.3e-5 rel) | 6.062668963841015e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[6] | black-box | 119505.86896407013 | 119500 | 5.9e0 (4.9e-5 rel) | 6.0027285688094935e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[6] | black-box | 119505.86896407013 | 119500 | 5.9e0 (4.9e-5 rel) | 6.0027247622844435e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[6] | black-box | 48.330060679199704 | 48.33 | 6.1e-5 (1.3e-6 rel) | 6.090654213039356e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[6] | black-box | 0.04933519684360089 | 0.04934 | -4.8e-6 (-9.7e-5 rel) | 1.684634367212438e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[6] | black-box | 235.77742076648272 | 235.8 | -2.3e-2 (-9.6e-5 rel) | 6.06451619305732e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[7] | black-box | 123228.19911356282 | 123200 | 2.8e1 (2.3e-4 rel) | 6.003477227488197e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[7] | black-box | 123228.19911356282 | 123200 | 2.8e1 (2.3e-4 rel) | 6.003473420963147e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[7] | black-box | 50.82764772138691 | 50.83 | -2.4e-3 (-4.6e-5 rel) | 6.109590094464632e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[7] | black-box | 0.041074425085208185 | 0.04108 | -5.6e-6 (-1.4e-4 rel) | 1.670465743921503e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[7] | black-box | 244.8602456601236 | 244.9 | -4.0e-2 (-1.6e-4 rel) | 6.0663391109560705e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[8] | black-box | 127115.96553397733 | 127100 | 1.6e1 (1.3e-4 rel) | 6.004382036225426e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[8] | black-box | 127115.96553397733 | 127100 | 1.6e1 (1.3e-4 rel) | 6.004378229700376e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[8] | black-box | 52.762731246817765 | 52.76 | 2.7e-3 (5.2e-5 rel) | 6.1323728572382705e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[8] | black-box | 0.03518382818544163 | 0.03518 | 3.8e-6 (1.1e-4 rel) | 1.6603452987136923e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[8] | black-box | 252.8776364893563 | 252.9 | -2.2e-2 (-8.8e-5 rel) | 6.068201376722098e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[9] | black-box | 129780.77649314614 | 129800 | -1.9e1 (-1.5e-4 rel) | 6.005086973484289e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[9] | black-box | 129780.77649314614 | 129800 | -1.9e1 (-1.5e-4 rel) | 6.005083166959239e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[9] | black-box | 53.79962455385501 | 53.8 | -3.8e-4 (-7.0e-6 rel) | 6.0149934469513895e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[9] | black-box | 0.032113666492955474 | 0.03211 | 3.7e-6 (1.1e-4 rel) | 1.655079236546238e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[9] | black-box | 257.7417546276368 | 257.7 | 4.2e-2 (1.6e-4 rel) | 6.069487080776799e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[10] | black-box | 119453.50945592579 | 119500 | -4.6e1 (-3.9e-4 rel) | 6.0027285688094935e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[10] | black-box | 119453.50945592579 | 119500 | -4.6e1 (-3.9e-4 rel) | 6.0027247622844435e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[10] | black-box | 48.52005613356212 | 48.52 | 5.6e-5 (1.2e-6 rel) | 6.090654213039356e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[10] | black-box | 1.2356694654361775 | 1.236 | -3.3e-4 (-2.7e-4 rel) | 1.6212014750455156e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[10] | black-box | 208.96856469403892 | 209 | -3.1e-2 (-1.5e-4 rel) | 6.006451619305732e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[11] | black-box | 123187.51025151231 | 123200 | -1.2e1 (-1.0e-4 rel) | 6.003477227488197e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[11] | black-box | 123187.51025151231 | 123200 | -1.2e1 (-1.0e-4 rel) | 6.003473420963147e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[11] | black-box | 50.9549554883507 | 50.95 | 5.0e-3 (9.7e-5 rel) | 6.109590094464632e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[11] | black-box | 1.026162694890318 | 1.026 | 1.6e-4 (1.6e-4 rel) | 1.6175992826834133e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[11] | black-box | 218.08006335171143 | 218.1 | -2.0e-2 (-9.1e-5 rel) | 6.0663391109560705e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[12] | black-box | 127083.34139009267 | 127100 | -1.7e1 (-1.3e-4 rel) | 6.004382036225426e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[12] | black-box | 127083.34139009267 | 127100 | -1.7e1 (-1.3e-4 rel) | 6.004378229700376e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[12] | black-box | 52.8534669348208 | 52.85 | 3.5e-3 (6.6e-5 rel) | 6.1323728572382705e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[12] | black-box | 0.8777516803813423 | 0.8778 | -4.8e-5 (-5.5e-5 rel) | 1.750571640735869e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[12] | black-box | 226.11416607632557 | 226.1 | 1.4e-2 (6.3e-5 rel) | 6.068201376722098e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[13] | black-box | 129752.25749000254 | 129800 | -4.8e1 (-3.7e-4 rel) | 6.005086973484289e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[13] | black-box | 129752.25749000254 | 129800 | -4.8e1 (-3.7e-4 rel) | 6.005083166959239e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[13] | black-box | 53.87388688549913 | 53.87 | 3.9e-3 (7.2e-5 rel) | 6.1499344695139e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[13] | black-box | 0.8006654346633293 | 0.8007 | -3.5e-5 (-4.3e-5 rel) | 1.7373464487778655e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[13] | black-box | 230.98578992190198 | 231 | -1.4e-2 (-6.2e-5 rel) | 6.00694870807768e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[14] | black-box | 88090.74019550248 | 88090 | 7.4e-1 (8.4e-6 rel) | 6.021089596564081e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[14] | black-box | 88090.74019550248 | 88090 | 7.4e-1 (8.4e-6 rel) | 6.0210515313135815e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[14] | black-box | 73.16637618630395 | 73.17 | -3.6e-3 (-5.0e-5 rel) | 6.075100667857098e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[14] | black-box | 1244.6729422640435 | 1245 | -3.3e-1 (-2.6e-4 rel) | 1.621355854718177e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[14] | black-box | 105.23001438390546 | 105.2 | 3.0e-2 (2.9e-4 rel) | 6.062668963841015e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[15] | black-box | 119393.90242216914 | 119400 | -6.1e0 (-5.1e-5 rel) | 6.0027285688094935e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[15] | black-box | 119393.90242216914 | 119400 | -6.1e0 (-5.1e-5 rel) | 6.0027247622844435e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[15] | black-box | 48.74198752759011 | 48.74 | 2.0e-3 (4.1e-5 rel) | 6.090654213039356e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[15] | black-box | 2.589299160558325 | 2.59 | -7.0e-4 (-2.7e-4 rel) | 1.6044427039132593e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[15] | black-box | 202.78330124755533 | 202.8 | -1.7e-2 (-8.2e-5 rel) | 6.06451619305732e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[16] | black-box | 123141.42748461003 | 123100 | 4.1e1 (3.4e-4 rel) | 6.003477227488197e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[16] | black-box | 123141.42748461003 | 123100 | 4.1e1 (3.4e-4 rel) | 6.003473420963147e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[16] | black-box | 51.10140454185391 | 51.1 | 1.4e-3 (2.7e-5 rel) | 6.010959009446463e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[16] | black-box | 2.1439751812525873 | 2.144 | -2.5e-5 (-1.2e-5 rel) | 1.6367766686873665e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[16] | black-box | 211.9280355851212 | 211.9 | 2.8e-2 (1.3e-4 rel) | 6.0663391109560705e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[17] | black-box | 127046.49592510366 | 127000 | 4.6e1 (3.7e-4 rel) | 6.000438203622542e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[17] | black-box | 127046.49592510366 | 127000 | 4.6e1 (3.7e-4 rel) | 6.000437822970038e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[17] | black-box | 52.95697804664363 | 52.96 | -3.0e-3 (-5.7e-5 rel) | 6.1323728572382705e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[17] | black-box | 1.8309201895493217 | 1.831 | -8.0e-5 (-4.4e-5 rel) | 1.6314076867381382e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[17] | black-box | 219.98128211406362 | 220 | -1.9e-2 (-8.5e-5 rel) | 6.00682013767221e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, CS2) | h[18] | black-box | 129720.08667469323 | 129700 | 2.0e1 (1.5e-4 rel) | 6.005086973484289e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, CS2) | h[18] | black-box | 129720.08667469323 | 129700 | 2.0e1 (1.5e-4 rel) | 6.005083166959239e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | cp[18] | black-box | 53.958304928414 | 53.96 | -1.7e-3 (-3.1e-5 rel) | 6.1499344695139e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | density[18] | black-box | 1.6689542048876866 | 1.669 | -4.6e-5 (-2.7e-5 rel) | 1.6286288526302308e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, CS2) | s[18] | black-box | 224.86145316941167 | 224.9 | -3.9e-2 (-1.7e-4 rel) | 6.069487080776799e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -3763,74 +3949,74 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, Cyclopentane) | ds[4,9] | black-box | 44.0962758068365 | 44.099999999999994 | -3.7e-3 (-8.4e-5 rel) | 1.1e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Cyclopentane) | ds[9,13] | black-box | 26.775029369599437 | 26.770000000000003 | 5.0e-3 (1.9e-4 rel) | 1.1e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Cyclopentane) | ds[13,18] | black-box | 6.145920789433156 | 6.149999999999999 | -4.1e-3 (-6.6e-4 rel) | 1.1e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[0] | black-box | -488721.3893027486 | -493000 | 4.3e3 (-8.7e-3 rel) | 1.242682191588516e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[0] | black-box | 197.99144131907138 | 207.6 | -9.6e0 (-4.6e-2 rel) | 2.0825849778244237e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[0] | black-box | -488721.3893027486 | -493000 | 4.3e3 (-8.7e-3 rel) | 6.000546909943863e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[0] | black-box | 197.99144131907138 | 207.6 | -9.6e0 (-4.6e-2 rel) | 6.03327449619822e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[0] | black-box | 1084.7495156048835 | 1085 | -2.5e-1 (-2.3e-4 rel) | 1.6186113272041944e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[0] | black-box | -57.266790831059154 | -65.25 | 8.0e0 (-1.2e-1 rel) | 5.2111065837481146e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[1] | black-box | -383261.1744808786 | -383300 | 3.9e1 (-1.0e-4 rel) | 9.523898321031622e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[1] | black-box | 101.35108752927259 | 101.4 | -4.9e-2 (-4.8e-4 rel) | 1.0621060939590462e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[0] | black-box | -57.266790831059154 | -65.25 | 8.0e0 (-1.2e-1 rel) | 6.876120200665179e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[1] | black-box | -383261.1744808786 | -383300 | 3.9e1 (-1.0e-4 rel) | 6.01176661417548e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[1] | black-box | 101.35108752927259 | 101.4 | -4.9e-2 (-4.8e-4 rel) | 6.050810647209721e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[1] | black-box | 0.00028216607030981557 | 0.0002822 | -3.4e-8 (-1.2e-4 rel) | 1.6484066040278677e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[1] | black-box | 243.55104422561055 | 243.6 | -4.9e-2 (-2.0e-4 rel) | 2.6568424513806426e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[2] | black-box | -375353.1809721188 | -375400 | 4.7e1 (-1.2e-4 rel) | 2.0639075373879712e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[2] | black-box | 109.0431175116648 | 109 | 4.3e-2 (4.0e-4 rel) | 1.9718245384312034e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[1] | black-box | 243.55104422561055 | 243.6 | -4.9e-2 (-2.0e-4 rel) | 6.104479680692025e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[2] | black-box | -375353.1809721188 | -375400 | 4.7e1 (-1.2e-4 rel) | 6.0159150865664245e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[2] | black-box | 109.0431175116648 | 109 | 4.3e-2 (4.0e-4 rel) | 6.005984485327797e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[2] | black-box | 0.0002417135038270579 | 0.0002417 | 1.4e-8 (5.6e-5 rel) | 1.6414595187580997e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[2] | black-box | 259.8514685457128 | 259.9 | -4.9e-2 (-1.9e-4 rel) | 4.932070179002009e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[3] | black-box | -369807.8973705454 | -369800 | -7.9e0 (2.1e-5 rel) | 3.257078905480189e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[3] | black-box | 112.55239342173977 | 112.6 | -4.8e-2 (-4.2e-4 rel) | 2.8403945547035363e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[2] | black-box | 259.8514685457128 | 259.9 | -4.9e-2 (-1.9e-4 rel) | 6.113020804118723e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[3] | black-box | -369807.8973705454 | -369800 | -7.9e0 (2.1e-5 rel) | 6.0190600349470856e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[3] | black-box | 112.55239342173977 | 112.6 | -4.8e-2 (-4.2e-4 rel) | 6.0659662241984706e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[3] | black-box | 0.0002206268736082922 | 0.0002206 | 2.7e-8 (1.2e-4 rel) | 1.6378401730990348e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[3] | black-box | 269.9724142203469 | 270 | -2.8e-2 (-1.0e-4 rel) | 7.104286208543779e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[4] | black-box | -488721.1224755044 | -493200 | 4.5e3 (-9.1e-3 rel) | 1.242676791588516e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[4] | black-box | 197.9912763144149 | 206.7 | -8.7e0 (-4.2e-2 rel) | 2.0825849778244237e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[3] | black-box | 269.9724142203469 | 270 | -2.8e-2 (-1.0e-4 rel) | 6.011875792415883e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[4] | black-box | -488721.1224755044 | -493200 | 4.5e3 (-9.1e-3 rel) | 6.005469099438634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[4] | black-box | 197.9912763144149 | 206.7 | -8.7e0 (-4.2e-2 rel) | 6.03327449619822e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[4] | black-box | 1084.7495156048835 | 1085 | -2.5e-1 (-2.3e-4 rel) | 1.6186113272041944e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[4] | black-box | -57.26690333857269 | -65.82 | 8.6e0 (-1.3e-1 rel) | 5.2111065837481146e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[5] | black-box | -375364.0461295221 | -375400 | 3.6e1 (-9.6e-5 rel) | 2.0639075373879712e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[5] | black-box | 109.0807868103954 | 109.1 | -1.9e-2 (-1.8e-4 rel) | 1.971824484431203e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[4] | black-box | -57.26690333857269 | -65.82 | 8.6e0 (-1.3e-1 rel) | 6.876120200665179e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[5] | black-box | -375364.0461295221 | -375400 | 3.6e1 (-9.6e-5 rel) | 6.0159150865664245e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[5] | black-box | 109.0807868103954 | 109.1 | -1.9e-2 (-1.8e-4 rel) | 6.059844853277971e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[5] | black-box | 0.048620646626369314 | 0.04862 | 6.5e-7 (1.3e-5 rel) | 1.6833993298311458e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[5] | black-box | 215.74276349775855 | 215.7 | 4.3e-2 (2.0e-4 rel) | 4.932070179002009e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[6] | black-box | -369817.0703596827 | -369800 | -1.7e1 (4.6e-5 rel) | 3.257078905480189e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[6] | black-box | 112.58276980505204 | 112.6 | -1.7e-2 (-1.5e-4 rel) | 2.8403945547035363e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[5] | black-box | 215.74276349775855 | 215.7 | 4.3e-2 (2.0e-4 rel) | 6.113020804118723e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[6] | black-box | -369817.0703596827 | -369800 | -1.7e1 (4.6e-5 rel) | 6.0190600349470856e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[6] | black-box | 112.58276980505204 | 112.6 | -1.7e-2 (-1.5e-4 rel) | 6.0659662241984706e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[6] | black-box | 0.04437014966606976 | 0.04437 | 1.5e-7 (3.4e-6 rel) | 1.6761091786221294e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[6] | black-box | 225.86680342675848 | 225.9 | -3.3e-2 (-1.5e-4 rel) | 7.104285668543779e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[7] | black-box | -488714.71853544645 | -493200 | 4.5e3 (-9.1e-3 rel) | 1.242676791588516e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[7] | black-box | 197.98731746056797 | 206.7 | -8.7e0 (-4.2e-2 rel) | 2.0825849778244237e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[6] | black-box | 225.86680342675848 | 225.9 | -3.3e-2 (-1.5e-4 rel) | 6.118757924158829e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[7] | black-box | -488714.71853544645 | -493200 | 4.5e3 (-9.1e-3 rel) | 6.005469099438634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[7] | black-box | 197.98731746056797 | 206.7 | -8.7e0 (-4.2e-2 rel) | 6.03327449619822e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[7] | black-box | 1084.7495156048835 | 1085 | -2.5e-1 (-2.3e-4 rel) | 1.6186113272041944e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[7] | black-box | -57.269603087032436 | -65.82 | 8.6e0 (-1.3e-1 rel) | 5.2111065837481146e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[8] | black-box | -473607.20722070045 | -477400 | 3.8e3 (-7.9e-3 rel) | 3.813373265200617e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[8] | black-box | 205.3343852676589 | 213.3 | -8.0e0 (-3.7e-2 rel) | 5.106973456105008e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[7] | black-box | -57.269603087032436 | -65.82 | 8.6e0 (-1.3e-1 rel) | 6.876120200665179e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[8] | black-box | -473607.20722070045 | -477400 | 3.8e3 (-7.9e-3 rel) | 6.008289053975591e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[8] | black-box | 205.3343852676589 | 213.3 | -8.0e0 (-3.7e-2 rel) | 6.0419538615164706e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[8] | black-box | 1001.9734403899957 | 1002 | -2.7e-2 (-2.7e-5 rel) | 1.617187603556316e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[8] | black-box | -12.101988896568287 | -18.79 | 6.7e0 (-3.6e-1 rel) | 1.2776538115387864e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[9] | black-box | -457850.59078551445 | -461100 | 3.2e3 (-7.0e-3 rel) | 9.523898321031622e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[9] | black-box | 215.3255591195048 | 222.9 | -7.6e0 (-3.4e-2 rel) | 1.0621060939590462e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[8] | black-box | -12.101988896568287 | -18.79 | 6.7e0 (-3.6e-1 rel) | 6.960123340286472e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[9] | black-box | -457850.59078551445 | -461100 | 3.2e3 (-7.0e-3 rel) | 6.01176661417548e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[9] | black-box | 215.3255591195048 | 222.9 | -7.6e0 (-3.4e-2 rel) | 6.050810647209721e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[9] | black-box | 915.8074556518271 | 915.8 | 7.5e-3 (8.1e-6 rel) | 1.757089893581578e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[9] | black-box | 26.347353988284908 | 21.08 | 5.3e0 (2.5e-1 rel) | 2.6568423973806426e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[10] | black-box | -375629.2343424392 | -375600 | -2.9e1 (7.8e-5 rel) | 2.0639075373879712e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[10] | black-box | 110.0323481663646 | 110.1 | -6.8e-2 (-6.1e-4 rel) | 1.971824484431203e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[9] | black-box | 26.347353988284908 | 21.08 | 5.3e0 (2.5e-1 rel) | 7.044796806920256e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[10] | black-box | -375629.2343424392 | -375600 | -2.9e1 (7.8e-5 rel) | 6.0159150865664245e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[10] | black-box | 110.0323481663646 | 110.1 | -6.8e-2 (-6.1e-4 rel) | 6.059844853277971e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[10] | black-box | 1.2321046123213888 | 1.233 | -9.0e-4 (-7.3e-4 rel) | 1.6211500151546282e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[10] | black-box | 188.66223530145976 | 188.6 | 6.2e-2 (3.3e-4 rel) | 4.932070179002009e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[11] | black-box | -370039.83055818744 | -370000 | -4.0e1 (1.1e-4 rel) | 3.257084845480189e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[11] | black-box | 113.33902509208414 | 113.4 | -6.1e-2 (-5.4e-4 rel) | 2.8403945547035363e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[10] | black-box | 188.66223530145976 | 188.6 | 6.2e-2 (3.3e-4 rel) | 6.113020804118723e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[11] | black-box | -370039.83055818744 | -370000 | -4.0e1 (1.1e-4 rel) | 6.0001906003494705e3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[11] | black-box | 113.33902509208414 | 113.4 | -6.1e-2 (-5.4e-4 rel) | 6.0659662241984706e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[11] | black-box | 1.1187284686712673 | 1.119 | -2.7e-4 (-2.4e-4 rel) | 1.6191945393009158e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[11] | black-box | 198.8638665548252 | 198.9 | -3.6e-2 (-1.8e-4 rel) | 7.104285668543779e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[12] | black-box | -488707.51523936837 | -493200 | 4.5e3 (-9.1e-3 rel) | 1.242676791588516e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[12] | black-box | 197.98286745887964 | 206.7 | -8.7e0 (-4.2e-2 rel) | 2.0825849778244237e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[11] | black-box | 198.8638665548252 | 198.9 | -3.6e-2 (-1.8e-4 rel) | 6.118757924158829e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[12] | black-box | -488707.51523936837 | -493200 | 4.5e3 (-9.1e-3 rel) | 6.005469099438634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[12] | black-box | 197.98286745887964 | 206.7 | -8.7e0 (-4.2e-2 rel) | 6.03327449619822e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[12] | black-box | 1084.7495156048835 | 1085 | -2.5e-1 (-2.3e-4 rel) | 1.6186113272041944e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[12] | black-box | -57.27263875119414 | -65.82 | 8.5e0 (-1.3e-1 rel) | 5.2111065837481146e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[13] | black-box | -473600.4887439172 | -477400 | 3.8e3 (-8.0e-3 rel) | 3.813373265200617e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[13] | black-box | 205.32531262750268 | 213.3 | -8.0e0 (-3.7e-2 rel) | 5.106973456105008e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[12] | black-box | -57.27263875119414 | -65.82 | 8.5e0 (-1.3e-1 rel) | 6.876120200665179e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[13] | black-box | -473600.4887439172 | -477400 | 3.8e3 (-8.0e-3 rel) | 6.008289053975591e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[13] | black-box | 205.32531262750268 | 213.3 | -8.0e0 (-3.7e-2 rel) | 6.0419538615164706e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[13] | black-box | 1001.9734403899957 | 1002 | -2.7e-2 (-2.7e-5 rel) | 1.617187603556316e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[13] | black-box | -12.106455997888872 | -18.79 | 6.7e0 (-3.6e-1 rel) | 1.2776538115387864e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[14] | black-box | -457844.8991863495 | -461100 | 3.3e3 (-7.1e-3 rel) | 9.523898321031622e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[14] | black-box | 215.30556355183805 | 222.8 | -7.5e0 (-3.4e-2 rel) | 1.0621060939590462e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[13] | black-box | -12.106455997888872 | -18.79 | 6.7e0 (-3.6e-1 rel) | 6.960123340286472e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[14] | black-box | -457844.8991863495 | -461100 | 3.3e3 (-7.1e-3 rel) | 6.01176661417548e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[14] | black-box | 215.30556355183805 | 222.8 | -7.5e0 (-3.4e-2 rel) | 6.050810647209721e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[14] | black-box | 915.8074556518271 | 915.8 | 7.5e-3 (8.1e-6 rel) | 1.757089893581578e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[14] | black-box | 26.340409091558513 | 21.07 | 5.3e0 (2.5e-1 rel) | 2.6568423973806426e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[15] | black-box | -441197.2615455668 | -443900 | 2.7e3 (-6.1e-3 rel) | 2.0639075373879712e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[15] | black-box | 229.78472004891105 | 237.2 | -7.4e0 (-3.1e-2 rel) | 1.971824484431203e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[14] | black-box | 26.340409091558513 | 21.07 | 5.3e0 (2.5e-1 rel) | 7.044796806920256e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[15] | black-box | -441197.2615455668 | -443900 | 2.7e3 (-6.1e-3 rel) | 6.0159150865664245e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[15] | black-box | 229.78472004891105 | 237.2 | -7.4e0 (-3.1e-2 rel) | 6.059844853277971e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[15] | black-box | 823.5923856828039 | 823.6 | -7.6e-3 (-9.2e-6 rel) | 1.7412745537822533e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[15] | black-box | 60.65931610766414 | 56.54 | 4.1e0 (7.3e-2 rel) | 4.93207012500201e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | h[16] | black-box | -370296.6900718944 | -370300 | 3.3e0 (-8.9e-6 rel) | 3.257078905480189e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | cp[16] | black-box | 114.257772075193 | 114.3 | -4.2e-2 (-3.7e-4 rel) | 2.8403945547035363e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[15] | black-box | 60.65931610766414 | 56.54 | 4.1e0 (7.3e-2 rel) | 7.1302080411872314e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | h[16] | black-box | -370296.6900718944 | -370300 | 3.3e0 (-8.9e-6 rel) | 6.0190600349470856e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | cp[16] | black-box | 114.257772075193 | 114.3 | -4.2e-2 (-3.7e-4 rel) | 6.0659662241984706e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | density[16] | black-box | 2.3628406449789927 | 2.364 | -1.2e-3 (-4.9e-4 rel) | 1.6405503940190927e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEAmine) | s[16] | black-box | 192.45221863271158 | 192.4 | 5.2e-2 (2.7e-4 rel) | 7.104285668543779e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEAmine) | s[16] | black-box | 192.45221863271158 | 192.4 | 5.2e-2 (2.7e-4 rel) | 6.118757924158829e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | ds[1,2] | black-box | -16.300424320102252 | -16.299999999999983 | -4.2e-4 (2.6e-5 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | ds[2,3] | black-box | -10.120945674634072 | -10.100000000000025 | -2.1e-2 (2.1e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | ds[5,6] | black-box | -10.124039928999935 | -10.200000000000015 | 7.6e-2 (-7.4e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -3840,74 +4026,74 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, DEAmine) | ds[3,6] | black-box | 44.1056107935884 | 44.099999999999994 | 5.6e-3 (1.3e-4 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | ds[6,11] | black-box | 27.002936871933287 | 27 | 2.9e-3 (1.1e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEAmine) | ds[11,16] | black-box | 6.411647922113616 | 6.5 | -8.8e-2 (-1.4e-2 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[0] | black-box | -642923.7393097789 | -623700 | -1.9e4 (3.1e-2 rel) | 1.254321220321324e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[0] | black-box | 208.12367956747997 | 248.1 | -4.0e1 (-1.6e-1 rel) | 2.1020903070031456e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[0] | black-box | -642923.7393097789 | -623700 | -1.9e4 (3.1e-2 rel) | 6.006798787606272e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[0] | black-box | 208.12367956747997 | 248.1 | -4.0e1 (-1.6e-1 rel) | 6.0369463743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[0] | black-box | 1111.85332740148 | 1114 | -2.1e0 (-1.9e-3 rel) | 1.6191087728161038e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[0] | black-box | -53.00087207782224 | 17.15 | -7.0e1 (-4.1e0 rel) | 5.259948751000662e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[1] | black-box | -545659.1772766701 | -545700 | 4.1e1 (-7.5e-5 rel) | 9.61308145700308e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[1] | black-box | 208.96109707595414 | 209 | -3.9e-2 (-1.9e-4 rel) | 1.0720497317970674e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[0] | black-box | -53.00087207782224 | 17.15 | -7.0e1 (-4.1e0 rel) | 7.149332922324813e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[1] | black-box | -545659.1772766701 | -545700 | 4.1e1 (-7.5e-5 rel) | 6.0135346162512725e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[1] | black-box | 208.96109707595414 | 209 | -3.9e-2 (-1.9e-4 rel) | 6.00528646743e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[1] | black-box | 0.00028480634266446963 | 0.0002848 | 6.3e-9 (2.2e-5 rel) | 1.64885258974889e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[1] | black-box | 239.95901689067594 | 240 | -4.1e-2 (-1.7e-4 rel) | 2.6817247047127597e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[2] | black-box | -528536.2790919859 | -528500 | -3.6e1 (6.9e-5 rel) | 2.0832315088827324e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[2] | black-box | 247.64952487007008 | 247.6 | 5.0e-2 (2.0e-4 rel) | 1.990283398739714e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[1] | black-box | 239.95901689067594 | 240 | -4.1e-2 (-1.7e-4 rel) | 6.013301399396914e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[2] | black-box | -528536.2790919859 | -528500 | -3.6e1 (6.9e-5 rel) | 6.017797934948773e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[2] | black-box | 247.64952487007008 | 247.6 | 5.0e-2 (2.0e-4 rel) | 6.0608238243e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[2] | black-box | 0.00024397547016602046 | 0.000244 | -2.5e-8 (-1.0e-4 rel) | 1.6041854044588234e-6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[2] | black-box | 275.20986613896355 | 275.2 | 9.9e-3 (3.6e-5 rel) | 4.978251837916743e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[3] | black-box | -515508.99549822486 | -515500 | -9.0e0 (1.7e-5 rel) | 3.287572313670069e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[3] | black-box | 273.44181986551627 | 273.4 | 4.2e-2 (1.5e-4 rel) | 2.8669834000402138e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[2] | black-box | 275.20986613896355 | 275.2 | 9.9e-3 (3.6e-5 rel) | 6.141794211114285e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[3] | black-box | -515508.99549822486 | -515500 | -9.0e0 (1.7e-5 rel) | 6.0209717786637725e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[3] | black-box | 273.44181986551627 | 273.4 | 4.2e-2 (1.5e-4 rel) | 6.0661299243e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[3] | black-box | 0.00022269158873317475 | 0.0002227 | -8.4e-9 (-3.8e-5 rel) | 1.638200392335245e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[3] | black-box | 298.9743694145779 | 299 | -2.6e-2 (-8.6e-5 rel) | 7.170802273083728e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[4] | black-box | -642923.5419824527 | -623800 | -1.9e4 (3.1e-2 rel) | 1.254321220321324e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[4] | black-box | 208.12355981378104 | 248.2 | -4.0e1 (-1.6e-1 rel) | 2.1020903070031456e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[3] | black-box | 298.9743694145779 | 299 | -2.6e-2 (-8.6e-5 rel) | 6.014758464785109e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[4] | black-box | -642923.5419824527 | -623800 | -1.9e4 (3.1e-2 rel) | 6.006798787606272e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[4] | black-box | 208.12355981378104 | 248.2 | -4.0e1 (-1.6e-1 rel) | 6.0369463743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[4] | black-box | 1111.85332740148 | 1114 | -2.1e0 (-1.9e-3 rel) | 1.6191087728161038e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[4] | black-box | -53.000964936195686 | 16.75 | -7.0e1 (-4.2e0 rel) | 5.259948751000662e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[5] | black-box | -545668.1128827045 | -545700 | 3.2e1 (-5.8e-5 rel) | 9.61308145700308e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[5] | black-box | 208.99194956231207 | 209 | -8.1e-3 (-3.9e-5 rel) | 1.0720497317970674e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[4] | black-box | -53.000964936195686 | 16.75 | -7.0e1 (-4.2e0 rel) | 7.149332922324813e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[5] | black-box | -545668.1128827045 | -545700 | 3.2e1 (-5.8e-5 rel) | 6.0135346162512725e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[5] | black-box | 208.99194956231207 | 209 | -8.1e-3 (-3.9e-5 rel) | 6.00528646743e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[5] | black-box | 0.057294036541115416 | 0.0573 | -6.0e-6 (-1.0e-4 rel) | 1.6098288391594502e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[5] | black-box | 195.8519052264384 | 195.9 | -4.8e-2 (-2.5e-4 rel) | 2.6817241647127597e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[6] | black-box | -528543.269549489 | -528500 | -4.3e1 (8.2e-5 rel) | 2.0832315088827324e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[6] | black-box | 247.67128660367484 | 247.7 | -2.9e-2 (-1.2e-4 rel) | 1.990283398739714e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[5] | black-box | 195.8519052264384 | 195.9 | -4.8e-2 (-2.5e-4 rel) | 6.133013993969144e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[6] | black-box | -528543.269549489 | -528500 | -4.3e1 (8.2e-5 rel) | 6.017797934948773e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[6] | black-box | 247.67128660367484 | 247.7 | -2.9e-2 (-1.2e-4 rel) | 6.0608238243e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[6] | black-box | 0.049065112926379655 | 0.04907 | -4.9e-6 (-1.0e-4 rel) | 1.6841712281944533e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[6] | black-box | 231.10678579404578 | 231.1 | 6.8e-3 (2.9e-5 rel) | 4.978251837916743e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[7] | black-box | -515515.00498958584 | -515500 | -1.5e1 (2.9e-5 rel) | 3.287572313670069e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[7] | black-box | 273.45949494240733 | 273.5 | -4.1e-2 (-1.5e-4 rel) | 2.8669834000402138e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[6] | black-box | 231.10678579404578 | 231.1 | 6.8e-3 (2.9e-5 rel) | 6.141794211114285e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[7] | black-box | -515515.00498958584 | -515500 | -1.5e1 (2.9e-5 rel) | 6.0209717786637725e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[7] | black-box | 273.45949494240733 | 273.5 | -4.1e-2 (-1.5e-4 rel) | 6.0661299243e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[7] | black-box | 0.044778939667895194 | 0.04478 | -1.1e-6 (-2.4e-5 rel) | 1.6768124637975877e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[7] | black-box | 254.8730827407593 | 254.9 | -2.7e-2 (-1.1e-4 rel) | 7.170801733083728e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[8] | black-box | -642918.8060654943 | -623800 | -1.9e4 (3.1e-2 rel) | 1.254321220321324e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[8] | black-box | 208.1206865692263 | 248.2 | -4.0e1 (-1.6e-1 rel) | 2.1020903070031456e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[7] | black-box | 254.8730827407593 | 254.9 | -2.7e-2 (-1.1e-4 rel) | 6.147584647851095e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[8] | black-box | -642918.8060654943 | -623800 | -1.9e4 (3.1e-2 rel) | 6.006798787606272e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[8] | black-box | 208.1206865692263 | 248.2 | -4.0e1 (-1.6e-1 rel) | 6.0369463743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[8] | black-box | 1111.85332740148 | 1114 | -2.1e0 (-1.9e-3 rel) | 1.6191087728161038e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[8] | black-box | -53.00319321792119 | 16.75 | -7.0e1 (-4.2e0 rel) | 5.259948751000662e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[9] | black-box | -625994.947968362 | -604800 | -2.1e4 (3.5e-2 rel) | 3.849090677550127e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[9] | black-box | 243.77975062211905 | 266.4 | -2.3e1 (-8.5e-2 rel) | 5.154792438641426e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[8] | black-box | -53.00319321792119 | 16.75 | -7.0e1 (-4.2e0 rel) | 7.149332922324813e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[9] | black-box | -625994.947968362 | -604800 | -2.1e4 (3.5e-2 rel) | 6.0098682338037726e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[9] | black-box | 243.77975062211905 | 266.4 | -2.3e1 (-8.5e-2 rel) | 6.0449055243e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[9] | black-box | 1041.1902868435213 | 1059 | -1.8e1 (-1.7e-2 rel) | 1.6181653414831725e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[9] | black-box | -2.5200923230201226 | 56.69 | -5.9e1 (-1.0e0 rel) | 1.2896226197141984e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[10] | black-box | -606264.4598749415 | -584000 | -2.2e4 (3.8e-2 rel) | 9.61308685700308e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[10] | black-box | 282.98469306248427 | 289.5 | -6.5e0 (-2.3e-2 rel) | 1.0720496777970675e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[9] | black-box | -2.5200923230201226 | 56.69 | -5.9e1 (-1.0e0 rel) | 7.240830449439101e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[10] | black-box | -606264.4598749415 | -584000 | -2.2e4 (3.8e-2 rel) | 6.001353461625127e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[10] | black-box | 282.98469306248427 | 289.5 | -6.5e0 (-2.3e-2 rel) | 6.0528646743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[10] | black-box | 966.5915562152466 | 997.8 | -3.1e1 (-3.1e-2 rel) | 1.7711555970907386e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[10] | black-box | 45.55168480603277 | 96.12 | -5.1e1 (-5.3e-1 rel) | 2.6817241107127597e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[11] | black-box | -528713.0275552738 | -528700 | -1.3e1 (2.5e-5 rel) | 2.0832315088827324e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[11] | black-box | 248.21271358272753 | 248.1 | 1.1e-1 (4.5e-4 rel) | 1.990283398739714e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[10] | black-box | 45.55168480603277 | 96.12 | -5.1e1 (-5.3e-1 rel) | 7.330139939691445e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[11] | black-box | -528713.0275552738 | -528700 | -1.3e1 (2.5e-5 rel) | 6.017797934948773e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[11] | black-box | 248.21271358272753 | 248.1 | 1.1e-1 (4.5e-4 rel) | 6.0608238243e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[11] | black-box | 1.2367022014050952 | 1.237 | -3.0e-4 (-2.4e-4 rel) | 1.621218628342478e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[11] | black-box | 204.16533925372912 | 204.3 | -1.3e-1 (-6.6e-4 rel) | 4.978251837916743e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[12] | black-box | -515660.47292120656 | -515600 | -6.0e1 (1.2e-4 rel) | 3.287572313670069e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[12] | black-box | 273.8951662265644 | 273.8 | 9.5e-2 (3.5e-4 rel) | 2.8669834000402138e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[11] | black-box | 204.16533925372912 | 204.3 | -1.3e-1 (-6.6e-4 rel) | 6.141794211114285e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[12] | black-box | -515660.47292120656 | -515600 | -6.0e1 (1.2e-4 rel) | 6.0209717786637725e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[12] | black-box | 273.8951662265644 | 273.8 | 9.5e-2 (3.5e-4 rel) | 6.0661299243e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[12] | black-box | 1.1250246640223627 | 1.125 | 2.5e-5 (2.2e-5 rel) | 1.61929745908269e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[12] | black-box | 227.9760531160984 | 228.1 | -1.2e-1 (-5.4e-4 rel) | 7.170801733083728e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[13] | black-box | -642913.4790053744 | -623800 | -1.9e4 (3.1e-2 rel) | 1.254321220321324e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[13] | black-box | 208.11745670340835 | 248.2 | -4.0e1 (-1.6e-1 rel) | 2.1020903070031456e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[12] | black-box | 227.9760531160984 | 228.1 | -1.2e-1 (-5.4e-4 rel) | 6.147584647851095e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[13] | black-box | -642913.4790053744 | -623800 | -1.9e4 (3.1e-2 rel) | 6.006798787606272e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[13] | black-box | 208.11745670340835 | 248.2 | -4.0e1 (-1.6e-1 rel) | 6.0369463743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[13] | black-box | 1111.85332740148 | 1114 | -2.1e0 (-1.9e-3 rel) | 1.6191087728161038e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[13] | black-box | -53.00569883849502 | 16.74 | -7.0e1 (-4.2e0 rel) | 5.259948751000662e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[14] | black-box | -625989.9634998032 | -604800 | -2.1e4 (3.5e-2 rel) | 3.849090677550127e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[14] | black-box | 243.77348401780336 | 266.4 | -2.3e1 (-8.5e-2 rel) | 5.154792438641426e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[13] | black-box | -53.00569883849502 | 16.74 | -7.0e1 (-4.2e0 rel) | 7.149332922324813e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[14] | black-box | -625989.9634998032 | -604800 | -2.1e4 (3.5e-2 rel) | 6.0098682338037726e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[14] | black-box | 243.77348401780336 | 266.4 | -2.3e1 (-8.5e-2 rel) | 6.0449055243e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[14] | black-box | 1041.1902868435213 | 1059 | -1.8e1 (-1.7e-2 rel) | 1.6181653414831725e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[14] | black-box | -2.5236103705328503 | 56.69 | -5.9e1 (-1.0e0 rel) | 1.2896226197141984e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[15] | black-box | -606260.1606710211 | -584000 | -2.2e4 (3.8e-2 rel) | 9.61308685700308e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[15] | black-box | 282.9717415514749 | 289.5 | -6.5e0 (-2.3e-2 rel) | 1.0720496777970675e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[14] | black-box | -2.5236103705328503 | 56.69 | -5.9e1 (-1.0e0 rel) | 7.240830449439101e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[15] | black-box | -606260.1606710211 | -584000 | -2.2e4 (3.8e-2 rel) | 6.001353461625127e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[15] | black-box | 282.9717415514749 | 289.5 | -6.5e0 (-2.3e-2 rel) | 6.0528646743e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[15] | black-box | 966.5915562152466 | 997.8 | -3.1e1 (-3.1e-2 rel) | 1.7711555970907386e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[15] | black-box | 45.546511666909794 | 96.11 | -5.1e1 (-5.3e-1 rel) | 2.6817241107127597e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | h[16] | black-box | -515827.04767394677 | -515700 | -1.3e2 (2.5e-4 rel) | 3.287572313670069e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | cp[16] | black-box | 274.4132265294049 | 274.1 | 3.1e-1 (1.1e-3 rel) | 2.8669834000402138e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[15] | black-box | 45.546511666909794 | 96.11 | -5.1e1 (-5.3e-1 rel) | 7.330139939691445e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | h[16] | black-box | -515827.04767394677 | -515700 | -1.3e2 (2.5e-4 rel) | 6.0209717786637725e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | cp[16] | black-box | 274.4132265294049 | 274.1 | 3.1e-1 (1.1e-3 rel) | 6.0661299243e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | density[16] | black-box | 2.3660299714936 | 2.366 | 3.0e-5 (1.3e-5 rel) | 1.6405847006130173e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, DEGlycol) | s[16] | black-box | 221.68874702583025 | 221.9 | -2.1e-1 (-9.5e-4 rel) | 7.170801733083728e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, DEGlycol) | s[16] | black-box | 221.68874702583025 | 221.9 | -2.1e-1 (-9.5e-4 rel) | 6.147584647851095e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | ds[1,2] | black-box | -35.25084924828761 | -35.19999999999999 | -5.1e-2 (1.4e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | ds[2,3] | black-box | -23.764503275614345 | -23.80000000000001 | 3.5e-2 (-1.5e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, DEGlycol) | ds[5,6] | black-box | -35.25488056760739 | -35.19999999999999 | -5.5e-2 (1.6e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -4011,86 +4197,86 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, E-Benzene) | ds[3,7] | black-box | 44.09869598395258 | 44.099999999999994 | -1.3e-3 (-3.0e-5 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Benzene) | ds[7,12] | black-box | 26.833694670631502 | 26.80000000000001 | 3.4e-2 (1.3e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Benzene) | ds[12,17] | black-box | 6.213274694393306 | 6.199999999999989 | 1.3e-2 (2.1e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[0] | black-box | -46138.018109220924 | -46140 | 2.0e0 (-4.3e-5 rel) | 7.31934183986192e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[0] | black-box | 66.02316154223305 | 66.02 | 3.2e-3 (4.8e-5 rel) | 1.227459546009485e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[0] | black-box | -46138.018109220924 | -46140 | 2.0e0 (-4.3e-5 rel) | 6.045858358349301e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[0] | black-box | 66.02316154223305 | 66.02 | 3.2e-3 (4.8e-5 rel) | 6.302461657114125e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[0] | black-box | 0.00025064564229663084 | 0.0002506 | 4.6e-8 (1.8e-4 rel) | 1.642986162187752e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[0] | black-box | 245.56243541738976 | 245.6 | -3.8e-2 (-1.5e-4 rel) | 3.068649456422059e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[1] | black-box | -40878.27813192372 | -40880 | 1.7e0 (-4.2e-5 rel) | 2.2475800471316347e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[1] | black-box | 73.97233020234916 | 73.97 | 2.3e-3 (3.2e-5 rel) | 3.011630699699939e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[0] | black-box | 245.56243541738976 | 245.6 | -3.8e-2 (-1.5e-4 rel) | 6.071545009480365e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[1] | black-box | -40878.27813192372 | -40880 | 1.7e0 (-4.2e-5 rel) | 6.0720944414748566e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[1] | black-box | 73.97233020234916 | 73.97 | 2.3e-3 (3.2e-5 rel) | 6.399149360503077e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[1] | black-box | 0.00020026773021106833 | 0.0002003 | -3.2e-8 (-1.6e-4 rel) | 1.6343580538156694e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[1] | black-box | 261.26508333668187 | 261.3 | -3.5e-2 (-1.3e-4 rel) | 7.529077341187354e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[2] | black-box | -35078.563561017334 | -35080 | 1.4e0 (-4.1e-5 rel) | 5.615842704045075e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[2] | black-box | 80.46569999858896 | 80.47 | -4.3e-3 (-5.3e-5 rel) | 6.265583676020823e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[1] | black-box | 261.26508333668187 | 261.3 | -3.5e-2 (-1.3e-4 rel) | 6.079353784182578e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[2] | black-box | -35078.563561017334 | -35080 | 1.4e0 (-4.1e-5 rel) | 6.106032014469717e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[2] | black-box | 80.46569999858896 | 80.47 | -4.3e-3 (-5.3e-5 rel) | 6.507887145690192e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[2] | black-box | 0.00016675188328430302 | 0.0001668 | -4.8e-8 (-2.9e-4 rel) | 1.6286116993332686e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[2] | black-box | 275.40964308843814 | 275.4 | 9.6e-3 (3.5e-5 rel) | 1.5663959782543432e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[3] | black-box | -28838.335603197724 | -28840 | 1.7e0 (-5.8e-5 rel) | 1.217388169384635e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[3] | black-box | 85.76257108745969 | 85.76 | 2.6e-3 (3.0e-5 rel) | 1.1635173123670155e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[2] | black-box | 275.40964308843814 | 275.4 | 9.6e-3 (3.5e-5 rel) | 6.08761087133405e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[3] | black-box | -28838.335603197724 | -28840 | 1.7e0 (-5.8e-5 rel) | 6.148586629182528e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[3] | black-box | 85.76257108745969 | 85.76 | 2.6e-3 (3.0e-5 rel) | 6.6289895650430315e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[3] | black-box | 0.00014284589598194362 | 0.0001428 | 4.6e-8 (3.2e-4 rel) | 1.6244949080622944e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[3] | black-box | 288.27393331053673 | 288.3 | -2.6e-2 (-9.0e-5 rel) | 2.908793340223958e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[4] | black-box | -24473.767130206204 | -24470 | -3.8e0 (1.5e-4 rel) | 1.9214956764534683e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[4] | black-box | 88.75714868502851 | 88.76 | -2.9e-3 (-3.2e-5 rel) | 1.6762589819778172e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[3] | black-box | 288.27393331053673 | 288.3 | -2.6e-2 (-9.0e-5 rel) | 6.096366611652061e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[4] | black-box | -24473.767130206204 | -24470 | -3.8e0 (1.5e-4 rel) | 6.182206421340013e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[4] | black-box | 88.75714868502851 | 88.76 | -2.9e-3 (-3.2e-5 rel) | 6.7167490869839384e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[4] | black-box | 0.0001303844008366725 | 0.0001304 | -1.6e-8 (-1.2e-4 rel) | 1.6223678992389581e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[4] | black-box | 296.23974370822526 | 296.2 | 4.0e-2 (1.3e-4 rel) | 4.190647514290336e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[5] | black-box | -46141.633042310976 | -46140 | -1.6e0 (3.5e-5 rel) | 7.31934183986192e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[5] | black-box | 66.03960105975716 | 66.04 | -4.0e-4 (-6.0e-6 rel) | 1.227459546009485e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[4] | black-box | 296.23974370822526 | 296.2 | 4.0e-2 (1.3e-4 rel) | 6.102498098109651e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[5] | black-box | -46141.633042310976 | -46140 | -1.6e0 (3.5e-5 rel) | 6.045858358349301e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[5] | black-box | 66.03960105975716 | 66.04 | -4.0e-4 (-6.0e-6 rel) | 6.302461657114125e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[5] | black-box | 0.050408456735283824 | 0.05041 | -1.5e-6 (-3.1e-5 rel) | 1.686469769987414e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[5] | black-box | 201.46091030994526 | 201.5 | -3.9e-2 (-1.9e-4 rel) | 3.068649456422059e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[6] | black-box | -40880.92477329417 | -40880 | -9.2e-1 (2.3e-5 rel) | 2.2475800471316347e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[6] | black-box | 73.98244589546817 | 73.98 | 2.4e-3 (3.3e-5 rel) | 3.011630699699939e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[5] | black-box | 201.46091030994526 | 201.5 | -3.9e-2 (-1.9e-4 rel) | 6.071545009480365e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[6] | black-box | -40880.92477329417 | -40880 | -9.2e-1 (2.3e-5 rel) | 6.0720944414748566e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[6] | black-box | 73.98244589546817 | 73.98 | 2.4e-3 (3.3e-5 rel) | 6.399149360503077e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[6] | black-box | 0.04026651000329617 | 0.04027 | -3.5e-6 (-8.7e-5 rel) | 1.669076326867549e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[6] | black-box | 217.16648151398937 | 217.2 | -3.4e-2 (-1.5e-4 rel) | 7.529077341187354e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[7] | black-box | -35080.58862321103 | -35080 | -5.9e-1 (1.7e-5 rel) | 5.615842704045075e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[7] | black-box | 80.47247775083449 | 80.47 | 2.5e-3 (3.1e-5 rel) | 6.265583676020823e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[6] | black-box | 217.16648151398937 | 217.2 | -3.4e-2 (-1.5e-4 rel) | 6.079353784182578e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[7] | black-box | -35080.58862321103 | -35080 | -5.9e-1 (1.7e-5 rel) | 6.106032014469717e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[7] | black-box | 80.47247775083449 | 80.47 | 2.5e-3 (3.1e-5 rel) | 6.507887145690192e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[7] | black-box | 0.03352347707692984 | 0.03352 | 3.5e-6 (1.0e-4 rel) | 1.6574978514179353e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[7] | black-box | 231.31256843238103 | 231.3 | 1.3e-2 (5.4e-5 rel) | 1.5663959782543432e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[8] | black-box | -28839.931866163854 | -28840 | 6.8e-2 (-2.4e-6 rel) | 1.217388169384635e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[8] | black-box | 85.76738670349157 | 85.77 | -2.6e-3 (-3.0e-5 rel) | 1.1635173123670155e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[7] | black-box | 231.31256843238103 | 231.3 | 1.3e-2 (5.4e-5 rel) | 6.08761087133405e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[8] | black-box | -28839.931866163854 | -28840 | 6.8e-2 (-2.4e-6 rel) | 6.148586629182528e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[8] | black-box | 85.76738670349157 | 85.77 | -2.6e-3 (-3.0e-5 rel) | 6.6289895650430315e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[8] | black-box | 0.02871546369137208 | 0.02872 | -4.5e-6 (-1.6e-4 rel) | 1.6492642688759874e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[8] | black-box | 244.1777472576494 | 244.2 | -2.2e-2 (-9.1e-5 rel) | 2.908793340223958e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[9] | black-box | -24475.145824113624 | -24480 | 4.9e0 (-2.0e-4 rel) | 1.9214956764534683e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[9] | black-box | 88.7610783171205 | 88.76 | 1.1e-3 (1.2e-5 rel) | 1.6762589819778172e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[8] | black-box | 244.1777472576494 | 244.2 | -2.2e-2 (-9.1e-5 rel) | 6.096366611652061e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[9] | black-box | -24475.145824113624 | -24480 | 4.9e0 (-2.0e-4 rel) | 6.182206421340013e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[9] | black-box | 88.7610783171205 | 88.76 | 1.1e-3 (1.2e-5 rel) | 6.7167490869839384e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[9] | black-box | 0.026209621342515654 | 0.02621 | -3.8e-7 (-1.4e-5 rel) | 1.6449587913384274e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[9] | black-box | 252.14395546057625 | 252.1 | 4.4e-2 (1.7e-4 rel) | 4.190647514290336e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[10] | black-box | -46229.501341568546 | -46230 | 5.0e-1 (-1.1e-5 rel) | 7.31934183986192e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[10] | black-box | 66.44985864308492 | 66.45 | -1.4e-4 (-2.1e-6 rel) | 1.227459546009485e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[9] | black-box | 252.14395546057625 | 252.1 | 4.4e-2 (1.7e-4 rel) | 6.102498098109651e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[10] | black-box | -46229.501341568546 | -46230 | 5.0e-1 (-1.1e-5 rel) | 6.045858358349301e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[10] | black-box | 66.44985864308492 | 66.45 | -1.4e-4 (-2.1e-6 rel) | 6.302461657114125e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[10] | black-box | 1.2717760955999635 | 1.272 | -2.2e-4 (-1.8e-4 rel) | 1.6218189937361616e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[10] | black-box | 174.55696570214783 | 174.6 | -4.3e-2 (-2.5e-4 rel) | 3.068649456422059e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[11] | black-box | -40944.860065795634 | -40940 | -4.9e0 (1.2e-4 rel) | 2.2475800471316347e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[11] | black-box | 74.23030853044109 | 74.23 | 3.1e-4 (4.2e-6 rel) | 3.011630699699939e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[10] | black-box | 174.55696570214783 | 174.6 | -4.3e-2 (-2.5e-4 rel) | 6.071545009480365e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[11] | black-box | -40944.860065795634 | -40940 | -4.9e0 (1.2e-4 rel) | 6.0720944414748566e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[11] | black-box | 74.23030853044109 | 74.23 | 3.1e-4 (4.2e-6 rel) | 6.399149360503077e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[11] | black-box | 1.0095404787053774 | 1.01 | -4.6e-4 (-4.5e-4 rel) | 1.6017324829932015e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[11] | black-box | 190.3348155568029 | 190.3 | 3.5e-2 (1.8e-4 rel) | 7.529077341187354e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[12] | black-box | -35129.363130305996 | -35130 | 6.4e-1 (-1.8e-5 rel) | 5.615842704045075e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[12] | black-box | 80.63709805393528 | 80.64 | -2.9e-3 (-3.6e-5 rel) | 6.265583676020823e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[11] | black-box | 190.3348155568029 | 190.3 | 3.5e-2 (1.8e-4 rel) | 6.079353784182578e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[12] | black-box | -35129.363130305996 | -35130 | 6.4e-1 (-1.8e-5 rel) | 6.106032014469717e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[12] | black-box | 80.63709805393528 | 80.64 | -2.9e-3 (-3.6e-5 rel) | 6.507887145690192e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[12] | black-box | 0.8379037366611067 | 0.8379 | 3.7e-6 (4.5e-6 rel) | 1.7437274752478752e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[12] | black-box | 204.51815620169026 | 204.5 | 1.8e-2 (8.9e-5 rel) | 1.5663959782543432e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[13] | black-box | -28878.317114961967 | -28880 | 1.7e0 (-5.8e-5 rel) | 1.217388169384635e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[13] | black-box | 85.88379739007715 | 85.88 | 3.8e-3 (4.4e-5 rel) | 1.1635173123670155e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[12] | black-box | 204.51815620169026 | 204.5 | 1.8e-2 (8.9e-5 rel) | 6.08761087133405e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[13] | black-box | -28878.317114961967 | -28880 | 1.7e0 (-5.8e-5 rel) | 6.148586629182528e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[13] | black-box | 85.88379739007715 | 85.88 | 3.8e-3 (4.4e-5 rel) | 6.6289895650430315e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[13] | black-box | 0.7165198078400392 | 0.7165 | 2.0e-5 (2.8e-5 rel) | 1.7229033727355323e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[13] | black-box | 217.40486605951318 | 217.4 | 4.9e-3 (2.2e-5 rel) | 2.908793340223958e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[14] | black-box | -24508.27699597171 | -24510 | 1.7e0 (-7.0e-5 rel) | 1.9214956764534683e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[14] | black-box | 88.85588296912148 | 88.86 | -4.1e-3 (-4.6e-5 rel) | 1.6762589819778172e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[13] | black-box | 217.40486605951318 | 217.4 | 4.9e-3 (2.2e-5 rel) | 6.096366611652061e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[14] | black-box | -24508.27699597171 | -24510 | 1.7e0 (-7.0e-5 rel) | 6.182206421340013e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[14] | black-box | 88.85588296912148 | 88.86 | -4.1e-3 (-4.6e-5 rel) | 6.7167490869839384e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[14] | black-box | 0.6535222260695012 | 0.6535 | 2.2e-5 (3.4e-5 rel) | 1.7120967956492258e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[14] | black-box | 225.38068100943372 | 225.4 | -1.9e-2 (-8.6e-5 rel) | 4.190647514290336e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[15] | black-box | -73229.7752721055 | -73230 | 2.2e-1 (-3.1e-6 rel) | 7.31934183986192e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[15] | black-box | 102.2804311972229 | 102.3 | -2.0e-2 (-1.9e-4 rel) | 1.227459600009485e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[14] | black-box | 225.38068100943372 | 225.4 | -1.9e-2 (-8.6e-5 rel) | 6.102498098109651e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[15] | black-box | -73229.7752721055 | -73230 | 2.2e-1 (-3.1e-6 rel) | 6.045858358349301e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[15] | black-box | 102.2804311972229 | 102.3 | -2.0e-2 (-1.9e-4 rel) | 6.030246165711412e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[15] | black-box | 833.7879474320089 | 833.8 | -1.2e-2 (-1.4e-5 rel) | 1.7430241900724172e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[15] | black-box | 81.10323483249636 | 81.11 | -6.8e-3 (-8.3e-5 rel) | 3.068648916422059e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[16] | black-box | -41017.75595259111 | -41020 | 2.2e0 (-5.5e-5 rel) | 2.2475800471316347e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[16] | black-box | 74.52134846095669 | 74.52 | 1.3e-3 (1.8e-5 rel) | 3.011630699699939e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[15] | black-box | 81.10323483249636 | 81.11 | -6.8e-3 (-8.3e-5 rel) | 6.715450094803647e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[16] | black-box | -41017.75595259111 | -41020 | 2.2e0 (-5.5e-5 rel) | 6.0720944414748566e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[16] | black-box | 74.52134846095669 | 74.52 | 1.3e-3 (1.8e-5 rel) | 6.399149360503077e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[16] | black-box | 2.1179177188320932 | 2.118 | -8.2e-5 (-3.9e-5 rel) | 1.6363306829663444e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[16] | black-box | 184.12326246766108 | 184.1 | 2.3e-2 (1.3e-4 rel) | 7.529077341187354e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[17] | black-box | -35184.62745524596 | -35180 | -4.6e0 (1.3e-4 rel) | 5.615842704045075e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[17] | black-box | 80.82686635083188 | 80.83 | -3.1e-3 (-3.9e-5 rel) | 6.265583676020823e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[16] | black-box | 184.12326246766108 | 184.1 | 2.3e-2 (1.3e-4 rel) | 6.079353784182578e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[17] | black-box | -35184.62745524596 | -35180 | -4.6e0 (1.3e-4 rel) | 6.106032014469717e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[17] | black-box | 80.82686635083188 | 80.83 | -3.1e-3 (-3.9e-5 rel) | 6.507887145690192e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[17] | black-box | 1.7515652612812267 | 1.752 | -4.3e-4 (-2.5e-4 rel) | 1.630052576278109e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[17] | black-box | 198.3499402723493 | 198.3 | 5.0e-2 (2.5e-4 rel) | 1.5663959782543432e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[18] | black-box | -28921.66587371301 | -28920 | -1.7e0 (5.8e-5 rel) | 1.217388169384635e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[18] | black-box | 86.01668190321077 | 86.02 | -3.3e-3 (-3.9e-5 rel) | 1.1635173123670155e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[17] | black-box | 198.3499402723493 | 198.3 | 5.0e-2 (2.5e-4 rel) | 6.08761087133405e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[18] | black-box | -28921.66587371301 | -28920 | -1.7e0 (5.8e-5 rel) | 6.148586629182528e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[18] | black-box | 86.01668190321077 | 86.02 | -3.3e-3 (-3.9e-5 rel) | 6.6289895650430315e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[18] | black-box | 1.4949278021495733 | 1.495 | -7.2e-5 (-4.8e-5 rel) | 1.6256441789587748e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[18] | black-box | 211.26134744632333 | 211.3 | -3.9e-2 (-1.8e-4 rel) | 2.908793340223958e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | h[19] | black-box | -24545.6406918339 | -24550 | 4.4e0 (-1.8e-4 rel) | 1.9214956764534683e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | cp[19] | black-box | 88.96366202213638 | 88.96 | 3.7e-3 (4.1e-5 rel) | 1.6762589819778172e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[18] | black-box | 211.26134744632333 | 211.3 | -3.9e-2 (-1.8e-4 rel) | 6.096366611652061e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | h[19] | black-box | -24545.6406918339 | -24550 | 4.4e0 (-1.8e-4 rel) | 6.182206421340013e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | cp[19] | black-box | 88.96366202213638 | 88.96 | 3.7e-3 (4.1e-5 rel) | 6.7167490869839384e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | density[19] | black-box | 1.3623740214698956 | 1.363 | -6.3e-4 (-4.6e-4 rel) | 1.623379943759739e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, E-Mercaptan) | s[19] | black-box | 219.24810604499288 | 219.2 | 4.8e-2 (2.2e-4 rel) | 4.190647514290336e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, E-Mercaptan) | s[19] | black-box | 219.24810604499288 | 219.2 | 4.8e-2 (2.2e-4 rel) | 6.102498098109651e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | ds[0,1] | black-box | -15.702647919292104 | -15.700000000000015 | -2.6e-3 (1.7e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | ds[1,2] | black-box | -14.144559751756276 | -14.099999999999966 | -4.5e-2 (3.2e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | ds[2,3] | black-box | -12.864290222098589 | -12.900000000000034 | 3.6e-2 (-2.8e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -4120,70 +4306,70 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, E-Mercaptan) | ds[4,9] | black-box | 44.09578824764901 | 44.099999999999994 | -4.2e-3 (-9.6e-5 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | ds[9,14] | black-box | 26.763274451142536 | 26.69999999999999 | 6.3e-2 (2.4e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, E-Mercaptan) | ds[14,19] | black-box | 6.132574964440835 | 6.200000000000017 | -6.7e-2 (-1.1e-2 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[0] | black-box | -382709.07225237525 | -382700 | -9.1e0 (2.4e-5 rel) | 2.251269630226169e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[0] | black-box | 105.04154002536396 | 105 | 4.2e-2 (4.0e-4 rel) | 3.0149532785199555e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[0] | black-box | -382709.07225237525 | -382700 | -9.1e0 (2.4e-5 rel) | 6.005979324776826e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[0] | black-box | 105.04154002536396 | 105 | 4.2e-2 (4.0e-4 rel) | 6.002626449735e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[0] | black-box | 0.00020005936146266881 | 0.0002001 | -4.1e-8 (-2.0e-4 rel) | 1.6343237472217445e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[0] | black-box | 71.25375479239386 | 71.25 | 3.8e-3 (5.3e-5 rel) | 7.542789115108893e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[1] | black-box | -373833.820126098 | -373800 | -3.4e1 (9.0e-5 rel) | 5.622532362646077e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[1] | black-box | 131.63185434763076 | 131.6 | 3.2e-2 (2.4e-4 rel) | 6.270241016519118e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[0] | black-box | 71.25375479239386 | 71.25 | 3.8e-3 (5.3e-5 rel) | 6.725741176817583e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[1] | black-box | -373833.820126098 | -373800 | -3.4e1 (9.0e-5 rel) | 6.0081237311405765e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[1] | black-box | 131.63185434763076 | 131.6 | 3.2e-2 (2.4e-4 rel) | 6.03091967235e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[1] | black-box | 0.0001665782197413638 | 0.0001666 | -2.2e-8 (-1.3e-4 rel) | 1.6285773927393437e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[1] | black-box | 92.85254124252768 | 92.85 | 2.5e-3 (2.7e-5 rel) | 1.568496014889922e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[2] | black-box | -362964.2936406253 | -363000 | 3.6e1 (-9.8e-5 rel) | 1.2184481679022503e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[2] | black-box | 158.22218742614504 | 158.2 | 2.2e-2 (1.4e-4 rel) | 1.164083795449514e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[1] | black-box | 92.85254124252768 | 92.85 | 2.5e-3 (2.7e-5 rel) | 6.7779768183478285e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[2] | black-box | -362964.2936406253 | -363000 | 3.6e1 (-9.8e-5 rel) | 6.001061727562933e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[2] | black-box | 158.22218742614504 | 158.2 | 2.2e-2 (1.4e-4 rel) | 6.03557484735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[2] | black-box | 0.0001426970515849101 | 0.0001427 | -2.9e-9 (-2.1e-5 rel) | 1.6244777547653322e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[2] | black-box | 115.22554530252918 | 115.2 | 2.6e-2 (2.2e-4 rel) | 2.9116970653666e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[3] | black-box | -354610.011922207 | -354600 | -1.0e1 (2.8e-5 rel) | 1.9228466159758372e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[3] | black-box | 175.94908188790745 | 175.9 | 4.9e-2 (2.8e-4 rel) | 1.6768511045910746e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[2] | black-box | 115.22554530252918 | 115.2 | 2.6e-2 (2.2e-4 rel) | 6.0829330854078566e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[3] | black-box | -354610.011922207 | -354600 | -1.0e1 (2.8e-5 rel) | 6.0124736042468264e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[3] | black-box | 175.94908188790745 | 175.9 | 4.9e-2 (2.8e-4 rel) | 6.03867829735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[3] | black-box | 0.0001302485111880458 | 0.0001303 | -5.1e-8 (-4.0e-4 rel) | 1.6223507459419957e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[3] | black-box | 130.46468729384725 | 130.5 | -3.5e-2 (-2.7e-4 rel) | 4.194083181752643e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[4] | black-box | -373839.03519550065 | -373800 | -3.9e1 (1.0e-4 rel) | 5.622532362646077e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[4] | black-box | 131.64991483122233 | 131.7 | -5.0e-2 (-3.8e-4 rel) | 6.270241016519118e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[3] | black-box | 130.46468729384725 | 130.5 | -3.5e-2 (-2.7e-4 rel) | 6.086319815942685e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[4] | black-box | -373839.03519550065 | -373800 | -3.9e1 (1.0e-4 rel) | 6.0081237311405765e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[4] | black-box | 131.64991483122233 | 131.7 | -5.0e-2 (-3.8e-4 rel) | 6.03091967235e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[4] | black-box | 0.03349848389481785 | 0.0335 | -1.5e-6 (-4.5e-5 rel) | 1.605746354482401e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[4] | black-box | 48.750809347626976 | 48.75 | 8.1e-4 (1.7e-5 rel) | 1.568496014889922e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[5] | black-box | -362968.3698680408 | -363000 | 3.2e1 (-8.7e-5 rel) | 1.2184481679022503e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[5] | black-box | 158.23493034618312 | 158.2 | 3.5e-2 (2.2e-4 rel) | 1.164083795449514e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[4] | black-box | 48.750809347626976 | 48.75 | 8.1e-4 (1.7e-5 rel) | 6.7779768183478285e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[5] | black-box | -362968.3698680408 | -363000 | 3.2e1 (-8.7e-5 rel) | 6.001061727562933e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[5] | black-box | 158.23493034618312 | 158.2 | 3.5e-2 (2.2e-4 rel) | 6.03557484735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[5] | black-box | 0.028690909327489675 | 0.02869 | 9.1e-7 (3.2e-5 rel) | 1.6492128089851003e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[5] | black-box | 71.12617364752778 | 71.13 | -3.8e-3 (-5.4e-5 rel) | 2.9116970113666e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[6] | black-box | -354613.513693606 | -354600 | -1.4e1 (3.8e-5 rel) | 1.9228466159758372e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[6] | black-box | 175.9594330582854 | 176 | -4.1e-2 (-2.3e-4 rel) | 1.6768511585910743e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[5] | black-box | 71.12617364752778 | 71.13 | -3.8e-3 (-5.4e-5 rel) | 6.829330854078568e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[6] | black-box | -354613.513693606 | -354600 | -1.4e1 (3.8e-5 rel) | 6.0124736042468264e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[6] | black-box | 175.9594330582854 | 176 | -4.1e-2 (-2.3e-4 rel) | 6.003867829735e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[6] | black-box | 0.0261859944977167 | 0.02619 | -4.0e-6 (-1.5e-4 rel) | 1.6449244847445024e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[6] | black-box | 86.36636601577551 | 86.37 | -3.6e-3 (-4.2e-5 rel) | 4.194083127752643e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[7] | black-box | -452481.980130087 | -452900 | 4.2e2 (-9.2e-4 rel) | 7.33631954336772e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[7] | black-box | 147.65690169650586 | 148.4 | -7.4e-1 (-5.0e-3 rel) | 1.2294778265445265e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[6] | black-box | 86.36636601577551 | 86.37 | -3.6e-3 (-4.2e-5 rel) | 6.86319815942685e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[7] | black-box | -452481.980130087 | -452900 | 4.2e2 (-9.2e-4 rel) | 6.004184056538076e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[7] | black-box | 147.65690169650586 | 148.4 | -7.4e-1 (-5.0e-3 rel) | 6.0216093223499995e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[7] | black-box | 1215.1072377111377 | 1111 | 1.0e2 (9.4e-2 rel) | 1.6190573129252166e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[7] | black-box | -165.7274552285661 | -166.5 | 7.7e-1 (-4.6e-3 rel) | 3.076457463814478e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[8] | black-box | -440497.75573166506 | -440900 | 4.0e2 (-9.1e-4 rel) | 2.251269630226169e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[8] | black-box | 172.52992061904163 | 173.2 | -6.7e-1 (-3.9e-3 rel) | 3.0149527385199554e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[7] | black-box | -165.7274552285661 | -166.5 | 7.7e-1 (-4.6e-3 rel) | 6.067222578876933e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[8] | black-box | -440497.75573166506 | -440900 | 4.0e2 (-9.1e-4 rel) | 6.005979324776826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[8] | black-box | 172.52992061904163 | 173.2 | -6.7e-1 (-3.9e-3 rel) | 6.02626449735e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[8] | black-box | 1114.2054536838473 | 1053 | 6.1e1 (5.8e-2 rel) | 1.618062421701398e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[8] | black-box | -129.9774196892855 | -130.6 | 6.2e-1 (-4.8e-3 rel) | 7.542789655108893e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[9] | black-box | -363066.84629574895 | -363100 | 3.3e1 (-9.1e-5 rel) | 1.2184476279022503e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[9] | black-box | 158.54707024960408 | 158.5 | 4.7e-2 (3.0e-4 rel) | 1.164083795449514e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[8] | black-box | -129.9774196892855 | -130.6 | 6.2e-1 (-4.8e-3 rel) | 6.072574117681758e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[9] | black-box | -363066.84629574895 | -363100 | 3.3e1 (-9.1e-5 rel) | 6.010617275629326e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[9] | black-box | 158.54707024960408 | 158.5 | 4.7e-2 (3.0e-4 rel) | 6.03557484735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[9] | black-box | 0.719174989577822 | 0.7192 | -2.5e-5 (-3.5e-5 rel) | 1.723366511753517e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[9] | black-box | 44.275909986016934 | 44.28 | -4.1e-3 (-9.2e-5 rel) | 2.9116970113666e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[10] | black-box | -354697.9569471591 | -354700 | 2.0e0 (-5.8e-6 rel) | 1.9228466159758372e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[10] | black-box | 176.21164202420957 | 176.2 | 1.2e-2 (6.6e-5 rel) | 1.6768511045910746e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[9] | black-box | 44.275909986016934 | 44.28 | -4.1e-3 (-9.2e-5 rel) | 6.829330854078568e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[10] | black-box | -354697.9569471591 | -354700 | 2.0e0 (-5.8e-6 rel) | 6.0124736042468264e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[10] | black-box | 176.21164202420957 | 176.2 | 1.2e-2 (6.6e-5 rel) | 6.03867829735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[10] | black-box | 0.6551679046725416 | 0.6552 | -3.2e-5 (-4.9e-5 rel) | 1.7123884016975865e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[10] | black-box | 59.541762661646125 | 59.54 | 1.8e-3 (3.0e-5 rel) | 4.194083127752643e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[11] | black-box | -452478.48253212706 | -452900 | 4.2e2 (-9.3e-4 rel) | 7.33631954336772e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[11] | black-box | 147.65417752862334 | 148.4 | -7.5e-1 (-5.0e-3 rel) | 1.2294778265445265e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[10] | black-box | 59.541762661646125 | 59.54 | 1.8e-3 (3.0e-5 rel) | 6.86319815942685e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[11] | black-box | -452478.48253212706 | -452900 | 4.2e2 (-9.3e-4 rel) | 6.004184056538076e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[11] | black-box | 147.65417752862334 | 148.4 | -7.5e-1 (-5.0e-3 rel) | 6.0216093223499995e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[11] | black-box | 1215.1072377111377 | 1111 | 1.0e2 (9.4e-2 rel) | 1.6190573129252166e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[11] | black-box | -165.72943697635148 | -166.5 | 7.7e-1 (-4.6e-3 rel) | 3.076457463814478e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[12] | black-box | -440494.55489602423 | -440800 | 3.1e2 (-6.9e-4 rel) | 2.251269630226169e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[12] | black-box | 172.52435880932987 | 173.2 | -6.8e-1 (-3.9e-3 rel) | 3.0149527385199554e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[11] | black-box | -165.72943697635148 | -166.5 | 7.7e-1 (-4.6e-3 rel) | 6.067222578876933e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[12] | black-box | -440494.55489602423 | -440800 | 3.1e2 (-6.9e-4 rel) | 6.005979324776826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[12] | black-box | 172.52435880932987 | 173.2 | -6.8e-1 (-3.9e-3 rel) | 6.02626449735e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[12] | black-box | 1114.2054536838473 | 1054 | 6.0e1 (5.7e-2 rel) | 1.6180795749983603e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[12] | black-box | -129.98027760928397 | -130.6 | 6.2e-1 (-4.7e-3 rel) | 7.542789655108893e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[13] | black-box | -426504.2137768442 | -426800 | 3.0e2 (-6.9e-4 rel) | 5.622532362646077e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[13] | black-box | 201.28839652571457 | 201.9 | -6.1e-1 (-3.0e-3 rel) | 6.270241016519118e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[12] | black-box | -129.98027760928397 | -130.6 | 6.2e-1 (-4.7e-3 rel) | 6.072574117681758e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[13] | black-box | -426504.2137768442 | -426800 | 3.0e2 (-6.9e-4 rel) | 6.0081237311405765e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[13] | black-box | 201.28839652571457 | 201.9 | -6.1e-1 (-3.0e-3 rel) | 6.03091967235e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[13] | black-box | 1010.024756771529 | 989.6 | 2.0e1 (2.1e-2 rel) | 1.7697490267398225e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[13] | black-box | -95.89652099203232 | -96.39 | 4.9e-1 (-5.1e-3 rel) | 1.568496014889922e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[14] | black-box | -363179.13929512975 | -363200 | 2.1e1 (-5.7e-5 rel) | 1.2184476279022503e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[14] | black-box | 158.91335218059018 | 158.9 | 1.3e-2 (8.4e-5 rel) | 1.164083795449514e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[13] | black-box | -95.89652099203232 | -96.39 | 4.9e-1 (-5.1e-3 rel) | 6.7779768183478285e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[14] | black-box | -363179.13929512975 | -363200 | 2.1e1 (-5.7e-5 rel) | 6.010617275629326e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[14] | black-box | 158.91335218059018 | 158.9 | 1.3e-2 (8.4e-5 rel) | 6.03557484735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[14] | black-box | 1.5084041324983497 | 1.509 | -6.0e-4 (-3.9e-4 rel) | 1.6258843251162483e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[14] | black-box | 38.04315102734888 | 38.04 | 3.2e-3 (8.3e-5 rel) | 2.9116970113666e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | h[15] | black-box | -354793.876604337 | -354800 | 6.1e0 (-1.7e-5 rel) | 1.9228466159758372e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | cp[15] | black-box | 176.5043066022399 | 176.5 | 4.3e-3 (2.4e-5 rel) | 1.6768511045910746e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[14] | black-box | 38.04315102734888 | 38.04 | 3.2e-3 (8.3e-5 rel) | 6.829330854078568e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | h[15] | black-box | -354793.876604337 | -354800 | 6.1e0 (-1.7e-5 rel) | 6.0124736042468264e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | cp[15] | black-box | 176.5043066022399 | 176.5 | 4.3e-3 (2.4e-5 rel) | 6.03867829735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | density[15] | black-box | 1.371177382378947 | 1.371 | 1.8e-4 (1.3e-4 rel) | 1.6235171701354382e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, EGlycol) | s[15] | black-box | 53.3389456597544 | 53.34 | -1.1e-3 (-2.0e-5 rel) | 4.194083127752643e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, EGlycol) | s[15] | black-box | 53.3389456597544 | 53.34 | -1.1e-3 (-2.0e-5 rel) | 6.86319815942685e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | ds[0,1] | black-box | -21.598786450133815 | -21.59999999999999 | 1.2e-3 (-5.6e-5 rel) | 1.1e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | ds[1,2] | black-box | -22.373004060001506 | -22.35000000000001 | -2.3e-2 (1.0e-3 rel) | 6.5e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | ds[2,3] | black-box | -15.239141991318064 | -15.299999999999995 | 6.1e-2 (-4.0e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -4198,86 +4384,86 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, EGlycol) | ds[3,6] | black-box | 44.09832127807174 | 44.129999999999995 | -3.2e-2 (-7.2e-4 rel) | 6.5e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | ds[6,10] | black-box | 26.824603354129387 | 26.830000000000005 | -5.4e-3 (-2.0e-4 rel) | 1.1e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, EGlycol) | ds[10,15] | black-box | 6.202817001891724 | 6.199999999999996 | 2.8e-3 (4.5e-4 rel) | 1.1e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[0] | black-box | -234990.02462335455 | -235000 | 1.0e1 (-4.2e-5 rel) | 5.427079124407982e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[0] | black-box | 65.46887127702867 | 65.47 | -1.1e-3 (-1.7e-5 rel) | 9.101155723429816e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[0] | black-box | -234990.02462335455 | -235000 | 1.0e1 (-4.2e-5 rel) | 6.000329567551066e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[0] | black-box | 65.46887127702867 | 65.47 | -1.1e-3 (-1.7e-5 rel) | 6.166559747433221e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[0] | black-box | 0.000185844539857172 | 0.0001858 | 4.5e-8 (2.4e-4 rel) | 1.631870825756123e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[0] | black-box | 195.90354116857137 | 195.9 | 3.5e-3 (1.8e-5 rel) | 2.275289520461359e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[1] | black-box | -229628.69957045198 | -229600 | -2.9e1 (1.2e-4 rel) | 1.666497511924711e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[1] | black-box | 77.34497808828684 | 77.34 | 5.0e-3 (6.4e-5 rel) | 2.2330120810482055e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[0] | black-box | 195.90354116857137 | 195.9 | 3.5e-3 (1.8e-5 rel) | 6.05020303966377e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[1] | black-box | -229628.69957045198 | -229600 | -2.9e1 (1.2e-4 rel) | 6.0046870879581505e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[1] | black-box | 77.34497808828684 | 77.34 | 5.0e-3 (6.4e-5 rel) | 6.204614883121772e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[1] | black-box | 0.00014849110319864247 | 0.0001485 | -8.9e-9 (-6.0e-5 rel) | 1.625472645989151e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[1] | black-box | 211.89365003818008 | 211.9 | -6.3e-3 (-3.0e-5 rel) | 5.582530792543966e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[2] | black-box | -223411.45755449787 | -223400 | -1.1e1 (5.1e-5 rel) | 4.1639389148867047e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[2] | black-box | 88.2938998243643 | 88.29 | 3.9e-3 (4.4e-5 rel) | 4.645697110170478e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[1] | black-box | 211.89365003818008 | 211.9 | -6.3e-3 (-3.0e-5 rel) | 6.054349893744144e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[2] | black-box | -223411.45755449787 | -223400 | -1.1e1 (5.1e-5 rel) | 6.006366871341222e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[2] | black-box | 88.2938998243643 | 88.29 | 3.9e-3 (4.4e-5 rel) | 6.2434590523036005e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[2] | black-box | 0.0001236403222999714 | 0.0001236 | 4.0e-8 (3.3e-4 rel) | 1.6212014750455156e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[2] | black-box | 227.0453454780522 | 227 | 4.5e-2 (2.0e-4 rel) | 1.1614248765661651e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[3] | black-box | -216407.7076173368 | -216400 | -7.7e0 (3.6e-5 rel) | 9.026480754342906e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[3] | black-box | 98.31910096154361 | 98.32 | -9.0e-4 (-9.1e-6 rel) | 8.627047844865317e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[2] | black-box | 227.0453454780522 | 227 | 4.5e-2 (2.0e-4 rel) | 6.005844101859414e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[3] | black-box | -216407.7076173368 | -216400 | -7.7e0 (3.6e-5 rel) | 6.00834095215716e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[3] | black-box | 98.31910096154361 | 98.32 | -9.0e-4 (-9.1e-6 rel) | 6.283094587267443e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[3] | black-box | 0.00010591491329738572 | 0.0001059 | 1.5e-8 (1.4e-4 rel) | 1.6181653414831725e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[3] | black-box | 241.47549855969368 | 241.5 | -2.5e-2 (-1.0e-4 rel) | 2.1567620202706163e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[4] | black-box | -211335.75045322423 | -211300 | -3.6e1 (1.7e-4 rel) | 1.4247175870579274e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[4] | black-box | 104.49110484181591 | 104.5 | -8.9e-3 (-8.5e-5 rel) | 1.2428836551278029e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[3] | black-box | 241.47549855969368 | 241.5 | -2.5e-2 (-1.0e-4 rel) | 6.0625060434292735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[4] | black-box | -211335.75045322423 | -211300 | -3.6e1 (1.7e-4 rel) | 6.009823439191854e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[4] | black-box | 104.49110484181591 | 104.5 | -8.9e-3 (-8.5e-5 rel) | 6.030995907664754e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[4] | black-box | 9.66751762056029e-5 | 9.668e-5 | -4.8e-9 (-5.0e-5 rel) | 1.7658380750323973e-8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[4] | black-box | 250.7305000961331 | 250.7 | 3.1e-2 (1.2e-4 rel) | 3.1072091833941233e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[5] | black-box | -234994.9818709672 | -235000 | 5.0e0 (-2.1e-5 rel) | 5.427079124407982e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[5] | black-box | 65.49443578076759 | 65.49 | 4.4e-3 (6.8e-5 rel) | 9.101155723429816e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[4] | black-box | 250.7305000961331 | 250.7 | 3.1e-2 (1.2e-4 rel) | 6.06521058407663e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[5] | black-box | -234994.9818709672 | -235000 | 5.0e0 (-2.1e-5 rel) | 6.000329567551066e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[5] | black-box | 65.49443578076759 | 65.49 | 4.4e-3 (6.8e-5 rel) | 6.166559747433221e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[5] | black-box | 0.037381033254657345 | 0.03738 | 1.0e-6 (2.8e-5 rel) | 1.664119024045418e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[5] | black-box | 151.79862773828847 | 151.8 | -1.4e-3 (-9.0e-6 rel) | 2.275289520461359e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[6] | black-box | -229632.16564330165 | -229600 | -3.2e1 (1.4e-4 rel) | 1.666497511924711e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[6] | black-box | 77.36038023806125 | 77.36 | 3.8e-4 (4.9e-6 rel) | 2.2330120810482055e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[5] | black-box | 151.79862773828847 | 151.8 | -1.4e-3 (-9.0e-6 rel) | 6.05020303966377e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[6] | black-box | -229632.16564330165 | -229600 | -3.2e1 (1.4e-4 rel) | 6.0046870879581505e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[6] | black-box | 77.36038023806125 | 77.36 | 3.8e-4 (4.9e-6 rel) | 6.204614883121772e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[6] | black-box | 0.029857519788918183 | 0.02986 | -2.5e-6 (-8.3e-5 rel) | 1.6512197447297e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[6] | black-box | 167.7932402394215 | 167.8 | -6.8e-3 (-4.0e-5 rel) | 5.582530792543966e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[7] | black-box | -223413.9863183817 | -223400 | -1.4e1 (6.3e-5 rel) | 4.1639389148867047e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[7] | black-box | 88.3040078930211 | 88.3 | 4.0e-3 (4.5e-5 rel) | 4.645697164170478e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[6] | black-box | 167.7932402394215 | 167.8 | -6.8e-3 (-4.0e-5 rel) | 6.054349893744144e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[7] | black-box | -223413.9863183817 | -223400 | -1.4e1 (6.3e-5 rel) | 6.006366871341222e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[7] | black-box | 88.3040078930211 | 88.3 | 4.0e-3 (4.5e-5 rel) | 6.02434590523036e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[7] | black-box | 0.024856688416274406 | 0.02486 | -3.3e-6 (-1.3e-4 rel) | 1.6426430962485047e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[7] | black-box | 182.94723928978877 | 182.9 | 4.7e-2 (2.6e-4 rel) | 1.161424336566165e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[8] | black-box | -216409.60308856497 | -216400 | -9.6e0 (4.4e-5 rel) | 9.026480754342906e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[8] | black-box | 98.32613547260425 | 98.33 | -3.9e-3 (-3.9e-5 rel) | 8.627047844865317e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[7] | black-box | 182.94723928978877 | 182.9 | 4.7e-2 (2.6e-4 rel) | 6.058441018594149e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[8] | black-box | -216409.60308856497 | -216400 | -9.6e0 (4.4e-5 rel) | 6.00834095215716e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[8] | black-box | 98.32613547260425 | 98.33 | -3.9e-3 (-3.9e-5 rel) | 6.283094587267443e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[8] | black-box | 0.0212913563131951 | 0.02129 | 1.4e-6 (6.4e-5 rel) | 1.636519369232931e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[8] | black-box | 197.37870509615922 | 197.4 | -2.1e-2 (-1.1e-4 rel) | 2.1567620202706163e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[9] | black-box | -211337.33023114587 | -211300 | -3.7e1 (1.8e-4 rel) | 1.4247175870579274e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[9] | black-box | 104.4967657392584 | 104.5 | -3.2e-3 (-3.1e-5 rel) | 1.2428836551278029e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[8] | black-box | 197.37870509615922 | 197.4 | -2.1e-2 (-1.1e-4 rel) | 6.0625060434292735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[9] | black-box | -211337.33023114587 | -211300 | -3.7e1 (1.8e-4 rel) | 6.009823439191854e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[9] | black-box | 104.4967657392584 | 104.5 | -3.2e-3 (-3.1e-5 rel) | 6.030995907664754e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[9] | black-box | 0.019433277655525855 | 0.01943 | 3.3e-6 (1.7e-4 rel) | 1.633328855997926e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[9] | black-box | 206.63428391011772 | 206.6 | 3.4e-2 (1.7e-4 rel) | 3.1072091833941233e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[10] | black-box | -278414.18547649356 | -278900 | 4.9e2 (-1.7e-3 rel) | 5.427025124407982e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[10] | black-box | 141.23105959017582 | 142.5 | -1.3e0 (-8.9e-3 rel) | 9.101156263429816e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[9] | black-box | 206.63428391011772 | 206.6 | 3.4e-2 (1.7e-4 rel) | 6.06521058407663e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[10] | black-box | -278414.18547649356 | -278900 | 4.9e2 (-1.7e-3 rel) | 6.003295675510662e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[10] | black-box | 141.23105959017582 | 142.5 | -1.3e0 (-8.9e-3 rel) | 6.016655974743322e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[10] | black-box | 787.4935577344154 | 787.5 | -6.4e-3 (-8.2e-6 rel) | 1.7350822135788302e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[10] | black-box | -5.406031074353706 | -6.456 | 1.0e0 (-1.6e-1 rel) | 2.275288926461359e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[11] | black-box | -229716.0120829505 | -229700 | -1.6e1 (7.0e-5 rel) | 1.666497511924711e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[11] | black-box | 77.7391203389563 | 77.74 | -8.8e-4 (-1.1e-5 rel) | 2.2330120810482055e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[10] | black-box | -5.406031074353706 | -6.456 | 1.0e0 (-1.6e-1 rel) | 1.1020303966377022e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[11] | black-box | -229716.0120829505 | -229700 | -1.6e1 (7.0e-5 rel) | 6.0046870879581505e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[11] | black-box | 77.7391203389563 | 77.74 | -8.8e-4 (-1.1e-5 rel) | 6.204614883121772e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[11] | black-box | 0.7494328269258964 | 0.7495 | -6.7e-5 (-9.0e-5 rel) | 1.7285639607331213e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[11] | black-box | 140.9176051350378 | 140.9 | 1.8e-2 (1.2e-4 rel) | 5.582530792543966e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[12] | black-box | -223474.9201475091 | -223500 | 2.5e1 (-1.1e-4 rel) | 4.1639389148867047e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[12] | black-box | 88.54977452476948 | 88.55 | -2.3e-4 (-2.5e-6 rel) | 4.645697110170478e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[11] | black-box | 140.9176051350378 | 140.9 | 1.8e-2 (1.2e-4 rel) | 6.054349893744144e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[12] | black-box | -223474.9201475091 | -223500 | 2.5e1 (-1.1e-4 rel) | 6.006366871341222e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[12] | black-box | 88.54977452476948 | 88.55 | -2.3e-4 (-2.5e-6 rel) | 6.2434590523036005e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[12] | black-box | 0.6214499740241137 | 0.6215 | -5.0e-5 (-8.0e-5 rel) | 1.7066077406212608e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[12] | black-box | 156.12792583847386 | 156.1 | 2.8e-2 (1.8e-4 rel) | 1.161424336566165e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[13] | black-box | -216455.18547850384 | -216500 | 4.5e1 (-2.1e-4 rel) | 9.026480754342906e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[13] | black-box | 98.49618496765139 | 98.5 | -3.8e-3 (-3.9e-5 rel) | 8.627047898865318e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[12] | black-box | 156.12792583847386 | 156.1 | 2.8e-2 (1.8e-4 rel) | 6.058441018594149e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[13] | black-box | -216455.18547850384 | -216500 | 4.5e1 (-2.1e-4 rel) | 6.00834095215716e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[13] | black-box | 98.49618496765139 | 98.5 | -3.8e-3 (-3.9e-5 rel) | 6.028309458726744e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[13] | black-box | 0.5312159468111154 | 0.5312 | 1.6e-5 (3.0e-5 rel) | 1.6911183134642215e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[13] | black-box | 170.59121534091759 | 170.6 | -8.8e-3 (-5.1e-5 rel) | 2.1567620202706163e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[14] | black-box | -211375.2902733478 | -211400 | 2.5e1 (-1.2e-4 rel) | 1.4247175870579274e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[14] | black-box | 104.63329249761937 | 104.6 | 3.3e-2 (3.2e-4 rel) | 1.2428836551278029e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[13] | black-box | 170.59121534091759 | 170.6 | -8.8e-3 (-5.1e-5 rel) | 6.0625060434292735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[14] | black-box | -211375.2902733478 | -211400 | 2.5e1 (-1.2e-4 rel) | 6.009823439191854e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[14] | black-box | 104.63329249761937 | 104.6 | 3.3e-2 (3.2e-4 rel) | 6.030995907664754e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[14] | black-box | 0.4844496707873804 | 0.4845 | -5.0e-5 (-1.0e-4 rel) | 1.683107723782785e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[14] | black-box | 179.8607326438154 | 179.9 | -3.9e-2 (-2.2e-4 rel) | 3.1072091833941233e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[15] | black-box | -278411.8611019842 | -278900 | 4.9e2 (-1.8e-3 rel) | 5.427025124407982e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[15] | black-box | 141.22289064443058 | 142.5 | -1.3e0 (-9.0e-3 rel) | 9.101156263429816e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[14] | black-box | 179.8607326438154 | 179.9 | -3.9e-2 (-2.2e-4 rel) | 6.06521058407663e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[15] | black-box | -278411.8611019842 | -278900 | 4.9e2 (-1.8e-3 rel) | 6.003295675510662e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[15] | black-box | 141.22289064443058 | 142.5 | -1.3e0 (-9.0e-3 rel) | 6.016655974743322e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[15] | black-box | 787.4935577344154 | 787.6 | -1.1e-1 (-1.4e-4 rel) | 1.7350993668757925e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[15] | black-box | -5.409539193799219 | -6.46 | 1.1e0 (-1.6e-1 rel) | 2.275288980461359e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[16] | black-box | -229811.89080440984 | -229800 | -1.2e1 (5.2e-5 rel) | 1.666497511924711e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[16] | black-box | 78.18721303806217 | 78.2 | -1.3e-2 (-1.6e-4 rel) | 2.2330121350482055e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[15] | black-box | -5.409539193799219 | -6.46 | 1.1e0 (-1.6e-1 rel) | 6.5020303966377025e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[16] | black-box | -229811.89080440984 | -229800 | -1.2e1 (5.2e-5 rel) | 6.0046870879581505e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[16] | black-box | 78.18721303806217 | 78.2 | -1.3e-2 (-1.6e-4 rel) | 6.020461488312177e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[16] | black-box | 1.5743810870955686 | 1.575 | -6.2e-4 (-3.9e-4 rel) | 1.627016442715766e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[16] | black-box | 134.65520835892005 | 134.7 | -4.5e-2 (-3.3e-4 rel) | 5.582530792543966e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[17] | black-box | -223544.0263969542 | -223500 | -4.4e1 (2.0e-4 rel) | 4.1639389148867047e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[17] | black-box | 88.83370802686058 | 88.84 | -6.3e-3 (-7.1e-5 rel) | 4.645697110170478e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[16] | black-box | 134.65520835892005 | 134.7 | -4.5e-2 (-3.3e-4 rel) | 6.054349893744144e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[17] | black-box | -223544.0263969542 | -223500 | -4.4e1 (2.0e-4 rel) | 6.006366871341222e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[17] | black-box | 88.83370802686058 | 88.84 | -6.3e-3 (-7.1e-5 rel) | 6.2434590523036005e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[17] | black-box | 1.2994975079542235 | 1.3 | -5.0e-4 (-3.9e-4 rel) | 1.600222992860511e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[17] | black-box | 149.9313624603816 | 149.9 | 3.1e-2 (2.1e-4 rel) | 1.161424336566165e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[18] | black-box | -216506.6668684534 | -216500 | -6.7e0 (3.1e-5 rel) | 9.026480754342906e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[18] | black-box | 98.69029941289273 | 98.69 | 3.0e-4 (3.0e-6 rel) | 8.627047844865317e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[17] | black-box | 149.9313624603816 | 149.9 | 3.1e-2 (2.1e-4 rel) | 6.058441018594149e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[18] | black-box | -216506.6668684534 | -216500 | -6.7e0 (3.1e-5 rel) | 6.00834095215716e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[18] | black-box | 98.69029941289273 | 98.69 | 3.0e-4 (3.0e-6 rel) | 6.283094587267443e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[18] | black-box | 1.1081861055729976 | 1.108 | 1.9e-4 (1.7e-4 rel) | 1.6190058530343291e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[18] | black-box | 164.43119411843278 | 164.4 | 3.1e-2 (1.9e-4 rel) | 2.1567620202706163e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | h[19] | black-box | -211418.09195755958 | -211400 | -1.8e1 (8.6e-5 rel) | 1.4247175870579274e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | cp[19] | black-box | 104.78839681747934 | 104.8 | -1.2e-2 (-1.1e-4 rel) | 1.2428836551278029e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[18] | black-box | 164.43119411843278 | 164.4 | 3.1e-2 (1.9e-4 rel) | 6.0625060434292735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | h[19] | black-box | -211418.09195755958 | -211400 | -1.8e1 (8.6e-5 rel) | 6.009823439191854e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | cp[19] | black-box | 104.78839681747934 | 104.8 | -1.2e-2 (-1.1e-4 rel) | 6.030995907664754e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | density[19] | black-box | 1.0096590642544763 | 1.01 | -3.4e-4 (-3.4e-4 rel) | 1.6017324829932015e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Ethanol) | s[19] | black-box | 173.7165840082784 | 173.7 | 1.7e-2 (9.5e-5 rel) | 3.1072091833941233e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Ethanol) | s[19] | black-box | 173.7165840082784 | 173.7 | 1.7e-2 (9.5e-5 rel) | 6.06521058407663e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | ds[0,1] | black-box | -15.990108869608719 | -16 | 9.9e-3 (-6.2e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | ds[1,2] | black-box | -15.151695439872128 | -15.099999999999994 | -5.2e-2 (3.4e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Ethanol) | ds[2,3] | black-box | -14.430153081641464 | -14.5 | 7.0e-2 (-4.8e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -4527,86 +4713,86 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, H2S) | ds[4,9] | black-box | 44.094603785527994 | 44.099999999999994 | -5.4e-3 (-1.2e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, H2S) | ds[9,14] | black-box | 26.73477988255243 | 26.69999999999999 | 3.5e-2 (1.3e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, H2S) | ds[14,19] | black-box | 6.100368865456147 | 6.099999999999994 | 3.7e-4 (6.0e-5 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[0] | black-box | -9.334607841332169e-5 | -2.873e-5 | -6.5e-5 (2.2e0 rel) | 4.731366540484455e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[0] | black-box | 20.798684690744935 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 7.929206132552304e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[0] | black-box | -9.334607841332169e-5 | -2.873e-5 | -6.5e-5 (2.2e0 rel) | 6.03746363415e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[0] | black-box | 20.798684690744935 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[0] | black-box | 1.6147839998724047e-5 | 1.615e-5 | -2.2e-9 (-1.3e-4 rel) | 1.6277025745942618e-8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[0] | black-box | 160.79501208558372 | 160.8 | -5.0e-3 (-3.1e-5 rel) | 1.984087700862808e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[1] | black-box | 1559.901256313645 | 1560 | -9.9e-2 (-6.3e-5 rel) | 1.451898032922489e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[1] | black-box | 20.798684638727927 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 1.9444166481007432e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[0] | black-box | 160.79501208558372 | 160.8 | -5.0e-3 (-3.1e-5 rel) | 6.013405173520004e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[1] | black-box | 1559.901256313645 | 1560 | -9.9e-2 (-6.3e-5 rel) | 6.0753857520915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[1] | black-box | 20.798684638727927 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[1] | black-box | 1.2902260480565798e-5 | 1.29e-5 | 2.3e-9 (1.8e-4 rel) | 1.6022127753081486e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[1] | black-box | 165.46189931990565 | 165.5 | -3.8e-2 (-2.3e-4 rel) | 4.864533578090603e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[2] | black-box | 3119.80260299866 | 3120 | -2.0e-1 (-6.3e-5 rel) | 3.626107065365575e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[2] | black-box | 20.7986846086577 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 4.0438309355181287e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[1] | black-box | 165.46189931990565 | 165.5 | -3.8e-2 (-2.3e-4 rel) | 6.0138542754102735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[2] | black-box | 3119.80260299866 | 3120 | -2.0e-1 (-6.3e-5 rel) | 6.090396927841499e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[2] | black-box | 20.7986846086577 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[2] | black-box | 1.0743006811222129e-5 | 1.074e-5 | 3.0e-9 (2.8e-4 rel) | 1.6184226409376083e-8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[2] | black-box | 169.27112670776427 | 169.3 | -2.9e-2 (-1.7e-4 rel) | 1.0115616988457488e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[3] | black-box | 4679.703947881282 | 4680 | -3.0e-1 (-6.3e-5 rel) | 7.858063704138173e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[3] | black-box | 20.798684589526307 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 7.507459030597295e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[2] | black-box | 169.27112670776427 | 169.3 | -2.9e-2 (-1.7e-4 rel) | 6.014220843346836e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[3] | black-box | 4679.703947881282 | 4680 | -3.0e-1 (-6.3e-5 rel) | 6.1054081035915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[3] | black-box | 20.798684589526307 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[3] | black-box | 9.202864391871346e-6 | 9.203e-6 | -1.4e-10 (-1.5e-5 rel) | 1.7578617919448855e-9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[3] | black-box | 172.48951998835162 | 172.5 | -1.0e-2 (-6.1e-5 rel) | 1.8778245695441088e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[4] | black-box | 5719.638177118825 | 5720 | -3.6e-1 (-6.3e-5 rel) | 1.2400903461434256e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[4] | black-box | 20.798684580346745 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 1.0814419650118838e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[3] | black-box | 172.48951998835162 | 172.5 | -1.0e-2 (-6.1e-5 rel) | 6.014530554389303e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[4] | black-box | 5719.638177118825 | 5720 | -3.6e-1 (-6.3e-5 rel) | 6.1154155540915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[4] | black-box | 20.798684580346745 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[4] | black-box | 8.400032293811487e-6 | 8.4e-6 | 3.2e-11 (3.8e-6 rel) | 1.601440876944841e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[4] | black-box | 174.38800795912974 | 174.4 | -1.2e-2 (-6.9e-5 rel) | 2.70486644955653e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[5] | black-box | 0.0002639210854499764 | -0.005774 | 6.0e-3 (-1.0e0 rel) | 4.73136654048505e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[5] | black-box | 20.798718203700965 | 20.8 | -1.3e-3 (-6.2e-5 rel) | 7.929206132552304e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[4] | black-box | 174.38800795912974 | 174.4 | -1.2e-2 (-6.9e-5 rel) | 6.014713248869956e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[5] | black-box | 0.0002639210854499764 | -0.005774 | 6.0e-3 (-1.0e0 rel) | 6.038057634149999e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[5] | black-box | 20.798718203700965 | 20.8 | -1.3e-3 (-6.2e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[5] | black-box | 0.0032457073572697693 | 0.003246 | -2.9e-7 (-9.0e-5 rel) | 1.6556796019399214e-6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[5] | black-box | 116.70086114607265 | 116.7 | 8.6e-4 (7.4e-6 rel) | 1.984087700862808e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[6] | black-box | 1559.903697890416 | 1560 | -9.6e-2 (-6.2e-5 rel) | 1.451898032922489e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[6] | black-box | 20.79870774988559 | 20.8 | -1.3e-3 (-6.2e-5 rel) | 1.9444166481007432e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[5] | black-box | 116.70086114607265 | 116.7 | 8.6e-4 (7.4e-6 rel) | 6.013405173520004e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[6] | black-box | 1559.903697890416 | 1560 | -9.6e-2 (-6.2e-5 rel) | 6.0753857520915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[6] | black-box | 20.79870774988559 | 20.8 | -1.3e-3 (-6.2e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[6] | black-box | 0.002593347870644837 | 0.002593 | 3.5e-7 (1.3e-4 rel) | 1.64447849902348e-6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[6] | black-box | 121.36775465963615 | 121.4 | -3.2e-2 (-2.7e-4 rel) | 4.864533578090603e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[7] | black-box | 3119.806534030475 | 3120 | -1.9e-1 (-6.2e-5 rel) | 3.626107065365575e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[7] | black-box | 20.798701706591785 | 20.8 | -1.3e-3 (-6.2e-5 rel) | 4.0438309355181287e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[6] | black-box | 121.36775465963615 | 121.4 | -3.2e-2 (-2.7e-4 rel) | 6.0138542754102735e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[7] | black-box | 3119.806534030475 | 3120 | -1.9e-1 (-6.2e-5 rel) | 6.090396927841499e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[7] | black-box | 20.798701706591785 | 20.8 | -1.3e-3 (-6.2e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[7] | black-box | 0.002159339338832425 | 0.002159 | 3.4e-7 (1.6e-4 rel) | 1.6370339681418024e-6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[7] | black-box | 125.17698570145112 | 125.2 | -2.3e-2 (-1.8e-4 rel) | 1.0115616988457488e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[8] | black-box | 4679.709007936169 | 4680 | -2.9e-1 (-6.2e-5 rel) | 7.858063704138173e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[8] | black-box | 20.798697861652347 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 7.507459030597295e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[7] | black-box | 125.17698570145112 | 125.2 | -2.3e-2 (-1.8e-4 rel) | 6.014220843346836e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[8] | black-box | 4679.709007936169 | 4680 | -2.9e-1 (-6.2e-5 rel) | 6.1054081035915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[8] | black-box | 20.798697861652347 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[8] | black-box | 0.0018497717532966155 | 0.00185 | -2.3e-7 (-1.2e-4 rel) | 1.6031733599380427e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[8] | black-box | 128.39538131905957 | 128.4 | -4.6e-3 (-3.6e-5 rel) | 1.8778245695441088e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[9] | black-box | 5719.643853030958 | 5720 | -3.6e-1 (-6.2e-5 rel) | 1.2400903461434256e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[9] | black-box | 20.798696016770585 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 1.0814419650118838e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[8] | black-box | 128.39538131905957 | 128.4 | -4.6e-3 (-3.6e-5 rel) | 6.014530554389303e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[9] | black-box | 5719.643853030958 | 5720 | -3.6e-1 (-6.2e-5 rel) | 6.1154155540915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[9] | black-box | 20.798696016770585 | 20.8 | -1.3e-3 (-6.3e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[9] | black-box | 0.0016884030313464892 | 0.001688 | 4.0e-7 (2.4e-4 rel) | 1.628954765272516e-6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[9] | black-box | 130.29387041541082 | 130.3 | -6.1e-3 (-4.7e-5 rel) | 2.70486644955653e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[10] | black-box | 0.009423956298216712 | -0.1433 | 1.5e-1 (-1.1e0 rel) | 4.73136654054445e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[10] | black-box | 20.7995201100397 | 20.8 | -4.8e-4 (-2.3e-5 rel) | 7.929206132552304e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[9] | black-box | 130.29387041541082 | 130.3 | -6.1e-3 (-4.7e-5 rel) | 6.014713248869956e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[10] | black-box | 0.009423956298216712 | -0.1433 | 1.5e-1 (-1.1e0 rel) | 6.09745763415e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[10] | black-box | 20.7995201100397 | 20.8 | -4.8e-4 (-2.3e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[10] | black-box | 0.08075005460465198 | 0.08076 | -9.9e-6 (-1.2e-4 rel) | 1.738530026268271e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[10] | black-box | 89.97695279059599 | 89.98 | -3.0e-3 (-3.4e-5 rel) | 1.984082300862808e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[11] | black-box | 1559.9627412249563 | 1560 | -3.7e-2 (-2.4e-5 rel) | 1.451898032922489e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[11] | black-box | 20.79926096911955 | 20.8 | -7.4e-4 (-3.6e-5 rel) | 1.9444166481007432e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[10] | black-box | 89.97695279059599 | 89.98 | -3.0e-3 (-3.4e-5 rel) | 6.134051735200041e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[11] | black-box | 1559.9627412249563 | 1560 | -3.7e-2 (-2.4e-5 rel) | 6.0753857520915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[11] | black-box | 20.79926096911955 | 20.8 | -7.4e-4 (-3.6e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[11] | black-box | 0.06452016208319011 | 0.06452 | 1.6e-7 (2.5e-6 rel) | 1.7106730720013478e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[11] | black-box | 94.64399658273148 | 94.64 | 4.0e-3 (4.2e-5 rel) | 4.864528178090603e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[12] | black-box | 3119.901235831181 | 3120 | -9.9e-2 (-3.2e-5 rel) | 3.626107065365575e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[12] | black-box | 20.79911109807327 | 20.8 | -8.9e-4 (-4.3e-5 rel) | 4.0438309355181287e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[11] | black-box | 94.64399658273148 | 94.64 | 4.0e-3 (4.2e-5 rel) | 6.138542754102734e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[12] | black-box | 3119.901235831181 | 3120 | -9.9e-2 (-3.2e-5 rel) | 6.090396927841499e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[12] | black-box | 20.79911109807327 | 20.8 | -8.9e-4 (-4.3e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[12] | black-box | 0.05372264363835117 | 0.05373 | -7.4e-6 (-1.4e-4 rel) | 1.6921646645789276e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[12] | black-box | 98.4533151021327 | 98.45 | 3.3e-3 (3.4e-5 rel) | 1.0115611588457489e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[13] | black-box | 4679.830745811285 | 4680 | -1.7e-1 (-3.6e-5 rel) | 7.858063704138173e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[13] | black-box | 20.79901571518814 | 20.8 | -9.8e-4 (-4.7e-5 rel) | 7.507459030597295e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[12] | black-box | 98.4533151021327 | 98.45 | 3.3e-3 (3.4e-5 rel) | 6.1422084334683625e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[13] | black-box | 4679.830745811285 | 4680 | -1.7e-1 (-3.6e-5 rel) | 6.1054081035915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[13] | black-box | 20.79901571518814 | 20.8 | -9.8e-4 (-4.7e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[13] | black-box | 0.046021040550811035 | 0.04602 | 1.0e-6 (2.3e-5 rel) | 1.678939472620924e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[13] | black-box | 101.67176668290664 | 101.7 | -2.8e-2 (-2.8e-4 rel) | 1.8778245695441088e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[14] | black-box | 5719.7803408921 | 5720 | -2.2e-1 (-3.8e-5 rel) | 1.2400903461434256e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[14] | black-box | 20.79896993870697 | 20.8 | -1.0e-3 (-5.0e-5 rel) | 1.0814419650118838e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[13] | black-box | 101.67176668290664 | 101.7 | -2.8e-2 (-2.8e-4 rel) | 6.014530554389303e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[14] | black-box | 5719.7803408921 | 5720 | -2.2e-1 (-3.8e-5 rel) | 6.1154155540915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[14] | black-box | 20.79896993870697 | 20.8 | -1.0e-3 (-5.0e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[14] | black-box | 0.04200640745034589 | 0.04201 | -3.6e-6 (-8.6e-5 rel) | 1.672061000539005e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[14] | black-box | 103.57028273708573 | 103.6 | -3.0e-2 (-2.9e-4 rel) | 2.70486644955653e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[15] | black-box | 0.0210693577598402 | -0.2973 | 3.2e-1 (-1.1e0 rel) | 4.73136654054445e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[15] | black-box | 20.800416579205972 | 20.8 | 4.2e-4 (2.0e-5 rel) | 7.929206132552304e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[14] | black-box | 103.57028273708573 | 103.6 | -3.0e-2 (-2.9e-4 rel) | 6.014713248869956e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[15] | black-box | 0.0210693577598402 | -0.2973 | 3.2e-1 (-1.1e0 rel) | 6.09745763415e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[15] | black-box | 20.800416579205972 | 20.8 | 4.2e-4 (2.0e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[15] | black-box | 0.1679145595368063 | 0.168 | -8.5e-5 (-5.1e-4 rel) | 1.6028817538896818e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[15] | black-box | 83.88881950616916 | 83.89 | -1.2e-3 (-1.4e-5 rel) | 1.984082300862808e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[16] | black-box | 1560.030173910002 | 1560 | 3.0e-2 (1.9e-5 rel) | 1.451898032922489e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[16] | black-box | 20.799879906609654 | 20.8 | -1.2e-4 (-5.8e-6 rel) | 1.9444166481007432e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[15] | black-box | 83.88881950616916 | 83.89 | -1.2e-3 (-1.4e-5 rel) | 6.134051735200041e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[16] | black-box | 1560.030173910002 | 1560 | 3.0e-2 (1.9e-5 rel) | 6.0753857520915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[16] | black-box | 20.799879906609654 | 20.8 | -1.2e-4 (-5.8e-6 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[16] | black-box | 0.13416598440232094 | 0.1342 | -3.4e-5 (-2.5e-4 rel) | 1.6230197245235289e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[16] | black-box | 88.55603136079847 | 88.56 | -4.0e-3 (-4.5e-5 rel) | 4.864528178090603e4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[17] | black-box | 3120.008574180789 | 3120 | 8.6e-3 (2.7e-6 rel) | 3.626107065365575e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[17] | black-box | 20.799569380771203 | 20.8 | -4.3e-4 (-2.1e-5 rel) | 4.0438309355181287e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[16] | black-box | 88.55603136079847 | 88.56 | -4.0e-3 (-4.5e-5 rel) | 6.138542754102734e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[17] | black-box | 3120.008574180789 | 3120 | 8.6e-3 (2.7e-6 rel) | 6.090396927841499e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[17] | black-box | 20.799569380771203 | 20.8 | -4.3e-4 (-2.1e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[17] | black-box | 0.11171369628817723 | 0.1117 | 1.4e-5 (1.2e-4 rel) | 1.619160232706991e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[17] | black-box | 92.36544777619929 | 92.37 | -4.6e-3 (-4.9e-5 rel) | 1.0115611588457489e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[18] | black-box | 4679.968355513809 | 4680 | -3.2e-2 (-6.8e-6 rel) | 7.858063704138173e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[18] | black-box | 20.799371681521343 | 20.8 | -6.3e-4 (-3.0e-5 rel) | 7.507459030597295e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[17] | black-box | 92.36544777619929 | 92.37 | -4.6e-3 (-4.9e-5 rel) | 6.1422084334683625e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[18] | black-box | 4679.968355513809 | 4680 | -3.2e-2 (-6.8e-6 rel) | 6.1054081035915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[18] | black-box | 20.799371681521343 | 20.8 | -6.3e-4 (-3.0e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[18] | black-box | 0.09569903146907995 | 0.09572 | -2.1e-5 (-2.2e-4 rel) | 1.7641913585240078e-5 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[18] | black-box | 95.58396201663679 | 95.58 | 4.0e-3 (4.1e-5 rel) | 1.8778240295441088e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | h[19] | black-box | 5719.934471152015 | 5720 | -6.6e-2 (-1.1e-5 rel) | 1.2400903461434256e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | cp[19] | black-box | 20.799276778111988 | 20.8 | -7.2e-4 (-3.5e-5 rel) | 1.0814419650118838e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[18] | black-box | 95.58396201663679 | 95.58 | 4.0e-3 (4.1e-5 rel) | 6.145305543893034e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | h[19] | black-box | 5719.934471152015 | 5720 | -6.6e-2 (-1.1e-5 rel) | 6.1154155540915e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | cp[19] | black-box | 20.799276778111988 | 20.8 | -7.2e-4 (-3.5e-5 rel) | 6.0020014901e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | density[19] | black-box | 0.08735100931625031 | 0.08737 | -1.9e-5 (-2.2e-4 rel) | 1.7498683555604112e-5 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Helium) | s[19] | black-box | 97.48250826457621 | 97.48 | 2.5e-3 (2.6e-5 rel) | 2.70486590955653e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Helium) | s[19] | black-box | 97.48250826457621 | 97.48 | 2.5e-3 (2.6e-5 rel) | 6.1471324886995605e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | ds[0,1] | black-box | -4.666887234321933 | -4.699999999999989 | 3.3e-2 (-7.0e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | ds[1,2] | black-box | -3.8092273878586127 | -3.8000000000000114 | -9.2e-3 (2.4e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Helium) | ds[2,3] | black-box | -3.2183932805873496 | -3.1999999999999886 | -1.8e-2 (5.7e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -5076,86 +5262,86 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, i-Pentane) | ds[4,9] | black-box | 44.09643408283358 | 44.099999999999966 | -3.6e-3 (-8.1e-5 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, i-Pentane) | ds[9,14] | black-box | 26.778807575184317 | 26.700000000000017 | 7.9e-2 (3.0e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, i-Pentane) | ds[14,18] | black-box | 6.150122449431137 | 6.199999999999989 | -5.0e-2 (-8.0e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[0] | black-box | -22989.011348014872 | -22990 | 9.9e-1 (-4.3e-5 rel) | 5.666965754095286e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[0] | black-box | 45.12911028197563 | 45.13 | -8.9e-4 (-2.0e-5 rel) | 9.503547187163248e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[0] | black-box | -22989.011348014872 | -22990 | 9.9e-1 (-4.3e-5 rel) | 6.035618493288994e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[0] | black-box | 45.12911028197563 | 45.13 | -8.9e-4 (-2.0e-5 rel) | 6.234179499922398e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[0] | black-box | 0.000194060996835949 | 0.0001941 | -3.9e-8 (-2.0e-4 rel) | 1.6332945494040014e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[0] | black-box | 199.2822372465962 | 199.3 | -1.8e-2 (-8.9e-5 rel) | 2.3758873867447017e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[1] | black-box | -19404.012375624177 | -19400 | -4.0e0 (2.1e-4 rel) | 1.7401787185898197e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[1] | black-box | 50.33242554094976 | 50.33 | 2.4e-3 (4.8e-5 rel) | 2.3317407513582995e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[0] | black-box | 199.2822372465962 | 199.3 | -1.8e-2 (-8.9e-5 rel) | 6.055393383418954e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[1] | black-box | -19404.012375624177 | -19400 | -4.0e0 (2.1e-4 rel) | 6.005593165590566e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[1] | black-box | 50.33242554094976 | 50.33 | 2.4e-3 (4.8e-5 rel) | 6.309039494555458e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[1] | black-box | 0.0001550562492387257 | 0.0001551 | -4.4e-8 (-2.8e-4 rel) | 1.6266047635886685e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[1] | black-box | 209.9859531487117 | 210 | -1.4e-2 (-6.7e-5 rel) | 5.829357868767078e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[2] | black-box | -15457.403550093422 | -15460 | 2.6e0 (-1.7e-4 rel) | 4.348039525807311e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[2] | black-box | 54.805499738928944 | 54.81 | -4.5e-3 (-8.2e-5 rel) | 4.851098371879109e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[1] | black-box | 209.9859531487117 | 210 | -1.4e-2 (-6.7e-5 rel) | 6.006143929010418e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[2] | black-box | -15457.403550093422 | -15460 | 2.6e0 (-1.7e-4 rel) | 6.082207660435771e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[2] | black-box | 54.805499738928944 | 54.81 | -4.5e-3 (-8.2e-5 rel) | 6.393229207726869e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[2] | black-box | 0.00012910680831979912 | 0.0001291 | 6.8e-9 (5.3e-5 rel) | 1.622144906378447e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[2] | black-box | 219.61094331380625 | 219.6 | 1.1e-2 (5.0e-5 rel) | 1.2127746520497932e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[3] | black-box | -11196.4243677264 | -11200 | 3.6e0 (-3.2e-4 rel) | 9.425570572504816e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[3] | black-box | 58.74909590502242 | 58.75 | -9.0e-4 (-1.5e-5 rel) | 9.008477471222747e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[2] | black-box | 219.61094331380625 | 219.6 | 1.1e-2 (5.0e-5 rel) | 6.0678323005716794e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[3] | black-box | -11196.4243677264 | -11200 | 3.6e0 (-3.2e-4 rel) | 6.0115155368545025e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[3] | black-box | 58.74909590502242 | 58.75 | -9.0e-4 (-1.5e-5 rel) | 6.486992180111629e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[3] | black-box | 0.00011059773159149653 | 0.0001106 | -2.3e-9 (-2.1e-5 rel) | 1.6189715464404048e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[3] | black-box | 228.39434517189878 | 228.4 | -5.7e-3 (-2.5e-5 rel) | 2.252119426930053e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[4] | black-box | -8197.633443816196 | -8198 | 3.7e-1 (-4.5e-5 rel) | 1.487708887416339e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[4] | black-box | 61.18314921776677 | 61.18 | 3.1e-3 (5.1e-5 rel) | 1.2978355469131311e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[3] | black-box | 228.39434517189878 | 228.4 | -5.7e-3 (-2.5e-5 rel) | 6.0746113908824506e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[4] | black-box | -8197.633443816196 | -8198 | 3.7e-1 (-4.5e-5 rel) | 7.411853327727326e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[4] | black-box | 61.18314921776677 | 61.18 | 3.1e-3 (5.1e-5 rel) | 6.5549395727088865e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[4] | black-box | 0.0001009494857688268 | 0.000101 | -5.1e-8 (-5.0e-4 rel) | 1.6017324829932011e-6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[4] | black-box | 233.8672025184059 | 233.9 | -3.3e-2 (-1.4e-4 rel) | 3.244588926437679e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[5] | black-box | -22991.317155762048 | -22990 | -1.3e0 (5.7e-5 rel) | 5.666965754095286e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[5] | black-box | 45.139567733340755 | 45.14 | -4.3e-4 (-9.6e-6 rel) | 9.503547187163248e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[4] | black-box | 233.8672025184059 | 233.9 | -3.3e-2 (-1.4e-4 rel) | 6.07935866511919e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[5] | black-box | -22991.317155762048 | -22990 | -1.3e0 (5.7e-5 rel) | 6.035618493288994e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[5] | black-box | 45.139567733340755 | 45.14 | -4.3e-4 (-9.6e-6 rel) | 6.234179499922398e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[5] | black-box | 0.039020414734904994 | 0.03902 | 4.1e-7 (1.1e-5 rel) | 1.6669321647472504e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[5] | black-box | 155.18338868999052 | 155.2 | -1.7e-2 (-1.1e-4 rel) | 2.3758873867447017e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[6] | black-box | -19405.701895465914 | -19410 | 4.3e0 (-2.2e-4 rel) | 1.7401781785898197e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[6] | black-box | 50.338867785944124 | 50.34 | -1.1e-3 (-2.2e-5 rel) | 2.3317407513582995e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[5] | black-box | 155.18338868999052 | 155.2 | -1.7e-2 (-1.1e-4 rel) | 6.055393383418954e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[6] | black-box | -19405.701895465914 | -19410 | 4.3e0 (-2.2e-4 rel) | 6.055931655905658e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[6] | black-box | 50.338867785944124 | 50.34 | -1.1e-3 (-2.2e-5 rel) | 6.309039494555458e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[6] | black-box | 0.03117256813261049 | 0.03117 | 2.6e-6 (8.2e-5 rel) | 1.653466826631773e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[6] | black-box | 165.88896513289336 | 165.9 | -1.1e-2 (-6.7e-5 rel) | 5.829352468767079e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[7] | black-box | -15458.697024823354 | -15460 | 1.3e0 (-8.4e-5 rel) | 4.348039525807311e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[7] | black-box | 54.80982051649676 | 54.81 | -1.8e-4 (-3.3e-6 rel) | 4.851098371879109e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[6] | black-box | 165.88896513289336 | 165.9 | -1.1e-2 (-6.7e-5 rel) | 6.061439290104181e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[7] | black-box | -15458.697024823354 | -15460 | 1.3e0 (-8.4e-5 rel) | 6.082207660435771e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[7] | black-box | 54.80982051649676 | 54.81 | -1.8e-4 (-3.3e-6 rel) | 6.393229207726869e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[7] | black-box | 0.025953595324025264 | 0.02595 | 3.6e-6 (1.4e-4 rel) | 1.6445128056174052e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[7] | black-box | 175.5149283320396 | 175.5 | 1.5e-2 (8.5e-5 rel) | 1.2127746520497932e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[8] | black-box | -11197.444364847133 | -11200 | 2.6e0 (-2.3e-4 rel) | 9.425570572504816e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[8] | black-box | 58.75216867728756 | 58.75 | 2.2e-3 (3.7e-5 rel) | 9.008477471222747e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[7] | black-box | 175.5149283320396 | 175.5 | 1.5e-2 (8.5e-5 rel) | 6.0678323005716794e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[8] | black-box | -11197.444364847133 | -11200 | 2.6e0 (-2.3e-4 rel) | 6.0115155368545025e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[8] | black-box | 58.75216867728756 | 58.75 | 2.2e-3 (3.7e-5 rel) | 6.486992180111629e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[8] | black-box | 0.022231833618659772 | 0.02223 | 1.8e-6 (8.2e-5 rel) | 1.6381317791473957e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[8] | black-box | 184.29889691266087 | 184.3 | -1.1e-3 (-6.0e-6 rel) | 2.252119426930053e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[9] | black-box | -8198.5145732922 | -8199 | 4.9e-1 (-5.9e-5 rel) | 1.487708887416339e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[9] | black-box | 61.18565815083082 | 61.19 | -4.3e-3 (-7.1e-5 rel) | 1.2978355469131311e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[8] | black-box | 184.29889691266087 | 184.3 | -1.1e-3 (-6.0e-6 rel) | 6.0746113908824506e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[9] | black-box | -8198.5145732922 | -8199 | 4.9e-1 (-5.9e-5 rel) | 7.411853327727326e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[9] | black-box | 61.18565815083082 | 61.19 | -4.3e-3 (-7.1e-5 rel) | 6.5549395727088865e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[9] | black-box | 0.020292002011488973 | 0.02029 | 2.0e-6 (9.9e-5 rel) | 1.634804039536692e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[9] | black-box | 189.7720081648797 | 189.8 | -2.8e-2 (-1.5e-4 rel) | 3.244588926437679e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[10] | black-box | -23047.095189801857 | -23050 | 2.9e0 (-1.3e-4 rel) | 5.666965754095286e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[10] | black-box | 45.3967632684329 | 45.4 | -3.2e-3 (-7.1e-5 rel) | 9.503547727163248e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[9] | black-box | 189.7720081648797 | 189.8 | -2.8e-2 (-1.5e-4 rel) | 6.07935866511919e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[10] | black-box | -23047.095189801857 | -23050 | 2.9e0 (-1.3e-4 rel) | 6.035618493288994e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[10] | black-box | 45.3967632684329 | 45.4 | -3.2e-3 (-7.1e-5 rel) | 6.0234179499922394e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[10] | black-box | 0.9794430433659083 | 0.9795 | -5.7e-5 (-5.8e-5 rel) | 1.768016543746621e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[10] | black-box | 128.34552625493725 | 128.3 | 4.6e-2 (3.5e-4 rel) | 2.3758873867447017e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[11] | black-box | -19446.413688024313 | -19450 | 3.6e0 (-1.8e-4 rel) | 1.7401781785898197e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[11] | black-box | 50.49550335758947 | 50.5 | -4.5e-3 (-8.9e-5 rel) | 2.3317408053582995e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[10] | black-box | 128.34552625493725 | 128.3 | 4.6e-2 (3.5e-4 rel) | 6.055393383418954e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[11] | black-box | -19446.413688024313 | -19450 | 3.6e0 (-1.8e-4 rel) | 6.055931655905658e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[11] | black-box | 50.49550335758947 | 50.5 | -4.5e-3 (-8.9e-5 rel) | 6.0309039494555454e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[11] | black-box | 0.7793631801651668 | 0.7794 | -3.7e-5 (-4.7e-5 rel) | 1.7336927965248762e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[11] | black-box | 139.0965965984782 | 139.1 | -3.4e-3 (-2.4e-5 rel) | 5.829352468767079e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[12] | black-box | -15489.807225420647 | -15490 | 1.9e-1 (-1.2e-5 rel) | 4.348039525807311e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[12] | black-box | 54.91429451051026 | 54.91 | 4.3e-3 (7.8e-5 rel) | 4.851098371879109e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[11] | black-box | 139.0965965984782 | 139.1 | -3.4e-3 (-2.4e-5 rel) | 6.061439290104181e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[12] | black-box | -15489.807225420647 | -15490 | 1.9e-1 (-1.2e-5 rel) | 6.082207660435771e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[12] | black-box | 54.91429451051026 | 54.91 | 4.3e-3 (7.8e-5 rel) | 6.393229207726869e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[12] | black-box | 0.6476166948045311 | 0.6476 | 1.7e-5 (2.6e-5 rel) | 1.711084751128445e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[12] | black-box | 148.7461517144421 | 148.7 | 4.6e-2 (3.1e-4 rel) | 1.2127746520497932e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[13] | black-box | -11221.95228799289 | -11220 | -2.0e0 (1.7e-4 rel) | 9.425570032504816e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[13] | black-box | 58.82624463977821 | 58.83 | -3.8e-3 (-6.4e-5 rel) | 9.008477471222747e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[12] | black-box | 148.7461517144421 | 148.7 | 4.6e-2 (3.1e-4 rel) | 6.0678323005716794e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[13] | black-box | -11221.95228799289 | -11220 | -2.0e0 (1.7e-4 rel) | 6.115155368545023e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[13] | black-box | 58.82624463977821 | 58.83 | -3.8e-3 (-6.4e-5 rel) | 6.486992180111629e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[13] | black-box | 0.5541526867958088 | 0.5542 | -4.7e-5 (-8.5e-5 rel) | 1.6950635717655717e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[13] | black-box | 157.5438025974644 | 157.5 | 4.4e-2 (2.8e-4 rel) | 2.252119426930053e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[14] | black-box | -8219.676936489064 | -8220 | 3.2e-1 (-3.9e-5 rel) | 1.487708887416339e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[14] | black-box | 61.246065599154996 | 61.25 | -3.9e-3 (-6.4e-5 rel) | 1.2978355469131311e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[13] | black-box | 157.5438025974644 | 157.5 | 4.4e-2 (2.8e-4 rel) | 6.0746113908824506e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[14] | black-box | -8219.676936489064 | -8220 | 3.2e-1 (-3.9e-5 rel) | 7.411853327727326e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[14] | black-box | 61.246065599154996 | 61.25 | -3.9e-3 (-6.4e-5 rel) | 6.5549395727088865e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[14] | black-box | 0.5055681114628414 | 0.5056 | -3.2e-5 (-6.3e-5 rel) | 1.6867270694418494e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[14] | black-box | 163.02303093253795 | 163 | 2.3e-2 (1.4e-4 rel) | 3.2445894664376792e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[15] | black-box | -23110.87576372764 | -23110 | -8.8e-1 (3.8e-5 rel) | 5.666965754095286e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[15] | black-box | 45.70116877113017 | 45.7 | 1.2e-3 (2.6e-5 rel) | 9.503547727163248e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[14] | black-box | 163.02303093253795 | 163 | 2.3e-2 (1.4e-4 rel) | 6.007935866511919e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[15] | black-box | -23110.87576372764 | -23110 | -8.8e-1 (3.8e-5 rel) | 6.035618493288994e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[15] | black-box | 45.70116877113017 | 45.7 | 1.2e-3 (2.6e-5 rel) | 6.0234179499922394e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[15] | black-box | 2.0576276566223974 | 2.058 | -3.7e-4 (-1.8e-4 rel) | 1.635301485148601e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[15] | black-box | 122.12633422442836 | 122.1 | 2.6e-2 (2.2e-4 rel) | 2.3758873867447017e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[16] | black-box | -19492.587344461088 | -19490 | -2.6e0 (1.3e-4 rel) | 1.7401781785898197e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[16] | black-box | 50.6764643855515 | 50.68 | -3.5e-3 (-7.0e-5 rel) | 2.3317407513582995e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[15] | black-box | 122.12633422442836 | 122.1 | 2.6e-2 (2.2e-4 rel) | 6.055393383418954e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[16] | black-box | -19492.587344461088 | -19490 | -2.6e0 (1.3e-4 rel) | 6.055931655905658e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[16] | black-box | 50.6764643855515 | 50.68 | -3.5e-3 (-7.0e-5 rel) | 6.309039494555458e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[16] | black-box | 1.6297272748022216 | 1.63 | -2.7e-4 (-1.7e-4 rel) | 1.60279598740487e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[16] | black-box | 132.9305941638838 | 132.9 | 3.1e-2 (2.3e-4 rel) | 5.829352468767079e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[17] | black-box | -15524.954435352318 | -15520 | -5.0e0 (3.2e-4 rel) | 4.348039525807311e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[17] | black-box | 55.03361397963938 | 55.03 | 3.6e-3 (6.6e-5 rel) | 4.851098371879109e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[16] | black-box | 132.9305941638838 | 132.9 | 3.1e-2 (2.3e-4 rel) | 6.061439290104181e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[17] | black-box | -15524.954435352318 | -15520 | -5.0e0 (3.2e-4 rel) | 6.082207660435771e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[17] | black-box | 55.03361397963938 | 55.03 | 3.6e-3 (6.6e-5 rel) | 6.393229207726869e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[17] | black-box | 1.351202435166683 | 1.351 | 2.0e-4 (1.5e-4 rel) | 1.6231741041961903e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[17] | black-box | 142.60724691889303 | 142.6 | 7.2e-3 (5.1e-5 rel) | 1.2127746520497932e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[18] | black-box | -11249.583116128093 | -11250 | 4.2e-1 (-3.7e-5 rel) | 9.425570032504816e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[18] | black-box | 58.91032720231961 | 58.91 | 3.3e-4 (5.6e-6 rel) | 9.008477471222747e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[17] | black-box | 142.60724691889303 | 142.6 | 7.2e-3 (5.1e-5 rel) | 6.0678323005716794e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[18] | black-box | -11249.583116128093 | -11250 | 4.2e-1 (-3.7e-5 rel) | 6.115155368545023e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[18] | black-box | 58.91032720231961 | 58.91 | 3.3e-4 (5.6e-6 rel) | 6.486992180111629e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[18] | black-box | 1.1547848253633477 | 1.155 | -2.2e-4 (-1.9e-4 rel) | 1.6198120579915618e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[18] | black-box | 151.42047569218215 | 151.4 | 2.0e-2 (1.4e-4 rel) | 2.252119426930053e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | h[19] | black-box | -8243.515270301961 | -8244 | 4.8e-1 (-5.9e-5 rel) | 1.487708887416339e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | cp[19] | black-box | 61.31445684469158 | 61.31 | 4.5e-3 (7.3e-5 rel) | 1.2978355469131311e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[18] | black-box | 151.42047569218215 | 151.4 | 2.0e-2 (1.4e-4 rel) | 6.0746113908824506e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | h[19] | black-box | -8243.515270301961 | -8244 | 4.8e-1 (-5.9e-5 rel) | 7.411853327727326e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | cp[19] | black-box | 61.31445684469158 | 61.31 | 4.5e-3 (7.3e-5 rel) | 6.5549395727088865e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | density[19] | black-box | 1.0529928256384853 | 1.053 | -7.2e-6 (-6.8e-6 rel) | 1.618062421701398e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, M-Mercaptan) | s[19] | black-box | 156.90663842880437 | 156.9 | 6.6e-3 (4.2e-5 rel) | 3.244588926437679e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, M-Mercaptan) | s[19] | black-box | 156.90663842880437 | 156.9 | 6.6e-3 (4.2e-5 rel) | 6.07935866511919e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | ds[0,1] | black-box | -10.703715902115505 | -10.699999999999989 | -3.7e-3 (3.5e-4 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | ds[1,2] | black-box | -9.624990165094545 | -9.599999999999994 | -2.5e-2 (2.6e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, M-Mercaptan) | ds[2,3] | black-box | -8.783401858092532 | -8.800000000000011 | 1.7e-2 (-1.9e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -5487,78 +5673,78 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, Mcyclopentan) | ds[4,9] | black-box | 44.09704407003463 | 44.099999999999994 | -3.0e-3 (-6.7e-5 rel) | 1.1e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Mcyclopentan) | ds[9,14] | black-box | 26.793579254573572 | 26.789 | 4.6e-3 (1.7e-4 rel) | 6.5e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Mcyclopentan) | ds[14,19] | black-box | 6.167045275650461 | 6.167000000000001 | 4.5e-5 (7.3e-6 rel) | 1.1e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[0] | black-box | -466083.87465150363 | -469400 | 3.3e3 (-7.1e-3 rel) | 1.4037014649748507e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[0] | black-box | 304.7995780624526 | 313 | -8.2e0 (-2.6e-2 rel) | 2.3540184843822084e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[0] | black-box | -466083.87465150363 | -469400 | 3.3e3 (-7.1e-3 rel) | 6.007777636463634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[0] | black-box | 304.7995780624526 | 313 | -8.2e0 (-2.6e-2 rel) | 6.004370606820738e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[0] | black-box | 1029.1740047731366 | 1029 | 1.7e-1 (1.7e-4 rel) | 1.6176507425743003e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[0] | black-box | 337.5449552539749 | 331.2 | 6.3e0 (1.9e-2 rel) | 5.885045322868752e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[1] | black-box | -350510.1857848993 | -350500 | -1.0e1 (2.9e-5 rel) | 1.0770045224131956e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[1] | black-box | 246.8702769211066 | 246.9 | -3.0e-2 (-1.2e-4 rel) | 1.2016115895237686e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[0] | black-box | 337.5449552539749 | 331.2 | 6.3e0 (1.9e-2 rel) | 6.130058820139451e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[1] | black-box | -350510.1857848993 | -350500 | -1.0e1 (2.9e-5 rel) | 6.015912607422462e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[1] | black-box | 246.8702769211066 | 246.9 | -3.0e-2 (-1.2e-4 rel) | 6.0650943567366465e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[1] | black-box | 0.0003197973503544934 | 0.0003198 | -2.6e-9 (-8.3e-6 rel) | 1.654856243685727e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[1] | black-box | 680.2037073458989 | 680.2 | 3.7e-3 (5.5e-6 rel) | 3.004029020165344e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[2] | black-box | -331047.0853820895 | -331000 | -4.7e1 (1.4e-4 rel) | 2.3347036313563766e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[2] | black-box | 271.85913589003746 | 271.9 | -4.1e-2 (-1.5e-4 rel) | 2.231389694640198e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[1] | black-box | 680.2037073458989 | 680.2 | 3.7e-3 (5.5e-6 rel) | 6.151865805183755e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[2] | black-box | -331047.0853820895 | -331000 | -4.7e1 (1.4e-4 rel) | 6.002122247213321e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[2] | black-box | 271.85913589003746 | 271.9 | -4.1e-2 (-1.5e-4 rel) | 6.076600653110526e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[2] | black-box | 0.0002739499675630463 | 0.000274 | -5.0e-8 (-1.8e-4 rel) | 1.604700003367695e-6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[2] | black-box | 720.3101855475668 | 720.3 | 1.0e-2 (1.4e-5 rel) | 5.578474283036975e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[3] | black-box | -317057.2704629794 | -317100 | 4.3e1 (-1.3e-4 rel) | 3.68503816164798e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[3] | black-box | 287.623298229886 | 287.6 | 2.3e-2 (8.1e-5 rel) | 3.2147239888076387e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[2] | black-box | 720.3101855475668 | 720.3 | 1.0e-2 (1.4e-5 rel) | 6.162798192313279e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[3] | black-box | -317057.2704629794 | -317100 | 4.3e1 (-1.3e-4 rel) | 6.0252516315087234e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[3] | black-box | 287.623298229886 | 287.6 | 2.3e-2 (8.1e-5 rel) | 6.084613275687279e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[3] | black-box | 0.0002500511540592734 | 0.0002501 | -4.9e-8 (-2.0e-4 rel) | 1.6429003957029406e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[3] | black-box | 745.8388326152857 | 745.8 | 3.9e-2 (5.2e-5 rel) | 8.036810018509045e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[4] | black-box | -466083.6540088289 | -469600 | 3.5e3 (-7.5e-3 rel) | 1.4037014649748507e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[4] | black-box | 304.79940518665296 | 312 | -7.2e0 (-2.3e-2 rel) | 2.3540184843822084e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[3] | black-box | 745.8388326152857 | 745.8 | 3.9e-2 (5.2e-5 rel) | 6.1701482020591586e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[4] | black-box | -466083.6540088289 | -469600 | 3.5e3 (-7.5e-3 rel) | 6.007777636463634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[4] | black-box | 304.79940518665296 | 312 | -7.2e0 (-2.3e-2 rel) | 6.004370606820738e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[4] | black-box | 1029.1740047731366 | 1029 | 1.7e-1 (1.7e-4 rel) | 1.6176507425743003e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[4] | black-box | 337.54484490250724 | 330.6 | 6.9e0 (2.1e-2 rel) | 5.885045322868752e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[5] | black-box | -350520.8039370944 | -350500 | -2.1e1 (5.9e-5 rel) | 1.0770045224131956e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[5] | black-box | 246.9110651719106 | 246.9 | 1.1e-2 (4.5e-5 rel) | 1.2016115895237686e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[4] | black-box | 337.54484490250724 | 330.6 | 6.9e0 (2.1e-2 rel) | 6.130058820139451e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[5] | black-box | -350520.8039370944 | -350500 | -2.1e1 (5.9e-5 rel) | 6.015912607422462e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[5] | black-box | 246.9110651719106 | 246.9 | 1.1e-2 (4.5e-5 rel) | 6.0650943567366465e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[5] | black-box | 0.06433715806121725 | 0.06434 | -2.8e-6 (-4.4e-5 rel) | 1.7103643126560245e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[5] | black-box | 636.0933620944883 | 636.1 | -6.6e-3 (-1.0e-5 rel) | 3.004029020165344e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[6] | black-box | -331055.1462544902 | -331100 | 4.5e1 (-1.4e-4 rel) | 2.3347030913563766e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[6] | black-box | 271.88756697762096 | 271.9 | -1.2e-2 (-4.6e-5 rel) | 2.231389694640198e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[5] | black-box | 636.0933620944883 | 636.1 | -6.6e-3 (-1.0e-5 rel) | 6.151865805183755e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[6] | black-box | -331055.1462544902 | -331100 | 4.5e1 (-1.4e-4 rel) | 6.021222472133203e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[6] | black-box | 271.88756697762096 | 271.9 | -1.2e-2 (-4.6e-5 rel) | 6.076600653110526e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[6] | black-box | 0.05509372993219884 | 0.0551 | -6.3e-6 (-1.1e-4 rel) | 1.6094514666262777e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[6] | black-box | 676.205141061842 | 676.2 | 5.1e-3 (7.6e-6 rel) | 5.578474283036975e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[7] | black-box | -317064.05462886445 | -317100 | 3.6e1 (-1.1e-4 rel) | 3.68503816164798e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[7] | black-box | 287.64620734057337 | 287.6 | 4.6e-2 (1.6e-4 rel) | 3.2147239888076387e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[6] | black-box | 676.205141061842 | 676.2 | 5.1e-3 (7.6e-6 rel) | 6.162798192313279e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[7] | black-box | -317064.05462886445 | -317100 | 3.6e1 (-1.1e-4 rel) | 6.0252516315087234e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[7] | black-box | 287.64620734057337 | 287.6 | 4.6e-2 (1.6e-4 rel) | 6.084613275687279e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[7] | black-box | 0.05027998149471467 | 0.05028 | -1.9e-8 (-3.7e-7 rel) | 1.6862467771269028e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[7] | black-box | 701.7361226951124 | 701.7 | 3.6e-2 (5.1e-5 rel) | 8.036810018509045e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[8] | black-box | -466078.3584992294 | -469600 | 3.5e3 (-7.5e-3 rel) | 1.4037014649748507e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[8] | black-box | 304.7952574763964 | 312 | -7.2e0 (-2.3e-2 rel) | 2.3540184843822084e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[7] | black-box | 701.7361226951124 | 701.7 | 3.6e-2 (5.1e-5 rel) | 6.1701482020591586e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[8] | black-box | -466078.3584992294 | -469600 | 3.5e3 (-7.5e-3 rel) | 6.007777636463634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[8] | black-box | 304.7952574763964 | 312 | -7.2e0 (-2.3e-2 rel) | 6.004370606820738e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[8] | black-box | 1029.1740047731366 | 1029 | 1.7e-1 (1.7e-4 rel) | 1.6176507425743003e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[8] | black-box | 337.54219688579866 | 330.6 | 6.9e0 (2.1e-2 rel) | 5.885045322868752e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[9] | black-box | -442327.36128058855 | -445300 | 3.0e3 (-6.7e-3 rel) | 4.3104021357406753e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[9] | black-box | 329.1636211735737 | 335.8 | -6.6e0 (-2.0e-2 rel) | 5.775695537689629e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[8] | black-box | 337.54219688579866 | 330.6 | 6.9e0 (2.1e-2 rel) | 6.130058820139451e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[9] | black-box | -442327.36128058855 | -445300 | 3.0e3 (-6.7e-3 rel) | 6.011444280047969e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[9] | black-box | 329.1636211735737 | 335.8 | -6.6e0 (-2.0e-2 rel) | 6.054149603352267e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[9] | black-box | 945.313854894494 | 945.3 | 1.4e-2 (1.5e-5 rel) | 1.7621501161854833e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[9] | black-box | 408.49798298786203 | 403.1 | 5.4e0 (1.3e-2 rel) | 1.4439239306968818e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[10] | black-box | -416604.78534990444 | -419100 | 2.5e3 (-6.0e-3 rel) | 1.0770045224131956e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[10] | black-box | 357.612416870755 | 363.9 | -6.3e0 (-1.7e-2 rel) | 1.2016115895237686e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[9] | black-box | 408.49798298786203 | 403.1 | 5.4e0 (1.3e-2 rel) | 6.14098486221337e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[10] | black-box | -416604.78534990444 | -419100 | 2.5e3 (-6.0e-3 rel) | 6.015912607422462e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[10] | black-box | 357.612416870755 | 363.9 | -6.3e0 (-1.7e-2 rel) | 6.0650943567366465e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[10] | black-box | 856.9807626075335 | 857 | -1.9e-2 (-2.2e-5 rel) | 1.6147003754967693e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[10] | black-box | 471.23243008871066 | 467.1 | 4.1e0 (8.8e-3 rel) | 3.004029020165344e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[11] | black-box | -331250.9141992924 | -331300 | 4.9e1 (-1.5e-4 rel) | 2.3347030913563766e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[11] | black-box | 272.59531233067287 | 272.6 | -4.7e-3 (-1.7e-5 rel) | 2.231389694640198e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[10] | black-box | 471.23243008871066 | 467.1 | 4.1e0 (8.8e-3 rel) | 6.151865805183755e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[11] | black-box | -331250.9141992924 | -331300 | 4.9e1 (-1.5e-4 rel) | 6.021222472133203e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[11] | black-box | 272.59531233067287 | 272.6 | -4.7e-3 (-1.7e-5 rel) | 6.076600653110526e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[11] | black-box | 1.3889895048227305 | 1.389 | -1.0e-5 (-7.6e-6 rel) | 1.6238259294807612e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[11] | black-box | 649.2159457959947 | 649.2 | 1.6e-2 (2.5e-5 rel) | 5.578474283036975e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[12] | black-box | -317228.2126242653 | -317200 | -2.8e1 (8.9e-5 rel) | 3.68503816164798e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[12] | black-box | 288.210505124527 | 288.2 | 1.1e-2 (3.6e-5 rel) | 3.2147239888076387e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[11] | black-box | 649.2159457959947 | 649.2 | 1.6e-2 (2.5e-5 rel) | 6.162798192313279e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[12] | black-box | -317228.2126242653 | -317200 | -2.8e1 (8.9e-5 rel) | 6.0252516315087234e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[12] | black-box | 288.210505124527 | 288.2 | 1.1e-2 (3.6e-5 rel) | 6.084613275687279e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[12] | black-box | 1.2629589928488099 | 1.263 | -4.1e-5 (-3.2e-5 rel) | 1.6216646140635e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[12] | black-box | 674.8047335227765 | 674.8 | 4.7e-3 (7.0e-6 rel) | 8.036810018509045e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[13] | black-box | -466072.40195830725 | -469600 | 3.5e3 (-7.5e-3 rel) | 1.4037014649748507e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[13] | black-box | 304.7905951676071 | 312 | -7.2e0 (-2.3e-2 rel) | 2.3540184843822084e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[12] | black-box | 674.8047335227765 | 674.8 | 4.7e-3 (7.0e-6 rel) | 6.1701482020591586e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[13] | black-box | -466072.40195830725 | -469600 | 3.5e3 (-7.5e-3 rel) | 6.007777636463634e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[13] | black-box | 304.7905951676071 | 312 | -7.2e0 (-2.3e-2 rel) | 6.004370606820738e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[13] | black-box | 1029.1740047731366 | 1029 | 1.7e-1 (1.7e-4 rel) | 1.6176507425743003e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[13] | black-box | 337.5392193784724 | 330.6 | 6.9e0 (2.1e-2 rel) | 5.885045322868752e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[14] | black-box | -442321.92713873496 | -445300 | 3.0e3 (-6.7e-3 rel) | 4.3104021357406753e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[14] | black-box | 329.1535956483765 | 335.8 | -6.6e0 (-2.0e-2 rel) | 5.775695537689629e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[13] | black-box | 337.5392193784724 | 330.6 | 6.9e0 (2.1e-2 rel) | 6.130058820139451e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[14] | black-box | -442321.92713873496 | -445300 | 3.0e3 (-6.7e-3 rel) | 6.011444280047969e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[14] | black-box | 329.1535956483765 | 335.8 | -6.6e0 (-2.0e-2 rel) | 6.054149603352267e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[14] | black-box | 945.313854894494 | 945.3 | 1.4e-2 (1.5e-5 rel) | 1.7621501161854833e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[14] | black-box | 408.4934645920395 | 403.1 | 5.4e0 (1.3e-2 rel) | 1.4439239306968818e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[15] | black-box | -416600.5384567583 | -419100 | 2.5e3 (-6.0e-3 rel) | 1.0770045224131956e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[15] | black-box | 357.5883225970202 | 363.9 | -6.3e0 (-1.7e-2 rel) | 1.2016115895237686e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[14] | black-box | 408.4934645920395 | 403.1 | 5.4e0 (1.3e-2 rel) | 6.14098486221337e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[15] | black-box | -416600.5384567583 | -419100 | 2.5e3 (-6.0e-3 rel) | 6.015912607422462e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[15] | black-box | 357.5883225970202 | 363.9 | -6.3e0 (-1.7e-2 rel) | 6.0650943567366465e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[15] | black-box | 856.9807626075335 | 857 | -1.9e-2 (-2.2e-5 rel) | 1.6147003754967693e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[15] | black-box | 471.22505062452836 | 467.1 | 4.1e0 (8.8e-3 rel) | 3.004029020165344e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[16] | black-box | -331476.6869630153 | -331500 | 2.3e1 (-7.0e-5 rel) | 2.3347030913563766e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[16] | black-box | 273.4549564733547 | 273.5 | -4.5e-2 (-1.6e-4 rel) | 2.231389694640198e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[15] | black-box | 471.22505062452836 | 467.1 | 4.1e0 (8.8e-3 rel) | 6.151865805183755e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[16] | black-box | -331476.6869630153 | -331500 | 2.3e1 (-7.0e-5 rel) | 6.021222472133203e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[16] | black-box | 273.4549564733547 | 273.5 | -4.5e-2 (-1.6e-4 rel) | 6.076600653110526e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[16] | black-box | 2.93337958998815 | 2.935 | -1.6e-3 (-5.5e-4 rel) | 1.650344926584618e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[16] | black-box | 642.8201131607766 | 642.8 | 2.0e-2 (3.1e-5 rel) | 5.578474283036975e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | h[17] | black-box | -317416.03676509415 | -317400 | -1.6e1 (5.1e-5 rel) | 3.68503816164798e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | cp[17] | black-box | 288.8805008162781 | 288.9 | -1.9e-2 (-6.7e-5 rel) | 3.2147239888076387e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[16] | black-box | 642.8201131607766 | 642.8 | 2.0e-2 (3.1e-5 rel) | 6.162798192313279e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | h[17] | black-box | -317416.03676509415 | -317400 | -1.6e1 (5.1e-5 rel) | 6.0252516315087234e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | cp[17] | black-box | 288.8805008162781 | 288.9 | -1.9e-2 (-6.7e-5 rel) | 6.084613275687279e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | density[17] | black-box | 2.65540840658291 | 2.656 | -5.9e-4 (-2.2e-4 rel) | 1.6455591567321108e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MDEAmine) | s[17] | black-box | 668.4783107009447 | 668.5 | -2.2e-2 (-3.2e-5 rel) | 8.036810018509045e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MDEAmine) | s[17] | black-box | 668.4783107009447 | 668.5 | -2.2e-2 (-3.2e-5 rel) | 6.1701482020591586e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | ds[1,2] | black-box | -40.10647820166787 | -40.09999999999991 | -6.5e-3 (1.6e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | ds[2,3] | black-box | -25.528647067718907 | -25.5 | -2.9e-2 (1.1e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | ds[5,6] | black-box | -40.11177896735376 | -40.10000000000002 | -1.2e-2 (2.9e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -5572,78 +5758,78 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, MDEAmine) | ds[3,7] | black-box | 44.10270992017331 | 44.09999999999991 | 2.7e-3 (6.1e-5 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | ds[7,12] | black-box | 26.931389172335912 | 26.90000000000009 | 3.1e-2 (1.2e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MDEAmine) | ds[12,17] | black-box | 6.326422821831784 | 6.2999999999999545 | 2.6e-2 (4.2e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[0] | black-box | -194821.33336520803 | -194800 | -2.1e1 (1.1e-4 rel) | 2.209602281536872e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[0] | black-box | 98.76093056635428 | 98.76 | 9.3e-4 (9.4e-6 rel) | 2.960741907557952e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[0] | black-box | -194821.33336520803 | -194800 | -2.1e1 (1.1e-4 rel) | 6.006110266096191e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[0] | black-box | 98.76093056635428 | 98.76 | 9.3e-4 (9.4e-6 rel) | 6.277582154767502e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[0] | black-box | 0.00019688429453419503 | 0.0001969 | -1.6e-8 (-8.0e-5 rel) | 1.633774841718948e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[0] | black-box | 255.03527990443249 | 255 | 3.5e-2 (1.4e-4 rel) | 7.401860760428102e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[1] | black-box | -186912.4094050862 | -186900 | -1.2e1 (6.6e-5 rel) | 5.520949985858659e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[1] | black-box | 111.91023429707882 | 111.9 | 1.0e-2 (9.1e-5 rel) | 6.159711524149675e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[0] | black-box | 255.03527990443249 | 255 | 3.5e-2 (1.4e-4 rel) | 6.007227177932993e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[1] | black-box | -186912.4094050862 | -186900 | -1.2e1 (6.6e-5 rel) | 6.0084008238547575e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[1] | black-box | 111.91023429707882 | 111.9 | 1.0e-2 (9.1e-5 rel) | 6.0333687242150526e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[1] | black-box | 0.0001639344694665793 | 0.0001639 | 3.4e-8 (2.1e-4 rel) | 1.628114253721359e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[1] | black-box | 274.3118566172836 | 274.3 | 1.2e-2 (4.3e-5 rel) | 1.5399279267324929e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[2] | black-box | -178068.34545906552 | -178100 | 3.2e1 (-1.8e-4 rel) | 1.1968175029117167e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[2] | black-box | 123.71764900151086 | 123.7 | 1.8e-2 (1.4e-4 rel) | 1.1438568757711396e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[1] | black-box | 274.3118566172836 | 274.3 | 1.2e-2 (4.3e-5 rel) | 6.0778495775198386e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[2] | black-box | -178068.34545906552 | -178100 | 3.2e1 (-1.8e-4 rel) | 6.011122771194506e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[2] | black-box | 123.71764900151086 | 123.7 | 1.8e-2 (1.4e-4 rel) | 6.0392670915956535e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[2] | black-box | 0.00014043229835835445 | 0.0001404 | 3.2e-8 (2.3e-4 rel) | 1.6240832289351974e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[2] | black-box | 292.53539657232795 | 292.5 | 3.5e-2 (1.2e-4 rel) | 2.859642235164219e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[3] | black-box | -171700.66051584508 | -171700 | -6.6e-1 (3.8e-6 rel) | 1.8890274089219997e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[3] | black-box | 130.9019959113232 | 130.9 | 2.0e-3 (1.5e-5 rel) | 1.6479345334708253e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[2] | black-box | 292.53539657232795 | 292.5 | 3.5e-2 (1.2e-4 rel) | 6.083453747058116e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[3] | black-box | -171700.66051584508 | -171700 | -6.6e-1 (3.8e-6 rel) | 6.0131882022819376e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[3] | black-box | 130.9019959113232 | 130.9 | 2.0e-3 (1.5e-5 rel) | 6.0433745289589974e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[3] | black-box | 0.0001281813235134424 | 0.0001282 | -1.9e-8 (-1.5e-4 rel) | 1.6219905267057858e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[3] | black-box | 304.1551562045513 | 304.2 | -4.5e-2 (-1.5e-4 rel) | 4.1198363794408417e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[4] | black-box | -194829.60194119485 | -194800 | -3.0e1 (1.5e-4 rel) | 2.209602281536872e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[4] | black-box | 98.79663492122214 | 98.8 | -3.4e-3 (-3.4e-5 rel) | 2.960741961557952e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[3] | black-box | 304.1551562045513 | 304.2 | -4.5e-2 (-1.5e-4 rel) | 6.08722151527158e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[4] | black-box | -194829.60194119485 | -194800 | -3.0e1 (1.5e-4 rel) | 6.006110266096191e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[4] | black-box | 98.79663492122214 | 98.8 | -3.4e-3 (-3.4e-5 rel) | 6.02775821547675e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[4] | black-box | 0.03960929194644598 | 0.03961 | -7.1e-7 (-1.8e-5 rel) | 1.6679442092680315e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[4] | black-box | 210.9264498035215 | 210.9 | 2.6e-2 (1.3e-4 rel) | 7.401855360428103e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[5] | black-box | -186918.50322252812 | -186900 | -1.9e1 (9.9e-5 rel) | 5.520949985858659e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[5] | black-box | 111.93371329699707 | 111.9 | 3.4e-2 (3.0e-4 rel) | 6.159711524149675e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[4] | black-box | 210.9264498035215 | 210.9 | 2.6e-2 (1.3e-4 rel) | 6.0722717793299366e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[5] | black-box | -186918.50322252812 | -186900 | -1.9e1 (9.9e-5 rel) | 6.0084008238547575e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[5] | black-box | 111.93371329699707 | 111.9 | 3.4e-2 (3.0e-4 rel) | 6.0333687242150526e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[5] | black-box | 0.0329676546856841 | 0.03297 | -2.3e-6 (-7.1e-5 rel) | 1.6565544200850038e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[5] | black-box | 230.20837122652537 | 230.2 | 8.4e-3 (3.6e-5 rel) | 1.5399279267324929e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[6] | black-box | -178072.96666618797 | -178100 | 2.7e1 (-1.5e-4 rel) | 1.1968175029117167e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[6] | black-box | 123.73402735464936 | 123.7 | 3.4e-2 (2.8e-4 rel) | 1.1438568757711396e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[5] | black-box | 230.20837122652537 | 230.2 | 8.4e-3 (3.6e-5 rel) | 6.0778495775198386e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[6] | black-box | -178072.96666618797 | -178100 | 2.7e1 (-1.5e-4 rel) | 6.011122771194506e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[6] | black-box | 123.73402735464936 | 123.7 | 3.4e-2 (2.8e-4 rel) | 6.0392670915956535e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[6] | black-box | 0.028235487559487852 | 0.02824 | -4.5e-6 (-1.6e-4 rel) | 1.6484409106217927e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[6] | black-box | 248.43496359907198 | 248.4 | 3.5e-2 (1.4e-4 rel) | 2.859642235164219e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[7] | black-box | -171704.5461007486 | -171700 | -4.5e0 (2.6e-5 rel) | 1.8890274089219997e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[7] | black-box | 130.915198559542 | 130.9 | 1.5e-2 (1.2e-4 rel) | 1.6479345334708253e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[6] | black-box | 248.43496359907198 | 248.4 | 3.5e-2 (1.4e-4 rel) | 6.083453747058116e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[7] | black-box | -171704.5461007486 | -171700 | -4.5e0 (2.6e-5 rel) | 6.0131882022819376e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[7] | black-box | 130.915198559542 | 130.9 | 1.5e-2 (1.2e-4 rel) | 6.0433745289589974e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[7] | black-box | 0.025770093335979596 | 0.02577 | 9.3e-8 (3.6e-6 rel) | 1.644204046272082e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[7] | black-box | 260.0560683744307 | 260.1 | -4.4e-2 (-1.7e-4 rel) | 4.1198363794408417e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[8] | black-box | -264490.0875704157 | -265900 | 1.4e3 (-5.3e-3 rel) | 7.195669248484482e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[8] | black-box | 175.26635655284693 | 178.4 | -3.1e0 (-1.8e-2 rel) | 1.20671869920623e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[7] | black-box | 260.0560683744307 | 260.1 | -4.4e-2 (-1.7e-4 rel) | 6.08722151527158e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[8] | black-box | -264490.0875704157 | -265900 | 1.4e3 (-5.3e-3 rel) | 6.004230668160297e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[8] | black-box | 175.26635655284693 | 178.4 | -3.1e0 (-1.8e-2 rel) | 6.022404641656372e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[8] | black-box | 1005.9535265718047 | 1006 | -4.6e-2 (-4.6e-5 rel) | 1.6172562167441655e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[8] | black-box | 8.588791483386956 | 5.698 | 2.9e0 (5.1e-1 rel) | 3.016796610122546e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[9] | black-box | -250850.17847901507 | -252000 | 1.1e3 (-4.6e-3 rel) | 2.209607681536872e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[9] | black-box | 189.27147618891425 | 192.2 | -2.9e0 (-1.5e-2 rel) | 2.960741961557952e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[8] | black-box | 8.588791483386956 | 5.698 | 2.9e0 (5.1e-1 rel) | 1.2667086239943105e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[9] | black-box | -250850.17847901507 | -252000 | 1.1e3 (-4.6e-3 rel) | 6.000611026609619e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[9] | black-box | 189.27147618891425 | 192.2 | -2.9e0 (-1.5e-2 rel) | 6.02775821547675e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[9] | black-box | 915.1625501560518 | 915.2 | -3.7e-2 (-4.1e-5 rel) | 1.7569869737998037e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[9] | black-box | 49.33799696283069 | 47.13 | 2.2e0 (4.7e-2 rel) | 7.401854820428103e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[10] | black-box | -187066.41458492726 | -187100 | 3.4e1 (-1.8e-4 rel) | 5.520949985858659e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[10] | black-box | 112.51701513754438 | 112.5 | 1.7e-2 (1.5e-4 rel) | 6.159711524149675e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[9] | black-box | 49.33799696283069 | 47.13 | 2.2e0 (4.7e-2 rel) | 6.722717793299372e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[10] | black-box | -187066.41458492726 | -187100 | 3.4e1 (-1.8e-4 rel) | 6.0084008238547575e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[10] | black-box | 112.51701513754438 | 112.5 | 1.7e-2 (1.5e-4 rel) | 6.0333687242150526e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[10] | black-box | 0.8305382297405373 | 0.8307 | -1.6e-4 (-1.9e-4 rel) | 1.742492437866583e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[10] | black-box | 203.2572503341547 | 203.3 | -4.3e-2 (-2.1e-4 rel) | 1.5399279267324929e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[11] | black-box | -178184.56952891184 | -178200 | 1.5e1 (-8.7e-5 rel) | 1.1968175029117167e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[11] | black-box | 124.13504155809485 | 124.1 | 3.5e-2 (2.8e-4 rel) | 1.1438568757711396e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[10] | black-box | 203.2572503341547 | 203.3 | -4.3e-2 (-2.1e-4 rel) | 6.0778495775198386e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[11] | black-box | -178184.56952891184 | -178200 | 1.5e1 (-8.7e-5 rel) | 6.011122771194506e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[11] | black-box | 124.13504155809485 | 124.1 | 3.5e-2 (2.8e-4 rel) | 6.0392670915956535e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[11] | black-box | 0.7077150687871157 | 0.7078 | -8.5e-5 (-1.2e-4 rel) | 1.7214110358998043e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[11] | black-box | 221.5591168263126 | 221.6 | -4.1e-2 (-1.8e-4 rel) | 2.859642235164219e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[12] | black-box | -171798.19196258637 | -171800 | 1.8e0 (-1.1e-5 rel) | 1.8890274089219997e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[12] | black-box | 131.23656087670642 | 131.2 | 3.7e-2 (2.8e-4 rel) | 1.6479345334708253e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[11] | black-box | 221.5591168263126 | 221.6 | -4.1e-2 (-1.8e-4 rel) | 6.083453747058116e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[12] | black-box | -171798.19196258637 | -171800 | 1.8e0 (-1.1e-5 rel) | 6.0131882022819376e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[12] | black-box | 131.23656087670642 | 131.2 | 3.7e-2 (2.8e-4 rel) | 6.0433745289589974e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[12] | black-box | 0.6445768629922376 | 0.6446 | -2.3e-5 (-3.6e-5 rel) | 1.710570152219573e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[12] | black-box | 233.21305885947888 | 233.2 | 1.3e-2 (5.6e-5 rel) | 4.1198363794408417e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[13] | black-box | -264485.76979478664 | -265900 | 1.4e3 (-5.3e-3 rel) | 7.195669248484482e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[13] | black-box | 175.26075792440022 | 178.4 | -3.1e0 (-1.8e-2 rel) | 1.20671869920623e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[12] | black-box | 233.21305885947888 | 233.2 | 1.3e-2 (5.6e-5 rel) | 6.08722151527158e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[13] | black-box | -264485.76979478664 | -265900 | 1.4e3 (-5.3e-3 rel) | 6.004230668160297e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[13] | black-box | 175.26075792440022 | 178.4 | -3.1e0 (-1.8e-2 rel) | 6.022404641656372e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[13] | black-box | 1005.9535265718047 | 1006 | -4.6e-2 (-4.6e-5 rel) | 1.6172562167441655e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[13] | black-box | 8.58560558511877 | 5.695 | 2.9e0 (5.1e-1 rel) | 3.016796610122546e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[14] | black-box | -250846.52921968786 | -252000 | 1.2e3 (-4.6e-3 rel) | 2.209607681536872e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[14] | black-box | 189.2578834604312 | 192.2 | -2.9e0 (-1.5e-2 rel) | 2.960741961557952e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[13] | black-box | 8.58560558511877 | 5.695 | 2.9e0 (5.1e-1 rel) | 1.2667086239943105e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[14] | black-box | -250846.52921968786 | -252000 | 1.2e3 (-4.6e-3 rel) | 6.000611026609619e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[14] | black-box | 189.2578834604312 | 192.2 | -2.9e0 (-1.5e-2 rel) | 6.02775821547675e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[14] | black-box | 915.1625501560518 | 915.2 | -3.7e-2 (-4.1e-5 rel) | 1.7569869737998037e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[14] | black-box | 49.332843543349384 | 47.12 | 2.2e0 (4.7e-2 rel) | 7.401854820428103e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[15] | black-box | -187236.78477196037 | -187200 | -3.7e1 (2.0e-4 rel) | 5.520949985858659e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[15] | black-box | 113.22246786112146 | 113.3 | -7.8e-2 (-6.8e-4 rel) | 6.159711524149675e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[14] | black-box | 49.332843543349384 | 47.12 | 2.2e0 (4.7e-2 rel) | 6.722717793299372e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[15] | black-box | -187236.78477196037 | -187200 | -3.7e1 (2.0e-4 rel) | 6.0084008238547575e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[15] | black-box | 113.22246786112146 | 113.3 | -7.8e-2 (-6.8e-4 rel) | 6.0333687242150526e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[15] | black-box | 1.752423909961242 | 1.753 | -5.8e-4 (-3.3e-4 rel) | 1.6300697295750716e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[15] | black-box | 196.90585088120255 | 196.9 | 5.9e-3 (3.0e-5 rel) | 1.5399279267324929e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[16] | black-box | -178311.73502255205 | -178300 | -1.2e1 (6.6e-5 rel) | 1.1968175029117167e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[16] | black-box | 124.60515478823089 | 124.6 | 5.2e-3 (4.1e-5 rel) | 1.1438568757711396e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[15] | black-box | 196.90585088120255 | 196.9 | 5.9e-3 (3.0e-5 rel) | 6.0778495775198386e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[16] | black-box | -178311.73502255205 | -178300 | -1.2e1 (6.6e-5 rel) | 6.011122771194506e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[16] | black-box | 124.60515478823089 | 124.6 | 5.2e-3 (4.1e-5 rel) | 6.0392670915956535e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[16] | black-box | 1.4842430676856686 | 1.485 | -7.6e-4 (-5.1e-4 rel) | 1.6254726459891508e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[16] | black-box | 215.29732442211875 | 215.3 | -2.7e-3 (-1.2e-5 rel) | 2.859642235164219e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | h[17] | black-box | -171904.43921134085 | -171900 | -4.4e0 (2.6e-5 rel) | 1.8890274089219997e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | cp[17] | black-box | 131.60867336848457 | 131.6 | 8.7e-3 (6.6e-5 rel) | 1.6479345334708253e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[16] | black-box | 215.29732442211875 | 215.3 | -2.7e-3 (-1.2e-5 rel) | 6.083453747058116e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | h[17] | black-box | -171904.43921134085 | -171900 | -4.4e0 (2.6e-5 rel) | 6.0131882022819376e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | cp[17] | black-box | 131.60867336848457 | 131.6 | 8.7e-3 (6.6e-5 rel) | 6.0433745289589974e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | density[17] | black-box | 1.3485515637539864 | 1.349 | -4.5e-4 (-3.3e-4 rel) | 1.6231397976022657e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, MEAmine) | s[17] | black-box | 226.98952241210392 | 227 | -1.0e-2 (-4.6e-5 rel) | 4.119836919440842e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, MEAmine) | s[17] | black-box | 226.98952241210392 | 227 | -1.0e-2 (-4.6e-5 rel) | 6.008722151527158e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | ds[0,1] | black-box | -19.276576712851096 | -19.30000000000001 | 2.3e-2 (-1.2e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | ds[1,2] | black-box | -18.223539955044373 | -18.19999999999999 | -2.4e-2 (1.3e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | ds[2,3] | black-box | -11.61975963222335 | -11.699999999999989 | 8.0e-2 (-6.9e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -5664,86 +5850,86 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, MEAmine) | ds[3,7] | black-box | 44.099087830120595 | 44.099999999999966 | -9.1e-4 (-2.1e-5 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | ds[7,12] | black-box | 26.84300951495183 | 26.90000000000003 | -5.7e-2 (-2.1e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, MEAmine) | ds[12,17] | black-box | 6.223536447374954 | 6.199999999999989 | 2.4e-2 (3.8e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[0] | black-box | -201290.01605527356 | -201300 | 1.0e1 (-5.0e-5 rel) | 3.774531356956567e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[0] | black-box | 43.85357919738255 | 43.85 | 3.6e-3 (8.2e-5 rel) | 6.329910097227608e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[0] | black-box | -201290.01605527356 | -201300 | 1.0e1 (-5.0e-5 rel) | 6.0024569428254594e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[0] | black-box | 43.85357919738255 | 43.85 | 3.6e-3 (8.2e-5 rel) | 6.117524799479722e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[0] | black-box | 0.00012925593277786712 | 0.0001293 | -4.4e-8 (-3.4e-4 rel) | 1.6221792129723718e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[0] | black-box | 212.91183811623756 | 212.9 | 1.2e-2 (5.6e-5 rel) | 1.5824781125103473e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[1] | black-box | -197779.60891492898 | -197800 | 2.0e1 (-1.0e-4 rel) | 1.159059506367964e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[1] | black-box | 49.7519447727958 | 49.75 | 1.9e-3 (3.9e-5 rel) | 1.5530737111215077e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[0] | black-box | 212.91183811623756 | 212.9 | 1.2e-2 (5.6e-5 rel) | 6.034972573339083e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[1] | black-box | -197779.60891492898 | -197800 | 2.0e1 (-1.0e-4 rel) | 6.003442896423408e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[1] | black-box | 49.7519447727958 | 49.75 | 1.9e-3 (3.9e-5 rel) | 6.145607270040501e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[1] | black-box | 0.0001032764436063885 | 0.0001033 | -2.4e-8 (-2.3e-4 rel) | 1.61771935576215e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[1] | black-box | 223.38948362454144 | 223.4 | -1.1e-2 (-4.7e-5 rel) | 3.882684866230807e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[2] | black-box | -193828.92727381462 | -193800 | -2.9e1 (1.5e-4 rel) | 2.896045444044765e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[2] | black-box | 55.58219350111802 | 55.58 | 2.2e-3 (3.9e-5 rel) | 3.2311110667353e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[1] | black-box | 223.38948362454144 | 223.4 | -1.1e-2 (-4.7e-5 rel) | 6.0379105656054e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[2] | black-box | -193828.92727381462 | -193800 | -2.9e1 (1.5e-4 rel) | 6.004644421292232e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[2] | black-box | 55.58219350111802 | 55.58 | 2.2e-3 (3.9e-5 rel) | 6.175037507067331e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[2] | black-box | 8.599259261866658e-5 | 8.599e-5 | 2.6e-9 (3.0e-5 rel) | 1.747501200579601e-8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[2] | black-box | 233.02062421233796 | 233 | 2.1e-2 (8.9e-5 rel) | 8.077783655484298e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[3] | black-box | -189445.78853454939 | -189400 | -4.6e1 (2.4e-4 rel) | 6.277973358942305e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[3] | black-box | 61.272096607039046 | 61.27 | 2.1e-3 (3.4e-5 rel) | 6.000165119782315e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[2] | black-box | 233.02062421233796 | 233 | 2.1e-2 (8.9e-5 rel) | 6.004083643080718e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[3] | black-box | -189445.78853454939 | -189400 | -4.6e1 (2.4e-4 rel) | 6.0060722339758925e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[3] | black-box | 61.272096607039046 | 61.27 | 2.1e-3 (3.4e-5 rel) | 6.205977722684023e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[3] | black-box | 7.366446974758932e-5 | 7.367e-5 | -5.5e-9 (-7.5e-5 rel) | 1.7263683387219355e-8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[3] | black-box | 242.05257642529963 | 242.1 | -4.7e-2 (-2.0e-4 rel) | 1.5000413388318457e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[4] | black-box | -186289.75464684964 | -186300 | 1.0e1 (-5.5e-5 rel) | 9.908999092335358e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[4] | black-box | 64.95172984265378 | 64.95 | 1.7e-3 (2.7e-5 rel) | 8.644332634352474e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[3] | black-box | 242.05257642529963 | 242.1 | -4.7e-2 (-2.0e-4 rel) | 6.0437761292470714e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[4] | black-box | -186289.75464684964 | -186300 | 1.0e1 (-5.5e-5 rel) | 6.007155667391667e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[4] | black-box | 64.95172984265378 | 64.95 | 1.7e-3 (2.7e-5 rel) | 6.22752351484202e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[4] | black-box | 6.723817842834717e-5 | 6.724e-5 | -1.8e-9 (-2.7e-5 rel) | 1.7153387687751177e-8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[4] | black-box | 247.81162848457996 | 247.8 | 1.2e-2 (4.7e-5 rel) | 2.161083217488763e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[5] | black-box | -201293.8860574385 | -201300 | 6.1e0 (-3.0e-5 rel) | 3.774531356956567e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[5] | black-box | 43.873157536452084 | 43.87 | 3.2e-3 (7.2e-5 rel) | 6.329910097227608e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[4] | black-box | 247.81162848457996 | 247.8 | 1.2e-2 (4.7e-5 rel) | 6.045752533112685e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[5] | black-box | -201293.8860574385 | -201300 | 6.1e0 (-3.0e-5 rel) | 6.0024569428254594e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[5] | black-box | 43.873157536452084 | 43.87 | 3.2e-3 (7.2e-5 rel) | 6.117524799479722e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[5] | black-box | 0.025994941694599857 | 0.026 | -5.1e-6 (-1.9e-4 rel) | 1.6004459857210222e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[5] | black-box | 168.80936408256179 | 168.8 | 9.4e-3 (5.5e-5 rel) | 1.5824781125103473e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[6] | black-box | -197782.33510347173 | -197800 | 1.8e1 (-8.9e-5 rel) | 1.159059506367964e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[6] | black-box | 49.763780863747215 | 49.76 | 3.8e-3 (7.6e-5 rel) | 1.5530737111215077e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[5] | black-box | 168.80936408256179 | 168.8 | 9.4e-3 (5.5e-5 rel) | 6.034972573339083e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[6] | black-box | -197782.33510347173 | -197800 | 1.8e1 (-8.9e-5 rel) | 6.003442896423408e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[6] | black-box | 49.763780863747215 | 49.76 | 3.8e-3 (7.6e-5 rel) | 6.145607270040501e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[6] | black-box | 0.020764601018429616 | 0.02076 | 4.6e-6 (2.2e-4 rel) | 1.635610244493924e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[6] | black-box | 179.29046390687634 | 179.3 | -9.5e-3 (-5.3e-5 rel) | 3.882684866230807e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[7] | black-box | -193830.932048614 | -193800 | -3.1e1 (1.6e-4 rel) | 2.896045444044765e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[7] | black-box | 55.589987207034774 | 55.59 | -1.3e-5 (-2.3e-7 rel) | 3.2311110667353e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[6] | black-box | 179.29046390687634 | 179.3 | -9.5e-3 (-5.3e-5 rel) | 6.0379105656054e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[7] | black-box | -193830.932048614 | -193800 | -3.1e1 (1.6e-4 rel) | 6.004644421292232e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[7] | black-box | 55.589987207034774 | 55.59 | -1.3e-5 (-2.3e-7 rel) | 6.175037507067331e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[7] | black-box | 0.0172873328435126 | 0.01729 | -2.7e-6 (-1.5e-4 rel) | 1.6296580504479746e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[7] | black-box | 188.92337741315166 | 188.9 | 2.3e-2 (1.2e-4 rel) | 8.077778255484299e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[8] | black-box | -189447.30424836546 | -189400 | -4.7e1 (2.5e-4 rel) | 6.277973358942305e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[8] | black-box | 61.277538706201504 | 61.28 | -2.5e-3 (-4.0e-5 rel) | 6.000165119782315e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[7] | black-box | 188.92337741315166 | 188.9 | 2.3e-2 (1.2e-4 rel) | 6.040836430807177e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[8] | black-box | -189447.30424836546 | -189400 | -4.7e1 (2.5e-4 rel) | 6.0060722339758925e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[8] | black-box | 61.277538706201504 | 61.28 | -2.5e-3 (-4.0e-5 rel) | 6.205977722684023e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[8] | black-box | 0.014807973630378972 | 0.01481 | -2.0e-6 (-1.4e-4 rel) | 1.6254040328013014e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[8] | black-box | 197.9563433357462 | 198 | -4.4e-2 (-2.2e-4 rel) | 1.5000418788318457e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[9] | black-box | -186291.0258640653 | -186300 | 9.0e0 (-4.8e-5 rel) | 9.908999092335358e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[9] | black-box | 64.95611925291452 | 64.96 | -3.9e-3 (-6.0e-5 rel) | 8.644332634352474e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[8] | black-box | 197.9563433357462 | 198 | -4.4e-2 (-2.2e-4 rel) | 6.004377612924707e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[9] | black-box | -186291.0258640653 | -186300 | 9.0e0 (-4.8e-5 rel) | 6.007155667391667e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[9] | black-box | 64.95611925291452 | 64.96 | -3.9e-3 (-6.0e-5 rel) | 6.22752351484202e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[9] | black-box | 0.013515788010554215 | 0.01352 | -4.2e-6 (-3.1e-4 rel) | 1.623191257493153e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[9] | black-box | 203.71584247436212 | 203.7 | 1.6e-2 (7.8e-5 rel) | 2.161083217488763e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[10] | black-box | -241650.04325351256 | -241900 | 2.5e2 (-1.0e-3 rel) | 3.774531356956567e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[10] | black-box | 111.54094891663661 | 112.2 | -6.6e-1 (-5.9e-3 rel) | 6.329910637227608e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[9] | black-box | 203.71584247436212 | 203.7 | 1.6e-2 (7.8e-5 rel) | 6.045752533112685e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[10] | black-box | -241650.04325351256 | -241900 | 2.5e2 (-1.0e-3 rel) | 6.0024569428254594e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[10] | black-box | 111.54094891663661 | 112.2 | -6.6e-1 (-5.9e-3 rel) | 6.011752479947972e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[10] | black-box | 786.0092587192165 | 786 | 9.3e-3 (1.2e-5 rel) | 1.6134824914124395e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[10] | black-box | 16.972251828484744 | 16.43 | 5.4e-1 (3.3e-2 rel) | 1.5824775725103472e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[11] | black-box | -197848.17665193317 | -197800 | -4.8e1 (2.4e-4 rel) | 1.159059506367964e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[11] | black-box | 50.05341110216035 | 50.06 | -6.6e-3 (-1.3e-4 rel) | 1.5530737111215077e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[10] | black-box | 16.972251828484744 | 16.43 | 5.4e-1 (3.3e-2 rel) | 6.349725733390827e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[11] | black-box | -197848.17665193317 | -197800 | -4.8e1 (2.4e-4 rel) | 6.003442896423408e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[11] | black-box | 50.05341110216035 | 50.06 | -6.6e-3 (-1.3e-4 rel) | 6.145607270040501e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[11] | black-box | 0.5202870177665548 | 0.5203 | -1.3e-5 (-2.5e-5 rel) | 1.689248604095321e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[11] | black-box | 152.4487607877229 | 152.4 | 4.9e-2 (3.2e-4 rel) | 3.882684866230807e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[12] | black-box | -193879.2022831885 | -193900 | 2.1e1 (-1.1e-4 rel) | 2.896045444044765e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[12] | black-box | 55.77901497999568 | 55.78 | -9.9e-4 (-1.8e-5 rel) | 3.2311110667353e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[11] | black-box | 152.4487607877229 | 152.4 | 4.9e-2 (3.2e-4 rel) | 6.0379105656054e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[12] | black-box | -193879.2022831885 | -193900 | 2.1e1 (-1.1e-4 rel) | 6.004644421292232e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[12] | black-box | 55.77901497999568 | 55.78 | -9.9e-4 (-1.8e-5 rel) | 6.175037507067331e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[12] | black-box | 0.4318154732739355 | 0.4318 | 1.5e-5 (3.6e-5 rel) | 1.674067936283605e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[12] | black-box | 162.1248626992502 | 162.1 | 2.5e-2 (1.5e-4 rel) | 8.077778255484299e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[13] | black-box | -189483.74119370308 | -189500 | 1.6e1 (-8.6e-5 rel) | 6.277973358942305e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[13] | black-box | 61.4089257847352 | 61.41 | -1.1e-3 (-1.7e-5 rel) | 6.000165119782315e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[12] | black-box | 162.1248626992502 | 162.1 | 2.5e-2 (1.5e-4 rel) | 6.040836430807177e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[13] | black-box | -189483.74119370308 | -189500 | 1.6e1 (-8.6e-5 rel) | 6.0060722339758925e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[13] | black-box | 61.4089257847352 | 61.41 | -1.1e-3 (-1.7e-5 rel) | 6.205977722684023e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[13] | black-box | 0.3692791888672405 | 0.3693 | -2.1e-5 (-5.6e-5 rel) | 1.6633471256821106e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[13] | black-box | 171.18235772606283 | 171.2 | -1.8e-2 (-1.0e-4 rel) | 1.5000413388318457e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[14] | black-box | -186321.56562853188 | -186300 | -2.2e1 (1.2e-4 rel) | 9.908999092335358e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[14] | black-box | 65.06189458302786 | 65.06 | 1.9e-3 (2.9e-5 rel) | 8.644332634352474e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[13] | black-box | 171.18235772606283 | 171.2 | -1.8e-2 (-1.0e-4 rel) | 6.0437761292470714e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[14] | black-box | -186321.56562853188 | -186300 | -2.2e1 (1.2e-4 rel) | 6.007155667391667e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[14] | black-box | 65.06189458302786 | 65.06 | 1.9e-3 (2.9e-5 rel) | 6.22752351484202e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[14] | black-box | 0.33682786111857993 | 0.3368 | 2.8e-5 (8.3e-5 rel) | 1.6577723041693334e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[14] | black-box | 176.9526404296523 | 177 | -4.7e-2 (-2.7e-4 rel) | 2.161083757488763e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[15] | black-box | -241648.1311539499 | -241900 | 2.5e2 (-1.0e-3 rel) | 3.774531356956567e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[15] | black-box | 111.53388813103567 | 112.2 | -6.7e-1 (-5.9e-3 rel) | 6.329910637227608e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[14] | black-box | 176.9526404296523 | 177 | -4.7e-2 (-2.7e-4 rel) | 6.004575253311268e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[15] | black-box | -241648.1311539499 | -241900 | 2.5e2 (-1.0e-3 rel) | 6.0024569428254594e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[15] | black-box | 111.53388813103567 | 112.2 | -6.7e-1 (-5.9e-3 rel) | 6.011752479947972e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[15] | black-box | 786.0092587192165 | 786 | 9.3e-3 (1.2e-5 rel) | 1.6134824914124395e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[15] | black-box | 16.96919258230824 | 16.43 | 5.4e-1 (3.3e-2 rel) | 1.5824775725103472e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[16] | black-box | -197923.20855435074 | -197900 | -2.3e1 (1.2e-4 rel) | 1.159059506367964e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[16] | black-box | 50.39254831264695 | 50.4 | -7.5e-3 (-1.5e-4 rel) | 1.5530737651215077e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[15] | black-box | 16.96919258230824 | 16.43 | 5.4e-1 (3.3e-2 rel) | 6.349725733390827e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[16] | black-box | -197923.20855435074 | -197900 | -2.3e1 (1.2e-4 rel) | 6.003442896423408e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[16] | black-box | 50.39254831264695 | 50.4 | -7.5e-3 (-1.5e-4 rel) | 6.01456072700405e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[16] | black-box | 1.0907541521369093 | 1.091 | -2.5e-4 (-2.3e-4 rel) | 1.6187142469859688e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[16] | black-box | 146.22590341284558 | 146.2 | 2.6e-2 (1.8e-4 rel) | 3.882684866230807e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[17] | black-box | -193933.85833707175 | -193900 | -3.4e1 (1.7e-4 rel) | 2.896045444044765e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[17] | black-box | 55.99628105931565 | 56 | -3.7e-3 (-6.6e-5 rel) | 3.2311116607353e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[16] | black-box | 146.22590341284558 | 146.2 | 2.6e-2 (1.8e-4 rel) | 6.0379105656054e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[17] | black-box | -193933.85833707175 | -193900 | -3.4e1 (1.7e-4 rel) | 6.004644421292232e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[17] | black-box | 55.99628105931565 | 56 | -3.7e-3 (-6.6e-5 rel) | 6.001750375070674e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[17] | black-box | 0.9020195825234494 | 0.9021 | -8.0e-5 (-8.9e-5 rel) | 1.7547398918977305e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[17] | black-box | 155.95210110958348 | 156 | -4.8e-2 (-3.1e-4 rel) | 8.077783655484298e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[18] | black-box | -189524.8633335585 | -189500 | -2.5e1 (1.3e-4 rel) | 6.277973358942305e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[18] | black-box | 61.55851298660282 | 61.56 | -1.5e-3 (-2.4e-5 rel) | 6.000165119782315e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[17] | black-box | 155.95210110958348 | 156 | -4.8e-2 (-3.1e-4 rel) | 6.004083643080718e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[18] | black-box | -189524.8633335585 | -189500 | -2.5e1 (1.3e-4 rel) | 6.0060722339758925e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[18] | black-box | 61.55851298660282 | 61.56 | -1.5e-3 (-2.4e-5 rel) | 6.205977722684023e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[18] | black-box | 0.7699445172628775 | 0.77 | -5.5e-5 (-7.2e-5 rel) | 1.601320803866104e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[18] | black-box | 165.03765387334937 | 165 | 3.8e-2 (2.3e-4 rel) | 1.5000418788318457e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | h[19] | black-box | -186355.98685115686 | -186400 | 4.4e1 (-2.4e-4 rel) | 9.908999092335358e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | cp[19] | black-box | 65.18186271114695 | 65.18 | 1.9e-3 (2.9e-5 rel) | 8.644332634352474e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[18] | black-box | 165.03765387334937 | 165 | 3.8e-2 (2.3e-4 rel) | 6.004377612924707e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | h[19] | black-box | -186355.98685115686 | -186400 | 4.4e1 (-2.4e-4 rel) | 6.007155667391667e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | cp[19] | black-box | 65.18186271114695 | 65.18 | 1.9e-3 (2.9e-5 rel) | 6.22752351484202e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | density[19] | black-box | 0.7017466720160781 | 0.7018 | -5.3e-5 (-7.6e-5 rel) | 1.7203818380820608e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, Methanol) | s[19] | black-box | 170.82019020742334 | 170.8 | 2.0e-2 (1.2e-4 rel) | 2.161083217488763e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, Methanol) | s[19] | black-box | 170.82019020742334 | 170.8 | 2.0e-2 (1.2e-4 rel) | 6.045752533112685e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | ds[0,1] | black-box | -10.47764550830388 | -10.5 | 2.2e-2 (-2.1e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | ds[1,2] | black-box | -9.631140587796523 | -9.599999999999994 | -3.1e-2 (3.2e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Methanol) | ds[2,3] | black-box | -9.03195221296167 | -9.099999999999994 | 6.8e-2 (-7.5e-3 rel) | 6.5e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -6958,86 +7144,86 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, n-Pentane) | ds[4,9] | black-box | 44.09656783005323 | 44.10000000000002 | -3.4e-3 (-7.8e-5 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, n-Pentane) | ds[9,14] | black-box | 26.782031782702745 | 26.80000000000001 | -1.8e-2 (-6.7e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, n-Pentane) | ds[14,19] | black-box | 6.153782088865 | 6.099999999999966 | 5.4e-2 (8.8e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[0] | black-box | 81597.99611680876 | 81600 | -2.0e0 (-2.5e-5 rel) | 5.184722863675211e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[0] | black-box | 38.70242630219285 | 38.7 | 2.4e-3 (6.3e-5 rel) | 8.694813383756385e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[0] | black-box | 81597.99611680876 | 81600 | -2.0e0 (-2.5e-5 rel) | 6.000977461823235e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[0] | black-box | 38.70242630219285 | 38.7 | 2.4e-3 (6.3e-5 rel) | 6.004333067885448e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[0] | black-box | 0.00017754654572851638 | 0.0001775 | 4.7e-8 (2.6e-4 rel) | 1.6304471021082446e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[0] | black-box | 224.87743942028837 | 224.9 | -2.3e-2 (-1.0e-4 rel) | 2.1737037994536056e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[1] | black-box | 84616.68426900827 | 84620 | -3.3e0 (-3.9e-5 rel) | 1.5920922281611928e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[1] | black-box | 41.722096740438765 | 41.72 | 2.1e-3 (5.0e-5 rel) | 2.1333139120250125e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[0] | black-box | 224.87743942028837 | 224.9 | -2.3e-2 (-1.0e-4 rel) | 6.036228365559045e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[1] | black-box | 84616.68426900827 | 84620 | -3.3e0 (-3.9e-5 rel) | 6.013346001847647e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[1] | black-box | 41.722096740438765 | 41.72 | 2.1e-3 (5.0e-5 rel) | 6.0521961999548115e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[1] | black-box | 0.00014186114754156554 | 0.0001419 | -3.9e-8 (-2.7e-4 rel) | 1.624340528389633e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[1] | black-box | 233.89603147169586 | 233.9 | -4.0e-3 (-1.7e-5 rel) | 5.333285368661354e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[2] | black-box | 87845.81579641951 | 87850 | -4.2e0 (-4.8e-5 rel) | 3.978029381860655e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[2] | black-box | 44.321974034590056 | 44.32 | 2.0e-3 (4.5e-5 rel) | 4.438278843153097e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[1] | black-box | 233.89603147169586 | 233.9 | -4.0e-3 (-1.7e-5 rel) | 6.0372931366810614e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[2] | black-box | 87845.81579641951 | 87850 | -4.2e0 (-4.8e-5 rel) | 6.017650330783423e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[2] | black-box | 44.321974034590056 | 44.32 | 2.0e-3 (4.5e-5 rel) | 6.062913023369271e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[2] | black-box | 0.00011812000418593352 | 0.0001181 | 2.0e-8 (1.7e-4 rel) | 1.6202580437125838e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[2] | black-box | 241.77419578116255 | 241.8 | -2.6e-2 (-1.1e-4 rel) | 1.1095697696559583e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[3] | black-box | 91255.64423337778 | 91260 | -4.4e0 (-4.8e-5 rel) | 8.623471402100414e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[3] | black-box | 46.5484057323703 | 46.55 | -1.6e-3 (-3.4e-5 rel) | 8.241872644775739e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[2] | black-box | 241.77419578116255 | 241.8 | -2.6e-2 (-1.1e-4 rel) | 6.038341249974579e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[3] | black-box | 91255.64423337778 | 91260 | -4.4e0 (-4.8e-5 rel) | 6.022834808306203e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[3] | black-box | 46.5484057323703 | 46.55 | -1.6e-3 (-3.4e-5 rel) | 6.075703964910355e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[3] | black-box | 0.00010118603843767285 | 0.0001012 | -1.4e-8 (-1.4e-4 rel) | 1.6173591365259398e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[3] | black-box | 248.8049214967847 | 248.8 | 4.9e-3 (2.0e-5 rel) | 2.0604682200690925e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[4] | black-box | 93616.13430186753 | 93620 | -3.9e0 (-4.1e-5 rel) | 1.3611076088861969e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[4] | black-box | 47.848112039363976 | 47.85 | -1.9e-3 (-3.9e-5 rel) | 1.1873921343076808e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[3] | black-box | 248.8049214967847 | 248.8 | 4.9e-3 (2.0e-5 rel) | 6.039408364709655e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[4] | black-box | 93616.13430186753 | 93620 | -3.9e0 (-4.1e-5 rel) | 6.026860355797448e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[4] | black-box | 47.848112039363976 | 47.85 | -1.9e-3 (-3.9e-5 rel) | 6.0854935796192024e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[4] | black-box | 9.23588492090681e-5 | 9.236e-5 | -1.2e-9 (-1.2e-5 rel) | 1.7584278507446444e-8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[4] | black-box | 253.113293516547 | 253.1 | 1.3e-2 (5.3e-5 rel) | 2.9684803946492546e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[5] | black-box | 81597.15196037966 | 81600 | -2.8e0 (-3.5e-5 rel) | 5.184722863675211e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[5] | black-box | 38.70670339894439 | 38.71 | -3.3e-3 (-8.5e-5 rel) | 8.694812843756385e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[4] | black-box | 253.113293516547 | 253.1 | 1.3e-2 (5.3e-5 rel) | 6.0401425831583415e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[5] | black-box | 81597.15196037966 | 81600 | -2.8e0 (-3.5e-5 rel) | 6.000977461823235e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[5] | black-box | 38.70670339894439 | 38.71 | -3.3e-3 (-8.5e-5 rel) | 6.043330678854477e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[5] | black-box | 0.03569103392026761 | 0.03569 | 1.0e-6 (2.9e-5 rel) | 1.6612201168587742e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[5] | black-box | 180.7814510120026 | 180.8 | -1.9e-2 (-1.0e-4 rel) | 2.1737037994536056e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[6] | black-box | 84616.09075372774 | 84620 | -3.9e0 (-4.6e-5 rel) | 1.5920922281611928e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[6] | black-box | 41.72469945606621 | 41.72 | 4.7e-3 (1.1e-4 rel) | 2.1333139120250125e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[5] | black-box | 180.7814510120026 | 180.8 | -1.9e-2 (-1.0e-4 rel) | 6.036228365559045e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[6] | black-box | 84616.09075372774 | 84620 | -3.9e0 (-4.6e-5 rel) | 6.013346001847647e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[6] | black-box | 41.72469945606621 | 41.72 | 4.7e-3 (1.1e-4 rel) | 6.0521961999548115e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[6] | black-box | 0.028515769137634886 | 0.02852 | -4.2e-6 (-1.5e-4 rel) | 1.6489212029367395e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[6] | black-box | 189.80079990774615 | 189.8 | 8.0e-4 (4.2e-6 rel) | 5.333285368661354e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[7] | black-box | 87845.38138000856 | 87850 | -4.6e0 (-5.3e-5 rel) | 3.978029381860655e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[7] | black-box | 44.32369854493683 | 44.32 | 3.7e-3 (8.3e-5 rel) | 4.438278843153097e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[6] | black-box | 189.80079990774615 | 189.8 | 8.0e-4 (4.2e-6 rel) | 6.0372931366810614e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[7] | black-box | 87845.38138000856 | 87850 | -4.6e0 (-5.3e-5 rel) | 6.017650330783423e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[7] | black-box | 44.32369854493683 | 44.32 | 3.7e-3 (8.3e-5 rel) | 6.062913023369271e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[7] | black-box | 0.023742860891864743 | 0.02374 | 2.9e-6 (1.2e-4 rel) | 1.6407219269887167e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[7] | black-box | 197.67935517559303 | 197.7 | -2.1e-2 (-1.0e-4 rel) | 1.1095697696559583e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[8] | black-box | 91255.3183449946 | 91260 | -4.7e0 (-5.1e-5 rel) | 8.623471402100414e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[8] | black-box | 46.54961733804562 | 46.55 | -3.8e-4 (-8.2e-6 rel) | 8.241872644775739e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[7] | black-box | 197.67935517559303 | 197.7 | -2.1e-2 (-1.0e-4 rel) | 6.038341249974579e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[8] | black-box | 91255.3183449946 | 91260 | -4.7e0 (-5.1e-5 rel) | 6.022834808306203e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[8] | black-box | 46.54961733804562 | 46.55 | -3.8e-4 (-8.2e-6 rel) | 6.075703964910355e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[8] | black-box | 0.020338730497901372 | 0.02034 | -1.3e-6 (-6.2e-5 rel) | 1.6348898060215037e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[8] | black-box | 204.71030582682585 | 204.7 | 1.0e-2 (5.0e-5 rel) | 2.0604682200690925e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[9] | black-box | 93615.86295548854 | 93620 | -4.1e0 (-4.4e-5 rel) | 1.3611076088861969e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[9] | black-box | 47.849093322373406 | 47.85 | -9.1e-4 (-1.9e-5 rel) | 1.1873921343076808e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[8] | black-box | 204.71030582682585 | 204.7 | 1.0e-2 (5.0e-5 rel) | 6.039408364709655e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[9] | black-box | 93615.86295548854 | 93620 | -4.1e0 (-4.4e-5 rel) | 6.026860355797448e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[9] | black-box | 47.849093322373406 | 47.85 | -9.1e-4 (-1.9e-5 rel) | 6.0854935796192024e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[9] | black-box | 0.018564324948479916 | 0.01856 | 4.3e-6 (2.3e-4 rel) | 1.631836519162198e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[9] | black-box | 209.01877757737742 | 209 | 1.9e-2 (9.0e-5 rel) | 2.9684809346492547e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[10] | black-box | 81576.85014296604 | 81580 | -3.1e0 (-3.9e-5 rel) | 5.184717463675211e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[10] | black-box | 38.81009769416034 | 38.81 | 9.8e-5 (2.5e-6 rel) | 8.694812843756385e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[9] | black-box | 209.01877757737742 | 209 | 1.9e-2 (9.0e-5 rel) | 6.004014258315834e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[10] | black-box | 81576.85014296604 | 81580 | -3.1e0 (-3.9e-5 rel) | 6.009774618232347e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[10] | black-box | 38.81009769416034 | 38.81 | 9.8e-5 (2.5e-6 rel) | 6.043330678854477e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[10] | black-box | 0.890520278616989 | 0.8905 | 2.0e-5 (2.3e-5 rel) | 1.752750109450093e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[10] | black-box | 154.01331872677 | 154 | 1.3e-2 (8.6e-5 rel) | 2.1737091994536057e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[11] | black-box | 84601.83549127335 | 84600 | 1.8e0 (2.2e-5 rel) | 1.5920927681611928e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[11] | black-box | 41.78737308285722 | 41.79 | -2.6e-3 (-6.3e-5 rel) | 2.1333139120250125e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[10] | black-box | 154.01331872677 | 154 | 1.3e-2 (8.6e-5 rel) | 6.003622836555904e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[11] | black-box | 84601.83549127335 | 84600 | 1.8e0 (2.2e-5 rel) | 6.001334600184765e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[11] | black-box | 41.78737308285722 | 41.79 | -2.6e-3 (-6.3e-5 rel) | 6.0521961999548115e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[11] | black-box | 0.7104932922689187 | 0.7105 | -6.7e-6 (-9.4e-6 rel) | 1.7218741749177888e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[11] | black-box | 163.05092732135566 | 163.1 | -4.9e-2 (-3.0e-4 rel) | 5.333285368661354e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[12] | black-box | 87834.9536478081 | 87830 | 5.0e0 (5.6e-5 rel) | 3.978029381860655e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[12] | black-box | 44.3651509576997 | 44.37 | -4.8e-3 (-1.1e-4 rel) | 4.438278843153097e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[11] | black-box | 163.05092732135566 | 163.1 | -4.9e-2 (-3.0e-4 rel) | 6.0372931366810614e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[12] | black-box | 87834.9536478081 | 87830 | 5.0e0 (5.6e-5 rel) | 6.017650330783423e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[12] | black-box | 44.3651509576997 | 44.37 | -4.8e-3 (-1.1e-4 rel) | 6.062913023369271e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[12] | black-box | 0.5911785892351235 | 0.5912 | -2.1e-5 (-3.6e-5 rel) | 1.7014102916416564e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[12] | black-box | 170.93888834791971 | 170.9 | 3.9e-2 (2.3e-4 rel) | 1.1095697696559583e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[13] | black-box | 91247.49809186436 | 91250 | -2.5e0 (-2.7e-5 rel) | 8.623471402100414e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[13] | black-box | 46.578714719377054 | 46.58 | -1.3e-3 (-2.8e-5 rel) | 8.241872644775739e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[12] | black-box | 170.93888834791971 | 170.9 | 3.9e-2 (2.3e-4 rel) | 6.038341249974579e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[13] | black-box | 91247.49809186436 | 91250 | -2.5e0 (-2.7e-5 rel) | 6.022834808306203e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[13] | black-box | 46.578714719377054 | 46.58 | -1.3e-3 (-2.8e-5 rel) | 6.075703964910355e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[13] | black-box | 0.5062407464364382 | 0.5062 | 4.1e-5 (8.0e-5 rel) | 1.6868299892236238e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[13] | black-box | 177.9752433330007 | 178 | -2.5e-2 (-1.4e-4 rel) | 2.0604687600690925e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[14] | black-box | 93609.35231989106 | 93610 | -6.5e-1 (-6.9e-6 rel) | 1.3611076088861969e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[14] | black-box | 47.87265104717393 | 47.87 | 2.7e-3 (5.5e-5 rel) | 1.1873921343076808e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[13] | black-box | 177.9752433330007 | 178 | -2.5e-2 (-1.4e-4 rel) | 6.003940836470966e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[14] | black-box | 93609.35231989106 | 93610 | -6.5e-1 (-6.9e-6 rel) | 6.026860355797448e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[14] | black-box | 47.87265104717393 | 47.87 | 2.7e-3 (5.5e-5 rel) | 6.0854935796192024e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[14] | black-box | 0.4620085617412299 | 0.462 | 8.6e-6 (1.9e-5 rel) | 1.6079248231966247e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[14] | black-box | 182.28610974328146 | 182.3 | -1.4e-2 (-7.6e-5 rel) | 2.9684803946492546e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[15] | black-box | 81553.91744996842 | 81550 | 3.9e0 (4.8e-5 rel) | 5.184717463675211e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[15] | black-box | 38.92812863049771 | 38.93 | -1.9e-3 (-4.8e-5 rel) | 8.694812843756385e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[14] | black-box | 182.28610974328146 | 182.3 | -1.4e-2 (-7.6e-5 rel) | 6.0401425831583415e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[15] | black-box | 81553.91744996842 | 81550 | 3.9e0 (4.8e-5 rel) | 6.009774618232347e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[15] | black-box | 38.92812863049771 | 38.93 | -1.9e-3 (-4.8e-5 rel) | 6.043330678854477e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[15] | black-box | 1.8578271624968783 | 1.858 | -1.7e-4 (-9.3e-5 rel) | 1.6318708257561229e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[15] | black-box | 147.87515399846794 | 147.9 | -2.5e-2 (-1.7e-4 rel) | 2.1737037994536056e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[16] | black-box | 84585.77622755808 | 84590 | -4.2e0 (-5.0e-5 rel) | 1.5920922281611928e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[16] | black-box | 41.85834899123534 | 41.86 | -1.7e-3 (-3.9e-5 rel) | 2.1333139120250125e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[15] | black-box | 147.87515399846794 | 147.9 | -2.5e-2 (-1.7e-4 rel) | 6.036228365559045e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[16] | black-box | 84585.77622755808 | 84590 | -4.2e0 (-5.0e-5 rel) | 6.013346001847647e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[16] | black-box | 41.85834899123534 | 41.86 | -1.7e-3 (-3.9e-5 rel) | 6.0521961999548115e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[16] | black-box | 1.4798867481334155 | 1.48 | -1.1e-4 (-7.7e-5 rel) | 1.602538687950434e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[16] | black-box | 156.93352241608807 | 156.9 | 3.4e-2 (2.1e-4 rel) | 5.333285368661354e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[17] | black-box | 87823.22064865704 | 87820 | 3.2e0 (3.7e-5 rel) | 3.978029381860655e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[17] | black-box | 44.411923669611724 | 44.41 | 1.9e-3 (4.3e-5 rel) | 4.438278843153097e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[16] | black-box | 156.93352241608807 | 156.9 | 3.4e-2 (2.1e-4 rel) | 6.0372931366810614e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[17] | black-box | 87823.22064865704 | 87820 | 3.2e0 (3.7e-5 rel) | 6.017650330783423e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[17] | black-box | 44.411923669611724 | 44.41 | 1.9e-3 (4.3e-5 rel) | 6.062913023369271e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[17] | black-box | 1.2304401451688503 | 1.231 | -5.6e-4 (-4.5e-4 rel) | 1.6211157085607036e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[17] | black-box | 164.8321153785106 | 164.8 | 3.2e-2 (1.9e-4 rel) | 1.1095697696559583e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[18] | black-box | 91238.70440057227 | 91240 | -1.3e0 (-1.4e-5 rel) | 8.623471402100414e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[18] | black-box | 46.611486347054836 | 46.61 | 1.5e-3 (3.2e-5 rel) | 8.241872644775739e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[17] | black-box | 164.8321153785106 | 164.8 | 3.2e-2 (1.9e-4 rel) | 6.038341249974579e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[18] | black-box | 91238.70440057227 | 91240 | -1.3e0 (-1.4e-5 rel) | 6.022834808306203e0 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[18] | black-box | 46.611486347054836 | 46.61 | 1.5e-3 (3.2e-5 rel) | 6.075703964910355e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[18] | black-box | 1.0532398097931854 | 1.053 | 2.4e-4 (2.3e-4 rel) | 1.618062421701398e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[18] | black-box | 171.874562599091 | 171.9 | -2.5e-2 (-1.5e-4 rel) | 2.0604682200690925e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | h[19] | black-box | 93602.03306871993 | 93600 | 2.0e0 (2.2e-5 rel) | 1.3611076628861969e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | cp[19] | black-box | 47.89916439338516 | 47.9 | -8.4e-4 (-1.7e-5 rel) | 1.187392139707681e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[18] | black-box | 171.874562599091 | 171.9 | -2.5e-2 (-1.5e-4 rel) | 6.039408364709655e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | h[19] | black-box | 93602.03306871993 | 93600 | 2.0e0 (2.2e-5 rel) | 6.0026860355797446e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | cp[19] | black-box | 47.89916439338516 | 47.9 | -8.4e-4 (-1.7e-5 rel) | 6.00854935796192e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | density[19] | black-box | 0.9610589334847462 | 0.9612 | -1.4e-4 (-1.5e-4 rel) | 1.7648774904025034e-4 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, N2O) | s[19] | black-box | 176.18812506499359 | 176.2 | -1.2e-2 (-6.7e-5 rel) | 2.9684803946492546e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, N2O) | s[19] | black-box | 176.18812506499359 | 176.2 | -1.2e-2 (-6.7e-5 rel) | 6.0401425831583415e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | ds[0,1] | black-box | -9.018592051407495 | -9 | -1.9e-2 (2.1e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | ds[1,2] | black-box | -7.878164309466683 | -7.900000000000006 | 2.2e-2 (-2.8e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, N2O) | ds[2,3] | black-box | -7.03072571562214 | -7 | -3.1e-2 (4.4e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -7475,83 +7661,83 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, Propene) | ds[4,9] | black-box | 44.09503516878672 | 44.099999999999994 | -5.0e-3 (-1.1e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Propene) | ds[9,14] | black-box | 26.74513499159309 | 26.799999999999983 | -5.5e-2 (-2.0e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, Propene) | ds[14,19] | black-box | 6.112020491541472 | 6.100000000000023 | 1.2e-2 (2.0e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[0] | black-box | -895790.0135301938 | -895800 | 1.0e1 (-1.1e-5 rel) | 6.00673779496242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[0] | black-box | -895790.0135301938 | -895800 | 1.0e1 (-1.1e-5 rel) | 6.00673269341242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[0] | black-box | 85.86477959573433 | 85.86 | 4.8e-3 (5.6e-5 rel) | 6.374435689262768e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[0] | black-box | 0.00041158918833294957 | 0.0004116 | -1.1e-8 (-2.6e-5 rel) | 1.6706029702972017e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[0] | black-box | 285.7397781903085 | 285.7 | 4.0e-2 (1.4e-4 rel) | 6.111368176692221e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[1] | black-box | -888845.7785883953 | -888800 | -4.6e1 (5.2e-5 rel) | 6.009879855092743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[1] | black-box | -888845.7785883953 | -888800 | -4.6e1 (5.2e-5 rel) | 6.009874753542743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[1] | black-box | 98.98083984447891 | 98.98 | 8.4e-4 (8.5e-6 rel) | 6.4641516599099925e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[1] | black-box | 0.00032886293019391904 | 0.0003289 | -3.7e-8 (-1.1e-4 rel) | 1.6564171937093045e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[1] | black-box | 306.4603942987378 | 306.5 | -4.0e-2 (-1.3e-4 rel) | 6.120730947687609e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[2] | black-box | -880990.2632116172 | -881000 | 9.7e0 (-1.1e-5 rel) | 6.001371140086474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[2] | black-box | -880990.2632116172 | -881000 | 9.7e0 (-1.1e-5 rel) | 6.001370629931474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[2] | black-box | 110.20147999761886 | 110.2 | 1.5e-3 (1.3e-5 rel) | 6.055840067768915e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[2] | black-box | 0.00027382605937789254 | 0.0002738 | 2.6e-8 (9.5e-5 rel) | 1.646965727083027e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[2] | black-box | 325.6119347571698 | 325.6 | 1.2e-2 (3.7e-5 rel) | 6.13006113636699e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[3] | black-box | -872357.6966282194 | -872400 | 4.2e1 (-4.8e-5 rel) | 6.018268752733892e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[3] | black-box | -872357.6966282194 | -872400 | 4.2e1 (-4.8e-5 rel) | 6.0182636511838915e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[3] | black-box | 119.73612454066992 | 119.7 | 3.6e-2 (3.0e-4 rel) | 6.065780533145783e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[3] | black-box | 0.0002345696650422376 | 0.0002346 | -3.0e-8 (-1.3e-4 rel) | 1.6402416346737697e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[3] | black-box | 343.40364546735367 | 343.4 | 3.6e-3 (1.1e-5 rel) | 6.1394440595245806e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[4] | black-box | -866230.3069571637 | -866200 | -3.0e1 (3.5e-5 rel) | 6.021730291174805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[4] | black-box | -866230.3069571637 | -866200 | -3.0e1 (3.5e-5 rel) | 6.021725189624805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[4] | black-box | 125.2539588381449 | 125.3 | -4.6e-2 (-3.7e-4 rel) | 6.072725556243008e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[4] | black-box | 0.00021410644466262715 | 0.0002141 | 6.4e-9 (3.0e-5 rel) | 1.6367252087964794e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[4] | black-box | 354.5858826930157 | 354.6 | -1.4e-2 (-4.0e-5 rel) | 6.145758570341264e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[5] | black-box | -895792.7203953845 | -895800 | 7.3e0 (-8.1e-6 rel) | 6.00673779496242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[5] | black-box | -895792.7203953845 | -895800 | 7.3e0 (-8.1e-6 rel) | 6.00673269341242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[5] | black-box | 85.87878608106911 | 85.88 | -1.2e-3 (-1.4e-5 rel) | 6.374435689262768e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[5] | black-box | 0.08276044784241385 | 0.08276 | 4.5e-7 (5.4e-6 rel) | 1.741960685660749e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[5] | black-box | 241.63968499381608 | 241.6 | 4.0e-2 (1.6e-4 rel) | 6.111368176692221e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[6] | black-box | -888847.6672197569 | -888800 | -4.8e1 (5.4e-5 rel) | 6.009879855092743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[6] | black-box | -888847.6672197569 | -888800 | -4.8e1 (5.4e-5 rel) | 6.009874753542743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[6] | black-box | 98.98930586165037 | 98.99 | -6.9e-4 (-7.0e-6 rel) | 6.4641516599099925e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[6] | black-box | 0.06611393054608297 | 0.06612 | -6.1e-6 (-9.2e-5 rel) | 1.71341759951533e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[6] | black-box | 262.36277217620227 | 262.4 | -3.7e-2 (-1.4e-4 rel) | 6.120730947687609e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[7] | black-box | -880991.6359082154 | -881000 | 8.4e0 (-9.5e-6 rel) | 6.001371140086474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[7] | black-box | -880991.6359082154 | -881000 | 8.4e0 (-9.5e-6 rel) | 6.001370629931474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[7] | black-box | 110.20705286424135 | 110.2 | 7.1e-3 (6.4e-5 rel) | 6.055840067768915e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[7] | black-box | 0.055044594171331056 | 0.05505 | -5.4e-6 (-9.8e-5 rel) | 1.694428899777963e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[7] | black-box | 281.5155805819357 | 281.5 | 1.6e-2 (5.5e-5 rel) | 6.13006113636699e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[8] | black-box | -872358.7196833441 | -872400 | 4.1e1 (-4.7e-5 rel) | 6.018268752733892e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[8] | black-box | -872358.7196833441 | -872400 | 4.1e1 (-4.7e-5 rel) | 6.0182636511838915e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[8] | black-box | 119.74001444291338 | 119.7 | 4.0e-2 (3.3e-4 rel) | 6.065780533145783e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[8] | black-box | 0.04715109159564081 | 0.04715 | 1.1e-6 (2.3e-5 rel) | 1.680877795177674e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[8] | black-box | 299.30801602101525 | 299.3 | 8.0e-3 (2.7e-5 rel) | 6.1394440595245806e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[9] | black-box | -866231.1552736816 | -866200 | -3.1e1 (3.6e-5 rel) | 6.021730291174805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[9] | black-box | -866231.1552736816 | -866200 | -3.1e1 (3.6e-5 rel) | 6.021725189624805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[9] | black-box | 125.25709544968423 | 125.3 | -4.3e-2 (-3.4e-4 rel) | 6.072725556243008e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[9] | black-box | 0.04303695118095193 | 0.04304 | -3.0e-6 (-7.1e-5 rel) | 1.6738277901261317e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[9] | black-box | 310.4905727692419 | 310.5 | -9.4e-3 (-3.0e-5 rel) | 6.145758570341264e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[10] | black-box | -895858.1864879351 | -895900 | 4.2e1 (-4.7e-5 rel) | 6.00673779496242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[10] | black-box | -895858.1864879351 | -895900 | 4.2e1 (-4.7e-5 rel) | 6.00673269341242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[10] | black-box | 86.2233000446247 | 86.22 | 3.3e-3 (3.8e-5 rel) | 6.374435689262768e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[10] | black-box | 2.077952898289294 | 2.078 | -4.7e-5 (-2.3e-5 rel) | 1.6356445510878489e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[10] | black-box | 214.77172556151743 | 214.8 | -2.8e-2 (-1.3e-4 rel) | 6.111368176692221e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[11] | black-box | -888893.143928536 | -888900 | 6.9e0 (-7.7e-6 rel) | 6.009879855092743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[11] | black-box | -888893.143928536 | -888900 | 6.9e0 (-7.7e-6 rel) | 6.009874753542743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[11] | black-box | 99.1948751009216 | 99.19 | 4.9e-3 (4.9e-5 rel) | 6.4641516599099925e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[11] | black-box | 1.652459307343797 | 1.652 | 4.6e-4 (2.8e-4 rel) | 1.6283372465818705e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[11] | black-box | 235.55519533955118 | 235.6 | -4.5e-2 (-1.9e-4 rel) | 6.120730947687609e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[12] | black-box | -881024.6233549962 | -881000 | -2.5e1 (2.8e-5 rel) | 6.001371140086474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[12] | black-box | -881024.6233549962 | -881000 | -2.5e1 (2.8e-5 rel) | 6.001370629931474e2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[12] | black-box | 110.34157982754097 | 110.3 | 4.2e-2 (3.8e-4 rel) | 6.055840067768915e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[12] | black-box | 1.372869107469817 | 1.373 | -1.3e-4 (-9.5e-5 rel) | 1.623551476729363e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[12] | black-box | 254.73869975485766 | 254.7 | 3.9e-2 (1.5e-4 rel) | 6.13006113636699e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[13] | black-box | -872383.2800139698 | -872400 | 1.7e1 (-1.9e-5 rel) | 6.018268752733892e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[13] | black-box | -872383.2800139698 | -872400 | 1.7e1 (-1.9e-5 rel) | 6.0182636511838915e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[13] | black-box | 119.83363676114982 | 119.8 | 3.4e-2 (2.8e-4 rel) | 6.065780533145783e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[13] | black-box | 1.1746937708659968 | 1.175 | -3.1e-4 (-2.6e-4 rel) | 1.6201551239308097e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[13] | black-box | 272.5486033957037 | 272.5 | 4.9e-2 (1.8e-4 rel) | 6.1394440595245806e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[14] | black-box | -866251.5125265593 | -866300 | 4.8e1 (-5.6e-5 rel) | 6.021730291174805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[14] | black-box | -866251.5125265593 | -866300 | 4.8e1 (-5.6e-5 rel) | 6.021725189624805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[14] | black-box | 125.33249910779735 | 125.3 | 3.2e-2 (2.6e-4 rel) | 6.072725556243008e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[14] | black-box | 1.0717133658682099 | 1.072 | -2.9e-4 (-2.7e-4 rel) | 1.6183883343436833e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[14] | black-box | 283.73884585326863 | 283.7 | 3.9e-2 (1.4e-4 rel) | 6.145758570341264e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[15] | black-box | -895933.0119173267 | -895900 | -3.3e1 (3.7e-5 rel) | 6.00673779496242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[15] | black-box | -895933.0119173267 | -895900 | -3.3e1 (3.7e-5 rel) | 6.00673269341242e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[15] | black-box | 86.63110849720145 | 86.63 | 1.1e-3 (1.3e-5 rel) | 6.374435689262768e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[15] | black-box | 4.3668001354058035 | 4.367 | -2.0e-4 (-4.6e-5 rel) | 1.674908447834762e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[15] | black-box | 208.51814841655053 | 208.5 | 1.8e-2 (8.7e-5 rel) | 6.111368176692221e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[16] | black-box | -888944.643725019 | -888900 | -4.5e1 (5.0e-5 rel) | 6.009879855092743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[16] | black-box | -888944.643725019 | -888900 | -4.5e1 (5.0e-5 rel) | 6.009874753542743e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[16] | black-box | 99.43170723970061 | 99.43 | 1.7e-3 (1.7e-5 rel) | 6.4641516599099925e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[16] | black-box | 3.4542363794188975 | 3.455 | -7.6e-4 (-2.2e-4 rel) | 1.6592646410050612e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[16] | black-box | 229.37211418666232 | 229.4 | -2.8e-2 (-1.2e-4 rel) | 6.120730947687609e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[17] | black-box | -881061.8257794171 | -881100 | 3.8e1 (-4.3e-5 rel) | 6.013711400864737e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[17] | black-box | -881061.8257794171 | -881100 | 3.8e1 (-4.3e-5 rel) | 6.0137062993147374e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[17] | black-box | 110.49469803725813 | 110.5 | -5.3e-3 (-4.8e-5 rel) | 6.055840067768915e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[17] | black-box | 2.8628210939239347 | 2.863 | -1.8e-4 (-6.2e-5 rel) | 1.6491098892033255e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[17] | black-box | 248.59076504496443 | 248.6 | -9.2e-3 (-3.7e-5 rel) | 6.13006113636699e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[18] | black-box | -872410.9212120821 | -872400 | -1.1e1 (1.3e-5 rel) | 6.018268752733892e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[18] | black-box | -872410.9212120821 | -872400 | -1.1e1 (1.3e-5 rel) | 6.0182636511838915e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[18] | black-box | 119.93955069435131 | 119.9 | 4.0e-2 (3.3e-4 rel) | 6.065780533145783e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[18] | black-box | 2.446494255953683 | 2.447 | -5.1e-4 (-2.1e-4 rel) | 1.641974117666971e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[18] | black-box | 266.42048928610467 | 266.4 | 2.0e-2 (7.7e-5 rel) | 6.1394440595245806e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, R134a) | h[19] | black-box | -866274.4046839378 | -866300 | 2.6e1 (-3.0e-5 rel) | 6.021730291174805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, R134a) | h[19] | black-box | -866274.4046839378 | -866300 | 2.6e1 (-3.0e-5 rel) | 6.021725189624805e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | cp[19] | black-box | 125.41759858867856 | 125.4 | 1.8e-2 (1.4e-4 rel) | 6.072725556243008e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | density[19] | black-box | 2.2308861388996912 | 2.231 | -1.1e-4 (-5.1e-5 rel) | 1.6382690055230947e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, R134a) | s[19] | black-box | 277.61941595379636 | 277.6 | 1.9e-2 (7.0e-5 rel) | 6.145758570341264e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
@@ -7875,78 +8061,78 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V038 (run 1, SULFOLANE) | ds[3,6] | black-box | 44.101784254216426 | 44.10000000000002 | 1.8e-3 (4.0e-5 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, SULFOLANE) | ds[6,11] | black-box | 26.909502702832327 | 26.90000000000001 | 9.5e-3 (3.5e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, SULFOLANE) | ds[11,16] | black-box | 6.302647874118634 | 6.299999999999983 | 2.6e-3 (4.2e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[0] | black-box | -798635.9414061042 | -799700 | 1.1e3 (-1.3e-3 rel) | 1.7749396866423124e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[0] | black-box | 312.2888640047431 | 314.5 | -2.2e0 (-7.0e-3 rel) | 2.974584136025202e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[0] | black-box | -798635.9414061042 | -799700 | 1.1e3 (-1.3e-3 rel) | 6.007398383077826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[0] | black-box | 312.2888640047431 | 314.5 | -2.2e0 (-7.0e-3 rel) | 6.0455237353815e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[0] | black-box | 1121.5818883299578 | 1119 | 2.6e0 (2.3e-3 rel) | 1.6191945393009155e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[0] | black-box | 145.8057106443723 | 144 | 1.8e0 (1.3e-2 rel) | 7.443149619322788e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[1] | black-box | -681689.542421122 | -681700 | 1.0e1 (-1.5e-5 rel) | 1.3603087945807314e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[1] | black-box | 349.5918198085945 | 349.6 | -8.2e-3 (-2.3e-5 rel) | 1.5170147426603856e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[0] | black-box | 145.8057106443723 | 144 | 1.8e0 (1.3e-2 rel) | 6.012413540762228e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[1] | black-box | -681689.542421122 | -681700 | 1.0e1 (-1.5e-5 rel) | 6.015916344747551e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[1] | black-box | 349.5918198085945 | 349.6 | -8.2e-3 (-2.3e-5 rel) | 6.068049086881499e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[1] | black-box | 0.00040302166752071724 | 0.000403 | 2.2e-8 (5.4e-5 rel) | 1.6069127786758436e-6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[1] | black-box | 482.686537163248 | 482.7 | -1.3e-2 (-2.8e-5 rel) | 3.794800891628406e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[2] | black-box | -653208.137997482 | -653200 | -8.1e0 (1.2e-5 rel) | 2.9478978029337325e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[2] | black-box | 409.9123102760741 | 409.9 | 1.2e-2 (3.0e-5 rel) | 2.8163706615327537e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[1] | black-box | 482.686537163248 | 482.7 | -1.3e-2 (-2.8e-5 rel) | 6.146966751968267e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[2] | black-box | -653208.137997482 | -653200 | -8.1e0 (1.2e-5 rel) | 6.021442376604288e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[2] | black-box | 409.9123102760741 | 409.9 | 1.2e-2 (3.0e-5 rel) | 6.0793117626315e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[2] | black-box | 0.0003452418672392293 | 0.0003452 | 4.2e-8 (1.2e-4 rel) | 1.659213181114174e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[2] | black-box | 541.3291446902767 | 541.3 | 2.9e-2 (5.4e-5 rel) | 7.044525615262864e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[3] | black-box | -631707.1802518573 | -631700 | -7.2e0 (1.1e-5 rel) | 4.65211244605353e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[3] | black-box | 450.12600278386213 | 450.1 | 2.6e-2 (5.8e-5 rel) | 4.056953870125644e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[2] | black-box | 541.3291446902767 | 541.3 | 2.9e-2 (5.4e-5 rel) | 6.158345613655518e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[3] | black-box | -631707.1802518573 | -631700 | -7.2e0 (1.1e-5 rel) | 6.025595675998363e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[3] | black-box | 450.12600278386213 | 450.1 | 2.6e-2 (5.8e-5 rel) | 6.0868202131315e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[3] | black-box | 0.00031512328574851697 | 0.0003151 | 2.3e-8 (7.4e-5 rel) | 1.6540500387284945e-7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[3] | black-box | 580.5530457216338 | 580.6 | -4.7e-2 (-8.1e-5 rel) | 1.014711553188878e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[4] | black-box | -798635.3184095974 | -799700 | 1.1e3 (-1.3e-3 rel) | 1.7749396866423124e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[4] | black-box | 312.28845992140583 | 314.2 | -1.9e0 (-6.1e-3 rel) | 2.974584136025202e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[3] | black-box | 580.5530457216338 | 580.6 | -4.7e-2 (-8.1e-5 rel) | 6.165922600715584e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[4] | black-box | -798635.3184095974 | -799700 | 1.1e3 (-1.3e-3 rel) | 6.007398383077826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[4] | black-box | 312.28845992140583 | 314.2 | -1.9e0 (-6.1e-3 rel) | 6.0455237353815e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[4] | black-box | 1121.5818883299578 | 1119 | 2.6e0 (2.3e-3 rel) | 1.6191945393009155e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[4] | black-box | 145.80541141845094 | 143.8 | 2.0e0 (1.4e-2 rel) | 7.443144219322789e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[5] | black-box | -681718.0440938595 | -681700 | -1.8e1 (2.6e-5 rel) | 1.3603087945807314e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[5] | black-box | 349.6928203217806 | 349.7 | -7.2e-3 (-2.1e-5 rel) | 1.5170147426603856e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[4] | black-box | 145.80541141845094 | 143.8 | 2.0e0 (1.4e-2 rel) | 6.124135407622281e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[5] | black-box | -681718.0440938595 | -681700 | -1.8e1 (2.6e-5 rel) | 6.015916344747551e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[5] | black-box | 349.6928203217806 | 349.7 | -7.2e-3 (-2.1e-5 rel) | 6.068049086881499e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[5] | black-box | 0.0812196723609084 | 0.08122 | -3.3e-7 (-4.0e-6 rel) | 1.7393190779285406e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[5] | black-box | 438.5505184563038 | 438.6 | -4.9e-2 (-1.1e-4 rel) | 3.794800891628406e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[6] | black-box | -653230.285433278 | -653200 | -3.0e1 (4.6e-5 rel) | 2.9478978029337325e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[6] | black-box | 409.98324346292577 | 410 | -1.7e-2 (-4.1e-5 rel) | 2.816370715532754e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[5] | black-box | 438.5505184563038 | 438.6 | -4.9e-2 (-1.1e-4 rel) | 6.146966751968267e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[6] | black-box | -653230.285433278 | -653200 | -3.0e1 (4.6e-5 rel) | 6.021442376604288e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[6] | black-box | 409.98324346292577 | 410 | -1.7e-2 (-4.1e-5 rel) | 6.007931176263149e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[6] | black-box | 0.06950752108142653 | 0.06951 | -2.5e-6 (-3.6e-5 rel) | 1.7192325671855807e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[6] | black-box | 497.20629586683236 | 497.2 | 6.3e-3 (1.3e-5 rel) | 7.044525615262864e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[7] | black-box | -631726.133996861 | -631700 | -2.6e1 (4.1e-5 rel) | 4.65211244605353e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[7] | black-box | 450.18347598508205 | 450.2 | -1.7e-2 (-3.7e-5 rel) | 4.056953870125644e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[6] | black-box | 497.20629586683236 | 497.2 | 6.3e-3 (1.3e-5 rel) | 6.158345613655518e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[7] | black-box | -631726.133996861 | -631700 | -2.6e1 (4.1e-5 rel) | 6.025595675998363e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[7] | black-box | 450.18347598508205 | 450.2 | -1.7e-2 (-3.7e-5 rel) | 6.0868202131315e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[7] | black-box | 0.0634175446680465 | 0.06342 | -2.5e-6 (-3.9e-5 rel) | 1.7087862093354847e-5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[7] | black-box | 536.4360365862059 | 536.4 | 3.6e-2 (6.7e-5 rel) | 1.014711553188878e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[8] | black-box | -798620.3658584327 | -799700 | 1.1e3 (-1.4e-3 rel) | 1.7749396866423124e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[8] | black-box | 312.27877090432116 | 314.2 | -1.9e0 (-6.1e-3 rel) | 2.974584136025202e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[7] | black-box | 536.4360365862059 | 536.4 | 3.6e-2 (6.7e-5 rel) | 6.165922600715584e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[8] | black-box | -798620.3658584327 | -799700 | 1.1e3 (-1.4e-3 rel) | 6.007398383077826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[8] | black-box | 312.27877090432116 | 314.2 | -1.9e0 (-6.1e-3 rel) | 6.0455237353815e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[8] | black-box | 1121.5818883299578 | 1119 | 2.6e0 (2.3e-3 rel) | 1.6191945393009155e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[8] | black-box | 145.79823326051843 | 143.8 | 2.0e0 (1.4e-2 rel) | 7.443144219322789e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[9] | black-box | -773085.9243223364 | -774000 | 9.1e2 (-1.2e-3 rel) | 5.446699864774163e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[9] | black-box | 369.3052036175714 | 371.1 | -1.8e0 (-4.8e-3 rel) | 7.294341179173751e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[8] | black-box | 145.79823326051843 | 143.8 | 2.0e0 (1.4e-2 rel) | 6.124135407622281e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[9] | black-box | -773085.9243223364 | -774000 | 9.1e2 (-1.2e-3 rel) | 6.001123501357206e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[9] | black-box | 369.3052036175714 | 371.1 | -1.8e0 (-4.8e-3 rel) | 6.0567864111315e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[9] | black-box | 1064.5879299126366 | 1059 | 5.6e0 (5.3e-3 rel) | 1.6181653414831725e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[9] | black-box | 221.95277462575464 | 220.4 | 1.6e0 (7.0e-3 rel) | 1.8248935894529433e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[10] | black-box | -743125.8876094095 | -743900 | 7.7e2 (-1.0e-3 rel) | 1.3603087945807314e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[10] | black-box | 430.34024566891856 | 432 | -1.7e0 (-3.8e-3 rel) | 1.5170147966603857e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[9] | black-box | 221.95277462575464 | 220.4 | 1.6e0 (7.0e-3 rel) | 6.1355665608137905e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[10] | black-box | -743125.8876094095 | -743900 | 7.7e2 (-1.0e-3 rel) | 6.015916344747551e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[10] | black-box | 430.34024566891856 | 432 | -1.7e0 (-3.8e-3 rel) | 6.00680490868815e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[10] | black-box | 1002.0101616735693 | 993.9 | 8.1e0 (8.2e-3 rel) | 1.7704866185092055e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[10] | black-box | 294.94380852343465 | 293.7 | 1.2e0 (4.2e-3 rel) | 3.794800891628406e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[11] | black-box | -708400.9628761176 | -709100 | 7.0e2 (-9.9e-4 rel) | 2.9478978029337325e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[11] | black-box | 496.8788666007953 | 498.5 | -1.6e0 (-3.3e-3 rel) | 2.8163706615327537e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[10] | black-box | 294.94380852343465 | 293.7 | 1.2e0 (4.2e-3 rel) | 6.146966751968267e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[11] | black-box | -708400.9628761176 | -709100 | 7.0e2 (-9.9e-4 rel) | 6.021442376604288e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[11] | black-box | 496.8788666007953 | 498.5 | -1.6e0 (-3.3e-3 rel) | 6.0793117626315e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[11] | black-box | 930.4350865812407 | 919.7 | 1.1e1 (1.2e-2 rel) | 1.7577588721631113e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[11] | black-box | 366.45593032518036 | 365.4 | 1.1e0 (2.9e-3 rel) | 7.044525615262864e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[12] | black-box | -632193.3966486149 | -632200 | 6.6e0 (-1.0e-5 rel) | 4.65211244605353e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[12] | black-box | 451.68434454094114 | 451.7 | -1.6e-2 (-3.5e-5 rel) | 4.056953870125644e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[11] | black-box | 366.45593032518036 | 365.4 | 1.1e0 (2.9e-3 rel) | 6.158345613655518e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[12] | black-box | -632193.3966486149 | -632200 | 6.6e0 (-1.0e-5 rel) | 6.025595675998363e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[12] | black-box | 451.68434454094114 | 451.7 | -1.6e-2 (-3.5e-5 rel) | 6.0868202131315e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[12] | black-box | 1.6269459845906624 | 1.627 | -5.4e-5 (-3.3e-5 rel) | 1.6279084141578104e-3 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[12] | black-box | 509.14479829600594 | 509.1 | 4.5e-2 (8.8e-5 rel) | 1.014711553188878e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[13] | black-box | -798603.545898771 | -799700 | 1.1e3 (-1.4e-3 rel) | 1.7749396866423124e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[13] | black-box | 312.26789334785457 | 314.2 | -1.9e0 (-6.1e-3 rel) | 2.974584136025202e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[12] | black-box | 509.14479829600594 | 509.1 | 4.5e-2 (8.8e-5 rel) | 6.165922600715584e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[13] | black-box | -798603.545898771 | -799700 | 1.1e3 (-1.4e-3 rel) | 6.007398383077826e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[13] | black-box | 312.26789334785457 | 314.2 | -1.9e0 (-6.1e-3 rel) | 6.0455237353815e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[13] | black-box | 1121.5818883299578 | 1119 | 2.6e0 (2.3e-3 rel) | 1.6191945393009155e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[13] | black-box | 145.79016680774225 | 143.8 | 2.0e0 (1.4e-2 rel) | 7.443144219322789e5 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[14] | black-box | -773070.2716730587 | -774000 | 9.3e2 (-1.2e-3 rel) | 5.446699864774163e8 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[14] | black-box | 369.28363103092533 | 371.1 | -1.8e0 (-4.9e-3 rel) | 7.294341179173751e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[13] | black-box | 145.79016680774225 | 143.8 | 2.0e0 (1.4e-2 rel) | 6.124135407622281e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[14] | black-box | -773070.2716730587 | -774000 | 9.3e2 (-1.2e-3 rel) | 6.001123501357206e2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[14] | black-box | 369.28363103092533 | 371.1 | -1.8e0 (-4.9e-3 rel) | 6.0567864111315e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[14] | black-box | 1064.5879299126366 | 1059 | 5.6e0 (5.3e-3 rel) | 1.6181653414831725e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[14] | black-box | 221.94125992448892 | 220.3 | 1.6e0 (7.5e-3 rel) | 1.8248935894529433e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[15] | black-box | -743112.6329816362 | -743900 | 7.9e2 (-1.1e-3 rel) | 1.3603087945807314e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[15] | black-box | 430.29425091012695 | 432 | -1.7e0 (-3.9e-3 rel) | 1.5170147966603857e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[14] | black-box | 221.94125992448892 | 220.3 | 1.6e0 (7.5e-3 rel) | 6.1355665608137905e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[15] | black-box | -743112.6329816362 | -743900 | 7.9e2 (-1.1e-3 rel) | 6.015916344747551e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[15] | black-box | 430.29425091012695 | 432 | -1.7e0 (-3.9e-3 rel) | 6.00680490868815e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[15] | black-box | 1002.0101616735693 | 994.1 | 7.9e0 (8.0e-3 rel) | 1.77052092510313e-1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[15] | black-box | 294.92650467533747 | 293.6 | 1.3e0 (4.5e-3 rel) | 3.794800891628406e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[16] | black-box | -708393.2549656283 | -709100 | 7.1e2 (-1.0e-3 rel) | 2.9478978029337325e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[16] | black-box | 496.76363177308457 | 498.4 | -1.6e0 (-3.3e-3 rel) | 2.8163706615327537e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[15] | black-box | 294.92650467533747 | 293.6 | 1.3e0 (4.5e-3 rel) | 6.146966751968267e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[16] | black-box | -708393.2549656283 | -709100 | 7.1e2 (-1.0e-3 rel) | 6.021442376604288e1 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[16] | black-box | 496.76363177308457 | 498.4 | -1.6e0 (-3.3e-3 rel) | 6.0793117626315e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[16] | black-box | 930.4350865812407 | 920 | 1.0e1 (1.1e-2 rel) | 1.6157810332054e0 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[16] | black-box | 366.4273158398851 | 365.4 | 1.0e0 (2.8e-3 rel) | 7.044525615262864e6 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | h[17] | black-box | -632751.04505161 | -632800 | 4.9e1 (-7.7e-5 rel) | 4.65211244605353e9 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | cp[17] | black-box | 453.7155108775938 | 453.8 | -8.4e-2 (-1.9e-4 rel) | 4.056953870125644e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[16] | black-box | 366.4273158398851 | 365.4 | 1.0e0 (2.8e-3 rel) | 6.158345613655518e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | h[17] | black-box | -632751.04505161 | -632800 | 4.9e1 (-7.7e-5 rel) | 6.025595675998363e1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | cp[17] | black-box | 453.7155108775938 | 453.8 | -8.4e-2 (-1.9e-4 rel) | 6.0868202131315e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | density[17] | black-box | 3.5128612323966104 | 3.515 | -2.1e-3 (-6.1e-4 rel) | 1.6602938388228048e-3 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
-| V038 (run 1, TEGlycol) | s[17] | black-box | 502.36967025753523 | 502.4 | -3.0e-2 (-6.0e-5 rel) | 1.014711553188878e7 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
+| V038 (run 1, TEGlycol) | s[17] | black-box | 502.36967025753523 | 502.4 | -3.0e-2 (-6.0e-5 rel) | 6.165922600715584e-2 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | ds[1,2] | black-box | -58.64260752702876 | -58.599999999999966 | -4.3e-2 (7.3e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | ds[2,3] | black-box | -39.22390103135706 | -39.30000000000007 | 7.6e-2 (-1.9e-3 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |
 | V038 (run 1, TEGlycol) | ds[5,6] | black-box | -58.65577741052857 | -58.599999999999966 | -5.6e-2 (9.5e-4 rel) | 1.1e-1 abs | pass | HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9) |

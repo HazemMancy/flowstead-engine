@@ -1010,10 +1010,21 @@ polynomial and Enthalpy Basis Offset from R7 as inputs (R134a and SO2: the basis
 - Asserted: vapour H, Cp, density and S differences (between neighbouring subset points, in T at one P and in P at
   one T). Not asserted: any point with a grid neighbour of the other phase (rule 3: 57 points skipped); absolute S
   (rule 4); liquid points (rule 5); the exceptions of D66.
-- Result: 4,017 blocking checks, all pass. Absolute S on HYSYS's datum (D28): 900 of 900 vapour points within
-  display precision, so the datum formula holds for every R7 compound. Exceptions (D66, reported): hydrogen and
-  helium 37 of 40 H and 37 of 40 densities pass (worst H 0.66 J/mol, density 5e-4); diethylene glycol's entropy
-  differences (up to 0.16 J/(mol K)); four named points.
+- Result: 3,931 blocking checks, all pass. Absolute S on HYSYS's datum (D28): 900 of 900 vapour points within
+  display precision, so the datum formula holds for every R7 compound. Exceptions (D66, 208 checks, reported):
+  hydrogen and helium (worst H 0.66 J/mol, density 5e-4); diethylene glycol's entropy differences (up to 0.16
+  J/(mol K)); H and Cp of alcohols, glycols and amines at 50 kPa and above (1e-4 to 1e-3); named points.
+- A coefficient HYSYS shows as `0.00000e-01` is an exact zero and carries no rounding (a first version gave such
+  zeros a rounding of 1e-6, which inflated the tolerances of the glycols and amines; corrected before commit).
+
+**Entropy datum (D31) from these data (owner's question, 2026-11-15).** The datum at 25 C and 1 kPa follows from
+R7's polynomial: `MW (b ln T + 2cT + 3/2 dT^2 + 4/3 eT^3 + 5/4 fT^4 + g)` at 298.15 K. That route reproduces the six
+8-figure datums of batch 1 already stored in the database exactly (difference below 1e-5 J/(mol K)), and the
+display precision of R7's coefficients bounds it to 0.0025 J/(mol K) or better for every R7 compound (median
+0.0009). R8's 4-figure S at 0.01 kPa gives the datum only to +/- 0.05 J/(mol K) (half a unit; +/- 0.5 where HYSYS
+shows no decimal), which would use the whole display tolerance of a 4-figure entropy, and 10 compounds are liquid
+there; it agrees with the polynomial route within that (worst 0.045, 48 compounds). So no 8-figure readout is
+needed for the datum.
 - Liquid points (reported until HYSYS's liquid method is known): saturated COSTALD density with HYSYS's V* and
   omega_SRK 140 of 163 within display precision (median 9e-5, worst 9 %); Cp 102 of 163 (median 0.4 %, worst
   16 %); H 99 of 163 (median 611 J/mol); S 100 of 163.

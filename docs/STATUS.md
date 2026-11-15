@@ -6,8 +6,10 @@ Update it at the end of every session.
 ## Now
 
 - **R8 (2026-11-15, [Opus]; D66, VALIDATION 8.9):** stored (subset of 1,160 points; full grid checksum recorded).
-  V038 run 1, HYSYS's constants: 4,017 asserted vapour checks pass; absolute S on HYSYS's datum 900 of 900.
-  Reported for rulings: hydrogen and helium departures, diethylene glycol entropy, four points; run 2 (database
+  V038 run 1, HYSYS's constants: 3,931 asserted vapour checks pass; absolute S on HYSYS's datum 900 of 900.
+  Reported for rulings: hydrogen and helium departures, polar compounds' H and Cp above 50 kPa, diethylene
+  glycol entropy, named points; the D31 datum follows from R7's polynomial to 0.0025 J/(mol K), no 8-figure
+  readout needed; run 2 (database
   basis) far off because HYSYS's Hf and datum are entered only for batch 1 compounds; liquid points reported.
 - **Same session, after PR #9 opened (2026-11-15, [Opus]):** D63 k_ij entered (`fs_thermo::kij`; Chueh-Prausnitz
   n = 1 reproduces all 66 R9 hydrocarbon pairs; Nishiumi for N2/CO2/H2S pairs; `solve` uses them): benchmark 03
@@ -70,8 +72,8 @@ Update it at the end of every session.
   corrected against the paper), `Prop`, the 4.1 reporting rules, overall properties of 4.2. Before it, M2-4 (D49): COSTALD (saturated and compressed), Rackett (pure), Peneloux
   shift, D9 blend; constants checked against Hankinson-Thomson 1979, Thomson 1982, Peneloux 1982 in the owner's
   folder. Earlier the same day: M2-3 (D46), D47, D48.
-- **Passing:** `validation/REPORT.md`: 175 case files, 7502 checks, 7150 pass, 0 blocking failures, 0 not run
-  (V038 adds 114 files, 5,916 checks, 4,017 blocking).
+- **Passing:** `validation/REPORT.md`: 175 case files, 7502 checks, 6964 pass, 0 blocking failures, 0 not run
+  (V038 adds 114 files, 5,916 checks, 3,931 blocking).
   M3-7 (D64): V024 run 1 26 checks, 24 blocking pass (the two compressed-COSTALD checks are non-blocking, below);
   `fs_flash::stream_props` 5 tests; `fs-api` 5 tests incl. benchmarks 01, 03, 05 and same bytes twice.
   M3-3 (D61): V023 vapour fraction 0.9442913843 (PR), 0.9430299887 (SRK), V025 0.3135562462, all to 1e-8; V021
@@ -292,4 +294,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | Owner's rulings on D63 recorded (Chueh-Prausnitz n = 1, Nishiumi 1988, Gao option, no PPR78). |
 | 2026-11-15 | [Opus] | PR #8 merged. M3-7 (D64): stream properties, V024 run 1 complete, run 2 reported, minimal api.solve, benchmarks 01, 03; 05 waits for M3-6. |
 | 2026-11-15 | [Opus] | D63 k_ij entered; benchmark 03 0.94610. D65: Chueh-Prausnitz 1969 built; V024 decides Ps (bubble pressure), not the mixture rule: owner asked. |
-| 2026-11-15 | [Opus] | R8 stored and tested (V038, D66): 4,017 vapour checks pass with HYSYS's constants; findings reported. |
+| 2026-11-15 | [Opus] | R8 stored and tested (V038, D66): 3,931 vapour checks pass with HYSYS's constants; findings reported. |

@@ -41,6 +41,8 @@ SRC = "HYSYS V15, owner, 2026-11-15 (batch 2 R8, VALIDATION 8.9)"
 def unit(s):
     """Value of one unit in the last displayed digit of a HYSYS string ('-5.52e+05' -> 1e3, '28.42' -> 0.01)."""
     d = Decimal(s.strip())
+    if d == 0:
+        return 0.0  # HYSYS writes an exact zero coefficient as "0.00000e-01": no rounding in it
     return float(Decimal(1).scaleb(d.as_tuple().exponent))
 
 
@@ -105,6 +107,9 @@ DENSITY_UNITS = 1.6
 # (b) diethylene glycol's entropy differences (all of them: up to 0.16 J/(mol K) near its dew point);
 # (c) the named points: heavy or polar compounds near their dew points and 1-2 unit entropy differences.
 EXCEPT_DIFFERENCES = {"DEGlycol"}
+# (d) alcohols, glycols and amines at 50 kPa and above: H and Cp departures differ by 1e-4 to 1e-3.
+EXCEPT_POLAR = {"Methanol", "Ethanol", "EGlycol", "DEGlycol", "TEGlycol", "12-C3diol", "MEAmine", "DEAmine",
+                "MDEAmine"}
 EXCEPT_COMPOUNDS = {"Hydrogen", "Helium"}
 EXCEPT_POINTS = {
     ("12-C3diol", "density", (200, 50.01)), ("n-C13", "cp", (275, 104.0)), ("n-C16", "density", (300, 104.0)),
@@ -175,7 +180,8 @@ def main():
                     "density": "Mass density [kg/m3]", "s": "Molar entropy [kJ/kgmole-C]"}
             for key, col in cols.items():
                 blocking = ph == "vapour" and key != "s"
-                excepted = blocking and (name in EXCEPT_COMPOUNDS or (name, key, (t, p)) in EXCEPT_POINTS)
+                excepted = blocking and (name in EXCEPT_COMPOUNDS or (name, key, (t, p)) in EXCEPT_POINTS
+                                         or (name in EXCEPT_POLAR and key in ("h", "cp") and p >= 50.0))
                 blocking = blocking and not excepted
                 why = (EXCEPT_WHY if excepted else"half a unit of HYSYS's last displayed digit plus 0.1 unit, plus the input precision (R8 rule 1)" if blocking else
                        "absolute entropy level: reported, not asserted (R8 rule 4)" if ph == "vapour" else

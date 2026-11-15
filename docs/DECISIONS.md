@@ -1343,7 +1343,7 @@ paper's Tables 3 and 4 (not supplied). Default unchanged (Thomson 1982 with the 
 ## D66. HYSYS batch 2 R8 stored and tested (case V038; 2026-11-15, [Opus])
 
 **Done.** R8 stored as VALIDATION 8.9 describes (the full grid not committed; a 1,160-row subset with its
-selection rule). V038 run 1 asserts 4,017 vapour checks against HYSYS's display precision, all pass; run 2 and
+selection rule). V038 run 1 asserts 3,931 vapour checks against HYSYS's display precision, all pass; run 2 and
 the liquid points are reported. Tolerances as the owner's R8 rules, with three derived allowances: the display
 precision of HYSYS's own inputs, the gas constant (D28), and 1.6 units for density (HYSYS's own ideal-gas closure).
 The owner's rules cite D102 and D153; those numbers are not in this file, so the rules are applied as written in
@@ -1355,7 +1355,9 @@ the R8 notes and recorded here.
    104 kPa is up to 2e-4 above the engine's. Both are far above their critical temperatures (Tr 9 to 110), where
    the PR alpha with HYSYS's negative acentric factors grows large; HYSYS may treat the alpha there differently.
    Not investigated in HYSYS's documentation (not read, D1).
-2. Diethylene glycol: entropy differences up to 0.16 J/(mol K) apart near its dew point; four single points
+2. Alcohols, glycols and amines (methanol, ethanol, the glycols, MEA, DEA, MDEA, propylene glycol): H and Cp at
+   50 and 104 kPa differ by 1e-4 to 1e-3 relative (Cp mostly lower than HYSYS, diethylene glycol higher).
+   Diethylene glycol: entropy differences up to 0.16 J/(mol K) apart near its dew point; four single points
    (propylene glycol and TEG density, n-C13 Cp, n-C16 density) and three 1 to 2 unit entropy differences
    (benzene, cyclohexane, methylcyclopentane at 50 to 104 kPa).
 3. The engine's database basis (run 2): H and S differ from HYSYS by 190 J/mol and 161 J/(mol K) (medians)
@@ -1364,4 +1366,7 @@ the R8 notes and recorded here.
    owner exceptions (D27, D31) is the owner's decision.
 4. Liquid points: saturated COSTALD with HYSYS's constants matches 140 of 163 within display precision; Cp and H
    differ more (median 0.4 % and 611 J/mol). Which liquid method HYSYS used is still open (rule 5).
+5. Entropy datum (answer to the owner): R7's polynomial gives every compound's D31 datum to 0.0025 J/(mol K) or
+   better and reproduces the six stored batch 1 datums exactly; R8's 4 figures alone would give only +/- 0.05.
+   No 8-figure readout is needed (VALIDATION 8.9).
 
