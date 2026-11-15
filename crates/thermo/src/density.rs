@@ -21,7 +21,7 @@
 //!   ed., CRC Press, 2024, section 4.5 (p. 108 to 111): SRK shift Eq. 4.46 (= [P82] Eq. 8), Z_RA Eq. 4.47,
 //!   Peng-Robinson shift Eq. 4.49. Owner's transcription of 2026-11-14 (D51); for nonhydrocarbons and
 //!   hydrocarbons lighter than C7. Section 5.1.2 (p. 129 to 130; owner's screenshots, 2026-11-15, D69): C7+
-//!   shift Eq. 5.6 (c from M / rho and V_EOS at 15 C, atmospheric pressure; sign convention open, D69), the temperature-dependent form Eq. 5.9
+//!   shift Eq. 5.6 (c = V_EOS - M / rho at 15 C, atmospheric pressure: Pedersen et al., Eq. 5.6, sign as required by Eq. 4.44 and the text on p. 130; the printed sign is inconsistent; owner's ruling, D69), the temperature-dependent form Eq. 5.9
 //!   (Pedersen et al. 2004) with c1 from the density change of Eq. 5.7 and A of Eq. 5.8 (the book attributes Eq.
 //!   5.7 to ASTM 1250-80; cited here only as the book's equation, D21).
 //! - [JY88] Jhaveri, B.S., Youngren, G.K., SPE Reservoir Engineering 3 (1988) 1033-1040: Peng-Robinson shift
@@ -441,7 +441,8 @@ impl ShiftMethod {
             Self::JhaveriYoungren => "Jhaveri-Youngren (1988), Table 1 and Eq. 18",
             Self::Given => "given c_i",
             Self::PedersenC7Plus => {
-                "Pedersen et al. 2024: Eq. 5.6 for C7+ (density at 15 C), Eq. 4.46 (SRK) or 4.49 (PR) for the others"
+                "Pedersen et al. 2024: Eq. 5.6 for C7+ (density at 15 C; sign as required by Eq. 4.44 and the text \
+                 on p. 130, the printed sign is inconsistent), Eq. 4.46 (SRK) or 4.49 (PR) for the others"
             }
             Self::PedersenC7PlusT => {
                 "Pedersen et al. 2024: Eq. 5.9 for C7+ (c0 by Eq. 5.6 at 288.15 K, c1 by Eq. 5.7 at 353.15 K), Eq. \
@@ -506,8 +507,9 @@ fn pure_liquid_volume(eos: &CubicEos, i: usize, t: f64) -> Result<f64, ThermoErr
 /// [PCS24] Eq. 5.6 at 15 C and atmospheric pressure, m3/mol, from the molar mass (kg/mol) and the density at 15 C
 /// (kg/m3) of component `i`; `V_EOS` from the same EOS, unshifted. Written in the engine's convention
 /// `v = v_EOS - c` (that of Eqs. 4.46 and 4.49), `c_i = V_i^EOS - M_i / rho_i`, so that the shifted EOS reproduces
-/// `rho_i` at 15 C exactly, as the book states. The owner's transcription prints `c_i = M_i / rho_i - V_i^EOS`,
-/// which gives that identity only with `v = v_EOS + c`: the sign convention is open (D69).
+/// `rho_i` at 15 C exactly, as the book states. Cited as "Pedersen et al., Eq. 5.6, sign as required by Eq. 4.44 and the text on p. 130; the printed sign is inconsistent" (owner's ruling, D69): the book
+/// prints `c_i = M_i / rho_i - V_i^EOS`, which contradicts its Eq. 4.44 (`V_Pen = V_SRK - c`) and fails the identity
+/// (C7 of Table 5.4: 670.4 kg/m3, not 726). Do not "correct" the sign back: test `printed_sign_fails_identity`.
 pub fn pedersen_c0(eos: &CubicEos, i: usize, molar_mass: f64, rho15: f64) -> Result<f64, ThermoError> {
     positive("density at 15 C", rho15)?;
     positive("molar mass", molar_mass)?;

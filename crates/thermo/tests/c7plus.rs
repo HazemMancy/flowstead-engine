@@ -203,3 +203,24 @@ fn temperature_dependent_shift_is_consistent() {
         }
     }
 }
+
+/// Regression (owner's ruling on D69): the sign of Eq. 5.6 as printed, c = M / rho - V_EOS, contradicts the book's
+/// Eq. 4.44 (V_Pen = V_EOS - c) and fails the identity of p. 130: C7 of Table 5.4 comes out at 670.4 kg/m3, not
+/// 726, and no C7+ fraction is reproduced. The engine's c = V_EOS - M / rho must not be "corrected" back.
+#[test]
+fn printed_sign_fails_identity() {
+    for set in [PedersenSet::PengRobinson, PedersenSet::Srk] {
+        let (eos, rows) = pseudo_eos(set);
+        for (i, (name, mw, rho)) in rows.iter().enumerate() {
+            let m = mw / 1000.0;
+            let v = pure_v(&eos, i, PEDERSEN_T0);
+            let printed = m / rho - v;
+            let rho_printed = m / (v - printed);
+            assert!((rho_printed / rho - 1.0).abs() > 1e-3, "{set:?} {name}: {rho_printed}");
+            assert_eq!(pedersen_c0(&eos, i, m, *rho).unwrap(), -printed);
+            if set == PedersenSet::PengRobinson && name == "C7" {
+                assert!((rho_printed - 670.4).abs() < 0.05, "{rho_printed}");
+            }
+        }
+    }
+}

@@ -819,7 +819,7 @@ saturated liquid density against the reference equations, Tr 0.5 to 0.8, mean ab
 Eq. 4.46 gives 1.7 % (6.3 % unshifted). So for a hydrocarbon-only liquid Jhaveri-Youngren is the better choice;
 the owner may want it as the default for such fluids. The shift stays off by default (D8): liquid density comes
 from COSTALD.
-**C7+ (Pedersen chapter 5): not done.** The Drive file is the whole book (16 MB): the text reader stops in
+**C7+ (Pedersen chapter 5): not done** (done since D69, with Eq. 5.6's sign corrected as the book's Eq. 4.44 requires; the printed sign is inconsistent; owner's ruling). The Drive file is the whole book (16 MB): the text reader stops in
 chapter 3 and the download limit is 10 MB, so chapter 5 could not be read. Eqs. 4.46 and 4.49 are applied to
 heavier database compounds outside the range the book states for them. Needed: chapter 5 alone (under 10 MB) or
 its equations transcribed.
@@ -1491,7 +1491,7 @@ book is cited, never committed.
    so that the shifted EOS gives at 353.15 K the density of Eq. 5.7 (A of Eq. 5.8). The defined components keep a
    constant shift (the ruling gives no c1 for them). Eq. 5.7 is cited as "Pedersen et al., Eq. 5.7 (attributed by
    the book to ASTM 1250-80)"; the standard itself is not cited (D21). Default unchanged: no shift (D8).
-   **Sign convention: reported, needs the owner.** The transcription reads c_i = M_i / rho_i - V_i^EOS. With the
+   **Sign convention (ruled by the owner, 2026-11-15; see the end of this entry).** The transcription reads c_i = M_i / rho_i - V_i^EOS. With the
    engine's v = v_EOS - c (the convention of Eqs. 4.46 and 4.49, whose c is positive where the EOS overpredicts
    the liquid volume), that sign does not reproduce rho_i at 15 C: for C7 of Table 5.4 it gives 670.4 kg/m3,
    not 726. The stated identity holds only with c_i = V_i^EOS - M_i / rho_i, which is what is coded. It gives
@@ -1517,7 +1517,27 @@ book is cited, never committed.
    (numbers from a book, cited; README there). Sum 100.000, checked by a test. The plus-fraction split (Eqs. 5.10
    to 5.12, C_max = 80) is a later characterization task.
 
-**D51 now.** Item 1 (C7+ by Pedersen chapter 5) is done, apart from the Eq. 5.6 sign question above.
+**D51 now.** Item 1 (C7+ by Pedersen chapter 5) is done.
+
+**Ruling on the sign of Eq. 5.6 (owner, 2026-11-15; closes the question above).**
+- **What the book prints** (checked against the owner's screenshots):
+  - Eq. 5.6, p. 129: c_i = M_i / rho_i - V_i^EOS. The transcription is exact.
+  - p. 109: Eq. 4.44 V_Pen = V_SRK - c and Eq. 4.45 b_Pen = b_SRK - c. This is the convention of Eqs. 4.46 and
+    4.49 and the engine's v = v_EOS - c.
+  - Text after Eq. 5.6, p. 130: "Equation 5.6 ensures that the Peneloux volume of pseudocomponent i agrees with
+    the experimentally determined density at 15 C and atmospheric pressure."
+- **Why the engine's sign:** under Eq. 4.44 that identity needs V_EOS - c = M / rho, so c_i = V_i^EOS - M_i / rho_i.
+  The printed sign contradicts Eq. 4.44 and the book's stated purpose. With it, C7 of Table 5.4 gives
+  670.4 kg/m3, not 726. The engine's c comes out positive for C7 to C19, the same sign as Eq. 4.49 for light
+  components; that is physically consistent, since PR overestimates heavy-liquid volumes.
+- **Ruling:** keep c_i = V_i^EOS - M_i / rho_i (V_i^EOS from the same EOS, unshifted, at 15 C and atmospheric
+  pressure). Eq. 5.9 uses the same convention: c_i = c0_i + c1_i (T - 288.15), with c0_i from the corrected
+  Eq. 5.6.
+- **Citation:** "Pedersen et al., Eq. 5.6, sign as required by Eq. 4.44 and the text on p. 130; the printed sign is
+  inconsistent".
+- **Tests:** stay as built; the identity test is the proof. New regression test `printed_sign_fails_identity`
+  (`crates/thermo/tests/c7plus.rs`): with the printed sign, C7 comes out at 670.4 kg/m3 and no fraction meets
+  the identity. It is there so the sign is never "corrected" back.
 
 ## D70. HYSYS batch 3 R11: compressed-liquid density; the COSTALD pressure correction ruled (owner, 2026-11-15; recorded and tested by [Opus]; amends D65, D66)
 

@@ -16,8 +16,8 @@ Update it at the end of every session.
 - **Pedersen pages (2026-11-15, [Opus]; D69):** PR78 now switches at omega 0.49 as printed (D54 closed; jump
   +0.004250 in m at the switch). Section 4.5 shift constants: as coded, no difference. C7+ shift Eq. 5.6 and the
   temperature-dependent Eq. 5.9 (Eqs. 5.7, 5.8) built as options, with H, S, Cv, speed of sound and Joule-Thomson
-  consistent; default still no shift. **Open: the sign of Eq. 5.6** as transcribed contradicts the stated identity
-  under v = v_EOS - c; coded so the identity holds (owner to check p. 129). Pedersen C7+ correlations (Eqs. 5.1 to
+  consistent; default still no shift. Sign of Eq. 5.6 ruled by the owner: c = V_EOS - M/rho, as Eq. 4.44 and the
+  text on p. 130 require; the printed sign is inconsistent (regression test added). Pedersen C7+ correlations (Eqs. 5.1 to
   5.5, Table 5.3) as `fs_components::pedersen_c7plus`, C7 sanity values reproduced; not yet in `characterise`.
   Table 5.4 fluid stored (`validation/fluids/`). 201 tests pass; validation 164 cases, 0 blocking failures.
 - **M3-4 (2026-11-15, [Opus]; D68):** flashes at fixed vapour fraction. V029 passes (four dew points to the
@@ -157,8 +157,7 @@ Update it at the end of every session.
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). V026's critical point against the envelope and Heidemann-Khalil (M3-5). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
   (D69), off by default; no density reference on a C7+ mixture yet.
-- **Waiting for the owner:** Chueh and Prausnitz (1967), quantum-gas critical constants for H2, He (D70). D69: the sign of Pedersen Eq. 5.6 as printed, and the
-  book's shift convention on p. 109. Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
+- **Waiting for the owner:** Chueh and Prausnitz (1967), quantum-gas critical constants for H2, He (D70). Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour): settled, D58 (option offered).
@@ -170,8 +169,7 @@ Update it at the end of every session.
 
 **[Opus]** (owner, 2026-11-15: no Fable credits) M3-6, PH and PS flashes (THERMO-DESIGN 8.5; unlocks the valve and
 benchmark 05); then wire the D65 default COSTALD correction for single-phase liquids (their bubble pressure from
-`flash_t_vf`); vapour-fraction specifications in `api.solve` (benchmark 02). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data), the sign of Pedersen
-Eq. 5.6 (D69). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
+`flash_t_vf`); vapour-fraction specifications in `api.solve` (benchmark 02). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
 (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
@@ -321,3 +319,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | M3-4 (D68): flash_p_vf, flash_t_vf; V029 passes; 2,500 random mixtures. |
 | 2026-11-15 | [Opus] | D69: Pedersen pages (PR78 limit 0.49, C7+ shift and correlations, Table 5.4 fluid). |
 | 2026-11-15 | [Opus] | D70: R11 stored; COSTALD pressure correction ruled (HYSYS parity), as-published option; V039 passes (982 points). |
+| 2026-11-15 | [Opus] | Owner's ruling on the sign of Pedersen Eq. 5.6 recorded (D69; regression test). |

@@ -412,7 +412,7 @@ Table 2) for heavier hydrocarbons; no values for nonhydrocarbons. The method is 
 result. A shift also changes the Joule-Thomson coefficient, through `H`.
 
 C7+ (D69; Pedersen et al. 2024, section 5.1.2): for a component given its density at 15 C, `c_i = V_i^EOS(288.15 K,
-1 atm) - M_i / rho_i` (Eq. 5.6; sign as needed for the stated identity, open with the owner), so the shifted EOS
+1 atm) - M_i / rho_i` (Eq. 5.6, sign as required by Eq. 4.44 and the text on p. 130; the printed sign is inconsistent; D69), so the shifted EOS
 reproduces `rho_i` at 15 C. Option, temperature dependent (Eq. 5.9): `c_i = c0_i + c1_i (T - 288.15)`, `c1_i` from
 the density Eq. 5.7 gives at 353.15 K. With `dc/dT` nonzero, `S` gains `P dc/dT`, `H` gains `-P (c - T dc/dT)`,
 `(dP/dT)_v` gains `(dP/dv)_T dc/dT` (so `Cv`, speed of sound, Joule-Thomson follow); `Cp` is unchanged (linear
