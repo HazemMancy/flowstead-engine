@@ -227,6 +227,41 @@ pub fn costald_volume(t: f64, p: f64, c: &[CostaldConstants], x: &[f64]) -> Resu
     })
 }
 
+/// [CP69] Chueh, P.L., Prausnitz, J.M., "A Generalized Correlation for the Compressibilities of Normal Liquids",
+/// AIChE J. 15(3) (1969) 471-472 (checked by the owner against the paper, D65; the PDF is cited, never stored).
+/// Exponent of Eq. 5: the paper's n = 9 ("somewhat better results are obtained with n = 9"; Wada's 7 not used).
+pub const CP69_N: f64 = 9.0;
+/// Range of Eq. 6 stated under it: 0.4 <= Tr <= 0.98.
+pub const CP69_TR_MIN: f64 = 0.4;
+pub const CP69_TR_MAX: f64 = 0.98;
+const CP69_E: [f64; 5] = [6.9547, -76.2853, 191.3060, -203.5472, 82.7631];
+
+/// [CP69] Eq. 6, the reduced compressibility of the saturated liquid `R beta_s Tc / vc`, from Tr and the Pitzer
+/// acentric factor. `None` outside the stated range 0.4 <= Tr <= 0.98 or for a negative acentric factor (the
+/// square root is not defined): the caller then reports the saturated value with a note (D65); nothing is
+/// extrapolated.
+pub fn cp69_reduced_compressibility(tr: f64, omega: f64) -> Option<f64> {
+    if !(CP69_TR_MIN..=CP69_TR_MAX).contains(&tr) || !(omega >= 0.0) {
+        return None;
+    }
+    let [a, b, c, d, e] = CP69_E;
+    Some((1.0 - 0.89 * omega.sqrt()) * math::exp(a + tr * (b + tr * (c + tr * (d + tr * e)))))
+}
+
+/// [CP69] Eq. 6 solved for the compressibility of the saturated liquid, 1/Pa (T, Tc in K; vc in m3/mol).
+pub fn cp69_beta_s(t: f64, tc: f64, vc: f64, omega: f64) -> Option<f64> {
+    cp69_reduced_compressibility(t / tc, omega).map(|g| g * vc / (R * tc))
+}
+
+/// [CP69] Eq. 5: `rho = rho_s [1 + n beta_s (P - Ps)]^(1/n)` with n = 9. For `P <= Ps` no correction is applied
+/// (`rho = rho_s`, D65). `rho_s` in any unit; pressures in Pa; `beta_s` in 1/Pa.
+pub fn cp69_density(rho_s: f64, beta_s: f64, p: f64, ps: f64) -> f64 {
+    if p <= ps {
+        return rho_s;
+    }
+    rho_s * math::pow(1.0 + CP69_N * beta_s * (p - ps), 1.0 / CP69_N)
+}
+
 /// Saturated liquid volume of a pure component by the Rackett equation as modified by Spencer and Danner
 /// ([HT79] Eq. 5; [SD73] Eq. 9), m3/mol.
 pub fn rackett_pure(t: f64, tc: f64, pc: f64, z_ra: f64) -> f64 {

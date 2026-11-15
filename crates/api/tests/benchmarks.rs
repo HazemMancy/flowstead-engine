@@ -1,0 +1,186 @@
+//! Flowstead benchmarks 01, 03 and 05 through `handle("solve", ...)` (task M3-7).
+//!
+//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//!
+//! The recorded values in `reference/flowstead/benchmarks/*/expected.json` come from the old DWSIM-based engine:
+//! black-box numbers that prove that engine's repeatability, not correctness (VALIDATION 1, D6). They are compared
+//! and printed, not asserted. What is asserted: the result document is well formed; every key of the D20 rule has
+//! a number or a reason; values that are inputs come back unchanged; material balances close; the same request
+//! gives the same bytes.
+
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
+
+use serde_json::Value;
+use std::path::PathBuf;
+
+fn bench(name: &str) -> (Value, Value) {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../reference/flowstead/benchmarks")
+        .join(name);
+    let read = |f: &str| -> Value { serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap() };
+    (read("input.json"), read("expected.json"))
+}
+
+fn solve(input: &Value) -> Value {
+    let doc = fs_api::handle("solve", &input["flowsheet"].to_string());
+    let v: Value = serde_json::from_str(&doc).unwrap();
+    assert!(v.get("error").is_none(), "{doc}");
+    v["result"].clone()
+}
+
+fn at<'a>(v: &'a Value, path: &str) -> Option<&'a Value> {
+    // Paths are dot separated; compound names may contain spaces but not dots.
+    path.split('.').try_fold(v, |v, k| v.get(k))
+}
+
+/// Compare with the recorded DWSIM values; returns (within tolerance, total) and prints each difference.
+fn compare(name: &str, result: &Value, expected: &Value) -> (usize, usize) {
+    let mut ok = 0;
+    let checks = expected["checks"].as_array().unwrap();
+    for c in checks {
+        let path = c["path"].as_str().unwrap();
+        let want = c["expected"].as_f64().unwrap();
+        let got = at(result, path).and_then(Value::as_f64);
+        let tol = c["tol"]["abs"]
+            .as_f64()
+            .unwrap_or(0.0)
+            .max(c["tol"]["rel"].as_f64().unwrap_or(0.0) * want.abs());
+        match got {
+            Some(g) if (g - want).abs() <= tol => ok += 1,
+            Some(g) => println!(
+                "{name} {path}: ours {g}, DWSIM {want} ({:+.3e} relative)",
+                g / want - 1.0
+            ),
+            None => println!("{name} {path}: absent"),
+        }
+    }
+    println!("{name}: {ok} of {} within the recorded tolerance", checks.len());
+    (ok, checks.len())
+}
+
+/// Every phase key of the contract has a number or a reason (D20); flows and compositions balance.
+fn check_stream(r: &Value, z_input: &Value) {
+    assert_eq!(r["status"], "solved", "{r}");
+    let phases = r["phases"].as_object().unwrap();
+    let keys = [
+        "phaseMoleFraction",
+        "molarFlow",
+        "massFlow",
+        "volumeFlow",
+        "massEnthalpy",
+        "massEntropy",
+        "massHeatCapacity",
+        "density",
+        "molecularWeight",
+        "viscosity",
+        "compressibilityFactor",
+    ];
+    for (name, ph) in phases {
+        for k in keys {
+            let has_value = ph["properties"].get(k).is_some();
+            let has_reason = ph.get("reasons").and_then(|x| x.get(k)).is_some();
+            assert!(
+                has_value ^ has_reason,
+                "{name}.{k}: value {has_value}, reason {has_reason}"
+            );
+        }
+    }
+    // Overall composition is the input, normalised.
+    for (c, x) in z_input.as_object().unwrap() {
+        let got = phases["overall"]["composition"][c].as_f64().unwrap();
+        assert!((got - x.as_f64().unwrap()).abs() < 1e-12, "{c}");
+    }
+    // Phase molar flows and component flows add up to the stream's.
+    let n = r["properties"]["molarFlow"].as_f64().unwrap();
+    let parts: Vec<&Value> = phases.iter().filter(|(k, _)| *k != "overall").map(|(_, v)| v).collect();
+    let sum: f64 = parts
+        .iter()
+        .map(|p| p["properties"]["molarFlow"].as_f64().unwrap())
+        .sum();
+    assert!((sum / n - 1.0).abs() < 1e-12);
+    let m: f64 = parts
+        .iter()
+        .map(|p| p["properties"]["massFlow"].as_f64().unwrap())
+        .sum();
+    assert!((m / r["properties"]["massFlow"].as_f64().unwrap() - 1.0).abs() < 1e-12);
+    for c in z_input.as_object().unwrap().keys() {
+        let comp: f64 = parts
+            .iter()
+            .map(|p| p["properties"]["phaseMoleFraction"].as_f64().unwrap() * p["composition"][c].as_f64().unwrap())
+            .sum();
+        assert!(
+            (comp - phases["overall"]["composition"][c].as_f64().unwrap()).abs() < 1e-12,
+            "{c}"
+        );
+    }
+}
+
+#[test]
+fn benchmark_01_single_phase_gas() {
+    let (input, expected) = bench("01-single-phase-gas");
+    let r = solve(&input);
+    assert_eq!(r["status"], "converged", "{r}");
+    let gas = &r["objects"]["gas"];
+    check_stream(gas, &input["flowsheet"]["objects"][0]["composition"]);
+    assert_eq!(gas["properties"]["temperature"], 313.15);
+    assert_eq!(gas["properties"]["pressure"], 7.0e6);
+    assert_eq!(gas["properties"]["vapourFraction"], 1.0);
+    assert!(gas["phases"].get("liquid1").is_none());
+    assert!(
+        gas["phases"]["vapour"]["properties"]["compressibilityFactor"]
+            .as_f64()
+            .is_some()
+    );
+    let (ok, n) = compare("01", &r, &expected);
+    assert!(ok > 0 && n > 0);
+}
+
+#[test]
+fn benchmark_03_two_phase_flash() {
+    let (input, expected) = bench("03-two-phase-flash");
+    let r = solve(&input);
+    assert_eq!(r["status"], "converged", "{r}");
+    let feed = &r["objects"]["feed"];
+    check_stream(feed, &input["flowsheet"]["objects"][0]["composition"]);
+    let ph = &feed["phases"];
+    assert!(ph["liquid1"]["reasons"]["compressibilityFactor"]["code"] == "zVapourOnly");
+    assert!(ph["overall"]["reasons"]["compressibilityFactor"]["code"] == "singlePhaseProperty");
+    compare("03", &r, &expected);
+}
+
+/// The valve needs the PH flash (M3-6): the feed is solved, the valve and its outlet are reported as not solved,
+/// each with its reason, and the solve as a whole is `failed`, not an empty success.
+#[test]
+fn benchmark_05_reports_what_it_cannot_solve() {
+    let (input, expected) = bench("05-jt-valve-letdown");
+    let r = solve(&input);
+    assert_eq!(r["status"], "failed");
+    assert_eq!(r["objects"]["hp"]["status"], "solved");
+    for id in ["v", "lp"] {
+        assert_eq!(r["objects"][id]["status"], "not_solved", "{id}");
+        assert!(r["objects"][id]["error"].as_str().is_some_and(|e| !e.is_empty()));
+    }
+    compare("05", &r, &expected);
+}
+
+#[test]
+fn same_request_same_bytes() {
+    let (input, _) = bench("03-two-phase-flash");
+    let f = input["flowsheet"].to_string();
+    assert_eq!(fs_api::handle("solve", &f), fs_api::handle("solve", &f));
+}
+
+#[test]
+fn requests_that_cannot_be_modelled() {
+    let doc = |m: &str, p: &str| -> Value { serde_json::from_str(&fs_api::handle(m, p)).unwrap() };
+    assert_eq!(doc("solve", "{not json")["error"]["code"], "invalid_request");
+    assert_eq!(doc("exportDwsim", "{}")["error"]["code"], "unsupported");
+    assert_eq!(doc("phaseEnvelope", "{}")["error"]["code"], "not_implemented");
+    assert_eq!(doc("nonsense", "{}")["error"]["code"], "unknown_method");
+    assert_eq!(doc("ping", "")["result"]["status"], "ok");
+    let bad = r#"{"propertyPackage":"NRTL","compounds":["Methane"],"objects":[]}"#;
+    let r = doc("solve", bad);
+    assert_eq!(r["result"]["status"], "invalid");
+    let unknown = r#"{"propertyPackage":"Peng-Robinson (PR)","compounds":["Unobtainium"],"objects":[]}"#;
+    assert_eq!(doc("solve", unknown)["result"]["status"], "invalid");
+}

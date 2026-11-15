@@ -448,6 +448,12 @@ pub fn phase_envelope(req: &contract::PhaseEnvelopeRequest) -> Result<contract::
 // ... one function per contract method (section 6)
 ```
 
+As built (M3-7, D64): `handle(method, params_json)` returns `{"result": ...}` or `{"error": {code, message}}`;
+`ping` and `solve` are answered, `exportDwsim` / `importDwsim` are `unsupported`, the other contract methods
+`not_implemented`. `solve` calculates feed material streams by T and P (`flash_pt` then
+`fs_flash::stream_props`) and reports every other object as `not_solved` with its reason until `fs-solver` and
+`fs-unitops` exist (milestone 6). `contract` holds the serde types of that subset with ordered maps.
+
 `fs-wasm` exports `handle` through `wasm-bindgen`. `fs-service` maps the HTTP routes of Flowstead's
 `shared/openapi.yaml` onto the same functions.
 

@@ -139,7 +139,7 @@ def v024():
         elif r["Request"] == "R2":
             a, b = r["Component"].split(" / ")
             kij[(a, b)] = float(r["HYSYS value"])
-    comps, ig = [], []
+    comps, ig, costald = [], [], []
     for h in hnames:
         k = const[h]
         c = {"name": ours[h], "tc": float(k["Critical temperature"]) + 273.15, "pc": float(k["Critical pressure"]) * 1e3,
@@ -151,6 +151,7 @@ def v024():
         g["g"] = float(k["Entropy coefficient g (if shown)"])
         g["offset"] = float(k["Enthalpy Basis Offset"])
         ig.append(g)
+        costald.append({"vstar": float(k["COSTALD volume"]), "omegaSrk": float(k["COSTALD (SRK) acentricity"])})
     pairs = []
     for i, a in enumerate(hnames):
         for j in range(i + 1, len(hnames)):
@@ -170,15 +171,54 @@ def v024():
               h("molar_density_v", 1959.0, 1.0), h("density_v", 37.00, 0.01),
               h("h_v", -80870.0, 10.0), h("h_l", -105000.0, 100.0), h("s_v", 147.9, 0.1), h("s_l", 104.6, 0.1),
               h("cp_v", 48.03, 0.01), h("cp_l", 86.63, 0.01),
-              h("molar_mass", 19.55, 0.01), h("h", -82180.0, 10.0), h("s", 145.6, 0.1), h("cp", 50.12, 0.01)]
+              h("molar_mass", 19.55, 0.01), h("h", -82180.0, 10.0), h("s", 145.6, 0.1), h("cp", 50.12, 0.01),
+              # task M3-7: liquid by COSTALD with HYSYS's V* and omega_SRK, and the stream (THERMO-DESIGN 4.2)
+              h("density_costald_sat_l", 471.3, 0.1), h("molar_density_costald_sat_l", 15150.0, 10.0),
+              # the engine's compressed-liquid COSTALD (Thomson et al. 1982) is 1.1 % above HYSYS here (D64):
+              # HYSYS's own pressure correction differs; reported, not blocking
+              dict(h("density_costald_l", 471.3, 0.1), blocking=False,
+                   tolReason=why + "; compressed COSTALD: HYSYS's pressure correction differs (D64)"),
+              dict(h("molar_density_costald_l", 15150.0, 10.0), blocking=False,
+                   tolReason=why + "; compressed COSTALD: HYSYS's pressure correction differs (D64)"),
+              h("density", 40.20, 0.01), h("molar_density", 2056.0, 1.0)]
     write("V024-run1-hysys-flash.json",
           {"id": "V024", "part": "run 1",
            "title": "PR with HYSYS's constants and k_ij, C1 / C2 / C3 0.80 / 0.15 / 0.05 (H2O at zero), -40 C, 3000 kPa, "
                     "against HYSYS: phase split and phase properties",
            "milestone": 3, "target": "flash.pt",
            "input": {"model": {"eos": "PR", "kij": pairs, "waterAlpha": "PR1980_HYSYS"}, "components": comps,
-                     "composition": [0.8, 0.15, 0.05, 0.0], "state": {"t": 233.15, "p": 3.0e6}, "hysysIdealGas": ig},
+                     "composition": [0.8, 0.15, 0.05, 0.0], "state": {"t": 233.15, "p": 3.0e6}, "hysysIdealGas": ig,
+                     "costald": costald},
            "checks": checks})
+
+    # Run 2 (D31, D45): the engine's database (literature constants, COSTALD Table 6, HYSYS-compatible basis)
+    # through the stream-property layer (task M3-7); HYSYS's k_ij (R2) as case input. Reported, not blocking,
+    # until the owner sets its tolerance.
+    def r2(path, value, tol):
+        return {"path": path, "expected": value, "tol": {"abs": tol}, "tier": "black-box", "blocking": False,
+                "source": src, "tolReason": why + "; run 2 tolerance not set yet (D45)"}
+
+    checks2 = [r2("fraction_v", 0.9458, 1e-4), r2("fraction_l", 0.0542, 1e-4),
+               r2("y[0]", 0.8295, 1e-4), r2("y[1]", 0.1382, 1e-4), r2("y[2]", 0.0323, 1e-4),
+               r2("x[0]", 0.2852, 1e-4), r2("x[1]", 0.3551, 1e-4), r2("x[2]", 0.3597, 1e-4),
+               r2("molar_mass_v", 18.89, 0.01), r2("molar_mass_l", 31.11, 0.01),
+               r2("molar_density_v", 1959.0, 1.0), r2("molar_density_l", 15150.0, 10.0),
+               r2("density_v", 37.00, 0.01), r2("density_l", 471.3, 0.1),
+               r2("h_v", -80870.0, 10.0), r2("h_l", -105000.0, 100.0), r2("s_v", 147.9, 0.1), r2("s_l", 104.6, 0.1),
+               r2("cp_v", 48.03, 0.01), r2("cp_l", 86.63, 0.01),
+               r2("mass_fraction_v", 0.9137, 1e-4), r2("volume_fraction_v", 0.9926, 1e-4),
+               r2("stream.molar_mass", 19.55, 0.01), r2("stream.molar_density", 2056.0, 1.0),
+               r2("stream.density", 40.20, 0.01), r2("stream.h", -82180.0, 10.0), r2("stream.s", 145.6, 0.1),
+               r2("stream.cp", 50.12, 0.01)]
+    write("V024-run2-database-stream.json",
+          {"id": "V024", "part": "run 2",
+           "title": "PR with the engine's database and HYSYS's k_ij, C1 / C2 / C3 0.80 / 0.15 / 0.05 (H2O at zero), "
+                    "-40 C, 3000 kPa, stream properties against HYSYS",
+           "milestone": 3, "target": "flash.stream",
+           "input": {"model": {"eos": "PR", "kij": pairs},
+                     "components": [{"name": ours[h]} for h in hnames],
+                     "composition": [0.8, 0.15, 0.05, 0.0], "state": {"t": 233.15, "p": 3.0e6}},
+           "checks": checks2})
 
 
 if __name__ == "__main__":

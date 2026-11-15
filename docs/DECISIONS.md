@@ -1273,3 +1273,100 @@ parity is asserted for these pairs. If wanted, R9 can be an "HYSYS table" option
 **Status.** Recorded; not yet in code. The k_ij entry (Chueh-Prausnitz, Gao option, Nishiumi with Tables 9 and 10,
 the tests above, `data/LITERATURE_CONSTANTS.md` rows) is a separate task after M3-7, as the owner ordered.
 
+## D64. M3-7: stream properties and a minimal solve (2026-11-15, [Opus])
+
+**Built.** `fs_flash::stream_props(&CubicPackage, &PtFlash) -> StreamProps { t, p, phases: [StreamPhase { label,
+fraction, mass_fraction, volume_fraction, x, props: PhaseProps }], overall: OverallProps, notes }`. Each phase is
+evaluated by the package on the root the flash used; two phases keep the flash's labels, one phase is labelled by
+the package's convention (THERMO-DESIGN 4.5). Overall values and the reporting rules are THERMO-DESIGN 4.1 and 4.2
+(`fs_thermo::overall`). Notes of the flash and of each phase appear once.
+`fs_api::contract` (serde types for the solve subset of the contract, ordered maps) and `fs_api::handle` / `solve`:
+Peng-Robinson, PR78 and SRK by alias, database compounds, the request's k_ij, COSTALD or EOS liquid density, the
+formation basis; feed streams specified by temperature and pressure. Validation: `flash.pt` takes COSTALD
+constants; new target `flash.stream`; V024 run 2 case file.
+
+**Departures, each for the owner to see.**
+1. The valve of the acceptance test is not built: it needs the PH flash, which is task M3-6 ([Fable]). Benchmark
+   05 therefore solves its feed only and reports the valve and its outlet as `not_solved`, each with its reason;
+   the solve is `failed`, never an empty success. Benchmark 05 moves to after M3-6.
+2. `solve` lives in `fs-api` for now and handles feed streams only; `fs-solver` and `fs-unitops` (milestone 6)
+   replace it. Products of units are `not_solved` with a reason.
+3. `handle` returns `{"result": ...}` or `{"error": {"code", "message"}}` so a caller can tell them apart;
+   `elapsedMs` is always 0 (a wall-clock time would make results differ between runs, ARCHITECTURE 8).
+4. A reason code `notImplemented` is added to the closed list (D20) for keys this build does not calculate yet
+   (viscosity: milestone 5; flows of a stream without a flow specification).
+5. Benchmark values recorded from the DWSIM-based engine are compared and printed, not asserted (VALIDATION 1:
+   black box, not gating). Differences: mass enthalpy (basis, D16: formation against DWSIM's ideal gas at 298.15 K),
+   density 01 +1.5 % (DWSIM's default Peneloux shift; ours none, D8), vapour fraction 03 0.94436 against 0.94604
+   (k_ij zero until D63 is entered; with HYSYS's k_ij, V024 run 2 gives 0.94606).
+
+**Finding: COSTALD pressure correction.** At V024 (233.15 K, 3 MPa, liquid C1/C2/C3) saturated COSTALD with
+HYSYS's V* and omega_SRK gives 471.357 kg/m3 (HYSYS 471.3). The engine's compressed-liquid COSTALD (Thomson,
+Brobst and Hankinson 1982, Tait form, D49) gives 476.67 (+1.1 %): the mixture's generalized saturation pressure is
+0.886 MPa, so 2.1 MPa of compression. HYSYS states "Pressure Correction: Chueh-Prausnitz Eq." (R0) and shows
+almost no correction here. Not changed: the owner rules whether a HYSYS-parity option is wanted. The V024 run 1
+checks are split: saturated COSTALD blocking (passes), compressed COSTALD reported non-blocking.
+
+**Check.** `cargo test -p fs-flash --test stream`; `cargo test -p fs-api`; `validation/REPORT.md` (V024 run 1 and
+run 2).
+
+## D65. COSTALD pressure correction: Chueh-Prausnitz 1969 (owner's source, 2026-11-15, [Opus])
+
+**Source.** Chueh, P.L., Prausnitz, J.M., "A Generalized Correlation for the Compressibilities of Normal Liquids",
+AIChE J. 15(3) (1969) 471-472, checked by the owner (PDF cited, never committed). Eq. 5:
+`rho = rho_s [1 + n beta_s (P - Ps)]^(1/n)`, n = 9 (p. 472). Eq. 6: `R beta_s Tc / vc = (1 - 0.89 w^(1/2))
+exp(6.9547 - 76.2853 Tr + 191.3060 Tr^2 - 203.5472 Tr^3 + 82.7631 Tr^4)`, valid 0.4 <= Tr <= 0.98. In the paper
+rho_s is the Lyckman-Eckert saturated volume; here and in HYSYS it is the saturated COSTALD density.
+
+**Built.** `fs_thermo::density::{cp69_reduced_compressibility, cp69_beta_s, cp69_density}` (pure component).
+Choices: outside 0.4 <= Tr <= 0.98, or for a negative acentric factor (the square root is undefined), Eq. 6 gives
+no value and the caller reports the saturated density with a note: nothing is extrapolated and nothing is refused.
+For P <= Ps no correction (rho = rho_s). Test 1 passes: Fig. 1 points 0.02109, 0.01000, 0.07063 against 0.021,
+0.010, 0.0706 (+0.45 %, +0.03 %, +0.04 %; limit 2 %). Not yet wired into the package: see below.
+
+**V024 finding.** At V024 the saturated COSTALD density is 471.357 kg/m3 (HYSYS 471.3); the engine's Thomson et
+al. 1982 correction gives 476.67 (+1.1 %, D64), with Ps the COSTALD generalized (Riedel) saturation pressure of
+the mixture, 0.886 MPa. With Chueh-Prausnitz 1969 and that same Ps every candidate mixture rule gives 476.4 to
+476.9: (COSTALD Tcm, V*m, omega_SRK,m) 476.38; (COSTALD Tcm, Kay Vc, Kay omega) 476.45; (Kay Tc, Kay Vc, Kay omega)
+476.87. With Ps the bubble pressure of the liquid, which for a liquid in equilibrium is the system pressure, every
+rule gives 471.357, inside HYSYS's displayed precision; so does Thomson 1982 with that Ps. Therefore:
+1. V024 decides the Ps: the bubble pressure. The 1.1 % gap of D64 comes from using the generalized saturation
+   pressure for an equilibrium liquid, not from the correlation.
+2. V024 cannot decide the mixture rule for Tc, vc, omega, nor between Chueh-Prausnitz 1969 and Thomson 1982: with
+   P = Ps neither corrects. Test 3 passes for any choice, so it does not validate the correction itself.
+3. For a single-phase (compressed) liquid the bubble pressure needs a bubble-point calculation: task M3-4.
+
+**Not done, owner's ruling needed** (asked, per the ruling "If V024 cannot decide, ask me before choosing"): the
+mixture rule; whether Ps = bubble pressure also applies to Thomson 1982; the default. Test 2 needs the rows of the
+paper's Tables 3 and 4 (not supplied). Default unchanged (Thomson 1982 with the generalized Ps).
+
+## D66. HYSYS batch 2 R8 stored and tested (case V038; 2026-11-15, [Opus])
+
+**Done.** R8 stored as VALIDATION 8.9 describes (the full grid not committed; a 1,160-row subset with its
+selection rule). V038 run 1 asserts 3,931 vapour checks against HYSYS's display precision, all pass; run 2 and
+the liquid points are reported. Tolerances as the owner's R8 rules, with three derived allowances: the display
+precision of HYSYS's own inputs, the gas constant (D28), and 1.6 units for density (HYSYS's own ideal-gas closure).
+The owner's rules cite D102 and D153; those numbers are not in this file, so the rules are applied as written in
+the R8 notes and recorded here.
+
+**Findings, for the owner's ruling (reported, not asserted):**
+1. Hydrogen and helium: HYSYS's departure functions differ from the Peng-Robinson form the engine uses. At 25 C,
+   104 kPa hydrogen's residual enthalpy is -0.11 J/mol in HYSYS and +0.41 in the engine; helium's density at
+   104 kPa is up to 2e-4 above the engine's. Both are far above their critical temperatures (Tr 9 to 110), where
+   the PR alpha with HYSYS's negative acentric factors grows large; HYSYS may treat the alpha there differently.
+   Not investigated in HYSYS's documentation (not read, D1).
+2. Alcohols, glycols and amines (methanol, ethanol, the glycols, MEA, DEA, MDEA, propylene glycol): H and Cp at
+   50 and 104 kPa differ by 1e-4 to 1e-3 relative (Cp mostly lower than HYSYS, diethylene glycol higher).
+   Diethylene glycol: entropy differences up to 0.16 J/(mol K) apart near its dew point; four single points
+   (propylene glycol and TEG density, n-C13 Cp, n-C16 density) and three 1 to 2 unit entropy differences
+   (benzene, cyclohexane, methylcyclopentane at 50 to 104 kPa).
+3. The engine's database basis (run 2): H and S differ from HYSYS by 190 J/mol and 161 J/(mol K) (medians)
+   because only the batch 1 compounds carry HYSYS's heat of formation and entropy datum. R7 (heat of formation)
+   and R8 (entropy at 0.01 kPa, HYSYS's datum confirmed for all 58) supply them for the rest: entering them as
+   owner exceptions (D27, D31) is the owner's decision.
+4. Liquid points: saturated COSTALD with HYSYS's constants matches 140 of 163 within display precision; Cp and H
+   differ more (median 0.4 % and 611 J/mol). Which liquid method HYSYS used is still open (rule 5).
+5. Entropy datum (answer to the owner): R7's polynomial gives every compound's D31 datum to 0.0025 J/(mol K) or
+   better and reproduces the six stored batch 1 datums exactly; R8's 4 figures alone would give only +/- 0.05.
+   No 8-figure readout is needed (VALIDATION 8.9).
+

@@ -412,6 +412,15 @@ and SRK, and the stable state at 300 K), V025, and V024 run 1 (22 checks against
 compositions, molecular weights, vapour densities, H, S and Cp of each phase and of the stream; inputs read from
 the batch-1 file). All pass. Still open in V024: the liquid density (COSTALD with HYSYS's constants), the stream's
 mass density, and run 2 (database constants); they need the stream-property layer of task M3-7.
+*M3-7 (D64), 2026-11-15.* Run 1: liquid by saturated COSTALD with HYSYS's V* and omega_SRK 471.357 kg/m3 (HYSYS
+471.3), molar 15.150 kmol/m3; stream 40.20 kg/m3 and 2.056 kmol/m3: all pass, blocking. The engine's
+compressed-liquid COSTALD gives 476.67 (+1.1 %); reported non-blocking (HYSYS's pressure correction differs, D64).
+Run 2 (`V024-run2-database-stream.json`, target `flash.stream`, database constants, HYSYS's k_ij): 7 of 28 inside
+HYSYS's display tolerance, reported, not blocking (D45); vapour fraction 0.94606 against 0.9458 (section 8.5
+predicted 0.94599 from the constants), liquid density 476.35 against 471.3. *D65:* the 1.1 % liquid-density gap (476.67 against
+471.3 kg/m3 with Thomson 1982) comes from the saturation pressure used in the correction (COSTALD's generalized
+0.886 MPa) rather than the correlation: with Ps the liquid's bubble pressure (here the system pressure) both
+Thomson 1982 and Chueh-Prausnitz 1969 give the saturated 471.357. The mixture rule is open.
 V026 as far as the flash alone goes is the test `v026_near_critical_grid` (`crates/flash/tests/pt.rs`): the
 critical point is located with the flash itself (374.1536 K, 9853.06 kPa: where the incipient phase at the upper
 boundary changes from the less dense to the denser one); on the 21 x 21 grid 220 points are two-phase and 221
@@ -973,4 +982,56 @@ absolute). Pairs with N2, CO2, H2S: Nishiumi et al. 1988, tested against the pap
 5 to 14 within 0.002; group 4 within 0.01, every row above the table by up to 0.009, cause unexplained). No HYSYS
 parity for those pairs (N2-CO2 -0.016 against -0.020, N2-H2S 0.152 against 0.168, CO2-CH4 0.115 against 0.100).
 The PPR78 rows of the table above are superseded: PPR78 is not used.
+
+### 8.8 Flowstead benchmarks through `fs_api::solve` (2026-11-15; D64)
+
+`crates/api/tests/benchmarks.rs`. Black box (VALIDATION 1): compared and printed, not asserted. Inside the
+recorded tolerance: benchmark 01 19 of 24, 03 11 of 27. Differences: mass enthalpy everywhere (basis, D16);
+density 01 +1.5 % (DWSIM's default volume shift; this engine's default is none, D8); 03 vapour fraction 0.94436
+against 0.94604 and the compositions that follow (k_ij zero until D63 is entered). Benchmark 05 needs the PH flash
+(M3-6): its feed is solved, the valve and the outlet are reported as not solved.
+
+### 8.9 Received 2026-11-15: batch 2 R8, pure-component grid (case V038; D66)
+
+**Data.** 58 components (every R7 entry), T 25 to 300 C in 5 C steps, P 0.01, 2.01 ... 98.01, 100, 102, 104 kPa:
+172,144 points of S, H, Cp, mass density and vapour fraction as HYSYS displayed them (Peng-Robinson, HYSYS basis).
+Vapour fraction is 0 or 1 only. Stored in `validation/hysys/2026-11-15-batch2/` (README: what is committed).
+
+**Subset (the selection rule).** The full grid (19 MB) is not committed. `r8-subset.csv` keeps, for every
+component, T = 25, 100, 175, 250, 300 C and P = 0.01, 2.01, 50.01, 104 kPa: 20 points each, 1,160 rows, copied
+unchanged (`validation/reference/hysys_r8_subset.py`, which checks the full file's SHA-256).
+
+**V038 run 1** (`thermo.hysys_pure_grid`, one case per component): HYSYS's own Tc, Pc, omega, MW, ideal-gas
+polynomial and Enthalpy Basis Offset from R7 as inputs (R134a and SO2: the basis-rule offsets, D62).
+- Tolerance (owner's rule 1): half a unit of the last displayed digit plus 0.1 unit; plus, for H, Cp and S, what
+  half a unit of each displayed input (polynomial coefficient, offset) moves the result by; density: 1.6 units
+  (HYSYS's own densities close on the ideal gas at 0.01 kPa only to 1.6 units, owner's check 3) plus the
+  gas-constant difference (8.31432 against 8.314462618, D28). S differences: both half units plus 0.1 unit.
+- Asserted: vapour H, Cp, density and S differences (between neighbouring subset points, in T at one P and in P at
+  one T). Not asserted: any point with a grid neighbour of the other phase (rule 3: 57 points skipped); absolute S
+  (rule 4); liquid points (rule 5); the exceptions of D66.
+- Result: 3,931 blocking checks, all pass. Absolute S on HYSYS's datum (D28): 900 of 900 vapour points within
+  display precision, so the datum formula holds for every R7 compound. Exceptions (D66, 208 checks, reported):
+  hydrogen and helium (worst H 0.66 J/mol, density 5e-4); diethylene glycol's entropy differences (up to 0.16
+  J/(mol K)); H and Cp of alcohols, glycols and amines at 50 kPa and above (1e-4 to 1e-3); named points.
+- A coefficient HYSYS shows as `0.00000e-01` is an exact zero and carries no rounding (a first version gave such
+  zeros a rounding of 1e-6, which inflated the tolerances of the glycols and amines; corrected before commit).
+
+**Entropy datum (D31) from these data (owner's question, 2026-11-15).** The datum at 25 C and 1 kPa follows from
+R7's polynomial: `MW (b ln T + 2cT + 3/2 dT^2 + 4/3 eT^3 + 5/4 fT^4 + g)` at 298.15 K. That route reproduces the six
+8-figure datums of batch 1 already stored in the database exactly (difference below 1e-5 J/(mol K)), and the
+display precision of R7's coefficients bounds it to 0.0025 J/(mol K) or better for every R7 compound (median
+0.0009). R8's 4-figure S at 0.01 kPa gives the datum only to +/- 0.05 J/(mol K) (half a unit; +/- 0.5 where HYSYS
+shows no decimal), which would use the whole display tolerance of a 4-figure entropy, and 10 compounds are liquid
+there; it agrees with the polynomial route within that (worst 0.045, 48 compounds). So no 8-figure readout is
+needed for the datum.
+- Liquid points (reported until HYSYS's liquid method is known): saturated COSTALD density with HYSYS's V* and
+  omega_SRK 140 of 163 within display precision (median 9e-5, worst 9 %); Cp 102 of 163 (median 0.4 %, worst
+  16 %); H 99 of 163 (median 611 J/mol); S 100 of 163.
+
+**V038 run 2** (`thermo.phase_props`, the engine's database and basis, D31): H and absolute S at the lowest
+asserted vapour temperature at 0.01 kPa, 56 compounds, reported (rule 4): H within display precision for 4,
+median gap 190 J/mol, worst 900; S for none, median gap 161 J/(mol K), worst 418. Expected: the engine has HYSYS's
+heat of formation (D27) and entropy datum (D31) for the batch 1 compounds only; R7 and R8 now give both for the
+others (D66).
 

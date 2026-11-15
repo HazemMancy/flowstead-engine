@@ -2,12 +2,14 @@
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
-//! Design: docs/ARCHITECTURE.md section 4.5, docs/THERMO-DESIGN.md sections 7 to 10. Built so far: phase
+//! Design: docs/ARCHITECTURE.md section 4.5, docs/THERMO-DESIGN.md sections 7 to 10. Built so far: stream properties of a
+//! flash result ([`stream`], task M3-7); the PT flash ([`pt`], M3-3); phase
 //! stability analysis ([`stability`], task M3-2); the Rachford-Rice equation ([`rachford_rice`], task M3-1).
 
 pub mod pt;
 pub mod rachford_rice;
 pub mod stability;
+pub mod stream;
 
 pub use pt::{FlashDiagnostics, FlashOptions, FlashPhase, PtFlash, PureSaturation, Route, flash_pt, pure_saturation};
 pub use rachford_rice::{
@@ -17,6 +19,7 @@ pub use stability::{
     StabilityAnalysis, StabilityOptions, StabilityVerdict, TrialOutcome, TrialReport, TrialStart, UnstableTrial,
     stability, tm, wilson_ln_k,
 };
+pub use stream::{StreamPhase, StreamProps, stream_props};
 
 use core::fmt;
 use fs_numerics::NumericsError;

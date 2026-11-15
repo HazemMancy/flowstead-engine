@@ -9,6 +9,7 @@ pub mod cubic;
 pub mod density;
 pub mod helmholtz;
 pub mod ideal;
+pub mod kij;
 pub mod label;
 pub mod model;
 pub mod phase;
@@ -18,6 +19,7 @@ pub use cubic::{
 };
 pub use density::{CostaldConstants, LiquidDensityMethod, RackettConstants, ShiftMethod, VolumeShift};
 pub use helmholtz::{Helmholtz, PhaseDerivs, PressureEval};
+pub use kij::{HydrocarbonKij, KijEntry, KijSource, KijTable, database_kij};
 pub use label::{LabelConvention, LabelRule, PhaseLabel, Prop, ReasonCode};
 pub use model::{Critical, ThermoModel};
 pub use phase::{CubicPackage, Derived, OverallProps, PhaseEval, PhaseProps, Residual, derived, overall};
