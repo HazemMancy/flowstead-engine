@@ -5,6 +5,7 @@
 use crate::ThermoError;
 use crate::cubic::{CubicEos, RootChoice};
 use crate::helmholtz::{PhaseDerivs, PressureEval};
+use crate::label::PhaseLabel;
 use crate::phase::{PhaseEval, Residual};
 
 /// Critical constants of one component, as the model itself uses them: what the Wilson K-value estimate needs
@@ -39,6 +40,9 @@ pub trait ThermoModel: Send + Sync {
     fn residual(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<Residual, ThermoError>;
     /// Pressure and its derivatives at T, molar volume `v` and composition (one mole).
     fn pressure(&self, t: f64, v: f64, x: &[f64]) -> Result<PressureEval, ThermoError>;
+    /// Vapour or liquid label of a single phase (THERMO-DESIGN 4.5, rules 1 and 2). Cosmetic: no number depends
+    /// on it.
+    fn label(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseLabel, ThermoError>;
 }
 
 impl ThermoModel for CubicEos {
@@ -75,5 +79,10 @@ impl ThermoModel for CubicEos {
 
     fn pressure(&self, t: f64, v: f64, x: &[f64]) -> Result<PressureEval, ThermoError> {
         CubicEos::pressure(self, t, v, x)
+    }
+
+    fn label(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseLabel, ThermoError> {
+        let s = self.solve(t, p, x, root)?;
+        Ok(self.phase_label(t, p, x, &s)?.0)
     }
 }

@@ -5,9 +5,15 @@ Update it at the end of every session.
 
 ## Now
 
-- **Phase:** milestone 3. M3-1 (Rachford-Rice) and M3-2 (stability) done. Milestone 2: M2-1 to M2-7 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
+- **Phase:** milestone 3. M3-1 (Rachford-Rice), M3-2 (stability) and M3-3 (PT flash) done. Milestone 2: M2-1 to M2-7 done. Milestone 1: M1-1 to M1-10 done (M1-10 with one deviation, below; M1-5 for 44 of
   62 compounds, 18 gaps, Q12).
-- **This session (2026-11-15, [Opus]), second part:** PR #5 merged (CI green on all 20 checks, runs 43674617943,
+- **This session (2026-11-15, [Fable]), third part:** PR #6 merged (CI green on all 20 checks, runs 43676023590,
+  43676040709). M3-3 (D61): PT flash and pure saturation. V021, V022, V023, V025 exact values pass; V024 run 1
+  passes 22 of 22 against HYSYS; near-critical grid of V026 (441 points) clean; 400 random mixtures in CI and
+  70 000 by hand all satisfy the flash identities. Two defects found by the tests and fixed (cancellation in
+  `l = z - v`; Gibbs-energy differences below rounding). V026's monotonicity criterion amended. CI of this PR:
+  see the PR.
+- **Second part (2026-11-15, [Opus]):** PR #5 merged (CI green on all 20 checks, runs 43674617943,
   43674635638). M3-1 (D60): Rachford-Rice solver; 3000 random cases against a double-double reference root (100 000
   more by hand), all within their error bounds; worst 9 iterations in 200 000 cases. Three defects found by the
   tests and fixed (liquid-form cancellation, sub-ulp Newton step, pole-free Newton function). CI of this PR: see
@@ -38,7 +44,10 @@ Update it at the end of every session.
   corrected against the paper), `Prop`, the 4.1 reporting rules, overall properties of 4.2. Before it, M2-4 (D49): COSTALD (saturated and compressed), Rackett (pure), Peneloux
   shift, D9 blend; constants checked against Hankinson-Thomson 1979, Thomson 1982, Peneloux 1982 in the owner's
   folder. Earlier the same day: M2-3 (D46), D47, D48.
-- **Passing:** `validation/REPORT.md`: 50 case files, 1466 checks, 1463 pass, 0 blocking failures, 0 not run.
+- **Passing:** `validation/REPORT.md`: 60 case files, 1552 checks, 1549 pass, 0 blocking failures, 0 not run.
+  M3-3 (D61): V023 vapour fraction 0.9442913843 (PR), 0.9430299887 (SRK), V025 0.3135562462, all to 1e-8; V021
+  P_sat 997429.80 Pa to 1e-8 relative; V024 run 1 vapour fraction 0.9458, H, S, Cp of both phases inside one
+  displayed digit of HYSYS.
   M3-2 (D59): V023 stability PR 233.15 K liquid-like `W` and `tm` -0.2048317662, SRK -0.2205019185, both to 1e-8
   against the reference script's independent successive substitution; 300 K stable, `Z` to 1e-9. Trust-region
   step: 5 unit tests incl. 200 random symmetric matrices.
@@ -85,7 +94,8 @@ Update it at the end of every session.
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
-- **Not validated:** no flash yet (stability only). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
+- **Not validated:** flashes other than PT; three phases. V024's liquid density, stream density and run 2
+  (need M3-7). V026's critical point against the envelope and Heidemann-Khalil (M3-5). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: not
   implemented (chapter not readable from the Drive file).
 - **Waiting for the owner:** HYSYS R9 (k_ij) and the batch 2 sheet `docs/hysys/batch2.csv` (R7, R8, R10; 607
@@ -101,12 +111,13 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Fable]** M3-3, the PT flash (THERMO-DESIGN 8.2, 8.3, 8.6), on top of `fs_flash::stability` (M3-2) and
-`fs_flash::rachford_rice` (M3-1). When the owner's R9
-readout arrives: **[Opus]** the k_ij data (R9 values are case inputs only; the engine's own k_ij come from the
-papers of DATA_SOURCES section 3, D25). When the batch 2 sheet arrives: store it as batch 2 (D25: raw,
-checksums, `points.csv`), compare with the database per compound, and add run 2 of V033/V034 (D55) for the panel.
-When the Pedersen screenshots arrive: check p. 108 (D54) and the chapter 5 shift equations (D51) before any change.
+**[Fable]** M3-4, flashes at fixed vapour fraction (THERMO-DESIGN 8.4), on top of `flash_pt` and
+`pure_saturation`. Or first **[Opus]** M3-7 (flash results to stream properties), which closes the open parts of
+V024 (liquid density, stream density, run 2). When the owner's R9 readout arrives: **[Opus]** the k_ij data (R9
+values are case inputs only; the engine's own k_ij come from the papers of DATA_SOURCES section 3, D25). When the
+batch 2 sheet arrives: store it as batch 2 (D25: raw, checksums, `points.csv`), compare with the database per
+compound, and add run 2 of V033/V034 (D55) for the panel. When the Pedersen screenshots arrive: check p. 108 (D54)
+and the chapter 5 shift equations (D51) before any change.
 
 ## Data quality tasks (D37)
 
@@ -150,7 +161,7 @@ When the Pedersen screenshots arrive: check p. 108 (D54) and the chapter 5 shift
 |---|---|---|---|
 | M3-1 | [Opus] | **Done 2026-11-15 (D60).** Rachford-Rice solver (THERMO-DESIGN 8.1) with negative flash and both formulations | property tests: monotonic `f`, root in window, 1e-15 residual, `beta` near 0 and 1 to full precision |
 | M3-2 | [Fable] | **Done 2026-11-15 (D59; core on [Fable], finished on [Opus]).** Stability analysis (section 7): trials, successive substitution, second-order method with trust region, trivial-solution test, verdict | V023 stability values pass; property tests on random mixtures against a brute-force TPD scan for binaries and ternaries |
-| M3-3 | [Fable] | PT flash (8.2, 8.3): accelerated successive substitution, Newton with trust region, resolution rules, pure-fluid path (8.6) | V021 to V025 pass; V026 near-critical grid passes |
+| M3-3 | [Fable] | **Done 2026-11-15 (D61); V026 criterion amended; V024 liquid density waits for M3-7.** PT flash (8.2, 8.3): accelerated successive substitution, Newton with trust region, resolution rules, pure-fluid path (8.6) | V021 to V025 pass; V026 near-critical grid passes |
 | M3-4 | [Fable] | Fixed-vapour-fraction flashes (8.4) incl. multiple solutions and the "no solution" reasons | V029 passes; retrograde test fluid returns both dew points |
 | M3-5 | [Fable] | Phase envelope (section 10) with critical point, cricondenbar, cricondentherm, quality lines; Heidemann-Khalil check | V026 critical-point agreement; envelopes of the V018, V023, V025 fluids traced end to end |
 | M3-6 | [Fable] | PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch and the water alpha jump at 0.85 Tc (THERMO-DESIGN 1.2 rules) | V027 and V028 pass |
@@ -244,3 +255,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-14 | [Fable], [Opus] | DQ-1 to DQ-4: cross-source agreement, physics checks with fixtures, grades in CSV/TOML/API, HYSYS parity panel R10; propylene glycol omega reported (D57). |
 | 2026-11-15 | [Opus] | PR #4 merged; owner's rulings applied (D58); M3-2 stability analysis, V023 stability and the random-mixture property test pass (D59). |
 | 2026-11-15 | [Opus] | PR #5 merged; M3-1 Rachford-Rice, property tests against a double-double root, three precision defects found and fixed (D60). |
+| 2026-11-15 | [Fable] | PR #6 merged; M3-3 PT flash and pure saturation; V021 to V025 pass incl. HYSYS (V024 run 1); near-critical grid; 70 000 random flashes (D61). |

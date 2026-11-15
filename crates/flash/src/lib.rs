@@ -5,9 +5,11 @@
 //! Design: docs/ARCHITECTURE.md section 4.5, docs/THERMO-DESIGN.md sections 7 to 10. Built so far: phase
 //! stability analysis ([`stability`], task M3-2); the Rachford-Rice equation ([`rachford_rice`], task M3-1).
 
+pub mod pt;
 pub mod rachford_rice;
 pub mod stability;
 
+pub use pt::{FlashDiagnostics, FlashOptions, FlashPhase, PtFlash, PureSaturation, Route, flash_pt, pure_saturation};
 pub use rachford_rice::{
     Formulation, RachfordRice, RachfordRiceOptions, RachfordRiceSolution, rachford_rice, rachford_rice_f,
 };

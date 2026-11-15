@@ -282,7 +282,7 @@ pub trait ThermoModel: Send + Sync {
 impl ThermoModel for CubicEos { /* ... */ }
 // As built (M3-2, D59): the trait has n_components() and critical(i) -> Critical { tc, pc, omega } (what the
 //   Wilson estimate needs) in place of components() and label(); eval, eval_with_derivs, residual, pressure as
-//   above. The flash crate depends on the trait only.
+//   above; label(t, p, x, root) -> PhaseLabel was added with M3-3. The flash crate depends on the trait only.
 
 /// Full property set of one phase, on the configured enthalpy basis. Built from eval + residual + ideal gas.
 pub struct PhaseProps {
@@ -343,6 +343,11 @@ pub fn stability(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], opts: &Stab
 //   Thermo, Numerics, NotConverged }. M3-1 (D60): rachford_rice(z, k, &RachfordRiceOptions { f_tol, x_tol,
 //   max_iterations, beta_start }) -> RachfordRice { TwoPhase(RachfordRiceSolution { beta, liquid, x, y,
 //   residual, iterations, formulation, bracket }), AllAboveOne, AllBelowOne }; rachford_rice_f(z, k, beta).
+//   M3-3 (D61): flash_pt(model, t, p, z, &FlashOptions { tol, ss_first, max_ss, dem_every, max_newton, stability,
+//   k_start }) -> PtFlash { t, p, beta, phases: Vec<FlashPhase { label, fraction, x, eval }>, diagnostics:
+//   FlashDiagnostics { route, ss_iterations, dem_extrapolations, newton_iterations, residual, dg, stability },
+//   notes }. Overall h, s, v and Prop handling arrive with M3-7 (they need the package, not the model).
+//   pure_saturation(model, t, i) -> Option<PureSaturation { p, liquid, vapour, iterations }>.
 
 pub fn flash_pt(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], o: &FlashOptions) -> Result<FlashResult, FlashError>;
 pub fn flash_ph(model: &dyn ThermoModel, p: f64, h: f64, z: &[f64], t_guess: Option<f64>, o: &FlashOptions) -> Result<FlashResult, FlashError>;

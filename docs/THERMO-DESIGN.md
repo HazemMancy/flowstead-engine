@@ -802,6 +802,33 @@ Step 6. Resolve the result.
 Step 7 (when `FlashOptions::max_phases >= 3`). Test the stability of the converged state for a further phase:
 section 9.
 
+As built (task M3-3, D61): `fs_flash::flash_pt(model, T, P, z, &FlashOptions) -> PtFlash { beta, phases (vapour
+first), diagnostics { route, iteration counts, residual, dg, stability }, notes }`. Points where the code makes
+the design precise or departs from it:
+
+1. **Both phases at their lower-Gibbs root**, not "liquid: smallest root, vapour: largest root". The Gibbs
+   surface a flash minimises is the lower of the two roots at every composition; forcing the largest root on the
+   second phase gives a false equilibrium for a liquid-liquid split, and it disagrees with the stability analysis
+   (which uses the lower root). The labels come afterwards, from the larger Z (step 6).
+2. Step 3: the trial is "lighter than the feed" when its molar volume is larger. The model interface has no
+   molar masses, and density is what the test is for.
+3. Newton carries the mole numbers of both phases, `l_i` and `v_i`, and updates both by the step. `l_i = z_i - v_i`
+   loses the digits of a component that sits almost wholly in one phase (n-decane at 1e-8 in a nitrogen-rich
+   phase left the fugacity residual at 1e-9).
+4. Newton works in scaled variables `v_i / sqrt(l_i v_i / z_i)` (unit diagonal of the ideal part of the Hessian,
+   [MM07 ch. 10]); trust-region step as in 7.6.
+5. The decrease of `G` that accepts a step: for a predicted decrease above 1e-9, the difference of the two values;
+   below it, `-(g_old + g_new) . dv / 2` (trapezoidal rule on the gradients). The difference of two Gibbs
+   energies is below their rounding for a small step: a split of 1e-7 of the feed changes `G/RT` by 1e-15.
+6. Last resort (step 6, "Newton from the start"): Newton starts from a small amount of the unstable trial phase
+   itself, halved until `G` is below the feed's (such an amount exists: the slope at zero amount is the tangent
+   plane distance). From there `G` only decreases, so the iteration cannot return to the single phase.
+7. A converged split whose Gibbs energy is not below the feed's is discarded and the stability analysis decides.
+8. If the stability analysis says unstable but no two-phase state of lower `G` can be resolved, the result is one
+   phase with a note saying so (the feed is at a boundary or critical point to within rounding). Not seen in
+   70 000 random flashes or on the near-critical grid.
+9. `z` must sum to one within 1e-6; zero-fraction components are carried with zero amounts in both phases.
+
 ### 8.3 Near-critical region
 
 Near a critical point successive substitution converges at a rate approaching 1 and the Hessian of step 5
@@ -928,6 +955,12 @@ spinodal pressures: the local extrema of the isotherm, from `dP/dv = 0`).
 
 Check values (PR, propane, Tc 369.89 K, Pc 4.2512 MPa, w 0.1521, 300 K): `P_sat = 997429.80 Pa`,
 `Z^L = 0.0346656705`, `Z^V = 0.8152489356`, `H^r,V - H^r,L = 14760.229 J/mol`.
+
+As built (task M3-3, D61): `fs_flash::pure_saturation(model, T, i)`: Newton in `ln P` from the Wilson estimate
+inside a bracket, from the first step (no successive-substitution phase). Where the cubic has one root, the side
+is decided by the root's volume against the model's critical volume (`v` at `Tc`, `Pc`): smaller is liquid-like,
+the pressure is too high. This replaces the spinodal bisection, which needs the covolume. Converges from
+`Tr = 0.3` to `Tr = 0.999999` in under 20 iterations (test).
 
 ### 8.7 TV and UV flashes
 

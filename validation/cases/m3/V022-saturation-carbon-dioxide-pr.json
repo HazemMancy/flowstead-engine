@@ -1,0 +1,80 @@
+{
+  "id": "V022",
+  "part": "saturation, PR",
+  "title": "PR, Carbon dioxide saturation at 280 K",
+  "milestone": 3,
+  "target": "flash.pure_saturation",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Carbon dioxide",
+        "tc": 304.1282,
+        "pc": 7377300.0,
+        "omega": 0.22394,
+        "molarMass": 44.0098
+      }
+    ],
+    "t": 280.0
+  },
+  "checks": [
+    {
+      "path": "p_sat",
+      "expected": 4159668.87,
+      "tol": {
+        "rel": 1e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "z_l",
+      "expected": 0.0923353189,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "z_v",
+      "expected": 0.6412266315,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "same model and constants, two implementations; digits as printed"
+    },
+    {
+      "path": "fugacity_residual",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "convergence criterion of THERMO-DESIGN 8.6"
+    },
+    {
+      "path": "p_sat",
+      "expected": 4160739.12,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Span and Wagner (1996) via CoolProp 8.0.0 (VALIDATION V022)",
+      "tolReason": "PR vapour pressure: 0.5 %"
+    }
+  ]
+}
