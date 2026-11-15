@@ -173,9 +173,11 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
     let eos = CubicEos::new(consts, cfg).map_err(|e| e.to_string())?;
     let mut pkg = CubicPackage::new(set, eos, Basis::default());
     match fs.liquid_density.as_deref() {
-        None | Some("costald") => {
-            info.push("liquid density: COSTALD (Hankinson-Thomson 1979, Thomson et al. 1982)".into())
-        }
+        None | Some("costald") => info.push(
+            "liquid density: COSTALD (Hankinson-Thomson 1979), pressure correction Chueh-Prausnitz 1969 with V* \
+                 and omega_SRK from the liquid's bubble pressure (HYSYS parity, D70)"
+                .into(),
+        ),
         Some("eos") => {
             pkg.liquid_density = LiquidDensityMethod::Eos;
             info.push("liquid density: from the equation of state".into());

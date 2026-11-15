@@ -1612,7 +1612,7 @@ model minus HYSYS at 10 / 50 MPa, kg/m3):
 
 **Not yet done (ruling 6).** A single-phase liquid in a stream still reports the saturated density with
 `NOTE_CP69_NO_BUBBLE`. The wiring (the bubble pressure from `flash_t_vf` in `stream_props`) follows M3-6, as in
-the order of D67.
+the order of D67. *Done in D72.*
 
 **Hydrogen and helium (D66 finding 1).** HYSYS applies modified Tc and Pc to H2 and He, which is the likely
 cause of the gaps in their residual enthalpy and density in R8.
@@ -1668,4 +1668,27 @@ jump is downward: water liquid at 20 MPa, H -389 J/mol and S -0.95 J/(mol K); va
 
 **Not done.** Enthalpy and entropy specifications for a feed stream in `solve` (benchmark 02 needs vapour
 fraction, also not yet). The single-phase liquid wiring of D70 is next.
+
+## D72. The single-phase liquid gets the COSTALD pressure correction (D70 ruling 6; 2026-11-15, [Opus])
+
+**Built.**
+- `fs_flash::stream_props`, for a single-phase liquid, computes the liquid's bubble pressure at T with
+  `flash_t_vf` (vapour fraction 0) when the package's density method uses it (`CubicPackage::needs_bubble_pressure`:
+  the default COSTALD and the as-published option). It then evaluates the phase with
+  `CubicPackage::phase_props_bubble`, so the Chueh-Prausnitz 1969 correction applies with the note
+  `NOTE_CP69_HYSYS`.
+- `fs_thermo` has no flash, so the bubble pressure comes from the caller. `phase_props` alone keeps the saturated
+  density with `NOTE_CP69_NO_BUBBLE`.
+- When no bubble point exists at T, the saturated density stays, with that note and the flash's reason.
+- A liquid of a two-phase flash is unchanged: it is at its bubble pressure (ruling 5).
+- `solve` gets this through `stream_props`, and its info message names the correction.
+
+**Check.** Test `single_phase_liquid_gets_the_pressure_correction`: n-heptane at 25 C and 50 MPa, database
+constants.
+- Bubble pressure 6.203 kPa; density 718.178 kg/m3 against 678.591 saturated. HYSYS gives 717.838 with its own
+  constants (V039, where the engine matches to 0.02).
+- The density equals the correction from that bubble pressure exactly.
+- The note is the HYSYS-parity one, not "no bubble pressure".
+
+**Cost.** One flash at vapour fraction 0 per single-phase liquid stream, about 120 PT flashes with the D68 scan.
 

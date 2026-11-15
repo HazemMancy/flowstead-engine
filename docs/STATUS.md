@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **D72 (2026-11-15, [Opus]):** a single-phase liquid stream now gets the default COSTALD pressure correction
+  from its own bubble pressure (`stream_props` -> `flash_t_vf`); n-heptane at 25 C, 50 MPa: 718.18 kg/m3 against
+  678.59 saturated (HYSYS 717.84 with its constants). This closes D70 ruling 6.
 - **M3-6 (2026-11-15, [Opus]; D71):** PH and PS flashes (Stage A); the valve in `solve`. PR #10 merged before it
   (CI green on 110790d, runs 43727274438, 43727278619). V027 passes (worst 3.5e-9 K); V028 / benchmark 05: 287.996
   K, -2.16 K from GERG-2008 (3 K allowed), -0.04 K from DWSIM. Finding: the water alpha jump at 0.85 Tc is
@@ -162,7 +165,7 @@ Update it at the end of every session.
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). V026's critical point against the envelope and Heidemann-Khalil (M3-5). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
   (D69), off by default; no density reference on a C7+ mixture yet.
-- **Waiting for the owner:** Chueh and Prausnitz (1967), quantum-gas critical constants for H2, He (D70). Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
+- **Waiting for the owner:** D71: which of the two PH / PS states inside the downward water alpha jump is primary. Chueh and Prausnitz (1967), quantum-gas critical constants for H2, He (D70). Q12: a source of Tc, Pc for the 18 compounds (Wikidata has none, D58 item 5).
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour): settled, D58 (option offered).
@@ -172,8 +175,7 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** (owner, 2026-11-15: no Fable credits) wire the D65 default COSTALD correction for single-phase liquids (their bubble pressure from
-`flash_t_vf`); vapour-fraction specifications in `api.solve` (benchmark 02). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
+**[Opus]** (owner, 2026-11-15: no Fable credits) vapour-fraction, enthalpy and entropy specifications in `api.solve` (benchmark 02). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
 (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
@@ -325,3 +327,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | D70: R11 stored; COSTALD pressure correction ruled (HYSYS parity), as-published option; V039 passes (982 points). |
 | 2026-11-15 | [Opus] | Owner's ruling on the sign of Pedersen Eq. 5.6 recorded (D69; regression test). |
 | 2026-11-15 | [Opus] | PR #10 merged. M3-6 (D71): flash_ph, flash_ps, the valve in solve; V027, V028 pass; benchmark 05 converged. |
+| 2026-11-15 | [Opus] | D72: single-phase liquid streams get the COSTALD pressure correction from their bubble pressure. |

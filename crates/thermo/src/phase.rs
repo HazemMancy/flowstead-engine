@@ -217,7 +217,7 @@ impl CubicPackage {
     /// method then replaces the molar volume and density of a liquid phase only (4.4).
     /// The label comes from rules 1 and 2 of 4.5.
     pub fn phase_props(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseProps, ThermoError> {
-        self.props(t, p, x, root, None)
+        self.props(t, p, x, root, None, None)
     }
 
     /// As [`Self::phase_props`] with the label a converged flash gave the phase (rule 3 of 4.5).
@@ -229,7 +229,31 @@ impl CubicPackage {
         root: RootChoice,
         label: PhaseLabel,
     ) -> Result<PhaseProps, ThermoError> {
-        self.props(t, p, x, root, Some(label))
+        self.props(t, p, x, root, Some(label), None)
+    }
+
+    /// As [`Self::phase_props`] for a single phase whose bubble pressure `bubble` (Pa) is known: a liquid gets the
+    /// default COSTALD pressure correction from it (D65, D70). The caller computes it (a flash at vapour fraction
+    /// 0, task M3-4); this crate has no flash.
+    pub fn phase_props_bubble(
+        &self,
+        t: f64,
+        p: f64,
+        x: &[f64],
+        root: RootChoice,
+        bubble: f64,
+    ) -> Result<PhaseProps, ThermoError> {
+        self.props(t, p, x, root, None, Some(bubble))
+    }
+
+    /// True when the liquid density method uses the liquid's bubble pressure (the COSTALD Chueh-Prausnitz
+    /// corrections, D65, D70): a caller with a single-phase liquid then supplies it through
+    /// [`Self::phase_props_bubble`].
+    pub fn needs_bubble_pressure(&self) -> bool {
+        matches!(
+            self.liquid_density,
+            LiquidDensityMethod::Costald(_) | LiquidDensityMethod::CostaldCp69Published(..)
+        )
     }
 
     fn props(
@@ -239,6 +263,7 @@ impl CubicPackage {
         x: &[f64],
         root: RootChoice,
         given: Option<PhaseLabel>,
+        bubble: Option<f64>,
     ) -> Result<PhaseProps, ThermoError> {
         let s = self.eos.solve(t, p, x, root)?;
         let r = self.eos.residual_of(t, p, &s);
@@ -275,7 +300,7 @@ impl CubicPackage {
         }
         let v_rep = if label == PhaseLabel::Liquid {
             // A liquid of a converged two-phase flash is at its bubble pressure (D65).
-            let bubble = given.map(|_| p);
+            let bubble = given.map(|_| p).or(bubble);
             let (v, n) = density::liquid_volume_at(&self.liquid_density, t, p, x, v_t, bubble)?;
             notes.extend(n);
             v
