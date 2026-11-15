@@ -1718,3 +1718,24 @@ equal bit for bit. The ruled "closer side" handling stays for an upward jump.
 accepted. If profiling later shows it matters, propose a cache keyed on composition and T; do not skip the
 correction.
 
+## D73. Feed streams by vapour fraction, enthalpy or entropy in `solve` (2026-11-15, [Opus])
+
+**Built.** `fs_api::solve` takes a feed stream fixed by any of these pairs, in this order of precedence:
+- temperature and pressure (PT flash);
+- pressure, or temperature, with `vapourFraction` (`flash_p_vf` or `flash_t_vf`);
+- pressure with `massEnthalpy` or `massEntropy` (`flash_ph` or `flash_ps`, with the mass value times the feed's
+  molar mass).
+
+A specification left over is ignored with a warning. Other solutions of a vapour-fraction specification (D11) are
+listed as info messages. New `fs_flash::saturation_state(model, &SaturationPoint) -> PtFlash`: at vapour fraction
+0 or 1 only the bulk phase is reported, so a bubble-point stream is one liquid and a dew-point stream one vapour.
+
+**Benchmark 02 cannot run yet.** It asks for Steam Tables (IAPWS-IF97), which is milestone 4, and `solve` refuses
+it with that reason (tested). Its two streams with Peng-Robinson in place of the steam tables do run:
+- pure water at 1 atm, vapour fraction 0 and 1: one saturation temperature, 373.0630 K (steam tables 373.1243);
+- latent heat 2275.6 kJ/kg (steam tables 2256.5, +0.85 %);
+- each stream reports only its bulk phase; 20 of 32 values inside DWSIM's tolerance (compared, not asserted).
+
+**Check.** Benchmark 03's feed given by pressure with its own mass enthalpy, or with its own mass entropy, gives
+back the PT stream: temperature within 1e-6 K, vapour fraction within 1e-8 (test `feed_by_enthalpy_or_entropy`).
+

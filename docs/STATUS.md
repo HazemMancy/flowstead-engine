@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **D73 (2026-11-15, [Opus]):** feed streams in `solve` by P or T with vapour fraction, or P with mass enthalpy
+  or entropy. Benchmark 02 needs IAPWS-IF97 (milestone 4) and is refused with that reason; its streams with PR
+  give Tsat 373.063 K (steam tables 373.124) and latent heat +0.85 %.
 - **Owner's rulings on D71 and D72 applied (2026-11-15, [Opus]):** PR #11 merged (CI green on 1e23a17, runs
   43728519483, 43728523737). Water alpha jump: the primary state is the one below the switch, the other is kept as
   `EnergyFlash::alternative`, with a note (PH and PS, liquid at 20 MPa and vapour at 1 MPa, tested). R12 (HYSYS
@@ -179,7 +182,7 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** (owner, 2026-11-15: no Fable credits) vapour-fraction, enthalpy and entropy specifications in `api.solve` (benchmark 02). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
+**[Opus]** (owner, 2026-11-15: no Fable credits) M3-5 (phase envelope tracer, THERMO-DESIGN 10; replaces the D68 scan and closes V026's critical point), unless the owner orders otherwise. Benchmark 02 waits for IAPWS-IF97 (milestone 4). Waiting for: Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492 (H2, He critical constants, D70), the Nishiumi r and |dw| columns and Gao's Table 1 (test data). Later: wire the Pedersen C7+ correlations into the characterization with the plus-fraction split
 (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
@@ -333,3 +336,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | PR #10 merged. M3-6 (D71): flash_ph, flash_ps, the valve in solve; V027, V028 pass; benchmark 05 converged. |
 | 2026-11-15 | [Opus] | D72: single-phase liquid streams get the COSTALD pressure correction from their bubble pressure. |
 | 2026-11-15 | [Opus] | PR #11 merged. Rulings on D71 (primary below the water alpha switch, alternative kept) and D72 applied; R12 requested. |
+| 2026-11-15 | [Opus] | D73: feed streams by vapour fraction, enthalpy or entropy in solve; benchmark 02 refused (needs IAPWS-IF97). |

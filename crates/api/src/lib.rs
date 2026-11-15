@@ -399,35 +399,112 @@ fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(
     (vr, Some((out, st)))
 }
 
-fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) -> (ObjectResult, Option<Solved>) {
+/// The flash that fixes a feed stream from two of its specifications (D73), in this order of precedence:
+/// temperature and pressure (PT flash); pressure or temperature with `vapourFraction` (THERMO-DESIGN 8.4; at 0 or 1
+/// only the bulk phase is reported); pressure with `massEnthalpy` or `massEntropy` (PH or PS flash, 8.5; the mass
+/// value times the feed's molar mass). A specification left over is ignored with a warning.
+fn state_flash(
+    model: &Model,
+    o: &SimObject,
+    z: &[f64],
+    messages: &mut Vec<SolverMessage>,
+) -> Result<fs_flash::PtFlash, String> {
     let spec = |k: &str| o.specs.get(k).map(|s| s.si);
-    let (Some(t), Some(p)) = (spec("temperature"), spec("pressure")) else {
-        let given: Vec<&str> = o.specs.keys().map(String::as_str).collect();
-        return (
-            object_error(format!(
-                "this build solves feed streams specified by temperature and pressure; given: {} (vapour fraction, \
-                 enthalpy or entropy specifications in solve: not yet)",
+    let (t, p, vf, h, s) = (
+        spec("temperature"),
+        spec("pressure"),
+        spec("vapourFraction"),
+        spec("massEnthalpy"),
+        spec("massEntropy"),
+    );
+    let mw: f64 = model.pkg.set.iter().zip(z).map(|(c, x)| x * c.molar_mass.value).sum();
+    let used: &[&str] = match (t, p, vf, h, s) {
+        (Some(_), Some(_), ..) => &["temperature", "pressure"],
+        (_, Some(_), Some(_), ..) => &["pressure", "vapourFraction"],
+        (Some(_), None, Some(_), ..) => &["temperature", "vapourFraction"],
+        (_, Some(_), None, Some(_), _) => &["pressure", "massEnthalpy"],
+        (_, Some(_), None, None, Some(_)) => &["pressure", "massEntropy"],
+        _ => {
+            let given: Vec<&str> = o.specs.keys().map(String::as_str).collect();
+            return Err(format!(
+                "a feed stream needs temperature and pressure, pressure or temperature with vapourFraction, or \
+                 pressure with massEnthalpy or massEntropy; given: {}",
                 given.join(", ")
-            )),
-            None,
-        );
+            ));
+        }
     };
-    for k in ["vapourFraction", "massEnthalpy", "massEntropy"] {
-        if o.specs.contains_key(k) {
+    for k in [
+        "temperature",
+        "pressure",
+        "vapourFraction",
+        "massEnthalpy",
+        "massEntropy",
+    ] {
+        if !used.contains(&k) && o.specs.contains_key(k) {
             messages.push(message(
                 MessageLevel::Warning,
-                format!("{k} is ignored: temperature and pressure already fix the stream"),
+                format!("{k} is ignored: {} already fix the stream", used.join(" and ")),
                 Some(&o.id),
             ));
         }
     }
+    let eos = &model.pkg.eos;
+    let mut sat = |r: Result<fs_flash::SaturationResult, fs_flash::FlashError>, what: &str| {
+        let r = r.map_err(|e| format!("{what}: {e}"))?;
+        for other in &r.others {
+            messages.push(message(
+                MessageLevel::Info,
+                format!(
+                    "{what}: another state has this vapour fraction, at {:.6} K and {:.3} Pa (the primary follows D11)",
+                    other.t, other.p
+                ),
+                Some(&o.id),
+            ));
+        }
+        fs_flash::saturation_state(eos, &r.primary).map_err(|e| format!("{what}: {e}"))
+    };
+    let ef = |r: Result<fs_flash::EnergyFlash, fs_flash::FlashError>, what: &str| {
+        r.map(|e| e.flash).map_err(|e| format!("{what}: {e}"))
+    };
+    let so = fs_flash::SaturationOptions::default();
+    let eo = EnergyFlashOptions::default();
+    match used {
+        ["temperature", "pressure"] => flash_pt(
+            eos,
+            t.unwrap_or_default(),
+            p.unwrap_or_default(),
+            z,
+            &FlashOptions::default(),
+        )
+        .map_err(|e| format!("PT flash: {e}")),
+        ["pressure", "vapourFraction"] => sat(
+            fs_flash::flash_p_vf(eos, p.unwrap_or_default(), vf.unwrap_or_default(), z, &so),
+            "flash at pressure and vapour fraction",
+        ),
+        ["temperature", "vapourFraction"] => sat(
+            fs_flash::flash_t_vf(eos, t.unwrap_or_default(), vf.unwrap_or_default(), z, &so),
+            "flash at temperature and vapour fraction",
+        ),
+        ["pressure", "massEnthalpy"] => ef(
+            flash_ph(&model.pkg, p.unwrap_or_default(), h.unwrap_or_default() * mw, z, &eo),
+            "PH flash",
+        ),
+        _ => ef(
+            fs_flash::flash_ps(&model.pkg, p.unwrap_or_default(), s.unwrap_or_default() * mw, z, &eo),
+            "PS flash",
+        ),
+    }
+}
+
+fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) -> (ObjectResult, Option<Solved>) {
+    let spec = |k: &str| o.specs.get(k).map(|s| s.si);
     let z = match composition(model, o, messages) {
         Ok(z) => z,
         Err(e) => return (object_error(e), None),
     };
-    let r = match flash_pt(&model.pkg.eos, t, p, &z, &FlashOptions::default()) {
+    let r = match state_flash(model, o, &z, messages) {
         Ok(r) => r,
-        Err(e) => return (object_error(format!("PT flash: {e}")), None),
+        Err(e) => return (object_error(e), None),
     };
     let sp = match stream_props(&model.pkg, &r) {
         Ok(s) => s,
@@ -452,7 +529,7 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
     };
     let st = Solved {
         z: z.clone(),
-        p,
+        p: sp.p,
         h: sp.overall.h,
         flow,
     };

@@ -459,7 +459,10 @@ As built (M3-7, D64): `handle(method, params_json)` returns `{"result": ...}` or
 `fs-unitops` exist (milestone 6). `contract` holds the serde types of that subset with ordered maps. M3-6 (D71):
 a `valve` whose inlet stream is solved is solved too, isenthalpic, by `flash_ph` at `outletPressure` (or inlet
 pressure minus `pressureDrop`), and gives its outlet stream (molar flow conserved); valves in a chain resolve in
-sequence. This is a stand-in until `fs-unitops`, not the flowsheet solver.
+sequence. This is a stand-in until `fs-unitops`, not the flowsheet solver. D73: a feed stream may be given by
+temperature and pressure, pressure or temperature with `vapourFraction` (`flash_p_vf` / `flash_t_vf`, then
+`fs_flash::saturation_state`; at 0 or 1 only the bulk phase), or pressure with `massEnthalpy` or `massEntropy`
+(`flash_ph` / `flash_ps`), in that order of precedence; a leftover specification is ignored with a warning.
 
 `fs-wasm` exports `handle` through `wasm-bindgen`. `fs-service` maps the HTTP routes of Flowstead's
 `shared/openapi.yaml` onto the same functions.
