@@ -5,6 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
+- **Same session, after PR #9 opened (2026-11-15, [Opus]):** D63 k_ij entered (`fs_thermo::kij`; Chueh-Prausnitz
+  n = 1 reproduces all 66 R9 hydrocarbon pairs; Nishiumi for N2/CO2/H2S pairs; `solve` uses them): benchmark 03
+  vapour fraction 0.94610 (DWSIM 0.94604), 17 of 27 inside DWSIM's tolerance (11 before). D65: Chueh-Prausnitz
+  1969 Eqs. 5, 6 built (Fig. 1 within 0.5 %); V024 shows the COSTALD gap is the saturation pressure, not the
+  correlation; the mixture rule and the default wait for the owner (D65).
 - **This session, M3-7 (2026-11-15, [Opus]; D64):** PR #8 merged (CI green on all 20 checks, runs 43703715254,
   43703719452; main green, run 43703946026). Stream properties of a flash result (`fs_flash::stream_props`);
   V024 run 1 complete (saturated COSTALD 471.357 against HYSYS 471.3, stream density 40.20 passes); V024 run 2
@@ -134,7 +139,8 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** enter the k_ij of D63 (Chueh-Prausnitz, Gao option, Nishiumi Tables 9 and 10, the ruled tests, LITERATURE_CONSTANTS rows), then benchmark 03 again. Then **[Fable]** M3-4 (fixed vapour fraction) and M3-6 (PH, PS;
+Owner: D65 rulings (mixture rule and Ps for the COSTALD pressure correction, default) and the test data still
+missing (Chueh-Prausnitz 1969 Tables 3, 4; Nishiumi's r and |dw| columns; Gao Table 1). Then **[Fable]** M3-4 (fixed vapour fraction) and M3-6 (PH, PS;
 it unlocks the valve and benchmark 05). Owner: rule on the COSTALD pressure correction (D64). When R8
 arrives: store it with batch 2, compare R7/R8 with the database per compound, and add run 2 of V033/V034 (D55) for the panel. When the Pedersen screenshots arrive: check p. 108 (D54)
 and the chapter 5 shift equations (D51) before any change.
@@ -280,3 +286,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | PR #7 merged. k_ij source plan and parity against R9 (D63): HYSYS hydrocarbon pairs are Chueh-Prausnitz n = 1. Nothing entered. |
 | 2026-11-15 | [Opus] | Owner's rulings on D63 recorded (Chueh-Prausnitz n = 1, Nishiumi 1988, Gao option, no PPR78). |
 | 2026-11-15 | [Opus] | PR #8 merged. M3-7 (D64): stream properties, V024 run 1 complete, run 2 reported, minimal api.solve, benchmarks 01, 03; 05 waits for M3-6. |
+| 2026-11-15 | [Opus] | D63 k_ij entered; benchmark 03 0.94610. D65: Chueh-Prausnitz 1969 built; V024 decides Ps (bubble pressure), not the mixture rule: owner asked. |

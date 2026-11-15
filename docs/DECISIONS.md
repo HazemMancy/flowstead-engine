@@ -1310,3 +1310,33 @@ checks are split: saturated COSTALD blocking (passes), compressed COSTALD report
 **Check.** `cargo test -p fs-flash --test stream`; `cargo test -p fs-api`; `validation/REPORT.md` (V024 run 1 and
 run 2).
 
+## D65. COSTALD pressure correction: Chueh-Prausnitz 1969 (owner's source, 2026-11-15, [Opus])
+
+**Source.** Chueh, P.L., Prausnitz, J.M., "A Generalized Correlation for the Compressibilities of Normal Liquids",
+AIChE J. 15(3) (1969) 471-472, checked by the owner (PDF cited, never committed). Eq. 5:
+`rho = rho_s [1 + n beta_s (P - Ps)]^(1/n)`, n = 9 (p. 472). Eq. 6: `R beta_s Tc / vc = (1 - 0.89 w^(1/2))
+exp(6.9547 - 76.2853 Tr + 191.3060 Tr^2 - 203.5472 Tr^3 + 82.7631 Tr^4)`, valid 0.4 <= Tr <= 0.98. In the paper
+rho_s is the Lyckman-Eckert saturated volume; here and in HYSYS it is the saturated COSTALD density.
+
+**Built.** `fs_thermo::density::{cp69_reduced_compressibility, cp69_beta_s, cp69_density}` (pure component).
+Choices: outside 0.4 <= Tr <= 0.98, or for a negative acentric factor (the square root is undefined), Eq. 6 gives
+no value and the caller reports the saturated density with a note: nothing is extrapolated and nothing is refused.
+For P <= Ps no correction (rho = rho_s). Test 1 passes: Fig. 1 points 0.02109, 0.01000, 0.07063 against 0.021,
+0.010, 0.0706 (+0.45 %, +0.03 %, +0.04 %; limit 2 %). Not yet wired into the package: see below.
+
+**V024 finding.** At V024 the saturated COSTALD density is 471.357 kg/m3 (HYSYS 471.3); the engine's Thomson et
+al. 1982 correction gives 476.67 (+1.1 %, D64), with Ps the COSTALD generalized (Riedel) saturation pressure of
+the mixture, 0.886 MPa. With Chueh-Prausnitz 1969 and that same Ps every candidate mixture rule gives 476.4 to
+476.9: (COSTALD Tcm, V*m, omega_SRK,m) 476.38; (COSTALD Tcm, Kay Vc, Kay omega) 476.45; (Kay Tc, Kay Vc, Kay omega)
+476.87. With Ps the bubble pressure of the liquid, which for a liquid in equilibrium is the system pressure, every
+rule gives 471.357, inside HYSYS's displayed precision; so does Thomson 1982 with that Ps. Therefore:
+1. V024 decides the Ps: the bubble pressure. The 1.1 % gap of D64 comes from using the generalized saturation
+   pressure for an equilibrium liquid, not from the correlation.
+2. V024 cannot decide the mixture rule for Tc, vc, omega, nor between Chueh-Prausnitz 1969 and Thomson 1982: with
+   P = Ps neither corrects. Test 3 passes for any choice, so it does not validate the correction itself.
+3. For a single-phase (compressed) liquid the bubble pressure needs a bubble-point calculation: task M3-4.
+
+**Not done, owner's ruling needed** (asked, per the ruling "If V024 cannot decide, ask me before choosing"): the
+mixture rule; whether Ps = bubble pressure also applies to Thomson 1982; the default. Test 2 needs the rows of the
+paper's Tables 3 and 4 (not supplied). Default unchanged (Thomson 1982 with the generalized Ps).
+

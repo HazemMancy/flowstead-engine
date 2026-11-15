@@ -417,7 +417,10 @@ mass density, and run 2 (database constants); they need the stream-property laye
 compressed-liquid COSTALD gives 476.67 (+1.1 %); reported non-blocking (HYSYS's pressure correction differs, D64).
 Run 2 (`V024-run2-database-stream.json`, target `flash.stream`, database constants, HYSYS's k_ij): 7 of 28 inside
 HYSYS's display tolerance, reported, not blocking (D45); vapour fraction 0.94606 against 0.9458 (section 8.5
-predicted 0.94599 from the constants), liquid density 476.35 against 471.3.
+predicted 0.94599 from the constants), liquid density 476.35 against 471.3. *D65:* the 1.1 % liquid-density gap (476.67 against
+471.3 kg/m3 with Thomson 1982) comes from the saturation pressure used in the correction (COSTALD's generalized
+0.886 MPa) rather than the correlation: with Ps the liquid's bubble pressure (here the system pressure) both
+Thomson 1982 and Chueh-Prausnitz 1969 give the saturated 471.357. The mixture rule is open.
 V026 as far as the flash alone goes is the test `v026_near_critical_grid` (`crates/flash/tests/pt.rs`): the
 critical point is located with the flash itself (374.1536 K, 9853.06 kPa: where the incipient phase at the upper
 boundary changes from the less dense to the denser one); on the 21 x 21 grid 220 points are two-phase and 221
