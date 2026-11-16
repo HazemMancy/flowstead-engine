@@ -2674,3 +2674,28 @@ The three-phase flash (M4-1) uses the same rule.
   - `graphify install --project` writes hooks into the project's `.claude/` files, and the plain install writes
     them user-wide. Neither is the ruled `.claude/settings.local.json`, so the hook would be added there by hand.
   - Waiting for the owner's full rules (the message arrived cut off) and approval before installing.
+
+**D92 addendum: Graphify trial (owner's rules for the whole project, 2026-11-16).**
+- **Tool:** graphifyy 0.9.111 (the owner's install, for his user; package checked against Graphify-Labs/graphify).
+  No upgrade without the owner.
+- **Code only:** built with `graphify extract . --code-only` under `GRAPHIFY_BACKEND=none`, with Claude Code's
+  `ANTHROPIC_BASE_URL` removed from that command's environment. Never `/graphify .` or a full extract.
+  - Checked in the installed package: its network code is only in its LLM module and its URL-fetch helper
+    (`graphify add`). `GRAPHIFY_BACKEND=none` skips every LLM call. The "Cloud" message is printed text, and
+    query logging is off by default.
+- **Local only, not committed** (`.git/info/exclude`): `graphify-out/`, `.graphifyignore`,
+  `.claude/skills/graphify/`, `.claude/settings.json` (its hooks), `.claude/CLAUDE.md` and the root `CLAUDE.md`
+  (its section).
+  - None of them was tracked, so nothing had to be moved to `settings.local.json`; `git status` is clean.
+  - `.graphifyignore` excludes PDFs, `data/literature/`, the compound data, `validation/literature/`, `hysys/`,
+    `reference/`, `fluids/` and `cases/`, the top-level `reference/`, `docs/` and `target/`.
+- **The graph:** 111 code files, 1,973 nodes, 4,906 edges, 92 communities, built in 11.6 s. The support session reads
+  `../flowstead-engine/graphify-out/graph.json` read-only.
+- **Measurement**, one task ("where is the water-pair k_ij set, and what calls `database_kij`"):
+  - `graphify query`: 4,877 characters, about 1,220 tokens. It listed the k_ij functions and the test callers but
+    missed the two production callers, `fs_api` (lib.rs:143) and `fs_validation` (targets.rs:978). Their calls
+    through the crate path `fs_thermo::database_kij(...)` are not resolved across crates.
+  - grep plus two targeted reads: 4,932 characters, about 1,230 tokens, all six call sites.
+  - **No saving on this task, and a less complete answer.**
+  - The installed hooks add a graphify nudge to every Bash, Grep, Read and Glob call, which is a cost on every
+    turn. For the owner to decide whether to keep it.
