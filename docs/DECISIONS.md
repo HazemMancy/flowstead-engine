@@ -2817,3 +2817,48 @@ The ruled design is in THERMO-DESIGN section 9 ("Hydrate design"); built in M4-4
   - the sour gas is (a) with CO2 0.10 and H2S 0.05, the hydrocarbons scaled to 0.84;
   - V030's gas at 7 MPa only, the case with hydrocarbon liquid;
   - Part 3, HYSYS's hydrate formation T and type for (a) and the sour gas at 1, 3, 7 and 10 MPa.
+
+## D98. Hydrate data and a misprint in Munck et al. 1988; M4-0 design approved (owner's digest 2026-11-16 v5 and rulings; recorded by [Opus])
+
+**Data** (`validation/literature/hydrate/`; the owner's scripts in `validation/literature/owner-tools/`):
+- [MSR88] Munck, Skjold-Jorgensen and Rasmussen, Chem. Eng. Sci. 43 (1988) 2661: Eq. 9, Eq. 4 (C = (A/T) exp(B/T), A
+  in K/atm, fugacity in atm), Table 1 (cavities per water), Table 3 (reference properties), Table 6 (A, B for C1, C2,
+  C3, iC4, C4, N2, CO2, H2S), Table 7 (their SRK water k_ij, reference only). Transcribed in HYDRATE-NOTES.md.
+- Deaton and Frost 1946, US Bureau of Mines Monograph 8 (a US government work): `deaton_frost_1946.csv`, 137 rows.
+  Pure CH4, C2H6 and C3H8 above and below 0 C, CO2 above 0 C, and methane binaries.
+
+**Misprint in [MSR88], recorded like the Nishiumi and PR kappa misprints:**
+- The Table 3 footnote "dmu0(ice) and dCp(ice) are set to zero" is wrong for dmu0. The engine uses dmu0(ice) =
+  dmu0(liq) (sI 1264, sII 883 J/mol); only dCp(ice) = 0.
+- Evidence (owner session): taken literally, methane hydrate below 0 C is predicted 99.7 % low against Deaton and
+  Frost; corrected, 3.7 %.
+- Table 3 is otherwise consistent with IAPWS: dH0(liq) - dH0(ice) = -6009 J/mol against the fusion enthalpy
+  6007.1 J/mol.
+- The V044 branch test at 273.15 K must fail with the misprinted value.
+
+**[MSR88] was fitted with SRK.** For pure gases the gas-fugacity model barely matters (reference EOS against SRK
+within about 2 points). The engine reports its PR results.
+
+**V044 tolerance, set before any engine run (not to be tuned afterwards).** Pressure AAD of pure methane, ethane and
+propane, liquid and ice branches, each within 2.0 percentage points of the owner session's [MSR88] result:
+- methane: liquid 2.3 %, ice 3.7 %;
+- ethane: 2.8 %, 2.6 %;
+- propane: 1.3 %, 5.0 %.
+
+The margin is the gas-fugacity-model effect; the data's accuracy (0.05 F, 1 to 2 psi) is far smaller. Ethane at its
+97.1 % composition (CH4 0.8, C3H8 2.1). The 4 Table 5 propane rows above 32 F are flagged (second, unanalysed
+cylinder). CO2 and the binaries are reported, not judged. V044 is a consistency check, not independent validation:
+[MSR88] fitted data that include Deaton and Frost.
+
+**Step 5 approved** (D97), with two notes:
+- the sH former list stays "proposed" until confirmed against a cited source before M4-4;
+- **limit:** no independent hydrate data yet (every Deaton and Frost point overlaps [MSR88]'s fit), and the natural
+  gases A to L and Hammerschmidt 1934 are not yet in a digest.
+
+**R13 approved as added** (D97). Test reference only (D25).
+
+**The whole M4-0 design is approved** (steps 1 to 5: water k_ij, three-phase flash, labels L2, free water F2, water
+dew point and frost point, hydrates H1; M4-7 water-pair k_ij; the validation plan, limits and open items).
+
+**Next: M4-1 (three-phase flash)**, in a new session (one task per session, D94). Tagged [Fable], run on Opus by the
+owner's ruling (no Fable credits), as D67.

@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-0 approved (2026-11-16, [Opus]; D98):** the whole design. [MSR88] misprint (dmu0(ice) = dmu0(liq)); Deaton
+  and Frost 1946 stored; V044 tolerance fixed before any run. Next: M4-1 in a new session.
 - **M4-0 step 5 (2026-11-16, [Opus]; D97):** hydrates H1 ([MSR88] one set), sI/sII (sH warned), water side by
   EOS / free water / MSR88 ice reference, inhibitors refused until M4-7; V044 designed (data awaited). R13 added.
 - **D96 (2026-11-16, [Opus]):** V043, independent low-T water contents: Mohammadi 2004 methane AAD 1.73 %, ethane
@@ -285,13 +287,17 @@ Update it at the end of every session.
 
 ## Handoff
 
-- **Done (2026-11-16):** M4-0 steps 1 to 5 designed and ruled (D90 water k_ij, D91 labels L2, D93 free water, D95
-  dew and frost point, D96 low-T validation V043, D97 hydrates H1); R13 added to HYSYS_REQUESTS.
-- **Next:** the owner's approval of the whole M4-0 design (summary sent in chat, 2026-11-16); then M4-1 (three-phase
-  flash). M4-1 does not start before that approval.
-- **Open questions for the owner:** SO2 in free-water mode (D93); relabelled phases' property sets (D91); the sH
-  former list (D97); the V044 tolerance once the Deaton and Frost data arrive; R12 (not sent).
-- **Awaited from the owner:** [MSR88] tables (digest); Deaton and Frost 1946 (digest); R12 and R13 readouts.
+- **Done (2026-11-16):** M4-0 complete and approved by the owner (D98): water k_ij (D90; V042, V043), labels L2 (D91),
+  free water F2 (D93), water dew point and frost point (D95), hydrates H1 with the [MSR88] misprint corrected and the
+  V044 tolerance set before any run (D97, D98). Hydrate data stored (`validation/literature/hydrate/`). R13 in
+  HYSYS_REQUESTS. Milestone 3 closed (D88). No GitHub runs (D89); checks with `tools/check-local.sh`.
+- **Next: M4-1, the three-phase flash**, in a new session. Tagged [Fable], run on Opus by the owner's ruling (as D67).
+  Design: THERMO-DESIGN section 9 (stability-driven phase addition, multiphase Rachford-Rice by Michelsen's Q,
+  second-order G minimisation, phase removal, at most 3 phases; labels L2 for three phases). Tests: V030 identities,
+  brute-force Gibbs on water / methane / n-hexane, random water-hydrocarbon mixtures, PH / TV / UV on three-phase
+  states, D85's VLLE cases on the full pool.
+- **Open items:** SO2 in free-water mode (D93); relabelled phases' property sets (D91); the sH former list
+  (proposed, D98); R12 and R13 readouts (not sent).
 
 ## Next step
 
@@ -361,7 +367,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 
 | Task | Tag | What |
 |---|---|---|
-| M4-0 | [Fable] | Design session: extend THERMO-DESIGN section 9 to full detail (multiphase Rachford-Rice, phase addition and removal, water k_ij strategy, water dew point, hydrate model with constants and tests); add validation cases V031+ (water content of sweet and sour gas, three-phase flashes, hydrate temperatures) |
+| M4-0 | [Fable], run on [Opus] (owner) | **Done 2026-11-16, approved (D90 to D98).** Design session: extend THERMO-DESIGN section 9 to full detail (multiphase Rachford-Rice, phase addition and removal, water k_ij strategy, water dew point, hydrate model with constants and tests); add validation cases V031+ (water content of sweet and sour gas, three-phase flashes, hydrate temperatures) |
 | M4-1 | [Fable] | Multiphase stability and three-phase flash; V030 passes |
 | M4-2 | [Fable] | Free-water mode; equality with the rigorous result in the zero-solubility limit |
 | M4-3 | [Fable] | Water dew point; three-phase envelope checks on two-phase envelope points |
