@@ -2103,3 +2103,88 @@ readable from this session.
 - Trade-off: macOS, Windows and arm failures now show only after the merge. ARCHITECTURE section 10 still runs the
   determinism hash on all platforms, but only after the merge. A PR that touches platform-sensitive code can be
   run on all four platforms before the merge by `workflow_dispatch` on its branch.
+
+## D81. Owner's rulings on D76 to D79: the incomplete tier, the literature reference set, solve streams without energy, boiling points, propylene glycol (owner, 2026-11-15 and 2026-11-16; built by [Opus])
+
+**Ruling 1: ideal-gas Cp, Hf and S are required for a complete compound.** The nine compounds without an ideal-gas
+Cp (n-C13, n-C14, n-C16, n-C20, MCP, MCH, MDEA, MEA, sulfolane) stay in the database as the **incomplete tier**.
+- `Compound::tier()` and `Compound::missing_energy_property()` (fs_components): Cp first, then a heat of formation,
+  then a 298.15 K entropy (either reference set). `Database::picker()` lists the complete compounds only. The
+  `compoundCatalogue` and `searchCompounds` methods, when built, must use it (the app's picker).
+- PH and PS flashes refuse a feed with an incomplete compound before any iteration
+  (`FlashError::IncompleteCompound`): "Monoethanolamine has no ideal-gas heat capacity in the database (incomplete
+  compound, D81): enthalpy, entropy, PH, PS and energy balances are refused; TP flashes and VLE are available". A
+  zero fraction is not refused. TP flashes and saturation flashes are unchanged.
+- Tests: `fs_components` `incomplete_tier_and_picker` (exactly the nine; the picker leaves them out);
+  `crates/flash/tests/ph.rs` `incomplete_compound_refused_by_ph_and_ps` (MEA in water).
+- Listed in DATA_COVERAGE ("Incomplete tier").
+
+**Ruling A: on the literature reference set, HYSYS-only values do not count.** HYSYS's heat of formation and
+entropy datum are owner exceptions on the default HYSYS-parity basis only (D27, D66).
+- New `ThermoError::MissingLiterature`: "Propylene glycol has no class A ideal-gas heat of formation in the database
+  for the literature reference set; available on the default (HYSYS-parity) basis" (and the same for the entropy).
+- Ten compounds: neopentane, n-C9, n-C10, n-C11, n-C12, o-, m-, p-xylene, R134a, propylene glycol. Listed in
+  DATA_COVERAGE. Test: `fs_thermo` `ideal::tests::refusals`.
+
+**Ruling B: `solve` streams with an incomplete compound.**
+- A stream fixed by T and P, or by a vapour fraction, is solved and reports T, P, vapour fraction, flows, Z,
+  density and the phase compositions. `massEnthalpy`, `massEntropy` and `massHeatCapacity` (stream, overall and
+  every phase) are not numbers: they are reasons with the new code **`missingData`** ("not calculated: <the
+  refusal>"). The document never holds a NaN, a null or a 0 for them (asserted). Contract addition: the app must
+  accept the new reason code.
+- Built by `CubicPackage::phase_props_without_energy` and `fs_flash::stream_props_without_energy` (the
+  volumetric part only; the energy fields are NaN internally and never reported) and `fs_flash::incomplete_present`.
+- A stream fixed by H or S fails: its PH or PS flash refuses (ruling 1).
+- A unit that needs an energy balance (valve, heater, cooler, heat exchanger, mixer) fed by such a stream fails
+  with "energy balance refused: <the refusal>". Nothing falls back.
+- Tests (`crates/api/tests/incomplete.rs`): a T,P stream reported; an H-specified stream refused; a heater and a
+  valve refused.
+
+**Ruling 3: no Tb from Wikidata or CRC.** Full CSV checked (`data/components.csv`, 62 compounds):
+- Tb from Wikidata: three, n-C13 507.0 K, n-C14 524.0 K, n-C16 560.6 K (each the median of one statement). None
+  from CRC. 42 from CoolProp's reference equations (computed), water from IAPWS-95, 16 empty.
+- Replaced by the normal boiling point of Ambrose and Walton (1989) Table 1 (a primary paper, already cited): its
+  Wagner equation with the paper's own Tc and pc, solved for 101.325 kPa: 508.634, 526.762, 559.981 K. They equal
+  the owner's transcribed "Tb from eq." column (508.63, 526.76, 559.98). Shipped through the new
+  `data/literature/critical-overrides.csv` (values the owner ruled to replace a filled cell; the overlay of D76
+  fills only empty cells). Test: `test_q12_omega.py` `test_normal_boiling_points_replace_wikidata`.
+- No validation outcome moved.
+- Still without a Tb: CO2 (sublimes), n-C20, butadiene, MCP, MCH, MEA, MDEA, CS2, sulfolane (DATA_COVERAGE). From
+  papers already in the repository, Tb could be computed for n-C20 (Ambrose and Walton: 616.838 K), 1,3-butadiene
+  (Scott et al. 1945, Eq. 4) and MCP, MCH (Willingham et al. 1945, Table 3). Not shipped: for the owner to approve.
+- **Question:** all 42 CoolProp Tb values are graded "verified" because a Wikidata statement agrees within 0.5 K
+  (DQ-1, D57). The value is CoolProp's; Wikidata is only the witness. Should Wikidata still count as a witness for
+  the grade, or should those grades drop to "single source" where NIST is the only other check?
+
+**Ruling 2: propylene glycol's measured critical point (built, held back).** Tc 676 K, pc 5.9 MPa (IUPAC Part 7,
+Kudchadker et al. 2001, Table 1 p. 458; cross-check VonNiederhausern et al. 2000, 676.4 K, 5.941 MPa); omega by the
+definition with the Eisenbach vapour pressure: Psat(473.2 K) = 144850.816 Pa (CoolProp 8.0.0), omega 0.609931
+(the owner's session: 144.85 kPa, 0.6099; D58's 0.7196 superseded). The rows, the build test and the grade change
+are written but **not committed**, because they make one blocking validation check fail:
+- **V019** (finite differences of the cubic's T-derivatives on random states): "Cp^r against dH^r/dT" worst
+  1.90e-6 and "ln phi and v derivatives" 1.77e-6, limit 1e-6 (before: 2.9e-7 and 4.5e-7). The worst state is a
+  four-component vapour with propylene glycol at 451.73 K, 4.036 MPa, Z = 0.405, near its pseudo-critical region.
+- It is the truncation error of the central difference, not a defect: halving the step gives 4.76e-7, halving
+  again 1.19e-7 (exactly h squared).
+- Moved otherwise: V038 run 2 (12-C3diol, non-blocking) h and s change in the 7th figure; V020 component order
+  5.44e-15 to 5.43e-15. No other case moved.
+- Options for the owner: (a) Richardson extrapolation of the T-differences in V019 (the reference becomes O(h^4);
+  the limit stays 1e-6); (b) a smaller T step for V019 (1e-5 T to 2.5e-6 T: 1.2e-7 here; to be checked against the
+  rounding-noise rule on all states); (c) loosen the limit (not recommended).
+- Also for the owner: the database keeps the reference equation's Vc (224.2 cm3/mol) beside the measured Tc and
+  pc. Vc enters the Chueh-Prausnitz k_ij and COSTALD. Keep it, or take a measured Vc if one is cited?
+
+**Ruling 4: M3-9 accepted.** The measured critical locus of methane / n-butane stays open in STATUS; the owner is
+looking for an open paper (no paid source).
+
+**Sources proposed for the owner's approval (nothing ships before it).** CODATA first, then the Active
+Thermochemical Tables (ATcT) with the version cited when read. Coverage is to be confirmed in each source; none
+has been read yet:
+- **Hf and S of the ten HYSYS-only compounds:** CODATA Key Values (Cox, Wagman, Medvedev 1989) covers few organic
+  species and is not expected to list any of the ten. ATcT: to check for neopentane, the C9 to C12 n-alkanes, the
+  xylenes, R134a and propylene glycol (it covers many small C-H-O-F species; the larger alkanes are less likely).
+- **Cp, Hf, S of the nine incomplete compounds:** MEA Cp from Herrig 2018 Table D.1 (c0 = 3.0; v1 = 13.7, u1 =
+  970 K; v2 = 11.1, u2 = 3380 K; Planck-Einstein form), ready to enter on approval. MEA Hf and S: ATcT, if listed.
+  Sulfolane: Steele et al. 1997 (already cited) for ideal-gas properties from its measurements, to check. n-C13 to
+  n-C20, MCP, MCH, MDEA: no open reference-EOS ideal-gas part known; ATcT for Hf and S where listed. Joback stays
+  the fallback, graded Estimated only.

@@ -132,6 +132,9 @@ pub enum ReasonCode {
     NotFinite,
     /// Not calculated by this build yet (the text names the milestone).
     NotImplemented,
+    /// Not calculated: a compound of the stream lacks a class A property this value needs (the text names the
+    /// compound and the property; D81).
+    MissingData,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]

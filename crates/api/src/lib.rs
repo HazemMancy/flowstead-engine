@@ -15,7 +15,10 @@ use contract::{
     SolveResult, SolveStatus, SolverMessage,
 };
 use fs_components::{ComponentSet, Database};
-use fs_flash::{EnergyFlashOptions, FlashOptions, StreamProps, flash_ph, flash_pt, stream_props};
+use fs_flash::{
+    EnergyFlashOptions, FlashOptions, StreamProps, flash_ph, flash_pt, incomplete_present, stream_props,
+    stream_props_without_energy,
+};
 use fs_thermo::ideal::Basis;
 use fs_thermo::{CubicConstants, CubicEos, CubicPackage, EosConfig, EosFamily, LiquidDensityMethod, PhaseLabel, Prop};
 use std::collections::BTreeMap;
@@ -261,6 +264,19 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
         if objects.contains_key(&o.id) {
             continue;
         }
+        let refused = ENERGY_UNITS
+            .contains(&o.kind.as_str())
+            .then(|| {
+                fs.connections
+                    .iter()
+                    .filter(|c| c.to_object == o.id)
+                    .find_map(|c| solved.get(&c.from_object).and_then(|st| st.h.as_ref().err()))
+            })
+            .flatten();
+        if let Some(why) = refused {
+            objects.insert(o.id.clone(), object_error(format!("energy balance refused: {why}")));
+            continue;
+        }
         let r = match o.kind.as_str() {
             "material_stream" => not_solved(
                 "calculated by the unit upstream of it; that unit is not solved by this build yet (milestone 6)",
@@ -344,9 +360,14 @@ fn composition(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
 struct Solved {
     z: Vec<f64>,
     p: f64,
-    h: f64,
+    /// Molar enthalpy, or why it is not calculated (an incomplete compound, D81).
+    h: Result<f64, String>,
     flow: Option<f64>,
 }
+
+/// Units that need an energy balance (D81 ruling B): fed by a stream without an enthalpy, they fail with the
+/// reason and never fall back to anything.
+const ENERGY_UNITS: &[&str] = &["valve", "heater", "cooler", "heat_exchanger", "mixer"];
 
 /// An isenthalpic valve (D71): outlet pressure from `outletPressure` or `pressureDrop`; the outlet stream by a PH
 /// flash at that pressure with the inlet's composition and molar enthalpy; the molar flow is conserved.
@@ -371,7 +392,11 @@ fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(
             None,
         );
     }
-    let e = match flash_ph(&model.pkg, p_out, feed.h, &feed.z, &EnergyFlashOptions::default()) {
+    let h_in = match &feed.h {
+        Ok(h) => *h,
+        Err(why) => return (object_error(format!("energy balance refused: {why}")), None),
+    };
+    let e = match flash_ph(&model.pkg, p_out, h_in, &feed.z, &EnergyFlashOptions::default()) {
         Ok(e) => e,
         Err(e) => return (object_error(format!("PH flash: {e}")), None),
     };
@@ -389,11 +414,11 @@ fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(
         phases: None,
         reasons: BTreeMap::new(),
     };
-    let out = stream_result(model, &sp, &feed.z, feed.flow);
+    let out = stream_result(model, &sp, &feed.z, feed.flow, None);
     let st = Solved {
         z: feed.z.clone(),
         p: p_out,
-        h: sp.overall.h,
+        h: Ok(sp.overall.h),
         flow: feed.flow,
     };
     (vr, Some((out, st)))
@@ -506,10 +531,25 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
         Ok(r) => r,
         Err(e) => return (object_error(e), None),
     };
-    let sp = match stream_props(&model.pkg, &r) {
+    // A stream fixed by T and P or by a vapour fraction may hold an incomplete compound (D81 ruling B): its
+    // volumetric properties are reported and every energy value is marked not calculated, with the reason. A
+    // stream fixed by H or S was already refused by its PH or PS flash.
+    let missing = incomplete_present(&model.pkg, &r).map(|e| e.to_string());
+    let props = match &missing {
+        None => stream_props(&model.pkg, &r),
+        Some(_) => stream_props_without_energy(&model.pkg, &r),
+    };
+    let sp = match props {
         Ok(s) => s,
         Err(e) => return (object_error(format!("stream properties: {e}")), None),
     };
+    if let Some(why) = &missing {
+        messages.push(message(
+            MessageLevel::Warning,
+            format!("enthalpy, entropy and heat capacity not calculated: {why}"),
+            Some(&o.id),
+        ));
+    }
     for n in &sp.notes {
         messages.push(message(MessageLevel::Info, n.clone(), Some(&o.id)));
     }
@@ -530,10 +570,13 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
     let st = Solved {
         z: z.clone(),
         p: sp.p,
-        h: sp.overall.h,
+        h: match &missing {
+            None => Ok(sp.overall.h),
+            Some(why) => Err(why.clone()),
+        },
         flow,
     };
-    (stream_result(model, &sp, &z, flow), Some(st))
+    (stream_result(model, &sp, &z, flow, missing.as_deref()), Some(st))
 }
 
 fn reason(code: ReasonCode, text: &str) -> Reason {
@@ -568,8 +611,25 @@ const NO_FLOW: &str = "the stream has no molarFlow or massFlow specification";
 const NO_VISCOSITY: &str = "transport properties arrive with milestone 5";
 
 /// Map stream properties to the contract's keys, SI: K, Pa, mol/s, kg/s, m3/s, J/kg, J/(kg K), kg/m3, kg/kmol.
-fn stream_result(model: &Model, sp: &StreamProps, z: &[f64], flow: Option<f64>) -> ObjectResult {
+/// `missing`: why the energy values are not calculated (D81 ruling B); they are then left out of the numbers and
+/// given as reasons, never as 0 or an empty value.
+fn stream_result(model: &Model, sp: &StreamProps, z: &[f64], flow: Option<f64>, missing: Option<&str>) -> ObjectResult {
     let o = &sp.overall;
+    let energy =
+        |props: &mut BTreeMap<String, f64>, reasons: &mut BTreeMap<String, Reason>, key: &str, v: f64| match missing {
+            None => {
+                props.insert(key.into(), v);
+            }
+            Some(why) => {
+                reasons.insert(
+                    key.into(),
+                    Reason {
+                        code: ReasonCode::MissingData,
+                        text: format!("not calculated: {why}"),
+                    },
+                );
+            }
+        };
     let mw = o.molar_mass;
     let vf: f64 = sp
         .phases
@@ -584,7 +644,7 @@ fn stream_result(model: &Model, sp: &StreamProps, z: &[f64], flow: Option<f64>) 
     props.insert("temperature".into(), sp.t);
     props.insert("pressure".into(), sp.p);
     props.insert("vapourFraction".into(), vf);
-    props.insert("massEnthalpy".into(), o.h / mw);
+    energy(&mut props, &mut reasons, "massEnthalpy", o.h / mw);
     let flows =
         |props: &mut BTreeMap<String, f64>, reasons: &mut BTreeMap<String, Reason>, n: Option<f64>, m: f64, v: f64| {
             match n {
@@ -621,10 +681,15 @@ fn stream_result(model: &Model, sp: &StreamProps, z: &[f64], flow: Option<f64>) 
     op.properties.insert("temperature".into(), sp.t);
     op.properties.insert("pressure".into(), sp.p);
     op.properties.insert("phaseMoleFraction".into(), 1.0);
-    op.properties.insert("massEnthalpy".into(), o.h / mw);
-    op.properties.insert("massEntropy".into(), o.s / mw);
+    energy(&mut op.properties, &mut op.reasons, "massEnthalpy", o.h / mw);
+    energy(&mut op.properties, &mut op.reasons, "massEntropy", o.s / mw);
     // The mole-weighted phase Cp (THERMO-DESIGN 4.1), per kg.
-    op.properties.insert("massHeatCapacity".into(), o.cp_mole_weighted / mw);
+    energy(
+        &mut op.properties,
+        &mut op.reasons,
+        "massHeatCapacity",
+        o.cp_mole_weighted / mw,
+    );
     op.properties.insert("density".into(), o.density);
     op.properties.insert("molecularWeight".into(), mw * 1e3);
     flows(&mut op.properties, &mut op.reasons, flow, mw, o.molar_volume);
@@ -647,9 +712,14 @@ fn stream_result(model: &Model, sp: &StreamProps, z: &[f64], flow: Option<f64>) 
             ..PhaseResult::default()
         };
         pr.properties.insert("phaseMoleFraction".into(), ph.fraction);
-        pr.properties.insert("massEnthalpy".into(), q.h / q.molar_mass);
-        pr.properties.insert("massEntropy".into(), q.s / q.molar_mass);
-        pr.properties.insert("massHeatCapacity".into(), q.cp / q.molar_mass);
+        energy(&mut pr.properties, &mut pr.reasons, "massEnthalpy", q.h / q.molar_mass);
+        energy(&mut pr.properties, &mut pr.reasons, "massEntropy", q.s / q.molar_mass);
+        energy(
+            &mut pr.properties,
+            &mut pr.reasons,
+            "massHeatCapacity",
+            q.cp / q.molar_mass,
+        );
         pr.properties.insert("density".into(), q.density);
         pr.properties.insert("molecularWeight".into(), q.molar_mass * 1e3);
         flows(

@@ -35,9 +35,9 @@ Run of the data: 2026-11-15T03:49:45+00:00. 55 of 62 compounds are in the engine
 | N-decane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
 | N-undecane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
 | N-dodecane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
-| N-tridecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | Wikidata | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
-| N-tetradecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | Wikidata | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
-| N-hexadecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | Wikidata | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
+| N-tridecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
+| N-tetradecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
+| N-hexadecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
 | N-eicosane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
 | Ethylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | Propylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
@@ -105,3 +105,58 @@ From the owner's digests of 2026-11-15 (`data/literature/`; papers cited in data
 Differences from HYSYS recorded by the owner's rulings (D76, D77): TEG Pc 1.419 (HYSYS) against 3.3 MPa; MDEA Tc 677 against 741.9 K and acentric factor 0.997 against 0.628; sulfolane 818.6 K / 5.29 MPa against 855 K / 7.29 MPa; n-hexadecane Tc 6 K lower in HYSYS; n-eicosane Pc 8 % higher in HYSYS; ethylene glycol 18 K / 19 % lower in HYSYS; monoethanolamine Tc 612 against 671.4 K, Pc 4.45 against 8.125 MPa, acentric factor 0.797 against 0.573; the alkane acentric factors are 0.005 to 0.047 higher in HYSYS (n-C16 the largest).
 Propylene glycol (in the database from CoolProp, Eisenbach 2021: 674.0 K, 7.292 MPa): HYSYS Tc 625 K; measured 676.4 K, 5.941 MPa (VonNiederhausern et al. 2000, owner's digest); the database's Pc is 23 % above the measurement, reported to the owner (D76).
 
+
+## Incomplete tier (D81, owner's ruling 1)
+
+TP flashes and VLE only. Enthalpy, entropy, PH, PS and energy balances are refused, naming the compound and the missing property; never a zero or a default. Not offered in the app's component picker (`Database::picker`). A `solve` stream fixed by T and P or by a vapour fraction reports T, P, vapour fraction and density, with H, S and Cp as `missingData` reasons (ruling B).
+
+| Compound | Missing |
+|---|---|
+| N-tridecane | ideal-gas heat capacity |
+| N-tetradecane | ideal-gas heat capacity |
+| N-hexadecane | ideal-gas heat capacity |
+| N-eicosane | ideal-gas heat capacity |
+| Methylcyclopentane | ideal-gas heat capacity |
+| Methylcyclohexane | ideal-gas heat capacity |
+| Monoethanolamine | ideal-gas heat capacity |
+| Methyl diethanolamine | ideal-gas heat capacity |
+| Sulfolane | ideal-gas heat capacity |
+
+## Literature reference set: HYSYS values only (D81, owner's ruling A)
+
+These compounds have HYSYS's heat of formation and entropy datum (owner exceptions, D27, D66), which the default HYSYS-parity basis uses, but no class A value. On `ReferenceSet::Literature` they are refused, naming the value and that it is available on the default basis. Class A sources are proposed in D81 for the owner's approval; nothing ships before it.
+
+| Compound | No class A value for |
+|---|---|
+| Neopentane | Hf and S |
+| N-nonane | Hf and S |
+| N-decane | Hf and S |
+| N-undecane | Hf and S |
+| N-dodecane | Hf and S |
+| o-Xylene | Hf and S |
+| m-Xylene | Hf and S |
+| p-Xylene | Hf and S |
+| R134a | Hf and S |
+| Propylene glycol | Hf and S |
+
+## Normal boiling points (D81, owner's ruling 3)
+
+Wikidata may identify a formula or a CAS number and point to a paper, never supply a value. Every Tb comes from a reference equation of state (computed) or a primary paper.
+
+| Source of Tb | Compounds |
+|---|---|
+| ambrose-walton-1989 | N-tridecane, N-tetradecane, N-hexadecane |
+| coolprop | Hydrogen, Helium, Nitrogen, Oxygen, Argon, Carbon monoxide, Hydrogen sulfide, Sulfur dioxide, Carbonyl sulfide, Ammonia, Methane, Ethane, Propane, Isobutane, N-butane, Isopentane, N-pentane, Neopentane, N-hexane, N-heptane, N-octane, N-nonane, N-decane, N-undecane, N-dodecane, Ethylene, Propylene, 1-butene, Isobutene, Cyclopentane, Cyclohexane, Benzene, Toluene, Ethylbenzene, o-Xylene, m-Xylene, p-Xylene, Methanol, Ethanol, R134a, Propylene glycol, Nitrous oxide |
+| iapws-95 | Water |
+
+No Tb (none citable, or no normal boiling point):
+
+- Carbon dioxide: none: no normal boiling point, the triple-point pressure 518.0 kPa is above 101.325 kPa (sublimes)
+- N-eicosane: none: not in CoolProp or Wikidata
+- 1,3-butadiene: none: not in CoolProp or Wikidata
+- Methylcyclopentane: none: not in CoolProp or Wikidata
+- Methylcyclohexane: none: not in CoolProp or Wikidata
+- Monoethanolamine: none: not in CoolProp or Wikidata
+- Methyl diethanolamine: none: not in CoolProp or Wikidata
+- Carbon disulfide: none: not in CoolProp or Wikidata
+- Sulfolane: none: not in CoolProp or Wikidata

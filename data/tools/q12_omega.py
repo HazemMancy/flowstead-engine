@@ -78,6 +78,17 @@ def wagner(tc, pc, a, b, c, d):
     return p
 
 
+def normal_boiling_point(p_of, lo, hi):
+    """T where p_of(T) = 101.325 kPa, by bisection on [lo, hi] (D81 ruling 3)."""
+    for _ in range(200):
+        m = 0.5 * (lo + hi)
+        if p_of(m) < 101325.0:
+            lo = m
+        else:
+            hi = m
+    return 0.5 * (lo + hi)
+
+
 def butadiene_p(t):
     """Scott et al. (1945) Eq. 4, T = t + 273.16; Pa."""
     x = 125000.0 - t * t

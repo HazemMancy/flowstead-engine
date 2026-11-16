@@ -30,7 +30,7 @@ pub use stability::{
     StabilityAnalysis, StabilityOptions, StabilityVerdict, TrialOutcome, TrialReport, TrialStart, UnstableTrial,
     stability, tm, wilson_ln_k,
 };
-pub use stream::{StreamPhase, StreamProps, stream_props};
+pub use stream::{StreamPhase, StreamProps, incomplete_present, stream_props, stream_props_without_energy};
 
 use core::fmt;
 use fs_numerics::NumericsError;
@@ -53,6 +53,8 @@ pub enum FlashError {
         value: f64,
         reason: String,
     },
+    /// A compound of the feed is in the incomplete tier (D81): energy calculations are refused for it.
+    IncompleteCompound { compound: String, property: &'static str },
 }
 
 impl fmt::Display for FlashError {
@@ -65,6 +67,11 @@ impl fmt::Display for FlashError {
                 write!(f, "{what} did not converge in {iterations} iterations")
             }
             Self::SpecNotReachable { spec, value, reason } => write!(f, "{spec} {value}: {reason}"),
+            Self::IncompleteCompound { compound, property } => write!(
+                f,
+                "{compound} has no {property} in the database (incomplete compound, D81): enthalpy, entropy, PH, \
+                 PS and energy balances are refused; TP flashes and VLE are available"
+            ),
         }
     }
 }

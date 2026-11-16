@@ -41,11 +41,11 @@ grade = "single source"
 note = "Table 1 p.532; owner's transcription, 2026-11-15 (D76)"
 
 [tb]
-value = 524.0
+value = 526.7622774590379
 unit = "K"
-source = "wikidata"
+source = "ambrose-walton-1989"
 grade = "single source"
-note = "Wikidata http://www.wikidata.org/entity/Q150808, 'boiling point' (median of 1 statements, normalised to SI)"
+note = "normal boiling point: Table 1 Wagner (2.5, 5) equation with the paper's own Tc and pc, solved for 101.325 kPa (data/tools/q12_omega.py; the owner's transcription gives 526.76). Replaces Wikidata's 524.0 K (owner's ruling 3, D81: Wikidata never supplies a value)"
 
 [hf_ig_298_hysys]
 value = -332290.0

@@ -5,6 +5,12 @@ Update it at the end of every session.
 
 ## Now
 
+- **D81 (2026-11-16, [Opus]; owner's rulings 1, 3, 4, A, B):** incomplete tier (the nine compounds without Cp: TP
+  flashes and VLE only; PH, PS refused naming the compound; out of the picker). The literature reference set
+  refuses the ten HYSYS-only compounds, naming the value. `solve` reports T,P and vapour-fraction streams with
+  MEA, with H, S and Cp as `missingData` reasons; H-specified streams and energy units refused. Tb of n-C13, C14,
+  C16 from Ambrose-Walton, not Wikidata. M3-9 accepted. **Held:** propylene glycol's IUPAC critical point (built;
+  V019 truncation error 1.9e-6 against 1e-6, owner to choose the fix). Sources for Cp, Hf, S proposed in D81.
 - **D80 (2026-11-15, [Opus]; owner's order, run locally from now on):** CI runs once per change. It runs on a
   push to the default branch or on a PR into it, and a newer push cancels the older run. PRs test on ubuntu-latest
   only; the default branch and manual runs test on all four platforms. Estimate: about 21 billed minutes per PR

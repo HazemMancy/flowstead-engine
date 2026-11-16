@@ -45,6 +45,20 @@ class Q12Omega(unittest.TestCase):
             legible += 1
         self.assertEqual(legible, 17)
 
+    def test_normal_boiling_points_replace_wikidata(self):
+        # D81 ruling 3: the shipped Tb of n-C13, n-C14, n-C16 is the Ambrose-Walton equation at 101.325 kPa; it
+        # equals the owner's transcribed "Tb from eq." column to its printed 0.01 K, and the override file holds it.
+        import csv
+        aw = q.ambrose_walton()
+        printed = {r["alkane"]: float(r["Tb from eq. [K]"]) for r in csv.DictReader(open(os.path.join(
+            q.ROOT, "data", "literature", "ambrose-walton-1989-table1.csv"), encoding="utf-8"))}
+        shipped = {r["name"]: float(r["value"]) for r in csv.DictReader(open(os.path.join(
+            q.ROOT, "data", "literature", "critical-overrides.csv"), encoding="utf-8")) if r["column"] == "tb_K"}
+        for key, name in (("tridecane", "N-tridecane"), ("tetradecane", "N-tetradecane"), ("hexadecane", "N-hexadecane")):
+            tb = q.normal_boiling_point(q.wagner(*aw[key]), 300.0, aw[key][0] - 1.0)
+            self.assertAlmostEqual(tb, printed[key], delta=0.006)
+            self.assertAlmostEqual(shipped[name], tb, delta=1e-9)
+
     def test_butadiene_equation(self):
         # Scott et al. 1945 Eq. 4: 1 atm at the paper's normal boiling point; about the IUPAC pc at its Tc.
         self.assertAlmostEqual(q.butadiene_p(268.74) / 1e3, 101.30, delta=0.01)

@@ -79,6 +79,68 @@ def literature():
     return out
 
 
+def overrides():
+    """name -> {column: (value, source id, note, grade)}: values the owner ruled to replace a source's (D81; e.g.
+    propylene glycol's measured critical point in place of its reference equation's). Unlike the overlay above,
+    these replace a filled cell."""
+    out = {}
+    for r in csv.DictReader(open(os.path.join(LIT, "critical-overrides.csv"), encoding="utf-8")):
+        out.setdefault(r["name"], {})[r["column"]] = (float(r["value"]), r["source_id"], r["note"], r["grade"])
+    return out
+
+
+def tiers(comp_dir, written, rows):
+    """DATA_COVERAGE sections of the owner's rulings on D81: the incomplete tier, the compounds with only HYSYS's
+    heat of formation and entropy (refused on the literature reference set), and where each Tb comes from. Read
+    back from the compound files just written, so the lists are those the engine's build sees."""
+    def sections(name):
+        fname = "".join(ch if ch.isalnum() else "-" for ch in name.lower()).strip("-") + ".toml"
+        text = open(os.path.join(comp_dir, fname), encoding="utf-8").read()
+        return {line.strip("[]") for line in text.splitlines() if line.startswith("[")}, text
+    incomplete, hysys_only, tb_rows = [], [], []
+    for name in written:
+        sec, text = sections(name)
+        if "cp_ig" not in sec:
+            incomplete.append((name, "ideal-gas heat capacity"))
+        elif not ({"hf_ig_298", "hf_ig_298_hysys"} & sec):
+            incomplete.append((name, "ideal-gas heat of formation"))
+        elif not ({"s_ig_298", "s_ig_datum_hysys"} & sec):
+            incomplete.append((name, "ideal-gas entropy at 298.15 K"))
+        missing_lit = [k for k, lit in (("Hf", "hf_ig_298"), ("S", "s_ig_298")) if lit not in sec]
+        if "cp_ig" in sec and missing_lit:
+            hysys_only.append((name, " and ".join(missing_lit)))
+        if "tb" in sec:
+            src = text.split("[tb]", 1)[1].split('source = "', 1)[1].split('"', 1)[0]
+            tb_rows.append((name, src))
+    by_name = {r["name"]: r for r in rows}
+    no_tb = [(n, by_name[n]["tb_K_source"]) for n in written if n not in dict(tb_rows)]
+    doc = ["", "## Incomplete tier (D81, owner's ruling 1)", "",
+           "TP flashes and VLE only. Enthalpy, entropy, PH, PS and energy balances are refused, naming the compound and "
+           "the missing property; never a zero or a default. Not offered in the app's component picker "
+           "(`Database::picker`). A `solve` stream fixed by T and P or by a vapour fraction reports T, P, vapour "
+           "fraction and density, with H, S and Cp as `missingData` reasons (ruling B).", "",
+           "| Compound | Missing |", "|---|---|"]
+    doc += [f"| {n} | {m} |" for n, m in incomplete]
+    doc += ["", "## Literature reference set: HYSYS values only (D81, owner's ruling A)", "",
+            "These compounds have HYSYS's heat of formation and entropy datum (owner exceptions, D27, D66), which the "
+            "default HYSYS-parity basis uses, but no class A value. On `ReferenceSet::Literature` they are refused, "
+            "naming the value and that it is available on the default basis. Class A sources are proposed in D81 for "
+            "the owner's approval; nothing ships before it.", "",
+            "| Compound | No class A value for |", "|---|---|"]
+    doc += [f"| {n} | {m} |" for n, m in hysys_only]
+    doc += ["", "## Normal boiling points (D81, owner's ruling 3)", "",
+            "Wikidata may identify a formula or a CAS number and point to a paper, never supply a value. Every Tb comes "
+            "from a reference equation of state (computed) or a primary paper.", "",
+            "| Source of Tb | Compounds |", "|---|---|"]
+    by_src = {}
+    for n, src in tb_rows:
+        by_src.setdefault(src, []).append(n)
+    doc += [f"| {src} | {', '.join(ns)} |" for src, ns in sorted(by_src.items())]
+    doc += ["", "No Tb (none citable, or no normal boiling point):", ""]
+    doc += [f"- {n}: {why}" for n, why in no_tb]
+    return doc
+
+
 # Molar mass (DATA_SOURCES section 3, class A): computed from the formula with the IUPAC standard atomic weights,
 # CIAAW abridged table 2024 (based on "Atomic Weights 2021", Prohaska et al., Pure Appl. Chem. 94 (2022) 573-600, with
 # the 2024 revisions; data/atomic_weights/ciaaw-abridged-2024.csv, read from ciaaw.org on 2026-11-15). The value a
@@ -293,6 +355,11 @@ def main():
                 row[col] = repr(v)
                 row[col + "_source"] = f"LIT:{sid}:{note}"
                 row[col + "_grade"] = grade
+        for col, cell in overrides().get(name, {}).items():
+            v, sid, note, grade = cell
+            row[col] = repr(v)
+            row[col + "_source"] = f"LIT:{sid}:{note}"
+            row[col + "_grade"] = grade
         m = formula_mass(row["formula"], weights)
         if m is not None:
             old = row["mw_kg_per_kmol"]
@@ -451,6 +518,7 @@ def main():
             f"Propylene glycol (in the database from CoolProp, Eisenbach 2021: {pg_tc:.1f} K, {pg_pc / 1e6:.3f} MPa): HYSYS Tc "
             f"625 K; measured 676.4 K, 5.941 MPa (VonNiederhausern et al. 2000, owner's digest); the database's Pc is "
             f"{100 * (pg_pc / 5.941e6 - 1):.0f} % above the measurement, reported to the owner (D76).", ""]
+    doc += tiers(comp_dir, written, rows)
     with open(os.path.join(ROOT, "docs", "DATA_COVERAGE.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(doc) + "\n")
     print(f"{len(written)} compound files written, {len(gaps)} gaps; docs/DATA_COVERAGE.md")

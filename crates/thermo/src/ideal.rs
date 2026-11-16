@@ -124,6 +124,10 @@ fn hf(c: &Compound, basis: Basis, notes: &mut Vec<String>) -> Result<f64, Thermo
             ));
             Ok(v)
         }
+        (ReferenceSet::Literature, Some(_)) if c.hf_ig_298.is_none() => Err(ThermoError::MissingLiterature {
+            compound: c.name.to_string(),
+            property: "ideal-gas heat of formation",
+        }),
         (ReferenceSet::Literature, _) => literature(),
     }
 }
@@ -152,6 +156,10 @@ fn s_ref(c: &Compound, basis: Basis, notes: &mut Vec<String>) -> Result<(f64, f6
             notes.push(format!("{}: no HYSYS entropy datum; third-law entropy used", c.name));
             Ok(v)
         }
+        (ReferenceSet::Literature, Some(_)) if c.s_ig_298.is_none() => Err(ThermoError::MissingLiterature {
+            compound: c.name.to_string(),
+            property: "ideal-gas entropy at 298.15 K",
+        }),
         (ReferenceSet::Literature, _) => third_law(),
     }
 }
@@ -335,6 +343,27 @@ mod tests {
             cp(&set, 300.0, &[1.0, 0.0]),
             Err(ThermoError::InvalidInput { .. })
         ));
+        // D81 ruling A: a compound with only HYSYS's values is refused on the literature reference set, naming the
+        // value and where it is available; the default basis still gives it.
+        let lit = Basis {
+            enthalpy: EnthalpyBasis::Formation,
+            reference: ReferenceSet::Literature,
+        };
+        let pg = one("Propylene glycol");
+        let e = h(&pg, 300.0, &[1.0], lit).unwrap_err();
+        assert_eq!(
+            e.to_string(),
+            "Propylene glycol has no class A ideal-gas heat of formation in the database for the literature \
+             reference set; available on the default (HYSYS-parity) basis"
+        );
+        assert!(matches!(
+            s(&pg, 300.0, 1e5, &[1.0], lit),
+            Err(ThermoError::MissingLiterature {
+                property: "ideal-gas entropy at 298.15 K",
+                ..
+            })
+        ));
+        assert!(h(&pg, 300.0, &[1.0], Basis::default()).is_ok());
         // A compound with no heat of formation in the database: a typed error, not a zero.
         let db = Database::builtin();
         if let Some(c) = db
