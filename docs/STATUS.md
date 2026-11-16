@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **D99 (2026-11-16, [Opus]):** rulings on the M4-0 open items: SO2 refused in free-water mode; relabelled phases
+  get their new label's properties (in M4-1); sH warning wording; R12 and R13 run by the owner, M4-1 not waiting.
 - **M4-0 approved (2026-11-16, [Opus]; D98):** the whole design. [MSR88] misprint (dmu0(ice) = dmu0(liq)); Deaton
   and Frost 1946 stored; V044 tolerance fixed before any run. Next: M4-1 in a new session.
 - **M4-0 step 5 (2026-11-16, [Opus]; D97):** hydrates H1 ([MSR88] one set), sI/sII (sH warned), water side by
@@ -258,8 +260,8 @@ Update it at the end of every session.
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
   (D69), off by default; no density reference on a C7+ mixture yet.
-- **Waiting for the owner:** R12 (tomorrow; HYSYS: which water state at the alpha switch; default unchanged
-  until then, D71).
+- **Waiting for the owner:** R12, then R13, when HYSYS is available (D99; R12: which water state at the alpha
+  switch, default unchanged until then, D71). M4-1 does not wait.
 - **Open gaps (not waiting):**
   - DEA critical constants (Nikitin et al. 2025, not obtained).
   - Acentric factors for acetylene, the thiols and the glycols: no open paper, no class A Tb (D77).
@@ -296,8 +298,11 @@ Update it at the end of every session.
   second-order G minimisation, phase removal, at most 3 phases; labels L2 for three phases). Tests: V030 identities,
   brute-force Gibbs on water / methane / n-hexane, random water-hydrocarbon mixtures, PH / TV / UV on three-phase
   states, D85's VLLE cases on the full pool.
-- **Open items:** SO2 in free-water mode (D93); relabelled phases' property sets (D91); the sH former list
-  (proposed, D98); R12 and R13 readouts (not sent).
+- **Ruled (D99):** SO2 refused in free-water mode (M4-2). A relabelled phase gets its new label's properties: build
+  it in M4-1, list every case and test whose numbers change, and stop and tell the owner before updating the
+  determinism hash if any validation case or benchmark changes. sH warning "sH formers may be present; hydrate
+  temperature may be underpredicted"; the sH list stays proposed and needs a cited source before M4-4. R12, then R13:
+  the owner runs them when HYSYS is available; M4-1 does not wait.
 
 ## Next step
 
