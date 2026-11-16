@@ -1214,12 +1214,26 @@ with gas fugacities `f_j` from the EOS and water activity `a_w` from the dissolv
 - **Solve:** Brent in T (or ln P) on `(mu_w^beta - mu_w^H) / RT`, bracketed between 200 K (or 0.1 MPa) and the
   quadruple-point side the [MSR88] range allows. No solution in range is reported as such, never extrapolated
   silently.
-- **Validation (V044, built in M4-4):**
-  - Measured three-phase (L_w-H-V) equilibrium of methane, ethane and propane from Deaton and Frost (1946, US
-    Bureau of Mines Monograph 8): data "from the digest" (awaiting the owner). Accuracy tier, the tolerance in K to
-    be set from the scatter of the data and [MSR88]'s own reported fit.
-  - Identities: `mu_w^beta = mu_w^H` at the result (1e-9 in RT); the ice and liquid branches agree at T0.
+- **[MSR88] misprint (D98):** the Table 3 footnote "dmu0(ice) ... set to zero" is wrong. The engine uses
+  dmu0(ice) = dmu0(liq) (sI 1264, sII 883 J/mol); only dCp(ice) = 0. Transcription and evidence:
+  `validation/literature/hydrate/HYDRATE-NOTES.md`.
+- **Validation V044** (built in M4-4): a **consistency check, not independent validation**, since [MSR88] fitted
+  data that include Deaton and Frost (its Table 5).
+  - **Data:** Deaton and Frost 1946 (US Bureau of Mines Monograph 8, a US government work), the owner's
+    transcription `validation/literature/hydrate/deaton_frost_1946.csv` (137 rows).
+  - **Blocking:** the hydrate-pressure AAD of pure methane, ethane and propane, above 0 C (L_w-H-V) and below
+    (I-H-V), each within **2.0 percentage points** of the owner session's [MSR88] result. That margin is the
+    gas-fugacity-model effect the session found (reference EOS against SRK, within about 2 points); the data's own
+    accuracy (0.05 F, 1 to 2 psi) is far smaller. Set before any engine run, not tuned afterwards.
+    - Ethane is computed at its stated composition, 97.1 % (CH4 0.8, C3H8 2.1; Table 1).
+    - Methane and propane are computed as pure, as in the session.
+  - **Reported, not judged:** CO2 (above 0 C), the methane binaries, and the 4 Table 5 propane rows above 32 F (a
+    second, unanalysed cylinder; flagged).
+  - **Identities:** `mu_w^beta = mu_w^H` at every result (1e-9 in RT). The liquid and ice branches agree at
+    273.15 K, and that test must fail with the footnote's dmu0(ice) = 0.
   - R13 Part 3 (HYSYS): black-box, test reference only.
+  - **Limit:** no independent hydrate data yet (every Deaton and Frost point overlaps [MSR88]'s fit). The natural
+    gases A to L and Hammerschmidt 1934 are not yet in a digest.
 
 ---
 
