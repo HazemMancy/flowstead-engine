@@ -1061,6 +1061,9 @@ Phase labelling (owner's ruling L2, D91; one rule for one, two and three phases)
 - As built for two phases (D91): the label is applied where results are reported (`stream_props`, `solve`). The
   flash keeps its internal split (8.2 step 6, the larger Z as vapour) for K-values and warm starts, and each phase's
   properties (Z reported, liquid density method) still follow that split.
+- Owner's ruling (D99), built in M4-1: a relabelled phase gets the properties of its new label. Liquid: the liquid
+  density method, Z not reported. Vapour: Z reported. Every case and test whose numbers change is listed; a changed
+  validation case or benchmark is shown to the owner before the determinism hash is updated.
 
 Free-water mode (`WaterHandling::FreeWater`; owner's ruling F2, D93; built in M4-2). Rigorous is the default.
 - **The model:** the aqueous phase is pure water, and its fugacity is that of pure liquid water from the same EOS at
@@ -1076,7 +1079,9 @@ Free-water mode (`WaterHandling::FreeWater`; owner's ruling F2, D93; built in M4
     ammonia;
   - when they enter the database: ethylene glycol, diethylene glycol, triethylene glycol, diethanolamine.
 - **Warned, not refused,** when CO2 or H2S is present: "CO2/H2S dissolve in water; free-water mode ignores it; use
-  the rigorous flash for sour systems". Sulfur dioxide is proposed for the same warning (owner to rule).
+  the rigorous flash for sour systems".
+- **Refused when sulfur dioxide is present** (owner's ruling, D99): "SO2 dissolves in and reacts with water;
+  free-water mode ignores it, and the EOS has no reaction either, so the rigorous flash is also approximate".
 - **Refused when pure liquid water does not exist at (T, P):** above water's critical temperature, or when pure
   water has no liquid root (pure-water vapour-like at T, P). Never a silent fallback.
 - **Test (M4-2): the limit of zero hydrocarbon solubility in water.**
@@ -1190,11 +1195,11 @@ with gas fugacities `f_j` from the EOS and water activity `a_w` from the dissolv
 - **Structures:** sI and sII. The structure with the higher formation T at given P (lower P at given T) is
   reported.
   - **sH is left out**, with a note in the design and the output.
-  - When a known sH former is present it is treated as a non-former, and the result carries "sH formers present;
-    hydrate temperature may be underpredicted".
+  - When a known sH former is present it is treated as a non-former, and the result carries "sH formers may be
+    present; hydrate temperature may be underpredicted" (wording ruled, D99).
   - Proposed sH formers among the database compounds: isopentane, methylcyclopentane, methylcyclohexane, plus
-    neohexane, cycloheptane and cyclooctane when they enter the database. To be confirmed against a cited source
-    before M4-4.
+    neohexane, cycloheptane and cyclooctane when they enter the database. Stays proposed (D99); needs a cited
+    source before M4-4.
 - **Formers:** the components with [MSR88] Langmuir constants. Every other component is a non-former: it lowers the
   formers' fugacities only through the EOS.
 - **Water side:**

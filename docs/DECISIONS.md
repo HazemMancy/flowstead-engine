@@ -2635,8 +2635,8 @@ rules 1 and 2.
 - **The flash itself is unchanged:** `flash_pt` keeps its internal split (8.2 step 6, the larger Z as vapour), which
   K-values, warm starts and the energy and volume flashes use. So does each phase's property set: Z reported, and
   the liquid density method (COSTALD) applied to the phase the flash called liquid. That is why no number moves.
-  **For the owner:** should a relabelled phase also get the properties of its new label (COSTALD density, Z not
-  reported)? That would move numbers for those phases only.
+  **Ruled (D99):** a relabelled phase gets the properties of its new label (liquid density method and Z not reported
+  for a liquid; Z reported for a vapour), built in M4-1.
 
 **Rerun (every V-case, every benchmark, every test):**
 - Validation: 208 cases, report unchanged, determinism hash unchanged (8f8d346d1f3b7f9a). It covers every output's
@@ -2713,8 +2713,9 @@ The ruled design is in THERMO-DESIGN section 9 ("Free-water mode"); built and te
   - in the database: methanol, ethanol, propylene glycol, MEA, MDEA, sulfolane, ammonia;
   - once in the database: EG, DEG, TEG, DEA.
 - **Warned, not refused,** with CO2 or H2S present: "CO2/H2S dissolve in water; free-water mode ignores it; use the
-  rigorous flash for sour systems". **Question for the owner:** SO2 is quite soluble but not miscible. Proposed:
-  the same warning.
+  rigorous flash for sour systems". **SO2: refused** (owner's ruling, D99), with the reason "SO2 dissolves in and
+  reacts with water; free-water mode ignores it, and the EOS has no reaction either, so the rigorous flash is also
+  approximate".
 - **Refused** when pure liquid water does not exist at (T, P): above water's Tc, or no liquid root for pure water.
   Never a silent fallback.
 - **Test (M4-2):**
@@ -2862,3 +2863,17 @@ dew point and frost point, hydrates H1; M4-7 water-pair k_ij; the validation pla
 
 **Next: M4-1 (three-phase flash)**, in a new session (one task per session, D94). Tagged [Fable], run on Opus by the
 owner's ruling (no Fable credits), as D67.
+
+## D99. Rulings on the M4-0 open items: SO2 refused in free-water mode, relabelled phases' properties, sH warning, R12 and R13 (owner's rulings, 2026-11-16; recorded by [Opus])
+
+1. **SO2 in free-water mode: refused** (amends D93; not a warning). Sulfur dioxide joins the refused set, with the
+   reason "SO2 dissolves in and reacts with water; free-water mode ignores it, and the EOS has no reaction either, so
+   the rigorous flash is also approximate". Built and tested with free-water mode in M4-2.
+2. **A relabelled phase gets the properties of its new label** (answers D91's question). Liquid: the liquid density
+   method, Z not reported. Vapour: Z reported. Built inside M4-1, so three-phase results follow one rule. M4-1 must
+   list every case and test whose numbers change. If any validation case or benchmark changes, stop and tell the
+   owner, with an explanation, before updating the determinism hash.
+3. **sH former list: stays proposed** (D97, D98). The warning text is "sH formers may be present; hydrate temperature
+   may be underpredicted". The list needs a cited source before M4-4.
+4. **R12 and R13:** the HYSYS readouts are the owner's to run, R12 first, then R13, when HYSYS is available. M4-1
+   does not wait for them.
