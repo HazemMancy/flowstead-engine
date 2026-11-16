@@ -2400,3 +2400,33 @@ machine.
 
 Billed per job, rounded up, with macOS at x10 and Windows at x2: a full run is about 25 to 36 minutes, not 80, and
 10 to 20 of them are macOS. A pull-request run is about 8 minutes, not 21. D80's ratio (about a quarter) holds.
+
+## D87. M3-8: the determinism hash, native and wasm in CI (2026-11-16, [Opus])
+
+**Built** (ARCHITECTURE section 8):
+- `fs_validation::determinism` (`crates/validation/src/determinism.rs`): FNV-1a 64-bit over, in case order, each
+  case's label and target, then each output's key and `f64::to_bits` (little-endian) in key order. Outputs are a
+  `BTreeMap`. A refused target hashes its message, a target not built yet its task. Expected values and
+  tolerances are not hashed: they are inputs.
+- The FNV-1a implementation is tested on the algorithm's published vectors ("", "a", "foobar").
+- `cargo run -p fs-validation -- --write-hash` writes `validation/determinism.hash`.
+- Test `crates/validation/tests/determinism.rs` compares with the file, runs twice in one process and once on a
+  second thread (native; wasm32-wasip1 has no threads). `FS_VALIDATION_ROOT` overrides the repository root for a
+  WASI runner that maps it elsewhere.
+- **CI** (`.github/workflows/ci.yml`): the `test` job runs the test with the workspace and again with
+  `--nocapture`, so each of the four native platforms prints its hash. The `wasm-test` job runs it on
+  wasm32-wasip1 under Node's WASI.
+
+**The hash:** `26931b4453f10f34`, over 204 cases and 14,314 output numbers.
+- Windows x86-64 (this machine): matches, also on the second run and the second thread.
+- Linux x86-64 and aarch64, macOS, wasm32: CI (recorded in STATUS when it runs).
+- wasm32 cannot be run on this Windows machine: Node's WASI on Windows does not implement directory reads
+  (`fd_readdir`, os error 52), which loading the case files needs. The wasm32 build compiles here, and CI's
+  wasm-test job runs on Linux.
+
+**Maintenance rule.** Any change of an output number changes the hash. The commit that changes it must rewrite
+the file with `--write-hash`, and say so in its D-entry. A hash that differs on one platform only is a determinism
+defect: it is fixed, never re-recorded.
+
+**Milestone 3** has no required task left after M3-8 (M3-11 runs only if profiling asks for it). So the PR with
+M3-8 closes the milestone: a manual all-platform run is made before it is merged (owner's CI rule, D80).

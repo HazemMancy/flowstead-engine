@@ -47,6 +47,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup show active-toolchain || rustup toolchain install
       - run: cargo test --workspace --locked
+      # Prints this platform's determinism hash (ARCHITECTURE section 8, D87); the test above already checked it.
+      - run: cargo test -p fs-validation --test determinism --locked -- --nocapture
 
   # The validation suite (docs/VALIDATION.md): fails on a blocking failure or a stale validation/REPORT.md.
   validate:
@@ -85,5 +87,10 @@ jobs:
           node-version: "22"
       - run: rustup show active-toolchain || rustup toolchain install
       - run: cargo test -p fs-numerics -p fs-units -p fs-components -p fs-thermo -p fs-flash --lib --target wasm32-wasip1 --locked
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: node --no-warnings ${{ github.workspace }}/tools/wasi-runner.mjs
+      # The determinism hash on wasm32 (ARCHITECTURE section 8, D87): every validation output's bits against
+      # validation/determinism.hash. The native platforms run the same test in the `test` job.
+      - run: cargo test -p fs-validation --test determinism --target wasm32-wasip1 --locked -- --nocapture
         env:
           CARGO_TARGET_WASM32_WASIP1_RUNNER: node --no-warnings ${{ github.workspace }}/tools/wasi-runner.mjs

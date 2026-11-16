@@ -2,9 +2,10 @@
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
-//! Usage: `fs-validate [--root DIR] [--check]`. Without `--check` the report is written. With `--check` (CI) it is
-//! only compared with the committed file. Exit codes: 0 all blocking checks pass; 1 a blocking check fails;
-//! 2 a case file is refused or a file cannot be read or written; 3 (`--check`) the committed report is out of date
+//! Usage: `fs-validate [--root DIR] [--check] [--write-hash]`. Without `--check` the report is written. With
+//! `--check` (CI) it is only compared with the committed file. `--write-hash` also writes
+//! `validation/determinism.hash` (ARCHITECTURE section 8, D87); the test `determinism` checks it on every
+//! platform. Exit codes: 0 all blocking checks pass; 1 a blocking check fails; 2 a case file is refused or a file cannot be read or written; 3 (`--check`) the committed report is out of date
 //! (1 takes precedence).
 
 use std::path::PathBuf;
@@ -13,10 +14,12 @@ use std::process::ExitCode;
 fn main() -> ExitCode {
     let mut root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
     let mut check = false;
+    let mut write_hash = false;
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
             "--check" => check = true,
+            "--write-hash" => write_hash = true,
             "--root" => match args.next() {
                 Some(r) => root = PathBuf::from(r),
                 None => {
@@ -25,7 +28,7 @@ fn main() -> ExitCode {
                 }
             },
             other => {
-                eprintln!("unknown argument '{other}'; usage: fs-validate [--root DIR] [--check]");
+                eprintln!("unknown argument '{other}'; usage: fs-validate [--root DIR] [--check] [--write-hash]");
                 return ExitCode::from(2);
             }
         }
@@ -41,6 +44,28 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if write_hash {
+        let d = fs_validation::determinism::determinism(&cases);
+        let path = root.join("validation").join("determinism.hash");
+        let text = format!(
+            "# FNV-1a 64-bit of the bits of every validation output ({} cases, {} numbers); ARCHITECTURE 8, D87.\n\
+             # Written by `cargo run -p fs-validation -- --write-hash`; checked by crates/validation/tests/determinism.rs.\n\
+             {}\n",
+            d.cases,
+            d.numbers,
+            d.hex()
+        );
+        if let Err(e) = std::fs::write(&path, text) {
+            eprintln!("cannot write {}: {e}", path.display());
+            return ExitCode::from(2);
+        }
+        println!(
+            "determinism hash {} ({} cases, {} numbers)",
+            d.hex(),
+            d.cases,
+            d.numbers
+        );
+    }
     let results = fs_validation::run(&cases);
     let text = fs_validation::report(&cases, &results);
     let path = root.join("validation").join("REPORT.md");

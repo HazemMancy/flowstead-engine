@@ -608,6 +608,13 @@ Check: the `determinism` test runs every validation case, takes `f64::to_bits` o
 Linux aarch64, macOS, Windows and wasm32 (under `wasmtime` or Node). All five must print the same hash. The same
 test runs each case twice and from two threads.
 
+As built (M3-8, D87): `fs_validation::determinism` hashes, in case order, each case's label and target, then each
+output's key and `f64::to_bits` in key order (a refused target hashes its message). `cargo run -p fs-validation --
+--write-hash` writes `validation/determinism.hash`; `crates/validation/tests/determinism.rs` compares with it, runs
+twice and on a second thread (native). CI: the `test` job on the four native platforms, the `wasm-test` job on
+wasm32-wasip1 under Node's WASI; each prints its hash. Any change of an output number changes the hash: the commit
+that changes it rewrites the file.
+
 ## 9. Targets
 
 | | native | wasm32-unknown-unknown |
