@@ -2725,3 +2725,19 @@ The ruled design is in THERMO-DESIGN section 9 ("Free-water mode"); built and te
   - Water fugacities equal pure liquid water's within 1e-10 in ln f.
   - Reported, not judged: the free-water / rigorous gap for one sweet gas (V030's feed) and one sour gas (V030's
     with 10 % CO2 and 5 % H2S).
+
+## D94. Graphify removed; token rules (owner's rulings, 2026-11-16; [Opus])
+
+- **Graphify removed** (the D92 measurement showed no saving). `graphify uninstall --purge` removed `graphify-out/`
+  and emptied the hooks in `.claude/settings.json`. Its leftovers were deleted: `.claude/CLAUDE.md` (the graphify
+  section only), `.claude/skills/graphify/`, `.claude/settings.json` (empty hook lists only),
+  `.claude/settings.json.graphify-bak` and `.graphifyignore`. Their lines left `.git/info/exclude`.
+  - Nothing was ever tracked by git; `git status` is clean.
+  - `.claude/` holds only `settings.local.json`, the owner's allow rule.
+  - The `graphifyy` package stays installed for now.
+- **Token rules from now on** (docs/STATUS.md, "Working rules"):
+  - One task per session, with a handoff in STATUS at the end of each task (done, next, open questions).
+  - Tests in quiet mode, reporting totals and failures only.
+  - DECISIONS.md read by section through docs/DECISIONS-INDEX.md (D92), never whole.
+  - Reports with results, failures and questions only.
+  - Mechanical tasks flagged at their start, so the owner can pick a cheaper model or lower effort.
