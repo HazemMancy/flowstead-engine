@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid n-Dodecane (EOS Lemmon-EF-2004)"
 value = 489.44152797341627
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid n-Dodecane (EOS Lemmon-EF-2004)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid n-Dodecane (EOS Lemmon-EF-2004); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298_hysys]
 value = -291090.0

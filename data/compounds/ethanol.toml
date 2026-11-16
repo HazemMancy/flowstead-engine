@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid Ethanol (EOS Schroeder-JPCRD-2014)"
 value = 351.57040446751455
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid Ethanol (EOS Schroeder-JPCRD-2014)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid Ethanol (EOS Schroeder-JPCRD-2014); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298]
 value = -234950.0

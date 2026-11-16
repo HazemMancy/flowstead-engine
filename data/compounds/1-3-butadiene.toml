@@ -40,6 +40,13 @@ source = "tsonopoulos-ambrose-1996"
 grade = "single source"
 note = "Table 1 p.646; owner's transcription, 2026-11-15 (D76)"
 
+[tb]
+value = 268.74716656052715
+unit = "K"
+source = "scott-et-al-1945"
+grade = "single source"
+note = "normal boiling point: Scott et al. (1945) Eq. 4 (the paper's vapour-pressure equation, T = t + 273.16), solved for 101.325 kPa (data/tools/q12_omega.py; owner's ruling 4, D84)"
+
 [hf_ig_298]
 value = 110000.0
 unit = "J/mol"

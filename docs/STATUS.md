@@ -5,6 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
+- **D84 (2026-11-16, [Opus]):** Tb regraded without Wikidata (39 verified to single source; methane, ethane,
+  propane, water stay verified by NIST SRD 69). Tb from the papers: n-C20 616.838, butadiene 268.747, MCP 344.962,
+  MCH 374.084 K. **Held for the owner:** PG (IUPAC Tc, pc pass the checks but PR's vapour pressure drifts to +33 %
+  at 350 K and -14.5 % at 620 K against Eisenbach; liquid density -8.7 %; spurious PG/water split) and MEA Cp
+  (range not in the repo; would make MEA complete through HYSYS's Hf and S).
 - **D83 (2026-11-16, [Opus]):** V019's T differences by Richardson extrapolation, limit 1e-6 kept: with PG's
   IUPAC constants 1.905e-6 to 1.1e-9 (Cp^r), 1.767e-6 to 4.51e-7 (ln phi, v). PG itself held again (see D81).
 - **D82 (2026-11-16, [Opus]):** default branch renamed to `main` (PRs #13 and #14 retargeted, not merged); CI

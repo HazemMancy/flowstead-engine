@@ -2226,3 +2226,51 @@ as h squared.
 | ln phi and v derivatives | 4.5e-7 | 1.767e-6 (fail) | 4.51e-7 | 4.51e-7 |
 
 The ln phi and v worst value, 4.51e-7, is the dP part, which this change does not touch.
+
+## D84. Owner's rulings on D81 (2026-11-16): Tb grades without Wikidata; four Tb values from the papers; PG and MEA held (built by [Opus])
+
+**Ruling 3: Wikidata is no longer a confirming source.** `generate_compounds.py` (`regrade_tb`) regrades every Tb
+from a reference equation:
+- "cross-checked" only where a cited paper or a NIST SRD value agrees: the NIST WebBook (SRD 69) Tboil rows of
+  `data/components_check.md`. The grade vocabulary is still the three names of D37, so "cross-checked" is written
+  as `verified` and "reference equation (CoolProp 8.0.0)" as `single source`. The label and the check are in each
+  note: "graded: reference equation (CoolProp 8.0.0), cross-checked: NIST WebBook (NIST SRD 69) ..." or "... no
+  cited paper or NIST SRD value to cross-check".
+- Stay verified (NIST agrees): methane (111 K, +0.667 K, tolerance 2 K), ethane, propane, and water (IAPWS-95).
+- Changed from verified to single source, 39: 1-butene, ammonia, argon, benzene, carbon monoxide, carbonyl sulfide,
+  cyclohexane, cyclopentane, ethanol, ethylbenzene, ethylene, helium, hydrogen sulfide, hydrogen, isobutane,
+  isobutene, isopentane, m-xylene, methanol, n-butane, n-decane, n-dodecane, n-heptane, n-hexane, n-nonane,
+  n-octane, n-pentane, n-undecane, neopentane, nitrogen, nitrous oxide, o-xylene, oxygen, p-xylene, propylene
+  glycol, propylene, R134a, sulfur dioxide, toluene.
+- No validation outcome moved.
+
+**Ruling 4: four Tb values from the papers already in the repository.** Each paper's own equation at 101.325 kPa
+(`critical-overrides.csv`; test `test_normal_boiling_points_from_the_papers`):
+
+| Compound | Tb, K | Paper and equation |
+|---|---|---|
+| n-C20 | 616.838 | Ambrose and Walton 1989, Table 1 Wagner (2.5, 5), with the paper's Tc, pc (the owner has not rechecked 616.838 K) |
+| 1,3-butadiene | 268.747 | Scott et al. 1945, Eq. 4 |
+| Methylcyclopentane | 344.962 (71.81 C) | Willingham et al. 1945, Table 3 Antoine (measured 15.0 to 72.6 C) |
+| Methylcyclohexane | 374.084 (100.93 C) | Willingham et al. 1945, Table 3 Antoine (measured 25.6 to 101.8 C) |
+
+**Ruling 2 (propylene glycol): built again, held again, for the owner.** With V019 fixed (D83), the IUPAC Tc and pc
+pass every check, but the engine's own results with them, against the Eisenbach (2021) reference equation (CoolProp
+8.0.0, class A) and against the previous constants, are worse:
+- PR vapour pressure, deviation from Eisenbach, before / after: 350 K -7.3 % / +33.4 %; 400 K -0.6 % / +17.1 %;
+  473.2 K +4.6 % / +2.4 %; 550 K +5.9 % / -7.5 %; 620 K +4.4 % / -14.5 %. With omega fixed at 0.7 Tc by the
+  definition, PR's alpha function cannot follow the curve away from 0.7 Tc once Tc and pc are the measured ones.
+- Liquid density of pure PG at 300 K, 1 bar (PR volume; PG has no COSTALD constants, so COSTALD does not apply):
+  1173.26 before, 941.49 after; Eisenbach 1031.17 kg/m3 (+13.8 % before, -8.7 % after).
+- PG / water 0.5 / 0.5 at 330 K, 1 bar (k_ij 0, water pairs wait for milestone 4): one liquid before; after, two
+  dense phases, one labelled vapour at 902.7 kg/m3, vapour fraction 0.764. PG and water are miscible.
+- k_ij: unchanged. Every PG pair has no source and is 0 (Chueh-Prausnitz covers hydrocarbon pairs only).
+- Vc: the IUPAC transcription in the repository has no measured Vc for PG. The reference equation's Vc
+  (224.2 cm3/mol, Eisenbach 2021 via CoolProp 8.0.0, class A, cited) would stay, labelled "from the reference
+  equation", apart from the measured Tc and pc. It does not enter COSTALD or k_ij for PG today.
+
+**Ruling 5 (MEA Cp from Herrig): held, two questions.**
+- Herrig's Table D.1 temperature range is not in the repository, and the build needs one for every Cp.
+- MEA carries HYSYS's heat of formation and entropy datum (R7, owner exceptions, D66), like the ten compounds of
+  ruling A. With a Cp it would become complete and give H and S on the default basis, which contradicts "MEA stays
+  refused for H and S". Either MEA is treated differently from the ten, or the rule for the default basis changes.

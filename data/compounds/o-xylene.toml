@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid o-Xylene (EOS Zhou-JPCRD-2012)"
 value = 417.5209693589601
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid o-Xylene (EOS Zhou-JPCRD-2012)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid o-Xylene (EOS Zhou-JPCRD-2012); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298_hysys]
 value = 19000.0

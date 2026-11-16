@@ -79,6 +79,37 @@ def literature():
     return out
 
 
+def nist_tb_agreements():
+    """Compounds whose Tb agrees with the NIST WebBook (NIST SRD 69) within the check's tolerance, from the
+    cross-source table of data/components_check.md (DQ-1, D57): name -> the table's row."""
+    out = {}
+    for line in open(os.path.join(DATA, "components_check.md"), encoding="utf-8"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 7 and cells[1] == "tb" and cells[2] == "NIST WebBook":
+            diff, tol = float(cells[5].split()[0]), float(cells[6])
+            if abs(diff) <= tol:
+                out[cells[0]] = f"{cells[4]} K, difference {cells[5]}, tolerance {cells[6]} K"
+    return out
+
+
+def regrade_tb(row, nist_tb):
+    """D81 (owner's ruling 3 on the grades): Wikidata is not a confirming source. A reference-equation Tb is
+    'single source' with the label "reference equation" in its note, and 'verified' (cross-checked) only where a
+    cited paper or NIST SRD agrees."""
+    src = row["tb_K_source"]
+    if not row["tb_K"] or not (src.startswith("CoolProp") or src.startswith("IAPWS")):
+        return
+    label = "reference equation (CoolProp 8.0.0)" if src.startswith("CoolProp") else "reference equation (IAPWS-95)"
+    if row["name"] in nist_tb:
+        row["tb_K_grade"] = "verified"
+        why = f"cross-checked: NIST WebBook (NIST SRD 69) Tboil {nist_tb[row['name']]}"
+    else:
+        row["tb_K_grade"] = SINGLE
+        why = "no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
+    if "; graded:" not in src:
+        row["tb_K_source"] = f"{src}; graded: {label}, {why}"
+
+
 def overrides():
     """name -> {column: (value, source id, note, grade)}: values the owner ruled to replace a source's (D81; e.g.
     propylene glycol's measured critical point in place of its reference equation's). Unlike the overlay above,
@@ -340,6 +371,7 @@ def main():
                                                      "costald_omega", "z_ra", "cp_ig", "vapour_pressure"]
     coverage = {}
     lit = literature()
+    nist_tb = nist_tb_agreements()
     weights = ciaaw()
     mw_changes = []
     for row in rows:
@@ -355,6 +387,7 @@ def main():
                 row[col] = repr(v)
                 row[col + "_source"] = f"LIT:{sid}:{note}"
                 row[col + "_grade"] = grade
+        regrade_tb(row, nist_tb)
         for col, cell in overrides().get(name, {}).items():
             v, sid, note, grade = cell
             row[col] = repr(v)

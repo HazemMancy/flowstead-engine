@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006)"
 value = 383.74570148043654
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298]
 value = 50170.0

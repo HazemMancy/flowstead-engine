@@ -45,7 +45,7 @@ value = 111.66720547357971
 unit = "K"
 source = "coolprop"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Methane (EOS Setzmann-JPCRD-1991)"
+note = "CoolProp 8.0.0, fluid Methane (EOS Setzmann-JPCRD-1991); graded: reference equation (CoolProp 8.0.0), cross-checked: NIST WebBook (NIST SRD 69) Tboil 111 K, difference +0.667 K, tolerance 2 K"
 
 [hf_ig_298]
 value = -74600.0

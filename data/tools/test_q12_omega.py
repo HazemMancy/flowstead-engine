@@ -59,6 +59,26 @@ class Q12Omega(unittest.TestCase):
             self.assertAlmostEqual(tb, printed[key], delta=0.006)
             self.assertAlmostEqual(shipped[name], tb, delta=1e-9)
 
+    def test_normal_boiling_points_from_the_papers(self):
+        # D84 (owner's ruling 4): each value is its paper's own equation at 101.325 kPa, as shipped.
+        import csv
+        shipped = {r["name"]: float(r["value"]) for r in csv.DictReader(open(os.path.join(
+            q.ROOT, "data", "literature", "critical-overrides.csv"), encoding="utf-8")) if r["column"] == "tb_K"}
+        aw = q.ambrose_walton()
+        cases = {
+            "N-eicosane": (q.wagner(*aw["eicosane"]), 400.0, aw["eicosane"][0] - 1.0),
+            "1,3-butadiene": (q.butadiene_p, 200.0, 300.0),
+            "Methylcyclopentane": (q.antoine(*q.WILLINGHAM["Methylcyclopentane"][:3]), 300.0, 400.0),
+            "Methylcyclohexane": (q.antoine(*q.WILLINGHAM["Methylcyclohexane"][:3]), 300.0, 420.0),
+        }
+        for name, (p, lo, hi) in cases.items():
+            tb = q.normal_boiling_point(p, lo, hi)
+            self.assertAlmostEqual(p(tb), 101325.0, delta=1e-6)
+            self.assertAlmostEqual(shipped[name], tb, delta=1e-9, msg=name)
+        # Willingham's Antoine Tb: within their measured range, and 71.81 C / 100.93 C.
+        self.assertAlmostEqual(shipped["Methylcyclopentane"] - 273.15, 71.81, delta=0.01)
+        self.assertAlmostEqual(shipped["Methylcyclohexane"] - 273.15, 100.93, delta=0.01)
+
     def test_butadiene_equation(self):
         # Scott et al. 1945 Eq. 4: 1 atm at the paper's normal boiling point; about the IUPAC pc at its Tc.
         self.assertAlmostEqual(q.butadiene_p(268.74) / 1e3, 101.30, delta=0.01)

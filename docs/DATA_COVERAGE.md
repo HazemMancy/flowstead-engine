@@ -38,16 +38,16 @@ Run of the data: 2026-11-15T03:49:45+00:00. 55 of 62 compounds are in the engine
 | N-tridecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
 | N-tetradecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
 | N-hexadecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
-| N-eicosane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
+| N-eicosane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | ambrose-walton-1989 | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
 | Ethylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | Propylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | 1-butene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | Isobutene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| 1,3-butadiene | ciaaw-2024 | tsonopoulos-ambrose-1996 | tsonopoulos-ambrose-1996 | scott-et-al-1945 | tsonopoulos-ambrose-1996 | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
+| 1,3-butadiene | ciaaw-2024 | tsonopoulos-ambrose-1996 | tsonopoulos-ambrose-1996 | scott-et-al-1945 | tsonopoulos-ambrose-1996 | scott-et-al-1945 | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | Cyclopentane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Methylcyclopentane | ciaaw-2024 | daubert-1996 | daubert-1996 | willingham-et-al-1945 | daubert-1996 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
+| Methylcyclopentane | ciaaw-2024 | daubert-1996 | daubert-1996 | willingham-et-al-1945 | daubert-1996 | willingham-et-al-1945 | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
 | Cyclohexane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
-| Methylcyclohexane | ciaaw-2024 | daubert-1996 | daubert-1996 | willingham-et-al-1945 | daubert-1996 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
+| Methylcyclohexane | ciaaw-2024 | daubert-1996 | daubert-1996 | willingham-et-al-1945 | daubert-1996 | willingham-et-al-1945 | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - |
 | Benzene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | Toluene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | Ethylbenzene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
@@ -145,17 +145,15 @@ Wikidata may identify a formula or a CAS number and point to a paper, never supp
 
 | Source of Tb | Compounds |
 |---|---|
-| ambrose-walton-1989 | N-tridecane, N-tetradecane, N-hexadecane |
+| ambrose-walton-1989 | N-tridecane, N-tetradecane, N-hexadecane, N-eicosane |
 | coolprop | Hydrogen, Helium, Nitrogen, Oxygen, Argon, Carbon monoxide, Hydrogen sulfide, Sulfur dioxide, Carbonyl sulfide, Ammonia, Methane, Ethane, Propane, Isobutane, N-butane, Isopentane, N-pentane, Neopentane, N-hexane, N-heptane, N-octane, N-nonane, N-decane, N-undecane, N-dodecane, Ethylene, Propylene, 1-butene, Isobutene, Cyclopentane, Cyclohexane, Benzene, Toluene, Ethylbenzene, o-Xylene, m-Xylene, p-Xylene, Methanol, Ethanol, R134a, Propylene glycol, Nitrous oxide |
 | iapws-95 | Water |
+| scott-et-al-1945 | 1,3-butadiene |
+| willingham-et-al-1945 | Methylcyclopentane, Methylcyclohexane |
 
 No Tb (none citable, or no normal boiling point):
 
 - Carbon dioxide: none: no normal boiling point, the triple-point pressure 518.0 kPa is above 101.325 kPa (sublimes)
-- N-eicosane: none: not in CoolProp or Wikidata
-- 1,3-butadiene: none: not in CoolProp or Wikidata
-- Methylcyclopentane: none: not in CoolProp or Wikidata
-- Methylcyclohexane: none: not in CoolProp or Wikidata
 - Monoethanolamine: none: not in CoolProp or Wikidata
 - Methyl diethanolamine: none: not in CoolProp or Wikidata
 - Carbon disulfide: none: not in CoolProp or Wikidata

@@ -45,7 +45,7 @@ value = 184.56858783246074
 unit = "K"
 source = "coolprop"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Ethane (EOS Buecker-JPCRD-2006)"
+note = "CoolProp 8.0.0, fluid Ethane (EOS Buecker-JPCRD-2006); graded: reference equation (CoolProp 8.0.0), cross-checked: NIST WebBook (NIST SRD 69) Tboil 184.6 K, difference -0.0314 K, tolerance 0.6 K"
 
 [hf_ig_298]
 value = -83851.544

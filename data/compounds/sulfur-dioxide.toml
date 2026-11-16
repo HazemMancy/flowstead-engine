@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid SulfurDioxide (EOS Gao-JCED-2016)"
 value = 263.1370091622819
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid SulfurDioxide (EOS Gao-JCED-2016)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid SulfurDioxide (EOS Gao-JCED-2016); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298]
 value = -296810.0

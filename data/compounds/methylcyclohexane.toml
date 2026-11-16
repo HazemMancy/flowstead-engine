@@ -40,6 +40,13 @@ source = "daubert-1996"
 grade = "single source"
 note = "Table 1 p.366; owner's transcription, 2026-11-15 (D76)"
 
+[tb]
+value = 374.08445858728373
+unit = "K"
+source = "willingham-et-al-1945"
+grade = "single source"
+note = "normal boiling point: Willingham et al. (1945) Table 3 Antoine equation (A 6.82689, B 1272.864, C 221.630; log10 p/mmHg, t in C; measured 25.6 to 101.8 C), solved for 101.325 kPa (data/tools/q12_omega.py; owner's ruling 4, D84)"
+
 [hf_ig_298_hysys]
 value = -154890.0
 unit = "kJ/kgmole"

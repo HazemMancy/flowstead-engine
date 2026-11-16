@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid R134a (EOS TillnerRoth-JPCRD-1994)"
 value = 247.07616894214726
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid R134a (EOS TillnerRoth-JPCRD-1994)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid R134a (EOS TillnerRoth-JPCRD-1994); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298_hysys]
 value = -895790.0

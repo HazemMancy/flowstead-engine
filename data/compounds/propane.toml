@@ -45,7 +45,7 @@ value = 231.0362146443224
 unit = "K"
 source = "coolprop"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid n-Propane (EOS Lemmon-JCED-2009)"
+note = "CoolProp 8.0.0, fluid n-Propane (EOS Lemmon-JCED-2009); graded: reference equation (CoolProp 8.0.0), cross-checked: NIST WebBook (NIST SRD 69) Tboil 231.1 K, difference -0.0638 K, tolerance 0.2 K"
 
 [hf_ig_298]
 value = -104680.0

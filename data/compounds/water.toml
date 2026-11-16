@@ -45,7 +45,7 @@ value = 373.12429584766636
 unit = "K"
 source = "iapws-95"
 grade = "verified"
-note = "IAPWS R6-95(2018) (Wagner and Pruss 2002), via CoolProp 8.0.0"
+note = "IAPWS R6-95(2018) (Wagner and Pruss 2002), via CoolProp 8.0.0; graded: reference equation (IAPWS-95), cross-checked: NIST WebBook (NIST SRD 69) Tboil 373.17 K, difference -0.0457 K, tolerance 0.1 K"
 
 [hf_ig_298]
 value = -241826.0

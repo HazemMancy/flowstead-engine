@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
 value = 461.2236619196856
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298_hysys]
 value = -424179.0

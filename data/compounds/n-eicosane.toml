@@ -33,6 +33,13 @@ source = "ambrose-walton-1989"
 grade = "single source"
 note = "omega by its definition with the IUPAC Tc and pc (Ambrose and Tsonopoulos 1995) and p from Ambrose and Walton (1989) Table 1 (eicosane, Wagner 2.5, 5, with that paper's own Tc and pc); the vapour pressures are measured, Tc and pc above C12 are estimates in both reviews (data/tools/q12_omega.py; D76)"
 
+[tb]
+value = 616.8380316115549
+unit = "K"
+source = "ambrose-walton-1989"
+grade = "single source"
+note = "normal boiling point: Ambrose and Walton (1989) Table 1, Wagner (2.5, 5) equation with the paper's own Tc and pc, solved for 101.325 kPa (data/tools/q12_omega.py); the owner has not rechecked 616.838 K (owner's ruling 4, D84)"
+
 [hf_ig_298_hysys]
 value = -456080.0
 unit = "kJ/kgmole"
