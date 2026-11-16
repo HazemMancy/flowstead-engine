@@ -47,12 +47,13 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("flash.p_vf", flash_p_vf),
     ("flash.t_vf", flash_t_vf),
     ("flash.ph", flash_ph),
+    ("flash.envelope", flash_envelope),
     ("flash.ps", flash_ps),
     ("flash.pure_saturation", flash_pure_saturation),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
-const PLANNED: &[(&str, &str)] = &[("flash.envelope", "M3-5"), ("api.solve", "M3-7")];
+const PLANNED: &[(&str, &str)] = &[("api.solve", "M3-7")];
 
 pub fn is_known(target: &str) -> bool {
     RUNNABLE.iter().any(|(t, _)| *t == target) || PLANNED.iter().any(|(t, _)| *t == target)
@@ -778,6 +779,73 @@ fn flash_p_vf(input: &Value) -> Result<Outputs, String> {
 
 fn flash_t_vf(input: &Value) -> Result<Outputs, String> {
     vf_flash(input, false)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EnvelopeInput {
+    model: CubicModel,
+    components: Vec<CaseComponent>,
+    composition: Vec<f64>,
+    /// Vapour fraction of the traced line (default 1: dew line from 0.1 MPa, through the critical point, back as
+    /// the bubble line).
+    #[serde(default)]
+    beta: Option<f64>,
+}
+
+/// THERMO-DESIGN 10 (task M3-5): `complete` (1 when the line came back to p_min), `n_points`, `n_critical`; the
+/// envelope's critical point `critical.t` (K), `critical.p` (Pa); Heidemann-Khalil's `hk.t`, `hk.p` (the first, by
+/// temperature) and the differences `d_critical.t`, `d_critical.p`; `cricondenbar.t`, `cricondenbar.p`,
+/// `cricondentherm.t`, `cricondentherm.p` when found. A pure component has no envelope here: only `hk.*`.
+fn flash_envelope(input: &Value) -> Result<Outputs, String> {
+    let inp: EnvelopeInput = parse(input)?;
+    let b = build(&CubicInput {
+        model: inp.model,
+        components: inp.components,
+        composition: inp.composition.clone(),
+        state: State { t: 300.0, p: 1e5 },
+        root: None,
+        cp0: None,
+    })?;
+    let z = &inp.composition;
+    let mut out = Outputs::new();
+    let hk = fs_flash::critical_points(&b.eos, z).map_err(|e| e.to_string())?;
+    if let Some(h) = hk.first() {
+        out.insert("hk.t".into(), h.t);
+        out.insert("hk.p".into(), h.p);
+    }
+    out.insert("hk.n".into(), hk.len() as f64);
+    if z.iter().filter(|&&v| v > 0.0).count() < 2 {
+        return Ok(out);
+    }
+    let env = fs_flash::phase_envelope(
+        &b.eos,
+        z,
+        inp.beta.unwrap_or(1.0),
+        &fs_flash::EnvelopeOptions::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    out.insert("complete".into(), f64::from(u8::from(env.complete)));
+    out.insert("n_points".into(), env.points.len() as f64);
+    out.insert("n_critical".into(), env.critical.len() as f64);
+    if let Some(c) = env.critical.first() {
+        out.insert("critical.t".into(), c.t);
+        out.insert("critical.p".into(), c.p);
+        if let Some(h) = hk.first() {
+            out.insert("d_critical.t".into(), c.t - h.t);
+            out.insert("d_critical.p".into(), c.p - h.p);
+        }
+    }
+    for (name, v) in [
+        ("cricondenbar", env.cricondenbar),
+        ("cricondentherm", env.cricondentherm),
+    ] {
+        if let Some(v) = v {
+            out.insert(format!("{name}.t"), v.t);
+            out.insert(format!("{name}.p"), v.p);
+        }
+    }
+    Ok(out)
 }
 
 #[derive(Deserialize)]

@@ -1,0 +1,49 @@
+{
+  "id": "V040",
+  "part": "Heidemann-Khalil, pure Methane",
+  "title": "Heidemann-Khalil for pure Methane: the EOS's own Tc and Pc",
+  "milestone": 3,
+  "target": "flash.envelope",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      }
+    ],
+    "composition": [
+      1.0
+    ]
+  },
+  "checks": [
+    {
+      "path": "hk.t",
+      "expected": 190.564,
+      "tol": {
+        "rel": 1e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "a pure cubic's critical point is its Tc (exact)"
+    },
+    {
+      "path": "hk.p",
+      "expected": 4599200.0,
+      "tol": {
+        "rel": 1e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/cubic_reference.py (VALIDATION section 5)",
+      "tolReason": "a pure cubic's critical point is its Pc (exact)"
+    }
+  ]
+}

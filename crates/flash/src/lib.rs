@@ -6,6 +6,7 @@
 //! flash result ([`stream`], task M3-7); the PT flash ([`pt`], M3-3); phase
 //! stability analysis ([`stability`], task M3-2); the Rachford-Rice equation ([`rachford_rice`], task M3-1).
 
+pub mod envelope;
 pub mod ph;
 pub mod pt;
 pub mod rachford_rice;
@@ -13,6 +14,7 @@ pub mod saturation;
 pub mod stability;
 pub mod stream;
 
+pub use envelope::{Envelope, EnvelopeOptions, EnvelopePoint, TpPoint, critical_points, phase_envelope};
 pub use ph::{
     AlternativeState, EnergyFlash, EnergyFlashOptions, EnergyRoute, EnergySpec, flash_energy_of, flash_ph, flash_ps,
 };

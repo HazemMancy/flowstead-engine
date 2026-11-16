@@ -1739,3 +1739,35 @@ it with that reason (tested). Its two streams with Peng-Robinson in place of the
 **Check.** Benchmark 03's feed given by pressure with its own mass enthalpy, or with its own mass entropy, gives
 back the PT stream: temperature within 1e-6 K, vapour fraction within 1e-8 (test `feed_by_enthalpy_or_entropy`).
 
+## D74. M3-5: the phase-envelope tracer and Heidemann-Khalil critical points; route 3 of the saturation flashes (2026-11-15, [Opus])
+
+**Built.**
+- `fs_flash::phase_envelope(model, z, beta, &EnvelopeOptions) -> Envelope { points, critical, cricondenbar,
+  cricondentherm, complete, notes }`: THERMO-DESIGN 10, with the choices recorded there "as built". These are the
+  root rule, the critical point from a refined pair, the extrema refined from a Lagrange start and inserted into
+  the points, and the stops above 1 GPa and at a step below 1e-10.
+- `fs_flash::critical_points(eos, z)`: Heidemann and Khalil (1980) in the Michelsen-Heidemann (1981) form.
+- Validation target `flash.envelope` (no longer planned); cases V026 (critical point) and V040 (new).
+- Route 3 of `flash_p_vf` and `flash_t_vf` (THERMO-DESIGN 8.4) is now the traced line. The D68 scan is the
+  fall-back, with a note, and can be forced with `SaturationOptions::force_scan`.
+- New `SatRoute::Envelope`.
+
+**Results (every one against something computed another way; VALIDATION V026, V040).**
+- **Critical points:** envelope against Heidemann-Khalil, within 2.3e-5 K and 3.6 Pa for V018, V023 and V025
+  (limits 0.05 K and 0.5 kPa). Heidemann-Khalil returns a pure cubic's own Tc and Pc to 1e-12. V026's critical
+  point (374.15817 K, 9853.707 kPa) is within 0.005 K and 0.65 kPa of the one located by the PT flash alone.
+- **Envelopes:** all three traced end to end. Every point is a phase boundary for the PT flash and is reproduced by
+  the fixed-vapour-fraction flash. No two-phase state lies beyond the cricondenbar or the cricondentherm. V023's
+  0.3 quality line: all 44 points are PT-flash states at 0.3 (0.7 past the critical point), within 1e-7.
+- **Correction to D68:** the scan's blind spot was wider than recorded. It also misses upper dew points between the
+  cricondentherm and the critical point, 10 over the three envelopes, some far from the critical point
+  (|ln K| up to 1.15). The traced route finds them.
+- **Random mixtures** (`random_mixtures`, three seeds, 450 by hand): 1 solution found back only from a warm start
+  (the scan: 2 to 3 per 500). That one is a near-double root at a cricondentherm.
+- **Cost:** the V023 dew point at 3 MPa takes 0.59 ms with the traced line against 1.18 ms with the scan (release
+  build).
+- Everything else unchanged: 219 tests pass; validation 197 cases, 0 blocking failures.
+
+**Still open.** M3-9: the reference script's own tracer and published data for methane / n-butane, to give V026 an
+external reference. The three-phase check of envelope points is milestone 4.
+

@@ -1,0 +1,114 @@
+{
+  "id": "V040",
+  "part": "envelope, v018-lean-gas",
+  "title": "Phase envelope of the v018-lean-gas fluid, PR, k_ij = 0: end to end, critical point two ways",
+  "milestone": 3,
+  "target": "flash.envelope",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": []
+    },
+    "components": [
+      {
+        "name": "Nitrogen",
+        "tc": 126.192,
+        "pc": 3395800.0,
+        "omega": 0.0372,
+        "molarMass": 28.0134
+      },
+      {
+        "name": "Carbon dioxide",
+        "tc": 304.1282,
+        "pc": 7377300.0,
+        "omega": 0.22394,
+        "molarMass": 44.0098
+      },
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      },
+      {
+        "name": "Ethane",
+        "tc": 305.322,
+        "pc": 4872200.0,
+        "omega": 0.0995,
+        "molarMass": 30.069
+      },
+      {
+        "name": "Propane",
+        "tc": 369.89,
+        "pc": 4251200.0,
+        "omega": 0.1521,
+        "molarMass": 44.0956
+      }
+    ],
+    "composition": [
+      0.01,
+      0.02,
+      0.88,
+      0.06,
+      0.03
+    ]
+  },
+  "checks": [
+    {
+      "path": "complete",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "v018-lean-gas: traced from 0.1 MPa through the critical point back to 0.1 MPa"
+    },
+    {
+      "path": "n_critical",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "v018-lean-gas: one critical point on the line"
+    },
+    {
+      "path": "hk.n",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "v018-lean-gas: Heidemann-Khalil finds one critical point at positive pressure"
+    },
+    {
+      "path": "d_critical.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.05
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "THERMO-DESIGN 10: envelope and Heidemann-Khalil within 0.05 K"
+    },
+    {
+      "path": "d_critical.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 500.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "THERMO-DESIGN 10: envelope and Heidemann-Khalil within 0.5 kPa"
+    }
+  ]
+}
