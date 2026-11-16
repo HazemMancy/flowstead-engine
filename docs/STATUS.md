@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-0 step 3 (2026-11-16, [Opus]; D93):** free-water mode F2 designed (THERMO-DESIGN 9): rigorous default,
+  FreeWater option with its note, refusals (hydrophilic set, no liquid water) and the CO2/H2S warning; limit test
+  for M4-2. Next: step 4 (water dew point), stopped for the owner's ruling.
 - **D92 (2026-11-16, [Opus]):** `docs/DECISIONS-INDEX.md` (read DECISIONS.md by section). Graphify trial: graph built
   (graphifyy 0.9.111; 1,973 nodes, 4,906 edges; code only, local, not committed); no token saving on the measured
   task and cross-crate callers missed; owner to decide whether to keep it.

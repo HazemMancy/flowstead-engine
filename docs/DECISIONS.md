@@ -2699,3 +2699,29 @@ The three-phase flash (M4-1) uses the same rule.
   - **No saving on this task, and a less complete answer.**
   - The installed hooks add a graphify nudge to every Bash, Grep, Read and Glob call, which is a cost on every
     turn. For the owner to decide whether to keep it.
+
+## D93. M4-0 step 3: free-water mode, F2 (owner's ruling, 2026-11-16; design by [Opus]; tagged [Fable], run on Opus)
+
+The ruled design is in THERMO-DESIGN section 9 ("Free-water mode"); built and tested in M4-2.
+- **F2:** the rigorous three-phase flash is the default. `WaterHandling::FreeWater` is a named option: the aqueous
+  phase is pure water, its fugacity that of pure liquid water from the same EOS at T, P, and water distributes
+  between the vapour and the hydrocarbon liquid by the EOS.
+- **Every free-water result carries the note** "free-water mode: aqueous phase taken as pure water; dissolved gas
+  not computed". The dissolved gas in the aqueous phase is reported as not calculated, never 0.
+- **Refused** when the feed holds a hydrophilic compound, with the reason and a pointer to the rigorous flash. The
+  set:
+  - in the database: methanol, ethanol, propylene glycol, MEA, MDEA, sulfolane, ammonia;
+  - once in the database: EG, DEG, TEG, DEA.
+- **Warned, not refused,** with CO2 or H2S present: "CO2/H2S dissolve in water; free-water mode ignores it; use the
+  rigorous flash for sour systems". **Question for the owner:** SO2 is quite soluble but not miscible. Proposed:
+  the same warning.
+- **Refused** when pure liquid water does not exist at (T, P): above water's Tc, or no liquid root for pure water.
+  Never a silent fallback.
+- **Test (M4-2):**
+  - Equal to the rigorous result in the limit of zero hydrocarbon solubility in water. The limit is set by raising
+    the water-hydrocarbon k_ij (the shipped value, then 0.7 to 0.99) in both modes.
+  - Every gap (water contents relative, phase amounts absolute) must stay below 10 times the rigorous aqueous
+    phase's non-water fraction s, and below 1e-8 once s < 1e-9.
+  - Water fugacities equal pure liquid water's within 1e-10 in ln f.
+  - Reported, not judged: the free-water / rigorous gap for one sweet gas (V030's feed) and one sour gas (V030's
+    with 10 % CO2 and 5 % H2S).

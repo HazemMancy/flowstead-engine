@@ -1062,10 +1062,36 @@ Phase labelling (owner's ruling L2, D91; one rule for one, two and three phases)
   flash keeps its internal split (8.2 step 6, the larger Z as vapour) for K-values and warm starts, and each phase's
   properties (Z reported, liquid density method) still follow that split.
 
-Free-water mode (`WaterHandling::FreeWater`): the aqueous phase is pure water; its fugacity is that of pure liquid
-water from the same EOS at `T`, `P`; water distributes between the vapour and hydrocarbon liquid by the EOS. This is
-the limit of the rigorous calculation when hydrocarbon solubility in water goes to zero, and is faster. Rigorous
-is the default.
+Free-water mode (`WaterHandling::FreeWater`; owner's ruling F2, D93; built in M4-2). Rigorous is the default.
+- **The model:** the aqueous phase is pure water, and its fugacity is that of pure liquid water from the same EOS at
+  `T`, `P`: `f_w = x_w phi_w P` of the liquid root of pure water (section 1.6), `x_w = 1`. Water distributes
+  between the vapour and the hydrocarbon liquid by the EOS. The aqueous phase's amount closes the water balance.
+  The rest is the ordinary two-phase problem for the non-aqueous phases, with water's fugacity fixed.
+- **Every result carries the note** "free-water mode: aqueous phase taken as pure water; dissolved gas not
+  computed". The dissolved-gas content of the aqueous phase (every non-water mole fraction there) is reported as
+  not calculated, never 0.
+- **Refused, with the reason and a pointer to the rigorous flash**, when the feed holds a hydrophilic compound,
+  because the aqueous phase is not pure there. The hydrophilic set:
+  - in the database: methanol, ethanol, propylene glycol, monoethanolamine, methyl diethanolamine, sulfolane,
+    ammonia;
+  - when they enter the database: ethylene glycol, diethylene glycol, triethylene glycol, diethanolamine.
+- **Warned, not refused,** when CO2 or H2S is present: "CO2/H2S dissolve in water; free-water mode ignores it; use
+  the rigorous flash for sour systems". Sulfur dioxide is proposed for the same warning (owner to rule).
+- **Refused when pure liquid water does not exist at (T, P):** above water's critical temperature, or when pure
+  water has no liquid root (pure-water vapour-like at T, P). Never a silent fallback.
+- **Test (M4-2): the limit of zero hydrocarbon solubility in water.**
+  - On fixed water / hydrocarbon systems (water with methane, with a methane / n-hexane gas and oil), the rigorous
+    flash is run with the water-hydrocarbon k_ij raised step by step (the shipped value, then 0.7, 0.8, 0.9, 0.95,
+    0.99). The free-water flash is run with the same k_ij each time.
+  - The non-water content of the rigorous aqueous phase, s = 1 - x_w, falls by orders of magnitude along that
+    sequence. The gaps between the two modes in the water content of the vapour and of the hydrocarbon liquid, and
+    in every phase amount, must fall with it: each gap below 10 s (relative for the water contents, absolute for
+    the amounts), and below 1e-8 once s < 1e-9.
+  - An identity, at every state: in free-water mode the water fugacity of the vapour and the hydrocarbon liquid
+    equals pure liquid water's within 1e-10 in ln f.
+- **Size of the shortcut, reported (not a pass / fail):** one sweet gas (V030's methane / propane / n-hexane / water
+  at 313.15 K, 2.0 MPa) and one sour gas (the same with 10 % CO2 and 5 % H2S). For each: the gas and hydrocarbon
+  liquid water contents and every phase amount, free-water against rigorous, with the shipped k_ij.
 
 Accuracy note: a cubic EOS with one k_ij per pair cannot represent both the water content of the hydrocarbon
 phases and the hydrocarbon content of the water phase [PR76b; SW92]. The database k_ij for water pairs are chosen
