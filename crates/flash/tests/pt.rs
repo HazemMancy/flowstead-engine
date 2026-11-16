@@ -287,7 +287,13 @@ fn random_state(rng: &mut Rng, nc: usize, case: usize) -> (Vec<&'static str>, Eo
     let s: f64 = z.iter().sum();
     z.iter_mut().for_each(|v| *v /= s);
     let tpc: f64 = (0..nc).map(|i| z[i] * e.critical(i).tc).sum();
-    let t = tpc * (0.5 + 0.8 * rng.next());
+    let mut t = tpc * (0.5 + 0.8 * rng.next());
+    // D101 (owner's ruling on D100): CO2-containing states start at CO2's triple point (solid CO2 is not modelled).
+    if names.contains(&"Carbon dioxide") {
+        let co2 =
+            fs_components::ComponentSet::from_names(fs_components::Database::builtin(), &["Carbon dioxide"]).unwrap();
+        t = t.max(co2.iter().next().unwrap().tm.as_ref().unwrap().value);
+    }
     let p = 2e5 * math::exp(rng.next() * math::ln(75.0));
     (names, family, z, t, p)
 }

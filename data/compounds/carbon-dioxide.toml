@@ -40,6 +40,13 @@ source = "coolprop"
 grade = "single source"
 note = "CoolProp 8.0.0, fluid CarbonDioxide (EOS Span-JPCRD-1996)"
 
+[tm]
+value = 216.592
+unit = "K"
+source = "coolprop"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid CarbonDioxide (EOS Span-JPCRD-1996); CO2 only, entered without a full build (owner's ruling on D100, D101)"
+
 [hf_ig_298]
 value = -393510.0
 unit = "J/mol"

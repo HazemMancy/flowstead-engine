@@ -10,6 +10,8 @@ Kobayashi and Katz 1953, Reamer 1952; the excluded row left out). Checks against
 within 0.003 (the owner's ruling), the AAD of y_water within 0.01 and its bias within 0.05 percentage points (the
 notes print two decimals; the bias moves with the rounding of k). Every point must give two phases.
 
+V030 (task M4-1): the three-phase separator of benchmark 04.
+
 Run from the repository root: python3 -I validation/tools/make_cases_m4.py
 """
 import csv
@@ -104,6 +106,50 @@ def lowt():
         print(f"{name}: {len(pts)} points")
 
 
+# V030 (task M4-1; VALIDATION V030, Flowstead benchmark 04): the three-phase separator. PR with the database constants
+# and k_ij (hydrocarbon pairs from the database, water pairs D90: methane 0.4977, propane 0.5339, n-hexane 0.5).
+V030_KIJ = [[0, 1, 0.006901728108873351], [0, 2, 0.023757239200022373], [1, 2, 0.005214190873300106],
+            [0, 3, 0.4977], [1, 3, 0.5339], [2, 3, 0.5]]
+
+
+def v030():
+    def c(path, expected, tol, tier, blocking, source, reason):
+        return {"path": path, "expected": expected, "tol": tol, "tier": tier, "blocking": blocking,
+                "source": source, "tolReason": reason}
+    design = "VALIDATION V030 (identity)"
+    case = {
+        "id": "V030", "part": "PR, database k_ij",
+        "title": "Three-phase separator: methane 0.5, propane 0.1, n-hexane 0.2, water 0.2 at 313.15 K, 2.0 MPa, PR "
+                 "with the database constants and k_ij (D90 water pairs)",
+        "milestone": 4, "target": "flash.pt",
+        "input": {
+            "model": {"eos": "PR", "kij": V030_KIJ},
+            "components": [{"name": n} for n in ["Methane", "Propane", "N-hexane", "Water"]],
+            "composition": [0.5, 0.1, 0.2, 0.2],
+            "state": {"t": 313.15, "p": 2.0e6},
+        },
+        "checks": [
+            c("n_phases", 3, {"abs": 0.0}, "identity", True, design, "a count"),
+            c("balance", 0.0, {"abs": 1e-10}, "identity", True, design, "component balance on every compound"),
+            c("fugacity_residual", 0.0, {"abs": 1e-9}, "identity", True, design,
+              "equal fugacities of every compound in the three phases"),
+            c("aqueous_water", 0.9975, {"abs": 0.0025}, "identity", True, design,
+              "the aqueous phase is at least 99.5 mol % water"),
+            c("y_water", 0.00369, {"rel": 0.10}, "accuracy", True,
+              "hand calculation: Raoult with P_sat,w(313.15 K) = 7384.9 Pa (IAPWS-95) over 2.0 MPa",
+              "ideal estimate; the EOS value depends on the water-hydrocarbon k_ij"),
+            c("beta", 0.55824, {"abs": 0.01}, "black-box", False, "DWSIM-recorded vapour fraction (benchmark 04)",
+              "black-box, not blocking (VALIDATION V030)"),
+        ],
+    }
+    name = "V030-three-phase-separator.json"
+    with open(os.path.join(OUT, name), "w", encoding="utf-8", newline=chr(10)) as fh:
+        json.dump(case, fh, indent=2)
+        fh.write(chr(10))
+    print(name)
+
+
 if __name__ == "__main__":
     main()
     lowt()
+    v030()

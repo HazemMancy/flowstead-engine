@@ -402,6 +402,9 @@ fn build(inp: &CubicInput) -> Result<Built, String> {
     }
     let names: Vec<&str> = inp.components.iter().map(|c| c.name.as_str()).collect();
     let set = ComponentSet::from_names(Database::builtin(), &names).ok();
+    if let Some(s) = &set {
+        cfg.multiphase_trial = fs_thermo::multiphase_trial_flags(s);
+    }
     let mut consts = Vec::with_capacity(n);
     let mut mw = Some(Vec::with_capacity(n));
     for (k, c) in inp.components.iter().enumerate() {
@@ -537,6 +540,46 @@ fn flash_stability(input: &Value) -> Result<Outputs, String> {
 /// `molar_density_costald_sat_l`, the Thomson 1982 option as `density_thomson_l`, and for two phases
 /// the stream's `density` and `molar_density` from the vapour's EOS volume and that liquid volume
 /// (THERMO-DESIGN 4.2).
+/// Three phases (THERMO-DESIGN 9): phase k (0 the largest Z) as `beta_k`, `z_k`, `x_k[i]`, `ln_phi_k[i]`; the
+/// identities of V030 as `balance` (largest |sum_k beta_k x_ik - z_i|), `fugacity_residual` (largest |ln f_ik -
+/// ln f_i0|), and `aqueous_water` (the largest water mole fraction of a phase, when water is a component); `beta`
+/// the vapour fraction (phase 0) and `y_water` the water mole fraction of phase 0.
+fn three_phase_outputs(r: &fs_flash::PtFlash, comps: &[CaseComponent], z: &[f64], out: &mut Outputs) {
+    out.insert("beta".into(), r.beta);
+    out.insert("dg".into(), r.diagnostics.dg);
+    let n = r.phases[0].x.len();
+    let ztot: f64 = z.iter().sum();
+    let mut bal = 0.0_f64;
+    for (i, zi) in z.iter().enumerate() {
+        let s: f64 = r.phases.iter().map(|ph| ph.fraction * ph.x[i]).sum();
+        bal = bal.max((s - zi / ztot).abs());
+    }
+    out.insert("balance".into(), bal);
+    let mut res = 0.0_f64;
+    for (k, ph) in r.phases.iter().enumerate() {
+        out.insert(format!("beta_{k}"), ph.fraction);
+        out.insert(format!("z_{k}"), ph.eval.z);
+        for i in 0..n {
+            out.insert(format!("x_{k}[{i}]"), ph.x[i]);
+            out.insert(format!("ln_phi_{k}[{i}]"), ph.eval.ln_phi[i]);
+            if k > 0 && ph.x[i] > 0.0 {
+                let f = math::ln(ph.x[i]) + ph.eval.ln_phi[i];
+                let f0 = math::ln(r.phases[0].x[i]) + r.phases[0].eval.ln_phi[i];
+                res = res.max((f - f0).abs());
+            }
+        }
+    }
+    out.insert("fugacity_residual".into(), res);
+    let water = comps
+        .iter()
+        .position(|c| c.water.unwrap_or(false) || c.name.eq_ignore_ascii_case("water"));
+    if let Some(w) = water {
+        let aq = r.phases.iter().map(|ph| ph.x[w]).fold(0.0_f64, f64::max);
+        out.insert("aqueous_water".into(), aq);
+        out.insert("y_water".into(), r.phases[0].x[w]);
+    }
+}
+
 fn flash_pt(input: &Value) -> Result<Outputs, String> {
     use fs_flash::{FlashOptions, FlashPhase};
     let mut v = input.clone();
@@ -610,6 +653,10 @@ fn flash_pt(input: &Value) -> Result<Outputs, String> {
             f64::from(u8::from(one.label == fs_thermo::PhaseLabel::Vapour)),
         );
         props(one, "", &mut out)?;
+        return Ok(out);
+    }
+    if r.phases.len() == 3 {
+        three_phase_outputs(&r, &inp.components, &inp.composition, &mut out);
         return Ok(out);
     }
     let (vap, liq) = (&r.phases[0], &r.phases[1]);

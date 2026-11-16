@@ -448,6 +448,7 @@ pub fn limits(states: u32, seed: u64) -> Result<Outputs, String> {
                     water_alpha: eos.config().water_alpha,
                     kij: fs_thermo::KijMatrix::zero(1),
                     quantum: vec![eos.config().quantum[k]],
+                    multiphase_trial: vec![eos.multiphase_trial(k)],
                 },
             )
             .map_err(e)?;

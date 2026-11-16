@@ -548,6 +548,9 @@ gas-phase fugacity coefficient near unity: `y_w ~ P_sat,w(313.15 K) / P = 7384.9
 (`P_sat,w` from IAPWS-95). Tolerance 10 % relative. Reason: ideal estimate; the EOS value depends on the
 water-hydrocarbon k_ij. Black-box, not blocking: DWSIM-recorded vapour fraction 0.55824, gas water mole fraction
 0.003698, oil-phase compositions; tolerance 0.01 absolute on the vapour fraction.
+*M4-1 (D100), 2026-11-16:* passes (`validation/cases/m4/V030-three-phase-separator.json`; PR with the database
+constants and k_ij, D90 water pairs). Three phases; balance 5.6e-17; fugacity residual 2.7e-15; aqueous water
+0.9999998; gas water 0.003925 (+6.4 %); vapour fraction 0.55852 against DWSIM's 0.55824.
 
 **V042. Water content of methane, ethane, propane and n-butane** (task M4-0 step 1, D90). Tier: accuracy. The
 mole fraction of water in the hydrocarbon-rich phase in equilibrium with liquid water, from the engine's PR with

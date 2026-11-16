@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-1 done (2026-11-16, [Opus]; tagged [Fable], run on Opus; D100, D101):** three-phase PT flash, D99's
+  relabelled-phase properties, `liquid3` in the contract, solid-CO2 warning (CO2 triple point 216.592 K entered).
+  V030 passes; hash 96bf6528f60f73ef approved. Cyclohexane / benzene UV failure is pre-existing (M4-9).
 - **D99 (2026-11-16, [Opus]):** rulings on the M4-0 open items: SO2 refused in free-water mode; relabelled phases
   get their new label's properties (in M4-1); sH warning wording; R12 and R13 run by the owner, M4-1 not waiting.
 - **M4-0 approved (2026-11-16, [Opus]; D98):** the whole design. [MSR88] misprint (dmu0(ice) = dmu0(liq)); Deaton
@@ -289,20 +292,13 @@ Update it at the end of every session.
 
 ## Handoff
 
-- **Done (2026-11-16):** M4-0 complete and approved by the owner (D98): water k_ij (D90; V042, V043), labels L2 (D91),
-  free water F2 (D93), water dew point and frost point (D95), hydrates H1 with the [MSR88] misprint corrected and the
-  V044 tolerance set before any run (D97, D98). Hydrate data stored (`validation/literature/hydrate/`). R13 in
-  HYSYS_REQUESTS. Milestone 3 closed (D88). No GitHub runs (D89); checks with `tools/check-local.sh`.
-- **Next: M4-1, the three-phase flash**, in a new session. Tagged [Fable], run on Opus by the owner's ruling (as D67).
-  Design: THERMO-DESIGN section 9 (stability-driven phase addition, multiphase Rachford-Rice by Michelsen's Q,
-  second-order G minimisation, phase removal, at most 3 phases; labels L2 for three phases). Tests: V030 identities,
-  brute-force Gibbs on water / methane / n-hexane, random water-hydrocarbon mixtures, PH / TV / UV on three-phase
-  states, D85's VLLE cases on the full pool.
-- **Ruled (D99):** SO2 refused in free-water mode (M4-2). A relabelled phase gets its new label's properties: build
-  it in M4-1, list every case and test whose numbers change, and stop and tell the owner before updating the
-  determinism hash if any validation case or benchmark changes. sH warning "sH formers may be present; hydrate
-  temperature may be underpredicted"; the sH list stays proposed and needs a cited source before M4-4. R12, then R13:
-  the owner runs them when HYSYS is available; M4-1 does not wait.
+- **Done (2026-11-16): M4-1** (D100), with the owner's rulings (D101): hash 96bf6528f60f73ef; `liquid3` contract
+  key with its note; solid-CO2 warning below CO2's triple point (`tm_K` column, CO2 only, 216.592 K CoolProp); CO2
+  pool tests start at `tm`. Cyclohexane / benzene UV failure is pre-existing (same failure on a3e184f) and is M4-9.
+- **Next: M4-2, free-water mode** (THERMO-DESIGN 9, D93, D99 ruling 1: SO2 refused), in a new session. Tagged
+  [Fable]; the owner chooses the model.
+- **Open items:** M4-9 (two pre-existing two-phase failures, after M4-2). The other `tm_K` cells wait for the next
+  `build_components.py` run. R12, R13 with the owner (HYSYS).
 
 ## Next step
 
@@ -373,8 +369,9 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | Task | Tag | What |
 |---|---|---|
 | M4-0 | [Fable], run on [Opus] (owner) | **Done 2026-11-16, approved (D90 to D98).** Design session: extend THERMO-DESIGN section 9 to full detail (multiphase Rachford-Rice, phase addition and removal, water k_ij strategy, water dew point, hydrate model with constants and tests); add validation cases V031+ (water content of sweet and sour gas, three-phase flashes, hydrate temperatures) |
-| M4-1 | [Fable] | Multiphase stability and three-phase flash; V030 passes |
+| M4-1 | [Fable], run on [Opus] (owner) | **Done 2026-11-16 (D100, D101); V030 passes.** Multiphase stability and three-phase flash |
 | M4-2 | [Fable] | Free-water mode; equality with the rigorous result in the zero-solubility limit |
+| M4-9 | [Opus] | After M4-2 (D101). Pre-existing two-phase failures: UV in cyclohexane / benzene 0.183 / 0.817 from 539.0 K, 19.94 MPa (vapour-fraction route at 308 K, near-azeotropic); PT flash Newton not converging on water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa |
 | M4-3 | [Fable] | Water dew point; three-phase envelope checks on two-phase envelope points |
 | M4-4 | [Fable] | Hydrate formation (sI, sII), inhibitors |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |

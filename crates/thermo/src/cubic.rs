@@ -7,6 +7,7 @@
 //! the cubic in Z and root selection. Fugacity and residual properties follow in task M2-2.
 
 use crate::ThermoError;
+use crate::kij::{CAS_CO2, CAS_H2S};
 use fs_components::{ComponentSet, Family};
 use fs_numerics::{DenseMatrix, RootTol, brent, consts::R, cubic_real_roots, math};
 
@@ -231,6 +232,9 @@ pub struct EosConfig {
     /// Per component: quantum-gas effective critical constants in place of its Tc, Pc in a and b (D75). Its Tc,
     /// Pc stay for everything else (Wilson K-values, phase labels).
     pub quantum: Vec<Option<QuantumGas>>,
+    /// Per component: true for the compounds that get a pure-component trial phase in the multiphase stability
+    /// test (THERMO-DESIGN 7.2 item 4: water, CO2, H2S, alcohols, glycols). Missing entries count as false.
+    pub multiphase_trial: Vec<bool>,
 }
 
 impl EosConfig {
@@ -245,8 +249,19 @@ impl EosConfig {
             },
             kij: KijMatrix::zero(n),
             quantum: vec![None; n],
+            multiphase_trial: vec![false; n],
         }
     }
+}
+
+/// The components of `set` that get a pure-component trial phase in the multiphase stability test (THERMO-DESIGN
+/// 7.2 item 4): water, CO2, H2S, the alcohols (methanol) and the glycols.
+pub fn multiphase_trial_flags(set: &ComponentSet) -> Vec<bool> {
+    set.iter()
+        .map(|c| {
+            matches!(c.family, Family::Water | Family::Alcohol | Family::Glycol) || matches!(c.cas, CAS_CO2 | CAS_H2S)
+        })
+        .collect()
 }
 
 /// Which root to return (THERMO-DESIGN 1.6).
@@ -389,6 +404,7 @@ impl CubicEos {
             .collect();
         let n = consts.len();
         let mut config = EosConfig::new(family, n);
+        config.multiphase_trial = multiphase_trial_flags(set);
         if quantum {
             config.quantum = set
                 .iter()
@@ -396,6 +412,11 @@ impl CubicEos {
                 .collect();
         }
         Self::new(consts, config)
+    }
+
+    /// Whether component `i` gets a pure-component trial phase in the multiphase stability test.
+    pub fn multiphase_trial(&self, i: usize) -> bool {
+        self.config.multiphase_trial.get(i).copied().unwrap_or(false)
     }
 
     pub fn config(&self) -> &EosConfig {
@@ -448,6 +469,7 @@ impl CubicEos {
                 water_alpha: self.config.water_alpha,
                 kij,
                 quantum: order.iter().map(|&i| self.config.quantum[i]).collect(),
+                multiphase_trial: order.iter().map(|&i| self.multiphase_trial(i)).collect(),
             },
         )
     }

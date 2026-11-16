@@ -29,7 +29,7 @@ EXC_DENSITY = ["Methane", "Ethylene", "Nitrogen", "Oxygen", "Argon", "Hydrogen",
 EXC_BATCH1 = ["Methane", "Ethane", "Propane", "Water", "Nitrogen", "Carbon dioxide"]
 
 REQUIRED = [("molar_mass", "mw_kg_per_kmol", "kg/kmol"), ("tc", "tc_K", "K"), ("pc", "pc_Pa", "Pa"), ("omega", "omega", "-")]
-OPTIONAL = [("vc", "vc_m3_per_mol", "m3/mol"), ("tb", "tb_K", "K"), ("hf_ig_298", "hf_ig_298_J_per_mol", "J/mol"),
+OPTIONAL = [("vc", "vc_m3_per_mol", "m3/mol"), ("tb", "tb_K", "K"), ("tm", "tm_K", "K"), ("hf_ig_298", "hf_ig_298_J_per_mol", "J/mol"),
             ("s_ig_298", "s_ig_298_1bar_J_per_mol_K", "J/mol/K")]
 
 

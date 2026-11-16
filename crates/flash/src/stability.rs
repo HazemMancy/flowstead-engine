@@ -32,6 +32,9 @@ pub struct StabilityOptions {
     /// Further starting compositions (mole fractions or amounts, one entry per component), tried after the
     /// standard ones: the phases of a previous equilibrium, for example (THERMO-DESIGN 7.2 item 5).
     pub extra_trials: Vec<Vec<f64>>,
+    /// Run the three standard trials (7.2 items 1 to 3) before the supplied ones. False when they have already
+    /// been run on the same feed (the multiphase test of a single-phase result, THERMO-DESIGN 9).
+    pub standard_trials: bool,
 }
 
 impl Default for StabilityOptions {
@@ -43,6 +46,7 @@ impl Default for StabilityOptions {
             tm_unstable: -1e-9,
             tm_unconverged: -1e-6,
             extra_trials: Vec::new(),
+            standard_trials: true,
         }
     }
 }
@@ -462,6 +466,9 @@ pub fn stability(
         ),
         (TrialStart::IdealGas, prob.d.iter().map(|&d| math::exp(d)).collect()),
     ];
+    if !opts.standard_trials {
+        starts.clear();
+    }
     for (n, extra) in opts.extra_trials.iter().enumerate() {
         if extra.len() != nc {
             return Err(FlashError::InvalidInput {

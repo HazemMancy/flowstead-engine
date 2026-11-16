@@ -231,3 +231,22 @@ fn water_pair_split_warned() {
         }
     }
 }
+
+/// D101 (owner's ruling on D100): a CO2-rich phase below CO2's triple point (216.592 K, the database's `tm`) carries
+/// "solid CO2 may form; not modelled"; above it, or with no CO2-rich phase, no warning.
+#[test]
+fn solid_co2_warned_below_the_triple_point() {
+    let pkg = package(&["Carbon dioxide", "Methane"]);
+    let tm = pkg.set.iter().next().unwrap().tm.as_ref().unwrap().value;
+    assert!((tm - 216.592).abs() < 1e-9, "{tm}");
+    for (t, p, z, warned) in [
+        (200.0, 2.0e6, [0.9, 0.1], true),
+        (220.0, 2.0e6, [0.9, 0.1], false),
+        (200.0, 2.0e6, [0.1, 0.9], false),
+    ] {
+        let r = flash_pt(&pkg.eos, t, p, &z, &FlashOptions::default()).unwrap();
+        let sp = stream_props(&pkg, &r).unwrap();
+        let has = sp.notes.iter().any(|n| n == fs_flash::SOLID_CO2);
+        assert_eq!(has, warned, "{t} K {z:?}: {:?}", sp.notes);
+    }
+}

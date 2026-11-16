@@ -732,12 +732,34 @@ fn stream_result(model: &Model, sp: &StreamProps, z: &[f64], flow: Option<f64>, 
                 b
             })
         }
+        // Three liquid-like phases (contract change D101): liquid2 the aqueous one (water above 0.5, else the
+        // densest, as D91); liquid1 and liquid3 the other two by density, the lighter liquid1.
+        [a, b, c] => {
+            let by_water = [a, b, c]
+                .into_iter()
+                .max_by(|&p, &q| water_fraction(&sp.phases[p].x).total_cmp(&water_fraction(&sp.phases[q].x)));
+            by_water.filter(|&k| water_fraction(&sp.phases[k].x) > 0.5).or_else(|| {
+                [a, b, c]
+                    .into_iter()
+                    .max_by(|&p, &q| sp.phases[p].props.density.total_cmp(&sp.phases[q].props.density))
+            })
+        }
         _ => None,
     };
+    let third = (liquids.len() == 3)
+        .then(|| {
+            liquids
+                .iter()
+                .copied()
+                .filter(|&k| Some(k) != aqueous)
+                .max_by(|&p, &q| sp.phases[p].props.density.total_cmp(&sp.phases[q].props.density))
+        })
+        .flatten();
     for (k, ph) in sp.phases.iter().enumerate() {
         let key = match ph.label {
             PhaseLabel::Vapour => "vapour".to_string(),
             PhaseLabel::Liquid if aqueous == Some(k) => "liquid2".to_string(),
+            PhaseLabel::Liquid if third == Some(k) => "liquid3".to_string(),
             PhaseLabel::Liquid => "liquid1".to_string(),
         };
         let q = &ph.props;

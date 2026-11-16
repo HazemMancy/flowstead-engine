@@ -161,7 +161,9 @@ pub struct ObjectResult {
     pub error: Option<String>,
     #[serde(default)]
     pub properties: BTreeMap<String, f64>,
-    /// Material streams only: "overall", "vapour", "liquid1"; absent phases omitted.
+    /// Material streams only: "overall", "vapour", "liquid1", "liquid2", "liquid3"; absent phases omitted. liquid2 is
+    /// the aqueous liquid (D91); with three liquids, liquid1 and liquid3 are the other two by density, the lighter
+    /// liquid1 (D101).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phases: Option<BTreeMap<String, PhaseResult>>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
