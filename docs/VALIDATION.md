@@ -559,6 +559,19 @@ fit: k_ij within 0.003; AAD within 0.01 and bias within 0.05 percentage points; 
 from `validation/tools/make_cases_m4.py`.
 *M4-0 (D90), 2026-11-16:* passes. AAD 2.56, 4.90, 5.20, 8.86 %; bias -0.65, +0.15, +0.88, +0.06 %.
 
+**V043. Water content at low temperature, independent of the fit** (D96). Tier: accuracy. As V042, with data not
+used in the k_ij fit (`validation/literature/water-content/lowT_data.csv`, the owner's transcription):
+- Mohammadi, Chapoy, Richon and Tohidi 2004, Ind. Eng. Chem. Res. 43, 7148: Table 8 (methane, 17 points) and Table 9
+  (ethane, 5 points), 283 to 313 K, 0.5 to 3 MPa.
+- Chapoy, Coquelet and Richon 2003, Fluid Phase Equilib. 214, 101, Table 4: the 8 methane rows near 1 MPa. The rows
+  above 5 MPa are excluded (enhancement factor 0.52 to 0.99 at 283 to 298 K, where above 1 is expected: they look low,
+  not proven wrong), and the hydrate-vapour rows are not VLE.
+
+Checks against the owner session (WATER-KIJ-NOTES.md, last section): AAD and bias within 0.01 (Mohammadi); the
+Chapoy mean deviation within 0.05 (printed to one decimal); every point solved.
+*M4-0 (D96), 2026-11-16:* passes. Mohammadi methane AAD 1.73 %, bias -1.12 %; ethane 3.73 %, -3.27 %; Chapoy near
+1 MPa mean -4.35 %.
+
 ### HYSYS parity cases added 2026-11-13
 
 **V031. Standard ideal liquid volume flow** (HYSYS, blocking). The V024 stream: overall 9042 bbl/d, vapour 8415,

@@ -1,0 +1,132 @@
+{
+  "id": "V043",
+  "part": "mohammadi-2004-methane",
+  "title": "Water content of methane at low temperature, Mohammadi 2004 Table 8 (17 points, not used in the k_ij fit): the engine's PR with the database k_ij",
+  "milestone": 4,
+  "target": "flash.water_content",
+  "input": {
+    "system": "methane",
+    "points": [
+      [
+        282.98,
+        1147000.0,
+        0.0011430000000000001
+      ],
+      [
+        283.08,
+        1004999.9999999999,
+        0.00124
+      ],
+      [
+        283.15,
+        1002999.9999999999,
+        0.00126
+      ],
+      [
+        288.11,
+        1000000.0,
+        0.0017800000000000001
+      ],
+      [
+        288.15,
+        1004999.9999999999,
+        0.00177
+      ],
+      [
+        293.01,
+        2051000.0000000002,
+        0.00117
+      ],
+      [
+        293.01,
+        992000.0,
+        0.0024100000000000002
+      ],
+      [
+        293.01,
+        510000.0,
+        0.00464
+      ],
+      [
+        293.11,
+        990000.0,
+        0.0024
+      ],
+      [
+        297.97,
+        563000.0,
+        0.005690000000000001
+      ],
+      [
+        298.0,
+        1697000.0,
+        0.0019590000000000002
+      ],
+      [
+        298.01,
+        608000.0,
+        0.005193
+      ],
+      [
+        298.01,
+        2846000.0,
+        0.001218
+      ],
+      [
+        298.11,
+        1010000.0,
+        0.00327
+      ],
+      [
+        303.11,
+        1030000.0,
+        0.0044
+      ],
+      [
+        308.11,
+        990000.0,
+        0.0058200000000000005
+      ],
+      [
+        313.12,
+        1090000.0,
+        0.00734
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "solved",
+      "expected": 17.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "every point gives two phases",
+      "tolReason": "a count"
+    },
+    {
+      "path": "aad",
+      "expected": 1.73,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "owner session, digest 2026-11-16 v4 (water-kij/WATER-KIJ-NOTES.md, lowT_check.py)",
+      "tolReason": "the owner's notes print two decimals"
+    },
+    {
+      "path": "bias",
+      "expected": -1.12,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "owner session, digest 2026-11-16 v4 (water-kij/WATER-KIJ-NOTES.md, lowT_check.py)",
+      "tolReason": "the owner's notes print two decimals"
+    }
+  ]
+}
