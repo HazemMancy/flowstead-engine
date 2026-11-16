@@ -4,10 +4,10 @@ formula), for docs/Q12_CHECKLIST.md. Not part of the engine; the compounds enter
 the acentric factor as well (D36).
 
 Formula: NASA thermo.inp's (via data/components.csv) where it has the compound, else Wikidata's 'chemical formula'
-(P274, CC0) on the item that carries the compound's CAS number, recorded with the item. Atomic weights: the table
-the build already uses, the header molecular weights of the monatomic gases of NASA thermo.inp
-(data/components.sources.json, sources.nasa.atomic_weights_from_monatomic_gases); nothing typed in. The formula
-mass is the build's own dq_checks.formula_mass.
+(P274, CC0) on the item that carries the compound's CAS number, recorded with the item: Wikidata identifies the
+formula only (owner's ruling, D78). Atomic weights: the IUPAC abridged standard atomic weights, CIAAW 2024
+(data/atomic_weights/ciaaw-abridged-2024.csv), as the build uses since D78. The formula mass is the build's own
+dq_checks.formula_mass.
 
 Run from the repository root:  python3 -I data/tools/q12_molar_mass.py   (needs query.wikidata.org)
 Writes data/q12_molar_mass.csv.
@@ -49,8 +49,8 @@ def wikidata_formulas(cas_list):
 def main():
     rows = list(csv.DictReader(open(os.path.join(ROOT, "data", "components.csv"), encoding="utf-8")))
     missing = [r for r in rows if not r["tc_K"]]
-    weights = json.load(open(os.path.join(ROOT, "data", "components.sources.json"), encoding="utf-8"))[
-        "sources"]["nasa"]["atomic_weights_from_monatomic_gases"]
+    weights = {r["symbol"]: float(r["abridged_standard_atomic_weight"]) for r in csv.DictReader(
+        open(os.path.join(ROOT, "data", "atomic_weights", "ciaaw-abridged-2024.csv"), encoding="utf-8"))}
     wd = wikidata_formulas([r["cas"] for r in missing])
     out = []
     for r in missing:
@@ -68,8 +68,8 @@ def main():
         out.append({
             "name": r["name"], "cas": r["cas"], "formula": formula, "formula_source": src,
             "mw_kg_per_kmol": "" if mw is None else f"{mw:.4f}",
-            "mw_source": "" if mw is None else "computed from the formula with NASA thermo.inp's atomic weights "
-                                               "(data/components.sources.json)",
+            "mw_source": "" if mw is None else "computed from the formula with the IUPAC abridged standard atomic "
+                                               "weights (CIAAW 2024)",
         })
     path = os.path.join(ROOT, "data", "q12_molar_mass.csv")
     with open(path, "w", encoding="utf-8", newline="") as f:

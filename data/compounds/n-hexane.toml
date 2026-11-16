@@ -6,11 +6,11 @@ aliases = ["n-hexane", "nC6"]
 family = "paraffin"
 
 [molar_mass]
-value = 86.17536
+value = 86.178
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid n-Hexane (EOS Thol-FPE-2019-alkanes-hexane)"
+note = "computed from the formula C6H14 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C6H14,n-hexane: TRC(4/85) tuvw1440."
 
 [tc]
 value = 507.8199998837351
@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid n-Hexane (EOS Thol-FPE-2019-alkanes-hexane)"
 value = 341.8656166337302
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid n-Hexane (EOS Thol-FPE-2019-alkanes-hexane)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid n-Hexane (EOS Thol-FPE-2019-alkanes-hexane); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298]
 value = -166920.0

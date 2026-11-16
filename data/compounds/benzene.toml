@@ -6,11 +6,11 @@ aliases = ["C6H6"]
 family = "aromatic"
 
 [molar_mass]
-value = 78.1118
+value = 78.114
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Benzene (EOS Thol-HTHP-2012)"
+note = "computed from the formula C6H6 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C6H6: TRC(10/86)w3200. Pliva,1982,1983,1984. Shimanouchi,1972."
 
 [tc]
 value = 562.0196911219722
@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid Benzene (EOS Thol-HTHP-2012)"
 value = 353.2163505561036
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid Benzene (EOS Thol-HTHP-2012)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid Benzene (EOS Thol-HTHP-2012); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298]
 value = 82880.0

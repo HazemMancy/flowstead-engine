@@ -60,7 +60,10 @@ fn random_state(rng: &mut Rng, family: EosFamily) -> Result<RandomState, String>
     }
     let names: Vec<&str> = picked.iter().map(|&k| &*db[k].name).collect();
     let set = ComponentSet::from_names(Database::builtin(), &names).map_err(|e| e.to_string())?;
-    let eos = CubicEos::from_set(&set, family).map_err(|e| e.to_string())?;
+    // The identities are those of the equation of state itself. The HYSYS-parity quantum-gas constants for H2 and
+    // He (D75) are off here: their T-derivatives are taken at fixed Tc, Pc although Tc, Pc vary with T, so they
+    // are not the derivatives of the model's own H(T) by construction.
+    let eos = CubicEos::from_set_with(&set, family, false).map_err(|e| e.to_string())?;
     let mut x: Vec<f64> = (0..nc).map(|_| 0.02 + rng.uniform()).collect();
     let sum: f64 = x.iter().sum();
     for xi in &mut x {
@@ -264,13 +267,17 @@ fn check_state(st: &RandomState, w: &mut Worst) -> Result<(), String> {
         eos.eval(t, p - hp, x, root).map_err(e)?,
     );
     let mut root_ok = same(&pp, &pm);
+    // T differences at ht and ht / 2, combined by Richardson extrapolation (D83): (4 D(h/2) - D(h)) / 3 cancels the
+    // h^2 term of the central difference, which near a pseudo-critical state is above the 1e-6 limit.
     let tpm = if near_switch {
         None
     } else {
         let a = eos.eval(t + ht, p, x, root).map_err(e)?;
         let b = eos.eval(t - ht, p, x, root).map_err(e)?;
-        root_ok &= same(&a, &b);
-        Some((a, b))
+        let a2 = eos.eval(t + 0.5 * ht, p, x, root).map_err(e)?;
+        let b2 = eos.eval(t - 0.5 * ht, p, x, root).map_err(e)?;
+        root_ok &= same(&a, &b) && same(&a2, &b2);
+        Some((a, b, a2, b2))
     };
     if !root_ok {
         w.skipped_root += 1.0;
@@ -293,21 +300,32 @@ fn check_state(st: &RandomState, w: &mut Worst) -> Result<(), String> {
     if same(&vp, &vm) {
         w.fd_lnphi = w.fd_lnphi.max(dev((vp.v - vm.v) / (2.0 * hpv), de.dv_dp, 0.0));
     }
-    if let Some((a, b)) = tpm {
+    if let Some((a, b, a2, b2)) = tpm {
+        let rich = |fp: f64, fm: f64, fp2: f64, fm2: f64| (4.0 * (fp2 - fm2) / ht - (fp - fm) / (2.0 * ht)) / 3.0;
         let dt_scale = max_abs(&de.dlnphi_dt);
         for i in 0..nc {
-            let fd = (a.ln_phi[i] - b.ln_phi[i]) / (2.0 * ht);
+            let fd = rich(a.ln_phi[i], b.ln_phi[i], a2.ln_phi[i], b2.ln_phi[i]);
+            // Rounding noise of the combination: (4 / (h / 2) + 1 / (2 h)) / 3 = 3 / (2 h) times that of one value.
             w.fd_lnphi = w
                 .fd_lnphi
-                .max(dev_above(fd, de.dlnphi_dt[i], dt_scale, LNPHI_NOISE / (2.0 * ht)));
+                .max(dev_above(fd, de.dlnphi_dt[i], dt_scale, 3.0 * LNPHI_NOISE / (2.0 * ht)));
         }
-        w.fd_lnphi = w.fd_lnphi.max(dev((a.v - b.v) / (2.0 * ht), de.dv_dt, v / t * 1e-6));
+        w.fd_lnphi = w.fd_lnphi.max(dev(rich(a.v, b.v, a2.v, b2.v), de.dv_dt, v / t * 1e-6));
         // Cp^r = dH^r/dT at constant P.
-        let (ra, rb) = (
+        let (ra, rb, ra2, rb2) = (
             eos.residual(t + ht, p, x, root).map_err(e)?,
             eos.residual(t - ht, p, x, root).map_err(e)?,
+            eos.residual(t + 0.5 * ht, p, x, root).map_err(e)?,
+            eos.residual(t - 0.5 * ht, p, x, root).map_err(e)?,
         );
-        w.cp_fd = w.cp_fd.max(dev((ra.h - rb.h) / (2.0 * ht), rh.cp, R * 1e-6));
+        // H^r is known to 16 ulp of R T (the rule of the closed-form check above), so its difference quotient
+        // only above that noise, times the 3 / (2 h) of the combination (D83).
+        w.cp_fd = w.cp_fd.max(dev_above(
+            rich(ra.h, rb.h, ra2.h, rb2.h),
+            rh.cp,
+            R * 1e-6,
+            3.0 * ulps * R * t / (2.0 * ht),
+        ));
     }
     for j in 0..nc {
         let hn = step(x[j]).min(0.5 * x[j]);
@@ -429,11 +447,20 @@ pub fn limits(states: u32, seed: u64) -> Result<Outputs, String> {
                     family,
                     water_alpha: eos.config().water_alpha,
                     kij: fs_thermo::KijMatrix::zero(1),
+                    quantum: vec![eos.config().quantum[k]],
                 },
             )
             .map_err(e)?;
-            let mut xn = vec![1e-13 / (nc as f64 - 1.0); nc];
-            xn[k] = 1.0 - 1e-13;
+            // The trace has a real first-order effect, 1e-13 times a composition derivative, which is not negligible
+            // against 1e-9 when the pure value itself is near zero (helium's residual enthalpy beside heavy traces,
+            // D77). So the mixture is evaluated at traces of 1e-13 and 2e-13 and extrapolated linearly to zero
+            // (2 a - b) before the comparison: the limit, not the trace, is what must equal the pure component.
+            let trace = |w: f64| {
+                let mut x = vec![w / (nc as f64 - 1.0); nc];
+                x[k] = 1.0 - w;
+                x
+            };
+            let (xn, xn2) = (trace(1e-13), trace(2e-13));
             let ps = one.solve(t, p, &[1.0], RootChoice::MinGibbs).map_err(e)?;
             #[allow(clippy::float_cmp, reason = "as above")]
             let proot = if ps.z == one.solve(t, p, &[1.0], RootChoice::Vapour).map_err(e)?.z {
@@ -441,12 +468,18 @@ pub fn limits(states: u32, seed: u64) -> Result<Outputs, String> {
             } else {
                 RootChoice::Liquid
             };
-            let ms = eos.solve(t, p, &xn, proot).map_err(e)?;
-            let (pr, mr) = (one.residual_of(t, p, &ps), eos.residual_of(t, p, &ms));
-            pure = pure.max(dev(ms.z, ps.z, 0.0));
-            pure = pure.max(dev_above(eos.ln_phi(&ms)[k], one.ln_phi(&ps)[0], 0.0, ulps));
-            pure = pure.max(dev_above(mr.h, pr.h, 0.0, ulps * rt));
-            pure = pure.max(dev_above(mr.s, pr.s, 0.0, ulps * R));
+            let (ms, ms2) = (
+                eos.solve(t, p, &xn, proot).map_err(e)?,
+                eos.solve(t, p, &xn2, proot).map_err(e)?,
+            );
+            let pr = one.residual_of(t, p, &ps);
+            let (mr, mr2) = (eos.residual_of(t, p, &ms), eos.residual_of(t, p, &ms2));
+            let lim = |a: f64, b: f64| 2.0 * a - b;
+            pure = pure.max(dev(lim(ms.z, ms2.z), ps.z, 0.0));
+            let (l1, l2) = (eos.ln_phi(&ms)[k], eos.ln_phi(&ms2)[k]);
+            pure = pure.max(dev_above(lim(l1, l2), one.ln_phi(&ps)[0], 0.0, 3.0 * ulps));
+            pure = pure.max(dev_above(lim(mr.h, mr2.h), pr.h, 0.0, 3.0 * ulps * rt));
+            pure = pure.max(dev_above(lim(mr.s, mr2.s), pr.s, 0.0, 3.0 * ulps * R));
 
             // Item 8: reversed component order gives the same results, permuted (1e-12).
             let order: Vec<usize> = (0..nc).rev().collect();

@@ -217,7 +217,7 @@ impl CubicPackage {
     /// method then replaces the molar volume and density of a liquid phase only (4.4).
     /// The label comes from rules 1 and 2 of 4.5.
     pub fn phase_props(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseProps, ThermoError> {
-        self.props(t, p, x, root, None, None)
+        self.props(t, p, x, root, None, None, true)
     }
 
     /// As [`Self::phase_props`] with the label a converged flash gave the phase (rule 3 of 4.5).
@@ -229,7 +229,7 @@ impl CubicPackage {
         root: RootChoice,
         label: PhaseLabel,
     ) -> Result<PhaseProps, ThermoError> {
-        self.props(t, p, x, root, Some(label), None)
+        self.props(t, p, x, root, Some(label), None, true)
     }
 
     /// As [`Self::phase_props`] for a single phase whose bubble pressure `bubble` (Pa) is known: a liquid gets the
@@ -243,7 +243,24 @@ impl CubicPackage {
         root: RootChoice,
         bubble: f64,
     ) -> Result<PhaseProps, ThermoError> {
-        self.props(t, p, x, root, None, Some(bubble))
+        self.props(t, p, x, root, None, Some(bubble), true)
+    }
+
+    /// The volumetric properties only (label, Z, molar mass, molar volume, density, ln phi), for a phase with a
+    /// compound of the incomplete tier (D81 ruling B). `label` and `bubble` as in [`Self::phase_props_as`] and
+    /// [`Self::phase_props_bubble`]. Everything that needs the ideal-gas part (h, s, g, u, cp, cv, speed of
+    /// sound, Joule-Thomson) is NaN and must not be reported: the caller reports it as not calculated, with the
+    /// reason.
+    pub fn phase_props_without_energy(
+        &self,
+        t: f64,
+        p: f64,
+        x: &[f64],
+        root: RootChoice,
+        label: Option<PhaseLabel>,
+        bubble: Option<f64>,
+    ) -> Result<PhaseProps, ThermoError> {
+        self.props(t, p, x, root, label, bubble, false)
     }
 
     /// True when the liquid density method uses the liquid's bubble pressure (the COSTALD Chueh-Prausnitz
@@ -256,6 +273,10 @@ impl CubicPackage {
         )
     }
 
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "one private body for the four public entry points; each argument is a state or a mode"
+    )]
     fn props(
         &self,
         t: f64,
@@ -264,6 +285,7 @@ impl CubicPackage {
         root: RootChoice,
         given: Option<PhaseLabel>,
         bubble: Option<f64>,
+        energy: bool,
     ) -> Result<PhaseProps, ThermoError> {
         let s = self.eos.solve(t, p, x, root)?;
         let r = self.eos.residual_of(t, p, &s);
@@ -281,9 +303,19 @@ impl CubicPackage {
             q.dp_dt_v = pt;
             q
         };
-        let cp0 = ideal::cp(&self.set, t, x)?;
-        let h0 = ideal::h(&self.set, t, x, self.basis)?;
-        let s0 = ideal::s(&self.set, t, p, x, self.basis)?;
+        let (cp0, h0, s0) = if energy {
+            (
+                ideal::cp(&self.set, t, x)?,
+                ideal::h(&self.set, t, x, self.basis)?,
+                ideal::s(&self.set, t, p, x, self.basis)?,
+            )
+        } else {
+            let none = || ideal::Noted {
+                value: f64::NAN,
+                notes: Vec::new(),
+            };
+            (none(), none(), none())
+        };
         let mut mw = 0.0;
         for (c, xi) in self.set.iter().zip(x) {
             mw += xi * c.molar_mass.value;

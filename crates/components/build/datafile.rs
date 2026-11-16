@@ -75,6 +75,19 @@ pub const OWNER_EXCEPTIONS: &[(&str, &[&str])] = &[
             "R134a",
             "Propylene glycol",
             "Nitrous oxide",
+            // D76: in the database since the owner's Q12 digest; HYSYS values by the D66 ruling (R7 compounds).
+            "Methyl diethanolamine",
+            "Carbon disulfide",
+            "Sulfolane",
+            // D77: in the database since the owner's digest v2.
+            "N-tridecane",
+            "N-tetradecane",
+            "N-hexadecane",
+            "N-eicosane",
+            "1,3-butadiene",
+            "Methylcyclopentane",
+            "Methylcyclohexane",
+            "Monoethanolamine",
         ],
     ),
     (
@@ -126,6 +139,19 @@ pub const OWNER_EXCEPTIONS: &[(&str, &[&str])] = &[
             "R134a",
             "Propylene glycol",
             "Nitrous oxide",
+            // D76: in the database since the owner's Q12 digest; HYSYS values by the D66 ruling (R7 compounds).
+            "Methyl diethanolamine",
+            "Carbon disulfide",
+            "Sulfolane",
+            // D77: in the database since the owner's digest v2.
+            "N-tridecane",
+            "N-tetradecane",
+            "N-hexadecane",
+            "N-eicosane",
+            "1,3-butadiene",
+            "Methylcyclopentane",
+            "Methylcyclohexane",
+            "Monoethanolamine",
         ],
     ),
 ];

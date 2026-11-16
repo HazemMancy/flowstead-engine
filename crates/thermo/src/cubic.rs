@@ -165,6 +165,55 @@ pub struct CubicConstants {
     pub water: bool,
 }
 
+/// Quantum-gas effective critical constants of Gunn, Chueh and Prausnitz, AIChE J. 12 (1966) 937-941, Eqs. 2 to 5
+/// (restated by Chueh and Prausnitz, I&EC Fundam. 6 (1967) 492, Eqs. 18, 19): `Tc = Tc0 / (1 + 21.8 / (m T))`,
+/// `Pc = Pc0 / (1 + 44.2 / (m T))`, m in g/mol, T in K; Tc0, Pc0 the classical constants of their Table 1. HYSYS's
+/// "Modify Tc, Pc for H2, He" (D75, closes D66 finding 1): with the component's own acentric factor, and with Tc
+/// and Pc held constant when differentiating in T, this reproduces R8's hydrogen and helium.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct QuantumGas {
+    /// K, Pa, g/mol.
+    pub tc0: f64,
+    pub pc0: f64,
+    pub molar_mass: f64,
+}
+
+impl QuantumGas {
+    /// [GCP66] Table 1, hydrogen: Tc0 43.6 K, Pc0 20.2 atm; molar mass from the caller.
+    pub fn hydrogen(molar_mass: f64) -> Self {
+        Self {
+            tc0: 43.6,
+            pc0: 20.2 * 101_325.0,
+            molar_mass,
+        }
+    }
+
+    /// [GCP66] Table 1, helium-4: Tc0 10.47 K, Pc0 6.67 atm.
+    pub fn helium(molar_mass: f64) -> Self {
+        Self {
+            tc0: 10.47,
+            pc0: 6.67 * 101_325.0,
+            molar_mass,
+        }
+    }
+
+    /// Effective (Tc, Pc) at T, K and Pa.
+    pub fn effective(&self, t: f64) -> (f64, f64) {
+        let mt = self.molar_mass * t;
+        (self.tc0 / (1.0 + 21.8 / mt), self.pc0 / (1.0 + 44.2 / mt))
+    }
+}
+
+/// The quantum-gas constants for hydrogen (CAS 1333-74-0) and helium-4 (7440-59-7); `None` for anything else.
+/// `molar_mass` in g/mol.
+pub fn quantum_gas(cas: &str, molar_mass: f64) -> Option<QuantumGas> {
+    match cas {
+        "1333-74-0" => Some(QuantumGas::hydrogen(molar_mass)),
+        "7440-59-7" => Some(QuantumGas::helium(molar_mass)),
+        _ => None,
+    }
+}
+
 /// Model choices of the cubic. Volume shift and the liquid density method arrive with task M2-4.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EosConfig {
@@ -172,6 +221,9 @@ pub struct EosConfig {
     /// Used for water in Peng-Robinson; SRK always uses the Soave form (THERMO-DESIGN 1.2).
     pub water_alpha: WaterAlpha,
     pub kij: KijMatrix,
+    /// Per component: quantum-gas effective critical constants in place of its Tc, Pc in a and b (D75). Its Tc,
+    /// Pc stay for everything else (Wilson K-values, phase labels).
+    pub quantum: Vec<Option<QuantumGas>>,
 }
 
 impl EosConfig {
@@ -185,6 +237,7 @@ impl EosConfig {
                 WaterAlpha::Soave
             },
             kij: KijMatrix::zero(n),
+            quantum: vec![None; n],
         }
     }
 }
@@ -251,6 +304,12 @@ impl CubicEos {
                 value: 0.0,
             });
         }
+        if config.quantum.len() != consts.len() {
+            return Err(ThermoError::InvalidInput {
+                what: "quantum-gas list size",
+                value: config.quantum.len() as f64,
+            });
+        }
         if config.kij.len() != consts.len() {
             return Err(ThermoError::InvalidInput {
                 what: "k_ij matrix size",
@@ -295,7 +354,15 @@ impl CubicEos {
     }
 
     /// From a component set: Tc, Pc and omega from the compounds; water is the compound of family `Water`.
+    /// Hydrogen and helium get the quantum-gas effective critical constants (D75, default on as in HYSYS); see
+    /// [`CubicEos::from_set_with`] to turn them off.
     pub fn from_set(set: &ComponentSet, family: EosFamily) -> Result<Self, ThermoError> {
+        Self::from_set_with(set, family, true)
+    }
+
+    /// As [`CubicEos::from_set`], choosing whether hydrogen and helium get the quantum-gas effective critical
+    /// constants of [`QuantumGas`].
+    pub fn from_set_with(set: &ComponentSet, family: EosFamily, quantum: bool) -> Result<Self, ThermoError> {
         let consts: Vec<CubicConstants> = set
             .iter()
             .map(|c| CubicConstants {
@@ -306,7 +373,14 @@ impl CubicEos {
             })
             .collect();
         let n = consts.len();
-        Self::new(consts, EosConfig::new(family, n))
+        let mut config = EosConfig::new(family, n);
+        if quantum {
+            config.quantum = set
+                .iter()
+                .map(|c| quantum_gas(c.cas, c.molar_mass.value * 1e3))
+                .collect();
+        }
+        Self::new(consts, config)
     }
 
     pub fn config(&self) -> &EosConfig {
@@ -358,6 +432,7 @@ impl CubicEos {
                 family: self.config.family,
                 water_alpha: self.config.water_alpha,
                 kij,
+                quantum: order.iter().map(|&i| self.config.quantum[i]).collect(),
             },
         )
     }
@@ -370,7 +445,14 @@ impl CubicEos {
     /// (a_i, da_i/dT, d2a_i/dT2) of component i at T (THERMO-DESIGN 1.2). With the PR 1980 water alpha the
     /// derivatives are one-sided at the switch: the branch of `T` is used (never difference across it).
     pub fn a_pure(&self, i: usize, t: f64) -> (f64, f64, f64) {
-        let c = &self.consts[i];
+        let mut c = self.consts[i];
+        let mut ac = self.ac[i];
+        if let Some(q) = self.config.quantum[i] {
+            // D75: the effective constants at this T, held constant in the derivatives.
+            let (tc, pc) = q.effective(t);
+            ac *= (tc / c.tc) * (tc / c.tc) * (c.pc / pc);
+            c.tc = tc;
+        }
         let (a0, b0) = match (c.water && self.config.family.is_pr(), self.config.water_alpha) {
             (true, WaterAlpha::PengRobinson1980 { a, b, tr_switch, m_hi }) => {
                 if t / c.tc < tr_switch {
@@ -384,7 +466,6 @@ impl CubicEos {
         // sqrt(alpha) = a0 + b0 (1 - sqrt(Tr)); the general form is a0 = 1, b0 = m.
         let stc = (t * c.tc).sqrt();
         let s = a0 + b0 * (1.0 - (t / c.tc).sqrt());
-        let ac = self.ac[i];
         (ac * s * s, -ac * b0 * s / stc, ac * b0 * (a0 + b0) / (2.0 * t * stc))
     }
 
@@ -428,8 +509,9 @@ impl CubicEos {
                 d2a += x[i] * x[j] * d2aij;
             }
         }
+        let b_i: Vec<f64> = self.b_at(t);
         let mut b = 0.0;
-        for (xi, bi) in x.iter().zip(&self.b) {
+        for (xi, bi) in x.iter().zip(&b_i) {
             b += xi * bi;
         }
         Mixture {
@@ -439,8 +521,21 @@ impl CubicEos {
             b,
             a_i,
             da_i_dt: da_i,
-            b_i: self.b.clone(),
+            b_i,
         }
+    }
+
+    /// b_i at T: constant, except for a quantum gas (D75), whose effective Tc, Pc depend on T (db/dT taken as 0).
+    fn b_at(&self, t: f64) -> Vec<f64> {
+        let mut b = self.b.clone();
+        for (i, q) in self.config.quantum.iter().enumerate() {
+            if let Some(q) = q {
+                let (tc, pc) = q.effective(t);
+                let c = &self.consts[i];
+                b[i] *= (tc / c.tc) * (c.pc / pc);
+            }
+        }
+        b
     }
 
     /// Reduced residual Gibbs energy g(Z) of THERMO-DESIGN 1.6.

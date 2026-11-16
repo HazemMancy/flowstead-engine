@@ -6,11 +6,11 @@ aliases = ["MeOH"]
 family = "alcohol"
 
 [molar_mass]
-value = 32.04216
+value = 32.042
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
+note = "computed from the formula CH4O with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species CH3OH: Hf:TRC(6/87) w5030. Chen,1977."
 
 [tc]
 value = 513.3795127230579
@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
 value = 337.6323215629612
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298]
 value = -200940.0

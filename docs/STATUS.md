@@ -5,6 +5,40 @@ Update it at the end of every session.
 
 ## Now
 
+- **M3-10 (2026-11-16, [Opus]; D85):** TV and UV flashes (nested). V041 passes: round trips within 1e-8 (worst
+  dP/P 5.1e-9 over the V027 grid and 100 random states in CI; 1000 by hand). Fix in `flash_t_vf` / `flash_p_vf`
+  at vapour fractions within 1e-6 of a saturation line. Limit: VLLE regions (two-phase flash not single-valued)
+  until M4-1.
+- **D84 (2026-11-16, [Opus]):** Tb regraded without Wikidata (39 verified to single source; methane, ethane,
+  propane, water stay verified by NIST SRD 69). Tb from the papers: n-C20 616.838, butadiene 268.747, MCP 344.962,
+  MCH 374.084 K. **Held for the owner:** PG (IUPAC Tc, pc pass the checks but PR's vapour pressure drifts to +33 %
+  at 350 K and -14.5 % at 620 K against Eisenbach; liquid density -8.7 %; spurious PG/water split) and MEA Cp
+  (range not in the repo; would make MEA complete through HYSYS's Hf and S).
+- **D83 (2026-11-16, [Opus]):** V019's T differences by Richardson extrapolation, limit 1e-6 kept: with PG's
+  IUPAC constants 1.905e-6 to 1.1e-9 (Cp^r), 1.767e-6 to 4.51e-7 (ln phi, v). PG itself held again (see D81).
+- **D82 (2026-11-16, [Opus]):** default branch renamed to `main` (PRs #13 and #14 retargeted, not merged); CI
+  triggers name `main` only.
+- **D81 (2026-11-16, [Opus]; owner's rulings 1, 3, 4, A, B):** incomplete tier (the nine compounds without Cp: TP
+  flashes and VLE only; PH, PS refused naming the compound; out of the picker). The literature reference set
+  refuses the ten HYSYS-only compounds, naming the value. `solve` reports T,P and vapour-fraction streams with
+  MEA, with H, S and Cp as `missingData` reasons; H-specified streams and energy units refused. Tb of n-C13, C14,
+  C16 from Ambrose-Walton, not Wikidata. M3-9 accepted. **Held:** propylene glycol's IUPAC critical point (built;
+  V019 truncation error 1.9e-6 against 1e-6, owner to choose the fix). Sources for Cp, Hf, S proposed in D81.
+- **D80 (2026-11-15, [Opus]; owner's order, run locally from now on):** CI runs once per change. It runs on a
+  push to the default branch or on a PR into it, and a newer push cancels the older run. PRs test on ubuntu-latest
+  only; the default branch and manual runs test on all four platforms. Estimate: about 21 billed minutes per PR
+  push instead of 160. Local checks on a00d7f6 (Windows) match the cloud state: 230 tests pass (1 ignored, DEA),
+  47 data tests, validation 204 cases with 0 blocking failures, fmt and clippy clean. Rule: every check runs
+  locally before a push, and pushes go in batches.
+- **M3-9 (2026-11-15, [Opus]; D79):** the reference script's own critical point for V026 (Gibbs-form conditions):
+  374.158166 K, 9853.707 kPa; the engine's Heidemann-Khalil within 3e-7 K and 0.03 Pa, the envelope within 1.2e-5 K
+  and 0.49 Pa; six bubble and dew pressures matched to 1e-9. Open: published data for the binary (needs a paper).
+- **Owner's answers (2026-11-15, [Opus]; D78):** molar mass from the formula with the CIAAW 2024 abridged standard
+  atomic weights (largest change H2S -143 ppm; no validation outcome moved); Q12 checklist cites every source;
+  waiting list R12 only; the Cp/Hf/S gap of 15 Q12 compounds recorded with proposed sources (D78). PR #14 green on
+  ad07ff7.
+- **Owner's digest v2 (2026-11-15, [Opus]; D77):** MEA from Herrig 2018 (Q12: 17 of 18 with Tc); omegas for n-C13, n-C14, n-C16, n-C20, butadiene, MCP, MCH from the papers (all within 6e-5 of the owner's); 55 compounds in the database; no Lee-Kesler omega shipped (no class A Tb; listed); MEA density test active (PR volume, mean +3.7 %); DEA pending; V020 pure-limit identity amended.
+- **Owner's digest (2026-11-15, [Opus]; D63 addendum, D75, D76; branch claude/new-session-axesba):** Gao (35) and Nishiumi (150) k_ij tables asserted; H2/He quantum-gas constants built (default on), V038 H2/He now blocking and passing (D66 finding 1 closed); Q12 Tc, Pc for 16 of 18 entered, MDEA, sulfolane and CS2 in the database (47 compounds); amine densities stored, their COSTALD test pending; propylene glycol's Pc 23 % above the measurement, reported.
 - **M3-5 (2026-11-15, [Opus]; D74):** phase-envelope tracer and Heidemann-Khalil critical points. PR #12 merged
   before it (CI green on 7c23d92). V018, V023 and V025 envelopes traced end to end; their critical points agree with
   Heidemann-Khalil within 2.3e-5 K and 3.6 Pa; V026's critical point closed. Every point is checked against the PT
@@ -173,15 +207,20 @@ Update it at the end of every session.
   Setzmann-Wagner 72.80 J/(mol K), +1.2 % (outside the reference equation's range; recorded on purpose, D38).
 - **Amended:** V002 methane at 1000 K is no longer a reference (equation valid to 625 K); three sources disagree
   there by up to 2.6 % (D38).
-- **Not validated:** three phases; V026's critical point against published data (M3-9). Benchmarks against
+- **Not validated:** three phases; V026's critical point against published data (needs a paper; D79). Benchmarks against
   DWSIM are compared only (black box): 01 19 of 24, 03 11 of 27 inside the recorded tolerance; the differences are
   the enthalpy basis (D16), DWSIM's default volume shift (D8) and k_ij not yet entered (D63). Liquid density of asymmetric mixtures (methane with C7+): no reference of known
   quality; COSTALD and Rackett differ by up to 8 % there (D51). Volume shift for C7+ by Pedersen chapter 5: built
   (D69), off by default; no density reference on a C7+ mixture yet.
-- **Waiting for the owner:** R12 (HYSYS, tomorrow: which water state at the alpha switch; default unchanged
-  until then, D71). The IUPAC "Vapor-Liquid Critical Properties of Elements and Compounds" papers for Q12 (the 18
-  compounds; checklist `docs/Q12_CHECKLIST.md`, glycols and amines first). Chueh and Prausnitz, I&EC Fundam. 6
-  (1967) 492-498, quantum-gas critical constants for H2, He (D66 finding 1, D70; no action until it arrives).
+- **Waiting for the owner:** R12 (tomorrow; HYSYS: which water state at the alpha switch; default unchanged
+  until then, D71).
+- **Open gaps (not waiting):**
+  - DEA critical constants (Nikitin et al. 2025, not obtained).
+  - Acentric factors for acetylene, the thiols and the glycols: no open paper, no class A Tb (D77).
+  - COSTALD constants for MEA (none in HT79).
+  - Propylene glycol's Pc, 23 % above the measurement (D76).
+  - **New:** ideal-gas Cp, Hf and S for the 15 Q12 compounds. Sources are proposed in D78, with a question on
+    whether they should become required properties.
   D59: a [Fable] review of `stability.rs` if wanted. Experimental mixture densities: deferred (D58). D55: note HYSYS's nitrogen MW (28.01299 in its correlation); HYSYS k_ij readout
   (R9) coming. D50: the label convention for dense supercritical fluids (V014 CO2 is liquid-like
   by the paper; HYSYS's Z < 0.3 rule would say vapour): settled, D58 (option offered).
@@ -191,8 +230,9 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** M3-9 (the reference script's envelope and published methane / n-butane data for V026), or the owner's
-next order. Waiting for R12, the IUPAC papers (Q12) and Chueh and Prausnitz 1967 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
+**[Opus]** the owner's next order. M3-9 is done except published methane / n-butane data (needs a paper); M3-10
+is done (D85). Remaining in milestone 3: M3-8 (determinism hash) and M3-11 (Stage B, only if profiling asks).
+Waiting for the owner: PG constants and MEA Cp (D84), the grade names (D84), R12 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
 the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
@@ -243,8 +283,8 @@ the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 
 | M3-6 | [Fable], run on [Opus] (owner, D67) | **Done 2026-11-15 (D71).** PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch and the water alpha jump at 0.85 Tc (THERMO-DESIGN 1.2 rules) | V027 and V028 pass |
 | M3-7 | [Opus] | **Done 2026-11-15 (D64) except the valve: benchmark 05 moves to after M3-6 (PH flash).** `flash` results to stream properties: overall and per-phase property sets, notes, `Prop` handling | benchmark 01, 03, 05 run through a minimal `api.solve` (streams and valve only): 01, 03 run; 05 feed only |
 | M3-8 | [Opus] | Determinism test and hash (ARCHITECTURE section 8), native and wasm in CI | same hash on all CI platforms |
-| M3-9 | [Opus] | Extend the reference script with an envelope tracer and critical point; fill V026's awaiting value; compare with published methane / n-butane data | values committed in VALIDATION |
-| M3-10 | [Fable] | TV and UV flashes, nested version (8.7) | round-trip identities PT -> TV -> PT and PT -> UV -> PT to 1e-8 |
+| M3-9 | [Opus] | **Done 2026-11-15 (D79) except published data (needs a paper).** Extend the reference script with an envelope tracer and critical point; fill V026's awaiting value; compare with published methane / n-butane data | values committed in VALIDATION |
+| M3-10 | [Fable], run on [Opus] (owner) | **Done 2026-11-16 (D85); V041.** TV and UV flashes, nested version (8.7); limit in VLLE regions until M4-1 | round-trip identities PT -> TV -> PT and PT -> UV -> PT to 1e-8 |
 | M3-11 | [Fable] | PH / PS Stage B (direct method) if profiling shows the nested version is the bottleneck | same results as Stage A to tolerance; measured speed-up recorded |
 
 ## Milestone 4: three phases, water, hydrates, IAPWS-IF97
@@ -350,3 +390,7 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | PR #11 merged. Rulings on D71 (primary below the water alpha switch, alternative kept) and D72 applied; R12 requested. |
 | 2026-11-15 | [Opus] | D73: feed streams by vapour fraction, enthalpy or entropy in solve; benchmark 02 refused (needs IAPWS-IF97). |
 | 2026-11-15 | [Opus] | PR #12 merged. M3-5 (D74): envelope tracer, Heidemann-Khalil, route 3 by the envelope; V026 closed, V040 added. Q12 checklist; IF97 to M4-6. |
+| 2026-11-15 | [Opus] | Owner's digest: Gao and Nishiumi tests; H2/He quantum-gas constants (D75); Q12 constants for 16 of 18, three compounds in the database; amine densities (D76). |
+| 2026-11-15 | [Opus] | Owner's digest v2 (D77): MEA; seven acentric factors; 55 compounds; MEA density test; V020 amended. |
+| 2026-11-15 | [Opus] | D78: molar masses from CIAAW 2024; Q12 checklist cited; Cp/Hf/S gap and proposals. |
+| 2026-11-15 | [Opus] | M3-9 (D79): reference critical point and saturation pressures for V026. |

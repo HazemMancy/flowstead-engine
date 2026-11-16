@@ -33,7 +33,173 @@ OPTIONAL = [("vc", "vc_m3_per_mol", "m3/mol"), ("tb", "tb_K", "K"), ("hf_ig_298"
             ("s_ig_298", "s_ig_298_1bar_J_per_mol_K", "J/mol/K")]
 
 
+# Literature values the open sources lack (Q12; owner's digest of 2026-11-15, DECISIONS D76): the papers' Tc, Pc and
+# Vc (data/literature/critical-constants.csv), acentric factors from their vapour-pressure equations
+# (data/literature/acentric-factors.csv, data/tools/q12_omega.py) and molar masses from the formula
+# (data/q12_molar_mass.csv, data/tools/q12_molar_mass.py). They fill only empty cells.
+LIT = os.path.join(DATA, "literature")
+PAPERS = {
+    "ambrose-tsonopoulos-1995": "Ambrose, D., Tsonopoulos, C. Vapor-liquid critical properties of elements and compounds. 2. Normal alkanes. J. Chem. Eng. Data 40 (1995) 531-546",
+    "tsonopoulos-ambrose-1996": "Tsonopoulos, C., Ambrose, D. Vapor-liquid critical properties of elements and compounds. 6. Unsaturated aliphatic hydrocarbons. J. Chem. Eng. Data 41 (1996) 645-656",
+    "daubert-1996": "Daubert, T. E. Vapor-liquid critical properties of elements and compounds. 5. Branched alkanes and cycloalkanes. J. Chem. Eng. Data 41 (1996) 365-372",
+    "kudchadker-ambrose-tsonopoulos-2001": "Kudchadker, A. P., Ambrose, D., Tsonopoulos, C. Vapor-liquid critical properties of elements and compounds. 7. Oxygen compounds other than alkanols and cycloalkanols. J. Chem. Eng. Data 46 (2001) 457-479",
+    "tsonopoulos-ambrose-2001": "Tsonopoulos, C., Ambrose, D. Vapor-liquid critical properties of elements and compounds. 8. Organic sulfur, silicon, and tin compounds (C + H + S, Si, and Sn). J. Chem. Eng. Data 46 (2001) 480-485",
+    "vonniederhausern-wilson-giles-2006": "VonNiederhausern, D. M., Wilson, G. M., Giles, N. F. Critical point and vapor pressure measurements for 17 compounds by a low residence time flow method. J. Chem. Eng. Data 51 (2006) 1990-1995",
+    "steele-chirico-knipmeyer-nguyen-1997": "Steele, W. V., Chirico, R. D., Knipmeyer, S. E., Nguyen, A. Vapor pressure, heat capacity, and density along the saturation line: measurements for ... sulfolane ... J. Chem. Eng. Data 42 (1997) 1021-1036",
+    "herrig-2018": "Herrig, S. New Helmholtz-energy equations of state for pure fluids and CCS-relevant mixtures. Dissertation, Ruhr-Universitat Bochum, 2018 (open access, hss-opus.ub.ruhr-uni-bochum.de, docId 6284), Table 5.6; Tc measured by Teja and Rosenthal (1991)",
+    "ambrose-walton-1989": "Ambrose, D., Walton, J. Vapour pressures up to their critical temperatures of normal alkanes and 1-alkanols. Pure Appl. Chem. 61 (1989) 1395-1403, Table 1",
+    "scott-et-al-1945": "Scott, R. B., Meyers, C. H., Rands, R. D., Brickwedde, F. G., Bekkedahl, N. Thermodynamic properties of 1,3-butadiene in the solid, liquid, and vapor states. J. Res. Natl. Bur. Stand. 35 (1945) 39-85 (RP1661), Eq. 4; US government work",
+    "willingham-et-al-1945": "Willingham, C. B., Taylor, W. J., Pignocco, J. M., Rossini, F. D. Vapor pressures and boiling points of some paraffin, alkylcyclopentane, alkylcyclohexane, and alkylbenzene hydrocarbons. J. Res. Natl. Bur. Stand. 35 (1945) 219-244 (RP1670), Table 3; US government work",
+    "seshadri-viswanath-kuloor-1968": "Seshadri, D. N., Viswanath, D. S., Kuloor, N. R. Thermodynamic properties of carbon disulphide. J. Indian Inst. Sci. 50(4) (1968) 295",
+}
+
+
+def literature():
+    """name -> {column: (value, source id, note, grade)} for the empty cells the literature fills."""
+    out = {}
+    for r in csv.DictReader(open(os.path.join(LIT, "critical-constants.csv"), encoding="utf-8")):
+        where = f"{r['where']}; owner's transcription, 2026-11-15 (D76)"
+        def u(k, unit):
+            if r[k] == "ESTIMATED":
+                return "; estimated by the authors"
+            return f"; uncertainty +/-{r[k]} {unit}" if r[k] else ""
+        cells = {"tc_K": (float(r["tc_K"]), r["source_id"], where + u("u_tc_K", "K"), r["grade"]),
+                 "pc_Pa": (float(r["pc_MPa"]) * 1e6, r["source_id"], where + u("u_pc_MPa", "MPa"), r["grade"])}
+        if r["vc_cm3_per_mol"]:
+            cells["vc_m3_per_mol"] = (float(r["vc_cm3_per_mol"]) * 1e-6, r["source_id"], where, r["grade"])
+        out[r["name"]] = cells
+    for r in csv.DictReader(open(os.path.join(LIT, "acentric-factors.csv"), encoding="utf-8")):
+        out.setdefault(r["name"], {})["omega"] = (float(r["omega"]), r["source_id"], r["note"] + " (data/tools/q12_omega.py; D76)", r["grade"])
+    for r in csv.DictReader(open(os.path.join(DATA, "q12_molar_mass.csv"), encoding="utf-8")):
+        if r["name"] in out and r["formula"]:
+            # The formula only (Wikidata identifies it from the CAS number); the molar mass is computed from it with
+            # the CIAAW table below, as for every compound (D78).
+            out[r["name"]]["formula"] = r["formula"]
+            out[r["name"]]["formula_source"] = r["formula_source"]
+    return out
+
+
+def nist_tb_agreements():
+    """Compounds whose Tb agrees with the NIST WebBook (NIST SRD 69) within the check's tolerance, from the
+    cross-source table of data/components_check.md (DQ-1, D57): name -> the table's row."""
+    out = {}
+    for line in open(os.path.join(DATA, "components_check.md"), encoding="utf-8"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 7 and cells[1] == "tb" and cells[2] == "NIST WebBook":
+            diff, tol = float(cells[5].split()[0]), float(cells[6])
+            if abs(diff) <= tol:
+                out[cells[0]] = f"{cells[4]} K, difference {cells[5]}, tolerance {cells[6]} K"
+    return out
+
+
+def regrade_tb(row, nist_tb):
+    """D81 (owner's ruling 3 on the grades): Wikidata is not a confirming source. A reference-equation Tb is
+    'single source' with the label "reference equation" in its note, and 'verified' (cross-checked) only where a
+    cited paper or NIST SRD agrees."""
+    src = row["tb_K_source"]
+    if not row["tb_K"] or not (src.startswith("CoolProp") or src.startswith("IAPWS")):
+        return
+    label = "reference equation (CoolProp 8.0.0)" if src.startswith("CoolProp") else "reference equation (IAPWS-95)"
+    if row["name"] in nist_tb:
+        row["tb_K_grade"] = "verified"
+        why = f"cross-checked: NIST WebBook (NIST SRD 69) Tboil {nist_tb[row['name']]}"
+    else:
+        row["tb_K_grade"] = SINGLE
+        why = "no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
+    if "; graded:" not in src:
+        row["tb_K_source"] = f"{src}; graded: {label}, {why}"
+
+
+def overrides():
+    """name -> {column: (value, source id, note, grade)}: values the owner ruled to replace a source's (D81; e.g.
+    propylene glycol's measured critical point in place of its reference equation's). Unlike the overlay above,
+    these replace a filled cell."""
+    out = {}
+    for r in csv.DictReader(open(os.path.join(LIT, "critical-overrides.csv"), encoding="utf-8")):
+        out.setdefault(r["name"], {})[r["column"]] = (float(r["value"]), r["source_id"], r["note"], r["grade"])
+    return out
+
+
+def tiers(comp_dir, written, rows):
+    """DATA_COVERAGE sections of the owner's rulings on D81: the incomplete tier, the compounds with only HYSYS's
+    heat of formation and entropy (refused on the literature reference set), and where each Tb comes from. Read
+    back from the compound files just written, so the lists are those the engine's build sees."""
+    def sections(name):
+        fname = "".join(ch if ch.isalnum() else "-" for ch in name.lower()).strip("-") + ".toml"
+        text = open(os.path.join(comp_dir, fname), encoding="utf-8").read()
+        return {line.strip("[]") for line in text.splitlines() if line.startswith("[")}, text
+    incomplete, hysys_only, tb_rows = [], [], []
+    for name in written:
+        sec, text = sections(name)
+        if "cp_ig" not in sec:
+            incomplete.append((name, "ideal-gas heat capacity"))
+        elif not ({"hf_ig_298", "hf_ig_298_hysys"} & sec):
+            incomplete.append((name, "ideal-gas heat of formation"))
+        elif not ({"s_ig_298", "s_ig_datum_hysys"} & sec):
+            incomplete.append((name, "ideal-gas entropy at 298.15 K"))
+        missing_lit = [k for k, lit in (("Hf", "hf_ig_298"), ("S", "s_ig_298")) if lit not in sec]
+        if "cp_ig" in sec and missing_lit:
+            hysys_only.append((name, " and ".join(missing_lit)))
+        if "tb" in sec:
+            src = text.split("[tb]", 1)[1].split('source = "', 1)[1].split('"', 1)[0]
+            tb_rows.append((name, src))
+    by_name = {r["name"]: r for r in rows}
+    no_tb = [(n, by_name[n]["tb_K_source"]) for n in written if n not in dict(tb_rows)]
+    doc = ["", "## Incomplete tier (D81, owner's ruling 1)", "",
+           "TP flashes and VLE only. Enthalpy, entropy, PH, PS and energy balances are refused, naming the compound and "
+           "the missing property; never a zero or a default. Not offered in the app's component picker "
+           "(`Database::picker`). A `solve` stream fixed by T and P or by a vapour fraction reports T, P, vapour "
+           "fraction and density, with H, S and Cp as `missingData` reasons (ruling B).", "",
+           "| Compound | Missing |", "|---|---|"]
+    doc += [f"| {n} | {m} |" for n, m in incomplete]
+    doc += ["", "## Literature reference set: HYSYS values only (D81, owner's ruling A)", "",
+            "These compounds have HYSYS's heat of formation and entropy datum (owner exceptions, D27, D66), which the "
+            "default HYSYS-parity basis uses, but no class A value. On `ReferenceSet::Literature` they are refused, "
+            "naming the value and that it is available on the default basis. Class A sources are proposed in D81 for "
+            "the owner's approval; nothing ships before it.", "",
+            "| Compound | No class A value for |", "|---|---|"]
+    doc += [f"| {n} | {m} |" for n, m in hysys_only]
+    doc += ["", "## Normal boiling points (D81, owner's ruling 3)", "",
+            "Wikidata may identify a formula or a CAS number and point to a paper, never supply a value. Every Tb comes "
+            "from a reference equation of state (computed) or a primary paper.", "",
+            "| Source of Tb | Compounds |", "|---|---|"]
+    by_src = {}
+    for n, src in tb_rows:
+        by_src.setdefault(src, []).append(n)
+    doc += [f"| {src} | {', '.join(ns)} |" for src, ns in sorted(by_src.items())]
+    doc += ["", "No Tb (none citable, or no normal boiling point):", ""]
+    doc += [f"- {n}: {why}" for n, why in no_tb]
+    return doc
+
+
+# Molar mass (DATA_SOURCES section 3, class A): computed from the formula with the IUPAC standard atomic weights,
+# CIAAW abridged table 2024 (based on "Atomic Weights 2021", Prohaska et al., Pure Appl. Chem. 94 (2022) 573-600, with
+# the 2024 revisions; data/atomic_weights/ciaaw-abridged-2024.csv, read from ciaaw.org on 2026-11-15). The value a
+# fluid source gives stays in data/components.csv for the cross-check (D78).
+CIAAW_CSV = os.path.join(DATA, "atomic_weights", "ciaaw-abridged-2024.csv")
+
+
+def ciaaw():
+    return {r["symbol"]: float(r["abridged_standard_atomic_weight"]) for r in csv.DictReader(open(CIAAW_CSV, encoding="utf-8"))}
+
+
+def formula_mass(formula, w):
+    import re
+    if not formula or not re.fullmatch(r"(?:[A-Z][a-z]?\d*)+", formula):
+        return None
+    total = 0.0
+    for el, n in re.findall(r"([A-Z][a-z]?)(\d*)", formula):
+        if el not in w:
+            return None
+        total += w[el] * (int(n) if n else 1)
+    return total
+
+
 def source_id(text):
+    if text.startswith("CIAAW:"):
+        return "ciaaw-2024"
+    if text.startswith("LIT:"):
+        return text.split(":", 2)[1]
     for prefix, sid in (("NASA Glenn", "nasa-glenn-thermo-inp"), ("CoolProp", "coolprop"), ("IAPWS", "iapws-95"),
                         ("Wikidata", "wikidata")):
         if text.startswith(prefix):
@@ -139,6 +305,11 @@ def sources_toml(manifest):
          "owner-readout", "owner-exception", "owner-approved exception, DECISIONS D27, D31, D66 item 4; only the pairs the build whitelists",
          "validation/hysys/2026-11-15-batch2/raw/hysys-archive-batch2.csv", "2026-11-15", ""),
     ]
+    for sid, cit in PAPERS.items():
+        entries.append((sid, cit, "journal", "A", "published values, cited (DATA_SOURCES section 5); the paper is not stored",
+                        "data/literature/, transcribed by the owner from the paper, 2026-11-15", "2026-11-15", ""))
+    entries.append(("ciaaw-2024", "IUPAC Commission on Isotopic Abundances and Atomic Weights (CIAAW): Abridged Standard Atomic Weights 2024, based on Prohaska, T. et al., Standard atomic weights of the elements 2021 (IUPAC Technical Report), Pure Appl. Chem. 94 (2022) 573-600, with the 2024 revisions; molar masses computed from the formula",
+                    "dataset", "A", "published values, free to use with citation", "data/atomic_weights/ciaaw-abridged-2024.csv, read from https://www.ciaaw.org/abridged-atomic-weights.htm", "2026-11-15", "https://www.ciaaw.org"))
     out = ["# Generated by data/tools/generate_compounds.py from data/components.sources.json. Do not edit.",
            "# Licence classes and rules: docs/DATA_SOURCES.md; checked by crates/components/build.rs (DECISIONS D34).", ""]
     for sid, cit, kind, cls, lic, obtained, accessed, url in entries:
@@ -199,10 +370,48 @@ def main():
     props = [p[0] for p in REQUIRED + OPTIONAL] + ["hf_ig_298_hysys", "s_ig_datum_hysys", "std_liquid_density", "costald_vstar",
                                                      "costald_omega", "z_ra", "cp_ig", "vapour_pressure"]
     coverage = {}
+    lit = literature()
+    nist_tb = nist_tb_agreements()
+    weights = ciaaw()
+    mw_changes = []
     for row in rows:
         name = row["name"]
         idn = ident[name]
+        for col, cell in lit.get(name, {}).items():
+            if col in ("formula", "formula_source"):
+                if not row["formula"] or (col == "formula_source" and row[col].startswith("none")):
+                    row[col] = cell
+                continue
+            if not row[col]:
+                v, sid, note, grade = cell
+                row[col] = repr(v)
+                row[col + "_source"] = f"LIT:{sid}:{note}"
+                row[col + "_grade"] = grade
+        regrade_tb(row, nist_tb)
+        for col, cell in overrides().get(name, {}).items():
+            v, sid, note, grade = cell
+            row[col] = repr(v)
+            row[col + "_source"] = f"LIT:{sid}:{note}"
+            row[col + "_grade"] = grade
+        m = formula_mass(row["formula"], weights)
+        if m is not None:
+            old = row["mw_kg_per_kmol"]
+            row_src_lit = row["mw_kg_per_kmol_source"].startswith("LIT:")
+            if old and not row_src_lit:
+                mw_changes.append((name, float(old), m, row["mw_kg_per_kmol_source"]))
+            formula_from = row["formula_source"]
+            row["mw_kg_per_kmol"] = repr(round(m, 6))
+            row["mw_kg_per_kmol_source"] = (f"CIAAW:computed from the formula {row['formula']} with the IUPAC abridged "
+                                            f"standard atomic weights (CIAAW 2024); formula from {formula_from}")
+            # Verified when an independent fluid source agrees within the build's molar-mass check (0.05 %, D57).
+            agrees = old and not row_src_lit and abs(m / float(old) - 1) < 5e-4
+            row["mw_kg_per_kmol_grade"] = "verified" if agrees else SINGLE
         missing = [(key, row[col + "_source"]) for key, col, _ in REQUIRED if not row[col]]
+        if name in lit:
+            # Tc and Pc from the literature (D76); only the acentric factor is missing: no vapour-pressure source yet.
+            missing = [(k, "the critical-properties review gives no acentric factor; it needs a vapour-pressure source "
+                           "at Tr = 0.7, for the owner to choose (D76, docs/Q12_CHECKLIST.md)" if k == "omega" else w)
+                       for k, w in missing]
         cov = {}
         if missing:
             gaps.append((name, row["cas"], missing))
@@ -214,7 +423,12 @@ def main():
         for key, col, unit in REQUIRED + OPTIONAL:
             if row[col]:
                 sid = source_id(row[col + "_source"])
-                lines += value_table(key, row[col], unit, sid, row[col + "_source"], row[col + "_grade"])
+                note = row[col + "_source"]
+                if note.startswith("LIT:"):
+                    note = note.split(":", 2)[2]
+                elif note.startswith("CIAAW:"):
+                    note = note[len("CIAAW:"):]
+                lines += value_table(key, row[col], unit, sid, note, row[col + "_grade"])
                 cov[key] = sid
             else:
                 cov[key] = "-"
@@ -304,9 +518,46 @@ def main():
     for name, cas, missing in gaps:
         reasons = sorted({w for _, w in missing})
         doc.append(f"| {name} | {cas} | {', '.join(k for k, _ in missing)} | {'; '.join(reasons)} |")
+    pg = next(r for r in rows if r["name"] == "Propylene glycol")
+    pg_tc, pg_pc = float(pg["tc_K"]), float(pg["pc_Pa"])
+    r7_omega = {r["CAS (HYSYS)"]: r["Acentricity"] for r in csv.DictReader(
+        open(os.path.join(BATCH2, "raw", "batch2-R7-components.csv"), encoding="utf-8"))}
+    lit_omega = {r["cas"]: r for r in csv.DictReader(open(os.path.join(LIT, "acentric-factors.csv"), encoding="utf-8"))}
+    in_db = [r["name"] for r in csv.DictReader(open(os.path.join(LIT, "critical-constants.csv"), encoding="utf-8"))
+             if r["name"] in written]
+    doc += ["", "## Q12: literature critical constants (D76, D77)", "",
+            "From the owner's digests of 2026-11-15 (`data/literature/`; papers cited in data/SOURCES.toml, not stored): "
+            f"17 of the 18 Q12 gaps have Tc and Pc; {len(in_db)} are in the database (they also have an acentric factor "
+            "from a paper's vapour-pressure data, or Herrig's set for monoethanolamine). Waiting for an acentric factor "
+            "from a citable source: acetylene, methanethiol, ethanethiol, EG, DEG, TEG. No Estimated (Lee-Kesler) value "
+            "is shipped: the owner's ruling needs a cited class A normal boiling point, and none is available (acetylene "
+            "sublimes at 1 atm; Wikidata has none for TEG, and its values for the thiols, EG and DEG are taken from CRC "
+            "handbooks, which are paid sources). Diethanolamine: no critical constants. The literature values ship; "
+            "HYSYS's are test inputs only (owner's ruling).", "",
+            "| Compound | Tc, K | Pc, MPa | omega | Grade | Source | HYSYS (R7) Tc, K / Pc, MPa / omega |",
+            "|---|---|---|---|---|---|---|"]
+    for r in csv.DictReader(open(os.path.join(LIT, "critical-constants.csv"), encoding="utf-8")):
+        om = lit_omega.get(r["cas"], {}).get("omega", "none yet")
+        doc.append(f"| {r['name']} | {r['tc_K']} | {r['pc_MPa']} | {om} | {r['grade']} | {r['source_id']}, {r['where']} | "
+                   f"{r['hysys_tc_K']} / {r['hysys_pc_MPa']} / {r7_omega.get(r['cas'], '-')} |")
+    pg = next(r for r in rows if r["name"] == "Propylene glycol")
+    pg_tc, pg_pc = float(pg["tc_K"]), float(pg["pc_Pa"])
+    doc += ["", "Differences from HYSYS recorded by the owner's rulings (D76, D77): TEG Pc 1.419 (HYSYS) against 3.3 MPa; "
+            "MDEA Tc 677 against 741.9 K and acentric factor 0.997 against 0.628; sulfolane 818.6 K / 5.29 MPa against "
+            "855 K / 7.29 MPa; n-hexadecane Tc 6 K lower in HYSYS; n-eicosane Pc 8 % higher in HYSYS; ethylene glycol "
+            "18 K / 19 % lower in HYSYS; monoethanolamine Tc 612 against 671.4 K, Pc 4.45 against 8.125 MPa, acentric "
+            "factor 0.797 against 0.573; the alkane acentric factors are 0.005 to 0.047 higher in HYSYS (n-C16 the "
+            "largest).",
+            f"Propylene glycol (in the database from CoolProp, Eisenbach 2021: {pg_tc:.1f} K, {pg_pc / 1e6:.3f} MPa): HYSYS Tc "
+            f"625 K; measured 676.4 K, 5.941 MPa (VonNiederhausern et al. 2000, owner's digest); the database's Pc is "
+            f"{100 * (pg_pc / 5.941e6 - 1):.0f} % above the measurement, reported to the owner (D76).", ""]
+    doc += tiers(comp_dir, written, rows)
     with open(os.path.join(ROOT, "docs", "DATA_COVERAGE.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(doc) + "\n")
     print(f"{len(written)} compound files written, {len(gaps)} gaps; docs/DATA_COVERAGE.md")
+    worst = sorted(mw_changes, key=lambda c: -abs(c[2] / c[1] - 1))[:8]
+    for name, old, new, src in worst:
+        print(f"  molar mass {name}: {old:.6f} -> {new:.6f} ({1e6 * (new / old - 1):+.1f} ppm; was {src[:40]})")
     print("batch 2 owner exceptions (hf_ig_298_hysys, s_ig_datum_hysys; OWNER_EXCEPTIONS in datafile.rs):", batch2_names)
 
 

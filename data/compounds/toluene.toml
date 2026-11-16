@@ -6,11 +6,11 @@ aliases = []
 family = "aromatic"
 
 [molar_mass]
-value = 92.13842
+value = 92.141
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006)"
+note = "computed from the formula C7H8 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C7H8: Hf:TRC(4/98) w3510. Hitchcock,1975. Rudolph,1967."
 
 [tc]
 value = 591.7490789362913
@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006)"
 value = 383.74570148043654
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid Toluene (EOS Lemmon-JCED-2006); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298]
 value = 50170.0

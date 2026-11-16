@@ -310,6 +310,9 @@ difference of terms of size R or R T (H^r, S^r, Cp^r near the ideal-gas limit) i
 terms. Compounds are drawn from the database (44), compositions random, P log-uniform, seed 20261114. Result:
 closed forms 1.3e-14; first derivatives of F 2.7e-8, second 6.1e-8; derivatives at (T, P) 9.9e-7 (band 1e-6);
 Gibbs-Duhem 5.9e-13; symmetry 1.3e-12.
+*Amended 2026-11-16 (D83, owner's ruling):* the temperature differences of ln phi, v and H^r use Richardson
+extrapolation of central differences at ht and ht / 2. The limits are unchanged, and the rounding allowances
+scale by the combination's 3 / (2 h). Result: Cp^r against dH^r/dT 1.1e-9; ln phi and v derivatives 4.51e-7.
 
 **V020. Limits and consistency.** Tier: identity. THERMO-DESIGN section 12 items 1, 6, 7, 8, 11: closed-form Gibbs
 energy; ideal-gas limit at 1 Pa (`|Z - 1| < 1e-6`); pure-fluid limit of a mixture (1e-9); component-order
@@ -411,6 +414,17 @@ binary).
 - Both are within 0.005 K and 0.65 kPa of the critical point located by the PT flash alone (374.1536 K,
   9853.06 kPa; bisection of its phase count, resolution 1e-4 K, `pt.rs`).
 - Case file `V026-critical-point.json`. The comparison with published data for the binary (M3-9) stays open.
+*M3-9 (D79), 2026-11-15: the reference value is filled.*
+- `validation/reference/m39_critical_envelope.py` uses the Gibbs-form conditions in (T, P, x), with no engine code:
+  374.158166 K, 9853.707020 kPa.
+- Against it: the engine's Heidemann-Khalil differs by 3e-7 K and 0.03 Pa, and its envelope by 1.2e-5 K and
+  0.49 Pa. Case `V026-reference-critical-point.json`; tolerances 1e-6 relative in T and 1e-5 in P, the reference's
+  finite differences.
+- Bubble pressures at 250, 300 and 340 K and dew pressures at 300, 360 and 380 K (lower branch), by successive
+  substitution in the reference script, are matched by the engine's `flash_t_vf` to 1e-9 relative (cases
+  `V026-reference-*.json`).
+- The upper dew pressure at 380 K collapses to the trivial solution under successive substitution and is not used.
+- Published data for the binary: still to come (needs a paper).
 
 **V040. Phase envelopes of the V018, V023 and V025 fluids** (task M3-5, D74). Tier: identity. PR, the constants of
 section 2.
@@ -468,6 +482,21 @@ a grid covering vapour, liquid and two-phase states: compute `h` and `s` from th
 and `flash_ps(P, s)` must return the original temperature within 1e-6 K and phase fractions within 1e-8.
 Pure propane at `P_sat(300 K)` with `h` set at vapour fractions 0, 0.25, 0.5, 0.75, 1: temperature 300.000000 K
 and the vapour fraction returned within 1e-8 (the pure-fluid enthalpy jump).
+
+**V041. TV and UV round trips** (task M3-10, D85). Tier: identity. For the fluids of V027 (V023, V025, the lean
+gas of V018) and pure propane, on V027's grid (9 temperatures, 5 pressures): from the PT flash take the overall
+molar volume `v` (the equation of state's, with the volume shift) and internal energy `u`; then `flash_tv(T, v)`
+and `flash_uv(u, v)` must return T and P within 1e-8 relative, the same number of phases and the vapour fraction
+within 1e-8. Pure propane at 300 K with `v` between the saturated volumes at vapour fractions 0, 0.1, 0.5, 0.9, 1:
+P_sat(300 K) and the lever-rule vapour fraction (TV, 1e-12), 300 K, P_sat and the vapour fraction (UV, 1e-8).
+Random states (fixed seed 20261116): 100 in CI, 2 to 6 compounds of the PT random test's pool without CO2 and
+H2S, 200 to 600 K, 1e4 to 2e7 Pa. Independent reference: methane at 600 K and V = R T / 1 kPa returns 1 kPa within
+1e-4 (the ideal-gas limit).
+
+*M3-10 (D85), 2026-11-16:* passes. Grid: worst dT/T 5.8e-12, dP/P 2.0e-9 (compressed liquid propane), vapour
+fraction 4.7e-11. 100 random states (22 two-phase): 3.5e-12, 5.1e-9, 3.3e-10; 1000 by hand (285 two-phase):
+4.9e-12, 1.0e-9, 8.7e-11. Rust tests in `crates/flash/tests/tv.rs`; no case files yet (no `flash.tv` or
+`flash.uv` target in fs-validate).
 
 **V028. Joule-Thomson valve** (Flowstead benchmark 05): the lean gas of V018 from 313.15 K, 7.0 MPa to 2.0 MPa.
 Identity (blocking): outlet molar enthalpy equals inlet within 1e-6 J/mol; molar flow conserved to 1e-12 relative.
@@ -587,7 +616,7 @@ temperature and method HYSYS uses for this field.
 | Case | What is needed | From |
 |---|---|---|
 | V006 (b) entropy, V034, V036 | HYSYS's entropy datum and water alpha function, derived from batch 1 | task H-1 |
-| V026 | critical point of methane / n-butane 0.5 / 0.5 from the reference script and from published data | task M3-9 |
+| V026 | critical point of methane / n-butane 0.5 / 0.5 from published data (the reference script's value is filled, D79) | a published critical locus for the binary (owner's library) |
 
 Any HYSYS value the owner reports becomes a permanent blocking check, recorded in section 8 with its date and
 case. Default tolerance: one unit in the last digit HYSYS displayed.
@@ -1121,5 +1150,30 @@ others (D66).
   prints it.
 - **Hydrogen and helium in R8** (8.9, D66 finding 1): HYSYS's modified Tc, Pc for H2, He is the likely cause.
   This stays a hypothesis, reported and not asserted, until the candidate open source (Chueh and Prausnitz,
-  I&EC Fundam. 6 (1967) 492) is checked.
+  I&EC Fundam. 6 (1967) 492) is checked. *Closed (D75):* Gunn, Chueh and Prausnitz (1966) reproduce it; V038's
+  hydrogen and helium points are asserted (8.12).
+
+### 8.12 Owner's digest of 2026-11-15: test data from the papers (D63 addendum, D75, D76)
+
+| Test | Reference | Tolerance and reason | Result |
+|---|---|---|---|
+| `kij_papers::gao_1992_table_1` | Gao et al. 1992, Table 1, eq.8 column, 35 systems | 0.001: the paper rounds to 4 decimals and used Reid, Prausnitz and Sherwood (1977) constants; a Zc difference of 0.005 moves k by 0.0007 | all pass; worst +0.00072 (methane / n-heptane) |
+| `kij_papers::nishiumi_1988_tables_1_to_8` | Nishiumi et al. 1988, Tables 1 to 8, 150 systems, from the paper's r and dw | 0.002 (groups other than 4); 0.01 for group 4, which is less exact; methane-ethane asserted at 0.994 (printed 0.944, a misprint) | all pass; worst 0.0013 and 0.0090 |
+| `kij::chueh_prausnitz_n1_within_0_05_percent` | R9, 66 hydrocarbon pairs | 0.05 % relative; the two near-identical pairs under 1e-7 absolute | 64 + 2 |
+| V038 run 1, hydrogen and helium | R8 subset, HYSYS's constants | the R8 rules (display precision) | 91 blocking checks each, all pass with the quantum-gas constants; 4 fail each with plain PR |
+| `quantum::hydrogen_residual_enthalpy_sign` | HYSYS's -0.11 J/mol at 25 C, 104 kPa (owner's R8 analysis) | 0.01 J/mol | -0.1118 (plain PR +0.4187) |
+| `q12_compounds::saturation_at_tr_0_7_against_the_papers` | each paper's vapour-pressure equation | data: 1e-5 against Pc 10^-(1+omega); model: PR within 5 % (its own error grows with omega) | MDEA +2.68 %, sulfolane +1.13 %, CS2 -0.10 % |
+| `data/tools/test_q12_omega.py` | the papers' printed points and omega | the papers' rounding | MDEA 0.62836, sulfolane 0.52344, CS2 0.11732 |
+| `amine_density::transcription_is_consistent` | Scholz and Span 2021, 260 rows | rounding of the three printed values | all consistent |
+| `amine_density::costald_against_scholz_span_2021` | the same, 293 to 423 K, 5 to 90 MPa | 2 % (COSTALD for polar liquids, Thomson et al. 1982: 2.6 %) | ignored, with its reason: MEA and DEA have no critical constants yet |
+
+### 8.13 Owner's digest v2 (2026-11-15; D77)
+
+| Test | Reference | Tolerance and reason | Result |
+|---|---|---|---|
+| `test_q12_omega.py` (8 checks) | the papers' printed points and omegas; the database's reference-EOS omega for the method check | the papers' rounding; 0.001 for the method check | all pass |
+| `q12_compounds::acentric_factors_of_digest_v2` | each paper's equation, coded again in Rust | 1e-5 (stored to 6 decimals); 0.001 against the plain Antoine extrapolation | all pass; MCP 0.00031, MCH 0.00038 |
+| `amine_density::monoethanolamine_against_scholz_span_2021` | Scholz and Span 2021, 140 points | reported, pinned at the measured size | mean +3.73 %, worst +5.35 % (PR volume: no COSTALD constants for MEA) |
+| `amine_density::diethanolamine_against_scholz_span_2021` | the same, 120 points | 2 % | ignored: DEA has no critical constants |
+| V020 pure-fluid limit (amended, THERMO-DESIGN 12 item 7) | the pure component | 1e-9, after linear extrapolation of the 1e-13 and 2e-13 traces | 6.4e-15 |
 

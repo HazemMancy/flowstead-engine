@@ -1,0 +1,85 @@
+{
+  "id": "V026",
+  "part": "critical point against the reference script",
+  "title": "Methane / n-butane 0.5 / 0.5, k_ij 0.0133, PR: the critical point by the reference script's Gibbs-form conditions against the engine's envelope and Heidemann-Khalil",
+  "milestone": 3,
+  "target": "flash.envelope",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": [
+        [
+          0,
+          1,
+          0.0133
+        ]
+      ]
+    },
+    "components": [
+      {
+        "name": "Methane",
+        "tc": 190.564,
+        "pc": 4599200.0,
+        "omega": 0.01142,
+        "molarMass": 16.0428
+      },
+      {
+        "name": "N-butane",
+        "tc": 425.125,
+        "pc": 3796000.0,
+        "omega": 0.201,
+        "molarMass": 58.1222
+      }
+    ],
+    "composition": [
+      0.5,
+      0.5
+    ]
+  },
+  "checks": [
+    {
+      "path": "hk.t",
+      "expected": 374.15816593523647,
+      "tol": {
+        "rel": 1e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/m39_critical_envelope.py (task M3-9; Gibbs-form critical conditions, successive substitution)",
+      "tolReason": "two formulations of the same criticality conditions; the reference's finite differences limit it to about 1e-7"
+    },
+    {
+      "path": "hk.p",
+      "expected": 9853707.019856589,
+      "tol": {
+        "rel": 1e-05
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/m39_critical_envelope.py (task M3-9; Gibbs-form critical conditions, successive substitution)",
+      "tolReason": "as above (the pressure is more sensitive)"
+    },
+    {
+      "path": "critical.t",
+      "expected": 374.15816593523647,
+      "tol": {
+        "rel": 1e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/m39_critical_envelope.py (task M3-9; Gibbs-form critical conditions, successive substitution)",
+      "tolReason": "the envelope's interpolated critical point, as above"
+    },
+    {
+      "path": "critical.p",
+      "expected": 9853707.019856589,
+      "tol": {
+        "rel": 1e-05
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "validation/reference/m39_critical_envelope.py (task M3-9; Gibbs-form critical conditions, successive substitution)",
+      "tolReason": "as above"
+    }
+  ]
+}

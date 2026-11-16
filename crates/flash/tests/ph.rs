@@ -240,3 +240,34 @@ fn water_alpha_jump() {
     assert!((e.flash.t - 500.0).abs() < 1e-6 && e.alternative.is_none());
     assert!(!e.flash.notes.iter().any(|n| n.contains("water alpha")));
 }
+
+/// D81: a PH or PS flash with an incomplete compound (MEA, no ideal-gas Cp) is refused before any iteration, with
+/// a message naming the compound and the missing property. Its TP flash is still allowed.
+#[test]
+fn incomplete_compound_refused_by_ph_and_ps() {
+    let pkg = package(&["Water", "MEA"], &[]);
+    let z = [0.9, 0.1];
+    let o = EnergyFlashOptions::default();
+    for r in [
+        flash_ph(&pkg, 1.0e5, -2.5e5, &z, &o),
+        flash_ps(&pkg, 1.0e5, -50.0, &z, &o),
+    ] {
+        let e = r.unwrap_err();
+        assert_eq!(
+            e,
+            FlashError::IncompleteCompound {
+                compound: "Monoethanolamine".into(),
+                property: "ideal-gas heat capacity"
+            }
+        );
+        let text = e.to_string();
+        assert!(
+            text.starts_with("Monoethanolamine has no ideal-gas heat capacity in the database (incomplete compound"),
+            "{text}"
+        );
+    }
+    assert!(flash_pt(&pkg.eos, 350.0, 1.0e5, &z, &FlashOptions::default()).is_ok());
+    // A zero fraction of the incomplete compound is not refused by the tier check.
+    let r = flash_ph(&pkg, 1.0e5, -2.5e5, &[1.0, 0.0], &o);
+    assert!(!matches!(r, Err(FlashError::IncompleteCompound { .. })), "{r:?}");
+}

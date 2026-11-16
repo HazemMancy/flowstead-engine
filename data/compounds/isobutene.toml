@@ -6,11 +6,11 @@ aliases = ["isobutylene"]
 family = "olefin"
 
 [molar_mass]
-value = 56.10631999999999
+value = 56.108
 unit = "kg/kmol"
-source = "coolprop"
+source = "ciaaw-2024"
 grade = "verified"
-note = "CoolProp 8.0.0, fluid IsoButene (EOS Lemmon-FPE-2005)"
+note = "computed from the formula C4H8 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C4H8,isobutene: TRC(4/88) tuvw2600."
 
 [tc]
 value = 418.08980215358235
@@ -44,8 +44,8 @@ note = "CoolProp 8.0.0, fluid IsoButene (EOS Lemmon-FPE-2005)"
 value = 266.1457546797182
 unit = "K"
 source = "coolprop"
-grade = "verified"
-note = "CoolProp 8.0.0, fluid IsoButene (EOS Lemmon-FPE-2005)"
+grade = "single source"
+note = "CoolProp 8.0.0, fluid IsoButene (EOS Lemmon-FPE-2005); graded: reference equation (CoolProp 8.0.0), no cited paper or NIST SRD value to cross-check (Wikidata is not a confirming source, D81)"
 
 [hf_ig_298]
 value = -17100.0

@@ -137,7 +137,8 @@ fn boiling_point_solved_from_molar_mass() {
             0,
         )
         .unwrap();
-        assert!((fwd.properties.molecular_weight / 142.28168 - 1.0).abs() < 1e-10);
+        let mw = Database::builtin().find("n-decane").unwrap().molar_mass.value * 1e3;
+        assert!((fwd.properties.molecular_weight / mw - 1.0).abs() < 1e-10);
         assert!(
             c.properties
                 .estimated

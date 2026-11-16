@@ -234,6 +234,17 @@ fn flash_energy(
             value: target,
         });
     }
+    // Incomplete compounds (D81): refused before any iteration, naming the compound and the missing property.
+    for (c, &zi) in pkg.set.iter().zip(z) {
+        if zi > 0.0
+            && let Some(property) = c.missing_energy_property()
+        {
+            return Err(FlashError::IncompleteCompound {
+                compound: c.name.to_string(),
+                property,
+            });
+        }
+    }
     let t0 = o.t_guess.unwrap_or(298.15).clamp(T_MIN, T_MAX);
     let mut sv = Solver {
         pkg,

@@ -48,6 +48,30 @@ fn push_unique(notes: &mut Vec<String>, more: &[String]) {
 /// order). A single phase is labelled by the package's own convention (rules 1 and 2 of THERMO-DESIGN 4.5); two
 /// phases keep the labels the flash gave them (rule 3). Each phase is evaluated on the root the flash used.
 pub fn stream_props(pkg: &CubicPackage, r: &PtFlash) -> Result<StreamProps, FlashError> {
+    props_of(pkg, r, true)
+}
+
+/// As [`stream_props`] for a stream with a compound of the incomplete tier (D81 ruling B): the same phases,
+/// fractions, compositions, Z and densities, but every energy quantity of the phases and the overall (h, s, cp
+/// and what follows from cp) is NaN and must not be reported. [`incomplete_present`] gives the reason.
+pub fn stream_props_without_energy(pkg: &CubicPackage, r: &PtFlash) -> Result<StreamProps, FlashError> {
+    props_of(pkg, r, false)
+}
+
+/// The first compound present in the flash result whose energy data are incomplete (D81), as the error an
+/// energy calculation would give.
+pub fn incomplete_present(pkg: &CubicPackage, r: &PtFlash) -> Option<FlashError> {
+    pkg.set.iter().enumerate().find_map(|(i, c)| {
+        let present = r.phases.iter().any(|ph| ph.x.get(i).is_some_and(|&x| x > 0.0));
+        let property = c.missing_energy_property()?;
+        present.then(|| FlashError::IncompleteCompound {
+            compound: c.name.to_string(),
+            property,
+        })
+    })
+}
+
+fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps, FlashError> {
     let n = pkg.set.len();
     if r.phases.is_empty() || r.phases.iter().any(|ph| ph.x.len() != n) {
         return Err(FlashError::InvalidInput {
@@ -59,14 +83,20 @@ pub fn stream_props(pkg: &CubicPackage, r: &PtFlash) -> Result<StreamProps, Flas
     let mut props = Vec::with_capacity(r.phases.len());
     for ph in &r.phases {
         let pp = if r.phases.len() == 1 {
-            let pp = pkg.phase_props(t, p, &ph.x, ph.eval.root)?;
+            let pp = if energy {
+                pkg.phase_props(t, p, &ph.x, ph.eval.root)?
+            } else {
+                pkg.phase_props_without_energy(t, p, &ph.x, ph.eval.root, None, None)?
+            };
             if pp.label == PhaseLabel::Liquid && pkg.needs_bubble_pressure() {
-                single_liquid(pkg, t, p, &ph.x, ph.eval.root, pp)?
+                single_liquid(pkg, t, p, &ph.x, ph.eval.root, pp, energy)?
             } else {
                 pp
             }
-        } else {
+        } else if energy {
             pkg.phase_props_as(t, p, &ph.x, ph.eval.root, ph.label)?
+        } else {
+            pkg.phase_props_without_energy(t, p, &ph.x, ph.eval.root, Some(ph.label), None)?
         };
         props.push(pp);
     }
@@ -109,9 +139,11 @@ fn single_liquid(
     x: &[f64],
     root: fs_thermo::RootChoice,
     pp: PhaseProps,
+    energy: bool,
 ) -> Result<PhaseProps, FlashError> {
     match crate::flash_t_vf(&pkg.eos, t, 0.0, x, &crate::SaturationOptions::default()) {
-        Ok(b) => Ok(pkg.phase_props_bubble(t, p, x, root, b.primary.p)?),
+        Ok(b) if energy => Ok(pkg.phase_props_bubble(t, p, x, root, b.primary.p)?),
+        Ok(b) => Ok(pkg.phase_props_without_energy(t, p, x, root, None, Some(b.primary.p))?),
         Err(e) => {
             let mut pp = pp;
             pp.notes.push(format!("bubble pressure of the liquid not found ({e})"));

@@ -15,8 +15,8 @@ pub mod model;
 pub mod phase;
 
 pub use cubic::{
-    CubicConstants, CubicEos, CubicState, EosConfig, EosFamily, KijMatrix, Mixture, PR78_OMEGA_SWITCH, RootChoice,
-    WaterAlpha,
+    CubicConstants, CubicEos, CubicState, EosConfig, EosFamily, KijMatrix, Mixture, PR78_OMEGA_SWITCH, QuantumGas,
+    RootChoice, WaterAlpha, quantum_gas,
 };
 pub use density::{CostaldConstants, LiquidDensityMethod, RackettConstants, ShiftMethod, VolumeShift};
 pub use helmholtz::{Helmholtz, PhaseDerivs, PressureEval};
@@ -34,6 +34,9 @@ pub enum ThermoError {
     InvalidInput { what: &'static str, value: f64 },
     /// A compound lacks data the requested calculation needs.
     MissingData { compound: String, property: &'static str },
+    /// The literature reference set was asked for, and the compound has only the HYSYS value (an owner
+    /// exception allowed on the default HYSYS-parity basis only; D27, D66, D81 ruling A).
+    MissingLiterature { compound: String, property: &'static str },
     /// The cubic has no root above B at this state (THERMO-DESIGN 1.5; not expected for A, B > 0).
     NoRoot { t: f64, p: f64 },
 }
@@ -43,6 +46,11 @@ impl fmt::Display for ThermoError {
         match self {
             Self::InvalidInput { what, value } => write!(f, "invalid {what}: {value}"),
             Self::MissingData { compound, property } => write!(f, "{compound} has no {property} in the database"),
+            Self::MissingLiterature { compound, property } => write!(
+                f,
+                "{compound} has no class A {property} in the database for the literature reference set; \
+                 available on the default (HYSYS-parity) basis"
+            ),
             Self::NoRoot { t, p } => write!(f, "the equation of state has no volume root at {t} K, {p} Pa"),
         }
     }

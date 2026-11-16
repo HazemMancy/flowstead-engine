@@ -204,6 +204,40 @@ pub struct Compound {
     pub vapour_pressure: Option<Sourced<VapourPressure>>,
 }
 
+/// Whether a compound has every property an energy calculation needs (owner's ruling, D81).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tier {
+    /// Ideal-gas heat capacity, heat of formation and entropy are all present.
+    Complete,
+    /// TP flashes and VLE only. Enthalpy, entropy, PH, PS and energy balances are refused, naming the compound and
+    /// the missing property. Not offered in the app's component picker.
+    Incomplete { missing: &'static str },
+}
+
+impl Compound {
+    /// The first property an energy calculation needs that this compound lacks, if any: the ideal-gas heat
+    /// capacity, then a heat of formation, then a 298.15 K entropy (either reference set; D27, D31). Never a
+    /// default in its place.
+    pub fn missing_energy_property(&self) -> Option<&'static str> {
+        if self.cp_ig.is_none() {
+            Some("ideal-gas heat capacity")
+        } else if self.hf_ig_298.is_none() && self.hf_ig_298_hysys.is_none() {
+            Some("ideal-gas heat of formation")
+        } else if self.s_ig_298.is_none() && self.s_ig_datum_hysys.is_none() {
+            Some("ideal-gas entropy at 298.15 K")
+        } else {
+            None
+        }
+    }
+
+    pub fn tier(&self) -> Tier {
+        match self.missing_energy_property() {
+            Some(missing) => Tier::Incomplete { missing },
+            None => Tier::Complete,
+        }
+    }
+}
+
 mod cp;
 mod hypo;
 mod pedersen;
@@ -251,6 +285,11 @@ impl Database {
 
     pub fn compounds(&self) -> &'static [Compound] {
         self.compounds
+    }
+
+    /// The compounds the app's component picker offers: the complete tier only (D81).
+    pub fn picker(&self) -> impl Iterator<Item = &'static Compound> {
+        self.compounds.iter().filter(|c| c.tier() == Tier::Complete)
     }
 
     pub fn sources(&self) -> &'static [Source] {
@@ -393,7 +432,9 @@ mod tests {
         let close = |a: f64, b: f64| (a - b).abs() <= 1e-6 * b.abs();
         let m = db.find("methane").unwrap();
         assert_eq!(m.name, "Methane");
-        assert!(close(m.molar_mass.value, 16.0428e-3), "{}", m.molar_mass.value);
+        // From the formula CH4 with the CIAAW 2024 abridged standard atomic weights (D78): 12.011 + 4 x 1.0080.
+        assert!(close(m.molar_mass.value, 16.043e-3), "{}", m.molar_mass.value);
+        assert_eq!(m.molar_mass.source, "ciaaw-2024");
         assert!(close(m.pc.value, 4.5992e6), "{}", m.pc.value);
         assert_eq!(m.tc.source, "coolprop");
         assert_eq!(m.hf_ig_298.unwrap().source, "nasa-glenn-thermo-inp");
@@ -493,5 +534,43 @@ mod tests {
             ComponentSet::from_names(db, &["Methane", "CH4"]),
             Err(ComponentError::Duplicate { name: "CH4".into() })
         );
+    }
+
+    /// D81: the incomplete tier is exactly the nine compounds without an ideal-gas Cp, and the picker leaves them
+    /// out.
+    #[test]
+    fn incomplete_tier_and_picker() {
+        let db = Database::builtin();
+        let mut names: Vec<&str> = db
+            .compounds()
+            .iter()
+            .filter(|c| c.tier() != Tier::Complete)
+            .map(|c| &*c.name)
+            .collect();
+        names.sort_unstable();
+        assert_eq!(
+            names,
+            [
+                "Methyl diethanolamine",
+                "Methylcyclohexane",
+                "Methylcyclopentane",
+                "Monoethanolamine",
+                "N-eicosane",
+                "N-hexadecane",
+                "N-tetradecane",
+                "N-tridecane",
+                "Sulfolane",
+            ]
+        );
+        let mea = db.find("MEA").unwrap();
+        assert_eq!(
+            mea.tier(),
+            Tier::Incomplete {
+                missing: "ideal-gas heat capacity"
+            }
+        );
+        assert_eq!(db.picker().count(), db.compounds().len() - 9);
+        assert!(db.picker().all(|c| c.missing_energy_property().is_none()));
+        assert!(db.picker().any(|c| c.name == "Methane"));
     }
 }

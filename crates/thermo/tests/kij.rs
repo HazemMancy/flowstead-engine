@@ -196,3 +196,27 @@ fn database_table_against_r9_information() {
         worst_hc.0, worst_hc.1
     );
 }
+
+/// D63 wording (owner, 2026-11-15): with n = 1, every R9 hydrocarbon pair is within 0.05 % except two near-identical
+/// pairs whose k_ij is tiny (i-butane / n-butane, i-pentane / n-pentane), and those differ by less than 1e-7
+/// absolute. Counted on the 66 pairs of the 12 hydrocarbons (methane included).
+#[test]
+fn chueh_prausnitz_n1_within_0_05_percent() {
+    let (k, vc, names) = r9();
+    let hc = &names[4..];
+    let (mut within, mut outside) = (0, Vec::new());
+    for (a, x) in hc.iter().enumerate() {
+        for y in &hc[a + 1..] {
+            let ours = chueh_prausnitz(vc[x], vc[y], 1.0);
+            let theirs = k[&(x.clone(), y.clone())];
+            if (ours - theirs).abs() <= 5e-4 * theirs.abs() {
+                within += 1;
+            } else {
+                assert!((ours - theirs).abs() < 1e-7, "{x}-{y}: {ours} against {theirs}");
+                outside.push(format!("{x}-{y}"));
+            }
+        }
+    }
+    assert_eq!((within, outside.len()), (64, 2), "{outside:?}");
+    assert_eq!(outside, ["i-Butane-n-Butane", "i-Pentane-n-Pentane"]);
+}

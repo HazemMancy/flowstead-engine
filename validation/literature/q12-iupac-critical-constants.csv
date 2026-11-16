@@ -1,0 +1,19 @@
+compound,CAS,source,table/page,M [g/mol],Tc [K],u(Tc) [K],Pc [MPa],u(Pc) [MPa],rho_c [g/cm3],u(rho_c),Vc [cm3/mol],Zc,HYSYS Tc [K] (R7),HYSYS Pc [MPa] (R7),note
+n-tridecane,629-50-5,"Ambrose & Tsonopoulos, J. Chem. Eng. Data 40 (1995) 531-546 (IUPAC Part 2)",Table 1 p.532,184.365,675,1,1.68,0.1,0.224,0.01,823,0.246,675.80,1.724,
+n-tetradecane,629-59-4,same,Table 1 p.532,198.392,693,2,1.57,0.2,0.222,0.02,894,0.244,694.00,1.620,
+n-hexadecane,544-76-3,same,Table 1 p.532,226.446,723,2,1.40,0.2,0.219,0.02,1034,0.241,717.00,1.421,HYSYS Tc 6 K lower
+n-eicosane,112-95-8,same,Table 1 p.532,282.553,768,8,1.07,0.2,,,,,768.00,1.160,no recommended rho_c/Vc; HYSYS Pc 8 % higher
+"buta-1,3-diene",106-99-0,"Tsonopoulos & Ambrose, J. Chem. Eng. Data 41 (1996) 645-656 (Part 6)",Table 1 p.646,54.09164,425,1,4.32,0.10,0.245,0.010,221,0.270,425.00,4.327,
+ethyne (acetylene),74-86-2,same,Table 1 p.646,26.03788,308.3,0.1,6.138,0.010,0.232,0.004,112.2,0.2687,308.32,6.139,
+methylcyclopentane,96-37-7,"Daubert, J. Chem. Eng. Data 41 (1996) 365-372 (Part 5)",Table 1 p.366,84.161,532.7,0.2,3.79,0.04,0.264,0.004,318,0.272,532.70,3.790,
+methylcyclohexane,108-87-2,same,Table 1 p.366,98.188,572.1,0.2,3.48,0.02,0.266,0.002,369,0.270,572.10,3.475,
+"1,2-ethanediol (EG)",107-21-1,"Kudchadker, Ambrose & Tsonopoulos, J. Chem. Eng. Data 46 (2001) 457-479 (Part 7)",Table 1 p.458,62.068,720,10,8,2,,,,,702.00,6.515,Pc uncertain +/-2 MPa; HYSYS differs 18 K / 19 %
+"3-oxa-1,5-pentanediol (DEG)",111-46-6,same,Table 1 p.458,106.122,750,15,4.7,1,,,,,744.60,4.600,
+"3,6-dioxa-1,8-octanediol (TEG)",112-27-6,same,Table 1 p.458,150.175,780,30,3.3,1,,,,,727.00,1.419,very uncertain (+/-30 K, +/-1 MPa); HYSYS Pc 57 % lower
+methanethiol,74-93-1,"Tsonopoulos & Ambrose, J. Chem. Eng. Data 46 (2001) 480-485 (Part 8)",Table 1 p.481,48.10876,470,2,7.23,0.20,0.327,0.010,147,0.272,470.00,7.235,
+ethanethiol,75-08-1,same,Table 1 p.481,62.13564,499,2,5.49,0.20,0.300,0.010,207,0.274,499.00,5.492,
+"1,2-propanediol (PG, already in DB)",57-55-6,Kudchadker 2001,Table 1 p.458,76.095,676,1,5.9,0.1,,,,,625.00,6.070,cross-check only: HYSYS Tc 51 K lower than measured 676.4
+N-methyldiethanolamine (MDEA),105-59-9,"VonNiederhausern, Wilson & Giles, J. Chem. Eng. Data 51 (2006) 1990-1995",Table 2 Section A p.1991,119.163 (formula; paper gives none),741.9,2,4.16,0.08 (2 %),,,,,677.00,3.700,"measured (flow method); omega 0.6284 from the paper's vapour-pressure correlation (Table 7); HYSYS Tc 65 K lower, omega 0.997"
+sulfolane,126-33-0,"Steele, Chirico, Knipmeyer & Nguyen, J. Chem. Eng. Data 42 (1997) 1021-1036",Table 5 p.1028,120.17 (formula),855,ESTIMATED,7.290,ESTIMATED,0.360,,,,818.59,5.290,"Tc estimated (decomposes), pc from Waring's criterion; omega 0.5234 and Wagner eq. 2 from the same fit; VonNiederhausern 2006 extrapolates Tc 868.2 +/-10 K (pc 6.06 MPa estimated)"
+carbon disulfide (CS2),75-15-0,"Seshadri, Viswanath & Kuloor, J. Indian Inst. Sci. 50(4) (1968) 295-, selected values",Table I p.296,76.142 (as printed),552.16,,7.903 (78.0 atm),,0.44,,173.05 (from d_c),,552.00,7.903,"selected from Fischer & Reichel 1943 (Tc) and Hannay 1882 (pc); omega 0.1173 from the paper's eq. 1; HYSYS uses the same Tc, pc (78.0 atm exactly)"
+monoethanolamine (MEA),141-43-5,"Herrig, Dissertation, Ruhr-Universitat Bochum 2018 (open access); Tc measured by Teja & Rosenthal, DIPPR Data Series 1 (1991) 96",Table 5.6 p.102,61.0831,671.4,,8.125 (EOS),,0.32924 (5.39 mol/dm3; EOS),,185.5 (EOS),0.2700,612.00,4.450,"pc, rho_c and omega 0.573 are from Herrig's EOS (one consistent set); EOS coded and checked; HYSYS Tc 59 K lower, pc 45 % lower, omega 0.797"
