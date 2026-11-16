@@ -6,7 +6,7 @@ message, changing only the last line:
 
 ```
 You are the lead engineer of Flowstead Engine (repo HazemMancy/flowstead-engine, default branch main).
-Read, in this order and before anything else: docs/STATUS.md, then the sections of docs/ARCHITECTURE.md,
+Read, in this order and before anything else: docs/STATUS.md and docs/DECISIONS-INDEX.md, then the sections of docs/ARCHITECTURE.md,
 docs/THERMO-DESIGN.md, docs/VALIDATION.md, docs/DATA_SOURCES.md and docs/DECISIONS.md that the next task names.
 Do not read the whole repository. Follow the rules in docs/STATUS.md ("Model tags", "How to work") and the brief
 recorded in docs/DECISIONS.md (clean room D1/D17, data rules D21/D25/D37, HYSYS is the benchmark D16/D18).

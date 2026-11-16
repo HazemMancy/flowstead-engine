@@ -111,3 +111,28 @@ fn heater_and_valve_refused() {
         assert_ne!(r["status"], "converged");
     }
 }
+
+/// D91 (L2): water / sulfolane 0.9 / 0.1 at 300 K, 10 bar splits into two dense phases (k_ij 0, D88). Both are
+/// reported as liquids: liquid1 the sulfolane-rich one, liquid2 the aqueous one; vapourFraction 0; every phase's
+/// fraction reported, summing to 1.
+#[test]
+fn two_liquids_keyed_liquid1_and_liquid2() {
+    let fs = json!({
+        "propertyPackage": "Peng-Robinson (PR)",
+        "compounds": ["Water", "Sulfolane"],
+        "objects": [{ "id": "s", "type": "material_stream",
+            "specs": { "temperature": { "si": 300.0 }, "pressure": { "si": 1.0e6 } },
+            "composition": { "Water": 0.9, "Sulfolane": 0.1 } }],
+        "connections": []
+    });
+    let r = solve(&fs);
+    let st = &r["objects"]["s"];
+    assert_eq!(st["status"], "solved", "{st}");
+    assert_eq!(st["properties"]["vapourFraction"], 0.0);
+    let ph = &st["phases"];
+    assert!(ph.get("vapour").is_none(), "{ph}");
+    let w = |k: &str| ph[k]["composition"]["Water"].as_f64().unwrap();
+    assert!(w("liquid2") > 0.5 && w("liquid1") < w("liquid2"), "{ph}");
+    let f = |k: &str| ph[k]["properties"]["phaseMoleFraction"].as_f64().unwrap();
+    assert!((f("liquid1") + f("liquid2") - 1.0).abs() < 1e-12);
+}

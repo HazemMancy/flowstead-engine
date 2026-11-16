@@ -2612,3 +2612,65 @@ thermodynamically inconsistent. Not in M4-1. No brine now.
 
 **Determinism:** V042 adds outputs, so `validation/determinism.hash` is rewritten (D87's rule): native Windows and
 wasm32 under wasmtime agree on the new value.
+
+## D91. M4-0 step 2: phase labels by the phase identification parameter, L2 (owner's ruling, 2026-11-16; built by [Opus]; closes D88's labelling question)
+
+**Ruling (L2):** every phase, in one-, two- and three-phase results, is labelled on its own by THERMO-DESIGN 4.5
+rules 1 and 2.
+- Liquid-like phases are liquid1 (hydrocarbon-rich) and liquid2 (aqueous: water mole fraction above 0.5, else the
+  denser).
+- At most one vapour. Of two vapour-like phases the denser becomes liquid1, with a note naming both densities.
+- vapourFraction is the vapour phase's fraction, 0 for a liquid-liquid split, and every phase's fraction is
+  reported.
+- Every V-case and benchmark is rerun before shipping: labels may change, numbers may not.
+
+**Built for the two-phase results that exist now:**
+- `fs_flash::stream_props` (and the energy-free path) gives each phase of a multi-phase result the label of
+  `phase_label_with` at its own composition and the root the flash used. When it differs from the flash's, a note
+  says so: "phase k of the flash (Vapour by the larger Z) is reported as Liquid by the phase identification
+  parameter (D91)". The two-vapour rule adds "two vapour-like phases: labelled by density, vapour ... kg/m3 and
+  liquid ... kg/m3".
+- `solve` keys the liquids: liquid2 is the aqueous one, liquid1 the other.
+- The D88 warning now reads "...two dense phases; labelled by the phase identification parameter, D88, D91".
+- **The flash itself is unchanged:** `flash_pt` keeps its internal split (8.2 step 6, the larger Z as vapour), which
+  K-values, warm starts and the energy and volume flashes use. So does each phase's property set: Z reported, and
+  the liquid density method (COSTALD) applied to the phase the flash called liquid. That is why no number moves.
+  **For the owner:** should a relabelled phase also get the properties of its new label (COSTALD density, Z not
+  reported)? That would move numbers for those phases only.
+
+**Rerun (every V-case, every benchmark, every test):**
+- Validation: 208 cases, report unchanged, determinism hash unchanged (8f8d346d1f3b7f9a). It covers every output's
+  key and bits, so no `flash.stream` output was relabelled and no number moved.
+- Phases relabelled, listed by instrumenting the label code over the whole validation run and every fs-api and
+  fs-flash test:
+  - **none** in any validation case;
+  - **none** in benchmarks 01, 02, 03 and 05, so their outputs are unchanged;
+  - only the water / sulfolane 0.9 / 0.1 splits of the D88 test, at 300 K, 10 bar (1309.9 kg/m3 phase) and at
+    330 K, 1 bar (1181.7 kg/m3): "vapour" to liquid, as intended.
+- The two-vapour-like case occurs nowhere in the cases and tests.
+- **No number moved.**
+
+**Tests:**
+- `water_pair_split_warned` now asserts both reported labels are liquid, with the note.
+- `two_liquids_keyed_liquid1_and_liquid2` (`crates/api/tests/incomplete.rs`): vapourFraction 0, no vapour key, and
+  liquid2 has a water fraction above 0.5 and above liquid1's. The fractions sum to 1.
+
+The three-phase flash (M4-1) uses the same rule.
+
+## D92. DECISIONS-INDEX.md; Graphify under review (owner's ruling, 2026-11-16; [Opus])
+
+- `docs/DECISIONS-INDEX.md`: one line per D-number with its title and line in DECISIONS.md, written by
+  `tools/decisions_index.py`. It is regenerated whenever a D-entry is added. Sessions read the index, then
+  DECISIONS.md by section (about 9.5 KB against 214 KB).
+- **Graphify** (github.com/safishamsi/graphify, now Graphify-Labs/graphify, Apache-2.0): under review, not
+  installed.
+  - The README names the official PyPI package `graphifyy` (double y) and says other `graphify*` packages are not
+    affiliated. PyPI's `graphifyy` record links to github.com/Graphify-Labs/graphify. Latest 0.9.111 (2026-11-15).
+  - **Proposed pin: 0.9.100** (2026-11-01, wheel sha256 64c5ed6f2dcc8c28b6a96c87023851c1644c16f55a87f45dbc9127119eb6e769),
+    the newest release at least 14 days old.
+  - The README says code is parsed locally with tree-sitter (no model, nothing leaves the machine). A "semantic
+    pass" over docs, PDFs and media uses the assistant's model or a configured API key. Its default output folder
+    is `graphify-out/`.
+  - `graphify install --project` writes hooks into the project's `.claude/` files, and the plain install writes
+    them user-wide. Neither is the ruled `.claude/settings.local.json`, so the hook would be added there by hand.
+  - Waiting for the owner's full rules (the message arrived cut off) and approval before installing.

@@ -710,14 +710,35 @@ fn stream_result(model: &Model, sp: &StreamProps, z: &[f64], flow: Option<f64>, 
     op.reasons
         .insert("viscosity".into(), reason(ReasonCode::NotImplemented, NO_VISCOSITY));
     phases.insert("overall".to_string(), op);
-    let mut liquids = 0;
-    for ph in &sp.phases {
+    // D91: liquid1 is the hydrocarbon-rich liquid, liquid2 the aqueous one (water mole fraction above 0.5, else the
+    // denser of two liquids).
+    let water: Vec<usize> = (0..model.names.len())
+        .filter(|&i| model.pkg.eos.constants(i).water)
+        .collect();
+    let water_fraction = |x: &[f64]| water.iter().map(|&i| x[i]).sum::<f64>();
+    let liquids: Vec<usize> = (0..sp.phases.len())
+        .filter(|&k| sp.phases[k].label == PhaseLabel::Liquid)
+        .collect();
+    let aqueous = match liquids[..] {
+        [a, b] => {
+            let (wa, wb) = (water_fraction(&sp.phases[a].x), water_fraction(&sp.phases[b].x));
+            Some(if wa > 0.5 && wa >= wb {
+                a
+            } else if wb > 0.5 {
+                b
+            } else if sp.phases[a].props.density > sp.phases[b].props.density {
+                a
+            } else {
+                b
+            })
+        }
+        _ => None,
+    };
+    for (k, ph) in sp.phases.iter().enumerate() {
         let key = match ph.label {
             PhaseLabel::Vapour => "vapour".to_string(),
-            PhaseLabel::Liquid => {
-                liquids += 1;
-                format!("liquid{liquids}")
-            }
+            PhaseLabel::Liquid if aqueous == Some(k) => "liquid2".to_string(),
+            PhaseLabel::Liquid => "liquid1".to_string(),
         };
         let q = &ph.props;
         let mut pr = PhaseResult {

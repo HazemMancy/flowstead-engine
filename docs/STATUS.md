@@ -5,6 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
+- **D92 (2026-11-16, [Opus]):** `docs/DECISIONS-INDEX.md` (read DECISIONS.md by section). Graphify reviewed, not
+  installed: package `graphifyy` (Graphify-Labs), proposed pin 0.9.100; waiting for the owner's rules.
+- **M4-0 step 2 (2026-11-16, [Opus]; D91):** phase labels L2: every phase by the phase identification parameter,
+  liquids keyed liquid1 (hydrocarbon-rich) and liquid2 (aqueous). Applied where results are reported; no number
+  moved, no V-case or benchmark relabelled (only the water / sulfolane test splits). Next: step 3 (free-water mode).
 - **M4-0 step 1 (2026-11-16, [Opus]; tagged [Fable], run on Opus by the owner's ruling; D90):** water k_ij and alpha.
   Option A (one k_ij per water pair). Default: methane 0.4977, ethane 0.4888, propane 0.5339, n-butane 0.5380
   fitted by the engine (equal to the owner's to four decimals; V042: AAD 2.56, 4.90, 5.20, 8.86 %); N2, CO2, H2S from
@@ -330,7 +335,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |
 | M4-6 | [Fable design, Opus implementation] | IAPWS-IF97 property package (owner's ruling, 2026-11-15): Regions 1, 2 and 4 at least, tested against the verification tables of IAPWS R7-97(2012); unlocks benchmark 02 (refused until then, with its reason). Region 4 saturation exists since M1-7 |
 | M4-7 | [Opus] | Water-pair k_ij from a class A source (owner's ruling, D88), at least water with the hydrocarbons and gases, propylene glycol, sulfolane, methanol, ethanol, MEA, MDEA; no tuning. Then the D88 warning ("water pair k_ij not available; a liquid split may be false") is removed for the covered pairs, and the water / sulfolane splits of D86 are rechecked |
-| M4-8 | [Opus], proposed (owner to rule, D88) | Phase labels of two dense phases: label each phase of a two-phase result by the phase identification parameter (THERMO-DESIGN 4.5 rules 1 and 2) instead of "the larger Z is the vapour" (8.2 step 6); two liquid-like phases are reported as liquid1 and liquid2 |
+| M4-8 | [Opus], **ruled L2 and built for two phases (D91)** | Phase labels of two dense phases: label each phase of a two-phase result by the phase identification parameter (THERMO-DESIGN 4.5 rules 1 and 2) instead of "the larger Z is the vapour" (8.2 step 6); two liquid-like phases are reported as liquid1 and liquid2 |
 
 ## Milestone 5: transport properties
 
