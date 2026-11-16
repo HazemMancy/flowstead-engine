@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **Milestone 3 closed (2026-11-16, [Opus]):** PR #15 merged (986c283) after the manual all-platform run (all 10
+  jobs, the same hash on five targets) and its own CI (7 jobs). Next: M4-0 ([Fable] design session); the owner
+  chooses the model.
 - **D88 (2026-11-16, [Opus]; owner's rulings):** Herrig's Table D.1 c0 = 3.0 recorded as a misprint (c0 = 4.0
   reproduces Table D.1's a1, a2 to all printed digits from the reference state; `data/tools/herrig_mea.py`); MEA Cp
   range 283.7 to 675 K, up to 9 MPa, final. Water / PG or sulfolane results with two dense phases carry the warning
@@ -286,6 +289,10 @@ the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 
 | M2-7 | [Opus] | **Done 2026-11-14 ([Fable], D53); two differences with the owner.** Check every literature constant flagged at the top of THERMO-DESIGN against its paper; record table / equation numbers in `data/` notes | list committed; mismatches reported to the owner before any change |
 
 ## Milestone 3: stability, flashes, envelope
+
+**Closed 2026-11-16** (PR #15, merge 986c283; D87, D88). All required tasks done; the determinism hash
+26931b4453f10f34 is the same on Linux x86-64 and aarch64, macOS, Windows and wasm32 (run 43826963288). M3-11 stays
+open, only if profiling asks. Open item kept: M3-9's published methane / n-butane critical locus (needs a paper).
 
 | Task | Tag | What | Done when |
 |---|---|---|---|
