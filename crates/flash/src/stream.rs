@@ -112,12 +112,14 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
     if let Some(n) = sw92_alpha_warning(pkg, r) {
         push_unique(&mut notes, &[n]);
     }
+    let labels = labels(pkg, r, &props, &mut notes)?;
     let phases = r
         .phases
         .iter()
         .zip(props)
-        .map(|(ph, pp)| StreamPhase {
-            label: if r.phases.len() == 1 { pp.label } else { ph.label },
+        .zip(labels)
+        .map(|((ph, pp), label)| StreamPhase {
+            label,
             fraction: ph.fraction,
             mass_fraction: ph.fraction * pp.molar_mass / ov.molar_mass,
             volume_fraction: ph.fraction * pp.molar_volume / ov.molar_volume,
@@ -132,6 +134,57 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
         overall: ov,
         notes,
     })
+}
+
+/// The reported label of every phase (owner's ruling L2, D91): each phase on its own by THERMO-DESIGN 4.5 rules 1
+/// and 2 (the package's label convention), as a single phase always was. At most one vapour: of two vapour-like
+/// phases the denser is reported as liquid, with a note naming both densities. Only the label changes: each
+/// phase's properties are those of the flash's own split (the larger Z as vapour, 8.2 step 6), so no number moves.
+fn labels(
+    pkg: &CubicPackage,
+    r: &PtFlash,
+    props: &[PhaseProps],
+    notes: &mut Vec<String>,
+) -> Result<Vec<PhaseLabel>, FlashError> {
+    if let [one] = props {
+        return Ok(vec![one.label]);
+    }
+    let mut out = Vec::with_capacity(r.phases.len());
+    for ph in &r.phases {
+        let s = pkg.eos.solve(r.t, r.p, &ph.x, ph.eval.root)?;
+        out.push(pkg.eos.phase_label_with(r.t, r.p, &ph.x, &s, pkg.label_convention)?.0);
+    }
+    let vapours: Vec<usize> = (0..out.len()).filter(|&k| out[k] == PhaseLabel::Vapour).collect();
+    if let [a, b] = vapours[..] {
+        let (light, dense) = if props[a].density <= props[b].density {
+            (a, b)
+        } else {
+            (b, a)
+        };
+        out[dense] = PhaseLabel::Liquid;
+        push_unique(
+            notes,
+            &[format!(
+                "two vapour-like phases: labelled by density, vapour {:.4} kg/m3 and liquid {:.4} kg/m3 (D91)",
+                props[light].density, props[dense].density
+            )],
+        );
+    }
+    for (k, (ph, l)) in r.phases.iter().zip(&out).enumerate() {
+        if *l != ph.label {
+            push_unique(
+                notes,
+                &[format!(
+                    "phase {} of the flash ({:?} by the larger Z) is reported as {:?} by the phase identification \
+                     parameter (D91); its properties are those of the flash's split",
+                    k + 1,
+                    ph.label,
+                    l
+                )],
+            );
+        }
+    }
+    Ok(out)
 }
 
 /// Compounds that are miscible with water but split from it into two liquids with k_ij = 0 (D84, D86): water-pair
@@ -158,8 +211,8 @@ fn water_pair_warning(pkg: &CubicPackage, r: &PtFlash) -> Option<String> {
     (water && dense).then_some(())?;
     let partner = partner?;
     Some(format!(
-        "water / {partner}: water pair k_ij not available; a liquid split may be false (two dense phases; the one with \
-         the larger Z is labelled vapour, D88)"
+        "water / {partner}: water pair k_ij not available; a liquid split may be false (two dense phases; \
+         labelled by the phase identification parameter, D88, D91)"
     ))
 }
 

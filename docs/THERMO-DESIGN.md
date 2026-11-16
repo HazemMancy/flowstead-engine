@@ -1050,9 +1050,17 @@ x_ik = z_i / (E_i phi_ik)
 4. A phase whose amount goes to zero is removed; the reduced state is solved and tested again.
 5. Repeat step 2 until stable. Maximum 3 fluid phases.
 
-Phase labelling: vapour = the phase with the lowest mass density when its label by section 4.5 is vapour;
-of two liquids, `Liquid2` is the aqueous one (water mole fraction above 0.5; if neither, the denser).
-The contract keys are `vapour`, `liquid1`, `liquid2`.
+Phase labelling (owner's ruling L2, D91; one rule for one, two and three phases):
+- Every phase is labelled on its own by section 4.5 rules 1 and 2 (the package's convention), as a single phase is.
+- Liquid-like phases are `liquid1`, the hydrocarbon-rich one, and `liquid2`, the aqueous one (water mole fraction
+  above 0.5; if neither, the denser).
+- At most one vapour: of two vapour-like phases the denser is reported as a liquid, with a note naming both
+  densities. Never refused.
+- `vapourFraction` is the vapour phase's fraction, 0 for a liquid-liquid split, and every phase's fraction is
+  reported. The contract keys are `vapour`, `liquid1`, `liquid2`.
+- As built for two phases (D91): the label is applied where results are reported (`stream_props`, `solve`). The
+  flash keeps its internal split (8.2 step 6, the larger Z as vapour) for K-values and warm starts, and each phase's
+  properties (Z reported, liquid density method) still follow that split.
 
 Free-water mode (`WaterHandling::FreeWater`): the aqueous phase is pure water; its fugacity is that of pure liquid
 water from the same EOS at `T`, `P`; water distributes between the vapour and hydrocarbon liquid by the EOS. This is
