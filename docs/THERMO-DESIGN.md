@@ -1124,10 +1124,42 @@ a later, separate package. SW92's phase-dependent k_ij (option B) is rejected as
   - Gas solubility in water is not fitted, and stays poor with one k_ij.
   - The N2, CO2 and H2S k_ij are not checked against primary data.
 
-Water dew point: `flash_t_vf`-type solve for the temperature at which an aqueous phase first appears from the
-vapour (or from vapour + hydrocarbon liquid): the stability test with the pure-water trial changes sign; solved
-with `brent` in `T` on the `tm` of the water trial, bracketed from the Raoult estimate
-`y_w P = P_sat,w(T)`.
+Water dew point (owner's rulings, M4-0 step 4, D95; built in M4-3). The temperature at a given P at which an
+aqueous phase first appears from the vapour, or from vapour plus hydrocarbon liquid.
+- **Rigorous (W1, the default):** the stability test of the current state with an aqueous trial phase that is
+  *minimised* (`tm` minimised by section 7's iteration, starting from pure water), not fixed at pure water: in a
+  sour gas the incipient aqueous phase holds dissolved CO2 and H2S. The dew T is where the minimised `tm` of the
+  aqueous stationary point reaches 0. Brent in T, bracketed from the Raoult estimate `y_w P = P_sat,w(T)` (IAPWS-IF97
+  Region 4 for P_sat).
+- **Free-water mode:** `y_w phi_w^V P = f_w` of pure liquid water from the same EOS (D93). It inherits the free-water
+  guards: refused with a hydrophilic component, warned with CO2 or H2S.
+- **Below 0 C: both of these** (B1 and B2):
+  - **B1:** the dew point against metastable subcooled liquid water (the EOS liquid root), always, with the note
+    "below 0 C: dew point against metastable subcooled liquid water; ice or hydrate forms first".
+  - **B2:** the frost point against ice Ih, reported beside B1 when it lies below 0 C (273.15 K), with the note
+    "frost point against ice Ih; hydrates may form first (step 5)". Frost point: T where
+    `y_w phi_w^V P = f_ice(T, P)`, with
+    `f_ice(T, P) = p_subl(T) phi_sat(T) exp( int_{p_subl}^{P} v_ice dp / (R T) )`.
+    - `p_subl`: IAPWS R14-08(2011) Eq. 6, valid 50 to 273.16 K.
+    - `v_ice = (dg/dp)_T` from IAPWS R10-06(2009) Eq. 1 with Table 2 (ice Gibbs energy).
+    - `phi_sat`: the fugacity coefficient of pure water vapour at (T, p_subl) from the engine's own EOS.
+    - The Poynting term is kept: at 263.15 K it is 1.0937 at 10 MPa and 1.1960 at 20 MPa.
+    - Transcription and checks: `validation/literature/ice/ICE-NOTES.md`.
+- **Specifications:**
+  - dew T at P (primary);
+  - dew P at T;
+  - the saturated water content at (T, P), as a mole fraction, in mg/Sm3 (reference 15 C and 101.325 kPa, ISO 13443)
+    and in lb/MMscf (reference 60 F and 14.696 psia).
+  - Every output names its reference condition. The standard molar volume is computed from R and the stated T and
+    P as an ideal gas, `V_std = R T_ref / P_ref`; no volume constant is typed in.
+- **Validation:**
+  - **V042 dew-T round trip:** every one of the 531 points is a gas saturated with water, so its dew T at its P must
+    return the data's T. A consistency check (the same points the k_ij were fitted to), not independent validation.
+  - **Ice:** the release verification values (R14 Table 3; R10 Table 6, g and v at its three points), and
+    `g_ice = g_vapour` against Eq. 6 at 233.15 and 263.15 K (within 0.007 %).
+  - **HYSYS readout** (water dew T and water content, a sweet and a sour gas, several P): a test reference only (D25).
+  - **Limit:** no independent water-content data below 37.8 C yet. Chapoy et al. (2003, Fluid Phase Equilib. 214,
+    101) and Chapoy et al. (Ind. Eng. Chem. Res., doi 10.1021/ie049843f) are expected from the owner.
 
 Hydrates (van der Waals and Platteeuw [VP59], with the parameter set of Munck, Skjold-Jorgensen and Rasmussen
 [MSR88]; structure I and II): equal chemical potential of water in the hydrate and in the coexisting aqueous

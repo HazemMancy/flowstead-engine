@@ -2741,3 +2741,34 @@ The ruled design is in THERMO-DESIGN section 9 ("Free-water mode"); built and te
   - DECISIONS.md read by section through docs/DECISIONS-INDEX.md (D92), never whole.
   - Reports with results, failures and questions only.
   - Mechanical tasks flagged at their start, so the owner can pick a cheaper model or lower effort.
+
+## D95. M4-0 step 4: water dew point and frost point (owner's rulings and digest 2026-11-16 v3, 2026-11-16; design by [Opus]; tagged [Fable], run on Opus)
+
+The ruled design is in THERMO-DESIGN section 9 ("Water dew point"); built in M4-3.
+- **Method W1:** the aqueous trial phase of the stability test is minimised from a pure-water start, not fixed at
+  pure water, so the dissolved CO2 and H2S of a sour gas count. The dew T is where the minimised tm reaches 0, by
+  Brent in T bracketed from the Raoult estimate.
+  - Free-water mode: `y_w phi_w^V P = f_w` of pure liquid water (D93), with its guards (hydrophilic refusal,
+    CO2/H2S warning).
+- **Below 0 C, B1 and B2 together:**
+  - B1, against metastable subcooled liquid water, with its note.
+  - B2, the frost point against ice Ih, beside it, with its note.
+  - `f_ice = p_subl(T) phi_sat(T) exp(int v_ice dp / RT)`, the Poynting term kept, phi_sat from the engine's EOS.
+- **Ice data** (free IAPWS releases, class A, cited; transcription `validation/literature/ice/ICE-NOTES.md`, the
+  owner's check script `validation/literature/owner-tools/ice_check.py`):
+  - R14-08(2011) Eq. 6, the sublimation pressure (50 to 273.16 K);
+  - R10-06(2009) Eq. 1 with Table 2, the ice Gibbs energy, with v_ice = dg/dp.
+  - Owner-session checks: the release verification values reproduced to every printed digit, and the sublimation
+    pressure re-derived from g_ice = g_vapour (IAPWS-95) within 0.007 % from 200 to 273 K.
+- **Specifications:**
+  - dew T at P (primary), dew P at T;
+  - the saturated water content as a mole fraction, in mg/Sm3 (15 C, 101.325 kPa, ISO 13443) and in lb/MMscf
+    (60 F, 14.696 psia);
+  - every output names its reference, and V_std is computed as R T_ref / P_ref.
+- **Validation:**
+  - the V042 dew-T round trip (a consistency check, not independent);
+  - the ice release values and the Gibbs-equality check at 233.15 and 263.15 K;
+  - a HYSYS readout (test reference only, D25), its request drafted for the owner's approval before it is added
+    to HYSYS_REQUESTS;
+  - **limit:** no independent water-content data below 37.8 C yet (Chapoy et al. 2003 and Chapoy et al.,
+    Ind. Eng. Chem. Res., expected from the owner).
