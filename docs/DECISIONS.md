@@ -2188,3 +2188,15 @@ has been read yet:
   Sulfolane: Steele et al. 1997 (already cited) for ideal-gas properties from its measurements, to check. n-C13 to
   n-C20, MCP, MCH, MDEA: no open reference-EOS ideal-gas part known; ATcT for Hf and S where listed. Joback stays
   the fallback, graded Estimated only.
+
+## D82. The default branch renamed to main (owner's order, 2026-11-16, [Opus])
+
+- `gh api -X POST repos/HazemMancy/flowstead-engine/branches/ccr-6c9db35d-kedprn/rename -f new_name=main`
+  succeeded. GitHub now reports `main` as the default branch and retargeted the open pull requests #13
+  (`ccr-d396df58-1kc1iz`) and #14 (`claude/new-session-axesba`) to `main`. Neither was merged.
+- Locally: `git fetch --prune`, the local branch renamed to `main` and set to track `origin/main`, `origin/HEAD`
+  reset to `main`.
+- `.github/workflows/ci.yml`: the triggers name `main` only (D80 kept both names until now).
+  `docs/SESSION_START.md` names `main`.
+- Other branches still on the remote, not deleted: `ccr-7c44cdc1-8fzmbc`, `ccr-aa98bd7f-bctzkn`,
+  `ccr-d396df58-1kc1iz` (PR #13), `claude/new-session-axesba` (PR #14).

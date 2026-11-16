@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **D82 (2026-11-16, [Opus]):** default branch renamed to `main` (PRs #13 and #14 retargeted, not merged); CI
+  triggers name `main` only.
 - **D81 (2026-11-16, [Opus]; owner's rulings 1, 3, 4, A, B):** incomplete tier (the nine compounds without Cp: TP
   flashes and VLE only; PH, PS refused naming the compound; out of the picker). The literature reference set
   refuses the ten HYSYS-only compounds, naming the value. `solve` reports T,P and vapour-fraction streams with

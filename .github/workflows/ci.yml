@@ -1,13 +1,13 @@
 # Flowstead Engine CI (docs/ARCHITECTURE.md section 10). The toolchain comes from rust-toolchain.toml.
 name: ci
 
-# D80: one run per change (push to the default branch, or a pull request into it), never both. The repository's
-# default branch is ccr-6c9db35d-kedprn; main is listed for when it is renamed.
+# D80: one run per change (push to the default branch, or a pull request into it), never both. D82: the default
+# branch is main (renamed from ccr-6c9db35d-kedprn).
 on:
   push:
-    branches: [main, ccr-6c9db35d-kedprn]
+    branches: [main]
   pull_request:
-    branches: [main, ccr-6c9db35d-kedprn]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
