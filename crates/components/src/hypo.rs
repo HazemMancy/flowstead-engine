@@ -628,6 +628,7 @@ pub fn characterise(
             note: "Kesler and Lee (1976), via Chang et al. (2012) Eqs. 1.27-1.34 and Riazi (2005) Eq. 6.72; 255 to 922 K",
             grade: Grade::Estimated,
         }),
+        cp_ig_strict: false,
         vapour_pressure: None,
     };
     if compound.cp_ig.is_some() {

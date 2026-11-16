@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **D86 (2026-11-16, [Opus]; owner's rulings):** PRs #13 (merge cceb768) and #14 (merge f2f8fd6) merged; main
+  green on all four platforms after each. PG keeps the Eisenbach set (IUPAC values as cross-checks in the notes;
+  replaces D81 ruling 2). MEA complete: Cp from Herrig 2018 (stored as 1 + c0, owner to confirm against Table D.1),
+  Hf and S from HYSYS; provisional range 283.7 to 675 K, refused outside. Incomplete tier: eight compounds.
 - **M3-10 (2026-11-16, [Opus]; D85):** TV and UV flashes (nested). V041 passes: round trips within 1e-8 (worst
   dP/P 5.1e-9 over the V027 grid and 100 random states in CI; 1000 by hand). Fix in `flash_t_vf` / `flash_p_vf`
   at vapour fractions within 1e-6 of a saturation line. Limit: VLLE regions (two-phase flash not single-valued)
@@ -232,7 +236,7 @@ Update it at the end of every session.
 
 **[Opus]** the owner's next order. M3-9 is done except published methane / n-butane data (needs a paper); M3-10
 is done (D85). Remaining in milestone 3: M3-8 (determinism hash) and M3-11 (Stage B, only if profiling asks).
-Waiting for the owner: PG constants and MEA Cp (D84), the grade names (D84), R12 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
+Waiting for the owner: Herrig Table D.1 p. 247 (MEA Cp range and the c0 reading, D86), R12 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
 the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)

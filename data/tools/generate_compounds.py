@@ -116,7 +116,16 @@ def overrides():
     these replace a filled cell."""
     out = {}
     for r in csv.DictReader(open(os.path.join(LIT, "critical-overrides.csv"), encoding="utf-8")):
-        out.setdefault(r["name"], {})[r["column"]] = (float(r["value"]), r["source_id"], r["note"], r["grade"])
+        col = r["column"]
+        # A row with no value adds its note to the cell's provenance (a cross-check, D86); a Cp column keeps its
+        # text (form, range, coefficients); the rest are numbers.
+        if r["value"] == "":
+            value = None
+        elif col.startswith("cp_"):
+            value = r["value"]
+        else:
+            value = float(r["value"])
+        out.setdefault(r["name"], {})[col] = (value, r["source_id"], r["note"], r["grade"])
     return out
 
 
@@ -347,7 +356,12 @@ def cp_table(row):
                 "planck = [" + ", ".join(f"[{f(v)}, {f(u)}]" for v, u in coeffs["planck"]) + "]"]
     else:
         raise SystemExit(f"unknown cp form {form}")
-    out += [f"source = {q(sid)}", f"grade = {q(row['cp_coefficients_grade'])}", f"note = {q(row['cp_coefficients_source'])}", ""]
+    if row.get("cp_strict_range") == "true":
+        out.append("strict_range = true")
+    note = row["cp_coefficients_source"]
+    if note.startswith("LIT:"):
+        note = note.split(":", 2)[2]
+    out += [f"source = {q(sid)}", f"grade = {q(row['cp_coefficients_grade'])}", f"note = {q(note)}", ""]
     return out
 
 
@@ -390,9 +404,13 @@ def main():
         regrade_tb(row, nist_tb)
         for col, cell in overrides().get(name, {}).items():
             v, sid, note, grade = cell
-            row[col] = repr(v)
+            if v is None:
+                row[col + "_source"] = f"{row[col + '_source']}; {note}"
+                continue
+            row[col] = v if isinstance(v, str) else repr(v)
             row[col + "_source"] = f"LIT:{sid}:{note}"
-            row[col + "_grade"] = grade
+            if col in ("cp_coefficients", "mw_kg_per_kmol", "tc_K", "pc_Pa", "vc_m3_per_mol", "omega", "tb_K") or                     col + "_grade" in row:
+                row[col + "_grade"] = grade
         m = formula_mass(row["formula"], weights)
         if m is not None:
             old = row["mw_kg_per_kmol"]

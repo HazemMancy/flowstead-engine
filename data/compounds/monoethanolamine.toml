@@ -53,3 +53,16 @@ unit = "J/mol/K"
 source = "owner-hysys-v15-batch2"
 grade = "single source"
 note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), derived from HYSYS V15 batch 2 R7 coefficients of MEAmine by the D28 formula (D66), checked against R8"
+
+[cp_ig]
+form = "sum"
+r = 8.3144598
+t_min = 283.7
+t_max = 675.0
+c0 = 4.0
+power = []
+planck = [[13.7, 970.0], [11.1, 3380.0]]
+strict_range = true
+source = "herrig-2018"
+grade = "single source"
+note = "Cp from Herrig 2018, Hf and S from HYSYS (owner exception). Herrig, Dissertation, Ruhr-Universitat Bochum 2018, Table D.1, Eq. 5.14 (owner's transcription): c0 = 3.0, v1 = 13.7, u1 = 970 K, v2 = 11.1, u2 = 3380 K, Planck-Einstein form. Stored as cp0/R = 1 + c0 + sum v_k (u_k/T)^2 exp(u_k/T) / (exp(u_k/T) - 1)^2: c0 is read as the coefficient of ln(tau) in the ideal part of the Helmholtz energy, as in Herrig's family of equations, so cp0/R tends to 4 at low T, as it must for a nonlinear molecule (with c0 as cp0/R the limit would be 3, and the Cp would be 5 to 10 % below HYSYS's; with 1 + c0 it is within 2.2 %, D86). To confirm against Table D.1 p. 247. Provisional range 283.7 to 675 K (Herrig's EOS validity); refused outside it (owner's ruling D86)"

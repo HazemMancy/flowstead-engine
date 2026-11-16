@@ -206,6 +206,9 @@ pub struct CpEntry {
     pub aly_lee: Option<[f64; 5]>,
     pub t_min: f64,
     pub t_max: f64,
+    /// True: outside [t_min, t_max] the heat capacity, enthalpy and entropy are refused, not extrapolated with a
+    /// note (an owner's ruling for a provisional range, D86).
+    pub strict_range: Option<bool>,
     pub source: String,
     pub grade: String,
     pub note: Option<String>,
@@ -932,7 +935,7 @@ pub fn render(l: &Loaded) -> String {
         let aliases: Vec<String> = d.aliases.iter().map(|a| format!("{a:?}")).collect();
         let _ = writeln!(
             s,
-            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        costald_vstar: {}, costald_omega: {}, z_ra: {},\n        cp_ig: {}, vapour_pressure: {} }},",
+            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        costald_vstar: {}, costald_omega: {}, z_ra: {},\n        cp_ig: {}, cp_ig_strict: {}, vapour_pressure: {} }},",
             d.name,
             aliases.join(", "),
             d.cas,
@@ -956,6 +959,7 @@ pub fn render(l: &Loaded) -> String {
             opt(c, "costald_omega", &d.costald_omega),
             opt(c, "z_ra", &d.z_ra),
             cp_code(&d.cp_ig),
+            d.cp_ig.as_ref().and_then(|c| c.strict_range).unwrap_or(false),
             vp_code(&d.vapour_pressure),
         );
     }

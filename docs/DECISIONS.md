@@ -2338,3 +2338,65 @@ The random test's pool is therefore the PT test's pool without CO2 and H2S, from
 
 **Not built:** the direct Newton version [M99] (8.7 allows it later, under the same tests); `flash.tv` and
 `flash.uv` targets and case files in fs-validate; TV and UV in `solve` (vessels arrive with milestone 8).
+
+## D86. Owner's rulings on D84 and D85: propylene glycol keeps its reference equation; MEA complete with Herrig's Cp; the grade names; PRs merged (owner, 2026-11-16; built by [Opus])
+
+**Ruling 1: propylene glycol keeps the Eisenbach (2021) set** (Tc 674.0 K, pc 7.2918 MPa, omega 0.71956, all from
+the one equation). This **replaces D81 ruling 2** (the IUPAC critical point). The IUPAC constants made the engine's
+own PG results worse (D84):
+- PR vapour pressure against Eisenbach: +33 % at 350 K and -14.5 % at 620 K, against -7 to +6 % before.
+- Liquid density: -8.7 %, against +13.8 %.
+- A spurious PG / water split.
+
+What changed:
+- The IUPAC Part 7 (676 K, 5.9 MPa) and VonNiederhausern 2000 (676.4 K, 5.941 MPa) values are cross-checks in the
+  Tc and pc notes, with the 23 % pc gap. They are not data.
+- Vc stays the reference equation's, labelled "from the reference equation (Eisenbach 2021), not measured".
+- Omega is not fitted to the curve. A fitted-alpha option can be proposed for milestone 4.
+- The held PG rows were dropped. Test `propylene_glycol_keeps_the_reference_equation` documents the set and the gap.
+- The cross-check notes go through `critical-overrides.csv` rows with no value, which add a note to the cell's
+  provenance and leave the value alone.
+
+**Ruling 2: MEA is treated as the ten HYSYS-only compounds** (complete on the default basis, refused on the
+literature basis). This replaces "MEA stays refused for H and S".
+- Label: "Cp from Herrig 2018, Hf and S from HYSYS (owner exception)".
+- **Provisional Cp range 283.7 to 675 K** (Herrig's EOS validity), to be set exactly from Table D.1, p. 247.
+  Outside it, Cp, H and S are refused: new `strict_range` key in `[cp_ig]`, `Compound::cp_ig_strict`, and
+  `ThermoError::OutOfRange`: "Monoethanolamine: the ideal-gas heat capacity is valid from 283.7 to 675 K only
+  (provisional range, D86); heat capacity, enthalpy and entropy are refused at 700.00 K".
+- **The Cp form, for the owner to confirm against Table D.1.** The transcription gives c0 = 3.0, v1 = 13.7,
+  u1 = 970 K, v2 = 11.1, u2 = 3380 K. It is stored as cp0/R = **1 + c0** + sum of the Planck-Einstein terms
+  (c0 = 4.0 in the data file). c0 is read as the coefficient of ln(tau) in the ideal part of the Helmholtz energy,
+  as in Herrig's family of equations.
+  - Physics: with c0 as cp0/R the low-temperature limit would be 3 R, below the 4 R of any nonlinear molecule.
+  - HYSYS's vapour Cp at 0.01 kPa (R8, test reference, D25), 25 / 100 / 175 / 250 / 300 C, with 1 + c0:
+    -0.40 / +2.16 / +2.09 / +1.46 / +1.10 %. With c0 alone: -10.3 / -6.3 / -5.3 / -5.3 / -5.3 %.
+- Test: `monoethanolamine_cp_from_herrig` (HYSYS within 2.5 %, limit above 4 R, default basis gives H and S,
+  literature basis refused, 250 K and 700 K refused).
+- The incomplete tier is now eight compounds. The tests that used MEA as the incomplete example use sulfolane.
+- **Found on the way (k_ij 0 for water pairs until milestone 4):** water / sulfolane 0.9 / 0.1 at 300 K, 10 bar
+  and at 330 K, 1 bar splits into two liquids, one labelled vapour (vapour fraction 0.20 and 0.26). The two are
+  miscible. TV is refused inside that split (the D85 limit). Same kind of finding as PG / water (D84).
+
+**Ruling 3: the three grade names of D37 stay**; the note carries the detail (as D84 did).
+
+**Ruling 4: PRs #13 and #14 merged** (merge commits, no squash, no branch deleted), using the gh login on this
+machine.
+- **#13** (`ccr-d396df58-1kc1iz`, M3-5, D74):
+  - Before: targets main, MERGEABLE / CLEAN; all 20 checks on 4d00e24 passed (two runs, each fmt, clippy, test on
+    ubuntu-latest, ubuntu-24.04-arm, macos-latest and windows-latest, validate, data-checks, wasm, wasm-test). It
+    closes no milestone and loosens no tolerance.
+  - Merge commit **cceb768**. CI on main (run 43822606804): all 10 jobs passed, four platforms.
+- **#14** (`claude/new-session-axesba`, D75 to D85):
+  - Before: targets main, MERGEABLE / CLEAN; the pull-request run on 66681df passed all 7 jobs (run 43822516173).
+  - It changes how checks are made: D83 (V019 by Richardson, with a rounding allowance on the Cp difference) and
+    D77 (V020's pure-limit identity). So the owner's CI rule applied, and a manual all-platform run was made first:
+    workflow_dispatch run 43822627514 on 66681df, all 10 jobs passed, four platforms.
+  - Merge commit **f2f8fd6**. CI on main (run 43823059284): all 10 jobs passed, four platforms.
+
+**CI minutes, measured (corrects D80's assumptions).** Real job times on these runs are far below the estimate:
+- test: macOS 0.6 to 2.0 min, Windows 2.2 to 2.5 min, arm and ubuntu about 1 min;
+- the other jobs: under 1 min each.
+
+Billed per job, rounded up, with macOS at x10 and Windows at x2: a full run is about 25 to 36 minutes, not 80, and
+10 to 20 of them are macOS. A pull-request run is about 8 minutes, not 21. D80's ratio (about a quarter) holds.

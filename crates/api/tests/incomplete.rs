@@ -1,4 +1,4 @@
-//! Streams and units with a compound of the incomplete tier (owner's ruling B on D81): MEA has no ideal-gas Cp.
+//! Streams and units with a compound of the incomplete tier (owner's ruling B on D81): sulfolane has no ideal-gas Cp.
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
@@ -20,7 +20,7 @@ fn solve(fs: &Value) -> Value {
 fn flowsheet(feed_specs: Value, unit: Option<(&str, Value)>) -> Value {
     let mut objects = vec![json!({
         "id": "feed", "type": "material_stream", "specs": feed_specs,
-        "composition": { "Water": 0.9, "MEA": 0.1 }
+        "composition": { "Sulfolane": 1.0 }
     })];
     let mut connections = vec![];
     if let Some((kind, specs)) = unit {
@@ -31,16 +31,16 @@ fn flowsheet(feed_specs: Value, unit: Option<(&str, Value)>) -> Value {
     }
     json!({
         "propertyPackage": "Peng-Robinson (PR)",
-        "compounds": ["Water", "MEA"],
+        "compounds": ["Sulfolane"],
         "objects": objects,
         "connections": connections
     })
 }
 
-const REASON: &str = "Monoethanolamine has no ideal-gas heat capacity in the database (incomplete compound, D81)";
+const REASON: &str = "Sulfolane has no ideal-gas heat capacity in the database (incomplete compound, D81)";
 
 fn tp() -> Value {
-    json!({ "temperature": { "si": 330.0 }, "pressure": { "si": 1.0e5 }, "molarFlow": { "si": 1.0 } })
+    json!({ "temperature": { "si": 320.0 }, "pressure": { "si": 1.0e5 }, "molarFlow": { "si": 1.0 } })
 }
 
 #[test]
@@ -49,13 +49,13 @@ fn tp_stream_reported_without_energy() {
     let f = &r["objects"]["feed"];
     assert_eq!(f["status"], "solved", "{f}");
     let p = &f["properties"];
-    assert_eq!(p["temperature"], 330.0);
+    assert_eq!(p["temperature"], 320.0);
     assert_eq!(p["pressure"], 1.0e5);
     assert_eq!(p["vapourFraction"], 0.0);
     let ov = &f["phases"]["overall"];
     let rho = ov["properties"]["density"].as_f64().unwrap();
-    // A water-rich liquid: the density is a real number of the right size (COSTALD with the PR constants).
-    assert!(rho.is_finite() && (800.0..1200.0).contains(&rho), "{rho}");
+    // A liquid (sulfolane boils near 560 K): the density is a finite liquid-like number.
+    assert!(rho.is_finite() && rho > 500.0, "{rho}");
     for (where_, props, reasons) in [
         ("stream", p, &f["reasons"]),
         ("overall", &ov["properties"], &ov["reasons"]),

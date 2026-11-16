@@ -37,6 +37,8 @@ pub enum ThermoError {
     /// The literature reference set was asked for, and the compound has only the HYSYS value (an owner
     /// exception allowed on the default HYSYS-parity basis only; D27, D66, D81 ruling A).
     MissingLiterature { compound: String, property: &'static str },
+    /// The compound's ideal-gas heat capacity may not be used at this temperature (a strict range, D86).
+    OutOfRange { compound: String, t: f64, lo: f64, hi: f64 },
     /// The cubic has no root above B at this state (THERMO-DESIGN 1.5; not expected for A, B > 0).
     NoRoot { t: f64, p: f64 },
 }
@@ -50,6 +52,11 @@ impl fmt::Display for ThermoError {
                 f,
                 "{compound} has no class A {property} in the database for the literature reference set; \
                  available on the default (HYSYS-parity) basis"
+            ),
+            Self::OutOfRange { compound, t, lo, hi } => write!(
+                f,
+                "{compound}: the ideal-gas heat capacity is valid from {lo} to {hi} K only (provisional range, D86); \
+                 heat capacity, enthalpy and entropy are refused at {t:.2} K"
             ),
             Self::NoRoot { t, p } => write!(f, "the equation of state has no volume root at {t} K, {p} Pa"),
         }
