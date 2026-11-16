@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **D94 (2026-11-16, [Opus]):** Graphify removed (`graphify uninstall --purge`, leftovers deleted; the package stays
+  installed). Token rules and the handoff block added below.
 - **M4-0 step 3 (2026-11-16, [Opus]; D93):** free-water mode F2 designed (THERMO-DESIGN 9): rigorous default,
   FreeWater option with its note, refusals (hydrophilic set, no liquid water) and the CO2/H2S warning; limit test
   for M4-2. Next: step 4 (water dew point), stopped for the owner's ruling.
@@ -262,6 +264,28 @@ Update it at the end of every session.
   D41 to D43 and D45 choices to confirm (D45: V006 (b) run-2 tolerance); D46 test amendments to note; D43 default MW correlation: comparison done, no switch made, owner to choose (D48 table);
   PetroWiki has moved to onepetro.org (say if that host should be tried); DWSIM cross-check not done (needs D17 amended); the thermophys species list. Papers received 2026-11-14 in the owner's Drive folder (Kesler-Lee 1976 not
   available: checked via two secondary sources, D47).
+
+## Working rules (owner, 2026-11-16, D94)
+
+- One task per session. At the end of each task, update the handoff below (done, next, open questions), so the
+  next task starts in a fresh session.
+- Tests in quiet mode: report totals and failures only, never full logs.
+- Read docs/DECISIONS-INDEX.md, then DECISIONS.md by section, never whole.
+- Reports to the owner: results, failures and questions only; no narration.
+- At the start of a task, say whether it is mechanical (data entry, doc updates, refactor), so the owner can run it
+  on a cheaper model or lower effort.
+- Checks before every commit: `tools/check-local.sh` (D89). No GitHub runs unless the owner asks.
+
+## Handoff
+
+- **Done (2026-11-16):** M4-0 steps 1 to 3 (D90 water k_ij, D91 labels L2, D93 free-water F2); Graphify removed
+  (D92, D94); token rules (D94).
+- **Next:** M4-0 step 4, the water dew point: waiting for the owner's ruling (method W1 / W2; below 0 C B1 / B2 / B3;
+  specifications and the standard-volume reference condition; whether to draft an R request for HYSYS dew points).
+  Then step 5 (hydrate model, a ruling) and step 6 (validation cases V043+). M4-1 waits for the owner's approval
+  of the whole design. M4-0 is tagged [Fable], run on Opus by the owner's ruling (D89).
+- **Open questions for the owner:** SO2 in free-water mode (warn like CO2 / H2S?, D93); relabelled phases' property
+  sets (D91); R12 (HYSYS water alpha state, not sent).
 
 ## Next step
 
