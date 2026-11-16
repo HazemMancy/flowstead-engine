@@ -5,8 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
-- **D92 (2026-11-16, [Opus]):** `docs/DECISIONS-INDEX.md` (read DECISIONS.md by section). Graphify reviewed, not
-  installed: package `graphifyy` (Graphify-Labs), proposed pin 0.9.100; waiting for the owner's rules.
+- **D92 (2026-11-16, [Opus]):** `docs/DECISIONS-INDEX.md` (read DECISIONS.md by section). Graphify trial: graph built
+  (graphifyy 0.9.111; 1,973 nodes, 4,906 edges; code only, local, not committed); no token saving on the measured
+  task and cross-crate callers missed; owner to decide whether to keep it.
 - **M4-0 step 2 (2026-11-16, [Opus]; D91):** phase labels L2: every phase by the phase identification parameter,
   liquids keyed liquid1 (hydrocarbon-rich) and liquid2 (aqueous). Applied where results are reported; no number
   moved, no V-case or benchmark relabelled (only the water / sulfolane test splits). Next: step 3 (free-water mode).
