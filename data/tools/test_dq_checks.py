@@ -264,7 +264,7 @@ class CommittedTable(unittest.TestCase):
 
     def test_grade_columns(self):
         cols = [c for c in next(iter(ROWS.values())) if c.endswith("_grade")]
-        self.assertEqual(len(cols), 9)
+        self.assertEqual(len(cols), 10)  # tm_K added (D101)
         for name, r in ROWS.items():
             for c in cols:
                 base = c[: -len("_grade")]

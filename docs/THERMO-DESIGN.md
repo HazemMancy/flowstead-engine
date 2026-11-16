@@ -1050,6 +1050,12 @@ x_ik = z_i / (E_i phi_ik)
 4. A phase whose amount goes to zero is removed; the reduced state is solved and tested again.
 5. Repeat step 2 until stable. Maximum 3 fluid phases.
 
+As built (M4-1, D100): `flash_pt` with `FlashOptions::max_phases` (3 by default). The trials of 7.2 items 4 and 5 are
+flagged by `EosConfig::multiphase_trial`. Q is minimised by Newton with an active set, 30 successive-substitution
+steps at most. The Newton on G makes each component's dependent amount the one in the phase that holds most of it
+(never a trace as the remainder of large amounts). A phase is removed at zero amount or on merging. A new state
+replaces the old only if it lowers G by more than 1e-12 RT. Phases come out by decreasing Z.
+
 Phase labelling (owner's ruling L2, D91; one rule for one, two and three phases):
 - Every phase is labelled on its own by section 4.5 rules 1 and 2 (the package's convention), as a single phase is.
 - Liquid-like phases are `liquid1`, the hydrocarbon-rich one, and `liquid2`, the aqueous one (water mole fraction

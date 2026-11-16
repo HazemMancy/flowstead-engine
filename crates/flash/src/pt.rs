@@ -38,6 +38,8 @@ pub struct FlashOptions {
     pub stability: StabilityOptions,
     /// K-values to start from in place of Wilson's (a warm start), one per component.
     pub k_start: Option<Vec<f64>>,
+    /// Most fluid phases of the result (THERMO-DESIGN 9): 3 by default; 2 is the two-phase flash of 8.2 alone.
+    pub max_phases: usize,
 }
 
 impl Default for FlashOptions {
@@ -50,6 +52,7 @@ impl Default for FlashOptions {
             max_newton: 50,
             stability: StabilityOptions::default(),
             k_start: None,
+            max_phases: 3,
         }
     }
 }
@@ -68,6 +71,9 @@ pub enum Route {
     /// Two phases, by the Newton method started from the unstable trial phase of the stability analysis (the
     /// route of last resort: near-critical states and narrow two-phase regions).
     NewtonFromTrial,
+    /// The multiphase stability test added a phase to the two-phase result (THERMO-DESIGN 9): three phases, or
+    /// two phases other than the two-phase flash's.
+    Multiphase,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -94,7 +100,7 @@ pub struct FlashPhase {
     pub eval: PhaseEval,
 }
 
-/// Result of a PT flash: one or two phases, the vapour first.
+/// Result of a PT flash: one, two or three phases, the largest Z first (labelled vapour by the flash's split).
 #[derive(Debug, Clone, PartialEq)]
 pub struct PtFlash {
     pub t: f64,
@@ -616,9 +622,24 @@ fn single_phase(
     })
 }
 
-/// PT flash of the feed `z` (THERMO-DESIGN 8.2): one phase, or two phases in equilibrium. `z` must sum to one
-/// within 1e-6 (it is then normalised). A result is never a state that did not converge.
+/// PT flash of the feed `z` (THERMO-DESIGN 8.2 and 9): one phase, or up to `o.max_phases` (three by default)
+/// phases in equilibrium. `z` must sum to one within 1e-6 (it is then normalised). A result is never a state that
+/// did not converge.
 pub fn flash_pt(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], o: &FlashOptions) -> Result<PtFlash, FlashError> {
+    let base = flash_two(model, t, p, z, o)?;
+    if o.max_phases <= 2 {
+        return Ok(base);
+    }
+    let total: f64 = z.iter().sum();
+    let zn: Vec<f64> = z
+        .iter()
+        .map(|v| if v / total >= ABSENT { v / total } else { 0.0 })
+        .collect();
+    crate::multiphase::add_phases(model, &zn, base, o)
+}
+
+/// The two-phase flash of THERMO-DESIGN 8.2.
+fn flash_two(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], o: &FlashOptions) -> Result<PtFlash, FlashError> {
     let nc = model.n_components();
     if z.len() != nc || z.is_empty() {
         return Err(FlashError::InvalidInput {

@@ -188,11 +188,50 @@ fn refusals() {
     assert!(flash_tv(&pure, 330.0, 1e-3, &[1.0], &o).is_ok());
 }
 
-/// V041, random states (fixed seed, SplitMix64): 2 to 6 compounds of the PT random test's pool without CO2 and H2S, T 200 to 600 K, P log-uniform 1e4 to 2e7 Pa, PR with the database k_ij. Every PT state's
-/// TV and UV round trips within 1e-8.
+/// V041, random states: the PT random test's pool without CO2 and H2S, from 200 K (D85).
 #[test]
 fn v041_random_mixtures() {
-    let mut s: u64 = 20_261_116;
+    random_round_trips(&POOL[..16], 200.0, 20_261_116, 100);
+}
+
+/// V041 on the full pool of the PT random test, CO2 and H2S included (D85: vapour-liquid-liquid regions, where the
+/// two-phase flash was not single-valued, until the three-phase flash of M4-1). From CO2's triple point (the
+/// database's `tm`, 216.592 K; owner's ruling on D100, D101): below it a CO2-rich phase would be solid, which the
+/// engine does not model. More states: `NCASES=<n>`.
+#[test]
+fn v041_random_mixtures_full_pool() {
+    let n = std::env::var("NCASES").ok().and_then(|v| v.parse().ok()).unwrap_or(100);
+    let co2 = ComponentSet::from_names(Database::builtin(), &["Carbon dioxide"]).unwrap();
+    let tm = co2.iter().next().unwrap().tm.as_ref().unwrap().value;
+    random_round_trips(&POOL, tm, 20_261_117, n);
+}
+
+/// The PT random test's pool (crates/flash/tests/pt.rs); the first 16 leave out CO2 and H2S.
+const POOL: [&str; 18] = [
+    "Methane",
+    "Ethane",
+    "Propane",
+    "N-butane",
+    "Isobutane",
+    "N-pentane",
+    "N-hexane",
+    "N-heptane",
+    "N-octane",
+    "N-decane",
+    "Ethylene",
+    "Propylene",
+    "Benzene",
+    "Toluene",
+    "Cyclohexane",
+    "Nitrogen",
+    "Carbon dioxide",
+    "Hydrogen sulfide",
+];
+
+/// Random states (SplitMix64 from `seed`): 2 to 6 compounds of `pool`, T from `t_lo` to 600 K, P log-uniform 1e4
+/// to 2e7 Pa, PR with the database k_ij; every PT state's TV and UV round trips within 1e-8.
+fn random_round_trips(pool: &[&str], t_lo: f64, seed: u64, n: usize) {
+    let mut s: u64 = seed;
     let mut next = || {
         s = s.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut x = s;
@@ -201,29 +240,7 @@ fn v041_random_mixtures() {
         ((x ^ (x >> 31)) >> 11) as f64 / 9_007_199_254_740_992.0
     };
     let db = Database::builtin();
-    // The pool of the PT flash's random test (crates/flash/tests/pt.rs) without CO2 and H2S, from 200 K. TV and UV
-    // need v(P) single-valued; in a vapour-liquid-liquid region the two-phase flash is not (three phases are
-    // milestone 4, D85). Polar compounds with hydrocarbons at k_ij 0, CO2 and H2S with hydrocarbons below about
-    // 200 K, and methane / n-hexane near 180 K form such regions (cases found by a 1000-state run, D85).
-    let pool = [
-        "Methane",
-        "Ethane",
-        "Propane",
-        "N-butane",
-        "Isobutane",
-        "N-pentane",
-        "N-hexane",
-        "N-heptane",
-        "N-octane",
-        "N-decane",
-        "Ethylene",
-        "Propylene",
-        "Benzene",
-        "Toluene",
-        "Cyclohexane",
-        "Nitrogen",
-    ];
-    let (mut worst, mut two, n) = ([0.0_f64; 3], 0, 100);
+    let (mut worst, mut two, mut three) = ([0.0_f64; 3], 0, 0);
     for case in 0..n {
         let nc = 2 + (next() * 5.0) as usize;
         let mut names: Vec<&str> = Vec::new();
@@ -248,10 +265,14 @@ fn v041_random_mixtures() {
         let mut z: Vec<f64> = (0..nc).map(|_| 0.02 + next()).collect();
         let sum: f64 = z.iter().sum();
         z.iter_mut().for_each(|x| *x /= sum);
-        let t = 200.0 + 400.0 * next();
+        let t = t_lo + (600.0 - t_lo) * next();
         let p = fs_numerics::math::pow(10.0, 4.0 + 3.3 * next());
         let r = flash_pt(&pkg.eos, t, p, &z, &FlashOptions::default()).unwrap();
         two += usize::from(r.phases.len() == 2);
+        three += usize::from(r.phases.len() == 3);
+        if std::env::var("FS_DBGTV").is_ok() {
+            println!("case {case} {names:?} z {z:?} {t} {p} phases {}", r.phases.len());
+        }
         let w = round_trip(&pkg, t, p, &z);
         assert!(
             w.iter().all(|d| *d < 1e-8),
@@ -265,7 +286,7 @@ fn v041_random_mixtures() {
         }
     }
     println!(
-        "random: {n} states ({two} two-phase), worst dT/T {:.2e}, dP/P {:.2e}, d beta {:.2e}",
+        "random: {n} states ({two} two-phase, {three} three-phase), worst dT/T {:.2e}, dP/P {:.2e}, d beta {:.2e}",
         worst[0], worst[1], worst[2]
     );
     assert!(two > 5, "{two}");

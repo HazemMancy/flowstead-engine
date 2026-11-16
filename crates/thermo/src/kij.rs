@@ -266,9 +266,9 @@ pub fn nishiumi_group(a: NishiumiFamily, b: NishiumiFamily) -> Option<u8> {
     })
 }
 
-const CAS_CO2: &str = "124-38-9";
+pub(crate) const CAS_CO2: &str = "124-38-9";
 const CAS_N2: &str = "7727-37-9";
-const CAS_H2S: &str = "7783-06-4";
+pub(crate) const CAS_H2S: &str = "7783-06-4";
 const CAS_ACETYLENE: &str = "74-86-2";
 
 /// Carbon count from a formula starting "C<n>H" (or "CH").

@@ -7,6 +7,7 @@
 //! stability analysis ([`stability`], task M3-2); the Rachford-Rice equation ([`rachford_rice`], task M3-1).
 
 pub mod envelope;
+mod multiphase;
 pub mod ph;
 pub mod pt;
 pub mod rachford_rice;
@@ -31,7 +32,7 @@ pub use stability::{
     StabilityAnalysis, StabilityOptions, StabilityVerdict, TrialOutcome, TrialReport, TrialStart, UnstableTrial,
     stability, tm, wilson_ln_k,
 };
-pub use stream::{StreamPhase, StreamProps, incomplete_present, stream_props, stream_props_without_energy};
+pub use stream::{SOLID_CO2, StreamPhase, StreamProps, incomplete_present, stream_props, stream_props_without_energy};
 pub use tv::{
     VolumeFlash, VolumeFlashOptions, VolumeRoute, flash_internal_energy_of, flash_tv, flash_uv, flash_volume_of,
 };

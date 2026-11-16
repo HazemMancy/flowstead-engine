@@ -250,6 +250,7 @@ def coolprop_values(fluid):
            "cas": CP.get_fluid_param_string(fluid, "CAS"), "eos": CP.get_BibTeXKey(fluid, "EOS"),
            "formula": CP.get_fluid_param_string(fluid, "formula")}
     ptrip = CP.PropsSI("ptriple", fluid)
+    out["tm"] = CP.PropsSI("Ttriple", fluid)
     if ptrip >= 101325.0:
         out["tb"] = None
         out["tb_reason"] = f"none: no normal boiling point, the triple-point pressure {ptrip / 1e3:.1f} kPa is above 101.325 kPa (sublimes)"
@@ -495,10 +496,10 @@ def atomic_weights(nasa):
 
 
 VALUE_COLS = [("mw", "mw_kg_per_kmol"), ("tc", "tc_K"), ("pc", "pc_Pa"), ("vc", "vc_m3_per_mol"), ("omega", "omega"), ("tb", "tb_K"),
-              ("hf", "hf_ig_298_J_per_mol"), ("s", "s_ig_298_1bar_J_per_mol_K"), ("cp", "cp_coefficients")]
-UNITS = {"mw": "kg/kmol", "tc": "K", "pc": "Pa", "vc": "m3/mol", "omega": "-", "tb": "K", "hf": "J/mol", "s": "J/(mol K)", "cp": "J/(mol K)"}
+              ("tm", "tm_K"), ("hf", "hf_ig_298_J_per_mol"), ("s", "s_ig_298_1bar_J_per_mol_K"), ("cp", "cp_coefficients")]
+UNITS = {"mw": "kg/kmol", "tc": "K", "pc": "Pa", "vc": "m3/mol", "omega": "-", "tb": "K", "tm": "K", "hf": "J/mol", "s": "J/(mol K)", "cp": "J/(mol K)"}
 PROPERTY_NAMES = {"mw": "Molar mass", "tc": "Critical temperature", "pc": "Critical pressure", "vc": "Critical volume",
-                  "omega": "Acentric factor", "tb": "Normal boiling point", "hf": "Ideal-gas heat of formation, 298.15 K",
+                  "omega": "Acentric factor", "tb": "Normal boiling point", "tm": "Triple point", "hf": "Ideal-gas heat of formation, 298.15 K",
                   "s": "Ideal-gas entropy, 298.15 K, 1 bar", "cp": "Ideal-gas heat capacity"}
 # Which physics checks involve which value (a failed check withholds 'verified' from each of them).
 CHECK_TOUCHES = {"molar_mass": ("mw",), "omega_definition": ("omega",), "omega": ("omega", "tb", "tc", "pc"), "zc": ("tc", "pc", "vc"), "h298": ("hf", "cp"),
@@ -525,7 +526,7 @@ def main():
     # Self-check of the NASA reader: H(298.15) from the coefficients must equal the header's heat of formation.
     selfcheck = []
 
-    cols = ["name", "formula", "cas", "mw_kg_per_kmol", "tc_K", "pc_Pa", "vc_m3_per_mol", "omega", "tb_K",
+    cols = ["name", "formula", "cas", "mw_kg_per_kmol", "tc_K", "pc_Pa", "vc_m3_per_mol", "omega", "tb_K", "tm_K",
             "hf_ig_298_J_per_mol", "s_ig_298_1bar_J_per_mol_K", "cp_form", "cp_range_K", "cp_gas_constant_J_per_mol_K", "cp_coefficients"]
     graded = {col for _, col in VALUE_COLS}
     header = ["name"] + [x for c in cols[1:] for x in ((c, c + "_source", c + "_licence") + ((c + "_grade",) if c in graded else ()))]
@@ -574,7 +575,7 @@ def main():
                 if cas in wd_all.get(key, {}):
                     vals, item = wd_all[key][cas]
                     wd[key] = (vals[len(vals) // 2], item, len(vals))
-        for col, key in (("mw_kg_per_kmol", "mw"), ("tc_K", "tc"), ("pc_Pa", "pc"), ("vc_m3_per_mol", "vc"), ("omega", "omega"), ("tb_K", "tb")):
+        for col, key in (("mw_kg_per_kmol", "mw"), ("tc_K", "tc"), ("pc_Pa", "pc"), ("vc_m3_per_mol", "vc"), ("omega", "omega"), ("tb_K", "tb"), ("tm_K", "tm")):
             if cpv and cpv.get(key) is not None:
                 if is_water:
                     put(col, float(cpv[key]), f"IAPWS R6-95(2018) (Wagner and Pruss 2002), via CoolProp {CoolProp.__version__}", IAPWS_LIC)
@@ -591,7 +592,7 @@ def main():
                 v, item, n = wd[key]
                 put(col, v, f"Wikidata {item}, '{WIKIDATA_LABELS[key]}' (median of {n} statements, normalised to SI)", WIKIDATA_LIC)
             else:
-                if key in ("vc", "omega"):
+                if key in ("vc", "omega", "tm"):
                     why = "none: not in CoolProp; Wikidata is not used for this property; needs an open-access paper"
                 elif wikidata_error:
                     why = f"not fetched: Wikidata not reachable ({wikidata_error.split(':')[0]})"

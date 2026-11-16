@@ -323,7 +323,7 @@ pub struct Phase {
 }
 pub struct FlashResult {
     pub t: f64, pub p: f64,
-    pub phases: Vec<Phase>,          // 1 to 3, order: vapour, liquid1, liquid2
+    pub phases: Vec<Phase>,          // 1 to 3; contract keys vapour, liquid1, liquid2 (aqueous), liquid3 (D91, D101)
     pub h: f64, pub s: f64, pub v: f64,   // overall molar values on the configured basis
     pub diagnostics: FlashDiagnostics,    // iterations per stage, stability tm values, path taken
     pub notes: Vec<Note>,                 // e.g. "input vapour fraction ignored because ..." (never silent)

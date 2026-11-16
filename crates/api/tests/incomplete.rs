@@ -136,3 +136,36 @@ fn two_liquids_keyed_liquid1_and_liquid2() {
     let f = |k: &str| ph[k]["properties"]["phaseMoleFraction"].as_f64().unwrap();
     assert!((f("liquid1") + f("liquid2") - 1.0).abs() < 1e-12);
 }
+
+/// Contract change D101 (owner's ruling on D100): three liquid-like phases. Water / CO2 / n-hexadecane 0.2 / 0.6 /
+/// 0.2 at 280 K, 8 MPa (above CO2's triple point) splits into an aqueous, a CO2-rich and a hexadecane-rich liquid:
+/// liquid2 the aqueous one, liquid1 and liquid3 the other two by density (lighter = liquid1), with the note.
+#[test]
+fn three_liquids_keyed_liquid1_liquid2_liquid3() {
+    let fs = json!({
+        "propertyPackage": "Peng-Robinson (PR)",
+        "compounds": ["Water", "Carbon dioxide", "N-hexadecane"],
+        "objects": [{ "id": "s", "type": "material_stream",
+            "specs": { "temperature": { "si": 280.0 }, "pressure": { "si": 8.0e6 } },
+            "composition": { "Water": 0.2, "Carbon dioxide": 0.6, "N-hexadecane": 0.2 } }],
+        "connections": []
+    });
+    let r = solve(&fs);
+    let st = &r["objects"]["s"];
+    assert_eq!(st["status"], "solved", "{st}");
+    assert_eq!(st["properties"]["vapourFraction"], 0.0);
+    let ph = &st["phases"];
+    assert!(ph.get("vapour").is_none(), "{ph}");
+    let w = |k: &str| ph[k]["composition"]["Water"].as_f64().unwrap();
+    let d = |k: &str| ph[k]["properties"]["density"].as_f64().unwrap();
+    let f = |k: &str| ph[k]["properties"]["phaseMoleFraction"].as_f64().unwrap();
+    assert!(w("liquid2") > 0.5 && w("liquid1") < 0.5 && w("liquid3") < 0.5, "{ph}");
+    assert!(d("liquid1") < d("liquid3"), "{ph}");
+    assert!((f("liquid1") + f("liquid2") + f("liquid3") - 1.0).abs() < 1e-12);
+    let notes = r.to_string();
+    assert!(
+        notes.contains("three liquid phases; liquid1/liquid3 ordered by density"),
+        "{r}"
+    );
+    assert!(!notes.contains("solid CO2"), "{r}");
+}

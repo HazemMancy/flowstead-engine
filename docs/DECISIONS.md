@@ -2877,3 +2877,103 @@ owner's ruling (no Fable credits), as D67.
    may be underpredicted". The list needs a cited source before M4-4.
 4. **R12 and R13:** the HYSYS readouts are the owner's to run, R12 first, then R13, when HYSYS is available. M4-1
    does not wait for them.
+
+## D100. M4-1: the three-phase PT flash; relabelled phases get their label's properties (2026-11-16, [Opus]; tagged [Fable], run on Opus by the owner's ruling, as D67; rulings in D101)
+
+**Built** (`crates/flash/src/multiphase.rs`; THERMO-DESIGN 9 steps 2 to 5). `flash_pt` runs the two-phase flash of
+8.2, then tests its result for another phase. `FlashOptions::max_phases` (3 by default; 2 gives 8.2 alone),
+`Route::Multiphase`.
+- **Stability test:** against one phase of the result, with the trials of 7.2 items 4 and 5: one pure-component
+  trial for water, CO2, H2S, the alcohols and glycols (`EosConfig::multiphase_trial`, from the compound family and
+  CAS), the heaviest and the lightest component (by Tc); the other phases; `z K^(1/3)` and `z / K^(1/3)` for two
+  phases. A stationary point within 1e-10 (sum of squares) of an existing phase is ignored. A single phase already
+  tested by 8.2 gets only the extra trials (`StabilityOptions::standard_trials`).
+- **Split:** successive substitution with Michelsen's Q (Newton with an active set on beta_k = 0; phi scaled per
+  component by its smallest value), 30 steps at most, then Newton on G in the mole numbers inside the trust region of
+  8.2 step 5.
+  - Each component's dependent amount is in the phase that holds most of it. With one reference phase for every
+    component, n-hexane at 1e-24 in the aqueous phase was the remainder of amounts of order 1e-5 and drowned in
+    their rounding; the Newton stalled at a residual of 6e-5 (water / methane / n-hexane, 300 K, 5 MPa).
+  - The successive-substitution state's balance error (Q resolves sum x to about 1e-14) is put on the phase that
+    holds most of each component; without it the balance was off by 6e-10.
+- **Removal:** a phase at zero amount for 3 steps (SS) or 3 accepted Newton steps, or merged with another
+  (sum (ln x_ik / x_il)^2 < 1e-8), is removed and the rest solved again. The new state replaces the old only if it
+  lowers G by more than 1e-12 RT and is not the same phases re-converged. At most 4 passes and 3 phases.
+- **Output:** phases by decreasing Z; the first is "vapour" in the flash's own split, the others "liquid"; `beta`
+  is the first phase's fraction.
+
+**Relabelled phases (D99 ruling 2), built** (`stream_props`). The labels are computed first, each phase by the
+phase identification parameter; of several vapour-like phases the least dense by EOS density stays vapour. Each
+phase then gets the properties of its reported label. The note now reads "... with the properties of a Liquid phase
+(D99)". `solve`: three liquid-like phases key the third (the densest non-aqueous) as `liquid3` instead of overwriting
+`liquid1` (open question 1).
+
+**Numbers that change** (validation outputs before and after, every case):
+- **V042 n-butane:** AAD 8.863726305679 -> 8.863726305587 %, bias 0.0570711797 -> 0.0570711796 % (1e-11 relative;
+  the check is to 0.01). Cause: at the water-rich feeds of `model_y` (f = 0.5) the two-phase flash returned one
+  vapour where a water liquid exists (dG down to -0.17 RT at 410 to 478 K, 0.4 to 3.4 MPa); the pure-water trial now
+  finds it. `model_y` had already fallen through to leaner feeds and found the same equilibrium, so only the last
+  digits move.
+- **V030 added** (case file from `make_cases_m4.py`; target `flash.pt` now reports three phases).
+- No other validation output moves; D99's relabelling moves none. Tests: `water_pair_split_warned` (water / sulfolane:
+  the demoted phase now has liquid properties; the test asserts labels and notes only, its text updated).
+- New determinism hash 96bf6528f60f73ef (212 cases, 14,393 numbers; native Windows and wasm32 under wasmtime agree);
+  approved and written (D101).
+
+**Validation and tests:**
+- **V030 passes:** three phases; balance 5.6e-17, fugacity residual 2.7e-15, aqueous water 0.9999998; gas water
+  0.003925 (+6.4 % against the Raoult estimate 0.00369, limit 10 %); vapour fraction 0.55852 (DWSIM 0.55824).
+- **Brute force, water / methane / n-hexane** (313.15 K 2 MPa, 300 K 5 MPa, 350 K 1 MPa): no composition of a grid of
+  the simplex (steps of 0.01 plus log grids 1e-14 to 0.5 at each corner, 7 600 points) lies below the result's
+  tangent plane (min TPD +1.2e-8 to +1.6e-8). The two-phase flash alone leaves TPD -1.7 to -4.8 there.
+- **Random water / hydrocarbon / N2 / CO2 / H2S mixtures:** 60 in CI, 1000 by hand (171 one-, 563 two-, 266
+  three-phase): balance 1e-10, fugacities 1e-9, G never above the two-phase flash's, the same bits twice.
+- **PH, PS, TV, UV on three-phase states** of the V030 fluid (4 states): T and P back within 1e-12 or better, three
+  phases.
+- **V041 on the full pool** (CO2 and H2S in, from 200 K, 100 states, new test): passes. 0 of the 100 states are
+  three-phase at their PT point.
+
+**Found, not fixed (open questions 2 and 3):**
+- The two-phase flash of 8.2 misses a free-water phase in water-rich feeds (above). The three-phase flash covers it.
+- **V041 full pool, 1000 states by hand, two failures:**
+  - From 150 K: CO2 / cyclohexane / n-butane / toluene / propylene / n-heptane near 165 K. Two liquids, and a nearly
+    pure CO2 phase near its own saturation. The VLL region spans 0.15 Pa, so dln v / dln P is about 5e5. The flash
+    returns LL until the vapour fraction would reach about 1.4e-4, so v(P) jumps at the boundary. UV fails there
+    ("no stable state with vapour fraction 1.6e-4").
+  - From 200 K: cyclohexane / benzene at 308 K. Two phases on both sides, so this is the two-phase vapour-fraction
+    route at a narrow-boiling, near-azeotropic state, not a three-phase issue. Not checked against the old code.
+- A TV fallback (Brent in P to the last bit) was tried and removed: at both states v(P) jumps between neighbouring
+  doubles.
+
+## D101. Owner's rulings on D100: hash approved, liquid3 in the contract, solid CO2 a limit, cyclohexane / benzene pre-existing (owner's rulings, 2026-11-16; built by [Opus])
+
+1. **V042 and V030 approved.** The V042 change is a correction: the new flash finds a water liquid the old one
+   missed (dG down to -0.17 RT); only the 11th digit moves. Hash 96bf6528f60f73ef written. The by-hand pool runs do
+   not block the merge; their failures are open items (below).
+2. **Contract change: `liquid3`.** Material-stream phase keys are `overall`, `vapour`, `liquid1`, `liquid2`,
+   `liquid3`. `liquid2` is the aqueous liquid (water mole fraction above 0.5, else the densest; D91). With three
+   liquid-like phases, `liquid1` and `liquid3` are the other two by density, the lighter `liquid1`. Such results carry
+   "three liquid phases; liquid1/liquid3 ordered by density". Test: water / CO2 / n-hexadecane 0.2 / 0.6 / 0.2 at
+   280 K, 8 MPa (aqueous, CO2-rich and hexadecane-rich liquids; `crates/api/tests/incomplete.rs`).
+3. **CO2 near 165 K: a limit, not fixed.** Below CO2's triple point a CO2-rich phase would be solid, and the engine
+   has no solid CO2, so the state is outside the model.
+   - **Data:** the triple point was not in the database. Owner's ruling: a `tm_K` column in `build_components.py`
+     (CoolProp `Ttriple`), `generate_compounds.py` and `data/components.csv`. Only CO2's cell is filled now: 216.592 K,
+     CoolProp 8.0.0, Span-Wagner 1996, single source, without a full network build. The other cells say "not built
+     yet"; the next `build_components.py` run fills them. The rewrite left every other cell's bytes unchanged
+     (checked). `test_dq_checks.py` now counts 10 graded columns.
+   - **Warning:** "solid CO2 may form; not modelled" (`fs_flash::SOLID_CO2`) on a stream with a CO2-rich phase (CO2
+     mole fraction above 0.5) below `tm`. Test: CO2 / methane at 200 and 220 K.
+   - **Pool tests:** the CO2-containing random tests start at `tm`. That covers V041's full pool (from 216.592 K) and
+     the PT random test (a CO2 state below `tm` is raised to it). No outcome moved.
+4. **Cyclohexane / benzene at 308 K: pre-existing.** On a3e184f (before M4-1) the same UV fails with the same error
+   ("no stable state with vapour fraction 2.4e-4 ... metastable branch"; its bracket stopped at 305.04 K, M4-1's at
+   307.95 K). A two-phase problem of the vapour-fraction route at a narrow-boiling, near-azeotropic state: new task
+   M4-9 after M4-2.
+
+**Open items:**
+- V041 full pool by hand (1000 states from 200 K): the cyclohexane / benzene UV failure (M4-9).
+- Found while searching for a three-liquid case: water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa. The
+  two-phase flash of 8.2 (unchanged by M4-1) fails with "PT flash (Newton) did not converge in 50 iterations". Added to
+  M4-9.
+- The free-water miss of the two-phase flash in water-rich feeds (D100) is covered by the three-phase flash.
