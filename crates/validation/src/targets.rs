@@ -50,6 +50,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("flash.envelope", flash_envelope),
     ("flash.ps", flash_ps),
     ("flash.pure_saturation", flash_pure_saturation),
+    ("flash.water_content", flash_water_content),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
@@ -385,6 +386,7 @@ fn build(inp: &CubicInput) -> Result<Built, String> {
         Some("PR1980_HYSYS") => cfg.water_alpha = WaterAlpha::PR1980_HYSYS,
         Some("PR1980_PAPER") => cfg.water_alpha = WaterAlpha::PR1980_PAPER,
         Some("Soave") => cfg.water_alpha = WaterAlpha::Soave,
+        Some("SW92") => cfg.water_alpha = WaterAlpha::SW92,
         Some(w) => return Err(format!("unknown waterAlpha '{w}'")),
     }
     for k in &inp.model.kij {
@@ -956,6 +958,51 @@ struct PureSaturationInput {
 /// Saturation of a pure component at T (THERMO-DESIGN 8.6): `p_sat`, `z_l`, `z_v`, `h_vap` (J/mol, the difference
 /// of the residual enthalpies), `fugacity_residual`, and with a molar mass `density_l`, `density_v` (kg/m3, from
 /// the equation of state).
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WaterContentInput {
+    /// "methane", "ethane", "propane", "n-butane".
+    system: String,
+    /// [T K, P Pa, measured water mole fraction in the hydrocarbon-rich phase].
+    points: Vec<[f64; 3]>,
+}
+
+/// Water content of a hydrocarbon in equilibrium with liquid water (VALIDATION V042, D90): the engine's PR with the
+/// database k_ij (the shipped value, not a fitted parameter), the default water alpha, the two-phase PT flash.
+/// Outputs `k_ij`, `points`, `solved`, `aad` and `bias` (mean absolute and signed deviation of y_water, %), `worst`.
+fn flash_water_content(input: &Value) -> Result<Outputs, String> {
+    use crate::water_content::{Point, compound, model_y, summary};
+    let inp: WaterContentInput = serde_json::from_value(input.clone()).map_err(|e| e.to_string())?;
+    let name = compound(&inp.system).ok_or_else(|| format!("unknown system '{}'", inp.system))?;
+    let set = ComponentSet::from_names(Database::builtin(), &["Water", name]).map_err(|e| e.to_string())?;
+    let table = fs_thermo::database_kij(&set, fs_thermo::HydrocarbonKij::default()).map_err(|e| e.to_string())?;
+    let k = table.entries.first().map(|e| e.k).ok_or("no k_ij entry")?;
+    let eos = crate::water_content::eos(&inp.system, k)?;
+    let dev: Vec<Option<f64>> = inp
+        .points
+        .iter()
+        .map(|&[t, p, y]| {
+            let pt = Point {
+                system: inp.system.clone(),
+                source: String::new(),
+                t,
+                p,
+                y_water: y,
+            };
+            model_y(&eos, &pt).map(|m| 100.0 * (m / y - 1.0))
+        })
+        .collect();
+    let s = summary(&dev);
+    Ok(BTreeMap::from([
+        ("k_ij".to_string(), k),
+        ("points".to_string(), s.points as f64),
+        ("solved".to_string(), s.solved as f64),
+        ("aad".to_string(), s.aad),
+        ("bias".to_string(), s.bias),
+        ("worst".to_string(), s.worst),
+    ]))
+}
+
 fn flash_pure_saturation(input: &Value) -> Result<Outputs, String> {
     let inp: PureSaturationInput = parse(input)?;
     if inp.components.len() != 1 {

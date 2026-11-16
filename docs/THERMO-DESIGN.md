@@ -1065,6 +1065,31 @@ for the water content of gas and hydrocarbon liquid (dew point and dehydration w
 aqueous phase from PR is reported with a note until the aqueous-phase k_ij of Soreide and Whitson [SW92] or CPA is
 implemented (milestone 8). Validation V030.
 
+**Water k_ij and water alpha (M4-0 step 1, owner's rulings, D90).** Option A: one constant k_ij per water pair, the
+same in every phase, so one Gibbs energy and the stability analysis of section 7 stay consistent. CPA (option D) is
+a later, separate package. SW92's phase-dependent k_ij (option B) is rejected as the default, and Kabadi-Danner
+(option C, fitted for SRK) is rejected.
+- **Water alpha:** the default stays PR1980 with the switch at 0.85 Tc (section 1.2, D71). SW92 Eq. 9 is an option
+  only: against IAPWS-IF97 it is -7.4 % at 25 C and -10.4 % at 15 C (PR1980: -1.6 %, -2.1 %). SW92's "0.2 % from 15
+  to 325 C" does not hold below 75 C, and no coefficients of Eq. 9's form meet it (owner's check: best 1.9 %).
+- **Default k_ij** (`fs_thermo::kij`, `WaterKij::Engine`):
+  - methane 0.4977, ethane 0.4888, propane 0.5339, n-butane 0.5380: fitted by the engine (database constants,
+    PR1980 alpha, two-phase flash, least squares in ln y_w) to the water contents SW92 used (V042).
+  - N2 0.4778, CO2 0.1896, H2S 0.19031 - 0.05965 T / 373.2 K: SW92 Table 5 and Eq. 17.
+  - Other hydrocarbons: 0.5 (SW92 p. 236).
+  - The SW92 values carry "SW92 k_NA with the PR1980 alpha: provisional, refit pending".
+  - Water with glycols, amines, alcohols, sulfolane and the remaining compounds: 0 with a reason (task M4-7).
+- **SW92 option:** `WaterAlpha::SW92` with `WaterKij::SoreideWhitson1992` (Table 5 for every listed pair, SW92 Table 3
+  Tc inside Eq. 9 and Eq. 17). A stream with water below 75 C carries "SW92 water alpha underpredicts water vapour
+  pressure below 75 C (-7.5 % at 25 C)".
+- **Later, option only, never default:** SW92's two-k_ij version (k_AQ in the aqueous phase, Eqs. 11 to 15) for gas
+  solubility in water, labelled thermodynamically inconsistent (SW92 p. 218). Not in M4-1. Brine: not now.
+- **Limits:**
+  - The water-content data start at 37.8 C; below that (hydrate and dew-point conditions) the k_ij are
+    extrapolated, and there the error is set mainly by the water alpha.
+  - Gas solubility in water is not fitted, and stays poor with one k_ij.
+  - The N2, CO2 and H2S k_ij are not checked against primary data.
+
 Water dew point: `flash_t_vf`-type solve for the temperature at which an aqueous phase first appears from the
 vapour (or from vapour + hydrocarbon liquid): the stability test with the pure-water trial changes sign; solved
 with `brent` in `T` on the `tm` of the water trial, bracketed from the Raoult estimate

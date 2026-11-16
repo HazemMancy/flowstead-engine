@@ -165,6 +165,19 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
     if family == EosFamily::Srk {
         info.push("k_ij: the sources were fitted with Peng-Robinson; used for SRK as they are".into());
     }
+    // Water pairs (D90): each one with its source, fitted or provisional.
+    for e in table.entries.iter().filter(|e| {
+        matches!(
+            e.source,
+            fs_thermo::KijSource::WaterFitted { .. } | fs_thermo::KijSource::SoreideWhitson1992 { .. }
+        )
+    }) {
+        let (a, b) = (
+            set.requested_name(e.i).unwrap_or("?"),
+            set.requested_name(e.j).unwrap_or("?"),
+        );
+        info.push(format!("k_ij {a} / {b} = {}: {}", e.k, e.source.label()));
+    }
     for e in table.not_covered() {
         let (a, b) = (
             set.requested_name(e.i).unwrap_or("?"),

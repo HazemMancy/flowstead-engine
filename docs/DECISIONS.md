@@ -2525,3 +2525,90 @@ and STATUS marks milestone 3 closed (M3-11 open, only if profiling asks).
 M3-4 to M3-6. It works in small steps: the design is proposed section by section, and every real choice (water k_ij
 strategy, hydrate model, free-water mode) stops for the owner's ruling. M4-1 does not start before the owner
 approves the design.
+
+## D90. M4-0 step 1: water k_ij and water alpha (owner's rulings and digest 2026-11-16 v2; built by [Opus])
+
+M4-0 is tagged [Fable] and runs on Opus by the owner's ruling (D89), section by section.
+
+**Strategy (ruling 1):** option A, one constant k_ij per water pair, the same in every phase. Option D (CPA) comes
+later as a separate package. B is rejected as the default (phase-dependent k_ij make the stability analysis
+inconsistent), and C is rejected (Kabadi-Danner was fitted for SRK). THERMO-DESIGN section 9 records the design.
+
+**Water alpha (ruling 2):** the default stays PR1980 with the 0.85 Tc switch (D71).
+- SW92 Eq. 9 (Soreide and Whitson, Fluid Phase Equilib. 77 (1992) 217-240, p. 221) claims 0.2 % on the water vapour
+  pressure from 15 to 325 C. Against IAPWS-95 it is -10.6 % at 15 C, -7.5 % at 25 C and -2.7 % at 50 C (within
+  0.6 % above 75 C); PR1980 gives -2.4 %, -1.9 % and -0.87 % (owner's session, SW92 Table 3 constants).
+- No coefficients of Eq. 9's form meet 0.2 % (best 1.9 %), so it is an over-statement, not a proven misprint.
+- **The engine's own numbers** (database constants, IAPWS-IF97 Region 4 as reference; test
+  `water_vapour_pressure_by_alpha`), PR1980 / SW92:
+  - 0.01 C: -2.98 / -16.76 %
+  - 15 C: -2.08 / -10.44 %
+  - 25 C: -1.58 / -7.38 %
+  - 50 C: -0.63 / -2.63 %
+  - 75 C: -0.05 / -0.49 %
+  - 100 C: +0.22 / +0.28 %
+  - 150 C: +0.09 / +0.23 %
+  - 200 C: -0.61 / -0.20 %
+  - 250 C: -1.56 / -0.31 %
+  - 300 C: +1.51 / +0.02 %
+  - 325 C: +1.42 / +0.24 %
+  - PR1980 switches to the general m at 0.85 Tc (277 C), hence the step between 250 and 300 C.
+
+**Default water k_ij (ruling 3)**, `fs_thermo::WaterKij::Engine`:
+- **The engine's fit** (`fs_validation::water_content`, `fit-water-kij` binary): its database constants, the PR1980
+  alpha and its two-phase PT flash, least squares in ln y_w. Data: `validation/literature/water-content/
+  water_content_data.csv`, the owner's transcription (532 rows, one excluded) of the papers SW92 Table 6 lists.
+- The feed of each point lies between the measured water content and pure water (1 - f (1 - y), f = 0.5 down to
+  0.01). On a first try with f = 0.5 only, 15 water-rich n-butane gas points were single vapour, correctly, and the
+  fit missed the owner's by 0.013. With the feed fixed, every point solves.
+
+| Pair | Engine | Owner | Data | AAD | Bias | Worst |
+|---|---|---|---|---|---|---|
+| methane | 0.4977 | 0.4977 | Olds, Sage and Lacey 1942, Table II (123) | 2.56 % | -0.65 % | -9.8 % |
+| ethane | 0.4888 | 0.4888 | Reamer, Olds, Sage and Lacey 1943, Table II (130) | 4.90 % | +0.15 % | -25.5 % |
+| propane | 0.5339 | 0.5339 | Kobayashi and Katz 1953, Table V (135) | 5.20 % | +0.88 % | -18.5 % |
+| n-butane | 0.5380 | 0.5380 | Reamer, Sage and Lacey 1952, Table I (143) | 8.86 % | +0.06 % | -34.2 % |
+
+- All four agree with the owner's values to four decimals (rule: 0.003).
+- Shipped with the label "fitted to <paper, table> by the engine, D90" (`KijSource::WaterFitted`).
+- AAD and bias are with the shipped (rounded) k. **Validation V042** (target `flash.water_content`, 4 case files from
+  `validation/tools/make_cases_m4.py`) checks:
+  - k against the owner's within 0.003;
+  - AAD within 0.01 and bias within 0.05 of the owner's session. The bias moves with the rounding of k: n-butane
+    0.057 against 0.07;
+  - every point solved.
+- **N2, CO2, H2S:** SW92 Table 5 (0.4778, 0.1896) and Eq. 17 (0.19031 - 0.05965 T / 373.2 K, SW92 Table 3's
+  Tc,H2S). **Other hydrocarbons:** 0.5 (SW92 p. 236). These carry "SW92 k_NA with the PR1980 alpha: provisional,
+  refit pending". The earlier rule "never combine SW92 k_ij with another alpha" is replaced until they are refit.
+- Water with every other compound: 0, "water pair k_ij not available (milestone 4, task M4-7)".
+- `solve` lists each water pair's k_ij and source in its messages.
+
+**SW92 option (ruling 4):** `WaterAlpha::SW92` (Eq. 9 with SW92 Table 3 Tc 647.3 K inside Tr; a_c keeps the database
+constants), with `WaterKij::SoreideWhitson1992` (Table 5 for every listed pair).
+- A stream with water below 75 C under it carries "SW92 water alpha underpredicts water vapour pressure below 75 C
+  (-7.5 % at 25 C)" (test `sw92_option_warns_below_75_c`).
+- The validation option name is "SW92".
+
+**Later (ruling 5):** SW92's two-k_ij version (k_AQ in the aqueous phase) as an option only, labelled
+thermodynamically inconsistent. Not in M4-1. No brine now.
+
+**Report before M4-1 (ruling 6):**
+- **V030:** no HYSYS value for V030 exists in the repository. Its references are the Raoult estimate 0.00369 and
+  DWSIM's 0.003698, and benchmark 04's file holds only the old engine's own provisional numbers. V030 also needs the
+  three-phase flash (M4-1).
+- **Proxy until M4-1** (test `v030_conditions_methane_binary`): methane / water at V030's 313.15 K and 2.0 MPa
+  gives y_w 0.003933 with the default set (+6.6 % against Raoult) and 0.003821 with the SW92 option (+3.6 %); the
+  limit is 10 %.
+- **Water vapour pressure:** the table above.
+- A HYSYS readout of benchmark 04 (gas water content, three phases) would make V030 a parity case. For the owner
+  to request if wanted.
+
+**Limits (ruling 7):**
+- The water-content data start at 37.8 C. Below that (hydrate and dew-point conditions) the k_ij are extrapolated,
+  and the error is set mainly by the water alpha (PR1980: -1.6 % on the vapour pressure at 25 C).
+- Gas solubility in water is not fitted and stays poor with one k_ij.
+- The N2, CO2 and H2S k_ij are not checked by the owner session (no primary data here).
+- AAD is against the papers' smoothed tables, not raw points.
+
+**Determinism:** V042 adds outputs, so `validation/determinism.hash` is rewritten (D87's rule): native Windows and
+wasm32 under wasmtime agree on the new value.
