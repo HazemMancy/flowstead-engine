@@ -2505,7 +2505,16 @@ and STATUS marks milestone 3 closed (M3-11 open, only if profiling asks).
   - `python -m unittest discover -s data/tools -p "test_*.py"`.
 - **wasm32, locally:** build the wasm targets, then run the wasm tests and the determinism hash on wasm32-wasip1
   under wasmtime. The hash must equal the native Windows hash. Wasmtime replaces Node's WASI here, because Node's
-  WASI on Windows cannot read directories (D87). Set up after the owner approves the install.
+  WASI on Windows cannot read directories (D87).
+  - **Set up 2026-11-16, with the owner's approval.** The `wasm32-wasip1` target was already installed.
+  - Wasmtime **v50.0.1** (c307ec81d, 2026-10-29) is the Bytecode Alliance's official Windows release zip, unpacked
+    to `~/tools/wasmtime-v50.0.1-x86_64-windows`. winget could not reach its source (0x80072efd), so the release
+    asset came through `gh release download`. There is no installer and no service.
+  - First run: the 58 wasm library tests pass, and the determinism hash on wasm32 is **26931b4453f10f34**, equal
+    to native Windows.
+- **One command for all of it:** `tools/check-local.sh` (Git Bash) runs fmt, clippy, the native tests, the
+  validation check, the data tests, the wasm32-unknown-unknown build, and under wasmtime the wasm tests and the
+  determinism hash. It runs before every commit.
 - **Unchecked from now on:** macOS and Linux arm64 (and Linux x86-64, except through the same Rust code as on
   Windows). Their last check is the hash 26931b4453f10f34 on all five targets, run 43826963288 (D88), and the
   push run of the PR #15 merge, run 43827507985 on 986c283, the last GitHub run: all 10 jobs passed, and the
