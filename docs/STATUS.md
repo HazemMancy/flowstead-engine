@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-0 step 5 (2026-11-16, [Opus]; D97):** hydrates H1 ([MSR88] one set), sI/sII (sH warned), water side by
+  EOS / free water / MSR88 ice reference, inhibitors refused until M4-7; V044 designed (data awaited). R13 added.
 - **D96 (2026-11-16, [Opus]):** V043, independent low-T water contents: Mohammadi 2004 methane AAD 1.73 %, ethane
   3.73 %; Chapoy 2003 near 1 MPa mean -4.35 % (rows above 5 MPa excluded, reason recorded). Limit: below 37.8 C
   validated only to about 3 MPa.
@@ -283,13 +285,13 @@ Update it at the end of every session.
 
 ## Handoff
 
-- **Done (2026-11-16):** M4-0 steps 1 to 4 (D90 water k_ij, D91 labels L2, D93 free-water F2, D95 water dew point and
-  frost point, D96 low-T validation V043); Graphify removed and token rules (D92, D94).
-- **Next:** M4-0 step 5, hydrates: waiting for the owner's ruling (model, parameter set, inhibitors). Then step 6
-  (validation cases V043+). M4-1 waits for the owner's approval of the whole design. M4-0 is tagged [Fable], run on
-  Opus by the owner's ruling (D89).
-- **Open questions for the owner:** the R13 draft (HYSYS water dew points, D95), shown in chat, not yet in
-  HYSYS_REQUESTS; SO2 in free-water mode (D93); relabelled phases' property sets (D91); R12 (not sent).
+- **Done (2026-11-16):** M4-0 steps 1 to 5 designed and ruled (D90 water k_ij, D91 labels L2, D93 free water, D95
+  dew and frost point, D96 low-T validation V043, D97 hydrates H1); R13 added to HYSYS_REQUESTS.
+- **Next:** the owner's approval of the whole M4-0 design (summary sent in chat, 2026-11-16); then M4-1 (three-phase
+  flash). M4-1 does not start before that approval.
+- **Open questions for the owner:** SO2 in free-water mode (D93); relabelled phases' property sets (D91); the sH
+  former list (D97); the V044 tolerance once the Deaton and Frost data arrive; R12 (not sent).
+- **Awaited from the owner:** [MSR88] tables (digest); Deaton and Frost 1946 (digest); R12 and R13 readouts.
 
 ## Next step
 

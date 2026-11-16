@@ -2794,3 +2794,26 @@ The ruled design is in THERMO-DESIGN section 9 ("Water dew point"); built in M4-
 - **Limit:** below 37.8 C the water k_ij are validated only up to about 3 MPa. Water content at high pressure and low
   temperature (hydrate conditions) has no accepted independent data yet.
 - The determinism hash is rewritten for the new outputs (D87's rule).
+
+## D97. M4-0 step 5: hydrates, H1 with the Munck, Skjold-Jorgensen and Rasmussen (1988) set; R13 added (owner's rulings, 2026-11-16; design by [Opus]; tagged [Fable], run on Opus)
+
+The ruled design is in THERMO-DESIGN section 9 ("Hydrate design"); built in M4-4.
+- **H1:** van der Waals-Platteeuw with [MSR88] as one set (reference properties and Langmuir constants from that
+  paper only). The design notes that the set was fitted with its own gas-fugacity model, so PR may shift results.
+- **sI and sII;** sH left out with a note. A known sH former present is treated as a non-former, with the warning
+  "sH formers present; hydrate temperature may be underpredicted". The proposed sH-former list is in the design, to
+  be confirmed against a cited source before M4-4.
+- **Water side:**
+  - above 0 C, `ln a_w` from the EOS aqueous phase (W1);
+  - free-water mode, a_w = 1;
+  - below 0 C, [MSR88]'s own ice reference. The IAPWS ice data serve the frost point only.
+- **Inhibitors (I1):** refused with the reason until M4-7. No silent correlation; Hammerschmidt only later, as a
+  labelled estimate, if ruled.
+- **Outputs:** formation T at P and P at T, the structure, the formers, the cage occupancies, and the note "assumes
+  free water present".
+- **Validation V044:** Deaton and Frost (1946) data from the owner's digest (awaited), identities, R13 Part 3.
+- **R13** (HYSYS_REQUESTS), approved with changes and added:
+  - gas (a) is V018's lean gas;
+  - the sour gas is (a) with CO2 0.10 and H2S 0.05, the hydrocarbons scaled to 0.84;
+  - V030's gas at 7 MPa only, the case with hydrocarbon liquid;
+  - Part 3, HYSYS's hydrate formation T and type for (a) and the sour gas at 1, 3, 7 and 10 MPa.

@@ -185,6 +185,26 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 - **Engine inputs used** (validation target `thermo.hysys_pure_grid`): HYSYS's water Tc 647.29901 K, Pc 22,120 kPa,
   omega 0.34400001, MW 18.0151, ideal-gas polynomial and offset of batch 1 (case V033), alpha `PR1980_HYSYS`.
 
+### R13. Water dew point, saturated water content and hydrate temperature (open; DECISIONS D95, D97)
+
+- **Why:** parity cases for the water dew point (THERMO-DESIGN 9, W1), the water content and the hydrate model (H1).
+  **Test reference only (D25).**
+- **Settings:** as R11 (Peng-Robinson, PR options HYSYS, HYSYS's own water). 8 significant figures.
+- **Gases**, dry basis, mole fractions:
+  - (a) lean gas (V018): nitrogen 0.01, carbon dioxide 0.02, methane 0.88, ethane 0.06, propane 0.03;
+  - (s) sour gas: nitrogen 0.01, carbon dioxide 0.10, hydrogen sulfide 0.05, methane 0.762062, ethane 0.051959,
+    propane 0.025979 (gas (a) with CO2 brought to 0.10 and H2S 0.05 added, the hydrocarbons scaled to 0.84);
+  - (v) V030's gas, hydrocarbon liquid present: methane 0.625, propane 0.125, n-hexane 0.25.
+- **Part 1, water dew point.** Gases (a) and (s) with 1000, 300 and 100 ppm (mole) water, at 1, 3, 7 and 10 MPa;
+  gas (v) with the same three water contents at 7 MPa only. Read the water dew temperature (HYSYS's water dew point
+  property). Where it is below 0 C, also say whether HYSYS reports it against liquid water, ice or hydrate.
+- **Part 2, saturated water content.** Gases (a) and (s) saturated with water (HYSYS's saturate utility) at 10, 25
+  and 40 C and 1, 3, 7 and 10 MPa. Read the water mole fraction, and the water content in mg/Sm3 and lb/MMscf with the
+  standard conditions HYSYS uses (state them).
+- **Part 3, hydrate formation temperature.** Gases (a) and (s), water-saturated, at 1, 3, 7 and 10 MPa: read the
+  hydrate formation temperature (HYSYS's hydrate formation utility) and the hydrate type HYSYS reports (sI or sII),
+  with the model HYSYS uses (state it).
+
 ## Received
 
 | Date | What | Recorded in |

@@ -1178,7 +1178,48 @@ C_mj = (A_mj / T) exp(B_mj / T)
 ```
 
 with gas fugacities `f_j` from the EOS and water activity `a_w` from the dissolved-gas and inhibitor content.
-Full equations, constants and tests are written at the start of the hydrate task.
+
+**Hydrate design (owner's rulings, M4-0 step 5, D97; built in M4-4).**
+- **Model H1:** van der Waals and Platteeuw with [MSR88] (Munck, Skjold-Jorgensen and Rasmussen, Chem. Eng. Sci.
+  43 (1988) 2661) as **one set**: every reference property (dmu0, dh0, dv, dCp for each structure, against liquid
+  water and against ice) and every Langmuir constant (A_mj, B_mj for each former and cavity) from that paper, no
+  value from another paper.
+  - The paper's tables are transcribed by the owner (digest), with table and page.
+  - [MSR88] fitted its set with its own gas-fugacity model. The engine uses PR fugacities (the database k_ij, D90),
+    so results may shift; the validation decides.
+- **Structures:** sI and sII. The structure with the higher formation T at given P (lower P at given T) is
+  reported.
+  - **sH is left out**, with a note in the design and the output.
+  - When a known sH former is present it is treated as a non-former, and the result carries "sH formers present;
+    hydrate temperature may be underpredicted".
+  - Proposed sH formers among the database compounds: isopentane, methylcyclopentane, methylcyclohexane, plus
+    neohexane, cycloheptane and cyclooctane when they enter the database. To be confirmed against a cited source
+    before M4-4.
+- **Formers:** the components with [MSR88] Langmuir constants. Every other component is a non-former: it lowers the
+  formers' fugacities only through the EOS.
+- **Water side:**
+  - Above 0 C: `ln a_w` from the EOS aqueous phase, `ln a_w = ln(f_w^aq / f_w^pure liquid)` at T, P (consistent with
+    W1, so the dissolved gas counts).
+  - In free-water mode, `a_w = 1`.
+  - Below 0 C: [MSR88]'s own ice reference (its dh0, dv, dCp against ice), **not** the IAPWS ice data, which serve
+    the frost point only (D95).
+  - The two branches meet at T0 = 273.15 K by the set's construction; a test checks the step there.
+- **Inhibitors (I1):** a feed with an inhibitor (methanol, ethanol, glycols, amines: the hydrophilic set of D93) is
+  refused with the reason until M4-7 gives water-inhibitor k_ij, after which the EOS's `a_w` carries the inhibitor.
+  No silent correlation. A Hammerschmidt estimate only later, as an option labelled "estimate", if the owner rules it.
+- **Outputs:**
+  - formation T at given P (primary), formation P at given T;
+  - the structure (sI or sII), the formers, and the cage occupancies theta_mj;
+  - the note "assumes free water present".
+- **Solve:** Brent in T (or ln P) on `(mu_w^beta - mu_w^H) / RT`, bracketed between 200 K (or 0.1 MPa) and the
+  quadruple-point side the [MSR88] range allows. No solution in range is reported as such, never extrapolated
+  silently.
+- **Validation (V044, built in M4-4):**
+  - Measured three-phase (L_w-H-V) equilibrium of methane, ethane and propane from Deaton and Frost (1946, US
+    Bureau of Mines Monograph 8): data "from the digest" (awaiting the owner). Accuracy tier, the tolerance in K to
+    be set from the scatter of the data and [MSR88]'s own reported fit.
+  - Identities: `mu_w^beta = mu_w^H` at the result (1e-9 in RT); the ice and liquid branches agree at T0.
+  - R13 Part 3 (HYSYS): black-box, test reference only.
 
 ---
 
