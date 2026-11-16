@@ -5,6 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
+- **D89 (2026-11-16, [Opus]; owner's ruling, amends D80):** no GitHub runs. `ci.yml` starts only on a manual run,
+  and only when the owner asks. Every check runs locally on Windows before each commit (fmt, clippy, tests with the
+  determinism hash, validation, data tests); wasm32 locally under wasmtime once installed (owner to approve the
+  install). **macOS and Linux arm64 are unchecked from now on.** Last GitHub run: 43827507985 (merge of #15).
+  M4-0 runs on Opus by the owner's ruling, section by section, with a stop for each real choice.
 - **Milestone 3 closed (2026-11-16, [Opus]):** PR #15 merged (986c283) after the manual all-platform run (all 10
   jobs, the same hash on five targets) and its own CI (7 jobs). Next: M4-0 ([Fable] design session); the owner
   chooses the model.

@@ -1,13 +1,10 @@
 # Flowstead Engine CI (docs/ARCHITECTURE.md section 10). The toolchain comes from rust-toolchain.toml.
 name: ci
 
-# D80: one run per change (push to the default branch, or a pull request into it), never both. D82: the default
-# branch is main (renamed from ccr-6c9db35d-kedprn).
+# D89 (owner's ruling, amends D80): no automatic runs (billing). The workflow starts only on a manual run
+# (workflow_dispatch), and only when the owner asks for one in so many words. Every check runs locally on Windows
+# before each commit, wasm32 under wasmtime; macOS and Linux arm64 are unchecked.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -36,12 +33,12 @@ jobs:
       - run: rustup show active-toolchain || rustup toolchain install
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-  # Pull requests: Linux x86 only. Push to the default branch and manual runs: all four platforms (D80).
+  # All four platforms on a manual run (D89).
   test:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"]') }}
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

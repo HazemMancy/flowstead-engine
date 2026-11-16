@@ -2488,3 +2488,31 @@ and shown to the owner. If it and the PR's CI pass, the PR is merged as a merge 
 and STATUS marks milestone 3 closed (M3-11 open, only if profiling asks).
 
 **Ruling 4:** M4-0 (tagged [Fable]) waits for the owner's choice of model.
+
+## D89. No GitHub runs; every check local on Windows, wasm32 under wasmtime (owner's ruling, 2026-11-16; amends D80)
+
+**Why.** Billing. The repository stays private.
+
+**Changed.**
+- `.github/workflows/ci.yml` starts only on a manual run (`workflow_dispatch`). The `push` and `pull_request`
+  triggers are removed, and the test matrix is the four platforms on every (manual) run. **No run is started unless
+  the owner asks for one in so many words.**
+- **Before each commit, locally on Windows x86-64:**
+  - `cargo fmt --all -- --check`;
+  - `cargo clippy --workspace --all-targets --locked -- -D warnings`;
+  - `cargo test --workspace --locked`, which includes the determinism test against `validation/determinism.hash`;
+  - `cargo run -p fs-validation --bin fs-validate --locked -- --check`;
+  - `python -m unittest discover -s data/tools -p "test_*.py"`.
+- **wasm32, locally:** build the wasm targets, then run the wasm tests and the determinism hash on wasm32-wasip1
+  under wasmtime. The hash must equal the native Windows hash. Wasmtime replaces Node's WASI here, because Node's
+  WASI on Windows cannot read directories (D87). Set up after the owner approves the install.
+- **Unchecked from now on:** macOS and Linux arm64 (and Linux x86-64, except through the same Rust code as on
+  Windows). Their last check is the hash 26931b4453f10f34 on all five targets, run 43826963288 (D88), and the
+  push run of the PR #15 merge, run 43827507985 on 986c283, the last GitHub run: all 10 jobs passed, and the
+  same hash on all five targets.
+- PRs are merged by the assistant after the local checks pass (the owner's merge authorisation stands).
+
+**M4-0 on Opus (owner's ruling).** M4-0 is tagged [Fable] and runs on Opus by the owner's ruling, as D67 ruled for
+M3-4 to M3-6. It works in small steps: the design is proposed section by section, and every real choice (water k_ij
+strategy, hydrate model, free-water mode) stops for the owner's ruling. M4-1 does not start before the owner
+approves the design.
