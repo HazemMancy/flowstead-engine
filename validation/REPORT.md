@@ -1055,7 +1055,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V019 | F first derivatives worst rel | identity | 1.2683686893145848e-7 | 0 | 1.3e-7 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
 | V019 | F second derivatives worst rel | identity | 1.7485549115009519e-7 | 0 | 1.7e-7 | 1e-5 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
 | V019 | ln phi and v derivatives worst rel | identity | 4.511725184498694e-7 | 0 | 4.5e-7 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
-| V019 | Cp^r against dH^r/dT worst rel | identity | 2.885823140558839e-7 | 0 | 2.9e-7 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
+| V019 | Cp^r against dH^r/dT worst rel | identity | 1.1015861426777517e-9 | 0 | 1.1e-9 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
 | V019 | Cv^r against dU^r/dT worst rel | identity | 4.1188943705842135e-10 | 0 | 4.1e-10 | 1e-6 abs | pass | central differences, steps and rounding-noise rule of VALIDATION V019 (amended 2026-11-14) |
 | V019 | gibbs-duhem worst abs | identity | 2.7043367545331876e-12 | 0 | 2.7e-12 | 1e-9 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |
 | V019 | symmetry worst rel | identity | 2.6061725559516467e-12 | 0 | 2.6e-12 | 1e-10 abs | pass | thermodynamic identity (THERMO-DESIGN section 12) |

@@ -310,6 +310,9 @@ difference of terms of size R or R T (H^r, S^r, Cp^r near the ideal-gas limit) i
 terms. Compounds are drawn from the database (44), compositions random, P log-uniform, seed 20261114. Result:
 closed forms 1.3e-14; first derivatives of F 2.7e-8, second 6.1e-8; derivatives at (T, P) 9.9e-7 (band 1e-6);
 Gibbs-Duhem 5.9e-13; symmetry 1.3e-12.
+*Amended 2026-11-16 (D83, owner's ruling):* the temperature differences of ln phi, v and H^r use Richardson
+extrapolation of central differences at ht and ht / 2. The limits are unchanged, and the rounding allowances
+scale by the combination's 3 / (2 h). Result: Cp^r against dH^r/dT 1.1e-9; ln phi and v derivatives 4.51e-7.
 
 **V020. Limits and consistency.** Tier: identity. THERMO-DESIGN section 12 items 1, 6, 7, 8, 11: closed-form Gibbs
 energy; ideal-gas limit at 1 Pa (`|Z - 1| < 1e-6`); pure-fluid limit of a mixture (1e-9); component-order

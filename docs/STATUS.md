@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **D83 (2026-11-16, [Opus]):** V019's T differences by Richardson extrapolation, limit 1e-6 kept: with PG's
+  IUPAC constants 1.905e-6 to 1.1e-9 (Cp^r), 1.767e-6 to 4.51e-7 (ln phi, v). PG itself held again (see D81).
 - **D82 (2026-11-16, [Opus]):** default branch renamed to `main` (PRs #13 and #14 retargeted, not merged); CI
   triggers name `main` only.
 - **D81 (2026-11-16, [Opus]; owner's rulings 1, 3, 4, A, B):** incomplete tier (the nine compounds without Cp: TP

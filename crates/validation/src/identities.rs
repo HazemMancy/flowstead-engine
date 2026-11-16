@@ -267,13 +267,17 @@ fn check_state(st: &RandomState, w: &mut Worst) -> Result<(), String> {
         eos.eval(t, p - hp, x, root).map_err(e)?,
     );
     let mut root_ok = same(&pp, &pm);
+    // T differences at ht and ht / 2, combined by Richardson extrapolation (D83): (4 D(h/2) - D(h)) / 3 cancels the
+    // h^2 term of the central difference, which near a pseudo-critical state is above the 1e-6 limit.
     let tpm = if near_switch {
         None
     } else {
         let a = eos.eval(t + ht, p, x, root).map_err(e)?;
         let b = eos.eval(t - ht, p, x, root).map_err(e)?;
-        root_ok &= same(&a, &b);
-        Some((a, b))
+        let a2 = eos.eval(t + 0.5 * ht, p, x, root).map_err(e)?;
+        let b2 = eos.eval(t - 0.5 * ht, p, x, root).map_err(e)?;
+        root_ok &= same(&a, &b) && same(&a2, &b2);
+        Some((a, b, a2, b2))
     };
     if !root_ok {
         w.skipped_root += 1.0;
@@ -296,21 +300,32 @@ fn check_state(st: &RandomState, w: &mut Worst) -> Result<(), String> {
     if same(&vp, &vm) {
         w.fd_lnphi = w.fd_lnphi.max(dev((vp.v - vm.v) / (2.0 * hpv), de.dv_dp, 0.0));
     }
-    if let Some((a, b)) = tpm {
+    if let Some((a, b, a2, b2)) = tpm {
+        let rich = |fp: f64, fm: f64, fp2: f64, fm2: f64| (4.0 * (fp2 - fm2) / ht - (fp - fm) / (2.0 * ht)) / 3.0;
         let dt_scale = max_abs(&de.dlnphi_dt);
         for i in 0..nc {
-            let fd = (a.ln_phi[i] - b.ln_phi[i]) / (2.0 * ht);
+            let fd = rich(a.ln_phi[i], b.ln_phi[i], a2.ln_phi[i], b2.ln_phi[i]);
+            // Rounding noise of the combination: (4 / (h / 2) + 1 / (2 h)) / 3 = 3 / (2 h) times that of one value.
             w.fd_lnphi = w
                 .fd_lnphi
-                .max(dev_above(fd, de.dlnphi_dt[i], dt_scale, LNPHI_NOISE / (2.0 * ht)));
+                .max(dev_above(fd, de.dlnphi_dt[i], dt_scale, 3.0 * LNPHI_NOISE / (2.0 * ht)));
         }
-        w.fd_lnphi = w.fd_lnphi.max(dev((a.v - b.v) / (2.0 * ht), de.dv_dt, v / t * 1e-6));
+        w.fd_lnphi = w.fd_lnphi.max(dev(rich(a.v, b.v, a2.v, b2.v), de.dv_dt, v / t * 1e-6));
         // Cp^r = dH^r/dT at constant P.
-        let (ra, rb) = (
+        let (ra, rb, ra2, rb2) = (
             eos.residual(t + ht, p, x, root).map_err(e)?,
             eos.residual(t - ht, p, x, root).map_err(e)?,
+            eos.residual(t + 0.5 * ht, p, x, root).map_err(e)?,
+            eos.residual(t - 0.5 * ht, p, x, root).map_err(e)?,
         );
-        w.cp_fd = w.cp_fd.max(dev((ra.h - rb.h) / (2.0 * ht), rh.cp, R * 1e-6));
+        // H^r is known to 16 ulp of R T (the rule of the closed-form check above), so its difference quotient
+        // only above that noise, times the 3 / (2 h) of the combination (D83).
+        w.cp_fd = w.cp_fd.max(dev_above(
+            rich(ra.h, rb.h, ra2.h, rb2.h),
+            rh.cp,
+            R * 1e-6,
+            3.0 * ulps * R * t / (2.0 * ht),
+        ));
     }
     for j in 0..nc {
         let hn = step(x[j]).min(0.5 * x[j]);

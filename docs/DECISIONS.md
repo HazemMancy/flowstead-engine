@@ -2200,3 +2200,29 @@ has been read yet:
   `docs/SESSION_START.md` names `main`.
 - Other branches still on the remote, not deleted: `ccr-7c44cdc1-8fzmbc`, `ccr-aa98bd7f-bctzkn`,
   `ccr-d396df58-1kc1iz` (PR #13), `claude/new-session-axesba` (PR #14).
+
+## D83. V019: Richardson extrapolation of the temperature differences (owner's ruling on D81, 2026-11-16, [Opus]; amends VALIDATION V019)
+
+**Why.** With propylene glycol's measured critical point (D81 ruling 2), the central differences in T exceeded the
+1e-6 limit at a pseudo-critical vapour state (451.73 K, 4.036 MPa, Z = 0.405). That was truncation error: it fell
+as h squared.
+
+**Changed (`crates/validation/src/identities.rs`).** The limit stays 1e-6.
+- The T-differences of ln phi, v and H^r are taken at ht and ht / 2 and combined as (4 D(h/2) - D(h)) / 3. That
+  cancels the h^2 term.
+- The rounding-noise allowance of ln phi scales by the combination's factor 3 / (2 h), as the rule of V019 (D46)
+  requires.
+- The Cp^r difference now uses V019's existing H^r rule: H^r is known to 16 ulp of R T, the rule of the
+  closed-form check. Without it, Richardson amplifies the rounding of a near-ideal state (542.26 K, 14 kPa,
+  Z = 1.00003, Cp^r = 2.2e-4 J/(mol K)), where the central difference gave 2.2e-7 at h and 6.1e-7 at h / 2, which
+  is noise, not truncation. The allowance is 4.5e-9 J/(mol K) there and negligible wherever Cp^r is of normal size.
+- Sensitivity checked: Cp^r multiplied by (1 + 2e-6) in the comparison makes V019 fail at 2.0e-6.
+
+**Worst deviations (limit 1e-6):**
+
+| Check | Before, without PG | Before, with PG | After, with PG | After, without PG |
+|---|---|---|---|---|
+| Cp^r against dH^r/dT | 2.9e-7 | 1.905e-6 (fail) | 1.1e-9 | 1.1e-9 |
+| ln phi and v derivatives | 4.5e-7 | 1.767e-6 (fail) | 4.51e-7 | 4.51e-7 |
+
+The ln phi and v worst value, 4.51e-7, is the dP part, which this change does not touch.
