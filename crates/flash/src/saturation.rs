@@ -656,7 +656,16 @@ fn solve(
             s.bulk_tm = bulk_tm(model, &z, s.t, s.p, &o.flash.stability);
             s.bulk_tm.is_some_and(|tm| tm >= TM_BOUNDARY)
         } else {
-            flash_pt(model, s.t, s.p, &z, &o.flash).is_ok_and(|f| f.phases.len() == 2 && (f.beta - vf).abs() < 1e-6)
+            // Within 1e-6 of a saturation line the PT flash may report the bulk phase alone; its vapour fraction (0
+            // or 1) is then within the same 1e-6 of vf, and the state is accepted (D85).
+            flash_pt(model, s.t, s.p, &z, &o.flash).is_ok_and(|f| {
+                let b = match &f.phases[..] {
+                    [one] if one.label == PhaseLabel::Vapour => 1.0,
+                    [_] => 0.0,
+                    _ => f.beta,
+                };
+                (b - vf).abs() < 1e-6
+            })
         };
         if ok {
             kept.push(s);

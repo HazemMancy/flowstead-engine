@@ -483,6 +483,21 @@ and `flash_ps(P, s)` must return the original temperature within 1e-6 K and phas
 Pure propane at `P_sat(300 K)` with `h` set at vapour fractions 0, 0.25, 0.5, 0.75, 1: temperature 300.000000 K
 and the vapour fraction returned within 1e-8 (the pure-fluid enthalpy jump).
 
+**V041. TV and UV round trips** (task M3-10, D85). Tier: identity. For the fluids of V027 (V023, V025, the lean
+gas of V018) and pure propane, on V027's grid (9 temperatures, 5 pressures): from the PT flash take the overall
+molar volume `v` (the equation of state's, with the volume shift) and internal energy `u`; then `flash_tv(T, v)`
+and `flash_uv(u, v)` must return T and P within 1e-8 relative, the same number of phases and the vapour fraction
+within 1e-8. Pure propane at 300 K with `v` between the saturated volumes at vapour fractions 0, 0.1, 0.5, 0.9, 1:
+P_sat(300 K) and the lever-rule vapour fraction (TV, 1e-12), 300 K, P_sat and the vapour fraction (UV, 1e-8).
+Random states (fixed seed 20261116): 100 in CI, 2 to 6 compounds of the PT random test's pool without CO2 and
+H2S, 200 to 600 K, 1e4 to 2e7 Pa. Independent reference: methane at 600 K and V = R T / 1 kPa returns 1 kPa within
+1e-4 (the ideal-gas limit).
+
+*M3-10 (D85), 2026-11-16:* passes. Grid: worst dT/T 5.8e-12, dP/P 2.0e-9 (compressed liquid propane), vapour
+fraction 4.7e-11. 100 random states (22 two-phase): 3.5e-12, 5.1e-9, 3.3e-10; 1000 by hand (285 two-phase):
+4.9e-12, 1.0e-9, 8.7e-11. Rust tests in `crates/flash/tests/tv.rs`; no case files yet (no `flash.tv` or
+`flash.uv` target in fs-validate).
+
 **V028. Joule-Thomson valve** (Flowstead benchmark 05): the lean gas of V018 from 313.15 K, 7.0 MPa to 2.0 MPa.
 Identity (blocking): outlet molar enthalpy equals inlet within 1e-6 J/mol; molar flow conserved to 1e-12 relative.
 Accuracy: isenthalpic outlet temperature from the GERG-2008 mixture model (as implemented in CoolProp 8.0.0):

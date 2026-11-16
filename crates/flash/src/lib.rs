@@ -13,6 +13,7 @@ pub mod rachford_rice;
 pub mod saturation;
 pub mod stability;
 pub mod stream;
+pub mod tv;
 
 pub use envelope::{Envelope, EnvelopeOptions, EnvelopePoint, TpPoint, critical_points, phase_envelope};
 pub use ph::{
@@ -31,6 +32,9 @@ pub use stability::{
     stability, tm, wilson_ln_k,
 };
 pub use stream::{StreamPhase, StreamProps, incomplete_present, stream_props, stream_props_without_energy};
+pub use tv::{
+    VolumeFlash, VolumeFlashOptions, VolumeRoute, flash_internal_energy_of, flash_tv, flash_uv, flash_volume_of,
+};
 
 use core::fmt;
 use fs_numerics::NumericsError;

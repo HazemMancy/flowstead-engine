@@ -1015,6 +1015,14 @@ here so the interface is fixed.
   (`u` increasing in `T` at constant `V`, `du/dT = Cv` effective), inner TV flash. A direct Newton version
   [M99] may replace it later under the same tests.
 
+As built (M3-10, D85): `crates/flash/src/tv.rs`. TV as above with Brent in ln P (steps of x4 from R T / V inside
+1e-6 to 1e10 Pa, ln P to 1e-13); where v(P) is too steep to resolve, Brent on the vapour fraction with
+`flash_t_vf`, bracketed by the PT flashes either side of the converged pressure. A pure fluid inside its saturated
+volumes: the lever rule at P_sat(T). UV: Brent in T (steps of x1.15 inside 20 to 3000 K, T to 1e-9 K, accepted at
+1e-7 max(1, |U|)), the inner TV warm-started at the last pressure. The volume is the EOS's (with the volume shift),
+not COSTALD's. Limit: v(P) must be single-valued, which a vapour-liquid-liquid region breaks until the three-phase
+flash (section 9).
+
 ---
 
 ## 9. Three-phase and free-water flash (milestone 4; summary now, full detail at the start of M4)

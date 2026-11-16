@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **M3-10 (2026-11-16, [Opus]; D85):** TV and UV flashes (nested). V041 passes: round trips within 1e-8 (worst
+  dP/P 5.1e-9 over the V027 grid and 100 random states in CI; 1000 by hand). Fix in `flash_t_vf` / `flash_p_vf`
+  at vapour fractions within 1e-6 of a saturation line. Limit: VLLE regions (two-phase flash not single-valued)
+  until M4-1.
 - **D84 (2026-11-16, [Opus]):** Tb regraded without Wikidata (39 verified to single source; methane, ethane,
   propane, water stay verified by NIST SRD 69). Tb from the papers: n-C20 616.838, butadiene 268.747, MCP 344.962,
   MCH 374.084 K. **Held for the owner:** PG (IUPAC Tc, pc pass the checks but PR's vapour pressure drifts to +33 %
@@ -226,8 +230,9 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** the owner's next order. M3-9 is done except published methane / n-butane data (needs a paper); the
-remaining milestone 3 tasks are M3-10 (TV, UV flashes) and M3-11 (Stage B, only if profiling asks). Waiting for R12 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
+**[Opus]** the owner's next order. M3-9 is done except published methane / n-butane data (needs a paper); M3-10
+is done (D85). Remaining in milestone 3: M3-8 (determinism hash) and M3-11 (Stage B, only if profiling asks).
+Waiting for the owner: PG constants and MEA Cp (D84), the grade names (D84), R12 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
 the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
@@ -279,7 +284,7 @@ the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 
 | M3-7 | [Opus] | **Done 2026-11-15 (D64) except the valve: benchmark 05 moves to after M3-6 (PH flash).** `flash` results to stream properties: overall and per-phase property sets, notes, `Prop` handling | benchmark 01, 03, 05 run through a minimal `api.solve` (streams and valve only): 01, 03 run; 05 feed only |
 | M3-8 | [Opus] | Determinism test and hash (ARCHITECTURE section 8), native and wasm in CI | same hash on all CI platforms |
 | M3-9 | [Opus] | **Done 2026-11-15 (D79) except published data (needs a paper).** Extend the reference script with an envelope tracer and critical point; fill V026's awaiting value; compare with published methane / n-butane data | values committed in VALIDATION |
-| M3-10 | [Fable] | TV and UV flashes, nested version (8.7) | round-trip identities PT -> TV -> PT and PT -> UV -> PT to 1e-8 |
+| M3-10 | [Fable], run on [Opus] (owner) | **Done 2026-11-16 (D85); V041.** TV and UV flashes, nested version (8.7); limit in VLLE regions until M4-1 | round-trip identities PT -> TV -> PT and PT -> UV -> PT to 1e-8 |
 | M3-11 | [Fable] | PH / PS Stage B (direct method) if profiling shows the nested version is the bottleneck | same results as Stage A to tolerance; measured speed-up recorded |
 
 ## Milestone 4: three phases, water, hydrates, IAPWS-IF97

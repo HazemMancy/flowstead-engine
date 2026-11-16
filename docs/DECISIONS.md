@@ -2274,3 +2274,67 @@ pass every check, but the engine's own results with them, against the Eisenbach 
 - MEA carries HYSYS's heat of formation and entropy datum (R7, owner exceptions, D66), like the ten compounds of
   ruling A. With a Cp it would become complete and give H and S on the default basis, which contradicts "MEA stays
   refused for H and S". Either MEA is treated differently from the ten, or the rule for the default basis changes.
+
+## D85. M3-10: TV and UV flashes, nested version (2026-11-16, [Opus]; tagged [Fable], run on Opus by the owner's ruling, as D67 for M3-4 to M3-6)
+
+**Built** (`crates/flash/src/tv.rs`; THERMO-DESIGN 8.7): `flash_tv(pkg, T, V, z)`, `flash_uv(pkg, U, V, z)`,
+`flash_volume_of`, `flash_internal_energy_of`, `VolumeFlash`, `VolumeFlashOptions`, `VolumeRoute`.
+- **TV:** Brent in ln P on `ln v(T, P, z) - ln V_spec`. The bracket is found by steps of x4 in P from the
+  ideal-gas estimate R T / V (or the guess) inside 1e-6 to 1e10 Pa. Brent narrows ln P to 1e-13, and the result is
+  accepted at |v - V| < 1e-10 V (8.7).
+  - A pure fluid below Tc with V between the saturated volumes is two-phase at P_sat(T), with the lever rule (8.6).
+  - Where v(P) is too steep to resolve in ln P, the vapour fraction at T is solved for instead (Brent on beta with
+    `flash_t_vf`, 8.5 step 5 with T in place of P). That happens in a narrow-boiling two-phase state, where ln v
+    changes 3e4 times faster than ln P. Beta is bracketed by the PT flashes either side of the converged pressure,
+    not 0 to 1: a dew point at beta = 1 may not exist in the pressure range.
+- **UV:** Brent in T on u(T) at constant V, each evaluation a TV flash warm-started at the previous pressure. The
+  bracket is found by steps of x1.15 inside 20 to 3000 K, as for PH. Brent narrows T to 1e-9 K, and the result is
+  accepted at |u - U| < 1e-7 max(1, |U|) (the PH tolerance, D71).
+  - A bracketing step that lands where the TV flash fails is retried with the square root of the step. This is
+    the case inside a vapour-liquid-liquid region, where the two-phase flash is not single-valued.
+- **Which volume:** the equation of state's, translated by the volume shift. It is the thermodynamic volume that
+  u = h - P v uses. The reported liquid density of COSTALD is not used: it is a correlation laid over the EOS,
+  with no Helmholtz energy behind it, so a UV balance on it would not be consistent.
+- **Energy data:** UV refuses an incomplete compound (D81). TV needs no energy data and is allowed.
+- **A bracket that loses its sign:** a root at a bracket end, where the warm-started flash's last digits flip the
+  residual's sign between calls, takes the end with the smaller residual. The tolerance check still decides.
+
+**Validation V041** (VALIDATION; `crates/flash/tests/tv.rs`), round trips PT -> TV -> PT and PT -> UV -> PT,
+all within 1e-8:
+
+| Set | States | Worst dT/T | Worst dP/P | Worst d beta |
+|---|---|---|---|---|
+| V027 grid, V023 C1/C2/C3 | 45 (7 two-phase) | 5.8e-12 | 5.1e-11 | 4.7e-11 |
+| V027 grid, V025 C1/nC4 | 45 (16 two-phase) | 2.2e-12 | 3.2e-10 | 4.0e-11 |
+| V027 grid, V018 lean gas | 45 (5 two-phase) | 1.6e-12 | 4.3e-11 | 3.2e-12 |
+| V027 grid, pure propane | 45 | 9.9e-13 | 2.0e-9 | 0 |
+| Random, CI (seed 20261116) | 100 (22 two-phase) | 3.5e-12 | 5.1e-9 | 3.3e-10 |
+| Random, by hand | 1000 (285 two-phase) | 4.9e-12 | 1.0e-9 | 8.7e-11 |
+
+Also tested:
+- Pure propane in its two-phase region: P_sat and the lever-rule vapour fraction within 1e-12 (TV), 300 K within
+  1e-8 (UV).
+- The ideal-gas limit (methane, 600 K, 1 kPa) within 1e-4, as an independent reference.
+- Refusals: a volume below the covolume, invalid inputs, MEA in UV.
+- Determinism: the same bits twice.
+
+**A fix found by M3-10, in M3-4 (`flash_t_vf`, `flash_p_vf`).** A saturation solution with an interior vapour
+fraction is accepted only if the PT flash there agrees within 1e-6. Within 1e-6 of a saturation line the PT flash
+can report the bulk phase alone. At 112.09 K, C1/C2/C3 0.8/0.15/0.05, vapour fractions 1e-12 and 1e-9 were
+therefore rejected as "metastable" while 0 and 1e-6 were accepted. The bulk phase's vapour fraction (0 or 1) now
+counts in the same 1e-6 comparison. No other test or validation case moved.
+
+**Limit, for milestone 4.** TV and UV need v(P) single-valued at T. In a vapour-liquid-liquid region the two-phase
+PT flash is not single-valued: its result depends on the start. A TV there can then return a different
+two-phase state with the same volume, or the bracket fails. Cases found by the 1000-state run with the full PT
+pool:
+- n-hexane / methane / CO2 at 163 K: the PT flash gives one liquid at 2.83 MPa, and TV finds a two-phase state with
+  the same v at 0.755 MPa.
+- CO2 / propane / H2S / n-hexane / n-butane at 170 K: v(P) is discontinuous.
+- n-hexane / ammonia / n-pentane / propylene glycol / hydrogen at 298 K (k_ij 0): v(P) is discontinuous.
+
+The random test's pool is therefore the PT test's pool without CO2 and H2S, from 200 K. The three-phase flash
+(M4-1) removes the limit; V041 is then rerun on the full pool.
+
+**Not built:** the direct Newton version [M99] (8.7 allows it later, under the same tests); `flash.tv` and
+`flash.uv` targets and case files in fs-validate; TV and UV in `solve` (vessels arrive with milestone 8).
