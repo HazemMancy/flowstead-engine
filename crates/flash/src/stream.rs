@@ -106,6 +106,9 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
     for pp in &props {
         push_unique(&mut notes, &pp.notes);
     }
+    if let Some(n) = water_pair_warning(pkg, r) {
+        push_unique(&mut notes, &[n]);
+    }
     let phases = r
         .phases
         .iter()
@@ -126,6 +129,35 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
         overall: ov,
         notes,
     })
+}
+
+/// Compounds that are miscible with water but split from it into two liquids with k_ij = 0 (D84, D86): water-pair
+/// k_ij arrive with milestone 4 (owner's ruling, D88).
+const WATER_MISCIBLE: &[&str] = &["Propylene glycol", "Sulfolane"];
+
+/// D88 (owner's ruling): a result with water and a compound of [`WATER_MISCIBLE`] that has two dense phases (both
+/// Z < 0.3) carries a warning; the split may be an artefact of the missing k_ij. The labels are not changed.
+fn water_pair_warning(pkg: &CubicPackage, r: &PtFlash) -> Option<String> {
+    let present = |i: usize| r.phases.iter().any(|ph| ph.x.get(i).is_some_and(|&x| x > 0.0));
+    let mut water = false;
+    let mut partner = None;
+    for (i, c) in pkg.set.iter().enumerate() {
+        if !present(i) {
+            continue;
+        }
+        if pkg.eos.constants(i).water {
+            water = true;
+        } else if WATER_MISCIBLE.contains(&&*c.name) {
+            partner = Some(c.name.to_string());
+        }
+    }
+    let dense = r.phases.len() == 2 && r.phases.iter().all(|ph| ph.eval.z < 0.3);
+    (water && dense).then_some(())?;
+    let partner = partner?;
+    Some(format!(
+        "water / {partner}: water pair k_ij not available; a liquid split may be false (two dense phases; the one with \
+         the larger Z is labelled vapour, D88)"
+    ))
 }
 
 /// A single-phase liquid with the default COSTALD (D65, D70 ruling 6): its bubble pressure at T by

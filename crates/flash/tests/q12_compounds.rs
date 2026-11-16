@@ -170,3 +170,73 @@ fn saturation_at_tr_0_7_against_the_papers() {
         assert!(rel.abs() < 0.05, "{name}: {rel}");
     }
 }
+
+/// D86 (owner's ruling 2): MEA's ideal-gas Cp from Herrig 2018 Table D.1, stored as cp0/R = 1 + c0 + Planck terms.
+/// - Against HYSYS's vapour Cp at 0.01 kPa (batch 2 R8, an ideal gas to < 0.01 %; a test reference, D25), 25 to
+///   300 C: within 2.5 %.
+/// - The low-T limit is above 4 R, as for any nonlinear molecule (c0 read as cp0/R would give 3 R).
+/// - Complete on the default basis (Hf and S from HYSYS, owner exception); refused on the literature basis; Cp, H
+///   and S refused outside the source's range, 283.7 to 675 K (D88; the misprinted c0 of Table D.1 corrected).
+#[test]
+fn monoethanolamine_cp_from_herrig() {
+    use fs_thermo::ThermoError;
+    use fs_thermo::ideal::{Basis, EnthalpyBasis, ReferenceSet, cp, h, s};
+    let set = ComponentSet::from_names(Database::builtin(), &["Monoethanolamine"]).unwrap();
+    let hysys = [
+        (25.0, 84.15),
+        (100.0, 98.76),
+        (175.0, 111.9),
+        (250.0, 123.7),
+        (300.0, 130.9),
+    ];
+    for (tc, reference) in hysys {
+        let c = cp(&set, tc + 273.15, &[1.0]).unwrap().value;
+        let dev = c / reference - 1.0;
+        println!(
+            "MEA Cp at {tc} C: {c:.3} J/(mol K), HYSYS {reference}, {:+.2} %",
+            100.0 * dev
+        );
+        assert!(dev.abs() < 0.025, "{tc} C: {c} against {reference}");
+    }
+    let r = fs_numerics::consts::R;
+    assert!(cp(&set, 283.7, &[1.0]).unwrap().value > 4.0 * r);
+    // D88: cp0(298.15 K) = 83.81 J/(mol K) with c0 = 4.0 and Herrig's R = 8.3144598 (Table 5.6).
+    let c298 = cp(&set, 298.15, &[1.0]).unwrap().value;
+    assert!((c298 - 83.81).abs() < 0.01, "{c298}");
+    assert!(h(&set, 400.0, &[1.0], Basis::default()).is_ok());
+    assert!(s(&set, 400.0, 1e5, &[1.0], Basis::default()).is_ok());
+    let lit = Basis {
+        enthalpy: EnthalpyBasis::Formation,
+        reference: ReferenceSet::Literature,
+    };
+    assert!(matches!(
+        h(&set, 400.0, &[1.0], lit),
+        Err(ThermoError::MissingLiterature { .. })
+    ));
+    for t in [250.0, 700.0] {
+        let e = h(&set, t, &[1.0], Basis::default()).unwrap_err();
+        assert!(matches!(e, ThermoError::OutOfRange { .. }), "{e}");
+        assert!(
+            e.to_string()
+                .starts_with("Monoethanolamine: the ideal-gas heat capacity is valid from 283.7 to 675 K only"),
+            "{e}"
+        );
+        assert!(s(&set, t, 1e5, &[1.0], Basis::default()).is_err());
+    }
+}
+
+/// D86 (owner's ruling 1, replacing D81 ruling 2): propylene glycol keeps the Eisenbach (2021) reference
+/// equation's Tc, pc and acentric factor as one set. The IUPAC Part 7 and VonNiederhausern (2000) values are
+/// cross-checks in the notes: this pc is 23 % above the measured 5.941 MPa.
+#[test]
+fn propylene_glycol_keeps_the_reference_equation() {
+    let pg = Database::builtin().find("Propylene glycol").unwrap();
+    assert_eq!(pg.tc.source, "coolprop");
+    assert!((pg.tc.value - 674.0).abs() < 1e-3, "{}", pg.tc.value);
+    assert!((pg.pc.value - 7.2918e6).abs() < 1e2, "{}", pg.pc.value);
+    assert!((pg.omega.value - 0.71956).abs() < 1e-5, "{}", pg.omega.value);
+    let gap = pg.pc.value / 5.941e6 - 1.0;
+    assert!((gap - 0.2274).abs() < 1e-3, "{gap}");
+    assert!(pg.pc.note.contains("23 % above the measurement"));
+    assert!(pg.vc.unwrap().note.contains("from the reference equation"));
+}

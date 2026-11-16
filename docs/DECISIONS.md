@@ -2338,3 +2338,153 @@ The random test's pool is therefore the PT test's pool without CO2 and H2S, from
 
 **Not built:** the direct Newton version [M99] (8.7 allows it later, under the same tests); `flash.tv` and
 `flash.uv` targets and case files in fs-validate; TV and UV in `solve` (vessels arrive with milestone 8).
+
+## D86. Owner's rulings on D84 and D85: propylene glycol keeps its reference equation; MEA complete with Herrig's Cp; the grade names; PRs merged (owner, 2026-11-16; built by [Opus])
+
+**Ruling 1: propylene glycol keeps the Eisenbach (2021) set** (Tc 674.0 K, pc 7.2918 MPa, omega 0.71956, all from
+the one equation). This **replaces D81 ruling 2** (the IUPAC critical point). The IUPAC constants made the engine's
+own PG results worse (D84):
+- PR vapour pressure against Eisenbach: +33 % at 350 K and -14.5 % at 620 K, against -7 to +6 % before.
+- Liquid density: -8.7 %, against +13.8 %.
+- A spurious PG / water split.
+
+What changed:
+- The IUPAC Part 7 (676 K, 5.9 MPa) and VonNiederhausern 2000 (676.4 K, 5.941 MPa) values are cross-checks in the
+  Tc and pc notes, with the 23 % pc gap. They are not data.
+- Vc stays the reference equation's, labelled "from the reference equation (Eisenbach 2021), not measured".
+- Omega is not fitted to the curve. A fitted-alpha option can be proposed for milestone 4.
+- The held PG rows were dropped. Test `propylene_glycol_keeps_the_reference_equation` documents the set and the gap.
+- The cross-check notes go through `critical-overrides.csv` rows with no value, which add a note to the cell's
+  provenance and leave the value alone.
+
+**Ruling 2: MEA is treated as the ten HYSYS-only compounds** (complete on the default basis, refused on the
+literature basis). This replaces "MEA stays refused for H and S".
+- Label: "Cp from Herrig 2018, Hf and S from HYSYS (owner exception)".
+- **Provisional Cp range 283.7 to 675 K** (Herrig's EOS validity), to be set exactly from Table D.1, p. 247.
+  Outside it, Cp, H and S are refused: new `strict_range` key in `[cp_ig]`, `Compound::cp_ig_strict`, and
+  `ThermoError::OutOfRange`: "Monoethanolamine: the ideal-gas heat capacity is valid from 283.7 to 675 K only
+  (provisional range, D86); heat capacity, enthalpy and entropy are refused at 700.00 K".
+- **The Cp form, for the owner to confirm against Table D.1.** The transcription gives c0 = 3.0, v1 = 13.7,
+  u1 = 970 K, v2 = 11.1, u2 = 3380 K. It is stored as cp0/R = **1 + c0** + sum of the Planck-Einstein terms
+  (c0 = 4.0 in the data file). c0 is read as the coefficient of ln(tau) in the ideal part of the Helmholtz energy,
+  as in Herrig's family of equations.
+  - Physics: with c0 as cp0/R the low-temperature limit would be 3 R, below the 4 R of any nonlinear molecule.
+  - HYSYS's vapour Cp at 0.01 kPa (R8, test reference, D25), 25 / 100 / 175 / 250 / 300 C, with 1 + c0:
+    -0.40 / +2.16 / +2.09 / +1.46 / +1.10 %. With c0 alone: -10.3 / -6.3 / -5.3 / -5.3 / -5.3 %.
+- Test: `monoethanolamine_cp_from_herrig` (HYSYS within 2.5 %, limit above 4 R, default basis gives H and S,
+  literature basis refused, 250 K and 700 K refused).
+- The incomplete tier is now eight compounds. The tests that used MEA as the incomplete example use sulfolane.
+- **Found on the way (k_ij 0 for water pairs until milestone 4):** water / sulfolane 0.9 / 0.1 at 300 K, 10 bar
+  and at 330 K, 1 bar splits into two liquids, one labelled vapour (vapour fraction 0.20 and 0.26). The two are
+  miscible. TV is refused inside that split (the D85 limit). Same kind of finding as PG / water (D84).
+
+**Ruling 3: the three grade names of D37 stay**; the note carries the detail (as D84 did).
+
+**Ruling 4: PRs #13 and #14 merged** (merge commits, no squash, no branch deleted), using the gh login on this
+machine.
+- **#13** (`ccr-d396df58-1kc1iz`, M3-5, D74):
+  - Before: targets main, MERGEABLE / CLEAN; all 20 checks on 4d00e24 passed (two runs, each fmt, clippy, test on
+    ubuntu-latest, ubuntu-24.04-arm, macos-latest and windows-latest, validate, data-checks, wasm, wasm-test). It
+    closes no milestone and loosens no tolerance.
+  - Merge commit **cceb768**. CI on main (run 43822606804): all 10 jobs passed, four platforms.
+- **#14** (`claude/new-session-axesba`, D75 to D85):
+  - Before: targets main, MERGEABLE / CLEAN; the pull-request run on 66681df passed all 7 jobs (run 43822516173).
+  - It changes how checks are made: D83 (V019 by Richardson, with a rounding allowance on the Cp difference) and
+    D77 (V020's pure-limit identity). So the owner's CI rule applied, and a manual all-platform run was made first:
+    workflow_dispatch run 43822627514 on 66681df, all 10 jobs passed, four platforms.
+  - Merge commit **f2f8fd6**. CI on main (run 43823059284): all 10 jobs passed, four platforms.
+
+**CI minutes, measured (corrects D80's assumptions).** Real job times on these runs are far below the estimate:
+- test: macOS 0.6 to 2.0 min, Windows 2.2 to 2.5 min, arm and ubuntu about 1 min;
+- the other jobs: under 1 min each.
+
+Billed per job, rounded up, with macOS at x10 and Windows at x2: a full run is about 25 to 36 minutes, not 80, and
+10 to 20 of them are macOS. A pull-request run is about 8 minutes, not 21. D80's ratio (about a quarter) holds.
+
+## D87. M3-8: the determinism hash, native and wasm in CI (2026-11-16, [Opus])
+
+**Built** (ARCHITECTURE section 8):
+- `fs_validation::determinism` (`crates/validation/src/determinism.rs`): FNV-1a 64-bit over, in case order, each
+  case's label and target, then each output's key and `f64::to_bits` (little-endian) in key order. Outputs are a
+  `BTreeMap`. A refused target hashes its message, a target not built yet its task. Expected values and
+  tolerances are not hashed: they are inputs.
+- The FNV-1a implementation is tested on the algorithm's published vectors ("", "a", "foobar").
+- `cargo run -p fs-validation -- --write-hash` writes `validation/determinism.hash`.
+- Test `crates/validation/tests/determinism.rs` compares with the file, runs twice in one process and once on a
+  second thread (native; wasm32-wasip1 has no threads). `FS_VALIDATION_ROOT` overrides the repository root for a
+  WASI runner that maps it elsewhere.
+- **CI** (`.github/workflows/ci.yml`): the `test` job runs the test with the workspace and again with
+  `--nocapture`, so each of the four native platforms prints its hash. The `wasm-test` job runs it on
+  wasm32-wasip1 under Node's WASI.
+
+**The hash:** `26931b4453f10f34`, over 204 cases and 14,314 output numbers.
+- Windows x86-64 (this machine): matches, also on the second run and the second thread.
+- Linux x86-64 and aarch64, macOS, wasm32: CI (recorded in STATUS when it runs).
+- wasm32 cannot be run on this Windows machine: Node's WASI on Windows does not implement directory reads
+  (`fd_readdir`, os error 52), which loading the case files needs. The wasm32 build compiles here, and CI's
+  wasm-test job runs on Linux.
+
+**Maintenance rule.** Any change of an output number changes the hash. The commit that changes it must rewrite
+the file with `--write-hash`, and say so in its D-entry. A hash that differs on one platform only is a determinism
+defect: it is fixed, never re-recorded.
+
+**Milestone 3** has no required task left after M3-8 (M3-11 runs only if profiling asks for it). So the PR with
+M3-8 closes the milestone: a manual all-platform run is made before it is merged (owner's CI rule, D80).
+
+## D88. Owner's rulings on D86 and D87: a misprint in Herrig's Table D.1; water-pair splits warned; milestone 3 (owner, 2026-11-16; built by [Opus])
+
+**Ruling 1: MEA's ideal-gas Cp is cp0/R = 4.0 plus the two Planck-Einstein terms of Table D.1.** A misprint in the
+source is recorded, as the Nishiumi and PR kappa misprints were:
+- Herrig 2018 (Dissertation, Ruhr-Universitat Bochum; hss-opus docId 6284), Eq. 5.14 (p. 103), has the form of
+  Eq. 3.37 (p. 18): a1 + a2 tau + ln delta + (c0 - 1) ln tau + sum v_k ln[1 - exp(-u_k tau / Tc)].
+- Differentiating gives cp0/R = c0 + the Planck-Einstein terms (Eq. 3.36, p. 17). The text calls c0 the
+  low-temperature limit of cp0/R.
+- Table D.1 (p. 247) prints c0 = 3.0. That gives cp0/R = 3 at low T, which is impossible for a nonlinear molecule
+  (4 by p. 17).
+- **Checked here** (`data/tools/herrig_mea.py`, standard library, analytic derivatives of the owner's
+  transcription of the residual part):
+  - The reference state is h = 0, s = 0 for the saturated liquid at the normal boiling point, solved as
+    Psat = 101.325 kPa at 443.564075 K. The text rounds it to 443.564 K. Taken literally, 443.564 K misses Table
+    D.1 by 4e-6 (a1) and 3e-6 (a2); a1 changes by 5e-6 per 1e-4 K there.
+  - With c0 = 4.0 (a ln tau coefficient of 3.0), a1 and a2 come out as -1.0371130462 and 3.7839413218, Table
+    D.1's values to all ten printed digits.
+  - With the printed 3.0 they miss by 0.59 and 0.66.
+  - The saturated liquid density is 14.4988 mol/dm3 (Table 5.6: 14.499).
+- So the equation was evaluated with c0 = 4.0; the table's 3.0 is a misprint, or lists c0 - 1. Not checked: no
+  second source for MEA's ideal-gas Cp exists (CoolProp 8.0.0 has no MEA).
+- Range 283.7 to 675 K, up to 9 MPa (p. 103). Cp, H and S are refused outside it (strict range, D86). "Provisional"
+  is dropped from the notes and from the error text.
+- Tests:
+  - `test_herrig_mea.py`: cp0(298.15 K) = 83.81 J/(mol K) (R = 8.3144598) to 0.01; a1 and a2 recomputed to 1e-6;
+    the printed c0 misses by more than 0.5.
+  - `monoethanolamine_cp_from_herrig` (Rust): 83.81 to 0.01, HYSYS within 2.5 %, the refusals.
+
+**Ruling 2: water-pair splits are warned, k_ij untouched.**
+- `fs_flash::stream_props` (and the energy-free path) adds "water / <compound>: water pair k_ij not available; a
+  liquid split may be false (two dense phases; the one with the larger Z is labelled vapour, D88)". It does so to
+  a result with water and propylene glycol or sulfolane whose two phases are both dense (Z < 0.3).
+- Test `water_pair_split_warned`: water / sulfolane 0.9 / 0.1 at 300 K, 10 bar and at 330 K, 1 bar split and warn.
+  A single liquid does not warn.
+- PG / water at 330 K, 1 bar is one liquid with the shipped Eisenbach constants. The split of D84 came from the
+  IUPAC set, which is not shipped (D86).
+- **Proposal:** extend the list to the other water-miscible compounds in the database: methanol, ethanol, MEA and
+  MDEA.
+- **How the label is chosen now:** a two-phase PT flash calls the phase with the larger compressibility factor Z
+  "vapour", the other "liquid" (THERMO-DESIGN 8.2 step 6; 4.5 rule 3, "a phase from a converged two-phase flash
+  keeps the label the flash gave it"). Two liquids are therefore reported as "vapour" (the lighter, about
+  900 kg/m3 here) and "liquid". The phase identification parameter of 4.5 rules 1 and 2 is used only for a single
+  phase.
+- **Proposed fix (M4-8, for the owner to rule; nothing changed before milestone 4):**
+  - Label each phase of a two-phase result by the phase identification parameter, as a single phase is (rules 1
+    and 2 of 4.5).
+  - Two liquid-like phases are then liquid1 and liquid2 (the contract has these keys), and the vapour-fraction
+    key stays 0.
+  - A vapour-liquid pair keeps today's labels, since the larger Z is the vapour-like one there.
+  - The three-phase flash of M4-1 needs the same rule.
+- **New milestone 4 task M4-7:** water-pair k_ij from a class A source (STATUS).
+
+**Ruling 3: M3-8 is finished.** The PR with D86 to D88 closes milestone 3. A manual all-platform run is made first
+and shown to the owner. If it and the PR's CI pass, the PR is merged as a merge commit (owner's authorisation),
+and STATUS marks milestone 3 closed (M3-11 open, only if profiling asks).
+
+**Ruling 4:** M4-0 (tagged [Fable]) waits for the owner's choice of model.

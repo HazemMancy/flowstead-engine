@@ -158,7 +158,7 @@ fn ideal_gas_limit() {
 }
 
 /// Refusals with the reason: a volume no pressure up to 1e10 Pa reaches, invalid inputs, an incomplete compound
-/// in UV (D81); TV with the incomplete compound is allowed (no energy needed).
+/// (sulfolane) in UV (D81); TV with the incomplete compound is allowed (no energy needed).
 #[test]
 fn refusals() {
     let pkg = package(&["Propane"], &[]);
@@ -176,13 +176,16 @@ fn refusals() {
         flash_uv(&pkg, f64::NAN, 1e-3, &[1.0], &o),
         Err(FlashError::InvalidInput { .. })
     ));
-    let mea = package(&["Water", "MEA"], &[]);
+    let mea = package(&["Water", "Sulfolane"], &[]);
     let z = [0.9, 0.1];
     assert!(matches!(
         flash_uv(&mea, -2.5e5, 2e-5, &z, &o),
         Err(FlashError::IncompleteCompound { .. })
     ));
-    assert!(flash_tv(&mea, 330.0, 1e-3, &z, &o).is_ok());
+    // TV needs no energy data: allowed for sulfolane alone (water / sulfolane at k_ij 0 splits into two liquids,
+    // where TV is limited until M4-1, D85).
+    let pure = package(&["Sulfolane"], &[]);
+    assert!(flash_tv(&pure, 330.0, 1e-3, &[1.0], &o).is_ok());
 }
 
 /// V041, random states (fixed seed, SplitMix64): 2 to 6 compounds of the PT random test's pool without CO2 and H2S, T 200 to 600 K, P log-uniform 1e4 to 2e7 Pa, PR with the database k_ij. Every PT state's

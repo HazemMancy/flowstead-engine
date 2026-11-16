@@ -201,6 +201,9 @@ pub struct Compound {
     /// Rackett compressibility Z_RA (Hankinson and Thomson 1979, Table 6).
     pub z_ra: Option<Sourced<f64>>,
     pub cp_ig: Option<Sourced<CpIdealGas>>,
+    /// True when the heat capacity must not be used outside its range: Cp, H and S are refused there instead of
+    /// extrapolated with a note (owner's ruling on a provisional range, D86).
+    pub cp_ig_strict: bool,
     pub vapour_pressure: Option<Sourced<VapourPressure>>,
 }
 
@@ -536,8 +539,8 @@ mod tests {
         );
     }
 
-    /// D81: the incomplete tier is exactly the nine compounds without an ideal-gas Cp, and the picker leaves them
-    /// out.
+    /// D81: the incomplete tier is exactly the compounds without an ideal-gas Cp (eight since MEA's Cp from Herrig,
+    /// D86), and the picker leaves them out.
     #[test]
     fn incomplete_tier_and_picker() {
         let db = Database::builtin();
@@ -554,7 +557,6 @@ mod tests {
                 "Methyl diethanolamine",
                 "Methylcyclohexane",
                 "Methylcyclopentane",
-                "Monoethanolamine",
                 "N-eicosane",
                 "N-hexadecane",
                 "N-tetradecane",
@@ -562,14 +564,18 @@ mod tests {
                 "Sulfolane",
             ]
         );
-        let mea = db.find("MEA").unwrap();
+        let sulfolane = db.find("Sulfolane").unwrap();
         assert_eq!(
-            mea.tier(),
+            sulfolane.tier(),
             Tier::Incomplete {
                 missing: "ideal-gas heat capacity"
             }
         );
-        assert_eq!(db.picker().count(), db.compounds().len() - 9);
+        // MEA: Cp from Herrig 2018, Hf and S from HYSYS (owner exception): complete on the default basis (D86).
+        let mea = db.find("MEA").unwrap();
+        assert_eq!(mea.tier(), Tier::Complete);
+        assert!(mea.cp_ig_strict);
+        assert_eq!(db.picker().count(), db.compounds().len() - 8);
         assert!(db.picker().all(|c| c.missing_energy_property().is_none()));
         assert!(db.picker().any(|c| c.name == "Methane"));
     }

@@ -56,7 +56,7 @@ Run of the data: 2026-11-15T03:49:45+00:00. 55 of 62 compounds are in the engine
 | p-Xylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | HT79 | HT79 | HT79 | CoolProp (sum) | - |
 | Methanol | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | - | - | - | NASA (nasa9) | - |
 | Ethanol | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | NASA | NASA | owner | owner | - | - | - | - | NASA (nasa9) | - |
-| Monoethanolamine | ciaaw-2024 | herrig-2018 | herrig-2018 | herrig-2018 | herrig-2018 | - | - | - | owner | owner | - | - | - | - | - | - |
+| Monoethanolamine | ciaaw-2024 | herrig-2018 | herrig-2018 | herrig-2018 | herrig-2018 | - | - | - | owner | owner | - | - | - | - | herrig-2018 (sum) | - |
 | Methyl diethanolamine | ciaaw-2024 | vonniederhausern-wilson-giles-2006 | vonniederhausern-wilson-giles-2006 | vonniederhausern-wilson-giles-2006 | - | - | - | - | owner | owner | - | - | - | - | - | - |
 | Carbon disulfide | ciaaw-2024 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | NASA (nasa9) | - |
 | R134a | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | owner | owner | - | - | - | - | CoolProp (sum) | - |
@@ -118,7 +118,6 @@ TP flashes and VLE only. Enthalpy, entropy, PH, PS and energy balances are refus
 | N-eicosane | ideal-gas heat capacity |
 | Methylcyclopentane | ideal-gas heat capacity |
 | Methylcyclohexane | ideal-gas heat capacity |
-| Monoethanolamine | ideal-gas heat capacity |
 | Methyl diethanolamine | ideal-gas heat capacity |
 | Sulfolane | ideal-gas heat capacity |
 
@@ -136,6 +135,7 @@ These compounds have HYSYS's heat of formation and entropy datum (owner exceptio
 | o-Xylene | Hf and S |
 | m-Xylene | Hf and S |
 | p-Xylene | Hf and S |
+| Monoethanolamine | Hf and S |
 | R134a | Hf and S |
 | Propylene glycol | Hf and S |
 

@@ -17,14 +17,14 @@ value = 673.9999955513622
 unit = "K"
 source = "coolprop"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
+note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021); cross-check, not used (owner's ruling D86): IUPAC Part 7 (Kudchadker et al. 2001, Table 1 p.458) recommends 676 +/- 1 K; VonNiederhausern et al., J. Chem. Eng. Data 45 (2000) 154, Table 1, measured 676.4 +/- 0.3 K. The engine keeps the reference equation's Tc, pc and omega as one set"
 
 [pc]
 value = 7291754.190700835
 unit = "Pa"
 source = "coolprop"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
+note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021); cross-check, not used (owner's ruling D86): IUPAC Part 7 recommends 5.9 +/- 0.1 MPa; VonNiederhausern et al. (2000) measured 5.941 +/- 0.007 MPa. This pc of the reference equation is 23 % above the measurement; it is kept because the IUPAC set makes the engine's PG vapour pressure and liquid density worse (D84)"
 
 [omega]
 value = 0.7195576589502888
@@ -38,7 +38,7 @@ value = 0.00022421535870533545
 unit = "m3/mol"
 source = "coolprop"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021)"
+note = "CoolProp 8.0.0, fluid PropyleneGlycol (EOS Eisenbach-JPCRD-2021); from the reference equation (Eisenbach 2021), not measured; kept apart from the measured critical point (owner's ruling D86)"
 
 [tb]
 value = 461.2236619196856

@@ -5,6 +5,19 @@ Update it at the end of every session.
 
 ## Now
 
+- **D88 (2026-11-16, [Opus]; owner's rulings):** Herrig's Table D.1 c0 = 3.0 recorded as a misprint (c0 = 4.0
+  reproduces Table D.1's a1, a2 to all printed digits from the reference state; `data/tools/herrig_mea.py`); MEA Cp
+  range 283.7 to 675 K, up to 9 MPa, final. Water / PG or sulfolane results with two dense phases carry the warning
+  "water pair k_ij not available; a liquid split may be false". New tasks M4-7 (water-pair k_ij, class A) and M4-8
+  (labels of two dense phases, proposed).
+- **M3-8 (2026-11-16, [Opus]; D87):** determinism hash `26931b4453f10f34` (204 cases, 14,314 numbers) over every
+  validation output's bits; checked by `crates/validation/tests/determinism.rs` on the four native platforms and
+  wasm32 (Node WASI) in CI. Windows matches locally (twice, and on a second thread); the other platforms: CI.
+  Closes milestone 3 (M3-11 only if profiling asks).
+- **D86 (2026-11-16, [Opus]; owner's rulings):** PRs #13 (merge cceb768) and #14 (merge f2f8fd6) merged; main
+  green on all four platforms after each. PG keeps the Eisenbach set (IUPAC values as cross-checks in the notes;
+  replaces D81 ruling 2). MEA complete: Cp from Herrig 2018 (stored as 1 + c0, owner to confirm against Table D.1),
+  Hf and S from HYSYS; provisional range 283.7 to 675 K, refused outside. Incomplete tier: eight compounds.
 - **M3-10 (2026-11-16, [Opus]; D85):** TV and UV flashes (nested). V041 passes: round trips within 1e-8 (worst
   dP/P 5.1e-9 over the V027 grid and 100 random states in CI; 1000 by hand). Fix in `flash_t_vf` / `flash_p_vf`
   at vapour fractions within 1e-6 of a saturation line. Limit: VLLE regions (two-phase flash not single-valued)
@@ -231,8 +244,9 @@ Update it at the end of every session.
 ## Next step
 
 **[Opus]** the owner's next order. M3-9 is done except published methane / n-butane data (needs a paper); M3-10
-is done (D85). Remaining in milestone 3: M3-8 (determinism hash) and M3-11 (Stage B, only if profiling asks).
-Waiting for the owner: PG constants and MEA Cp (D84), the grade names (D84), R12 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
+is done (D85), M3-8 too (D87): milestone 3 is complete once CI shows the same hash on all five targets; M3-11 only
+if profiling asks. Next: milestone 4 starts with M4-0 ([Fable] design session).
+Waiting for the owner: Herrig Table D.1 p. 247 (MEA Cp range and the c0 reading, D86), R12 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
 the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
@@ -282,7 +296,7 @@ the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 
 | M3-5 | [Fable], run on [Opus] (owner, D67) | **Done 2026-11-15 (D74).** Phase envelope (section 10) with critical point, cricondenbar, cricondentherm, quality lines; Heidemann-Khalil check | V026 critical-point agreement; envelopes of the V018, V023, V025 fluids traced end to end |
 | M3-6 | [Fable], run on [Opus] (owner, D67) | **Done 2026-11-15 (D71).** PH and PS flashes, Stage A (8.5) incl. the narrow-boiling switch and the water alpha jump at 0.85 Tc (THERMO-DESIGN 1.2 rules) | V027 and V028 pass |
 | M3-7 | [Opus] | **Done 2026-11-15 (D64) except the valve: benchmark 05 moves to after M3-6 (PH flash).** `flash` results to stream properties: overall and per-phase property sets, notes, `Prop` handling | benchmark 01, 03, 05 run through a minimal `api.solve` (streams and valve only): 01, 03 run; 05 feed only |
-| M3-8 | [Opus] | Determinism test and hash (ARCHITECTURE section 8), native and wasm in CI | same hash on all CI platforms |
+| M3-8 | [Opus] | **Done 2026-11-16 (D87); hash 26931b4453f10f34.** Determinism test and hash (ARCHITECTURE section 8), native and wasm in CI | same hash on all CI platforms |
 | M3-9 | [Opus] | **Done 2026-11-15 (D79) except published data (needs a paper).** Extend the reference script with an envelope tracer and critical point; fill V026's awaiting value; compare with published methane / n-butane data | values committed in VALIDATION |
 | M3-10 | [Fable], run on [Opus] (owner) | **Done 2026-11-16 (D85); V041.** TV and UV flashes, nested version (8.7); limit in VLLE regions until M4-1 | round-trip identities PT -> TV -> PT and PT -> UV -> PT to 1e-8 |
 | M3-11 | [Fable] | PH / PS Stage B (direct method) if profiling shows the nested version is the bottleneck | same results as Stage A to tolerance; measured speed-up recorded |
@@ -298,6 +312,8 @@ the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 
 | M4-4 | [Fable] | Hydrate formation (sI, sII), inhibitors |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |
 | M4-6 | [Fable design, Opus implementation] | IAPWS-IF97 property package (owner's ruling, 2026-11-15): Regions 1, 2 and 4 at least, tested against the verification tables of IAPWS R7-97(2012); unlocks benchmark 02 (refused until then, with its reason). Region 4 saturation exists since M1-7 |
+| M4-7 | [Opus] | Water-pair k_ij from a class A source (owner's ruling, D88), at least water with the hydrocarbons and gases, propylene glycol, sulfolane, methanol, ethanol, MEA, MDEA; no tuning. Then the D88 warning ("water pair k_ij not available; a liquid split may be false") is removed for the covered pairs, and the water / sulfolane splits of D86 are rechecked |
+| M4-8 | [Opus], proposed (owner to rule, D88) | Phase labels of two dense phases: label each phase of a two-phase result by the phase identification parameter (THERMO-DESIGN 4.5 rules 1 and 2) instead of "the larger Z is the vapour" (8.2 step 6); two liquid-like phases are reported as liquid1 and liquid2 |
 
 ## Milestone 5: transport properties
 

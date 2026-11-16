@@ -92,14 +92,23 @@ fn cp_of(c: &Compound) -> Result<&CpIdealGas, ThermoError> {
         })
 }
 
-fn range_note(c: &Compound, cp: &CpIdealGas, t: f64, notes: &mut Vec<String>) {
+fn range_note(c: &Compound, cp: &CpIdealGas, t: f64, notes: &mut Vec<String>) -> Result<(), ThermoError> {
     if !cp.in_range(t) {
         let (lo, hi) = cp.range();
+        if c.cp_ig_strict {
+            return Err(ThermoError::OutOfRange {
+                compound: c.name.to_string(),
+                t,
+                lo,
+                hi,
+            });
+        }
         notes.push(format!(
             "ideal-gas heat capacity of {} used at {t:.2} K, outside its fitted range {lo:.2} to {hi:.2} K",
             c.name
         ));
     }
+    Ok(())
 }
 
 /// Heat of formation of one compound on the basis.
@@ -174,7 +183,7 @@ pub fn cp(set: &ComponentSet, t: f64, x: &[f64]) -> Result<Noted, ThermoError> {
             continue;
         }
         let cp = cp_of(c)?;
-        range_note(c, cp, t, &mut notes);
+        range_note(c, cp, t, &mut notes)?;
         v += xi * cp.cp(t);
     }
     Ok(Noted { value: v, notes })
@@ -190,7 +199,7 @@ pub fn h(set: &ComponentSet, t: f64, x: &[f64], basis: Basis) -> Result<Noted, T
             continue;
         }
         let cp = cp_of(c)?;
-        range_note(c, cp, t, &mut notes);
+        range_note(c, cp, t, &mut notes)?;
         v += xi * (hf(c, basis, &mut notes)? + cp.h_integral(T_REF, t));
     }
     Ok(Noted { value: v, notes })
@@ -212,7 +221,7 @@ pub fn s(set: &ComponentSet, t: f64, p: f64, x: &[f64], basis: Basis) -> Result<
             continue;
         }
         let cp = cp_of(c)?;
-        range_note(c, cp, t, &mut notes);
+        range_note(c, cp, t, &mut notes)?;
         let (s0, p_ref) = s_ref(c, basis, &mut notes)?;
         v += xi * (s0 + cp.s_integral(T_REF, t) - R * math::ln(p / p_ref) - R * math::ln(xi));
     }

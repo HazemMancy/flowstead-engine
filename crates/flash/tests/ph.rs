@@ -241,11 +241,11 @@ fn water_alpha_jump() {
     assert!(!e.flash.notes.iter().any(|n| n.contains("water alpha")));
 }
 
-/// D81: a PH or PS flash with an incomplete compound (MEA, no ideal-gas Cp) is refused before any iteration, with
+/// D81: a PH or PS flash with an incomplete compound (sulfolane, no ideal-gas Cp) is refused before any iteration, with
 /// a message naming the compound and the missing property. Its TP flash is still allowed.
 #[test]
 fn incomplete_compound_refused_by_ph_and_ps() {
-    let pkg = package(&["Water", "MEA"], &[]);
+    let pkg = package(&["Water", "Sulfolane"], &[]);
     let z = [0.9, 0.1];
     let o = EnergyFlashOptions::default();
     for r in [
@@ -256,13 +256,13 @@ fn incomplete_compound_refused_by_ph_and_ps() {
         assert_eq!(
             e,
             FlashError::IncompleteCompound {
-                compound: "Monoethanolamine".into(),
+                compound: "Sulfolane".into(),
                 property: "ideal-gas heat capacity"
             }
         );
         let text = e.to_string();
         assert!(
-            text.starts_with("Monoethanolamine has no ideal-gas heat capacity in the database (incomplete compound"),
+            text.starts_with("Sulfolane has no ideal-gas heat capacity in the database (incomplete compound"),
             "{text}"
         );
     }
