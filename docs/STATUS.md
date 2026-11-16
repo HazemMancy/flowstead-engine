@@ -5,6 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
+- **D88 (2026-11-16, [Opus]; owner's rulings):** Herrig's Table D.1 c0 = 3.0 recorded as a misprint (c0 = 4.0
+  reproduces Table D.1's a1, a2 to all printed digits from the reference state; `data/tools/herrig_mea.py`); MEA Cp
+  range 283.7 to 675 K, up to 9 MPa, final. Water / PG or sulfolane results with two dense phases carry the warning
+  "water pair k_ij not available; a liquid split may be false". New tasks M4-7 (water-pair k_ij, class A) and M4-8
+  (labels of two dense phases, proposed).
 - **M3-8 (2026-11-16, [Opus]; D87):** determinism hash `26931b4453f10f34` (204 cases, 14,314 numbers) over every
   validation output's bits; checked by `crates/validation/tests/determinism.rs` on the four native platforms and
   wasm32 (Node WASI) in CI. Windows matches locally (twice, and on a second thread); the other platforms: CI.
@@ -307,6 +312,8 @@ the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 
 | M4-4 | [Fable] | Hydrate formation (sI, sII), inhibitors |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |
 | M4-6 | [Fable design, Opus implementation] | IAPWS-IF97 property package (owner's ruling, 2026-11-15): Regions 1, 2 and 4 at least, tested against the verification tables of IAPWS R7-97(2012); unlocks benchmark 02 (refused until then, with its reason). Region 4 saturation exists since M1-7 |
+| M4-7 | [Opus] | Water-pair k_ij from a class A source (owner's ruling, D88), at least water with the hydrocarbons and gases, propylene glycol, sulfolane, methanol, ethanol, MEA, MDEA; no tuning. Then the D88 warning ("water pair k_ij not available; a liquid split may be false") is removed for the covered pairs, and the water / sulfolane splits of D86 are rechecked |
+| M4-8 | [Opus], proposed (owner to rule, D88) | Phase labels of two dense phases: label each phase of a two-phase result by the phase identification parameter (THERMO-DESIGN 4.5 rules 1 and 2) instead of "the larger Z is the vapour" (8.2 step 6); two liquid-like phases are reported as liquid1 and liquid2 |
 
 ## Milestone 5: transport properties
 

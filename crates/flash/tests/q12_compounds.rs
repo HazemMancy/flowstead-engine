@@ -176,7 +176,7 @@ fn saturation_at_tr_0_7_against_the_papers() {
 ///   300 C: within 2.5 %.
 /// - The low-T limit is above 4 R, as for any nonlinear molecule (c0 read as cp0/R would give 3 R).
 /// - Complete on the default basis (Hf and S from HYSYS, owner exception); refused on the literature basis; Cp, H
-///   and S refused outside the provisional range 283.7 to 675 K.
+///   and S refused outside the source's range, 283.7 to 675 K (D88; the misprinted c0 of Table D.1 corrected).
 #[test]
 fn monoethanolamine_cp_from_herrig() {
     use fs_thermo::ThermoError;
@@ -200,6 +200,9 @@ fn monoethanolamine_cp_from_herrig() {
     }
     let r = fs_numerics::consts::R;
     assert!(cp(&set, 283.7, &[1.0]).unwrap().value > 4.0 * r);
+    // D88: cp0(298.15 K) = 83.81 J/(mol K) with c0 = 4.0 and Herrig's R = 8.3144598 (Table 5.6).
+    let c298 = cp(&set, 298.15, &[1.0]).unwrap().value;
+    assert!((c298 - 83.81).abs() < 0.01, "{c298}");
     assert!(h(&set, 400.0, &[1.0], Basis::default()).is_ok());
     assert!(s(&set, 400.0, 1e5, &[1.0], Basis::default()).is_ok());
     let lit = Basis {

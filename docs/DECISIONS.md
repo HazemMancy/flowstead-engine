@@ -2430,3 +2430,61 @@ defect: it is fixed, never re-recorded.
 
 **Milestone 3** has no required task left after M3-8 (M3-11 runs only if profiling asks for it). So the PR with
 M3-8 closes the milestone: a manual all-platform run is made before it is merged (owner's CI rule, D80).
+
+## D88. Owner's rulings on D86 and D87: a misprint in Herrig's Table D.1; water-pair splits warned; milestone 3 (owner, 2026-11-16; built by [Opus])
+
+**Ruling 1: MEA's ideal-gas Cp is cp0/R = 4.0 plus the two Planck-Einstein terms of Table D.1.** A misprint in the
+source is recorded, as the Nishiumi and PR kappa misprints were:
+- Herrig 2018 (Dissertation, Ruhr-Universitat Bochum; hss-opus docId 6284), Eq. 5.14 (p. 103), has the form of
+  Eq. 3.37 (p. 18): a1 + a2 tau + ln delta + (c0 - 1) ln tau + sum v_k ln[1 - exp(-u_k tau / Tc)].
+- Differentiating gives cp0/R = c0 + the Planck-Einstein terms (Eq. 3.36, p. 17). The text calls c0 the
+  low-temperature limit of cp0/R.
+- Table D.1 (p. 247) prints c0 = 3.0. That gives cp0/R = 3 at low T, which is impossible for a nonlinear molecule
+  (4 by p. 17).
+- **Checked here** (`data/tools/herrig_mea.py`, standard library, analytic derivatives of the owner's
+  transcription of the residual part):
+  - The reference state is h = 0, s = 0 for the saturated liquid at the normal boiling point, solved as
+    Psat = 101.325 kPa at 443.564075 K. The text rounds it to 443.564 K. Taken literally, 443.564 K misses Table
+    D.1 by 4e-6 (a1) and 3e-6 (a2); a1 changes by 5e-6 per 1e-4 K there.
+  - With c0 = 4.0 (a ln tau coefficient of 3.0), a1 and a2 come out as -1.0371130462 and 3.7839413218, Table
+    D.1's values to all ten printed digits.
+  - With the printed 3.0 they miss by 0.59 and 0.66.
+  - The saturated liquid density is 14.4988 mol/dm3 (Table 5.6: 14.499).
+- So the equation was evaluated with c0 = 4.0; the table's 3.0 is a misprint, or lists c0 - 1. Not checked: no
+  second source for MEA's ideal-gas Cp exists (CoolProp 8.0.0 has no MEA).
+- Range 283.7 to 675 K, up to 9 MPa (p. 103). Cp, H and S are refused outside it (strict range, D86). "Provisional"
+  is dropped from the notes and from the error text.
+- Tests:
+  - `test_herrig_mea.py`: cp0(298.15 K) = 83.81 J/(mol K) (R = 8.3144598) to 0.01; a1 and a2 recomputed to 1e-6;
+    the printed c0 misses by more than 0.5.
+  - `monoethanolamine_cp_from_herrig` (Rust): 83.81 to 0.01, HYSYS within 2.5 %, the refusals.
+
+**Ruling 2: water-pair splits are warned, k_ij untouched.**
+- `fs_flash::stream_props` (and the energy-free path) adds "water / <compound>: water pair k_ij not available; a
+  liquid split may be false (two dense phases; the one with the larger Z is labelled vapour, D88)". It does so to
+  a result with water and propylene glycol or sulfolane whose two phases are both dense (Z < 0.3).
+- Test `water_pair_split_warned`: water / sulfolane 0.9 / 0.1 at 300 K, 10 bar and at 330 K, 1 bar split and warn.
+  A single liquid does not warn.
+- PG / water at 330 K, 1 bar is one liquid with the shipped Eisenbach constants. The split of D84 came from the
+  IUPAC set, which is not shipped (D86).
+- **Proposal:** extend the list to the other water-miscible compounds in the database: methanol, ethanol, MEA and
+  MDEA.
+- **How the label is chosen now:** a two-phase PT flash calls the phase with the larger compressibility factor Z
+  "vapour", the other "liquid" (THERMO-DESIGN 8.2 step 6; 4.5 rule 3, "a phase from a converged two-phase flash
+  keeps the label the flash gave it"). Two liquids are therefore reported as "vapour" (the lighter, about
+  900 kg/m3 here) and "liquid". The phase identification parameter of 4.5 rules 1 and 2 is used only for a single
+  phase.
+- **Proposed fix (M4-8, for the owner to rule; nothing changed before milestone 4):**
+  - Label each phase of a two-phase result by the phase identification parameter, as a single phase is (rules 1
+    and 2 of 4.5).
+  - Two liquid-like phases are then liquid1 and liquid2 (the contract has these keys), and the vapour-fraction
+    key stays 0.
+  - A vapour-liquid pair keeps today's labels, since the larger Z is the vapour-like one there.
+  - The three-phase flash of M4-1 needs the same rule.
+- **New milestone 4 task M4-7:** water-pair k_ij from a class A source (STATUS).
+
+**Ruling 3: M3-8 is finished.** The PR with D86 to D88 closes milestone 3. A manual all-platform run is made first
+and shown to the owner. If it and the PR's CI pass, the PR is merged as a merge commit (owner's authorisation),
+and STATUS marks milestone 3 closed (M3-11 open, only if profiling asks).
+
+**Ruling 4:** M4-0 (tagged [Fable]) waits for the owner's choice of model.

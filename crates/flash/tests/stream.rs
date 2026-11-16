@@ -185,3 +185,42 @@ fn single_phase_liquid_gets_the_pressure_correction() {
             .all(|n| n != fs_thermo::density::NOTE_CP69_NO_BUBBLE)
     );
 }
+
+/// D88 (owner's ruling): water with propylene glycol or sulfolane, where k_ij = 0 makes PR split two dense phases
+/// (D86): the stream carries the warning, and the labels stay as the flash gives them. A single liquid carries
+/// none.
+#[test]
+fn water_pair_split_warned() {
+    // PG / water split only with the IUPAC critical point (D84), which is not shipped (D86): with the Eisenbach set
+    // it is one liquid at 330 K, 1 bar, and carries no warning.
+    let cases: [(&str, f64, f64, [f64; 2], bool); 4] = [
+        ("Propylene glycol", 330.0, 1e5, [0.5, 0.5], false),
+        ("Sulfolane", 300.0, 1e6, [0.9, 0.1], true),
+        ("Sulfolane", 330.0, 1e5, [0.9, 0.1], true),
+        ("Sulfolane", 300.0, 1e5, [0.999, 0.001], false),
+    ];
+    for (other, t, p, z, split) in cases {
+        let pkg = package(&["Water", other]);
+        let r = flash_pt(&pkg.eos, t, p, &z, &FlashOptions::default()).unwrap();
+        // The energy-free path (sulfolane is incomplete, D81); the warning is shared with `stream_props`.
+        let sp = fs_flash::stream_props_without_energy(&pkg, &r).unwrap();
+        let warned = sp
+            .notes
+            .iter()
+            .any(|n| n.contains("water pair k_ij not available; a liquid split may be false"));
+        println!(
+            "{other} {t} K {p} Pa: {} phase(s), Z {:?}, warned {warned}",
+            r.phases.len(),
+            r.phases.iter().map(|ph| ph.eval.z).collect::<Vec<_>>()
+        );
+        assert_eq!(warned, split, "{other} {t} K {p} Pa");
+        if split {
+            assert_eq!(r.phases.len(), 2);
+            assert_eq!(
+                r.phases[0].label,
+                PhaseLabel::Vapour,
+                "label unchanged before milestone 4"
+            );
+        }
+    }
+}
