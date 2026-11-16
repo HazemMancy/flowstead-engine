@@ -2772,3 +2772,25 @@ The ruled design is in THERMO-DESIGN section 9 ("Water dew point"); built in M4-
     to HYSYS_REQUESTS;
   - **limit:** no independent water-content data below 37.8 C yet (Chapoy et al. 2003 and Chapoy et al.,
     Ind. Eng. Chem. Res., expected from the owner).
+
+## D96. Independent low-temperature test of the water k_ij, V043 (owner's digest 2026-11-16 v4; built by [Opus])
+
+- **Data** (`validation/literature/water-content/lowT_data.csv`, the owner's transcription; the owner's script
+  `validation/literature/owner-tools/lowT_check.py`), not used in the fit:
+  - Mohammadi et al. 2004, Tables 8 and 9 (methane 17, ethane 5; 283 to 313 K, 0.5 to 3 MPa);
+  - Chapoy et al. 2003, Table 4 (39 methane VLE rows).
+- **V043**, target `flash.water_content`, shipped k_ij and PR1980 alpha, cases from `validation/tools/make_cases_m4.py`:
+
+| Set | Points | Engine AAD | Engine bias | Owner session |
+|---|---|---|---|---|
+| Mohammadi 2004, methane | 17 | 1.73 % | -1.12 % | 1.73 %, -1.12 % |
+| Mohammadi 2004, ethane | 5 | 3.73 % | -3.27 % | 3.73 %, -3.27 % |
+| Chapoy 2003, methane near 1 MPa | 8 | | -4.35 % (mean) | -4.4 % (mean) |
+
+- **Chapoy 2003 rows above 5 MPa excluded, with the reason:** their enhancement factor y P / P_sat is 0.52 to 0.99 at
+  283 to 298 K, where values above 1 are expected (Olds 1942 at 310.93 K: 1.34 to 4.34). So they look low. Excluded,
+  not proven wrong; a second high-pressure low-T source is needed. The rows the paper marks as hydrate-vapour
+  equilibrium are not VLE and are not in the file.
+- **Limit:** below 37.8 C the water k_ij are validated only up to about 3 MPa. Water content at high pressure and low
+  temperature (hydrate conditions) has no accepted independent data yet.
+- The determinism hash is rewritten for the new outputs (D87's rule).

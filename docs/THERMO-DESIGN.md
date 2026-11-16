@@ -1158,8 +1158,14 @@ aqueous phase first appears from the vapour, or from vapour plus hydrocarbon liq
   - **Ice:** the release verification values (R14 Table 3; R10 Table 6, g and v at its three points), and
     `g_ice = g_vapour` against Eq. 6 at 233.15 and 263.15 K (within 0.007 %).
   - **HYSYS readout** (water dew T and water content, a sweet and a sour gas, several P): a test reference only (D25).
-  - **Limit:** no independent water-content data below 37.8 C yet. Chapoy et al. (2003, Fluid Phase Equilib. 214,
-    101) and Chapoy et al. (Ind. Eng. Chem. Res., doi 10.1021/ie049843f) are expected from the owner.
+  - **Independent low-temperature test, V043 (D96):** water contents not used in the fit.
+    - Mohammadi et al. 2004 (Ind. Eng. Chem. Res. 43, 7148), Tables 8 and 9: methane (17 points) and ethane (5
+      points), 283 to 313 K, 0.5 to 3 MPa.
+    - Chapoy et al. 2003 (Fluid Phase Equilib. 214, 101), Table 4: the methane rows near 1 MPa (8). Its rows above
+      5 MPa are excluded: their enhancement factor y P / P_sat is 0.52 to 0.99 at 283 to 298 K, where above 1 is
+      expected, so they look low. Excluded, not proven wrong. Its hydrate-vapour rows are not VLE.
+  - **Limit:** below 37.8 C the water k_ij are validated only up to about 3 MPa. Water content at high pressure and
+    low temperature (hydrate conditions) has no accepted independent data yet.
 
 Hydrates (van der Waals and Platteeuw [VP59], with the parameter set of Munck, Skjold-Jorgensen and Rasmussen
 [MSR88]; structure I and II): equal chemical potential of water in the hydrate and in the coexisting aqueous

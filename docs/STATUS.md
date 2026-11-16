@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **D96 (2026-11-16, [Opus]):** V043, independent low-T water contents: Mohammadi 2004 methane AAD 1.73 %, ethane
+  3.73 %; Chapoy 2003 near 1 MPa mean -4.35 % (rows above 5 MPa excluded, reason recorded). Limit: below 37.8 C
+  validated only to about 3 MPa.
 - **M4-0 step 4 (2026-11-16, [Opus]; D95):** water dew point W1 (minimised aqueous trial), B1 + B2 (subcooled-liquid
   dew point and ice Ih frost point, IAPWS R14 / R10), specifications with named reference conditions.
 - **D94 (2026-11-16, [Opus]):** Graphify removed (`graphify uninstall --purge`, leftovers deleted; the package stays
@@ -281,7 +284,7 @@ Update it at the end of every session.
 ## Handoff
 
 - **Done (2026-11-16):** M4-0 steps 1 to 4 (D90 water k_ij, D91 labels L2, D93 free-water F2, D95 water dew point and
-  frost point); Graphify removed and token rules (D92, D94).
+  frost point, D96 low-T validation V043); Graphify removed and token rules (D92, D94).
 - **Next:** M4-0 step 5, hydrates: waiting for the owner's ruling (model, parameter set, inhibitors). Then step 6
   (validation cases V043+). M4-1 waits for the owner's approval of the whole design. M4-0 is tagged [Fable], run on
   Opus by the owner's ruling (D89).

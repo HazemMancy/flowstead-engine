@@ -1,0 +1,76 @@
+{
+  "id": "V043",
+  "part": "chapoy-2003-methane-1mpa",
+  "title": "Water content of methane at low temperature, Chapoy 2003 Table 4 (8 points, not used in the k_ij fit): the engine's PR with the database k_ij",
+  "milestone": 4,
+  "target": "flash.water_content",
+  "input": {
+    "system": "methane",
+    "points": [
+      [
+        283.08,
+        1006000.0,
+        0.00124
+      ],
+      [
+        288.11,
+        1044000.0,
+        0.00178
+      ],
+      [
+        293.11,
+        992000.0,
+        0.00236
+      ],
+      [
+        298.11,
+        1010000.0,
+        0.0033
+      ],
+      [
+        303.11,
+        1100000.0,
+        0.00444
+      ],
+      [
+        308.11,
+        1100000.0,
+        0.00582
+      ],
+      [
+        313.12,
+        1100000.0,
+        0.00746
+      ],
+      [
+        318.12,
+        1002999.9999999999,
+        0.00989
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "solved",
+      "expected": 8.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "every point gives two phases",
+      "tolReason": "a count"
+    },
+    {
+      "path": "bias",
+      "expected": -4.4,
+      "tol": {
+        "abs": 0.05
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "owner session, digest 2026-11-16 v4 (water-kij/WATER-KIJ-NOTES.md, lowT_check.py)",
+      "tolReason": "the owner's notes print one decimal (-4.4 % mean)"
+    }
+  ]
+}

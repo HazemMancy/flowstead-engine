@@ -1,0 +1,72 @@
+{
+  "id": "V043",
+  "part": "mohammadi-2004-ethane",
+  "title": "Water content of ethane at low temperature, Mohammadi 2004 Table 9 (5 points, not used in the k_ij fit): the engine's PR with the database k_ij",
+  "milestone": 4,
+  "target": "flash.water_content",
+  "input": {
+    "system": "ethane",
+    "points": [
+      [
+        282.93,
+        506000.0,
+        0.002442
+      ],
+      [
+        288.11,
+        1859000.0,
+        0.001031
+      ],
+      [
+        292.95,
+        1049000.0,
+        0.0022040000000000002
+      ],
+      [
+        293.1,
+        2990000.0,
+        0.000832
+      ],
+      [
+        293.1,
+        1926000.0,
+        0.001305
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "solved",
+      "expected": 5.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "every point gives two phases",
+      "tolReason": "a count"
+    },
+    {
+      "path": "aad",
+      "expected": 3.73,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "owner session, digest 2026-11-16 v4 (water-kij/WATER-KIJ-NOTES.md, lowT_check.py)",
+      "tolReason": "the owner's notes print two decimals"
+    },
+    {
+      "path": "bias",
+      "expected": -3.27,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "owner session, digest 2026-11-16 v4 (water-kij/WATER-KIJ-NOTES.md, lowT_check.py)",
+      "tolReason": "the owner's notes print two decimals"
+    }
+  ]
+}

@@ -65,5 +65,45 @@ def main():
         print(f"{name}: {len(pts)} points")
 
 
+# V043 (D96): independent low-temperature water contents, not used in the fit (owner's digest 2026-11-16 v4,
+# WATER-KIJ-NOTES.md, last section): set name -> (system, source in lowT_data.csv, row filter, owner AAD %, owner
+# bias %). Chapoy 2003: only the rows near 1 MPa; the rows above 5 MPa are excluded (their enhancement factor
+# y P / Psat is 0.52 to 0.99 at 283 to 298 K, where above 1 is expected: they look low; excluded, not proven wrong).
+LOWT = os.path.join(ROOT, "validation", "literature", "water-content", "lowT_data.csv")
+LOWT_SETS = {
+    "mohammadi-2004-methane": ("methane", "Mohammadi 2004 Table 8", lambda p: True, 1.73, -1.12),
+    "mohammadi-2004-ethane": ("ethane", "Mohammadi 2004 Table 9", lambda p: True, 3.73, -3.27),
+    "chapoy-2003-methane-1mpa": ("methane", "Chapoy 2003 Table 4", lambda p: p < 5.0, None, -4.4),
+}
+LOWT_SOURCE = "owner session, digest 2026-11-16 v4 (water-kij/WATER-KIJ-NOTES.md, lowT_check.py)"
+
+
+def lowt():
+    rows = list(csv.DictReader(open(LOWT, encoding="utf-8")))
+    for part, (system, source, keep, aad, bias) in LOWT_SETS.items():
+        pts = [[float(r["T_K"]), float(r["P_MPa"]) * 1e6, float(r["y_water"])]
+               for r in rows if r["source"] == source and keep(float(r["P_MPa"]))]
+        checks = [{"path": "solved", "expected": float(len(pts)), "tol": {"abs": 0.0}, "tier": "identity",
+                   "blocking": True, "source": "every point gives two phases", "tolReason": "a count"}]
+        if aad is not None:
+            checks.append({"path": "aad", "expected": aad, "tol": {"abs": 0.01}, "tier": "accuracy", "blocking": True,
+                           "source": LOWT_SOURCE, "tolReason": "the owner's notes print two decimals"})
+        checks.append({"path": "bias", "expected": bias, "tol": {"abs": 0.01 if aad is not None else 0.05},
+                       "tier": "accuracy", "blocking": True, "source": LOWT_SOURCE,
+                       "tolReason": "the owner's notes print two decimals" if aad is not None
+                       else "the owner's notes print one decimal (-4.4 % mean)"})
+        case = {"id": "V043", "part": part,
+                "title": f"Water content of {system} at low temperature, {source} ({len(pts)} points, not used in the "
+                         f"k_ij fit): the engine's PR with the database k_ij",
+                "milestone": 4, "target": "flash.water_content", "input": {"system": system, "points": pts},
+                "checks": checks}
+        name = f"V043-water-content-{part}.json"
+        with open(os.path.join(OUT, name), "w", encoding="utf-8", newline=chr(10)) as fh:
+            json.dump(case, fh, indent=2)
+            fh.write(chr(10))
+        print(f"{name}: {len(pts)} points")
+
+
 if __name__ == "__main__":
     main()
+    lowt()
