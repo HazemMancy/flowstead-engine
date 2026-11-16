@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-0 step 4 (2026-11-16, [Opus]; D95):** water dew point W1 (minimised aqueous trial), B1 + B2 (subcooled-liquid
+  dew point and ice Ih frost point, IAPWS R14 / R10), specifications with named reference conditions.
 - **D94 (2026-11-16, [Opus]):** Graphify removed (`graphify uninstall --purge`, leftovers deleted; the package stays
   installed). Token rules and the handoff block added below.
 - **M4-0 step 3 (2026-11-16, [Opus]; D93):** free-water mode F2 designed (THERMO-DESIGN 9): rigorous default,
@@ -278,14 +280,13 @@ Update it at the end of every session.
 
 ## Handoff
 
-- **Done (2026-11-16):** M4-0 steps 1 to 3 (D90 water k_ij, D91 labels L2, D93 free-water F2); Graphify removed
-  (D92, D94); token rules (D94).
-- **Next:** M4-0 step 4, the water dew point: waiting for the owner's ruling (method W1 / W2; below 0 C B1 / B2 / B3;
-  specifications and the standard-volume reference condition; whether to draft an R request for HYSYS dew points).
-  Then step 5 (hydrate model, a ruling) and step 6 (validation cases V043+). M4-1 waits for the owner's approval
-  of the whole design. M4-0 is tagged [Fable], run on Opus by the owner's ruling (D89).
-- **Open questions for the owner:** SO2 in free-water mode (warn like CO2 / H2S?, D93); relabelled phases' property
-  sets (D91); R12 (HYSYS water alpha state, not sent).
+- **Done (2026-11-16):** M4-0 steps 1 to 4 (D90 water k_ij, D91 labels L2, D93 free-water F2, D95 water dew point and
+  frost point); Graphify removed and token rules (D92, D94).
+- **Next:** M4-0 step 5, hydrates: waiting for the owner's ruling (model, parameter set, inhibitors). Then step 6
+  (validation cases V043+). M4-1 waits for the owner's approval of the whole design. M4-0 is tagged [Fable], run on
+  Opus by the owner's ruling (D89).
+- **Open questions for the owner:** the R13 draft (HYSYS water dew points, D95), shown in chat, not yet in
+  HYSYS_REQUESTS; SO2 in free-water mode (D93); relabelled phases' property sets (D91); R12 (not sent).
 
 ## Next step
 
