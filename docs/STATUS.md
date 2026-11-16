@@ -5,6 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-0 step 1 (2026-11-16, [Opus]; tagged [Fable], run on Opus by the owner's ruling; D90):** water k_ij and alpha.
+  Option A (one k_ij per water pair). Default: methane 0.4977, ethane 0.4888, propane 0.5339, n-butane 0.5380
+  fitted by the engine (equal to the owner's to four decimals; V042: AAD 2.56, 4.90, 5.20, 8.86 %); N2, CO2, H2S from
+  SW92 (provisional); other hydrocarbons 0.5. PR1980 alpha kept; SW92 Eq. 9 + Table 5 as a named option with a
+  below-75 C warning. Next: step 2 (three-phase flash), stopped for the owner's ruling on phase labels.
 - **D89 (2026-11-16, [Opus]; owner's ruling, amends D80):** no GitHub runs. `ci.yml` starts only on a manual run,
   and only when the owner asks. Every check runs locally on Windows before each commit (fmt, clippy, tests with the
   determinism hash, validation, data tests) and wasm32 under wasmtime v50.0.1: `tools/check-local.sh`. The wasm32

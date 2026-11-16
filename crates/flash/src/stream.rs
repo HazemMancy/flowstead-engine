@@ -109,6 +109,9 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
     if let Some(n) = water_pair_warning(pkg, r) {
         push_unique(&mut notes, &[n]);
     }
+    if let Some(n) = sw92_alpha_warning(pkg, r) {
+        push_unique(&mut notes, &[n]);
+    }
     let phases = r
         .phases
         .iter()
@@ -158,6 +161,19 @@ fn water_pair_warning(pkg: &CubicPackage, r: &PtFlash) -> Option<String> {
         "water / {partner}: water pair k_ij not available; a liquid split may be false (two dense phases; the one with \
          the larger Z is labelled vapour, D88)"
     ))
+}
+
+/// D90 (owner's ruling 4): with the SW92 water alpha (the named SW92 option), a stream with water below 75 C carries
+/// the warning; the alpha's vapour pressure is -7.5 % at 25 C against IAPWS-95 (SW92-NOTES, check 1).
+fn sw92_alpha_warning(pkg: &CubicPackage, r: &PtFlash) -> Option<String> {
+    let sw92 = matches!(
+        pkg.eos.config().water_alpha,
+        fs_thermo::WaterAlpha::SoreideWhitson1992 { .. }
+    );
+    let water = (0..pkg.eos.len())
+        .any(|i| pkg.eos.constants(i).water && r.phases.iter().any(|ph| ph.x.get(i).is_some_and(|&x| x > 0.0)));
+    (sw92 && water && r.t < 348.15)
+        .then(|| "SW92 water alpha underpredicts water vapour pressure below 75 C (-7.5 % at 25 C)".to_string())
 }
 
 /// A single-phase liquid with the default COSTALD (D65, D70 ruling 6): its bubble pressure at T by

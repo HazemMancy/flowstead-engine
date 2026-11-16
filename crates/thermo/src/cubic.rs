@@ -74,9 +74,16 @@ pub enum WaterAlpha {
     },
     /// The general Soave form, as for every other compound (continuous).
     Soave,
+    /// Soreide and Whitson 1992 Eq. 9 for pure water (salinity 0): sqrt(alpha) = 1 + 0.4530 (1 - Tr) +
+    /// 0.0034 (Tr^-3 - 1), with Tr = T / `tc` and `tc` = 647.3 K, SW92 Table 3 (the constant inside its correlation;
+    /// a_c keeps the database Tc and pc). Continuous. The option of D90 only: it underpredicts the water vapour
+    /// pressure below 75 C (-7.5 % at 25 C).
+    SoreideWhitson1992 { tc: f64 },
 }
 
 impl WaterAlpha {
+    /// Soreide and Whitson 1992 Eq. 9 with their Table 3 water Tc, 647.3 K (D90).
+    pub const SW92: Self = Self::SoreideWhitson1992 { tc: 647.3 };
     /// The default of Peng-Robinson: A = 1.0085677, B = 0.82154 (Peng and Robinson 1980, Eq. 6), switch at
     /// Tr = 0.85 as derived from our own HYSYS results (VALIDATION 8.5), general m above.
     pub const PR1980: Self = Self::PengRobinson1980 {
@@ -329,6 +336,14 @@ impl CubicEos {
                 });
             }
         }
+        if let WaterAlpha::SoreideWhitson1992 { tc } = config.water_alpha
+            && !(tc.is_finite() && tc > 0.0)
+        {
+            return Err(ThermoError::InvalidInput {
+                what: "water alpha critical temperature",
+                value: tc,
+            });
+        }
         if let WaterAlpha::PengRobinson1980 { a, b, tr_switch, m_hi } = config.water_alpha {
             let ok = a.is_finite() && b.is_finite() && tr_switch > 0.0 && m_hi.is_none_or(f64::is_finite);
             if !ok {
@@ -452,6 +467,18 @@ impl CubicEos {
             let (tc, pc) = q.effective(t);
             ac *= (tc / c.tc) * (tc / c.tc) * (c.pc / pc);
             c.tc = tc;
+        }
+        if let (true, WaterAlpha::SoreideWhitson1992 { tc }) =
+            (c.water && self.config.family.is_pr(), self.config.water_alpha)
+        {
+            // sqrt(alpha) = 1 + 0.4530 (1 - Tr) + 0.0034 (Tr^-3 - 1); Tr^-3 written as products (ARCHITECTURE 8).
+            let tr = t / tc;
+            let inv = 1.0 / tr;
+            let inv3 = inv * inv * inv;
+            let s = 1.0 + 0.4530 * (1.0 - tr) + 0.0034 * (inv3 - 1.0);
+            let ds = (-0.4530 - 3.0 * 0.0034 * inv3 * inv) / tc;
+            let d2s = 12.0 * 0.0034 * inv3 * inv * inv / (tc * tc);
+            return (ac * s * s, 2.0 * ac * s * ds, 2.0 * ac * (ds * ds + s * d2s));
         }
         let (a0, b0) = match (c.water && self.config.family.is_pr(), self.config.water_alpha) {
             (true, WaterAlpha::PengRobinson1980 { a, b, tr_switch, m_hi }) => {

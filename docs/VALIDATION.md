@@ -549,6 +549,16 @@ gas-phase fugacity coefficient near unity: `y_w ~ P_sat,w(313.15 K) / P = 7384.9
 water-hydrocarbon k_ij. Black-box, not blocking: DWSIM-recorded vapour fraction 0.55824, gas water mole fraction
 0.003698, oil-phase compositions; tolerance 0.01 absolute on the vapour fraction.
 
+**V042. Water content of methane, ethane, propane and n-butane** (task M4-0 step 1, D90). Tier: accuracy. The
+mole fraction of water in the hydrocarbon-rich phase in equilibrium with liquid water, from the engine's PR with
+the database k_ij (the shipped, fitted values), the PR1980 water alpha and the two-phase PT flash, against the
+owner's transcription of Olds 1942 (Table II, 123 points), Reamer 1943 (Table II, 130), Kobayashi and Katz 1953
+(Table V, 135) and Reamer 1952 (Table I, 143), 100 to 460 F, 20 to 10,000 psia
+(`validation/literature/water-content/water_content_data.csv`). Checks against the owner session's independent
+fit: k_ij within 0.003; AAD within 0.01 and bias within 0.05 percentage points; every point two-phase. Case files
+from `validation/tools/make_cases_m4.py`.
+*M4-0 (D90), 2026-11-16:* passes. AAD 2.56, 4.90, 5.20, 8.86 %; bias -0.65, +0.15, +0.88, +0.06 %.
+
 ### HYSYS parity cases added 2026-11-13
 
 **V031. Standard ideal liquid volume flow** (HYSYS, blocking). The V024 stream: overall 9042 bbl/d, vapour 8415,

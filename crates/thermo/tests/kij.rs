@@ -99,7 +99,7 @@ fn gao_form() {
 }
 
 /// Every pair of a database set gets a value and a source: hydrocarbon pairs Chueh-Prausnitz (n = 1),
-/// pairs with N2, CO2, H2S Nishiumi where Table 9 covers them, water and uncovered pairs 0 with a reason.
+/// pairs with N2, CO2, H2S Nishiumi where Table 9 covers them, water pairs by D90, uncovered pairs 0 with a reason.
 #[test]
 fn database_table_sources() {
     let names = [
@@ -125,12 +125,32 @@ fn database_table_sources() {
     assert_eq!(src(1, 7), KijSource::Nishiumi1988 { group: 6 });
     assert_eq!(src(2, 7), KijSource::Nishiumi1988 { group: 12 });
     assert_eq!(src(4, 5), KijSource::ChuehPrausnitz1967 { n: 1.0 });
-    assert!(matches!(src(0, 3), KijSource::NotCovered { .. }), "water");
+    // Water pairs (D90): N2 from SW92 Table 5 (provisional with the PR1980 alpha), methane fitted by the engine,
+    // H2S by SW92 Eq. 17 (temperature-dependent), cyclohexane and benzene 0.5 (SW92 p. 236).
+    assert_eq!(
+        src(0, 3),
+        KijSource::SoreideWhitson1992 {
+            what: "Table 5",
+            provisional: true
+        }
+    );
+    assert!(matches!(src(3, 4), KijSource::WaterFitted { .. }));
+    assert_eq!(t.matrix.at(3, 4, 300.0).0, 0.4977);
+    assert_eq!(t.matrix.at(0, 3, 300.0).0, 0.4778);
+    assert!((t.matrix.at(2, 3, 373.2).0 - (0.19031 - 0.05965)).abs() < 1e-15);
+    assert_eq!(t.matrix.at(3, 6, 300.0).0, 0.5);
+    assert_eq!(t.matrix.at(3, 7, 300.0).0, 0.5);
+    assert!(src(3, 6).label().contains("provisional, refit pending"));
+    assert!(
+        src(3, 4)
+            .label()
+            .starts_with("fitted to Olds, Sage and Lacey 1942, Table II by the engine")
+    );
     assert!(
         matches!(src(0, 6), KijSource::NotCovered { .. }),
         "cyclohexane-N2 is not in Table 9"
     );
-    for e in &t.entries {
+    for e in t.entries.iter().filter(|e| t.matrix.at(e.i, e.j, 300.0).1 == 0.0) {
         assert_eq!(t.matrix.at(e.i, e.j, 300.0).0, e.k);
         assert_eq!(t.matrix.at(e.j, e.i, 300.0).0, e.k);
     }
