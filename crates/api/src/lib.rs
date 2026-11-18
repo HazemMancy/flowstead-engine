@@ -126,6 +126,11 @@ struct Model {
     names: Vec<String>,
     /// `waterHandling` (D105): the PT flash of feed streams only.
     water: WaterHandling,
+    /// `waterDew` (D113): the water dew point and content of every solved material stream.
+    water_dew: bool,
+    /// `waterContentBasis` (D113); `basis_provisional` when the engine default was taken (D112, until R15).
+    content_basis: fs_flash::ContentBasis,
+    basis_provisional: bool,
 }
 
 /// The warning of a stream that free-water mode does not reach (owner's ruling, D106): free water is the PT flash's;
@@ -240,10 +245,36 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
     if water == WaterHandling::Rigorous {
         info.push("water handling: rigorous three-phase flash".into());
     }
+    let (content_basis, basis_provisional) = match fs.water_content_basis.as_deref() {
+        None => (fs_flash::ContentBasis::WetGas, true),
+        Some("wet_gas") => (fs_flash::ContentBasis::WetGas, false),
+        Some("dry_gas") => (fs_flash::ContentBasis::DryGas, false),
+        Some(o) => return Err(format!("water content basis '{o}' is not available (wet_gas, dry_gas)")),
+    };
+    let water_dew = fs.water_dew.unwrap_or(false);
+    if water_dew {
+        info.push(format!(
+            "water dew point and water content (D95, D111, D113): {} for every solved material stream; below 0 C \
+             against subcooled liquid water (B1) and ice Ih (B2); content {}{}",
+            match water {
+                WaterHandling::Rigorous => "rigorous (W1)",
+                WaterHandling::FreeWater => "free water",
+            },
+            content_basis.label(),
+            if basis_provisional {
+                " (engine default, provisional until HYSYS R15, D112)"
+            } else {
+                ""
+            }
+        ));
+    }
     Ok(Model {
         pkg,
         names: fs.compounds.clone(),
         water,
+        water_dew,
+        content_basis,
+        basis_provisional,
     })
 }
 
@@ -329,6 +360,14 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
         };
         objects.insert(o.id.clone(), r);
     }
+    if model.water_dew {
+        for (id, st) in &solved {
+            let block = water_dew_block(&model, st, id, &mut messages);
+            if let Some(r) = objects.get_mut(id) {
+                r.water_dew = Some(block);
+            }
+        }
+    }
     for o in &fs.objects {
         if let Some(r) = objects.get(&o.id)
             && r.status != ObjectStatus::Solved
@@ -359,6 +398,7 @@ fn not_solved(why: &str) -> ObjectResult {
         properties: BTreeMap::new(),
         phases: None,
         reasons: BTreeMap::new(),
+        water_dew: None,
     }
 }
 
@@ -369,6 +409,7 @@ fn object_error(why: String) -> ObjectResult {
         properties: BTreeMap::new(),
         phases: None,
         reasons: BTreeMap::new(),
+        water_dew: None,
     }
 }
 
@@ -402,6 +443,7 @@ fn composition(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
 /// A solved material stream as a unit downstream needs it: composition, pressure, molar enthalpy, molar flow.
 struct Solved {
     z: Vec<f64>,
+    t: f64,
     p: f64,
     /// Molar enthalpy, or why it is not calculated (an incomplete compound, D81).
     h: Result<f64, String>,
@@ -456,10 +498,12 @@ fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(
         properties: props,
         phases: None,
         reasons: BTreeMap::new(),
+        water_dew: None,
     };
     let out = stream_result(model, &sp, &feed.z, feed.flow, None, None);
     let st = Solved {
         z: feed.z.clone(),
+        t: sp.t,
         p: p_out,
         h: Ok(sp.overall.h),
         flow: feed.flow,
@@ -628,6 +672,7 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
     };
     let st = Solved {
         z: z.clone(),
+        t: sp.t,
         p: sp.p,
         h: match &missing {
             None => Ok(sp.overall.h),
@@ -849,5 +894,115 @@ fn stream_result(
         properties: props,
         phases: Some(phases),
         reasons,
+        water_dew: None,
     }
+}
+
+fn dew_point(d: &fs_flash::WaterDew) -> contract::WaterDewPoint {
+    contract::WaterDewPoint {
+        basis: dew_basis(d.basis),
+        temperature: d.t,
+        pressure: d.p,
+        notes: d.notes.clone(),
+    }
+}
+
+fn dew_basis(b: fs_flash::DewBasis) -> contract::DewBasis {
+    match b {
+        fs_flash::DewBasis::Liquid => contract::DewBasis::Liquid,
+        fs_flash::DewBasis::Ice => contract::DewBasis::Ice,
+    }
+}
+
+fn standard_reference(r: fs_flash::StandardReference) -> contract::StandardReference {
+    contract::StandardReference {
+        name: r.name.into(),
+        temperature: r.t,
+        pressure: r.p,
+    }
+}
+
+/// The note of a content on the engine's default basis (D112, until R15).
+const PROVISIONAL_NOTE: &str = "content basis: engine default, provisional until HYSYS R15 (D112)";
+
+fn content(c: &fs_flash::WaterContent, provisional: bool) -> contract::WaterContent {
+    let mut notes = c.notes.clone();
+    if provisional {
+        notes.push(PROVISIONAL_NOTE.into());
+    }
+    contract::WaterContent {
+        basis: dew_basis(c.basis),
+        mole_fraction: c.y,
+        content_basis: match c.content_basis {
+            fs_flash::ContentBasis::WetGas => contract::ContentBasis::WetGas,
+            fs_flash::ContentBasis::DryGas => contract::ContentBasis::DryGas,
+        },
+        content_basis_provisional: provisional,
+        mg_per_sm3: c.mg_per_sm3,
+        mg_reference: standard_reference(c.mg_reference),
+        lb_per_mmscf: c.lb_per_mmscf,
+        lb_reference: standard_reference(c.lb_reference),
+        notes,
+    }
+}
+
+/// The `waterDew` block of a solved stream (D113): dew T at its P, dew P at its T, and the saturated content of its
+/// dry gas at its T and P, with the flowsheet's water handling (free-water mode inherits its refusals and warnings).
+/// A refusal or a root not found is the reason `waterDewFailed` with the engine's text, and a warning.
+fn water_dew_block(model: &Model, st: &Solved, id: &str, messages: &mut Vec<SolverMessage>) -> contract::WaterDewBlock {
+    let mut b = contract::WaterDewBlock::default();
+    let no_water = |b: &mut contract::WaterDewBlock, keys: &[&str], text: &str| {
+        for k in keys {
+            b.reasons.insert((*k).into(), reason(ReasonCode::NoWater, text));
+        }
+    };
+    let Some(w) = (0..model.names.len()).find(|&i| model.pkg.eos.constants(i).water) else {
+        no_water(
+            &mut b,
+            &["dewPoint", "dewPressure", "content"],
+            "water is not a compound of this flowsheet",
+        );
+        return b;
+    };
+    let opts = fs_flash::WaterDewOptions {
+        content_basis: model.content_basis,
+        ..fs_flash::WaterDewOptions::default()
+    };
+    let mut failed = |b: &mut contract::WaterDewBlock, key: &str, e: fs_flash::FlashError| {
+        let text = e.to_string();
+        messages.push(message(MessageLevel::Warning, format!("{key}: {text}"), Some(id)));
+        b.reasons.insert(
+            key.into(),
+            Reason {
+                code: ReasonCode::WaterDewFailed,
+                text,
+            },
+        );
+    };
+    if st.z[w] > 0.0 {
+        match fs_flash::water_dew_t(&model.pkg, st.p, &st.z, model.water, &opts) {
+            Ok(r) => {
+                b.dew_point = Some(dew_point(&r.dew));
+                b.frost_point = r.frost.as_ref().map(dew_point);
+            }
+            Err(e) => failed(&mut b, "dewPoint", e),
+        }
+        match fs_flash::water_dew_p(&model.pkg, st.t, &st.z, model.water, &opts) {
+            Ok(r) => {
+                b.dew_pressure = Some(dew_point(&r.dew));
+                b.frost_pressure = r.frost.as_ref().map(dew_point);
+            }
+            Err(e) => failed(&mut b, "dewPressure", e),
+        }
+    } else {
+        no_water(&mut b, &["dewPoint", "dewPressure"], "the stream has no water");
+    }
+    match fs_flash::water_content(&model.pkg, st.t, st.p, &st.z, model.water, &opts) {
+        Ok(r) => {
+            b.content = Some(content(&r.liquid, model.basis_provisional));
+            b.ice_content = r.ice.as_ref().map(|c| content(c, model.basis_provisional));
+        }
+        Err(e) => failed(&mut b, "content", e),
+    }
+    b
 }

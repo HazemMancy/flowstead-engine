@@ -88,6 +88,14 @@ pub struct Flowsheet {
     /// pure water, THERMO-DESIGN 9, D93, D105).
     #[serde(default)]
     pub water_handling: Option<String>,
+    /// null or false: off (the default); true: the water dew point and saturated water content of every solved
+    /// material stream, in its `waterDew` block (THERMO-DESIGN 9 "Water dew point", D95, D111; contract D113).
+    #[serde(default)]
+    pub water_dew: Option<bool>,
+    /// The gas the water content's standard volume is of: null (the engine default, wet gas; provisional until
+    /// HYSYS R15, D112), "wet_gas" or "dry_gas" (D113).
+    #[serde(default)]
+    pub water_content_basis: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -142,6 +150,10 @@ pub enum ReasonCode {
     /// Not calculated: free-water mode takes the aqueous phase as pure water, so its dissolved gas is not computed
     /// (D93, D105).
     FreeWater,
+    /// No water dew point: the stream has no water, or water is not a compound of the flowsheet (D113).
+    NoWater,
+    /// The water dew-point solver refused or found no root; the text is the engine's reason (D113).
+    WaterDewFailed,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
@@ -174,6 +186,84 @@ pub struct ObjectResult {
     /// are the other two by density, the lighter liquid1 (D101).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phases: Option<BTreeMap<String, PhaseResult>>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub reasons: BTreeMap<String, Reason>,
+    /// Material streams, when the flowsheet's `waterDew` is true (D113).
+    #[serde(default, rename = "waterDew", skip_serializing_if = "Option::is_none")]
+    pub water_dew: Option<WaterDewBlock>,
+}
+
+/// What a water dew point or content is against (D95): liquid water (B1; metastable subcooled liquid below 0 C) or
+/// ice Ih (B2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DewBasis {
+    Liquid,
+    Ice,
+}
+
+/// The gas a water content's standard volume is of (D112).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ContentBasis {
+    WetGas,
+    DryGas,
+}
+
+/// A named standard reference condition (K, Pa).
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+pub struct StandardReference {
+    pub name: String,
+    pub temperature: f64,
+    pub pressure: f64,
+}
+
+/// One water dew or frost point (K, Pa), with the engine's notes.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+pub struct WaterDewPoint {
+    pub basis: DewBasis,
+    pub temperature: f64,
+    pub pressure: f64,
+    #[serde(default)]
+    pub notes: Vec<String>,
+}
+
+/// A saturated water content: mole fraction, mg/Sm3 and lb/MMscf (engine units, D113), each with its reference.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WaterContent {
+    pub basis: DewBasis,
+    pub mole_fraction: f64,
+    pub content_basis: ContentBasis,
+    /// True when the content basis is the engine default (wet gas), provisional until HYSYS R15 (D112).
+    pub content_basis_provisional: bool,
+    pub mg_per_sm3: f64,
+    pub mg_reference: StandardReference,
+    pub lb_per_mmscf: f64,
+    pub lb_reference: StandardReference,
+    #[serde(default)]
+    pub notes: Vec<String>,
+}
+
+/// A stream's water dew point and saturated water content (D113). `dewPoint`: dew T at the stream's pressure;
+/// `dewPressure`: dew P at the stream's temperature; `content`: the saturated content of the stream's dry gas at its
+/// T and P. The ice members only below 0 C (D95 B2); where the engine found no frost point, the liquid member's notes
+/// say why. A liquid member with no number has an entry in `reasons`.
+#[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WaterDewBlock {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dew_point: Option<WaterDewPoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub frost_point: Option<WaterDewPoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dew_pressure: Option<WaterDewPoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub frost_pressure: Option<WaterDewPoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content: Option<WaterContent>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ice_content: Option<WaterContent>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub reasons: BTreeMap<String, Reason>,
 }
