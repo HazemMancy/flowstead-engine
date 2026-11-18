@@ -817,7 +817,8 @@ its bound. Accept a step only if the Gibbs energy decreases (it is a minimisatio
 iterate has lower `G` than the one before, which is what makes Newton safe here).
 As built (D109): when that cut is below 0.1, a successive-substitution step from the current phases is taken
 instead if it lowers `G`. A trace component (n-eicosane at 1e-50 in an aqueous phase, equilibrium 1e-103) otherwise
-cuts every step to a few per cent and shrinks only tenfold per iteration.
+cuts every step to a few per cent and shrinks only tenfold per iteration. An unshifted, uncut step whose predicted
+decrease of G is below 1e-12 max(1, |dG|) is accepted when it lowers the fugacity residual, as in 7.6 item 3 (D109).
 
 Convergence: `max_i |g_i| < 1e-10`. Limit 50 Newton iterations. If the limit is reached return
 `FlashError::NotConverged` with the residual; never return the last iterate as an answer.

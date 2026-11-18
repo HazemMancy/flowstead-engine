@@ -23,8 +23,11 @@ const DG_PROOF: f64 = -1e-12;
 const TRIVIAL: f64 = 1e-8;
 
 /// The Newton step of 8.2 step 5 cut below this fraction by the bounds is replaced by a successive-substitution
-/// step when that lowers G (D109).
+/// step when that lowers G (D109, approved).
 const SS_CUT: f64 = 0.1;
+/// A Newton step of 8.2 step 5 whose predicted decrease of G is below this times max(1, |dG|) is accepted when it
+/// lowers the fugacity residual, not G, which it changes by less than rounding (D109; as THERMO-DESIGN 7.6 item 3).
+const TINY_PREDICTED: f64 = 1e-12;
 
 /// Mole numbers of phase I and phase II (present components) of a split.
 fn moles_of(present: &[usize], s: &Split) -> Moles {
@@ -570,7 +573,12 @@ impl Ctx<'_> {
                 }
                 a
             };
-            let accept = actual > 0.0;
+            // At the end of the iteration a step may move only a trace (n-eicosane at 1e-103 in an aqueous phase):
+            // its predicted decrease (1e-39) is below the rounding of even the trapezoidal rule, which then shows a
+            // decrease or an increase at random. An unshifted, uncut Newton step whose predicted decrease is that small
+            // is accepted on the residual instead, as in the stability test (THERMO-DESIGN 7.6 item 3; D109).
+            let tiny = step.lambda == 0.0 && cut >= 1.0 && predicted <= TINY_PREDICTED * pt.dg.abs().max(1.0);
+            let accept = if tiny { cand.gmax < pt.gmax } else { actual > 0.0 };
             if accept {
                 if cut >= 1.0 && actual > 0.75 * predicted {
                     radius *= 2.0;

@@ -12,7 +12,8 @@ Update it at the end of every session.
 - **M4-9 done (2026-11-18, [Opus]; D109):** both pre-existing two-phase failures fixed. Stability: Michelsen's
   trivial test skipped for a trial on the other cubic root (cyclohexane / benzene UV converges). PT Newton: an SS
   step when the bound cut is below 0.1 (water / methane / n-eicosane converges, three phases). V041 full pool at
-  1000 states passes. Hash unchanged (3782a5f5054f315b).
+  1000 states passes. Hash unchanged (3782a5f5054f315b). Thresholds approved; named constants; sensitivity (Z factor
+  1.5, 3; cut 0.05, 0.3) passes after a tiny-step acceptance rule was added to the PT Newton.
 - **D108 (2026-11-18, [Opus]; owner's rulings on D105):**
   - Non-PT streams under `free_water` are warned by object and flash.
   - An aqueous phase is always `liquid2`, in both modes and with one liquid too (amends D91, D101).
