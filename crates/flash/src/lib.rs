@@ -30,8 +30,8 @@ pub use free_water_flash::{
     DENSE_GAS_NOTE, FREE_WATER_VF_NOTE, FREE_WATER_VF_OTHERS_NOTE, flash_p_vf_free_water, flash_t_vf_free_water,
 };
 pub use hydrate::{
-    FREE_WATER_PRESENT_NOTE, HydrateOptions, HydrateResult, MSR88_SI, MSR88_SII, Occupancy, QUADRUPLE_NOTE, SH_WARNING,
-    Structure, StructureProps, WaterReference, hydrate_p, hydrate_t,
+    FREE_WATER_PRESENT_NOTE, HydrateOptions, HydrateResult, MSR88_RANGE_NOTE, MSR88_SI, MSR88_SII, Occupancy,
+    QUADRUPLE_NOTE, SH_WARNING, Structure, StructureProps, WaterReference, hydrate_p, hydrate_t,
 };
 pub use ph::{
     AlternativeState, EnergyFlash, EnergyFlashOptions, EnergyRoute, EnergySpec, flash_energy_of, flash_ph,

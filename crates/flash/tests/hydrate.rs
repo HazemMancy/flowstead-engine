@@ -6,8 +6,9 @@
 
 use fs_components::{ComponentSet, Database};
 use fs_flash::{
-    FREE_WATER_NOTE, FREE_WATER_PRESENT_NOTE, FlashError, HydrateOptions, MSR88_SI, MSR88_SII, QUADRUPLE_NOTE,
-    SH_WARNING, SOUR_WARNING, Structure, StructureProps, WaterHandling, WaterReference, hydrate_p, hydrate_t,
+    FREE_WATER_NOTE, FREE_WATER_PRESENT_NOTE, FlashError, HydrateOptions, MSR88_RANGE_NOTE, MSR88_SI, MSR88_SII,
+    QUADRUPLE_NOTE, SH_WARNING, SOUR_WARNING, Structure, StructureProps, WaterHandling, WaterReference, hydrate_p,
+    hydrate_t,
 };
 use fs_thermo::ideal::Basis;
 use fs_thermo::{CubicEos, CubicPackage, EosConfig, EosFamily, HydrocarbonKij, WaterKij, database_kij_with};
@@ -136,4 +137,15 @@ fn quadruple_note_only_at_0c() {
         let r = hydrate_t(&pkg, p, &dry, FW, &o).unwrap();
         assert!(r.t != T0 && !r.notes.iter().any(|n| n == QUADRUPLE_NOTE));
     }
+}
+
+/// D128: a result outside [MSR88]'s fitted range (250 to 305 K, 0 to 500 atm) carries the range note; inside, not.
+#[test]
+fn msr88_range_note() {
+    let o = HydrateOptions::default();
+    let (pkg, dry) = package(&[("Methane", 1.0)]);
+    let inside = hydrate_p(&pkg, 280.0, &dry, FW, &o).unwrap();
+    assert!(!inside.notes.iter().any(|n| n == MSR88_RANGE_NOTE));
+    let cold = hydrate_p(&pkg, 240.0, &dry, FW, &o).unwrap();
+    assert!(cold.notes.iter().any(|n| n == MSR88_RANGE_NOTE));
 }

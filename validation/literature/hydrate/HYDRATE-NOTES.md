@@ -28,6 +28,9 @@ Table 6 (A x 1e3 K/atm, B K; small cavity, large cavity):
   H2S sI 0.0250 4568 | 16.34 3737;  H2S sII 0.0298 4878 | 87.2 2633.
 Table 7 (SRK k_ij with water): N2 0.08, CO2 0.25, H2S 0.03, C1 0.55, C2 0.51, C3 0.50, iC4 0.53, C4 0.53, C5+ 0.50.
 Fitted with SRK (p. 2664-2665); RMS temperature deviation 0.66 K over 489 points (p. 2665).
+Fitted range (D128, from the owner's PDF): p. 2665-2666, "between 0 and 500 atm (even higher for N2)" and "between
+250 and 305 K". Table 5 (p. 2665) lists the data sets per structure, with no range per set. Table 6 rechecked
+against the paper's page (D128): every value above matches.
 
 ## Findings
 
