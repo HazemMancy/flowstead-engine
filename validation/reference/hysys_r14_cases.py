@@ -13,8 +13,13 @@ are evaluated on the liquid root, the rest on the vapour root. Test reference on
 Thinned for the hash suite: every 0.5 C from 25 to 290 C, plus the 46.00 / 46.01 C pair. A thinned temperature with
 an empty HYSYS value is left out (none at present).
 
-Checks: h[k] within 1.0 kJ/kgmole of HYSYS, black-box, NOT blocking, report-only until the owner rules a tolerance
-(D106). h_delta_min / h_delta_max / h_delta_span (engine - HYSYS) are reported per part, without a check.
+Checks (D107; the owner left the tolerance to [Opus], 2026-11-18), black-box, blocking, in V045's form: an absolute
+bound on engine - HYSYS at every point and a bound on its span (h_delta_span) per part.
+- Vapour: |delta| <= 0.001 kJ/kgmole (one unit of HYSYS's last printed digit) and span <= 0.002. Over all 24122
+  usable R14 vapour points delta is -0.00046 to +0.00066: the ideal gas, offset and reference equal HYSYS's.
+- Liquid: |delta| <= 1.5 kJ/kgmole and span <= 0.01. Over all 2060 usable R14 liquid points delta is -1.3726 to
+  -1.3686, a HYSYS-side offset no PR a(T) consistent with HYSYS's own Psat reproduces
+  (validation/reference/hysys_water_consistency.py, D107).
 
 Run from the repository root: python3 -I validation/reference/hysys_r14_cases.py
 """
@@ -43,14 +48,22 @@ def main():
     keep = sorted(t for t in data if round(t * 100) % 50 == 0 or t in (46.00, 46.01))
     left_out = [round(25 + 0.5 * i, 2) for i in range(531) if round(25 + 0.5 * i, 2) not in data]
     base = json.load(open(V033, encoding="utf-8"))["input"]
+    # (absolute bound, span bound, reason), kJ/kgmole (D107)
+    tols = {
+        "liquid": (1.5, 0.01, "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR "
+                   "a(T) consistent with HYSYS's own Psat reproduces it (D107)"),
+        "vapour": (0.001, 0.002, "one unit of HYSYS's last printed digit; delta is -0.00046 to +0.00066 over all 24122 "
+                   "R14 vapour points (D107)"),
+    }
     for part, sel, phase in (("liquid", [t for t in keep if t <= LAST_LIQUID], "liquid"),
                              ("vapour", [t for t in keep if t > LAST_LIQUID], "vapour")):
+        tol, span, why = tols[part]
         lo, hi = sel[0], sel[-1]
         case = {
             "id": "V046",
             "part": f"{part}, 10 kPa",
             "title": f"Pure water at 10 kPa, {part}, {lo:.2f} to {hi:.2f} C ({len(sel)} points of R14): PR with HYSYS's "
-                     "constants and polynomial, alpha PR1980_HYSYS; report-only",
+                     "constants and polynomial, alpha PR1980_HYSYS",
             "milestone": 4,
             "target": "thermo.hysys_pure_grid",
             "input": {
@@ -61,10 +74,13 @@ def main():
                 "hysysH": [data[t] for t in sel],
             },
             "checks": [
-                {"path": f"h[{k}]", "expected": data[t], "tol": {"abs": 1.0}, "tier": "black-box", "blocking": False,
-                 "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-                 "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"}
+                {"path": f"h[{k}]", "expected": data[t], "tol": {"abs": tol}, "tier": "black-box", "blocking": True,
+                 "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)", "tolReason": why}
                 for k, t in enumerate(sel)
+            ] + [
+                {"path": "h_delta_span", "expected": span / 2, "tol": {"abs": span / 2}, "tier": "black-box",
+                 "blocking": True, "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+                 "tolReason": f"max(engine - HYSYS) - min(engine - HYSYS) <= {span} kJ/kgmole over the part (D107)"},
             ],
         }
         name = f"V046-hysys-water-10kpa-{part}.json"
