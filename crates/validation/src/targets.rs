@@ -32,6 +32,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("components.cp_ig", components_cp_ig),
     ("components.cp_integrals", components_cp_integrals),
     ("components.vapour_pressure", components_vapour_pressure),
+    ("thermo.if97", thermo_if97),
     ("thermo.ideal_reference_identity", thermo_ideal_reference_identity),
     ("thermo.cubic", thermo_cubic),
     ("thermo.phase_props", thermo_phase_props),
@@ -261,6 +262,86 @@ fn components_vapour_pressure(input: &Value) -> Result<Outputs, String> {
         .value;
     let mut out: Outputs = inp.t.iter().map(|&t| (at("psat", t, "K"), vp.psat(t))).collect();
     out.extend(inp.p.iter().map(|&p| (at("tsat", p, "Pa"), vp.tsat(p))));
+    Ok(out)
+}
+
+// ---- thermo.if97 (V050) ----------------------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct If97Input {
+    /// (T K, p Pa) for Eq. (7), Eq. (15) and Eq. (18).
+    #[serde(default)]
+    region1: Vec<[f64; 2]>,
+    #[serde(default)]
+    region2: Vec<[f64; 2]>,
+    #[serde(default)]
+    metastable: Vec<[f64; 2]>,
+    /// (p Pa, h J/kg) or (p Pa, s J/(kg K)) for the backward equations of Regions 1 and 2.
+    #[serde(default)]
+    t_ph1: Vec<[f64; 2]>,
+    #[serde(default)]
+    t_ps1: Vec<[f64; 2]>,
+    #[serde(default)]
+    t_ph2: Vec<[f64; 2]>,
+    #[serde(default)]
+    t_ps2: Vec<[f64; 2]>,
+    /// The B23 and B2bc lines: T K, p Pa, h J/kg, p Pa.
+    #[serde(default)]
+    b23_p: Vec<f64>,
+    #[serde(default)]
+    b23_t: Vec<f64>,
+    #[serde(default)]
+    b2bc_p: Vec<f64>,
+    #[serde(default)]
+    b2bc_h: Vec<f64>,
+}
+
+type BasicEq = fn(f64, f64) -> fs_thermo::if97::Props;
+type Backward<'a> = (&'static str, &'a [[f64; 2]], fn(f64, f64) -> f64);
+type Line<'a> = (&'static str, &'a [f64], fn(f64) -> f64);
+
+/// IAPWS-IF97 (D125): `<eq>[i].<v|h|u|s|cp|w>` for the basic equations (SI), `<backward>[i]` in K, and the boundary
+/// lines `<line>[i]`.
+fn thermo_if97(input: &Value) -> Result<Outputs, String> {
+    use fs_thermo::if97;
+    let inp: If97Input = parse(input)?;
+    let mut out = Outputs::new();
+    let basic: [(&str, &[[f64; 2]], BasicEq); 3] = [
+        ("region1", &inp.region1, if97::region1),
+        ("region2", &inp.region2, if97::region2),
+        ("metastable", &inp.metastable, if97::region2_metastable),
+    ];
+    for (name, points, eq) in basic {
+        for (i, &[t, p]) in points.iter().enumerate() {
+            let r = eq(t, p);
+            for (k, v) in [("v", r.v), ("h", r.h), ("u", r.u), ("s", r.s), ("cp", r.cp), ("w", r.w)] {
+                out.insert(format!("{name}[{i}].{k}"), v);
+            }
+        }
+    }
+    let backward: [Backward; 4] = [
+        ("t_ph1", &inp.t_ph1, if97::region1_t_ph),
+        ("t_ps1", &inp.t_ps1, if97::region1_t_ps),
+        ("t_ph2", &inp.t_ph2, if97::region2_t_ph),
+        ("t_ps2", &inp.t_ps2, if97::region2_t_ps),
+    ];
+    for (name, points, eq) in backward {
+        for (i, &[p, x]) in points.iter().enumerate() {
+            out.insert(format!("{name}[{i}]"), eq(p, x));
+        }
+    }
+    let lines: [Line; 4] = [
+        ("b23_p", &inp.b23_p, if97::b23_p),
+        ("b23_t", &inp.b23_t, if97::b23_t),
+        ("b2bc_p", &inp.b2bc_p, if97::b2bc_p),
+        ("b2bc_h", &inp.b2bc_h, if97::b2bc_h),
+    ];
+    for (name, xs, f) in lines {
+        for (i, &x) in xs.iter().enumerate() {
+            out.insert(format!("{name}[{i}]"), f(x));
+        }
+    }
     Ok(out)
 }
 

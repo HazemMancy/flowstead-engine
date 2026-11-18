@@ -518,6 +518,10 @@ Rules for the port:
   those spellings as aliases, case-insensitively, and echoes the name the request used in every result map.
 - Property package names: accepted through an alias table (`"Peng-Robinson (PR)"` -> `EosFamily::PengRobinson`, and
   so on). A package this engine does not have returns `Invalid` with the reason.
+- Steam Tables (IAPWS-IF97) (D125): `"Steam Tables (IAPWS-IF97)"`, `"IAPWS-IF97"`, `"IF97"`, pure water only, solved by
+  `fs-api::steam` on `fs_thermo::if97` (Regions 1, 2 and 4). Region 3 or 5 states are object errors naming the region;
+  enthalpy and entropy on IF97's own basis (`enthalpyBasis` must be null); molar mass 18.015268 kg/kmol; the liquid
+  is `liquid2`; the water and cubic options are ignored with one warning.
 - Pipe fittings: the contract's fitting ids (`elbow_90`, ...) are kept; the loss coefficients come from a
   published free source (DATA_SOURCES section 3) and are recorded in `data/` with it. The numeric table in the C# contract mirrors
   DWSIM's and is not copied (D1).

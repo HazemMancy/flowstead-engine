@@ -9,6 +9,7 @@
 //! by this build and why; the flowsheet solver and the other unit operations arrive with milestone 6.
 
 pub mod contract;
+mod steam;
 
 use contract::{
     EngineError, Flowsheet, MessageLevel, ObjectResult, ObjectStatus, PhaseResult, Reason, ReasonCode, SimObject,
@@ -115,7 +116,7 @@ fn family_of(name: Option<&str>) -> Result<EosFamily, String> {
         "soave-redlich-kwong (srk)" | "soave-redlich-kwong" | "srk" => Ok(EosFamily::Srk),
         "" => Err("no property package given".into()),
         _ => Err(format!(
-            "property package '{}' is not available in this engine (Peng-Robinson, PR78 and SRK are)",
+            "property package '{}' is not available in this engine (Peng-Robinson, PR78, SRK and Steam Tables (IAPWS-IF97) are)",
             name.unwrap_or("")
         )),
     }
@@ -268,6 +269,10 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
 /// Solve a flowsheet. Never fails as a whole: a request that cannot be modelled is `invalid` with the reason;
 /// otherwise every object gets its own status.
 pub fn solve(fs: &Flowsheet) -> SolveResult {
+    // Steam Tables (IAPWS-IF97), pure water (D125).
+    if steam::is_if97(fs.property_package.as_deref()) {
+        return steam::solve(fs);
+    }
     let mut info = Vec::new();
     let model = match build_model(fs, &mut info) {
         Ok(m) => m,

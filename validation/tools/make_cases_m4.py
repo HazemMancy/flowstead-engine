@@ -16,6 +16,8 @@ V047, V048 (task M4-3, D111): the water dew-T round trip over the V042 points; H
 
 V044 (task M4-4; D97, D98): hydrate formation against Deaton and Frost 1946 and HYSYS R13 Part 3.
 
+V050 (task M4-6, D125): IAPWS-IF97 against the verification tables of IAPWS R7-97(2012).
+
 Run from the repository root: python3 -I validation/tools/make_cases_m4.py
 """
 import csv
@@ -492,6 +494,85 @@ def v044_natural():
                    "input": {"components": comps, "points": pts},
                    "checks": identity_checks(len(pts)) + tol_checks})
 
+# V050 (task M4-6, D125). IAPWS R7-97(2012) (validation/literature/iapws-if97/IF97-Rev.pdf): the verification values of
+# Tables 5, 7, 9, 15, 18, 24 and 29 and of the B23 and B2bc lines as printed, (mantissa, exponent) in the release's
+# units (MPa, kJ/kg, kJ/(kg K), m3/kg, m/s). Each is met to the printed digits: half a unit of the last printed digit.
+IF97_PROPS = (("v", 1.0), ("h", 1e3), ("u", 1e3), ("s", 1e3), ("cp", 1e3), ("w", 1.0))
+IF97_BASIC = {
+    # equation: (table, [(T K, p MPa, [(m, e) of v, h, u, s, cp, w])])
+    "region1": (5, [
+        (300.0, 3.0, [("0.100215168", -2), ("0.115331273", 3), ("0.112324818", 3), ("0.392294792", 0),
+                      ("0.417301218", 1), ("0.150773921", 4)]),
+        (300.0, 80.0, [("0.971180894", -3), ("0.184142828", 3), ("0.106448356", 3), ("0.368563852", 0),
+                       ("0.401008987", 1), ("0.163469054", 4)]),
+        (500.0, 3.0, [("0.120241800", -2), ("0.975542239", 3), ("0.971934985", 3), ("0.258041912", 1),
+                      ("0.465580682", 1), ("0.124071337", 4)])]),
+    "region2": (15, [
+        (300.0, 0.0035, [("0.394913866", 2), ("0.254991145", 4), ("0.241169160", 4), ("0.852238967", 1),
+                         ("0.191300162", 1), ("0.427920172", 3)]),
+        (700.0, 0.0035, [("0.923015898", 2), ("0.333568375", 4), ("0.301262819", 4), ("0.101749996", 2),
+                         ("0.208141274", 1), ("0.644289068", 3)]),
+        (700.0, 30.0, [("0.542946619", -2), ("0.263149474", 4), ("0.246861076", 4), ("0.517540298", 1),
+                       ("0.103505092", 2), ("0.480386523", 3)])]),
+    "metastable": (18, [
+        (450.0, 1.0, [("0.192516540", 0), ("0.276881115", 4), ("0.257629461", 4), ("0.656660377", 1),
+                      ("0.276349265", 1), ("0.498408101", 3)]),
+        (440.0, 1.0, [("0.186212297", 0), ("0.274015123", 4), ("0.255393894", 4), ("0.650218759", 1),
+                      ("0.298166443", 1), ("0.489363295", 3)]),
+        (450.0, 1.5, [("0.121685206", 0), ("0.272134539", 4), ("0.253881758", 4), ("0.629170440", 1),
+                      ("0.362795578", 1), ("0.481941819", 3)])]),
+}
+IF97_BACKWARD = {
+    # equation: (table, unit of x, [(p MPa, x, (m, e) of T K)])
+    "t_ph1": (7, 1e3, [(3.0, 500.0, ("0.391798509", 3)), (80.0, 500.0, ("0.378108626", 3)),
+                       (80.0, 1500.0, ("0.611041229", 3))]),
+    "t_ps1": (9, 1e3, [(3.0, 0.5, ("0.307842258", 3)), (80.0, 0.5, ("0.309979785", 3)),
+                       (80.0, 3.0, ("0.565899909", 3))]),
+    "t_ph2": (24, 1e3, [(0.001, 3000.0, ("0.534433241", 3)), (3.0, 3000.0, ("0.575373370", 3)),
+                        (3.0, 4000.0, ("0.101077577", 4)), (5.0, 3500.0, ("0.801299102", 3)),
+                        (5.0, 4000.0, ("0.101531583", 4)), (25.0, 3500.0, ("0.875279054", 3)),
+                        (40.0, 2700.0, ("0.743056411", 3)), (60.0, 2700.0, ("0.791137067", 3)),
+                        (60.0, 3200.0, ("0.882756860", 3))]),
+    "t_ps2": (29, 1e3, [(0.1, 7.5, ("0.399517097", 3)), (0.1, 8.0, ("0.514127081", 3)),
+                        (2.5, 8.0, ("0.103984917", 4)), (8.0, 6.0, ("0.600484040", 3)),
+                        (8.0, 7.5, ("0.106495556", 4)), (90.0, 6.0, ("0.103801126", 4)),
+                        (20.0, 5.75, ("0.697992849", 3)), (80.0, 5.25, ("0.854011484", 3)),
+                        (80.0, 5.75, ("0.949017998", 3))]),
+}
+
+
+def printed_check(path, m, e, unit, digits, source):
+    """The printed m x 10^e (release unit times `unit`), to half a unit of its last printed digit."""
+    tol = 0.5 * 10.0 ** (e - digits) * unit * (1 + 1e-6)
+    return {"path": path, "expected": float(f"{m}e{e}") * unit, "tol": {"abs": tol}, "tier": "exact",
+            "blocking": True, "source": source, "tolReason": f"{digits} printed digits: half a unit of the last"}
+
+
+def v050():
+    inp, checks = {}, []
+    for eq, (table, rows) in IF97_BASIC.items():
+        inp[eq] = [[t, p * 1e6] for t, p, _ in rows]
+        for i, (_, _, vals) in enumerate(rows):
+            for (key, unit), (m, e) in zip(IF97_PROPS, vals):
+                checks.append(printed_check(f"{eq}[{i}].{key}", m, e, unit, 9, f"IAPWS R7-97(2012), Table {table}"))
+    for eq, (table, unit, rows) in IF97_BACKWARD.items():
+        inp[eq] = [[p * 1e6, x * unit] for p, x, _ in rows]
+        for i, (_, _, (m, e)) in enumerate(rows):
+            checks.append(printed_check(f"{eq}[{i}]", m, e, 1.0, 9, f"IAPWS R7-97(2012), Table {table}"))
+    # Section 4: T = 0.623 150 000e3 K, p = 0.165 291 643e2 MPa. Section 6.3: p = 0.100 000 000e3 MPa,
+    # h = 0.351 600 432 3e4 kJ/kg (ten digits).
+    inp.update({"b23_p": [623.15], "b23_t": [16.5291643e6], "b2bc_p": [3516.004323e3], "b2bc_h": [100e6]})
+    checks += [
+        printed_check("b23_p[0]", "0.165291643", 2, 1e6, 9, "IAPWS R7-97(2012), section 4"),
+        printed_check("b23_t[0]", "0.623150000", 3, 1.0, 9, "IAPWS R7-97(2012), section 4"),
+        printed_check("b2bc_p[0]", "0.100000000", 3, 1e6, 9, "IAPWS R7-97(2012), section 6.3"),
+        printed_check("b2bc_h[0]", "0.3516004323", 4, 1e3, 10, "IAPWS R7-97(2012), section 6.3"),
+    ]
+    write("V050-iapws-if97-verification-tables.json",
+          {"id": "V050", "title": "IAPWS-IF97 Regions 1 and 2, the metastable vapour, the backward equations and the "
+                                  "B23 and B2bc lines against the verification values of IAPWS R7-97(2012)",
+           "milestone": 4, "target": "thermo.if97", "input": inp, "checks": checks})
+
 
 def write(name, case):
     with open(os.path.join(OUT, name), "w", encoding="utf-8", newline=chr(10)) as fh:
@@ -509,3 +590,4 @@ if __name__ == "__main__":
     v049()
     v044()
     v044_natural()
+    v050()

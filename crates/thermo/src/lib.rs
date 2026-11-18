@@ -9,6 +9,7 @@ pub mod cubic;
 pub mod density;
 pub mod helmholtz;
 pub mod ideal;
+pub mod if97;
 pub mod kij;
 pub mod label;
 pub mod model;
