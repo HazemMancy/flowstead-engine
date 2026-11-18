@@ -3305,3 +3305,27 @@ D101 item 4). The UV bracket passes 307.95 K, where the given volume is two-phas
 
 **Hash:** unchanged, `3782a5f5054f315b` (215 cases, 18,032 numbers; native and wasm32). No validation output moves.
 THERMO-DESIGN 7.6 item 2 and 8.2 step 5 updated.
+
+## D110. Plan additions: component library growth, petroleum assay characterisation, black oil; no more [Fable] (owner's rulings, 2026-11-18; recorded by [Opus])
+
+The owner asked why the component library is small and whether black-oil correlations and crude assays are
+covered. Rulings:
+1. **Component library growth (DQ-5):** a data task run by Claude, not the owner. Target: a few hundred
+   compounds, by bulk import from open sources, every value graded as now (D37, D57).
+   - **Licences first,** per source, before any value is used. CoolProp is MIT and Wikidata CC0. The ChemSep
+     databank's licence has not been read: chemsep.org refused the TLS connection on 2026-11-18. The NIST WebBook
+     is for look-ups and cross-checks only.
+   - **Excluded:** DIPPR and the simulators' databanks (licensed).
+   - **Gaps:** filled only by named estimation methods, graded "estimated".
+2. **Petroleum assay characterisation, Milestone 5A:** after M4, before M6. It covers distillation-curve input and
+   interconversion, cutting into pseudo-components, the plus-fraction split, and validation on published assays.
+   No proprietary crude-assay library is redistributed (the public assays' terms of use generally forbid it); users
+   enter their own. It starts with a [Fable] design session (M5A-0).
+3. **Black oil, M6-6B:** alongside the pipe segment (M6-6). It is a separate correlation package, not a
+   `ThermoModel` (no compositions or fugacities), with validity ranges and warnings.
+
+4. **Models:** no more [Fable]. Only Opus and Sonnet are available. Every pending task tagged [Fable] or
+   "[Fable design, Opus implementation]" is now [Opus], design sessions included. A task the session calls
+   mechanical (D94) may be run on Sonnet. Past entries keep their tags as history.
+
+Plan only; no code or validation output changes.
