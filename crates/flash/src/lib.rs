@@ -3,10 +3,11 @@
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
 //! Design: docs/ARCHITECTURE.md section 4.5, docs/THERMO-DESIGN.md sections 7 to 10. Built so far: stream properties of a
-//! flash result ([`stream`], task M3-7); the PT flash ([`pt`], M3-3); phase
+//! flash result ([`stream`], task M3-7); the PT flash ([`pt`], M3-3) and its free-water mode ([`free_water`], M4-2); phase
 //! stability analysis ([`stability`], task M3-2); the Rachford-Rice equation ([`rachford_rice`], task M3-1).
 
 pub mod envelope;
+pub mod free_water;
 mod multiphase;
 pub mod ph;
 pub mod pt;
@@ -17,6 +18,7 @@ pub mod stream;
 pub mod tv;
 
 pub use envelope::{Envelope, EnvelopeOptions, EnvelopePoint, TpPoint, critical_points, phase_envelope};
+pub use free_water::{FREE_WATER_NOTE, SOUR_WARNING, WaterHandling, flash_pt_water};
 pub use ph::{
     AlternativeState, EnergyFlash, EnergyFlashOptions, EnergyRoute, EnergySpec, flash_energy_of, flash_ph, flash_ps,
 };
@@ -60,6 +62,8 @@ pub enum FlashError {
     },
     /// A compound of the feed is in the incomplete tier (D81): energy calculations are refused for it.
     IncompleteCompound { compound: String, property: &'static str },
+    /// The calculation was refused for this feed or state, with the reason (free-water mode, D93).
+    Refused { reason: String },
 }
 
 impl fmt::Display for FlashError {
@@ -72,6 +76,7 @@ impl fmt::Display for FlashError {
                 write!(f, "{what} did not converge in {iterations} iterations")
             }
             Self::SpecNotReachable { spec, value, reason } => write!(f, "{spec} {value}: {reason}"),
+            Self::Refused { reason } => write!(f, "{reason}"),
             Self::IncompleteCompound { compound, property } => write!(
                 f,
                 "{compound} has no {property} in the database (incomplete compound, D81): enthalpy, entropy, PH, \

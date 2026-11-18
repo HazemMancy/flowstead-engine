@@ -452,7 +452,11 @@ impl Ctx<'_> {
 /// `beta_k >= 0` by Newton's method with an active set. Returns the phase fractions and the compositions
 /// `x_ik = z_i / (E_i phi_ik)`, normalised. `phi_ik` are scaled per component by `min_k phi_ik`, which changes
 /// Q by a constant only.
-fn q_rachford_rice(z: &[f64], ln_phi: &[Vec<f64>], beta0: &[f64]) -> Result<(Vec<f64>, Vec<Vec<f64>>), FlashError> {
+pub(crate) fn q_rachford_rice(
+    z: &[f64],
+    ln_phi: &[Vec<f64>],
+    beta0: &[f64],
+) -> Result<(Vec<f64>, Vec<Vec<f64>>), FlashError> {
     let np = ln_phi.len();
     let m = z.len();
     let a: Vec<Vec<f64>> = (0..np)
@@ -682,6 +686,7 @@ pub(crate) fn add_phases(
         beta: phases[0].fraction,
         phases,
         diagnostics: diag,
+        free_water: None,
         notes: base.notes,
     })
 }

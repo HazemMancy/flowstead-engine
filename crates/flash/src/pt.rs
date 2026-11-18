@@ -74,6 +74,8 @@ pub enum Route {
     /// The multiphase stability test added a phase to the two-phase result (THERMO-DESIGN 9): three phases, or
     /// two phases other than the two-phase flash's.
     Multiphase,
+    /// Free-water mode (THERMO-DESIGN 9, D93): the aqueous phase is pure water at the fugacity of pure liquid water.
+    FreeWater,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -110,6 +112,10 @@ pub struct PtFlash {
     pub phases: Vec<FlashPhase>,
     pub diagnostics: FlashDiagnostics,
     pub notes: Vec<String>,
+    /// Free-water mode only (THERMO-DESIGN 9, D93): the index in `phases` of the aqueous phase taken as pure water.
+    /// Its non-water mole fractions are not calculated (they hold 0 as a placeholder and must be reported as not
+    /// calculated, never as 0). `None` for every other flash.
+    pub free_water: Option<usize>,
 }
 
 /// Saturation state of a pure component (THERMO-DESIGN 8.6).
@@ -618,6 +624,7 @@ fn single_phase(
             eval,
         }],
         diagnostics: diag,
+        free_water: None,
         notes,
     })
 }
@@ -850,6 +857,7 @@ fn flash_two(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], o: &FlashOption
             },
         ],
         diagnostics: diag,
+        free_water: None,
         notes,
     })
 }

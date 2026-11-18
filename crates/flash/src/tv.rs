@@ -361,6 +361,7 @@ fn two_phase(
             dg: 0.0,
             stability: None,
         },
+        free_water: None,
         notes: vec![
             "TV flash: two phases at the saturation pressure of the given temperature; vapour fraction from the \
              specified volume (THERMO-DESIGN 8.6, 8.7)"

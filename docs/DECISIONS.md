@@ -3030,3 +3030,44 @@ not used before then.
 - **Part 3:** hydrate formation T, 8 values, all "Type II", model shown "Ng &Robenson". Gas a: 1.052, 9.995, 16.054,
   18.060 C. Gas s: 6.276, 15.285, 20.725, 22.187 C. Both at 1, 3, 7 and 10 MPa.
 - **Owner-session check:** Part 1 and Part 2 agree within 0.09 to 0.25 C on the 10 overlapping cases.
+
+## D103. M4-2: free-water mode (2026-11-18, [Opus]; tagged [Fable], run on Opus by the owner's go-ahead)
+
+Built to THERMO-DESIGN 9 "Free-water mode" (D93, D99 ruling 1). Determinism hash unchanged (96bf6528f60f73ef): no
+validation number moved.
+- **Entry point:** `flash_pt_water(pkg, t, p, z, opts, WaterHandling)` in `fs-flash` (`free_water.rs`). It takes the
+  package, not a bare `ThermoModel`, because the refusals go by component identity. ARCHITECTURE 4.5 sketched
+  `FlashOptions::water`; the option is a separate argument instead, so `flash_pt` on a model stays as it is.
+  `WaterHandling::Rigorous` (the default) is `flash_pt`.
+- **Method:** Michelsen's Q function (the M4-1 multiphase Rachford-Rice) with the aqueous phase as a phase of fixed
+  fugacity coefficients: `ln phi_w = ln f_w* - ln P` (pure liquid water, EOS liquid root, `x_w = 1`), and infinite
+  for every other component. Its active set decides free water present or absent (water undersaturated: the
+  ordinary flash of the non-aqueous phases). Successive substitution on the EOS phases, to 0.1 `tol`. Started from the
+  rigorous flash's non-aqueous phases; one EOS phase left is tested for a missing non-aqueous phase (aqueous trials
+  ignored: they are the free-water phase). Route `Route::FreeWater`.
+- **Result:** `PtFlash::free_water` is the index of the pure-water phase (new field, `None` for every other flash).
+  Its non-water fractions hold 0 as a placeholder; reporting them as "not calculated" falls to the API.
+- **Refusals** (`FlashError::Refused`, new variant), with the reason and "use the rigorous flash":
+  - the hydrophilic set of D93 by database name, EG / DEG / TEG / DEA already listed;
+  - SO2 with the D99 reason;
+  - T at or above water's EOS Tc, no pure-water saturation found, or P below the EOS saturation pressure of pure water.
+  CO2 or H2S: the D93 warning. A compound absent from the feed (zero fraction) is not refused.
+- **No water in the feed:** the rigorous flash's result, with the free-water note and "no water in the feed, so no
+  aqueous phase". Not in the design; the owner may rule otherwise.
+- **Tests** (`crates/flash/tests/free_water.rs`, 6):
+  - Zero-solubility limit: methane / water at 313.15 K, 5 MPa, at 288.15 K, 0.2 MPa and at 373.15 K, 10 MPa, and
+    methane / n-hexane / water at 313.15 K, 2 MPa, with k_ij shipped, 0.7, 0.8, 0.9, 0.95 and 0.99. Every gap is
+    1.00 to 1.04 s (bound 10 s). s runs from 1.6e-5 to 2.0e-11. Below s = 1e-9 (288.15 K, k_ij 0.7 to 0.99) every gap
+    is below 6e-10 (bound 1e-8). The 288.15 K, 0.2 MPa state was added so the 1e-8 clause is reached: the design's
+    states alone go no lower than s = 1.7e-9.
+  - The water ln f of the non-aqueous phases equals pure liquid water's within 7.5e-14 (bound 1e-10).
+  - The refusals, the sour warning, undersaturated water (no aqueous phase), pure water, and Rigorous = `flash_pt`.
+- **Size of the shortcut, reported, shipped k_ij, 313.15 K, 2.0 MPa:**
+
+| Gas | Rigorous aqueous s | Gas water, rel. | HC liquid water, rel. | Gas amount | HC liquid amount | Aqueous amount |
+|---|---|---|---|---|---|---|
+| Sweet (V030) | 2.0e-7 | +0.00002 % | +0.00002 % | 0.558522 both | 0.243867 both | 0.197610 both |
+| Sour (+10 % CO2, 5 % H2S) | 1.49e-4 | +0.015 % | +0.017 % | 0.539060 / 0.539087 | 0.263329 / 0.263333 | 0.197611 / 0.197581 |
+
+- **Open for the owner:** (1) wiring into the flowsheet contract: an option key, and how "not calculated" is shown
+  for the aqueous phase's non-water fractions. M4-2 does not touch the API. (2) The no-water-feed behaviour above.
