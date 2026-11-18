@@ -1125,7 +1125,8 @@ Free-water mode (`WaterHandling::FreeWater`; owner's ruling F2, D93; built in M4
   flash (`flash_ph_water`, `flash_ps_water`, `flash_p_vf_free_water`, `flash_t_vf_free_water`). The vapour fraction
   is the whole stream's, free water included. Inside a jump of h, s or beta (an invariant set of phases with free
   water) the lever rule at the jump. Where pure liquid water cannot exist these flashes give no aqueous phase, with
-  a note; the PT flash refuses there (D103).
+  a note; the PT flash refuses there (D103). At VF 1 the single non-aqueous phase is the gas whatever its label, reported as vapour
+  (D116, as D73).
 
 Accuracy note: a cubic EOS with one k_ij per pair cannot represent both the water content of the hydrocarbon
 phases and the hydrocarbon content of the water phase [PR76b; SW92]. The database k_ij for water pairs are chosen

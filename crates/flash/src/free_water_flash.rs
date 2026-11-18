@@ -326,10 +326,11 @@ pub fn flash_t_vf_free_water(
 }
 
 /// The side of a state relative to the specification: the signed error in the vapour fraction between 0 and 1;
-/// at 0, +1 with vapour and -1 without; at 1, +1 with vapour alone and -1 otherwise.
+/// at 0, +1 with vapour and -1 without; at 1, +1 with one non-aqueous phase alone (whatever its label: it is the
+/// gas, owner's ruling D116) and -1 otherwise.
 fn side(r: &PtFlash, vf: f64) -> f64 {
     let vapour = r.phases.iter().any(|ph| ph.label == PhaseLabel::Vapour);
-    let vapour_only = r.phases.iter().all(|ph| ph.label == PhaseLabel::Vapour) && r.free_water.is_none();
+    let vapour_only = r.phases.len() == 1 && r.free_water.is_none();
     if vf <= 0.0 {
         if vapour { 1.0 } else { -1.0 }
     } else if vf >= 1.0 {
@@ -436,7 +437,10 @@ fn vf_flash(pkg: &CubicPackage, var: Var, vf: f64, z: &[f64], o: &FlashOptions) 
                 ),
             });
         }
-        return Ok(finish(if vf <= 0.0 { r_lo } else { r_hi }));
+        if vf <= 0.0 {
+            return Ok(finish(r_lo));
+        }
+        return Ok(finish(as_gas(pkg, r_hi)?));
     }
     let rt = RootTol {
         x_abs: tol,
@@ -504,6 +508,28 @@ fn phase_count_changes(a: &PtFlash, b: &PtFlash) -> bool {
         .iter()
         .zip(z_of(b))
         .any(|(x, y)| (x - y).abs() > Z_JUMP * x.abs().max(y.abs()))
+}
+
+/// The note of a VF 1 state whose single phase the phase identification parameter labels liquid (D116).
+pub const DENSE_GAS_NOTE: &str = "vapour fraction 1: the single phase is reported as vapour (the gas at its dew \
+                                  point, as the saturation flashes do, D73); its phase-identification label is \
+                                  liquid (dense phase, owner's ruling D116)";
+
+/// Owner's ruling D116: at VF 1 the single non-aqueous phase is the gas, whatever its label, and is reported as
+/// vapour (as `saturation_state` does, D73): on the vapour root, with vapour fraction 1 and, where the label was
+/// liquid, [`DENSE_GAS_NOTE`].
+fn as_gas(pkg: &CubicPackage, mut r: PtFlash) -> Result<PtFlash, FlashError> {
+    let model: &dyn ThermoModel = &pkg.eos;
+    let [ph] = r.phases.as_mut_slice() else {
+        return Ok(r);
+    };
+    if ph.label != PhaseLabel::Vapour {
+        ph.eval = model.eval(r.t, r.p, &ph.x, RootChoice::Vapour)?;
+        ph.label = PhaseLabel::Vapour;
+        r.notes.push(DENSE_GAS_NOTE.to_string());
+    }
+    r.beta = 1.0;
+    Ok(r)
 }
 
 fn finish(mut r: PtFlash) -> PtFlash {

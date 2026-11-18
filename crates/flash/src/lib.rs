@@ -26,7 +26,7 @@ pub use envelope::{
 };
 pub use free_water::{FREE_WATER_NOTE, NO_WATER_NOTE, SOUR_WARNING, WaterHandling, flash_pt_water};
 pub use free_water_flash::{
-    FREE_WATER_VF_NOTE, FREE_WATER_VF_OTHERS_NOTE, flash_p_vf_free_water, flash_t_vf_free_water,
+    DENSE_GAS_NOTE, FREE_WATER_VF_NOTE, FREE_WATER_VF_OTHERS_NOTE, flash_p_vf_free_water, flash_t_vf_free_water,
 };
 pub use ph::{
     AlternativeState, EnergyFlash, EnergyFlashOptions, EnergyRoute, EnergySpec, flash_energy_of, flash_ph,

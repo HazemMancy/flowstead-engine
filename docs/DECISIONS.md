@@ -3621,3 +3621,23 @@ Follows D114's two "For the owner" items.
   flashes.
 - **For the owner:** (1) the free-water PT flash's non-convergence above (follow-up); (2) the VF 1 dense-phase dew
   point (label liquid): count it as vapour, as the rigorous flashes do, or refuse as now.
+
+## D116. Owner's rulings on D115: the free-water PT flash's convergence is task M4-12; the VF 1 dense phase is the gas (owner's rulings, 2026-11-18; built by [Opus])
+
+1. **Free-water PT flash non-convergence: its own task, M4-12, high priority** (ordinary free-water PT results
+   fail too, not only the VF flashes). Scope: give the free-water solver (`crates/flash/src/free_water.rs`) the
+   rigorous flash's convergence aids (dominant-eigenvalue acceleration and a Newton finish), then make the sweep's
+   excused states required passes. Regression case: methane with 1 % water at 290 K, 192585.41 Pa. Not started here.
+2. **At VF 1 the single non-aqueous phase is the gas, whatever its label** (D115 ruling 1: a label flip is not a
+   phase change, so a label must not decide whether VF 1 is reachable either). It is reported as vapour, as the
+   saturation flashes do (D73): re-evaluated on the vapour root, vapour fraction 1, with `DENSE_GAS_NOTE` where the
+   phase identification parameter labels it liquid. (D73 itself adds no note; this one names the relabel.)
+- **As built:** `free_water_flash.rs`: the VF 1 side test counts one phase with no free water as the gas;
+  `as_gas` relabels the result. VF 0 is unchanged.
+- **Tests:** `vapour_fraction_one_dense_gas` (methane with 0.01 % water, 30 MPa: the M4-3 free-water dew
+  temperature within 1e-6 K, label vapour, vapour fraction 1, the note; the PT flash there labels the phase
+  liquid). In the sweep, 34 states agree (was 28), 14 have no dew point in either, and 6 are found by the water
+  dew point module only (was 12). All 6 are the free-water PT flash's non-convergence, now the only excuse the
+  test accepts (M4-12). Methane with 0.1 % water at 300 K is still refused, now as "no state with vapour fraction 1
+  up to the search limit".
+- **Determinism hash:** unchanged (04ddacffe9c0ec8e). No validation case uses the free-water VF flashes.
