@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **D120 (2026-11-18, [Opus]; owner's ruling on D119):** `contentBasisProvisional` removed from the contract; a
+  provisional default would be said in the notes. Hash unchanged (7c9b607559089c23).
 - **R15 done (2026-11-18, [Opus]; D119):** HYSYS's water content is per standard volume of the wet gas (constant to
   1e-8 over 8 points). `ContentBasis` default `WetGas` decided, no longer provisional. Engine units agree with
   HYSYS's within 1.7e-5 (mg) and 6.0e-5 (lb); V049 added (units blocking; y parity report-only: gas a inside 3 %,

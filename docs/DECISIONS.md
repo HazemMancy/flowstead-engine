@@ -3775,3 +3775,10 @@ D25). It settles D112's ruling 5 and D113's provisional default.
   N2-H2O is negative: engine +0.478.
 - **Hash:** 04ddacffe9c0ec8e to 7c9b607559089c23 (228 cases, 18205 numbers; +5 cases V049, +40 numbers). Only V049 moved it: without those cases it is 04ddacffe9c0ec8e.
 - **Open:** mg/Nm3 (above); whether to drop `contentBasisProvisional`; the gas-s differences wait for M4-7.
+
+## D120. `contentBasisProvisional` removed from the contract (owner's ruling on D119, 2026-11-18; built by [Opus])
+
+The member was always `false` since R15 (D119) and nothing reads it. Removed from the `waterDew` content block
+(`contract.rs`, `lib.rs`, ARCHITECTURE 6, the API tests; a test asserts it is absent). If a default is ever
+provisional again, the engine says so in the `notes`, as absent properties give their `reasons` (D20). Hash unchanged
+(7c9b607559089c23).
