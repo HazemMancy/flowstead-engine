@@ -12,10 +12,10 @@
 
 use fs_components::{ComponentSet, Database};
 use fs_flash::{
-    EnergyFlashOptions, EnergyRoute, EnergySpec, FREE_WATER_NOTE, FREE_WATER_VF_NOTE, FREE_WATER_VF_OTHERS_NOTE,
-    FlashError, FlashOptions, NO_WATER_NOTE, PtFlash, SOUR_WARNING, WaterDewOptions, WaterHandling, flash_energy_of,
-    flash_p_vf_free_water, flash_ph, flash_ph_water, flash_ps_water, flash_pt, flash_pt_water, flash_t_vf_free_water,
-    pure_saturation, water_dew_p, water_dew_t,
+    DENSE_GAS_NOTE, EnergyFlashOptions, EnergyRoute, EnergySpec, FREE_WATER_NOTE, FREE_WATER_VF_NOTE,
+    FREE_WATER_VF_OTHERS_NOTE, FlashError, FlashOptions, NO_WATER_NOTE, PtFlash, SOUR_WARNING, WaterDewOptions,
+    WaterHandling, flash_energy_of, flash_p_vf_free_water, flash_ph, flash_ph_water, flash_ps_water, flash_pt,
+    flash_pt_water, flash_t_vf_free_water, pure_saturation, water_dew_p, water_dew_t,
 };
 use fs_thermo::ideal::Basis;
 use fs_thermo::{CubicEos, CubicPackage, EosFamily};
@@ -231,7 +231,7 @@ fn vapour_fraction_one_is_water_dew_point() {
     else {
         panic!("a dew pressure at 300 K")
     };
-    assert!(reason.contains("only the phase label changes"), "{reason}");
+    assert!(reason.contains("no state with vapour fraction 1"), "{reason}");
     for h in [FW, WaterHandling::Rigorous] {
         let Err(FlashError::SpecNotReachable { reason, .. }) = water_dew_p(&pkg, 300.0, &z, h, &wo) else {
             panic!("a dew pressure at 300 K ({h:?})")
@@ -277,9 +277,9 @@ fn two_water_dew_pressures() {
 /// D115 sweep, methane with 0.01 % to 2 % water, 270 to 350 K (dew pressure) and 0.1 to 30 MPa (dew temperature),
 /// free-water mode. Every state the VF 1 flash solves is found by `water_dew_p` / `water_dew_t` (the primary, within
 /// 1e-6 relative / 1e-6 K). Where the water dew point module finds a state and the VF flash does not, the VF
-/// flash's error is one of two explained kinds: the free-water PT flash's successive substitution failing near the
-/// dew point (e.g. 290 K, 192585.41 Pa, 1 % water: an M4-2 defect, a follow-up), or a dense single phase labelled
-/// liquid at the dew point (30 MPa), which the VF 1 boundary does not count as vapour.
+/// flash's error is the free-water PT flash's successive substitution failing near the dew point (e.g. 290 K,
+/// 192585.41 Pa, 1 % water: task M4-12, which makes these required passes). The dense phase at 30 MPa is the gas
+/// at VF 1 (D116) and passes.
 #[test]
 fn sweep_vf_against_water_dew() {
     let pkg = package(&["Methane", "Water"]);
@@ -287,7 +287,6 @@ fn sweep_vf_against_water_dew() {
     let wo = WaterDewOptions::default();
     let explained = |e: &FlashError| match e {
         FlashError::NotConverged { what, .. } => what.contains("successive substitution"),
-        FlashError::SpecNotReachable { .. } => true,
         _ => false,
     };
     let (mut agree, mut both_none, mut vf_missing) = (0, 0, 0);
@@ -327,6 +326,25 @@ fn sweep_vf_against_water_dew() {
         }
     }
     println!("sweep: {agree} agree, {both_none} with no dew point in either, {vf_missing} found by water_dew only");
+}
+
+/// Owner's ruling D116: at VF 1 the single non-aqueous phase is the gas whatever its label. Methane with 0.01 %
+/// water at 30 MPa: the dense phase at the water dew point is labelled liquid by the phase identification
+/// parameter; the VF 1 flash finds the dew point (the M4-3 free-water dew temperature within 1e-6 K) and reports
+/// the phase as vapour, vapour fraction 1, with the note.
+#[test]
+fn vapour_fraction_one_dense_gas() {
+    let pkg = package(&["Methane", "Water"]);
+    let z = [0.9999, 0.0001];
+    let r = flash_p_vf_free_water(&pkg, 3.0e7, 1.0, &z, &FlashOptions::default()).unwrap();
+    let d = water_dew_t(&pkg, 3.0e7, &z, FW, &WaterDewOptions::default()).unwrap();
+    assert!((r.t - d.dew.t).abs() < 1e-6, "{} {}", r.t, d.dew.t);
+    assert_eq!(r.phases.len(), 1);
+    assert_eq!(r.phases[0].label, fs_thermo::PhaseLabel::Vapour);
+    assert_eq!(r.beta, 1.0);
+    assert!(r.notes.iter().any(|n| n == DENSE_GAS_NOTE), "{:?}", r.notes);
+    let raw = flash_pt_water(&pkg, r.t, 3.0e7, &z, &FlashOptions::default(), FW).unwrap();
+    assert_eq!(raw.phases[0].label, fs_thermo::PhaseLabel::Liquid);
 }
 
 /// The refusals carry through; the sour warning carries through; a feed without water is the rigorous result with
