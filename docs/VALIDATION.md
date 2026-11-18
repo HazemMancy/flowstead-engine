@@ -603,6 +603,7 @@ Four cases (methane, ethane, propane, n-butane; 531 points), PR with the databas
   fit's own points, so this is consistency, not validation; no tolerance yet (owner).
 *D111, 2026-11-18:* passes. Worst identity 5.9e-9 K. Data deviation (AAD, bias, worst, K): methane 1.09, +0.49,
 6.30; ethane 1.77, +0.08, 9.46; propane 1.33, -0.08, 5.46; n-butane 3.39, +1.18, 28.0.
+*D112:* the data deviation stays printed only until M4-7 (owner).
 
 **V048. Water dew T and saturated water content against HYSYS R13** (M4-3, D111; D102). Tier: black-box, not
 blocking: a test reference only (D25), and HYSYS uses its own k_ij. Placeholder tolerances 0.01 K and 0.1 %; the
@@ -614,6 +615,10 @@ Gas v is not a case: HYSYS gave its hydrocarbon dew point (D102).
 - dew T, gas a +0.006 to +0.672 K, gas s +0.11 to +2.86 K;
 - content, gas a -2.81 to +0.09 %, gas s -11.9 to -0.40 %;
 - every difference grows with P; 4 of the 48 checks are within the placeholders.
+*D112, 2026-11-18 (owner's ruling):*
+- gas a is blocking, dew T within 1 K and content within 3 %, and passes (worst +0.67 K, -2.81 %);
+- gas s stays report-only until M4-7;
+- the frost points moved +0.32 to +0.41 K (ice on the EOS liquid's basis).
 
 ### HYSYS parity cases added 2026-11-13
 

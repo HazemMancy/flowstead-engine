@@ -1204,6 +1204,11 @@ aqueous phase first appears from the vapour, or from vapour plus hydrocarbon liq
   - A first liquid that is not aqueous (a methanol-rich one, say) is refused.
   - B2 is searched up to 273.16 K.
   - Content is per standard volume of the wet gas.
+- **Owner's rulings (D112):**
+  - Ice is on the EOS liquid's basis: `f_ice = A f_ice,IAPWS`, with A constant so that ice equals the EOS liquid at
+    273.16 K, 611.657 Pa; the IAPWS shape is kept below.
+  - Dew points below 0 C carry the EOS's water P_sat error at 273.16 K (-2.98 %).
+  - The content basis is labelled (`ContentBasis`, default `WetGas`) until a HYSYS readout decides (R15, drafted).
   - Validation V047 (round trip, identity within 1e-6 K) and V048 (R13, report-only).
 
 Hydrates (van der Waals and Platteeuw [VP59], with the parameter set of Munck, Skjold-Jorgensen and Rasmussen

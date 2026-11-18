@@ -9,9 +9,11 @@
 //!   vapour's tangent plane (every phase of the state shares it), so dissolved CO2 and H2S count.
 //! - **Liquid water, free water (D93):** `f = 1 - y_w phi_w^V P / f_w`, `f_w` of pure liquid water from the same EOS.
 //!   The free-water flash's refusals and its sour warning carry over.
-//! - **Ice Ih (B2):** `f = 1 - y_w phi_w^V P / f_ice`, `f_ice = p_subl(T) phi_sat(T) exp(int_{p_subl}^{P} v_ice dp /
+//! - **Ice Ih (B2):** `f = 1 - y_w phi_w^V P / f_ice`, `f_ice = A p_subl(T) phi_sat(T) exp(int_{p_subl}^{P} v_ice dp /
 //!   RT)` with p_subl from IAPWS R14-08(2011) Eq. 6, v_ice from IAPWS R10-06(2009) Eq. 1 and Table 2, phi_sat of
-//!   pure water vapour at (T, p_subl) from the engine's EOS.
+//!   pure water vapour at (T, p_subl) from the engine's EOS. Owner's ruling (D112): ice is on the EOS liquid's basis,
+//!   so the constant `A` makes `f_ice` equal the EOS liquid water's fugacity at the triple point (273.16 K,
+//!   611.657 Pa); below it the IAPWS shape is kept. The EOS's own water P_sat error near 0 C is stated in a note.
 //!
 //! The current state, in order: the feed as one phase (a gas); the EOS's non-aqueous two-phase split (a hydrocarbon
 //! liquid present); the full flash with the water handling, where `f = -(aqueous amount)` below the dew point. The
@@ -23,7 +25,7 @@
 
 use crate::FlashError;
 use crate::free_water::{WaterHandling, flash_pt_water};
-use crate::pt::{FlashOptions, PtFlash, flash_pt};
+use crate::pt::{FlashOptions, PtFlash, flash_pt, pure_saturation};
 use crate::stability::{StabilityOptions, TrialOutcome, TrialStart, stability};
 use fs_numerics::{RootError, RootTol, brent, math};
 use fs_thermo::{CubicPackage, RootChoice, ThermoModel};
@@ -33,6 +35,9 @@ pub const SUBCOOLED_NOTE: &str =
     "below 0 C: dew point against metastable subcooled liquid water; ice or hydrate forms first";
 /// B2 note (D95).
 pub const FROST_NOTE: &str = "frost point against ice Ih; hydrates may form first (step 5)";
+/// Start of the note on the EOS basis near 0 C (D112); the note goes on to give the EOS's water P_sat error.
+pub const EOS_BASIS_NOTE: &str = "ice anchored to the EOS liquid water at 273.16 K (owner's ruling D112); near 0 C both dew points carry the EOS's \
+     water vapour pressure error";
 
 /// Note of a dew point with a hydrocarbon liquid present.
 pub const HC_LIQUID_NOTE: &str = "water dew point from vapour plus hydrocarbon liquid";
@@ -78,6 +83,8 @@ pub struct WaterDewOptions {
     pub t_tol: f64,
     pub ln_tol: f64,
     pub flash: FlashOptions,
+    /// The gas the water content's standard volume is of.
+    pub content_basis: ContentBasis,
 }
 
 impl Default for WaterDewOptions {
@@ -91,6 +98,7 @@ impl Default for WaterDewOptions {
             t_tol: 1e-9,
             ln_tol: 1e-12,
             flash: FlashOptions::default(),
+            content_basis: ContentBasis::WetGas,
         }
     }
 }
@@ -135,16 +143,38 @@ pub const STD_60F: StandardReference = StandardReference {
     p: 14.696 * 6_894.757_293_168_361,
 };
 
+/// Which gas the standard volume of a water content is of (owner's ruling D112: labelled; the default is the one
+/// that reproduces HYSYS, open until a HYSYS readout with the units filled in).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ContentBasis {
+    /// Per standard volume of the saturated (wet) gas: `y` mol water per mol gas.
+    #[default]
+    WetGas,
+    /// Per standard volume of the dry gas: `y / (1 - y)` mol water per mol dry gas.
+    DryGas,
+}
+
+impl ContentBasis {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::WetGas => "per standard volume of the wet (saturated) gas",
+            Self::DryGas => "per standard volume of the dry gas",
+        }
+    }
+}
+
 /// A saturated water content.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WaterContent {
     pub basis: DewBasis,
     /// Water mole fraction of the saturated gas.
     pub y: f64,
-    /// mg of water per standard m3 of the (wet) gas at `mg_reference`.
+    /// Which gas `mg_per_sm3` and `lb_per_mmscf` are per standard volume of.
+    pub content_basis: ContentBasis,
+    /// mg of water per standard m3 at `mg_reference`, on `content_basis`.
     pub mg_per_sm3: f64,
     pub mg_reference: StandardReference,
-    /// lb of water per million standard cubic feet of the (wet) gas at `lb_reference`.
+    /// lb of water per million standard cubic feet at `lb_reference`, on `content_basis`.
     pub lb_per_mmscf: f64,
     pub lb_reference: StandardReference,
     pub notes: Vec<String>,
@@ -227,7 +257,8 @@ pub fn ice_specific_volume(t: f64, p: f64) -> f64 {
     (g0p + T_TRIPLE * cmul(r2p, br).0) / P_TRIPLE
 }
 
-/// `ln f_ice(T, P)`, Pa: the Poynting integral by Simpson's rule; `mw` in g/mol.
+/// `ln f_ice(T, P)` of IAPWS, Pa: the Poynting integral by Simpson's rule; `mw` in g/mol. On the EOS basis add
+/// [`Ctx::ln_ice_anchor`].
 fn ln_f_ice(model: &dyn ThermoModel, w: usize, t: f64, p: f64, mw: f64) -> Result<f64, FlashError> {
     if !(T_SUBL_MIN..=T_TRIPLE).contains(&t) {
         return Err(FlashError::InvalidInput {
@@ -274,6 +305,10 @@ struct Ctx<'a> {
     w: usize,
     /// g/mol.
     mw: f64,
+    /// `ln A` of the ice fugacity (D112): `ln f_L,EOS(Tt, pt) - ln f_ice,IAPWS(Tt, pt)`.
+    ln_ice_anchor: f64,
+    /// The note on the EOS basis near 0 C, with the EOS's water P_sat error at 273.16 K.
+    eos_note: String,
 }
 
 impl Ctx<'_> {
@@ -433,7 +468,7 @@ impl Ctx<'_> {
             }
             (DewBasis::Ice, _) => {
                 let ln_fv = math::ln(x[w]) + ln_phi[w] + math::ln(p);
-                Ok(1.0 - math::exp(ln_fv - ln_f_ice(model, w, t, p, self.mw)?))
+                Ok(1.0 - math::exp(ln_fv - ln_f_ice(model, w, t, p, self.mw)? - self.ln_ice_anchor))
             }
         }
     }
@@ -523,8 +558,14 @@ impl Ctx<'_> {
             }
             let mut notes = Vec::new();
             match basis {
-                DewBasis::Liquid if state(x).0 < T_ZERO_C => notes.push(SUBCOOLED_NOTE.to_string()),
-                DewBasis::Ice => notes.push(FROST_NOTE.to_string()),
+                DewBasis::Liquid if state(x).0 < T_ZERO_C => {
+                    notes.push(SUBCOOLED_NOTE.to_string());
+                    notes.push(self.eos_note.clone());
+                }
+                DewBasis::Ice => {
+                    notes.push(FROST_NOTE.to_string());
+                    notes.push(self.eos_note.clone());
+                }
                 DewBasis::Liquid => {}
             }
             if fl.phases.len() > 1 {
@@ -628,12 +669,28 @@ fn context<'a>(
             reason: "water dew point: water is not in the component set".into(),
         })?;
     let mw = pkg.set.get(w).map(|c| c.molar_mass.value).unwrap_or(f64::NAN);
+    // D112: ice anchored to the EOS liquid at the triple point.
+    let model: &dyn ThermoModel = &pkg.eos;
+    let mut xw = vec![0.0; n];
+    xw[w] = 1.0;
+    let ln_f_liq = math::ln(P_TRIPLE) + model.eval(T_TRIPLE, P_TRIPLE, &xw, RootChoice::Liquid)?.ln_phi[w];
+    let ln_ice_anchor = ln_f_liq - ln_f_ice(model, w, T_TRIPLE, P_TRIPLE, mw)?;
+    let eos_note = match pure_saturation(model, T_TRIPLE, w)? {
+        Some(sat) => format!(
+            "{EOS_BASIS_NOTE} (EOS P_sat at 273.16 K: {:.2} Pa, {:+.2} % from IAPWS 611.657 Pa)",
+            sat.p,
+            100.0 * (sat.p / P_TRIPLE - 1.0)
+        ),
+        None => EOS_BASIS_NOTE.to_string(),
+    };
     Ok(Ctx {
         pkg,
         handling,
         opts,
         w,
         mw,
+        ln_ice_anchor,
+        eos_note,
     })
 }
 
@@ -770,7 +827,8 @@ pub fn water_dew_p(
 
 /// The saturated water content at `(t, p)` of a gas of dry composition `dry` (its water entry is ignored), D95:
 /// against liquid water, and beside it below 0 C against ice Ih. As a mole fraction, in mg/Sm3 (ISO 13443) and in
-/// lb/MMscf (60 F, 14.696 psia), per standard volume of the saturated (wet) gas, `V_std = R T_ref / P_ref`.
+/// lb/MMscf (60 F, 14.696 psia), per standard volume of the gas `WaterDewOptions::content_basis` names (labelled in
+/// the result and its notes), `V_std = R T_ref / P_ref`.
 pub fn water_content(
     pkg: &CubicPackage,
     t: f64,
@@ -811,14 +869,24 @@ pub fn water_content(
         )
         .map(|(ly, n)| (math::exp(ly), n))
     };
-    let content = |basis, y: f64, notes| WaterContent {
-        basis,
-        y,
-        mg_per_sm3: mg_per_sm3(y, c.mw, ISO_13443),
-        mg_reference: ISO_13443,
-        lb_per_mmscf: lb_per_mmscf(y, c.mw, STD_60F),
-        lb_reference: STD_60F,
-        notes,
+    let cb = opts.content_basis;
+    let content = |basis, y: f64, mut notes: Vec<String>| {
+        // Moles of water per mole of the gas the standard volume is of.
+        let n = match cb {
+            ContentBasis::WetGas => y,
+            ContentBasis::DryGas => y / (1.0 - y),
+        };
+        notes.push(format!("water content {}", cb.label()));
+        WaterContent {
+            basis,
+            y,
+            content_basis: cb,
+            mg_per_sm3: mg_per_sm3(n, c.mw, ISO_13443),
+            mg_reference: ISO_13443,
+            lb_per_mmscf: lb_per_mmscf(n, c.mw, STD_60F),
+            lb_reference: STD_60F,
+            notes,
+        }
     };
     let (y, notes) = solve(DewBasis::Liquid, "saturated water content")?;
     let mut liquid = content(DewBasis::Liquid, y, notes);
@@ -836,7 +904,7 @@ pub fn water_content(
     Ok(WaterContentResult { liquid, ice })
 }
 
-/// mg of water per standard m3 of gas for a water mole fraction `y`, `mw` in g/mol, `V_std = R T_ref / P_ref`.
+/// mg of water per standard m3 of gas for `y` mol water per mol gas, `mw` in g/mol, `V_std = R T_ref / P_ref`.
 pub fn mg_per_sm3(y: f64, mw: f64, r: StandardReference) -> f64 {
     y * mw * 1e3 / (R_GAS * r.t / r.p)
 }
