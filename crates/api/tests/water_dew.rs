@@ -115,6 +115,14 @@ fn block_and_round_trip() {
     assert_eq!(c["mgReference"]["temperature"], 288.15);
     assert_eq!(c["mgReference"]["pressure"], 101_325.0);
     assert_eq!(c["lbReference"]["name"], "60 F, 14.696 psia");
+    assert_eq!(
+        c["nmReference"]["name"],
+        "normal conditions, 0 C and 101.325 kPa (DIN 1343)"
+    );
+    assert_eq!(c["nmReference"]["temperature"], 273.15);
+    assert_eq!(c["nmReference"]["pressure"], 101_325.0);
+    let (mg, nm) = (c["mgPerSm3"].as_f64().unwrap(), c["mgPerNm3"].as_f64().unwrap());
+    assert!((nm / mg - 288.15 / 273.15).abs() < 1e-12 * nm / mg, "{c}");
     let n = notes(c);
     assert!(n.iter().any(|s| s.contains("wet (saturated) gas")), "{n:?}");
     assert!(!n.iter().any(|s| s.contains("provisional")), "{n:?}");
@@ -153,7 +161,7 @@ fn content_basis_key() {
     assert_eq!(dry["contentBasis"], "dry_gas");
     let y = wet["moleFraction"].as_f64().unwrap();
     assert_eq!(dry["moleFraction"], wet["moleFraction"]);
-    for k in ["mgPerSm3", "lbPerMmscf"] {
+    for k in ["mgPerSm3", "lbPerMmscf", "mgPerNm3"] {
         let ratio = dry[k].as_f64().unwrap() / wet[k].as_f64().unwrap();
         assert!((ratio * (1.0 - y) - 1.0).abs() < 1e-12, "{k}: {ratio}");
     }

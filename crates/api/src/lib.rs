@@ -941,6 +941,8 @@ fn content(c: &fs_flash::WaterContent) -> contract::WaterContent {
         mg_reference: standard_reference(c.mg_reference),
         lb_per_mmscf: c.lb_per_mmscf,
         lb_reference: standard_reference(c.lb_reference),
+        mg_per_nm3: c.mg_per_nm3,
+        nm_reference: standard_reference(c.nm_reference),
         notes: c.notes.clone(),
     }
 }

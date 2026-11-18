@@ -250,6 +250,7 @@ R15_GAS = [("a", 22.3810000, 1000.0, 2.77732946e-3, 2116.09485, 131.855478),
            ("a", 24.5587335, 7000.0, 5.97619560e-4, 455.336571, 28.3723678),
            ("s", 22.3517764, 1000.0, 2.81942549e-3, 2148.16854, 133.854014),
            ("s", 24.5273838, 7000.0, 6.82853556e-4, 520.277812, 32.4189059)]
+R15_NM3 = [2232.25972, 480.332668, 2266.09411, 548.838915]  # HYSYS's mg/Nm3 tooltip, the 4 gas states only
 R15_AQ = [(0.999902291, 761842.670), (0.999529056, 761558.295), (0.998776535, 760984.936), (0.994421296, 757666.606)]
 
 
@@ -271,6 +272,16 @@ def v049():
            "title": "Engine mg/Sm3 and lb/MMscf from HYSYS R15's own water mole fractions (wet-gas basis, water 18.0151) "
                     "against HYSYS's water content",
            "milestone": 4, "target": "flash.water_content_units", "input": {"mw": R15_MW, "y": ys}, "checks": checks})
+    write("V049-hysys-water-content-nm3.json",
+          {"id": "V049", "part": "part 4, mg/Nm3",
+           "title": "Engine mg/Nm3 (normal conditions, 0 C and 101.325 kPa, DIN 1343) from HYSYS R15's own water mole "
+                    "fractions (wet-gas basis, water 18.0151) against HYSYS's mg/Nm3 (4 gas states)",
+           "milestone": 4, "target": "flash.water_content_nm3",
+           "input": {"mw": R15_MW, "y": [g[3] for g in R15_GAS]},
+           "checks": [{"path": f"mg_per_nm3[{i}]", "expected": v, "tol": {"rel": 1e-4}, "tier": "black-box",
+                       "blocking": True, "source": f"{R15_SOURCE}, SatGas state {i + 1}, mg/Nm3 tooltip",
+                       "tolReason": "owner's ruling D121: within 1e-4 relative of HYSYS (actual about 1.3e-6)"}
+                      for i, v in enumerate(R15_NM3)]})
     why = "report-only (owner's task R15): V048's 3 % for gas a; gas s until M4-7 (CO2 / H2S k_ij)"
     for gas in ("a", "s"):
         keys = list(R13_DRY[gas]) + ["H2O"]
