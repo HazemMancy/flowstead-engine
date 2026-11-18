@@ -16,7 +16,7 @@ use contract::{
 };
 use fs_components::{ComponentSet, Database};
 use fs_flash::{
-    EnergyFlashOptions, FlashOptions, StreamProps, WaterHandling, flash_ph, flash_pt_water, incomplete_present,
+    EnergyFlashOptions, FlashOptions, StreamProps, WaterHandling, flash_ph_water, flash_pt_water, incomplete_present,
     stream_props, stream_props_without_energy,
 };
 use fs_thermo::ideal::Basis;
@@ -133,12 +133,6 @@ struct Model {
     basis_provisional: bool,
 }
 
-/// The warning of a stream that free-water mode does not reach (owner's ruling, D106): free water is the PT flash's;
-/// `id` (its flash, e.g. "PH") used the rigorous flash.
-fn not_free_water(id: &str, flash: &str) -> String {
-    format!("free-water mode applies to PT flash only; {id} ({flash}) used the rigorous flash")
-}
-
 /// The reason text of the free-water aqueous phase's dissolved gas (owner's ruling, D105).
 const FREE_WATER_REASON: &str = "dissolved gas not calculated: free-water mode";
 
@@ -234,8 +228,9 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         None | Some("rigorous") => WaterHandling::Rigorous,
         Some("free_water") => {
             info.push(
-                "water handling: free water in the PT flash of feed streams; streams fixed otherwise and unit \
-                 outlets use the rigorous flash (D105)"
+                "water handling: free water in every flash of feed streams (PT, PH, PS, P-VF, T-VF) and in valve \
+                 outlets; vapour fraction of the whole stream; outside the PT flash no aqueous phase where pure \
+                 liquid water cannot exist (D105, D114)"
                     .into(),
             );
             WaterHandling::FreeWater
@@ -320,9 +315,12 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
                 .find(|c| c.from_object == o.id)
                 .map(|c| c.to_object.clone());
             let (r, out) = valve(&model, o, feed);
-            if let (Some(id), Some((sr, st))) = (outlet, out) {
+            if let (Some(id), Some((sr, st, notes))) = (outlet, out) {
+                // The free-water notes of the outlet's PH flash (D114): never dropped.
                 if model.water == WaterHandling::FreeWater {
-                    messages.push(message(MessageLevel::Warning, not_free_water(&id, "PH"), Some(&id)));
+                    for n in notes {
+                        messages.push(message(MessageLevel::Info, n, Some(&id)));
+                    }
                 }
                 objects.insert(id.clone(), sr);
                 solved.insert(id, st);
@@ -456,7 +454,7 @@ const ENERGY_UNITS: &[&str] = &["valve", "heater", "cooler", "heat_exchanger", "
 
 /// An isenthalpic valve (D71): outlet pressure from `outletPressure` or `pressureDrop`; the outlet stream by a PH
 /// flash at that pressure with the inlet's composition and molar enthalpy; the molar flow is conserved.
-fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(ObjectResult, Solved)>) {
+fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(ObjectResult, Solved, Vec<String>)>) {
     let spec = |k: &str| o.specs.get(k).map(|s| s.si);
     let p_out = match (spec("outletPressure"), spec("pressureDrop")) {
         (Some(p), _) => p,
@@ -481,7 +479,14 @@ fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(
         Ok(h) => *h,
         Err(why) => return (object_error(format!("energy balance refused: {why}")), None),
     };
-    let e = match flash_ph(&model.pkg, p_out, h_in, &feed.z, &EnergyFlashOptions::default()) {
+    let e = match flash_ph_water(
+        &model.pkg,
+        p_out,
+        h_in,
+        &feed.z,
+        &EnergyFlashOptions::default(),
+        model.water,
+    ) {
         Ok(e) => e,
         Err(e) => return (object_error(format!("PH flash: {e}")), None),
     };
@@ -500,7 +505,7 @@ fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(
         reasons: BTreeMap::new(),
         water_dew: None,
     };
-    let out = stream_result(model, &sp, &feed.z, feed.flow, None, None);
+    let out = stream_result(model, &sp, &feed.z, feed.flow, None, e.flash.free_water);
     let st = Solved {
         z: feed.z.clone(),
         t: sp.t,
@@ -508,7 +513,7 @@ fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(
         h: Ok(sp.overall.h),
         flow: feed.flow,
     };
-    (vr, Some((out, st)))
+    (vr, Some((out, st, sp.notes.clone())))
 }
 
 /// The flash that fixes a feed stream from two of its specifications (D73), in this order of precedence:
@@ -560,21 +565,6 @@ fn state_flash(
             ));
         }
     }
-    if model.water == WaterHandling::FreeWater && used != ["temperature", "pressure"] {
-        messages.push(message(
-            MessageLevel::Warning,
-            not_free_water(
-                &o.id,
-                match used {
-                    ["pressure", "vapourFraction"] => "P-VF",
-                    ["temperature", "vapourFraction"] => "T-VF",
-                    ["pressure", "massEnthalpy"] => "PH",
-                    _ => "PS",
-                },
-            ),
-            Some(&o.id),
-        ));
-    }
     let eos = &model.pkg.eos;
     let mut sat = |r: Result<fs_flash::SaturationResult, fs_flash::FlashError>, what: &str| {
         let r = r.map_err(|e| format!("{what}: {e}"))?;
@@ -595,6 +585,8 @@ fn state_flash(
     };
     let so = fs_flash::SaturationOptions::default();
     let eo = EnergyFlashOptions::default();
+    let fo = FlashOptions::default();
+    let fw = model.water == WaterHandling::FreeWater;
     match used {
         ["temperature", "pressure"] => flash_pt_water(
             &model.pkg,
@@ -605,6 +597,15 @@ fn state_flash(
             model.water,
         )
         .map_err(|e| format!("PT flash: {e}")),
+        // Free-water mode (D114): the vapour fraction of the whole stream, free water included.
+        ["pressure", "vapourFraction"] if fw => {
+            fs_flash::flash_p_vf_free_water(&model.pkg, p.unwrap_or_default(), vf.unwrap_or_default(), z, &fo)
+                .map_err(|e| format!("flash at pressure and vapour fraction: {e}"))
+        }
+        ["temperature", "vapourFraction"] if fw => {
+            fs_flash::flash_t_vf_free_water(&model.pkg, t.unwrap_or_default(), vf.unwrap_or_default(), z, &fo)
+                .map_err(|e| format!("flash at temperature and vapour fraction: {e}"))
+        }
         ["pressure", "vapourFraction"] => sat(
             fs_flash::flash_p_vf(eos, p.unwrap_or_default(), vf.unwrap_or_default(), z, &so),
             "flash at pressure and vapour fraction",
@@ -614,11 +615,25 @@ fn state_flash(
             "flash at temperature and vapour fraction",
         ),
         ["pressure", "massEnthalpy"] => ef(
-            flash_ph(&model.pkg, p.unwrap_or_default(), h.unwrap_or_default() * mw, z, &eo),
+            flash_ph_water(
+                &model.pkg,
+                p.unwrap_or_default(),
+                h.unwrap_or_default() * mw,
+                z,
+                &eo,
+                model.water,
+            ),
             "PH flash",
         ),
         _ => ef(
-            fs_flash::flash_ps(&model.pkg, p.unwrap_or_default(), s.unwrap_or_default() * mw, z, &eo),
+            fs_flash::flash_ps_water(
+                &model.pkg,
+                p.unwrap_or_default(),
+                s.unwrap_or_default() * mw,
+                z,
+                &eo,
+                model.water,
+            ),
             "PS flash",
         ),
     }

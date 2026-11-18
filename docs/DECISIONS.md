@@ -3517,3 +3517,59 @@ flowsheet-level basis key. As built (ARCHITECTURE 6):
 - **Determinism hash:** unchanged (04ddacffe9c0ec8e): the block is opt-in and no validation case asks for it.
 - **For the owner:** after R15, if the basis is dry gas, the default changes in `WaterDewOptions` and the contract's
   null; `contentBasisProvisional` then goes away (or stays false).
+
+## D114. M4-10: free-water mode in the PH, PS and vapour-fraction flashes and valve outlets (owner's rulings, 2026-11-18; built by [Opus])
+
+Task M4-10 (D108 item 1). The owner's three rulings, asked before any change (2026-11-18):
+1. **Vapour fraction:** of the whole stream, the free water included (the PT flash's `beta`; HYSYS's convention).
+   VF 1 is the dew point with no liquid at all (hydrocarbon or free water); VF 0 the bubble point.
+2. **A PH / PS target inside a jump of h(T) (or s(T)):** the lever rule at the jump (as THERMO-DESIGN 8.5 step 5),
+   with a note. The same rule meets a vapour fraction inside a jump of beta.
+3. **Where pure liquid water cannot exist** (T at or above water's EOS Tc, no liquid root, or P below its EOS
+   saturation pressure): the non-PT flashes give the free-water flash's undersaturated branch (the EOS phases alone,
+   water dissolved, no aqueous phase) with a note. **The PT flash keeps its D103 refusal.**
+- **As built** (`crates/flash`):
+  - `flash_ph_water`, `flash_ps_water` (`ph.rs`): the Stage A solve in T of `flash_ph` / `flash_ps` with each nested
+    flash the free-water one; no K-value warm start from a result with free water. The water alpha switch (D71) is
+    handled as in the rigorous solve. `WaterHandling::Rigorous` is `flash_ph` / `flash_ps` exactly.
+  - `flash_p_vf_free_water`, `flash_t_vf_free_water` (`free_water_flash.rs`): an outer loop in T at fixed P, or in
+    ln P at fixed T, on the free-water PT flash. Between 0 and 1, Brent on `beta - VF` (1e-9 K, 1e-12 in ln P);
+    at 0 and 1 the phase boundary by bisection, with the state on the specification's side. Search limits 20 to
+    3000 K (as 8.5) and 1 kPa to 1 GPa. Note `FREE_WATER_VF_NOTE`.
+  - **Lever rule at a jump** (`lever_state`): the phases either side taken together (a phase on both sides with
+    the mean of its compositions at T +- 1e-6 K), at the jump's T (or P). At an invariant point their number is the
+    number of components present plus one, so the amounts follow exactly from the component balances and the
+    specified value. Any other count, or a negative amount, is an error, never a silent answer.
+  - **Ruling 3:** `free_water.rs` gained an internal branch with no aqueous phase (`Ctx::aqueous`); the PT path is
+    unchanged arithmetic. The refusals by component identity (the hydrophilic set, SO2) are factored out and run
+    first in every free-water flash; the free-water note and the CO2/H2S warning carry through.
+  - A feed without water: the rigorous result with the no-water note alone (D105), in every flash.
+  - **Which solution (D11):** the free-water VF search starts at the rigorous flash's primary solution for the
+    same specification (or 298.15 K / 0.1 MPa) and takes the first crossing from there; other solutions are not
+    searched for, and no "another state" note is given in free-water mode.
+- **API** (`crates/api/src/lib.rs`): feed streams fixed by PH, PS, P-VF or T-VF, and valve outlets, use the new
+  flashes under `waterHandling: "free_water"`. The D108 warning "free-water mode applies to PT flash only; ..." is
+  gone (it no longer applies anywhere). A valve outlet's free water is `liquid2` with the `freeWater` reason, and its
+  flash notes are reported as info lines on the outlet (free-water mode only; rigorous output unchanged). The solve's
+  info line names every flash.
+- **Tests:** `crates/flash/tests/free_water_energy.rs` (7):
+  - PT -> PH -> PT and PT -> PS -> PT in free-water mode on five states (V030's three-phase feed at 313.15 K and
+    400 K, methane / water, methane / n-hexane / water at 250 K, pure water): worst |dT| 1.6e-11 K, worst amount
+    3.1e-14 (bounds 1e-6 K, 1e-8); same phases and free-water index.
+  - Methane / water at 500 K, 1 MPa: the PT flash refuses; the PH flash at the rigorous vapour's h returns 500 K,
+    one phase, no aqueous phase, with the note.
+  - Propane / water at 1 MPa: a PH target inside the jump gives three phases at 300.606859 K, h within 1e-7, balance
+    within 1e-12; the P-VF flash inside the jump and at VF 0 give the same temperature within 1e-6 K; the T-VF flash
+    at that temperature gives 1 MPa within 1e-6.
+  - Pure water at 1 atm: a PH target between liquid and vapour gives the EOS saturation temperature (lever rule).
+  - VF 0.3, 0.55, 0.75 at fixed P and T on V030's feed: beta within 1e-9, and the PT flash at the result gives it
+    back within 1e-8.
+  - VF 1 equals the M4-3 free-water dew point: `water_dew_t` within 1e-6 K, `water_dew_p` within 1e-6 relative.
+  - Refusals (methanol, SO2) in all four flashes; the sour warning; no-water feeds; Rigorous = `flash_ph`.
+  - `crates/api/tests/free_water.rs`: PH, PS, P-VF, T-VF feeds and the valve outlet (replacing the two warning
+    tests).
+- **Determinism hash:** unchanged (04ddacffe9c0ec8e): no validation case uses free water outside the PT flash, and the PT path is unchanged.
+- **For the owner:**
+  - `water_dew_p` (M4-3) finds no dew pressure for methane with 0.1 % water at 300 K (search to 1e8 Pa); the VF 1
+    flash gives one. The test uses 1 % water. Not changed here (M4-3 code).
+  - D11 among several free-water VF solutions: only the crossing nearest the rigorous solution is found (above).

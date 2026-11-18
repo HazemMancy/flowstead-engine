@@ -22,8 +22,10 @@
 //! `|r| < 1e-7 max(1, |H_spec|)`. The design's alternative `|r| < 1e-9 max(1, |H_spec|)` alone is too loose on
 //! the formation basis, where |H| is of order 1e5 J/mol: it would allow 2.5e-6 K, above V027's 1e-6 K.
 
-use crate::{FlashDiagnostics, FlashError, FlashOptions, FlashPhase, PtFlash, Route, SaturationOptions};
-use crate::{flash_p_vf, flash_pt};
+use crate::free_water::{checked_feed, flash_free_water_any_t};
+use crate::free_water_flash::{LeverSpec, lever_state};
+use crate::{FlashDiagnostics, FlashError, FlashOptions, FlashPhase, NO_WATER_NOTE, PtFlash, Route, SaturationOptions};
+use crate::{WaterHandling, flash_p_vf, flash_pt};
 use fs_numerics::{RootError, RootTol, brent, safeguarded_newton};
 use fs_thermo::{CubicPackage, EosFamily, PhaseLabel, PhaseProps, RootChoice, ThermoModel};
 
@@ -135,7 +137,7 @@ pub fn flash_ph(
     z: &[f64],
     o: &EnergyFlashOptions,
 ) -> Result<EnergyFlash, FlashError> {
-    flash_energy(pkg, p, EnergySpec::Enthalpy(h), z, o)
+    flash_energy(pkg, p, EnergySpec::Enthalpy(h), z, o, WaterHandling::Rigorous)
 }
 
 /// PS flash (THERMO-DESIGN 8.5): `p` Pa, `s` J/(mol K), `z` the feed.
@@ -146,7 +148,34 @@ pub fn flash_ps(
     z: &[f64],
     o: &EnergyFlashOptions,
 ) -> Result<EnergyFlash, FlashError> {
-    flash_energy(pkg, p, EnergySpec::Entropy(s), z, o)
+    flash_energy(pkg, p, EnergySpec::Entropy(s), z, o, WaterHandling::Rigorous)
+}
+
+/// PH flash with the given water handling (task M4-10, D114): [`flash_ph`] for [`WaterHandling::Rigorous`]; for
+/// [`WaterHandling::FreeWater`] the same solve in T on the free-water PT flash, where pure liquid water cannot exist
+/// with no aqueous phase (D114 ruling 3), and inside a jump of h(T) the lever rule at the jump (ruling 2). A feed
+/// without water: the rigorous result with the no-water note alone (D105).
+pub fn flash_ph_water(
+    pkg: &CubicPackage,
+    p: f64,
+    h: f64,
+    z: &[f64],
+    o: &EnergyFlashOptions,
+    water: WaterHandling,
+) -> Result<EnergyFlash, FlashError> {
+    flash_energy(pkg, p, EnergySpec::Enthalpy(h), z, o, water)
+}
+
+/// PS flash with the given water handling (as [`flash_ph_water`]).
+pub fn flash_ps_water(
+    pkg: &CubicPackage,
+    p: f64,
+    s: f64,
+    z: &[f64],
+    o: &EnergyFlashOptions,
+    water: WaterHandling,
+) -> Result<EnergyFlash, FlashError> {
+    flash_energy(pkg, p, EnergySpec::Entropy(s), z, o, water)
 }
 
 /// Overall molar enthalpy or entropy of a PT-flash result, with its temperature derivative for one phase.
@@ -169,8 +198,12 @@ fn phase_state(r: &PtFlash) -> Vec<PhaseLabel> {
     r.phases.iter().map(|ph| ph.label).collect()
 }
 
-/// K-values of a two-phase result (vapour over liquid), for a warm start.
+/// K-values of a two-phase result (vapour over liquid), for a warm start; none from a result with free water (its
+/// pure-water phase gives no K-values).
 fn k_values(r: &PtFlash) -> Option<Vec<f64>> {
+    if r.free_water.is_some() {
+        return None;
+    }
     let v = r.phases.iter().find(|ph| ph.label == PhaseLabel::Vapour)?;
     let l = r.phases.iter().find(|ph| ph.label == PhaseLabel::Liquid)?;
     (r.phases.len() == 2).then(|| v.x.iter().zip(&l.x).map(|(y, x)| y / x).collect())
@@ -182,6 +215,7 @@ struct Solver<'a> {
     z: &'a [f64],
     spec: EnergySpec,
     o: &'a EnergyFlashOptions,
+    water: WaterHandling,
     warm: Option<Vec<f64>>,
     last: Option<(f64, f64)>,
     evaluations: u32,
@@ -191,7 +225,10 @@ impl Solver<'_> {
     fn flash(&mut self, t: f64) -> Result<PtFlash, FlashError> {
         let mut fo = self.o.flash.clone();
         fo.k_start = self.warm.clone();
-        let r = flash_pt(&self.pkg.eos, t, self.p, self.z, &fo)?;
+        let r = match self.water {
+            WaterHandling::Rigorous => flash_pt(&self.pkg.eos, t, self.p, self.z, &fo)?,
+            WaterHandling::FreeWater => flash_free_water_any_t(self.pkg, t, self.p, self.z, &fo)?,
+        };
         self.evaluations += 1;
         if let Some(k) = k_values(&r) {
             self.warm = Some(k);
@@ -220,6 +257,7 @@ fn flash_energy(
     spec: EnergySpec,
     z: &[f64],
     o: &EnergyFlashOptions,
+    water: WaterHandling,
 ) -> Result<EnergyFlash, FlashError> {
     let target = spec.value();
     if !(p.is_finite() && p > 0.0) {
@@ -245,6 +283,19 @@ fn flash_energy(
             });
         }
     }
+    if water == WaterHandling::FreeWater {
+        // The refusals by component identity first (never a silent fallback); a feed without water is the
+        // rigorous flash with the no-water note alone (D105).
+        let (_, w) = checked_feed(pkg, z)?;
+        if w.is_none() {
+            let mut e = flash_energy(pkg, p, spec, z, o, WaterHandling::Rigorous)?;
+            e.flash.notes.insert(0, NO_WATER_NOTE.to_string());
+            if let Some(a) = &mut e.alternative {
+                a.flash.notes.insert(0, NO_WATER_NOTE.to_string());
+            }
+            return Ok(e);
+        }
+    }
     let t0 = o.t_guess.unwrap_or(298.15).clamp(T_MIN, T_MAX);
     let mut sv = Solver {
         pkg,
@@ -252,6 +303,7 @@ fn flash_energy(
         z,
         spec,
         o,
+        water,
         warm: None,
         last: None,
         evaluations: 0,
@@ -302,6 +354,18 @@ fn flash_energy(
         return Ok(done(f, v, EnergyRoute::Temperature, sv.evaluations));
     }
     let evaluations = sv.evaluations;
+    if water == WaterHandling::FreeWater {
+        // Owner's ruling D114 item 2: the lever rule at the jump.
+        let flash = lever_state(pkg, &below, &above, t, p, z, LeverSpec::Energy(spec))?;
+        let (value, _) = flash_energy_of(pkg, &flash, spec)?;
+        return Ok(EnergyFlash {
+            flash,
+            value,
+            route: EnergyRoute::VapourFraction,
+            evaluations,
+            alternative: None,
+        });
+    }
     across_jump(pkg, p, spec, z, evaluations)
 }
 

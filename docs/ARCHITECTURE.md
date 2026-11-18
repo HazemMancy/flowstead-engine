@@ -527,10 +527,10 @@ Rules for the port:
   `properties` or an entry in `reasons`, never neither. `Prop::NotApplicable` and `Prop::NotCalculated` map to it
   one to one. Reason codes are a closed enum (`ReasonCode`) in `fs-api`.
 - `waterHandling` (D105; this engine's, not in the app's contract copy): null or `"rigorous"`, or `"free_water"`
-  for the PT flash of feed streams in free-water mode (THERMO-DESIGN 9). The pure-water phase's `composition`
+  for every flash of feed streams (PT, PH, PS, P-VF, T-VF) and valve outlets in free-water mode (THERMO-DESIGN 9,
+  D114; vapour fraction of the whole stream). The pure-water phase's `composition`
   gives water alone, and `reasons.composition` is `{ "code": "freeWater", "text": "dissolved gas not calculated:
-  free-water mode" }`; its properties stay numbers. Streams fixed otherwise and unit outlets use the rigorous
-  flash, with a warning naming the object and its flash (D108).
+  free-water mode" }`; its properties stay numbers. The D108 warning for non-PT streams is gone (D114).
 - Phase keys (D91, D101, amended by D108): an aqueous phase is always `liquid2`, in both modes. That is the
   free-water phase, or the liquid with the most water when its water mole fraction is above 0.5, with any number
   of liquids. `liquid1` is the hydrocarbon-rich liquid, absent when there is none. With two or three liquids and

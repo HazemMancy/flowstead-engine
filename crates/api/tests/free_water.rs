@@ -1,8 +1,8 @@
-//! `waterHandling` in the flowsheet contract (owner's rulings on D103, recorded as D105).
+//! `waterHandling` in the flowsheet contract (owner's rulings on D103, recorded as D105); every flash, D114).
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
-//! null or "rigorous": the rigorous flash. "free_water": the PT flash of feed streams in free-water mode; the
+//! null or "rigorous": the rigorous flash. "free_water": every flash of feed streams and valve outlets in free-water mode; the
 //! aqueous phase's composition gives water alone and its dissolved gas is the reason `freeWater`, never 0. Its
 //! properties stay numbers. A feed without water gets the rigorous result with the no-water note alone.
 
@@ -123,17 +123,60 @@ fn feed_without_water() {
     );
 }
 
-/// Free-water mode is the PT flash's: a stream fixed otherwise uses the rigorous flash, with a warning.
+/// The free-water `liquid2` of a stream: water alone, the `freeWater` reason.
+fn assert_free_water_phase(st: &Value) {
+    let aq = &st["phases"]["liquid2"];
+    let comp = aq["composition"].as_object().unwrap();
+    assert_eq!(comp.len(), 1, "{aq}");
+    assert_eq!(aq["reasons"]["composition"]["code"], "freeWater", "{aq}");
+}
+
+/// Task M4-10 (D114): streams fixed by P-VF, T-VF, PH or PS use the free-water flashes; no "PT flash only"
+/// warning; the PH and PS streams at the PT stream's own enthalpy and entropy give its temperature back; the
+/// vapour fraction is the whole stream's.
 #[test]
-fn non_pt_stream_warned() {
-    let specs = json!({ "pressure": { "si": 2.0e6 }, "vapourFraction": { "si": 0.5 } });
-    let r = solve(&flowsheet(Some("free_water"), v030(), specs));
-    let m = messages(&r);
-    assert!(
-        m.iter()
-            .any(|t| t == "free-water mode applies to PT flash only; feed (P-VF) used the rigorous flash"),
-        "{m:?}"
-    );
+fn non_pt_streams_use_free_water() {
+    let pt = solve(&flowsheet(Some("free_water"), v030(), tp()));
+    let f = &pt["objects"]["feed"];
+    let h = f["phases"]["overall"]["properties"]["massEnthalpy"].as_f64().unwrap();
+    let s = f["phases"]["overall"]["properties"]["massEntropy"].as_f64().unwrap();
+    let cases = [
+        (
+            "P-VF",
+            json!({ "pressure": { "si": 2.0e6 }, "vapourFraction": { "si": 0.5 } }),
+        ),
+        (
+            "T-VF",
+            json!({ "temperature": { "si": 313.15 }, "vapourFraction": { "si": 0.5 } }),
+        ),
+        (
+            "PH",
+            json!({ "pressure": { "si": 2.0e6 }, "massEnthalpy": { "si": h } }),
+        ),
+        ("PS", json!({ "pressure": { "si": 2.0e6 }, "massEntropy": { "si": s } })),
+    ];
+    for (kind, specs) in cases {
+        let r = solve(&flowsheet(Some("free_water"), v030(), specs));
+        let st = &r["objects"]["feed"];
+        assert_eq!(st["status"], "solved", "{kind}: {st}");
+        assert_free_water_phase(st);
+        let m = messages(&r);
+        assert!(
+            !m.iter().any(|t| t.contains("applies to PT flash only")),
+            "{kind}: {m:?}"
+        );
+        assert!(
+            m.iter()
+                .any(|t| t == "free-water mode: aqueous phase taken as pure water; dissolved gas not computed"),
+            "{kind}: {m:?}"
+        );
+        let t = st["properties"]["temperature"].as_f64().unwrap();
+        let vf = st["properties"]["vapourFraction"].as_f64().unwrap();
+        match kind {
+            "PH" | "PS" => assert!((t - 313.15).abs() < 1e-6, "{kind}: {t}"),
+            _ => assert!((vf - 0.5).abs() < 1e-9, "{kind}: {vf}"),
+        }
+    }
 }
 
 /// Owner's ruling (D106, amends D91 / D101): an aqueous phase is always liquid2, in both modes; liquid1 is absent
@@ -164,9 +207,10 @@ fn gas_and_water_aqueous_is_liquid2() {
     }
 }
 
-/// A valve outlet under free-water mode: its PH flash is rigorous, with the warning naming the outlet.
+/// A valve outlet under free-water mode (D114): its PH flash is the free-water one; the outlet's free water is
+/// `liquid2` with the `freeWater` reason; the free-water note names the outlet; no "PT flash only" warning.
 #[test]
-fn valve_outlet_warned() {
+fn valve_outlet_free_water() {
     let mut fs = flowsheet(Some("free_water"), v030(), tp());
     fs["objects"].as_array_mut().unwrap().extend([
         json!({ "id": "v", "type": "valve", "specs": { "outletPressure": { "si": 1.0e6 } } }),
@@ -177,10 +221,21 @@ fn valve_outlet_warned() {
         { "fromObject": "v", "fromPort": 0, "toObject": "out", "toPort": 0 }
     ]);
     let r = solve(&fs);
+    let out = &r["objects"]["out"];
+    assert_eq!(out["status"], "solved", "{out}");
+    assert_free_water_phase(out);
     let m = messages(&r);
+    assert!(!m.iter().any(|t| t.contains("applies to PT flash only")), "{m:?}");
+    let notes: Vec<&Value> = r["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|x| x["objectId"] == "out")
+        .collect();
     assert!(
-        m.iter()
-            .any(|t| t == "free-water mode applies to PT flash only; out (PH) used the rigorous flash"),
-        "{m:?}"
+        notes
+            .iter()
+            .any(|x| x["text"] == "free-water mode: aqueous phase taken as pure water; dissolved gas not computed"),
+        "{notes:?}"
     );
 }
