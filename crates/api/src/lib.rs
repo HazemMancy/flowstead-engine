@@ -128,9 +128,8 @@ struct Model {
     water: WaterHandling,
     /// `waterDew` (D113): the water dew point and content of every solved material stream.
     water_dew: bool,
-    /// `waterContentBasis` (D113); `basis_provisional` when the engine default was taken (D112, until R15).
+    /// `waterContentBasis` (D113); the default, wet gas, is decided by HYSYS R15 (D119).
     content_basis: fs_flash::ContentBasis,
-    basis_provisional: bool,
 }
 
 /// The reason text of the free-water aqueous phase's dissolved gas (owner's ruling, D105).
@@ -240,27 +239,21 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
     if water == WaterHandling::Rigorous {
         info.push("water handling: rigorous three-phase flash".into());
     }
-    let (content_basis, basis_provisional) = match fs.water_content_basis.as_deref() {
-        None => (fs_flash::ContentBasis::WetGas, true),
-        Some("wet_gas") => (fs_flash::ContentBasis::WetGas, false),
-        Some("dry_gas") => (fs_flash::ContentBasis::DryGas, false),
+    let content_basis = match fs.water_content_basis.as_deref() {
+        None | Some("wet_gas") => fs_flash::ContentBasis::WetGas,
+        Some("dry_gas") => fs_flash::ContentBasis::DryGas,
         Some(o) => return Err(format!("water content basis '{o}' is not available (wet_gas, dry_gas)")),
     };
     let water_dew = fs.water_dew.unwrap_or(false);
     if water_dew {
         info.push(format!(
             "water dew point and water content (D95, D111, D113): {} for every solved material stream; below 0 C \
-             against subcooled liquid water (B1) and ice Ih (B2); content {}{}",
+             against subcooled liquid water (B1) and ice Ih (B2); content {}",
             match water {
                 WaterHandling::Rigorous => "rigorous (W1)",
                 WaterHandling::FreeWater => "free water",
             },
             content_basis.label(),
-            if basis_provisional {
-                " (engine default, provisional until HYSYS R15, D112)"
-            } else {
-                ""
-            }
         ));
     }
     Ok(Model {
@@ -269,7 +262,6 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         water,
         water_dew,
         content_basis,
-        basis_provisional,
     })
 }
 
@@ -937,14 +929,7 @@ fn standard_reference(r: fs_flash::StandardReference) -> contract::StandardRefer
     }
 }
 
-/// The note of a content on the engine's default basis (D112, until R15).
-const PROVISIONAL_NOTE: &str = "content basis: engine default, provisional until HYSYS R15 (D112)";
-
-fn content(c: &fs_flash::WaterContent, provisional: bool) -> contract::WaterContent {
-    let mut notes = c.notes.clone();
-    if provisional {
-        notes.push(PROVISIONAL_NOTE.into());
-    }
+fn content(c: &fs_flash::WaterContent) -> contract::WaterContent {
     contract::WaterContent {
         basis: dew_basis(c.basis),
         mole_fraction: c.y,
@@ -952,12 +937,12 @@ fn content(c: &fs_flash::WaterContent, provisional: bool) -> contract::WaterCont
             fs_flash::ContentBasis::WetGas => contract::ContentBasis::WetGas,
             fs_flash::ContentBasis::DryGas => contract::ContentBasis::DryGas,
         },
-        content_basis_provisional: provisional,
+        content_basis_provisional: false,
         mg_per_sm3: c.mg_per_sm3,
         mg_reference: standard_reference(c.mg_reference),
         lb_per_mmscf: c.lb_per_mmscf,
         lb_reference: standard_reference(c.lb_reference),
-        notes,
+        notes: c.notes.clone(),
     }
 }
 
@@ -1014,8 +999,8 @@ fn water_dew_block(model: &Model, st: &Solved, id: &str, messages: &mut Vec<Solv
     }
     match fs_flash::water_content(&model.pkg, st.t, st.p, &st.z, model.water, &opts) {
         Ok(r) => {
-            b.content = Some(content(&r.liquid, model.basis_provisional));
-            b.ice_content = r.ice.as_ref().map(|c| content(c, model.basis_provisional));
+            b.content = Some(content(&r.liquid));
+            b.ice_content = r.ice.as_ref().map(content);
         }
         Err(e) => failed(&mut b, "content", e),
     }

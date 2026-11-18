@@ -239,6 +239,56 @@ def v048():
         write(f"V048-hysys-water-content-gas-{gas}.json", case)
 
 
+# V049 (R15, D119): HYSYS's water content of its saturated gas (mixer + separator, validation/hysys/2026-11-18-R15). A
+# test reference only (D25). Part 1: the engine's units from HYSYS's own y and water molar mass 18.0151 (blocking,
+# 1e-4 relative). Parts 2 and 3: the engine's saturated y of dry gas a / s at HYSYS's T and P, rigorous and free
+# water, report-only (gas a against V048's 3 %, gas s until M4-7). HYSYS's dry gas is R13's (D102).
+R15_SOURCE = "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119)"
+R15_MW = 18.0151
+# state: (gas, T C, P kPa, y_H2O, WC mg/STD_m3, lb/MMSCF or None)
+R15_GAS = [("a", 22.3810000, 1000.0, 2.77732946e-3, 2116.09485, 131.855478),
+           ("a", 24.5587335, 7000.0, 5.97619560e-4, 455.336571, 28.3723678),
+           ("s", 22.3517764, 1000.0, 2.81942549e-3, 2148.16854, 133.854014),
+           ("s", 24.5273838, 7000.0, 6.82853556e-4, 520.277812, 32.4189059)]
+R15_AQ = [(0.999902291, 761842.670), (0.999529056, 761558.295), (0.998776535, 760984.936), (0.994421296, 757666.606)]
+
+
+def v049():
+    ys = [g[3] for g in R15_GAS] + [a[0] for a in R15_AQ]
+    checks = []
+    tol = {"rel": 1e-4}
+    why = "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    for i, g in enumerate(R15_GAS):
+        checks.append({"path": f"mg_per_sm3[{i}]", "expected": g[4], "tol": tol, "tier": "black-box", "blocking": True,
+                       "source": f"{R15_SOURCE}, SatGas state {i + 1}", "tolReason": why})
+        checks.append({"path": f"lb_per_mmscf[{i}]", "expected": g[5], "tol": tol, "tier": "black-box",
+                       "blocking": True, "source": f"{R15_SOURCE}, SatGas state {i + 1}", "tolReason": why})
+    for i, a in enumerate(R15_AQ):
+        checks.append({"path": f"mg_per_sm3[{4 + i}]", "expected": a[1], "tol": tol, "tier": "black-box",
+                       "blocking": True, "source": f"{R15_SOURCE}, aqueous phase state {i + 1}", "tolReason": why})
+    write("V049-hysys-water-content-units.json",
+          {"id": "V049", "part": "part 1, units",
+           "title": "Engine mg/Sm3 and lb/MMscf from HYSYS R15's own water mole fractions (wet-gas basis, water 18.0151) "
+                    "against HYSYS's water content",
+           "milestone": 4, "target": "flash.water_content_units", "input": {"mw": R15_MW, "y": ys}, "checks": checks})
+    why = "report-only (owner's task R15): V048's 3 % for gas a; gas s until M4-7 (CO2 / H2S k_ij)"
+    for gas in ("a", "s"):
+        keys = list(R13_DRY[gas]) + ["H2O"]
+        pts = [g for g in R15_GAS if g[0] == gas]
+        for mode in ("rigorous", "free_water"):
+            case = {"id": "V049", "part": f"part 2, gas {gas}, {mode}",
+                    "title": f"Saturated water mole fraction of R13 gas {gas} at HYSYS R15's T and P (mixer + separator "
+                             f"vapour) against HYSYS: PR with the database k_ij, {mode}",
+                    "milestone": 4, "target": "flash.water_content_sat",
+                    "input": {"components": [R13_NAMES[k] for k in keys], "waterHandling": mode,
+                              "dry": [R13_DRY[gas][k] for k in keys[:-1]] + [0.0],
+                              "points": [[g[1] + 273.15, g[2] * 1e3] for g in pts]},
+                    "checks": [{"path": f"y[{i}]", "expected": g[3], "tol": {"rel": 0.03}, "tier": "black-box",
+                                "blocking": False, "source": f"{R15_SOURCE}, SatGas {g[1]} C {g[2]:g} kPa",
+                                "tolReason": why} for i, g in enumerate(pts)]}
+            write(f"V049-hysys-water-content-r15-gas-{gas}-{mode.replace('_', '-')}.json", case)
+
+
 def write(name, case):
     with open(os.path.join(OUT, name), "w", encoding="utf-8", newline=chr(10)) as fh:
         json.dump(case, fh, indent=2)
@@ -252,3 +302,4 @@ if __name__ == "__main__":
     v030()
     v047()
     v048()
+    v049()

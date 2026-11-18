@@ -551,9 +551,9 @@ Rules for the port:
   - A liquid member with no number has an entry in the block's `reasons`: `noWater` (the stream has no water, or
     water is not a compound of the flowsheet) or `waterDewFailed` (refused or no root; the engine's text, and a
     warning on the stream).
-  - `waterContentBasis`: null, the engine default `"wet_gas"`, **provisional until the HYSYS R15 readout (D112)**,
-    marked `contentBasisProvisional: true` with a note; `"wet_gas"` or `"dry_gas"` named, not provisional; anything
-    else makes the solve `invalid`.
+  - `waterContentBasis`: null or `"wet_gas"` (the default, decided by the HYSYS R15 readout, D119: HYSYS's water
+    content is per standard volume of the wet gas); `"dry_gas"`; anything else makes the solve `invalid`.
+    `contentBasisProvisional` is always `false` since D119 (kept so the shape does not change).
 - Null options (D16): a null `volumeShift`, `liquidDensity`, `enthalpyBasis` or `waterHandling` means this engine's
   default: no volume shift, COSTALD, formation basis, the rigorous flash. The methods in force are listed in an info message of every solve.
 - Other simulators' files (D19): no vendor object model below `api`. Converters (HYSYS, PRO/II, UniSim, DWSIM) will

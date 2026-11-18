@@ -1226,10 +1226,12 @@ aqueous phase first appears from the vapour, or from vapour plus hydrocarbon liq
   - Ice is on the EOS liquid's basis: `f_ice = A f_ice,IAPWS`, with A constant so that ice equals the EOS liquid at
     273.16 K, 611.657 Pa; the IAPWS shape is kept below.
   - Dew points below 0 C carry the EOS's water P_sat error at 273.16 K (-2.98 %).
-  - The content basis is labelled (`ContentBasis`, default `WetGas`) until a HYSYS readout decides (R15, drafted).
+  - The content basis is labelled (`ContentBasis`, default `WetGas`). HYSYS R15 decided it (D119): HYSYS's water
+    content is per standard volume of the wet gas, constant to 1e-8 relative over eight points. Engine standards stay
+    exact (ISO 13443, 60 F); HYSYS's implied volumes are in D119.
   - Validation V047 (round trip, identity within 1e-6 K) and V048 (R13, report-only).
 - **In the contract (M4-11, D113):** the flowsheet keys `waterDew` (opt-in) and `waterContentBasis` (null = wet gas,
-  provisional until R15); each solved material stream's `waterDew` block (ARCHITECTURE 6).
+  decided by R15, D119); each solved material stream's `waterDew` block (ARCHITECTURE 6).
 
 Hydrates (van der Waals and Platteeuw [VP59], with the parameter set of Munck, Skjold-Jorgensen and Rasmussen
 [MSR88]; structure I and II): equal chemical potential of water in the hydrate and in the coexisting aqueous

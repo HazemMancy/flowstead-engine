@@ -1,0 +1,154 @@
+{
+  "id": "V049",
+  "part": "part 1, units",
+  "title": "Engine mg/Sm3 and lb/MMscf from HYSYS R15's own water mole fractions (wet-gas basis, water 18.0151) against HYSYS's water content",
+  "milestone": 4,
+  "target": "flash.water_content_units",
+  "input": {
+    "mw": 18.0151,
+    "y": [
+      0.00277732946,
+      0.00059761956,
+      0.00281942549,
+      0.000682853556,
+      0.999902291,
+      0.999529056,
+      0.998776535,
+      0.994421296
+    ]
+  },
+  "checks": [
+    {
+      "path": "mg_per_sm3[0]",
+      "expected": 2116.09485,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 1",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    },
+    {
+      "path": "lb_per_mmscf[0]",
+      "expected": 131.855478,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 1",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    },
+    {
+      "path": "mg_per_sm3[1]",
+      "expected": 455.336571,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 2",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    },
+    {
+      "path": "lb_per_mmscf[1]",
+      "expected": 28.3723678,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 2",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    },
+    {
+      "path": "mg_per_sm3[2]",
+      "expected": 2148.16854,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 3",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    },
+    {
+      "path": "lb_per_mmscf[2]",
+      "expected": 133.854014,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 3",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    },
+    {
+      "path": "mg_per_sm3[3]",
+      "expected": 520.277812,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 4",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    },
+    {
+      "path": "lb_per_mmscf[3]",
+      "expected": 32.4189059,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 4",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    },
+    {
+      "path": "mg_per_sm3[4]",
+      "expected": 761842.67,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), aqueous phase state 1",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    },
+    {
+      "path": "mg_per_sm3[5]",
+      "expected": 761558.295,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), aqueous phase state 2",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    },
+    {
+      "path": "mg_per_sm3[6]",
+      "expected": 760984.936,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), aqueous phase state 3",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    },
+    {
+      "path": "mg_per_sm3[7]",
+      "expected": 757666.606,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), aqueous phase state 4",
+      "tolReason": "owner's task R15: the engine's units within 1e-4 relative of HYSYS's (actual 1.7e-5 mg, 6e-5 lb)"
+    }
+  ]
+}

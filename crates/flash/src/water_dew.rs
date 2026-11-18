@@ -149,8 +149,8 @@ pub const STD_60F: StandardReference = StandardReference {
     p: 14.696 * 6_894.757_293_168_361,
 };
 
-/// Which gas the standard volume of a water content is of (owner's ruling D112: labelled; the default is the one
-/// that reproduces HYSYS, open until a HYSYS readout with the units filled in).
+/// Which gas the standard volume of a water content is of (owner's ruling D112: labelled; the default, the wet gas,
+/// is the one that reproduces HYSYS's water content, decided by the R15 readout, D119).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ContentBasis {
     /// Per standard volume of the saturated (wet) gas: `y` mol water per mol gas.

@@ -96,7 +96,7 @@ fn off_by_default() {
 }
 
 /// Every member names its basis, its references and its content basis; the default content basis is wet gas,
-/// marked provisional (D112, until R15). The specifications are mutual inverses through the contract: a stream at the
+/// decided by HYSYS R15 (D119), no longer provisional. The specifications are mutual inverses through the contract: a stream at the
 /// saturated content of (T, P) has its dew T at P equal to T and its dew P at T equal to P.
 #[test]
 fn block_and_round_trip() {
@@ -110,18 +110,18 @@ fn block_and_round_trip() {
     assert!(b.get("reasons").is_none(), "{b}");
     let c = &b["content"];
     assert_eq!(c["contentBasis"], "wet_gas");
-    assert_eq!(c["contentBasisProvisional"], true);
+    assert_eq!(c["contentBasisProvisional"], false);
     assert_eq!(c["mgReference"]["name"], "15 C, 101.325 kPa (ISO 13443)");
     assert_eq!(c["mgReference"]["temperature"], 288.15);
     assert_eq!(c["mgReference"]["pressure"], 101_325.0);
     assert_eq!(c["lbReference"]["name"], "60 F, 14.696 psia");
     let n = notes(c);
     assert!(n.iter().any(|s| s.contains("wet (saturated) gas")), "{n:?}");
-    assert!(n.iter().any(|s| s.contains("provisional until HYSYS R15")), "{n:?}");
+    assert!(!n.iter().any(|s| s.contains("provisional")), "{n:?}");
     assert!(
         messages(&r)
             .iter()
-            .any(|m| m.contains("water dew point and water content") && m.contains("provisional")),
+            .any(|m| m.contains("water dew point and water content") && !m.contains("provisional")),
         "{r}"
     );
     // The dew T of this stream is at its own P; its dew P at its own T.
