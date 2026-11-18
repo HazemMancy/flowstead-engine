@@ -1300,6 +1300,14 @@ with gas fugacities `f_j` from the EOS and water activity `a_w` from the dissolv
   - R13 Part 3 (HYSYS): black-box, test reference only.
   - **Limit:** no independent hydrate data yet (every Deaton and Frost point overlaps [MSR88]'s fit). The natural
     gases A to L and Hammerschmidt 1934 are not yet in a digest.
+- **As built (M4-4, D122):** `hydrate_t`, `hydrate_p` in `crates/flash/src/hydrate.rs`.
+  - The water side is the feed's dry gas saturated with water at (T, P) (free water present, as HYSYS), by the water
+    content's solve; rigorous `ln a_w = ln(f_w^gas / f_w^pure liquid)`, free water `a_w = 1`, below 0 C saturated
+    against ice with `ln a_w = 0`. The undersaturated-gas hydrate point is an open item.
+  - Search ranges 200 to 320 K, 1 kPa to 100 MPa (D122); scanned up from the low end, first crossing, then Brent.
+  - At 0 C, stable against ice but not against liquid water: 0 C with a note (the quadruple point).
+  - The sH former list stays provisional (Sloan and Koh 2008 to be cited, D122). The wording is provisional until
+    hydrates enter the contract. A note outside [MSR88]'s fitted data range waits for its Table 5 ranges.
 
 ---
 

@@ -48,7 +48,7 @@ const USE_RIGOROUS: &str = "use the rigorous flash (WaterHandling::Rigorous)";
 
 /// The hydrophilic set of D93, by database name: the aqueous phase is not pure with any of them. Ethylene, diethylene
 /// and triethylene glycol and diethanolamine are listed now so that they are refused when they enter the database.
-const HYDROPHILIC: &[&str] = &[
+pub(crate) const HYDROPHILIC: &[&str] = &[
     "Methanol",
     "Ethanol",
     "Propylene glycol",

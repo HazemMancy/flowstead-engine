@@ -1,0 +1,90 @@
+{
+  "id": "V044",
+  "part": "R13 part 3, gas a",
+  "title": "Hydrate formation T of R13 gas a (water-saturated) at 1, 3, 7, 10 MPa against HYSYS: [MSR88] with PR, rigorous; dt = engine - HYSYS (K), report-only, no tolerance (D122); HYSYS uses Ng-Robinson, the engine [MSR88]",
+  "milestone": 4,
+  "target": "flash.hydrate_t",
+  "input": {
+    "components": [
+      "Nitrogen",
+      "Carbon dioxide",
+      "Methane",
+      "Ethane",
+      "Propane",
+      "Water"
+    ],
+    "waterHandling": "rigorous",
+    "dry": [
+      0.01,
+      0.02,
+      0.88,
+      0.06,
+      0.03,
+      0.0
+    ],
+    "points": [
+      [
+        1000000.0,
+        274.2024460181992
+      ],
+      [
+        3000000.0,
+        283.14487844406455
+      ],
+      [
+        7000000.0,
+        289.20395869871345
+      ],
+      [
+        10000000.0,
+        291.2104136896989
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "structure[0]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-3-a-1000kPa",
+      "tolReason": "report-only (D25, D122): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[1]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-3-a-3000kPa",
+      "tolReason": "report-only (D25, D122): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[2]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-3-a-7000kPa",
+      "tolReason": "report-only (D25, D122): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[3]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-3-a-10000kPa",
+      "tolReason": "report-only (D25, D122): HYSYS reports Type II"
+    }
+  ]
+}

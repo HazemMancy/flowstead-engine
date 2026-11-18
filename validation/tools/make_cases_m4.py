@@ -14,6 +14,8 @@ V030 (task M4-1): the three-phase separator of benchmark 04.
 
 V047, V048 (task M4-3, D111): the water dew-T round trip over the V042 points; HYSYS R13 parts 1 and 2.
 
+V044 (task M4-4; D97, D98): hydrate formation against Deaton and Frost 1946 and HYSYS R13 Part 3.
+
 Run from the repository root: python3 -I validation/tools/make_cases_m4.py
 """
 import csv
@@ -300,6 +302,133 @@ def v049():
             write(f"V049-hysys-water-content-r15-gas-{gas}-{mode.replace('_', '-')}.json", case)
 
 
+# V044 (task M4-4; THERMO-DESIGN 9 "Hydrate design", D97, D98). Deaton and Frost 1946 (the owner's transcription,
+# validation/literature/hydrate/deaton_frost_1946.csv). Blocking (D98, fixed before any engine run): the hydrate-pressure
+# AAD of methane, ethane and propane, liquid-water and ice branches, each within 2.0 percentage points of the owner
+# session's [MSR88] result (HYDRATE-NOTES.md, munck_check.py). Methane and propane pure, as in the session; ethane at its
+# Table 1 composition, against the session's method rerun at that composition (owner's ruling, D122:
+# validation/reference/hydrate_ethane_reference.py, SRK; the D98 tolerance stays). Free-water mode for the pure gases
+# (the session neglected hydrocarbon solubility, ln a_w = 0), CO2 rigorous; the mode is named in each point (D122). The 4 Table 5 propane
+# rows above 32 F (second, unanalysed cylinder) are reported apart. CO2 and the methane binaries are reported, not judged.
+# A consistency check, not independent validation: [MSR88] fitted data that include Deaton and Frost.
+DF = os.path.join(ROOT, "validation", "literature", "hydrate", "deaton_frost_1946.csv")
+DF_SOURCE = "owner session, digest 2026-11-16 v5 (hydrate/HYDRATE-NOTES.md, munck_check.py), D98"
+DF_SOURCE_ETHANE = ("the owner session's method rerun at 97.1 % ethane, SRK (validation/reference/"
+                    "hydrate_ethane_reference.py; owner's ruling D122)")
+DF_REASON = ("D98: within 2.0 percentage points of the owner session's [MSR88] AAD (the gas-fugacity-model effect), "
+             "fixed before any engine run")
+# system -> (components, dry, owner AAD % liquid, ice)
+DF_PURE = {
+    "methane": (["Methane", "Water"], [1.0, 0.0], 2.3, 3.7),
+    "ethane": (["Methane", "Ethane", "Propane", "Water"], [0.008, 0.971, 0.021, 0.0], 4.29, 5.25),
+    "propane": (["Propane", "Water"], [1.0, 0.0], 1.3, 5.0),
+}
+DF_BINARY = {"methane-ethane": "Ethane", "methane-propane": "Propane", "methane-isobutane": "Isobutane",
+             "methane-n-butane": "N-butane"}
+IDENT = "THERMO-DESIGN 9 (hydrate design, validation), D97, D98"
+
+
+def df_point(r, mode, dry=None):
+    t = float(r["T_K"])
+    # The data's water label agrees with the engine's reference (ice below 273.15 K).
+    assert (r["water"] == "ice") == (t < 273.15), r
+    pt = {"t": t, "p": float(r["P_kPa"]) * 1e3, "waterHandling": mode}
+    if dry is not None:
+        pt["dry"] = dry
+    return pt
+
+
+def identity_checks(n):
+    return [{"path": "solved", "expected": float(n), "tol": {"abs": 0.0}, "tier": "identity", "blocking": True,
+             "source": IDENT, "tolReason": "a count: every point has a formation pressure"},
+            {"path": "residual_max", "expected": 0.0, "tol": {"abs": 1e-9}, "tier": "identity", "blocking": True,
+             "source": IDENT, "tolReason": "THERMO-DESIGN 9: mu_w^beta = mu_w^H at every result, 1e-9 in RT"}]
+
+
+def v044():
+    rows = list(csv.DictReader(open(DF, encoding="utf-8")))
+    for system, (comps, dry, aad_l, aad_i) in DF_PURE.items():
+        sel = [r for r in rows if r["system"] == system]
+        main = [r for r in sel if not ("second propane" in r["note"] and r["water"] == "liquid")]
+        pts = [df_point(r, "free_water") for r in main]
+        checks = identity_checks(len(pts))
+        src = DF_SOURCE_ETHANE if system == "ethane" else DF_SOURCE
+        for ref, aad in (("liquid", aad_l), ("ice", aad_i)):
+            checks.append({"path": f"aad_{ref}", "expected": aad, "tol": {"abs": 2.0}, "tier": "accuracy",
+                           "blocking": True, "source": src, "tolReason": DF_REASON})
+        write(f"V044-hydrate-deaton-frost-{system}.json",
+              {"id": "V044", "part": f"Deaton and Frost, {system}",
+               "title": f"Hydrate formation pressure of {system} against Deaton and Frost 1946 (Tables 2 and 5, "
+                        f"{len(pts)} points): [MSR88] with PR fugacities, free water",
+               "milestone": 4, "target": "flash.hydrate_p",
+               "input": {"components": comps, "dry": dry, "points": pts},
+               "checks": checks})
+        flagged = [r for r in sel if r not in main]
+        if flagged:
+            pts = [df_point(r, "free_water") for r in flagged]
+            write(f"V044-hydrate-deaton-frost-{system}-flagged.json",
+                  {"id": "V044", "part": f"Deaton and Frost, {system}, flagged rows",
+                   "title": f"Hydrate formation pressure of {system}: the {len(pts)} Table 5 rows above 32 F (second, "
+                            "unanalysed cylinder, flagged; reported, not judged)",
+                   "milestone": 4, "target": "flash.hydrate_p",
+                   "input": {"components": comps, "dry": dry, "points": pts},
+                   "checks": identity_checks(len(pts))})
+    sel = [r for r in rows if r["system"] == "carbon dioxide"]
+    write("V044-hydrate-deaton-frost-carbon-dioxide.json",
+          {"id": "V044", "part": "Deaton and Frost, carbon dioxide",
+           "title": f"Hydrate formation pressure of carbon dioxide against Deaton and Frost 1946 (Table 2, {len(sel)} "
+                    "points): reported, not judged (D98); rigorous, CO2 dissolves",
+           "milestone": 4, "target": "flash.hydrate_p",
+           "input": {"components": ["Carbon dioxide", "Water"], "dry": [1.0, 0.0],
+                     "points": [df_point(r, "rigorous") for r in sel]},
+           "checks": identity_checks(len(sel))})
+    for system, other in DF_BINARY.items():
+        sel = [r for r in rows if r["system"] == system]
+        pts = []
+        for r in sel:
+            x = float(r["composition"].split("%")[0].split()[-1]) / 100.0
+            pts.append(df_point(r, "free_water", [1.0 - x, x, 0.0]))
+        write(f"V044-hydrate-deaton-frost-{system}.json",
+              {"id": "V044", "part": f"Deaton and Frost, {system}",
+               "title": f"Hydrate formation pressure of {system} against Deaton and Frost 1946 (Table 2, {len(pts)} "
+                        "points): reported, not judged (D98); free water",
+               "milestone": 4, "target": "flash.hydrate_p",
+               "input": {"components": ["Methane", other, "Water"], "points": pts},
+               "checks": identity_checks(len(pts))})
+    write("V044-hydrate-branch-identity.json",
+          {"id": "V044", "part": "branch identity",
+           "title": "[MSR88] liquid and ice references at 0 C differ by the volume term alone (D98: dmu0(ice) = "
+                    "dmu0(liq)); the footnote's dmu0(ice) = 0 fails it",
+           "milestone": 4, "target": "flash.hydrate_branch",
+           "input": {"p": [0.0, 1e6, 3e6, 1e7, 3e7]},
+           "checks": [{"path": "step_max", "expected": 0.0, "tol": {"abs": 1e-12}, "tier": "identity",
+                       "blocking": True, "source": IDENT, "tolReason": "rounding of the reference terms (order 1)"}]})
+    # R13 Part 3: HYSYS's hydrate formation T (Ng-Robinson, "Type II"). Report-only with no tolerance (owner's ruling,
+    # D122): engine - HYSYS in K per point (`dt[i]`, printed); only HYSYS's structure is checked, report-only.
+    r13 = list(csv.DictReader(open(R13, encoding="utf-8")))
+    for gas in ("a", "s"):
+        keys = list(R13_DRY[gas]) + ["H2O"]
+        pts, checks = [], []
+        for r in r13:
+            if r["part"] != "R13-3" or r["gas"] != gas:
+                continue
+            if r["read_this"] == "hydrate formation temperature":
+                pts.append([float(r["P_kPa_given"]) * 1e3, float(r["value_8_sig_figs"]) + 273.15])
+            elif r["read_this"] == "hydrate type (sI or sII)":
+                assert r["value_8_sig_figs"] == "Type II", r
+                checks.append({"path": f"structure[{len(pts) - 1}]", "expected": 2.0, "tol": {"abs": 0.0},
+                               "tier": "black-box", "blocking": False, "source": f"{R13_SOURCE}, {r['case']}",
+                               "tolReason": "report-only (D25, D122): HYSYS reports Type II"})
+        write(f"V044-hysys-r13-hydrate-gas-{gas}.json",
+              {"id": "V044", "part": f"R13 part 3, gas {gas}",
+               "title": f"Hydrate formation T of R13 gas {gas} (water-saturated) at 1, 3, 7, 10 MPa against HYSYS: "
+                        "[MSR88] with PR, rigorous; dt = engine - HYSYS (K), report-only, no tolerance (D122); HYSYS "
+                        "uses Ng-Robinson, the engine [MSR88]",
+               "milestone": 4, "target": "flash.hydrate_t",
+               "input": {"components": [R13_NAMES[k] for k in keys], "waterHandling": "rigorous",
+                         "dry": [R13_DRY[gas][k] for k in keys[:-1]] + [0.0], "points": pts},
+               "checks": checks})
+
 def write(name, case):
     with open(os.path.join(OUT, name), "w", encoding="utf-8", newline=chr(10)) as fh:
         json.dump(case, fh, indent=2)
@@ -314,3 +443,4 @@ if __name__ == "__main__":
     v047()
     v048()
     v049()
+    v044()

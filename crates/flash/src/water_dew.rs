@@ -1045,6 +1045,53 @@ pub fn water_content(
     Ok(WaterContentResult { liquid, ice })
 }
 
+/// The gas of dry composition `dry` saturated with water at `(t, p)` against `basis` (liquid water or ice), for the
+/// hydrate model (task M4-4): its wet composition, the water component's index, and the notes of the solve (the
+/// stable-side flash's notes among them). The same solve as [`water_content`].
+pub(crate) fn saturated_feed(
+    pkg: &CubicPackage,
+    t: f64,
+    p: f64,
+    dry: &[f64],
+    handling: WaterHandling,
+    basis: DewBasis,
+    opts: &WaterDewOptions,
+) -> Result<(Vec<f64>, usize, Vec<String>), FlashError> {
+    let c = context(pkg, dry, handling, opts)?;
+    let mut d = dry.to_vec();
+    d[c.w] = 0.0;
+    let s: f64 = d.iter().sum();
+    if !(s > 0.0 && d.iter().all(|v| v.is_finite() && *v >= 0.0)) {
+        return Err(FlashError::InvalidInput {
+            what: "dry gas: sum of the non-water mole fractions",
+            value: s,
+        });
+    }
+    let wet = |y: f64| -> Vec<f64> {
+        let mut z: Vec<f64> = d.iter().map(|v| v / s * (1.0 - y)).collect();
+        z[c.w] = y;
+        z
+    };
+    let y0 = c.psat(t).map_or(1e-3, |ps| (ps / p).min(0.4));
+    let range = (math::ln(opts.y_min), math::ln(AQUEOUS));
+    let what = match basis {
+        DewBasis::Liquid => "saturated water content",
+        DewBasis::Ice => "saturated water content against ice",
+    };
+    let (ly, notes) = c.solve(
+        basis,
+        |ly: f64| (t, p, wet(math::exp(ly))),
+        math::ln(y0),
+        0.1,
+        range,
+        false,
+        opts.ln_tol,
+        STABLE_DLN,
+        what,
+    )?;
+    Ok((wet(math::exp(ly)), c.w, notes))
+}
+
 /// mg of water per standard m3 of gas for `y` mol water per mol gas, `mw` in g/mol, `V_std = R T_ref / P_ref`.
 pub fn mg_per_sm3(y: f64, mw: f64, r: StandardReference) -> f64 {
     y * mw * 1e3 / (R_GAS * r.t / r.p)

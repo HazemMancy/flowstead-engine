@@ -1,0 +1,138 @@
+{
+  "id": "V044",
+  "part": "Deaton and Frost, carbon dioxide",
+  "title": "Hydrate formation pressure of carbon dioxide against Deaton and Frost 1946 (Table 2, 19 points): reported, not judged (D98); rigorous, CO2 dissolves",
+  "milestone": 4,
+  "target": "flash.hydrate_p",
+  "input": {
+    "components": [
+      "Carbon dioxide",
+      "Water"
+    ],
+    "dry": [
+      1.0,
+      0.0
+    ],
+    "points": [
+      {
+        "t": 273.7056,
+        "p": 1323790.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 273.7056,
+        "p": 1323790.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 274.2611,
+        "p": 1392740.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 274.2611,
+        "p": 1420320.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 274.2611,
+        "p": 1420320.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 275.3722,
+        "p": 1613370.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 276.4833,
+        "p": 1847790.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 277.5944,
+        "p": 2075320.0000000002,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 277.5944,
+        "p": 2082219.9999999998,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 277.5944,
+        "p": 2102900.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 278.7056,
+        "p": 2426950.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 278.7056,
+        "p": 2413170.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 279.8167,
+        "p": 2757900.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 279.8167,
+        "p": 2785480.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 280.9278,
+        "p": 3212960.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 281.4833,
+        "p": 3530120.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 281.8722,
+        "p": 3709380.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 282.5944,
+        "p": 4129960.0,
+        "waterHandling": "rigorous"
+      },
+      {
+        "t": 282.8722,
+        "p": 4323010.0,
+        "waterHandling": "rigorous"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "solved",
+      "expected": 19.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "a count: every point has a formation pressure"
+    },
+    {
+      "path": "residual_max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "THERMO-DESIGN 9: mu_w^beta = mu_w^H at every result, 1e-9 in RT"
+    }
+  ]
+}

@@ -575,6 +575,24 @@ Chapoy mean deviation within 0.05 (printed to one decimal); every point solved.
 *M4-0 (D96), 2026-11-16:* passes. Mohammadi methane AAD 1.73 %, bias -1.12 %; ethane 3.73 %, -3.27 %; Chapoy near
 1 MPa mean -4.35 %.
 
+**V044. Hydrate formation, sI and sII, [MSR88]** (M4-4, D97, D98, D122; THERMO-DESIGN 9 "Hydrate design"). A
+consistency check, not independent validation: [MSR88] fitted data that include Deaton and Frost. PR with the database
+k_ij; the water mode named in each point (D122). Case files from `validation/tools/make_cases_m4.py` (`v044`).
+- **Blocking (D98, fixed before any engine run):** the hydrate-pressure AAD against Deaton and Frost 1946
+  (`validation/literature/hydrate/deaton_frost_1946.csv`), liquid-water and ice branches, each within 2.0 percentage
+  points of the owner session's [MSR88] result. Methane and propane pure, free water (as the session); ethane at
+  97.1 % (CH4 0.8, C3H8 2.1), free water, against the session's method rerun at that composition (owner's ruling,
+  D122; `validation/reference/hydrate_ethane_reference.py`, SRK: 4.29 %, 5.25 %).
+- **Identities (blocking):** every point solves; |r| <= 1e-9 in RT at every result; at 0 C the liquid and ice references
+  differ by the volume term alone (1e-12), which the footnote's dmu0(ice) = 0 fails.
+- **Reported, not judged:** CO2 (rigorous), the methane binaries (free water), the 6 flagged propane rows of Table 5.
+- **R13 Part 3** (HYSYS, Ng-Robinson): report-only, no tolerance (D122): `dt[i]` = engine - HYSYS in K; HYSYS's
+  structure (Type II) checked report-only.
+*D122, 2026-11-18:* passes. AAD (reference): methane 3.45 % (2.3), 5.12 % (3.7); ethane 5.19 % (4.29), 5.75 % (5.25);
+propane 1.47 % (1.3), 4.54 % (5.0). Worst |r| 3.3e-14; branch step 5.8e-17. CO2 18.0 % (bias -18.0 %: PR dissolves
+almost no CO2, M4-7); binaries: ethane 2.95 %, propane 7.47 %, isobutane 11.35 %, n-butane 2.57 %. R13 engine -
+HYSYS: gas a +1.47 to +2.35 K, gas s -0.01 to +1.25 K, all sII.
+
 **V045. HYSYS's water alpha switch** (D104; blocking since D106). Tier: black-box, blocking (owner's ruling, D106):
 |engine - HYSYS| <= 1.0 kJ/kgmole at every point, and max(delta) - min(delta) <= 0.3 kJ/kgmole (`h_delta_span`). Pure water at 20,000 kPa, liquid, 194
 temperatures from 267 to 287 C (R12; R12b, 0.1 K steps from 275 to 285 C; R12c, 0.01 K steps from 277 to 278 C).

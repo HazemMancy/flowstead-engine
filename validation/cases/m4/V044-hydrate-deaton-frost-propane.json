@@ -1,0 +1,130 @@
+{
+  "id": "V044",
+  "part": "Deaton and Frost, propane",
+  "title": "Hydrate formation pressure of propane against Deaton and Frost 1946 (Tables 2 and 5, 13 points): [MSR88] with PR fugacities, free water",
+  "milestone": 4,
+  "target": "flash.hydrate_p",
+  "input": {
+    "components": [
+      "Propane",
+      "Water"
+    ],
+    "dry": [
+      1.0,
+      0.0
+    ],
+    "points": [
+      {
+        "t": 273.7056,
+        "p": 182710.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 273.7056,
+        "p": 182710.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 274.8167,
+        "p": 232350.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 275.3722,
+        "p": 269590.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 275.9278,
+        "p": 300610.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 277.0389,
+        "p": 386110.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 261.2056,
+        "p": 99770.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 264.15,
+        "p": 115280.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 267.4278,
+        "p": 131760.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 267.5944,
+        "p": 134650.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 269.8167,
+        "p": 148790.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 272.2611,
+        "p": 166650.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 272.8722,
+        "p": 171820.0,
+        "waterHandling": "free_water"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "solved",
+      "expected": 13.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "a count: every point has a formation pressure"
+    },
+    {
+      "path": "residual_max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "THERMO-DESIGN 9: mu_w^beta = mu_w^H at every result, 1e-9 in RT"
+    },
+    {
+      "path": "aad_liquid",
+      "expected": 1.3,
+      "tol": {
+        "abs": 2.0
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "owner session, digest 2026-11-16 v5 (hydrate/HYDRATE-NOTES.md, munck_check.py), D98",
+      "tolReason": "D98: within 2.0 percentage points of the owner session's [MSR88] AAD (the gas-fugacity-model effect), fixed before any engine run"
+    },
+    {
+      "path": "aad_ice",
+      "expected": 5.0,
+      "tol": {
+        "abs": 2.0
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "owner session, digest 2026-11-16 v5 (hydrate/HYDRATE-NOTES.md, munck_check.py), D98",
+      "tolReason": "D98: within 2.0 percentage points of the owner session's [MSR88] AAD (the gas-fugacity-model effect), fixed before any engine run"
+    }
+  ]
+}

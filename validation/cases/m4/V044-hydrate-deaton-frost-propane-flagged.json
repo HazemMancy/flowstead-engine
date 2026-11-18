@@ -1,0 +1,73 @@
+{
+  "id": "V044",
+  "part": "Deaton and Frost, propane, flagged rows",
+  "title": "Hydrate formation pressure of propane: the 6 Table 5 rows above 32 F (second, unanalysed cylinder, flagged; reported, not judged)",
+  "milestone": 4,
+  "target": "flash.hydrate_p",
+  "input": {
+    "components": [
+      "Propane",
+      "Water"
+    ],
+    "dry": [
+      1.0,
+      0.0
+    ],
+    "points": [
+      {
+        "t": 273.3722,
+        "p": 181190.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 273.5944,
+        "p": 191950.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 273.7611,
+        "p": 192850.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 273.8722,
+        "p": 204910.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 275.5389,
+        "p": 291100.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 276.9278,
+        "p": 401550.0,
+        "waterHandling": "free_water"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "solved",
+      "expected": 6.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "a count: every point has a formation pressure"
+    },
+    {
+      "path": "residual_max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "THERMO-DESIGN 9: mu_w^beta = mu_w^H at every result, 1e-9 in RT"
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "id": "V044",
+  "part": "Deaton and Frost, ethane",
+  "title": "Hydrate formation pressure of ethane against Deaton and Frost 1946 (Tables 2 and 5, 24 points): [MSR88] with PR fugacities, free water",
+  "milestone": 4,
+  "target": "flash.hydrate_p",
+  "input": {
+    "components": [
+      "Methane",
+      "Ethane",
+      "Propane",
+      "Water"
+    ],
+    "dry": [
+      0.008,
+      0.971,
+      0.021,
+      0.0
+    ],
+    "points": [
+      {
+        "t": 273.7056,
+        "p": 510210.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 273.7056,
+        "p": 503320.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 274.8167,
+        "p": 579160.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 275.9278,
+        "p": 661900.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 277.5944,
+        "p": 813580.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 278.7056,
+        "p": 930790.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 278.7056,
+        "p": 930790.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 279.2611,
+        "p": 1006630.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 279.8167,
+        "p": 1082480.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 280.3722,
+        "p": 1165210.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 280.3722,
+        "p": 1165210.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 280.9278,
+        "p": 1254850.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 281.4833,
+        "p": 1344480.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 282.0389,
+        "p": 1447900.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 282.5944,
+        "p": 1558220.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 283.15,
+        "p": 1689220.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 284.2611,
+        "p": 1985690.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 285.3722,
+        "p": 2302850.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 285.3722,
+        "p": 2309740.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 286.4833,
+        "p": 2730320.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 263.5389,
+        "p": 313020.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 266.4833,
+        "p": 357150.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 269.2611,
+        "p": 404720.0,
+        "waterHandling": "free_water"
+      },
+      {
+        "t": 272.0389,
+        "p": 457120.0,
+        "waterHandling": "free_water"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "solved",
+      "expected": 24.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "a count: every point has a formation pressure"
+    },
+    {
+      "path": "residual_max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "THERMO-DESIGN 9: mu_w^beta = mu_w^H at every result, 1e-9 in RT"
+    },
+    {
+      "path": "aad_liquid",
+      "expected": 4.29,
+      "tol": {
+        "abs": 2.0
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "the owner session's method rerun at 97.1 % ethane, SRK (validation/reference/hydrate_ethane_reference.py; owner's ruling D122)",
+      "tolReason": "D98: within 2.0 percentage points of the owner session's [MSR88] AAD (the gas-fugacity-model effect), fixed before any engine run"
+    },
+    {
+      "path": "aad_ice",
+      "expected": 5.25,
+      "tol": {
+        "abs": 2.0
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "the owner session's method rerun at 97.1 % ethane, SRK (validation/reference/hydrate_ethane_reference.py; owner's ruling D122)",
+      "tolReason": "D98: within 2.0 percentage points of the owner session's [MSR88] AAD (the gas-fugacity-model effect), fixed before any engine run"
+    }
+  ]
+}
