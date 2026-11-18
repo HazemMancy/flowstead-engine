@@ -19,7 +19,9 @@
 //! constant T and V vanishes (solved for T at each volume), and so does the cubic form along its eigenvector
 //! (solved for the volume).
 
+use crate::multiphase::multiphase_trials;
 use crate::saturation::wilson_start;
+use crate::stability::{StabilityOptions, StabilityVerdict, stability};
 use crate::{Fixed, FlashError};
 use fs_numerics::{DenseMatrix, RootTol, brent, lu_solve, math};
 use fs_thermo::{CubicEos, RootChoice, ThermoModel};
@@ -39,6 +41,11 @@ pub struct EnvelopeOptions {
     pub max_newton: u32,
     /// First step, in ln P.
     pub first_step: f64,
+    /// Most fluid phases (THERMO-DESIGN 9): with 3 or more every converged point gets the three-phase check of
+    /// THERMO-DESIGN 10 (M4-3, D111).
+    pub max_phases: usize,
+    /// Options of that check's stability test.
+    pub stability: StabilityOptions,
 }
 
 impl Default for EnvelopeOptions {
@@ -51,6 +58,8 @@ impl Default for EnvelopeOptions {
             tol: 1e-10,
             max_newton: 10,
             first_step: 0.05,
+            max_phases: 3,
+            stability: StabilityOptions::default(),
         }
     }
 }
@@ -93,6 +102,8 @@ pub struct Envelope {
     pub complete: bool,
     /// Every stop reason and every event (step 9).
     pub notes: Vec<String>,
+    /// Points where a third phase is more stable (THERMO-DESIGN 10; empty when `max_phases < 3`).
+    pub three_phase: Vec<ThreePhaseFlag>,
 }
 
 const LN_K_CRIT: f64 = 0.01;
@@ -436,6 +447,7 @@ pub fn phase_envelope(
         cricondentherm: None,
         complete,
         notes,
+        three_phase: Vec::new(),
     };
     // The refined extrema are inserted into the points, so that T and P are monotonic between neighbours (a
     // crossing of a given T or P is then never hidden inside one segment).
@@ -461,6 +473,12 @@ pub fn phase_envelope(
             None => env.notes.push(format!(
                 "{what}: no interior maximum along the traced line, or its refinement failed"
             )),
+        }
+    }
+    if o.max_phases >= 3 {
+        env.three_phase = three_phase_check(model, &z, &env, &o.stability);
+        if let Some(n) = three_phase_note(&env) {
+            env.notes.push(n);
         }
     }
     Ok(env)
@@ -785,4 +803,110 @@ pub fn critical_points(eos: &CubicEos, z: &[f64]) -> Result<Vec<TpPoint>, FlashE
     }
     out.sort_by(|a, b| a.t.total_cmp(&b.t));
     Ok(out)
+}
+
+/// A two-phase envelope point at which a third phase is more stable (THERMO-DESIGN 10, task M4-3, D111): there the
+/// two-phase envelope is not the true phase boundary.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ThreePhaseFlag {
+    /// Index in `Envelope::points`.
+    pub index: usize,
+    /// K, Pa.
+    pub t: f64,
+    pub p: f64,
+    /// The most negative tangent plane distance of the bulk phase (below [`BOUNDARY_TM`]); NaN when the stability
+    /// test of the point failed.
+    pub tm: f64,
+    /// Composition of the incipient third phase, normalised (empty when the test failed).
+    pub w: Vec<f64>,
+}
+
+/// A converged saturation point is on the boundary when its bulk phase is stable or has `|tm|` below this
+/// (THERMO-DESIGN 8, "Every converged saturation point is verified"; the same rule for envelope points).
+pub const BOUNDARY_TM: f64 = 1e-7;
+
+/// The three-phase check of one envelope point (THERMO-DESIGN 10): the stability test of the bulk phase (`y` for
+/// `beta >= 0.5`, else `x`) with the standard trials and the multiphase trials of M4-1 (pure-component trials, the
+/// other phase, `z K^(+-1/3)`). The incipient phase lies on the tangent plane (`tm` about 0), so a trial with `tm`
+/// below `-BOUNDARY_TM` is a third phase.
+fn three_phase_point(
+    model: &dyn ThermoModel,
+    z: &[f64],
+    beta: f64,
+    index: usize,
+    pt: &EnvelopePoint,
+    o: &StabilityOptions,
+) -> Option<ThreePhaseFlag> {
+    let present: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
+    let (bulk, other) = if beta >= 0.5 { (&pt.y, &pt.x) } else { (&pt.x, &pt.y) };
+    let opts = StabilityOptions {
+        extra_trials: multiphase_trials(model, z, &present, &[bulk.clone(), other.clone()]),
+        ..o.clone()
+    };
+    let flag = |tm: f64, w: Vec<f64>| ThreePhaseFlag {
+        index,
+        t: pt.t,
+        p: pt.p,
+        tm,
+        w,
+    };
+    let a = match stability(model, pt.t, pt.p, bulk, &opts) {
+        Ok(a) => a,
+        Err(_) => return Some(flag(f64::NAN, Vec::new())),
+    };
+    let StabilityVerdict::Unstable { trials } = a.verdict else {
+        return None;
+    };
+    // Most negative first.
+    let tr = trials.into_iter().next()?;
+    if tr.tm >= -BOUNDARY_TM {
+        return None;
+    }
+    let s: f64 = tr.w.iter().sum();
+    Some(flag(tr.tm, tr.w.iter().map(|v| v / s).collect()))
+}
+
+/// The three-phase check of every point of `env` (THERMO-DESIGN 10; run by [`phase_envelope`] when
+/// `EnvelopeOptions::max_phases >= 3`), for the feed `z` of the envelope.
+pub fn three_phase_check(
+    model: &dyn ThermoModel,
+    z: &[f64],
+    env: &Envelope,
+    o: &StabilityOptions,
+) -> Vec<ThreePhaseFlag> {
+    let sum: f64 = z.iter().sum();
+    let z: Vec<f64> = z.iter().map(|v| v / sum).collect();
+    env.points
+        .iter()
+        .enumerate()
+        .filter_map(|(k, pt)| three_phase_point(model, &z, env.beta, k, pt, o))
+        .collect()
+}
+
+/// The note of a three-phase check that found points off the true boundary.
+fn three_phase_note(env: &Envelope) -> Option<String> {
+    let failed = env.three_phase.iter().filter(|f| f.tm.is_nan()).count();
+    let off: Vec<&ThreePhaseFlag> = env.three_phase.iter().filter(|f| !f.tm.is_nan()).collect();
+    let mut parts = Vec::new();
+    if !off.is_empty() {
+        let (t0, t1) = off
+            .iter()
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), f| (a.min(f.t), b.max(f.t)));
+        let (p0, p1) = off
+            .iter()
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), f| (a.min(f.p), b.max(f.p)));
+        parts.push(format!(
+            "three-phase check: the two-phase envelope is not the true boundary at {} of {} points ({t0:.2} to \
+             {t1:.2} K, {p0:.4e} to {p1:.4e} Pa): a third phase is more stable there (three-phase envelopes are \
+             later work)",
+            off.len(),
+            env.points.len()
+        ));
+    }
+    if failed > 0 {
+        parts.push(format!(
+            "three-phase check: the stability test failed at {failed} points"
+        ));
+    }
+    (!parts.is_empty()).then(|| parts.join("; "))
 }
