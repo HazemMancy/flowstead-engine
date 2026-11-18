@@ -110,7 +110,7 @@ fn block_and_round_trip() {
     assert!(b.get("reasons").is_none(), "{b}");
     let c = &b["content"];
     assert_eq!(c["contentBasis"], "wet_gas");
-    assert_eq!(c["contentBasisProvisional"], false);
+    assert!(c.get("contentBasisProvisional").is_none(), "{c}");
     assert_eq!(c["mgReference"]["name"], "15 C, 101.325 kPa (ISO 13443)");
     assert_eq!(c["mgReference"]["temperature"], 288.15);
     assert_eq!(c["mgReference"]["pressure"], 101_325.0);
@@ -147,12 +147,10 @@ fn content_basis_key() {
     let wet = solve(&fs)["objects"]["feed"]["waterDew"]["content"].clone();
     fs["waterContentBasis"] = json!("wet_gas");
     let named = solve(&fs)["objects"]["feed"]["waterDew"]["content"].clone();
-    assert_eq!(named["contentBasisProvisional"], false);
     assert_eq!(named["mgPerSm3"], wet["mgPerSm3"]);
     fs["waterContentBasis"] = json!("dry_gas");
     let dry = solve(&fs)["objects"]["feed"]["waterDew"]["content"].clone();
     assert_eq!(dry["contentBasis"], "dry_gas");
-    assert_eq!(dry["contentBasisProvisional"], false);
     let y = wet["moleFraction"].as_f64().unwrap();
     assert_eq!(dry["moleFraction"], wet["moleFraction"]);
     for k in ["mgPerSm3", "lbPerMmscf"] {

@@ -235,8 +235,6 @@ pub struct WaterContent {
     pub basis: DewBasis,
     pub mole_fraction: f64,
     pub content_basis: ContentBasis,
-    /// Always false since HYSYS R15 decided the default basis (D119); kept so the contract's shape does not change.
-    pub content_basis_provisional: bool,
     pub mg_per_sm3: f64,
     pub mg_reference: StandardReference,
     pub lb_per_mmscf: f64,

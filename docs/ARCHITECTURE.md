@@ -541,7 +541,7 @@ Rules for the port:
   - `dewPoint` (dew T at the stream's P) and `dewPressure` (dew P at its T): `{ basis, temperature, pressure,
     notes }`, K and Pa; `basis` is `"liquid"` (B1) or `"ice"` (B2).
   - `content`: the saturated water content of the stream's dry gas at its T and P, `{ basis, moleFraction,
-    contentBasis, contentBasisProvisional, mgPerSm3, mgReference, lbPerMmscf, lbReference, notes }`, in the
+    contentBasis, mgPerSm3, mgReference, lbPerMmscf, lbReference, notes }`, in the
     engine's units (mg/Sm3, lb/MMscf, owner's ruling D113); each reference is `{ name, temperature, pressure }`
     (ISO 13443 15 C, 101.325 kPa; 60 F, 14.696 psia).
   - `frostPoint`, `frostPressure`, `iceContent`: the same against ice, only below 0 C; where the engine found no
@@ -553,7 +553,8 @@ Rules for the port:
     warning on the stream).
   - `waterContentBasis`: null or `"wet_gas"` (the default, decided by the HYSYS R15 readout, D119: HYSYS's water
     content is per standard volume of the wet gas); `"dry_gas"`; anything else makes the solve `invalid`.
-    `contentBasisProvisional` is always `false` since D119 (kept so the shape does not change).
+    There is no "provisional" member (D120). If a default is ever provisional again, say so in the `notes`, as with
+    `reasons` (D20).
 - Null options (D16): a null `volumeShift`, `liquidDensity`, `enthalpyBasis` or `waterHandling` means this engine's
   default: no volume shift, COSTALD, formation basis, the rigorous flash. The methods in force are listed in an info message of every solve.
 - Other simulators' files (D19): no vendor object model below `api`. Converters (HYSYS, PRO/II, UniSim, DWSIM) will

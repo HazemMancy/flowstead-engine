@@ -937,7 +937,6 @@ fn content(c: &fs_flash::WaterContent) -> contract::WaterContent {
             fs_flash::ContentBasis::WetGas => contract::ContentBasis::WetGas,
             fs_flash::ContentBasis::DryGas => contract::ContentBasis::DryGas,
         },
-        content_basis_provisional: false,
         mg_per_sm3: c.mg_per_sm3,
         mg_reference: standard_reference(c.mg_reference),
         lb_per_mmscf: c.lb_per_mmscf,
