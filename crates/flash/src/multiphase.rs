@@ -32,6 +32,15 @@ const DG_GAIN: f64 = 1e-12;
 const MAX_SS: usize = 30;
 /// Passes of phase addition and removal.
 const MAX_PASSES: usize = 4;
+/// Newton iterations of Q's minimisation.
+const Q_MAX_ITER: usize = 200;
+/// Q's minimum: the largest free gradient component below this.
+const Q_GRAD_TOL: f64 = 1e-14;
+/// A stop short of `Q_GRAD_TOL` is accepted only where the decrease of Q the Newton step predicts is at most this
+/// times `max(|Q|, 1)`: 8 ulp, below which no step can change the rounded Q (D118).
+const Q_ROUNDING: f64 = 8.0 * f64::EPSILON;
+/// The error where Q's minimisation stops with a decrease left above rounding (D118).
+const Q_WHAT: &str = "multiphase Rachford-Rice (minimisation of Q)";
 
 /// An N-phase state: mole numbers of the present components in every phase, carried for every phase (none as the
 /// feed minus the others, see `pt.rs`, `at_lv`).
@@ -465,7 +474,8 @@ pub(crate) fn multiphase_trials(
 /// minimise the convex `Q(beta) = sum_k beta_k - sum_i z_i ln E_i`, `E_i = sum_k beta_k / phi_ik`, over
 /// `beta_k >= 0` by Newton's method with an active set. Returns the phase fractions and the compositions
 /// `x_ik = z_i / (E_i phi_ik)`, normalised. `phi_ik` are scaled per component by `min_k phi_ik`, which changes
-/// Q by a constant only.
+/// Q by a constant only. Converged when the free gradient is below 1e-14, or, where no step changes Q, when the
+/// predicted decrease is below Q's rounding (`Q_ROUNDING`); otherwise `FlashError::NotConverged` (D118).
 pub(crate) fn q_rachford_rice(
     z: &[f64],
     ln_phi: &[Vec<f64>],
@@ -503,7 +513,9 @@ pub(crate) fn q_rachford_rice(
         })
         .collect();
     let (mut q, mut e) = q_of(&beta);
-    for _ in 0..200 {
+    let mut converged = false;
+    let mut last_pred = f64::INFINITY;
+    for _ in 0..Q_MAX_ITER {
         let mut g = vec![1.0; np];
         let mut h = DenseMatrix::zeros(np);
         for i in 0..m {
@@ -515,25 +527,51 @@ pub(crate) fn q_rachford_rice(
                 }
             }
         }
-        let free: Vec<usize> = (0..np).filter(|&k| beta[k] > 0.0 || g[k] < 0.0).collect();
+        let mut free: Vec<usize> = (0..np).filter(|&k| beta[k] > 0.0 || g[k] < 0.0).collect();
         let gfree = free.iter().map(|&k| g[k].abs()).fold(0.0_f64, f64::max);
-        if gfree < 1e-14 {
+        if gfree < Q_GRAD_TOL {
+            converged = true;
             break;
         }
-        let nf = free.len();
-        let mut hf = DenseMatrix::zeros(nf);
-        let mut d: Vec<f64> = free.iter().map(|&k| -g[k]).collect();
-        let mut trace = 0.0;
-        for (r, &k) in free.iter().enumerate() {
-            trace += h[(k, k)];
-            for (c, &l) in free.iter().enumerate() {
-                hf[(r, c)] = h[(k, l)];
+        // The Newton direction on the free set. A phase at zero whose direction points below zero stays at zero and
+        // leaves the free set, and the direction is solved again (active set; D118). Without this the step length
+        // to the bound was zero and the minimisation stopped where it started.
+        let d = loop {
+            let nf = free.len();
+            let mut hf = DenseMatrix::zeros(nf);
+            let mut d: Vec<f64> = free.iter().map(|&k| -g[k]).collect();
+            let mut trace = 0.0;
+            for (r, &k) in free.iter().enumerate() {
+                trace += h[(k, k)];
+                for (c, &l) in free.iter().enumerate() {
+                    hf[(r, c)] = h[(k, l)];
+                }
             }
-        }
-        for r in 0..nf {
-            hf[(r, r)] += 1e-14 * trace;
-        }
-        lu_solve(&mut hf, &mut d)?;
+            for r in 0..nf {
+                hf[(r, r)] += 1e-14 * trace;
+            }
+            lu_solve(&mut hf, &mut d)?;
+            let before = free.len();
+            let kept: Vec<(usize, f64)> = free
+                .iter()
+                .zip(&d)
+                .filter(|&(&k, &dk)| !(beta[k] <= 0.0 && dk < 0.0))
+                .map(|(&k, &dk)| (k, dk))
+                .collect();
+            if kept.len() == before {
+                break d;
+            }
+            free = kept.iter().map(|&(k, _)| k).collect();
+            if free.is_empty() {
+                return Err(FlashError::NotConverged {
+                    what: Q_WHAT,
+                    iterations: Q_MAX_ITER as u32,
+                });
+            }
+        };
+        // Decrease of Q the full Newton step predicts (H d = -g on the free set).
+        let pred = -0.5 * free.iter().zip(&d).map(|(&k, dk)| g[k] * dk).sum::<f64>();
+        last_pred = pred;
         // Longest step that keeps every beta >= 0; the phase that reaches 0 first is set to 0 exactly.
         let mut amax = 1.0_f64;
         let mut hit = None;
@@ -547,7 +585,7 @@ pub(crate) fn q_rachford_rice(
             }
         }
         let mut alpha = amax;
-        let mut done = false;
+        let mut stalled = false;
         for halving in 0..60 {
             let mut bn = beta.clone();
             for (r, &k) in free.iter().enumerate() {
@@ -565,18 +603,32 @@ pub(crate) fn q_rachford_rice(
                 beta = bn;
                 q = qn;
                 e = en;
-                done = !moved;
+                stalled = !moved;
                 break;
             }
             alpha *= 0.5;
             if alpha < 1e-16 {
-                done = true;
+                stalled = true;
                 break;
             }
         }
-        if done {
-            break;
+        if stalled {
+            // No step changes Q (or beta): a stop only where the predicted decrease is below Q's rounding (D118).
+            if pred <= Q_ROUNDING * q.abs().max(1.0) {
+                converged = true;
+                break;
+            }
+            return Err(FlashError::NotConverged {
+                what: Q_WHAT,
+                iterations: Q_MAX_ITER as u32,
+            });
         }
+    }
+    if !converged && !(last_pred <= Q_ROUNDING * q.abs().max(1.0)) {
+        return Err(FlashError::NotConverged {
+            what: Q_WHAT,
+            iterations: Q_MAX_ITER as u32,
+        });
     }
     let x: Vec<Vec<f64>> = (0..np)
         .map(|k| {

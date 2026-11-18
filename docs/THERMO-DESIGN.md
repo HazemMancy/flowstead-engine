@@ -1132,6 +1132,11 @@ Free-water mode (`WaterHandling::FreeWater`; owner's ruling F2, D93; built in M4
   a stall, eigenvalue above 0.95) one Newton finish on G in the EOS phases' mole numbers and the aqueous amount,
   inside a trust region, the aqueous phase at fixed fugacity (no second derivative). Converged on the same tolerance
   (`0.1 tol`, fugacity residual); if the Newton loses a phase or fails, successive substitution goes on.
+- As built (D118): successive substitution is converged only when its steps have settled and the fugacity residual
+  is below `0.1 tol`; settled steps with a larger residual go to the Newton finish. Q's minimisation (shared with
+  the multiphase flash) keeps a phase at zero out of the free set when its Newton direction points below zero, and
+  stops short of its gradient test only where the predicted decrease is at most 8 ulp of `max(|Q|, 1)`; otherwise
+  `NotConverged`.
 
 Accuracy note: a cubic EOS with one k_ij per pair cannot represent both the water content of the hydrocarbon
 phases and the hydrocarbon content of the water phase [PR76b; SW92]. The database k_ij for water pairs are chosen

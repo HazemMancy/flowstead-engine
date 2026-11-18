@@ -3668,3 +3668,37 @@ Follows D114's two "For the owner" items.
 - **Iterations on the M4-2 limit-test states** (24 states): unchanged, 2 to 5 SS steps, no extrapolation, no Newton
   (all converge before `dem_every`).
 - **Determinism hash:** unchanged (04ddacffe9c0ec8e).
+
+## D118. Q's minimisation: early stops measured; active set and explicit rounding stop; free-water residual test (owner's request after D117, ruling "fix both", 2026-11-18; built by [Opus])
+
+- **Step 1, measurement** (temporary diagnostic, switched on by an environment variable, not committed). "Early" means `q_rachford_rice` exited without the free
+  gradient below 1e-14. Runs: the fs-flash tests (the 1000-state full pool included), the validation cases, and the
+  1000-state pool (V041's generator) as rigorous `flash_pt`, and with 1 % to 40 % water in both water modes (3000 flashes).
+  - Pool: 508 early exits (multiphase 219 without a move and 2 at the iteration limit; free water 287 without a
+    move). Tests: multiphase 1635 and 29, free water about 2360. Validation: 43. Worst gfree 11.7.
+  - Two kinds. (a) Rounding: the line search halves to 2^-34 and more because Q's decrease is below its rounding;
+    gfree up to about 1e-7. (b) Active-set dead end: a phase at zero with a negative gradient was free, but its
+    Newton direction was negative, so the step to the bound had zero length and nothing moved; gfree O(1), beta not
+    Q's minimum (e.g. [0, 0.603, 0.114]).
+  - Effect, against a run that kept stepping while the gradient fell: the rigorous flash's Newton finish absorbs it
+    (pool bit-identical; with water, amounts within 3e-11 and the same worst residual; validation: V042 n-butane
+    AAD and bias in the 14th digit). Free water: 2 of the 498 pool results were reported with residual above the solver's
+    `0.1 tol` = 1e-11 (9.07e-11, 1.72e-11; below the flash tolerance 1e-10). Its settled-steps test passed on a
+    Rachford-Rice result off by the same amount at every step.
+  - The owner's step 2 as first written (accept a stop below rounding, else NotConverged) would have left those two
+    and turned the dead ends into errors; the owner ruled "fix both".
+- **Fix 1 (`free_water.rs`):** successive substitution is converged only when the steps have settled (change below
+  `0.1 tol`) and the fugacity residual of the phases with an amount is below `0.1 tol`; settled with a larger
+  residual goes to the Newton finish. An extrapolation whose Q cannot be minimised is not taken. Tolerances
+  unchanged.
+- **Fix 2 (`multiphase.rs`, `q_rachford_rice`):** a phase at zero whose Newton direction points below zero stays at
+  zero and leaves the free set; the direction is solved again. Where no step changes Q or beta (or at the
+  iteration limit), the stop is accepted only if the predicted decrease `-g.d / 2` is at most `Q_ROUNDING` = 8 ulp
+  times `max(|Q|, 1)`; otherwise `FlashError::NotConverged` ("multiphase Rachford-Rice (minimisation of Q)").
+  Gradient test unchanged (1e-14). The multiphase caller passes the error on; the 3000 pool flashes and the fs-flash
+  tests do not raise it.
+- **Result:** pool: only the two free-water states change (worst residual 6.8e-12); all other 2998 bit-identical; no
+  new errors. All tests pass.
+- **Test:** `free_water_residual_random_pool` (free_water.rs): the pool with water, every converged free-water
+  residual below `0.1 tol` (498 solved).
+- **Determinism hash:** unchanged (04ddacffe9c0ec8e).

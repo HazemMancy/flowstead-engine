@@ -278,3 +278,86 @@ fn shortcut_size_reported() {
         );
     }
 }
+
+/// D118: every converged free-water result has its fugacity residual below the free-water solver's tolerance
+/// (0.1 tol). The PT random test's full pool (V041's generator, seed 20261117, 1000 states) with 1 % to 40 % water
+/// added, T mapped onto 273.16 to 600 K; refusals (no liquid water) are skipped. Before D118 two states (748 and 814)
+/// were reported at 9.07e-11 and 1.72e-11: Q's minimisation stopped at rounding with the same error at every step.
+#[test]
+fn free_water_residual_random_pool() {
+    const POOL: [&str; 18] = [
+        "Methane",
+        "Ethane",
+        "Propane",
+        "N-butane",
+        "Isobutane",
+        "N-pentane",
+        "N-hexane",
+        "N-heptane",
+        "N-octane",
+        "N-decane",
+        "Ethylene",
+        "Propylene",
+        "Benzene",
+        "Toluene",
+        "Cyclohexane",
+        "Nitrogen",
+        "Carbon dioxide",
+        "Hydrogen sulfide",
+    ];
+    let mut s: u64 = 20_261_117;
+    let mut next = || {
+        s = s.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut x = s;
+        x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        x = (x ^ (x >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        ((x ^ (x >> 31)) >> 11) as f64 / 9_007_199_254_740_992.0
+    };
+    let db = Database::builtin();
+    let tm = 216.592;
+    let (mut solved, mut worst) = (0, 0.0_f64);
+    for case in 0..1000_usize {
+        let nc = 2 + (next() * 5.0) as usize;
+        let mut names: Vec<&str> = Vec::new();
+        while names.len() < nc {
+            let c = POOL[((next() * POOL.len() as f64) as usize).min(POOL.len() - 1)];
+            if !names.contains(&c) {
+                names.push(c);
+            }
+        }
+        let mut z: Vec<f64> = (0..nc).map(|_| 0.02 + next()).collect();
+        let sum: f64 = z.iter().sum();
+        z.iter_mut().for_each(|x| *x /= sum);
+        let t = tm + (600.0 - tm) * next();
+        let p = math::pow(10.0, 4.0 + 3.3 * next());
+        let yw = 0.01 + 0.39 * ((case * 37 % 100) as f64 / 100.0);
+        names.push("Water");
+        let set = ComponentSet::from_names(db, &names).unwrap();
+        let base = CubicEos::from_set_with(&set, EosFamily::PengRobinson, false).unwrap();
+        let kij = fs_thermo::database_kij(&set, HydrocarbonKij::default()).unwrap();
+        let config = EosConfig {
+            kij: kij.matrix,
+            ..base.config().clone()
+        };
+        let eos = CubicEos::new((0..set.len()).map(|i| base.constants(i)).collect(), config).unwrap();
+        let pkg = CubicPackage::new(set, eos, Basis::default());
+        let mut zw: Vec<f64> = z.iter().map(|v| v * (1.0 - yw)).collect();
+        zw.push(yw);
+        let tw = 273.16 + (t - tm) / (600.0 - tm) * (600.0 - 273.16);
+        match flash_pt_water(&pkg, tw, p, &zw, &opts(), WaterHandling::FreeWater) {
+            Ok(r) => {
+                solved += 1;
+                worst = worst.max(r.diagnostics.residual);
+                assert!(
+                    r.diagnostics.residual < 0.1 * opts().tol,
+                    "case {case} {names:?} {tw} K {p} Pa: residual {:e}",
+                    r.diagnostics.residual
+                );
+            }
+            Err(FlashError::Refused { .. }) => {}
+            Err(e) => panic!("case {case} {names:?} {tw} K {p} Pa: {e}"),
+        }
+    }
+    println!("free-water pool: {solved} solved, worst residual {worst:.2e}");
+    assert!(solved > 400, "{solved}");
+}
