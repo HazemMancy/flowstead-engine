@@ -3859,3 +3859,42 @@ Task M4-4 (design D97, D98, D99). Not mechanical.
   the water side, refusals and warnings, the quadruple point).
 - **Determinism hash:** 0e41e00b1ced3f1e (main, D121) to 48029d36a4fa84bc (241 cases, 18708 numbers; +12 cases, +499
   numbers). The new V044 cases only: without them the hash is 0e41e00b1ced3f1e. No existing output moved.
+
+## D123. Hydrate parity check, gas a: no term error; [MSR88]'s sII methane-propane warm bias a known limit; R16 (owner's task and rulings, 2026-11-18; analysis by [Opus])
+
+Task: R13 Part 3 gas a, engine - HYSYS +1.469, +1.664, +2.120, +2.349 K at 1, 3, 7, 10 MPa (D122), growing with P.
+HYSYS uses Ng-Robinson, the engine [MSR88]; only measurements decide. No data or engine change.
+- **Step 1, diagnosis (no data change):**
+  - Every [MSR88] constant in `hydrate.rs` matches the stored transcription (HYDRATE-NOTES: Tables 1, 3, 6), with
+    D98's dmu0(ice) = dmu0(liq). The paper itself is not stored, so the check is against the transcription. The
+    volume term is `+dV P / (R Tbar)`, dV in cm3/mol x 1e-6, P in Pa: units and sign right, and it lowers T, so it
+    narrows the gap (without it the engine would be warmer still, by 0.14 K at 1 MPa and 1.7 K at 10 MPa).
+  - Terms at the engine's gas a result (in RT), 1 / 10 MPa: dmu0 0.3888 / 0.3888; dh0 +0.021 / +0.159; dCp -0.000 /
+    -0.012; dV 0.002 / 0.021; ln a_w about -6e-6 / -6e-6; small cavities 0.125 / 0.243; large cavities 0.287 / 0.314;
+    dr/dT 0.015 / 0.0125 per K. Propane fills 79 % / 62 % of the large cavities; its f/(yP) falls from 0.87 to 0.32
+    (ethane 0.92 to 0.49).
+  - An independent [MSR88] in Python with the paper's SRK (CoolProp 8.0.0, k_ij 0) and with the reference EOS, dry gas
+    a: - HYSYS +1.54, +1.88, +2.61, +3.01 K (SRK) and +1.55, +1.90, +2.61, +2.96 K (reference EOS). The engine's PR
+    result lies inside these, slightly cooler. The gap is [MSR88] against Ng-Robinson, not the implementation.
+  - The trend with P comes from the large-cavity side (propane and ethane: their Langmuir constants and their falling
+    fugacity coefficients), a difference between the two models' constants, which cannot be split further inside
+    HYSYS.
+  - Variants (engine, rigorous, 1 / 10 MPa): gas a 2.52 / 20.41 C sII; without propane -9.24 / 16.24 C, still sII
+    (ethane); methane / propane 0.97 / 0.03, 2.21 / 19.75 C sII; methane / ethane / propane only, 2.68 / 20.59 C.
+    Propane sets most of the result; N2 and CO2 move it by about 0.15 K.
+  - **No transcription, units or sign error found.**
+- **Measurements in store** (Deaton and Frost 1946 Table 2, free water; engine T at the measured P minus the measured
+  T): methane-propane, 25 points, 1.0 to 63.8 % propane, up to 4.4 MPa: **+0.38 to +1.20 K** (2.6 % propane, 1.15 MPa:
+  +1.20 K). Methane-ethane: -0.44 to +0.38 K. No HYSYS values at these points; no stored data above 4.4 MPa for sII
+  mixtures, so the growth with P is not yet judged.
+- **Owner's rulings (2026-11-18):**
+  1. Data: Deaton and Frost's natural gases A to L from the owner's copy (Tables 1 and 2), to be transcribed by the
+     owner. "Butane and heavier" is modelled as n-butane and re-run as isobutane as a sensitivity check; both are
+     reported. Points where the two differ by more than the engine - HYSYS gap are report-only.
+  2. R16 drafted (HYSYS_REQUESTS): HYSYS hydrate T at the D&F methane-propane points and at gases A to L.
+  3. **Known model limit:** [MSR88] (with PR, as built) is 0.4 to 1.2 K warm for sII methane-propane against Deaton and
+     Frost (up to 4.4 MPa). Recorded, not corrected.
+  4. No engine change unless the high-pressure data show a term error.
+- **Open:** the transcription of gases A to L (owner); R16 (owner's HYSYS run); then a report-only V044 part, engine and
+  HYSYS against the data, with a tolerance proposed to the owner before any run is judged.
+- **Determinism hash:** unchanged (48029d36a4fa84bc): no case added.

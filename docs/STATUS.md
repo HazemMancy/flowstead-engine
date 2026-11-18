@@ -5,6 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
+- **D123 (2026-11-18, [Opus]; owner's task and rulings):** the hydrate parity check for R13 gas a. No transcription,
+  units or sign error in [MSR88] as built. The engine - HYSYS gap (+1.47 to +2.35 K) is [MSR88] against Ng-Robinson:
+  an independent [MSR88] with SRK is +1.54 to +3.01 K. Against Deaton and Frost methane-propane (up to 4.4 MPa) the
+  engine is +0.38 to +1.20 K warm: a known model limit, not corrected. Next: gases A to L (owner's transcription;
+  "butane and heavier" as n-butane, isobutane as sensitivity) and R16 (drafted). Hash unchanged (48029d36a4fa84bc).
 - **M4-4 done (2026-11-18, [Opus]; D122):** hydrate formation T at P and P at T, sI and sII, [MSR88] with the D98
   correction; the stable structure, water reference (liquid / ice), occupancies and notes. Water side: the dry gas
   saturated with water at (T, P) (rigorous ln a_w, or free water). Inhibitors refused until M4-7. V044 passes (AAD,
@@ -439,7 +444,8 @@ Update it at the end of every session.
 - **Done (2026-11-18): M4-4** (D122): `crates/flash/src/hydrate.rs` (`hydrate_t`, `hydrate_p`),
   `water_dew::saturated_feed`; tests `crates/flash/tests/hydrate.rs`; V044 (`crates/validation/src/hydrate.rs`,
   `make_cases_m4.py` `v044`, `validation/reference/hydrate_ethane_reference.py`).
-- **Next:** the owner's order (M4-5 / M4-6 / M4-7).
+- **Done (2026-11-18): D123** (hydrate parity check, gas a): analysis only; R16 drafted in HYSYS_REQUESTS.
+- **Next:** the owner's order (M4-5 / M4-6 / M4-7); D123's step 2 when gases A to L and R16 arrive.
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.
   - D107 closed D106's open items: the offset is HYSYS-side (not changed), V046 is blocking, and R12c (b)'s H came
@@ -449,6 +455,8 @@ Update it at the end of every session.
     ed., 2008, the exact table); the note outside [MSR88]'s fitted data range needs [MSR88] Table 5's ranges
     (owner's transcription); the undersaturated-gas hydrate point; refusal and note wording provisional until the
     contract; CO2 hydrate 18 % low until M4-7 (CO2 solubility); inhibitors refused until M4-7.
+  - D123: [MSR88] is 0.4 to 1.2 K warm for sII methane-propane (known limit). Waiting: Deaton and Frost gases A to L
+    (owner's transcription, Tables 1 and 2) and R16 (owner's HYSYS run); then a report-only V044 part.
 
 ## Next step
 
