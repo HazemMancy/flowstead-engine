@@ -429,6 +429,56 @@ def v044():
                          "dry": [R13_DRY[gas][k] for k in keys[:-1]] + [0.0], "points": pts},
                "checks": checks})
 
+# V044 natural gases (D123 step 2, D124): Deaton and Frost 1946 gases A to L (validation/literature/hydrate/
+# deaton_frost_1946_natural_gases.csv, transcribed from the owner's screenshots and spot-checked by the owner). Engine
+# formation T at each measured P against the measured T, rigorous. "Butane and heavier" as n-butane, re-run as
+# isobutane (sensitivity, owner's ruling D123). Gas L as ruled (butane and heavier 1.8, no propane) and as the column
+# alignment reads (propane 1.8), both report-only (D124). No accuracy check until the owner sets a tolerance: identity
+# checks only; dt per point and per gas printed.
+DFN = os.path.join(ROOT, "validation", "literature", "hydrate", "deaton_frost_1946_natural_gases.csv")
+DFN_KEYS = {"N2": "Nitrogen", "CO2": "Carbon dioxide", "H2S": "Hydrogen sulfide", "CH4": "Methane", "C2H6": "Ethane",
+            "C3H8": "Propane"}
+
+
+def v044_natural():
+    rows = list(csv.DictReader(open(DFN, encoding="utf-8")))
+
+    def analysis(r, l_alt=False):
+        a = {k: float(v) for k, v in (x.rsplit(" ", 1) for x in r["composition"].split(", "))}
+        if l_alt:
+            assert a.get("C4+") == 1.8 and "C3H8" not in a, a
+            a["C3H8"], a["C4+"] = a.pop("C4+"), 0.0
+        return a
+
+    for c4 in ("N-butane", "Isobutane"):
+        comps = list(DFN_KEYS.values()) + [c4, "Water"]
+        keys = list(DFN_KEYS) + ["C4+"]
+        for label, sel, alt in (("gases A to K", [r for r in rows if r["system"] != "natural gas L"], False),
+                                ("gas L, butane and heavier 1.8", [r for r in rows if r["system"] == "natural gas L"],
+                                 False),
+                                ("gas L, propane 1.8 (alignment reading)",
+                                 [r for r in rows if r["system"] == "natural gas L"], True)):
+            if alt and c4 == "Isobutane":
+                continue  # no butane and heavier in this reading
+            pts = []
+            for r in sel:
+                a = analysis(r, alt)
+                tot = sum(a.values())
+                pts.append({"group": r["system"].split()[-1], "p": float(r["P_kPa"]) * 1e3, "t": float(r["T_K"]),
+                            "dry": [a.get(k, 0.0) / tot for k in keys] + [0.0], "waterHandling": "rigorous"})
+            slug = label.split(",")[0].replace(" ", "-").lower() + ("-propane" if alt else "")
+            lump = "" if alt else f"; butane and heavier as {c4.lower()}"
+            name = f"natural-{slug}-reading" if alt else f"natural-{slug}-{c4.lower()}"
+            write(f"V044-hydrate-deaton-frost-{name}.json",
+                  {"id": "V044", "part": f"Deaton and Frost natural {label}{lump}",
+                   "title": f"Hydrate formation T of Deaton and Frost 1946 natural {label} (Tables 1 and 2, {len(pts)} "
+                            f"points){lump}: [MSR88] with PR, rigorous; dt = engine - measured (K), report-only until "
+                            "the owner sets a tolerance (D124)",
+                   "milestone": 4, "target": "flash.hydrate_t_data",
+                   "input": {"components": comps, "points": pts},
+                   "checks": identity_checks(len(pts))})
+
+
 def write(name, case):
     with open(os.path.join(OUT, name), "w", encoding="utf-8", newline=chr(10)) as fh:
         json.dump(case, fh, indent=2)
@@ -444,3 +494,4 @@ if __name__ == "__main__":
     v048()
     v049()
     v044()
+    v044_natural()

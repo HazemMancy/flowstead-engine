@@ -5,6 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
+- **D124 (2026-11-18, [Opus]; D123 step 2):** Deaton and Frost natural gases A to L transcribed (99 points; screenshots
+  stored with SHA-256; owner spot-checked). Engine - measured, gases A to K, butane and heavier as n-butane: AAD 0.59
+  K, bias -0.47 K, no growth with P (up to 9.4 MPa); as isobutane +1.97 K. Gas L report-only (owner's reading by the
+  Btu total). No term error: no engine change. Tolerance proposed (per gas |bias| and AAD <= 1.0 K), owner to rule;
+  R16 awaited. Hash 48029d36a4fa84bc to dadf89dee3d32aee (new cases only).
 - **D123 (2026-11-18, [Opus]; owner's task and rulings):** the hydrate parity check for R13 gas a. No transcription,
   units or sign error in [MSR88] as built. The engine - HYSYS gap (+1.47 to +2.35 K) is [MSR88] against Ng-Robinson:
   an independent [MSR88] with SRK is +1.54 to +3.01 K. Against Deaton and Frost methane-propane (up to 4.4 MPa) the
@@ -445,6 +450,8 @@ Update it at the end of every session.
   `water_dew::saturated_feed`; tests `crates/flash/tests/hydrate.rs`; V044 (`crates/validation/src/hydrate.rs`,
   `make_cases_m4.py` `v044`, `validation/reference/hydrate_ethane_reference.py`).
 - **Done (2026-11-18): D123** (hydrate parity check, gas a): analysis only; R16 drafted in HYSYS_REQUESTS.
+- **Done (2026-11-18): D124**: `validation/literature/hydrate/` (`raw/`, `build_df_natural_gases.py`,
+  `deaton_frost_1946_natural_gases.csv`); target `flash.hydrate_t_data`; `make_cases_m4.py` `v044_natural` (5 cases).
 - **Next:** the owner's order (M4-5 / M4-6 / M4-7); D123's step 2 when gases A to L and R16 arrive.
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.
@@ -457,6 +464,8 @@ Update it at the end of every session.
     contract; CO2 hydrate 18 % low until M4-7 (CO2 solubility); inhibitors refused until M4-7.
   - D123: [MSR88] is 0.4 to 1.2 K warm for sII methane-propane (known limit). Waiting: Deaton and Frost gases A to L
     (owner's transcription, Tables 1 and 2) and R16 (owner's HYSYS run); then a report-only V044 part.
+  - D124: gases A to L in (report-only). Waiting: the owner's ruling on the proposed tolerance, and R16 (HYSYS at the
+    same points; it also decides which points the lumping rule leaves judged).
 
 ## Next step
 

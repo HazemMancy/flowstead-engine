@@ -3898,3 +3898,40 @@ HYSYS uses Ng-Robinson, the engine [MSR88]; only measurements decide. No data or
 - **Open:** the transcription of gases A to L (owner); R16 (owner's HYSYS run); then a report-only V044 part, engine and
   HYSYS against the data, with a tolerance proposed to the owner before any run is judged.
 - **Determinism hash:** unchanged (48029d36a4fa84bc): no case added.
+
+## D124. Deaton and Frost natural gases A to L: transcription, gas L's reading, engine against the data (D123 step 2; owner's rulings, 2026-11-18; built by [Opus])
+
+- **Transcription:** Deaton and Frost 1946 Table 1 p. 13 (analyses of the natural gases A to L) and Table 2 p. 14
+  (hydrate t, P; 99 points, all above 32 F), from the owner's screenshots, stored unedited in
+  `validation/literature/hydrate/raw/` with SHA-256 (`validation/literature/hydrate/README.md`). Script
+  `build_df_natural_gases.py`, output `deaton_frost_1946_natural_gases.csv` (the layout of `deaton_frost_1946.csv`).
+  Every value as printed (G and I sum to 100.1 and 99.9). P rises with t in every gas. The pure-gas columns agree with
+  the stored transcription. **Owner's spot-check:** 5 random rows (A, E, B, H analyses and t / P; L's t / P) match.
+- **Gas L (owner's ruling):** the four values below CO2 (.2, 96.5, .9, 1.8) are N2 0.2, CH4 96.5, C2H6 0.9, butane
+  and heavier 1.8, no propane. The printed heating value decides it: the propane reading gives 1036 Btu against the
+  printed 1056 (-20); butane and heavier at about 38 Btu per %, the value gases B, J and K imply, gives 1059 (+3); the
+  other gases fit within about 5. The column alignment suggests the propane reading, so gas L is report-only and both
+  readings are run.
+- **Cases (V044, report-only):** `flash.hydrate_t_data`, the engine's formation T at each measured P minus the measured
+  T, rigorous, PR with the database k_ij. Butane and heavier as n-butane, re-run as isobutane (D123). Five cases: gases
+  A to K and gas L (as ruled), each with n-butane and with isobutane; gas L's propane reading. Identity checks only
+  (every point solves; |r| <= 1e-9); no accuracy check until the owner sets a tolerance.
+- **Results (engine - measured, K):**
+  - Gases A to K, 90 points, n-butane: AAD 0.59, bias -0.47, worst -1.53. Isobutane: AAD 1.97, bias +1.97, worst +3.10.
+  - Per gas, n-butane bias: A +0.55, B -0.56, C -0.50, D +0.00, E -0.74, F -0.95, G -0.88, H -0.47, I -1.02, J -0.50,
+    K -0.49 (isobutane: +0.74 to +2.90). Every point sII.
+  - **By pressure, n-butane** (mean dT): below 2 MPa -0.55 (48 points), 2 to 4 MPa -0.42 (18), 4 to 6 MPa -0.44 (17),
+    above 6 MPa -0.17 (7; up to 9.4 MPa). Isobutane: +1.73, +1.80, +2.54, +2.67.
+  - Isobutane - n-butane: 1.22 to 4.08 K at every point; this lumping uncertainty is larger than the engine's error.
+  - Gas L, 9 points: as ruled, n-butane bias -4.06 (worst -7.20), isobutane +3.46; propane reading +1.87.
+- **What this says about D123:** with n-butane, the engine's error against measured natural gases does not grow with P
+  (it moves by +0.4 K from below 2 MPa to above 6 MPa), while engine - HYSYS for gas a grows by +0.88 K from 1 to 10
+  MPa. No term error is indicated; no engine change (D123 ruling 4). Whether HYSYS's error grows with P waits for R16.
+- **The lumping rule (D123):** points where the n-butane and isobutane results differ by more than the engine - HYSYS
+  gap are report-only. That gap at these points needs R16; until then every point is report-only.
+- **Proposed tolerance (owner to rule; proposed after this run, so the owner should weigh that):** gases A to K with
+  n-butane, per gas, |bias| <= 1.0 K and AAD <= 1.0 K, on the points the lumping rule leaves judged. Basis: [MSR88]'s
+  own RMS of 0.66 K over 489 points (p. 2665), plus the known sII warm bias of up to 1.2 K (D123); the data's
+  accuracy (0.05 F) is far smaller. Gas L stays report-only.
+- **Determinism hash:** 48029d36a4fa84bc to dadf89dee3d32aee (246 cases, 19404 numbers; +5 cases, +696 numbers). The new
+  cases only: without them the hash is 48029d36a4fa84bc. No existing output moved.

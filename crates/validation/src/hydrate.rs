@@ -161,3 +161,73 @@ pub fn branch(input: &Value) -> Result<Outputs, String> {
         ("step_misprint_min".to_string(), misprint_min),
     ]))
 }
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct TDataInput {
+    /// Database names; water among them.
+    components: Vec<String>,
+    points: Vec<TDataPoint>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct TDataPoint {
+    /// Group label (the gas), for the per-group statistics.
+    group: String,
+    /// Measured P (Pa) and T (K).
+    p: f64,
+    t: f64,
+    /// Dry gas (water entry ignored).
+    dry: Vec<f64>,
+    water_handling: String,
+}
+
+/// V044, Deaton and Frost natural gases (D124): the formation T at each measured P against the measured T.
+/// `t[i]`, `dt[i]` (K, engine - measured), `structure[i]`; `solved`, `residual_max`; over all points and per group
+/// `g`: `dt_aad`, `dt_bias`, `dt_worst` and `dt_aad[g]`, `dt_bias[g]`.
+pub fn formation_t_data(input: &Value) -> Result<Outputs, String> {
+    let inp: TDataInput = serde_json::from_value(input.clone()).map_err(|e| e.to_string())?;
+    let names: Vec<&str> = inp.components.iter().map(String::as_str).collect();
+    let pkg = package(&names)?;
+    let o = HydrateOptions::default();
+    let mut out = Outputs::new();
+    let mut all = Vec::new();
+    let mut groups: std::collections::BTreeMap<&str, Vec<f64>> = std::collections::BTreeMap::new();
+    let mut res_max = 0.0f64;
+    for (i, pt) in inp.points.iter().enumerate() {
+        let h = handling(Some(&pt.water_handling))?;
+        let Ok(r) = hydrate_t(&pkg, pt.p, &pt.dry, h, &o) else {
+            continue;
+        };
+        let d = r.t - pt.t;
+        out.insert(format!("t[{i}]"), r.t);
+        out.insert(format!("dt[{i}]"), d);
+        out.insert(format!("structure[{i}]"), structure_number(r.structure));
+        res_max = res_max.max(r.residual.abs());
+        all.push(d);
+        groups.entry(pt.group.as_str()).or_default().push(d);
+    }
+    out.insert("solved".into(), all.len() as f64);
+    out.insert("residual_max".into(), res_max);
+    let stats = |d: &[f64]| {
+        let n = d.len().max(1) as f64;
+        (d.iter().map(|v| v.abs()).sum::<f64>() / n, d.iter().sum::<f64>() / n)
+    };
+    let (aad, bias) = stats(&all);
+    out.insert("dt_aad".into(), aad);
+    out.insert("dt_bias".into(), bias);
+    out.insert(
+        "dt_worst".into(),
+        all.iter()
+            .copied()
+            .max_by(|a, b| a.abs().total_cmp(&b.abs()))
+            .unwrap_or(0.0),
+    );
+    for (g, d) in &groups {
+        let (aad, bias) = stats(d);
+        out.insert(format!("dt_aad[{g}]"), aad);
+        out.insert(format!("dt_bias[{g}]"), bias);
+    }
+    Ok(out)
+}
