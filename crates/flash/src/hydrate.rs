@@ -52,19 +52,50 @@ const R_GAS: f64 = fs_numerics::consts::R;
 const SCAN_DT: f64 = 2.0;
 const SCAN_DLN: f64 = 0.2;
 
-/// sH formers among the database compounds, by name. **Provisional** (owner's ruling, D122): the proposed list of
-/// THERMO-DESIGN 9, to be cited against Sloan and Koh, Clathrate Hydrates of Natural Gases, 3rd ed. (2008), with the
-/// exact table, before it is final (D99; an open item). Methylcyclopentane, methylcyclohexane, neohexane, cycloheptane
-/// and cyclooctane are listed for when they enter the database.
+/// sH formers, by name (D128): every large guest of Sloan and Koh, Clathrate Hydrates of Natural Gases, 3rd ed. (2008),
+/// Table 2.7, p. 83 ("Structure H size ratios ... in both the small cavities"; sH with a help gas such as methane).
+/// Database synonyms beside the table's names (isopentane, neohexane). Of these, only isopentane is in the database
+/// now; the rest are listed for when they enter it.
 const SH_FORMERS: &[&str] = &[
+    "2-Methylbutane",
     "Isopentane",
-    "Methylcyclopentane",
-    "Methylcyclohexane",
+    "2,2-Dimethylbutane",
     "Neohexane",
-    "2,2-dimethylbutane",
+    "2,3-Dimethylbutane",
+    "2,2,3-Trimethylbutane",
+    "2,2-Dimethylpentane",
+    "3,3-Dimethylpentane",
+    "Methylcyclopentane",
+    "Ethylcyclopentane",
+    "Methylcyclohexane",
+    "cis-1,2-Dimethylcyclohexane",
+    "1,1-Dimethylcyclohexane",
+    "Ethylcyclohexane",
     "Cycloheptane",
     "Cyclooctane",
+    "Adamantane",
+    "Hexamethylethane",
+    "Cycloheptene",
+    "cis-Cyclooctene",
+    "Bicyclo[2,2,2]oct-2-ene",
+    "2,3-Dimethyl-2-butene",
+    "2,3-Dimethyl-1-butene",
+    "3,3-Dimethyl-1-butene",
+    "3,3-Dimethyl-1-butyne",
+    "2-Adamantanone",
+    "Hexachloroethane",
+    "Tetramethylsilane",
+    "tert-Butylmethylether",
+    "Isoamyl alcohol",
 ];
+
+/// [MSR88]'s fitted data range (p. 2665-2666: "between 0 and 500 atm (even higher for N2)", "between 250 and 305 K").
+pub const MSR88_T_MIN: f64 = 250.0;
+pub const MSR88_T_MAX: f64 = 305.0;
+pub const MSR88_P_MAX: f64 = 500.0 * ATM;
+/// The note of a result outside [MSR88]'s fitted data range (owner's ruling D122; provisional wording, D128).
+pub const MSR88_RANGE_NOTE: &str = "outside the [MSR88] fitted data range (250 to 305 K, 0 to 500 atm; Munck et al. 1988 \
+                                    p. 2665-2666): extrapolated";
 
 /// Hydrate structure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -286,7 +317,7 @@ pub struct HydrateResult {
     /// RT`; 0 on the line, except at the quadruple point).
     pub residual: f64,
     /// The engine's notes: [`FREE_WATER_PRESENT_NOTE`] first, then the water side's (free-water note, sour
-    /// warning, hydrocarbon liquid), [`SH_WARNING`], [`QUADRUPLE_NOTE`].
+    /// warning, hydrocarbon liquid), [`SH_WARNING`], [`MSR88_RANGE_NOTE`], [`QUADRUPLE_NOTE`].
     pub notes: Vec<String>,
 }
 
@@ -504,6 +535,9 @@ impl Ctx<'_> {
             })
             .collect();
         let mut notes = self.notes.clone();
+        if !(MSR88_T_MIN..=MSR88_T_MAX).contains(&t) || p > MSR88_P_MAX {
+            notes.push(MSR88_RANGE_NOTE.to_string());
+        }
         for n in &st.notes {
             if !notes.contains(n) {
                 notes.push(n.clone());

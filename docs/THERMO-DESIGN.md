@@ -1306,8 +1306,9 @@ with gas fugacities `f_j` from the EOS and water activity `a_w` from the dissolv
     against ice with `ln a_w = 0`. The undersaturated-gas hydrate point is an open item.
   - Search ranges 200 to 320 K, 1 kPa to 100 MPa (D122); scanned up from the low end, first crossing, then Brent.
   - At 0 C, stable against ice but not against liquid water: 0 C with a note (the quadruple point).
-  - The sH former list stays provisional (Sloan and Koh 2008 to be cited, D122). The wording is provisional until
-    hydrates enter the contract. A note outside [MSR88]'s fitted data range waits for its Table 5 ranges.
+  - The sH former list is Sloan and Koh 2008 Table 2.7, p. 83 (D128). The wording is provisional until hydrates
+    enter the contract. A result outside [MSR88]'s fitted range (250 to 305 K, 0 to 500 atm; p. 2665-2666) carries a
+    note (D128).
 
 ---
 

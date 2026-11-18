@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **D128 (2026-11-18, [Opus]; the owner's sources):** [MSR88]'s fitted range (p. 2665-2666: 250 to 305 K, 0 to 500
+  atm) built as a result note; Table 6 checked against the paper. The sH former list cited to Sloan and Koh 2008
+  Table 2.7 p. 83 (28 guests; the proposed list confirmed), no longer provisional. Hash unchanged (dadf89dee3d32aee).
 - **D127 (2026-11-18, [Opus]; owner's ruling on D124):** the natural gases' tolerance accepted: gases A to K
   (n-butane), per gas |bias| and AAD <= 1.0 K on the points the lumping rule leaves judged. Built as 22 awaiting
   blocking checks; they run when R16 gives the engine - HYSYS gap. On all points only gas I misses (-1.02 K). Hash
@@ -462,9 +465,7 @@ Update it at the end of every session.
   - D107 closed D106's open items: the offset is HYSYS-side (not changed), V046 is blocking, and R12c (b)'s H came
     from a HYSYS adjust.
   - R13 parts 1 and 2 are used in V048 (M4-3); Part 3 in V044 (M4-4, report-only).
-  - Hydrates (D122): the sH former list provisional (cite Sloan and Koh, Clathrate Hydrates of Natural Gases, 3rd
-    ed., 2008, the exact table); the note outside [MSR88]'s fitted data range needs [MSR88] Table 5's ranges
-    (owner's transcription); the undersaturated-gas hydrate point; refusal and note wording provisional until the
+  - Hydrates (D122): the undersaturated-gas hydrate point; refusal and note wording provisional until the
     contract; CO2 hydrate 18 % low until M4-7 (CO2 solubility); inhibitors refused until M4-7.
   - D123: [MSR88] is 0.4 to 1.2 K warm for sII methane-propane (known limit). Waiting: Deaton and Frost gases A to L
     (owner's transcription, Tables 1 and 2) and R16 (owner's HYSYS run); then a report-only V044 part.

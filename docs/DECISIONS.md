@@ -3948,3 +3948,27 @@ HYSYS uses Ng-Robinson, the engine [MSR88]; only measurements decide. No data or
 - **Note for then:** on all points (none excluded) every gas passes except I: bias -1.02 K, AAD 1.02 K. The isobutane
   - n-butane difference is 1.2 to 4.1 K at every point, so the lumping rule may leave few points judged.
 - **Determinism hash:** unchanged (dadf89dee3d32aee): expected values and tolerances are not hashed.
+
+## D128. Hydrate sources: [MSR88]'s fitted range and the out-of-range note; the sH former list cited (owner's sources, 2026-11-18; built by [Opus])
+
+The owner supplied both sources for D122's open items (relayed by the M4-2 session). Neither PDF is stored: the book
+is copyrighted and the paper is the owner's copy (D37). Only values are transcribed, with page and table; no page image
+is stored.
+- **[MSR88]** (Munck, Skjold-Jorgensen, Rasmussen, Chem. Eng. Sci. 43 (1988) 2661, the owner's copy
+  `D:\flowstead\support\papers\munck1988.pdf`):
+  - Table 5 (p. 2665) lists the data sets per structure and guest, with no T or P range per set. The range is in the
+    text, p. 2665-2666: "between 0 and 500 atm (even higher for N2)", "between 250 and 305 K"; 489 points, RMS
+    0.66 K.
+  - **Built:** `MSR88_T_MIN` 250 K, `MSR88_T_MAX` 305 K, `MSR88_P_MAX` 500 atm. A result outside them carries
+    `MSR88_RANGE_NOTE` ("outside the [MSR88] fitted data range (250 to 305 K, 0 to 500 atm; Munck et al. 1988 p.
+    2665-2666): extrapolated"; wording provisional, as D122's). One range for every guest; N2's "even higher" is not
+    used.
+  - Table 6 (p. 2666) checked against the paper's page: every A and B in `hydrate.rs` and in HYDRATE-NOTES matches.
+- **sH formers:** Sloan and Koh, Clathrate Hydrates of Natural Gases, 3rd ed. (2008), **Table 2.7, p. 83** (sH large
+  guests, with methane or another help gas in the small cavities). Every compound of the proposed list is in it
+  (2-methylbutane = isopentane, 2,2-dimethylbutane = neohexane, methylcyclopentane, methylcyclohexane, cycloheptane,
+  cyclooctane). The list is replaced by the table's 28 large guests, with the database's synonyms; no longer
+  provisional (closes D99's citation item). Only isopentane is in the database now, so the warning behaviour is
+  unchanged.
+- **Tests:** `msr88_range_note` (methane at 240 K has the note, at 280 K not).
+- **Determinism hash:** unchanged (dadf89dee3d32aee): notes are not hashed, and no number moved.
