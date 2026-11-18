@@ -3194,3 +3194,50 @@ show as non-blocking failures (-1.37); the vapour passes. `h_delta_*` is reporte
 
 **Hash:** `3782a5f5054f315b` (215 cases, 18,032 numbers). It moves because V045 gains `h_delta_min`, `_max` and
 `_span` and because V046 is new. No other output moved; native and wasm32 agree.
+
+## D107. The water enthalpy offset is HYSYS-side: no PR a(T) consistent with HYSYS's Psat reproduces it; V046 tolerances; R12c (b) explained (owner, 2026-11-18: "do the best ... error is not welcomed"; analysis by [Opus])
+
+**R12c (b), closed (owner).** The specified enthalpy -265079.816120794 kJ/kgmole is the converged value of a HYSYS
+adjust, not a typed -265079. So HYSYS's T (274.723739862518 C) and H are one consistent state. The engine's lower
+state at that H, 274.7298793 C (D104), is the like-for-like comparison: +0.0061 K.
+
+**The A, B, m_hi hypothesis of D106 is rejected.** Out-of-sample test against HYSYS's own water saturation data (batch
+1 R5: P_sat, saturated liquid and vapour H, 25 to 300 C, never used in a fit). Script:
+`validation/reference/hysys_water_consistency.py`, an offline replica that reproduces the engine's departure to
+0.006 J/mol.
+
+| | Liquid H, 2254 points (fitted) | R5 P_sat, relative | R5 saturated liquid H | R5 saturated vapour H |
+|---|---|---|---|---|
+| Current `PR1980_HYSYS` | -1.3726 to -0.4542 | -1.8e-5 to -4.9e-8 (rms 1.0e-5) | -2.554 to -0.452 | -0.058 to +0.004 |
+| A, B, m_hi fitted to the liquid H | -0.030 to +0.046 | -5.3e-6 to +1.85e-4 (rms 7.9e-5) | -1.153 to +0.349 | -0.009 to +0.006 |
+
+The fitted coefficients (A 1.00857138, B 0.821494332, m_hi 0.878626333) flatten the enthalpies they were fitted to,
+but they make HYSYS's saturation pressure eight times worse and still leave -1.15 in R5's saturated liquid. The
+current coefficients already match HYSYS's P_sat within 1.8e-5 over 25 to 300 C.
+
+**Consistency test: no PR a(T) reproduces both HYSYS outputs.**
+- **Method:** P_sat fixes a(T) at each temperature. The scale on the engine's a(T) that makes P_sat equal HYSYS's at
+  every R5 temperature is at most 1.55e-6 in ln a. It was fitted smoothly per alpha branch (residual 1e-8) and
+  differentiated, which gives the departure enthalpy that a P_sat-consistent PR would produce.
+- **Result:** that a(T) explains -0.08 to +0.08 of the liquid offset. The rest, -2.47 (25 C) to -0.52 (300 C)
+  kJ/kgmole, is not explained.
+- **Without the explained part the step at the switch disappears** (-0.543 at 275 C, -0.542 at 280 C). The remainder
+  is a smooth, liquid-only function of T.
+- **HYSYS disagrees with itself at low T.** At 25 C its liquid at 10 kPa (R14, T-P specification) and its saturated
+  liquid at 3.11 kPa (R5, VF = 0 specification) differ by -1.07 kJ/kgmole. The pressure effect is +0.12 (v (1 - alpha
+  T) dP; the engine gives +0.117).
+- **Conclusion:** HYSYS's liquid-water enthalpy is not consistent with its own saturation pressure under one
+  Peng-Robinson a(T), at the level of 0.5 to 2.5 kJ/kgmole (at most 9e-6 of H). The engine is consistent: H, S and
+  ln phi come from one Helmholtz function with analytic derivatives (V019, V020 to 1e-12).
+  - Copying HYSYS would mean making the engine's enthalpy inconsistent with its fugacities, so nothing is changed.
+  - The offset is classed as HYSYS-side; it is not an engine error.
+
+**V046 tolerances (owner's item 1, left to [Opus]).** Blocking, in V045's form (absolute bound plus span):
+- **Vapour:** |delta| <= 0.001 kJ/kgmole (one unit of HYSYS's last printed digit) and span <= 0.002. Observed over all
+  24122 R14 vapour points: -0.00046 to +0.00066 (span 0.0011). This guards the ideal gas, offset and reference state
+  at HYSYS's print resolution.
+- **Liquid:** |delta| <= 1.5 kJ/kgmole and span <= 0.01. Observed over all 2060 R14 liquid points: -1.3726 to -1.3686
+  (span 0.0040). The bound covers the HYSYS-side offset above with 0.13 to spare. The span catches any change in the
+  engine's liquid T dependence larger than 0.01.
+- **V046 passes:** all 534 checks; span 0.0032 (liquid, 43 points) and 0.0011 (vapour, 489 points).
+- **Hash unchanged** (3782a5f5054f315b): only check tolerances changed, and the hash covers outputs only.

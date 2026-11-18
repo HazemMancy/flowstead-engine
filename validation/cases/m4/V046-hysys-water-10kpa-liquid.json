@@ -1,7 +1,7 @@
 {
   "id": "V046",
   "part": "liquid, 10 kPa",
-  "title": "Pure water at 10 kPa, liquid, 25.00 to 46.00 C (43 points of R14): PR with HYSYS's constants and polynomial, alpha PR1980_HYSYS; report-only",
+  "title": "Pure water at 10 kPa, liquid, 25.00 to 46.00 C (43 points of R14): PR with HYSYS's constants and polynomial, alpha PR1980_HYSYS",
   "milestone": 4,
   "target": "thermo.hysys_pure_grid",
   "input": {
@@ -298,474 +298,485 @@
       "path": "h[0]",
       "expected": -286221.745,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[1]",
       "expected": -286182.89,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[2]",
       "expected": -286144.035,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[3]",
       "expected": -286105.181,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[4]",
       "expected": -286066.327,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[5]",
       "expected": -286027.473,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[6]",
       "expected": -285988.619,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[7]",
       "expected": -285949.765,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[8]",
       "expected": -285910.91,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[9]",
       "expected": -285872.056,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[10]",
       "expected": -285833.201,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[11]",
       "expected": -285794.346,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[12]",
       "expected": -285755.49,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[13]",
       "expected": -285716.634,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[14]",
       "expected": -285677.778,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[15]",
       "expected": -285638.92,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[16]",
       "expected": -285600.063,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[17]",
       "expected": -285561.204,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[18]",
       "expected": -285522.344,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[19]",
       "expected": -285483.484,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[20]",
       "expected": -285444.623,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[21]",
       "expected": -285405.76,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[22]",
       "expected": -285366.896,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[23]",
       "expected": -285328.032,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[24]",
       "expected": -285289.166,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[25]",
       "expected": -285250.298,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[26]",
       "expected": -285211.43,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[27]",
       "expected": -285172.559,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[28]",
       "expected": -285133.688,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[29]",
       "expected": -285094.814,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[30]",
       "expected": -285055.939,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[31]",
       "expected": -285017.062,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[32]",
       "expected": -284978.184,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[33]",
       "expected": -284939.303,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[34]",
       "expected": -284900.421,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[35]",
       "expected": -284861.536,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[36]",
       "expected": -284822.649,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[37]",
       "expected": -284783.76,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[38]",
       "expected": -284744.869,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[39]",
       "expected": -284705.976,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[40]",
       "expected": -284667.08,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[41]",
       "expected": -284628.182,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
     },
     {
       "path": "h[42]",
       "expected": -284589.281,
       "tol": {
-        "abs": 1.0
+        "abs": 1.5
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
-      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+      "tolReason": "the HYSYS-side liquid offset is -1.3726 to -1.3686 over all 2060 R14 liquid points; no PR a(T) consistent with HYSYS's own Psat reproduces it (D107)"
+    },
+    {
+      "path": "h_delta_span",
+      "expected": 0.005,
+      "tol": {
+        "abs": 0.005
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "max(engine - HYSYS) - min(engine - HYSYS) <= 0.01 kJ/kgmole over the part (D107)"
     }
   ]
 }

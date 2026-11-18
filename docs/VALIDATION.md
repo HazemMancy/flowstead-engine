@@ -586,12 +586,14 @@ wrong side of the switch is about 488 off.
 the old switch at 0.85 Tc, the five points 277.06 to 277.10 C would sit on the upper branch, about 488 off.
 *D106, 2026-11-18:* blocking; passes, all 195 checks, span 0.1685.
 
-**V046. Pure water at 10 kPa against HYSYS** (R14, D106). Tier: black-box, not blocking, report-only until the
-owner rules a tolerance. Two parts: liquid, 25 to 46.00 C (43 points); vapour, 46.01 to 290 C (489 points). Thinned
+**V046. Pure water at 10 kPa against HYSYS** (R14, D106; tolerances D107). Tier: black-box, blocking. Vapour:
+|delta| <= 0.001 kJ/kgmole, span <= 0.002. Liquid: |delta| <= 1.5, span <= 0.01 (the liquid offset is HYSYS-side, D107). Two parts: liquid, 25 to 46.00 C (43 points); vapour, 46.01 to 290 C (489 points). Thinned
 from R14's 26182 usable points to every 0.5 C plus the 46.00 / 46.01 C pair (`validation/reference/hysys_r14_cases.py`).
 Same model as V045. Provisional check 1.0 kJ/kgmole, with `h_delta_*` reported per part.
 *D106, 2026-11-18:* vapour passes (|delta| <= 0.001). The liquid is -1.37 on all 43 points, shown as non-blocking
 failures: the offset is in the liquid departure.
+*D107, 2026-11-18:* blocking; passes, all 534 checks (span: liquid 0.0032, vapour 0.0011). The liquid offset cannot
+come from any PR a(T) consistent with HYSYS's own Psat (`validation/reference/hysys_water_consistency.py`).
 
 ### HYSYS parity cases added 2026-11-13
 
