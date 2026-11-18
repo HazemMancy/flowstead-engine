@@ -526,8 +526,13 @@ Rules for the port:
   empty. For every property key defined for that object type or phase, the result has either a number in
   `properties` or an entry in `reasons`, never neither. `Prop::NotApplicable` and `Prop::NotCalculated` map to it
   one to one. Reason codes are a closed enum (`ReasonCode`) in `fs-api`.
-- Null options (D16): a null `volumeShift`, `liquidDensity` or `enthalpyBasis` means this engine's default: no
-  volume shift, COSTALD, formation basis. The methods in force are listed in an info message of every solve.
+- `waterHandling` (D105; this engine's, not in the app's contract copy): null or `"rigorous"`, or `"free_water"`
+  for the PT flash of feed streams in free-water mode (THERMO-DESIGN 9). The pure-water phase's `composition`
+  gives water alone, and `reasons.composition` is `{ "code": "freeWater", "text": "dissolved gas not calculated:
+  free-water mode" }`; its properties stay numbers. Streams fixed otherwise and unit outlets use the rigorous
+  flash, with a warning.
+- Null options (D16): a null `volumeShift`, `liquidDensity`, `enthalpyBasis` or `waterHandling` means this engine's
+  default: no volume shift, COSTALD, formation basis, the rigorous flash. The methods in force are listed in an info message of every solve.
 - Other simulators' files (D19): no vendor object model below `api`. Converters (HYSYS, PRO/II, UniSim, DWSIM) will
   live in a separate crate `fs-interop` that depends on `fs-api` only; not started.
 

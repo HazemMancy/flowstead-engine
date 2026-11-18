@@ -84,6 +84,10 @@ pub struct Flowsheet {
     /// null: the engine's default (formation basis); "formation".
     #[serde(default)]
     pub enthalpy_basis: Option<String>,
+    /// null: the engine's default (rigorous three-phase flash); "rigorous"; "free_water" (the aqueous phase taken as
+    /// pure water, THERMO-DESIGN 9, D93, D105).
+    #[serde(default)]
+    pub water_handling: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -135,6 +139,9 @@ pub enum ReasonCode {
     /// Not calculated: a compound of the stream lacks a class A property this value needs (the text names the
     /// compound and the property; D81).
     MissingData,
+    /// Not calculated: free-water mode takes the aqueous phase as pure water, so its dissolved gas is not computed
+    /// (D93, D105).
+    FreeWater,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]

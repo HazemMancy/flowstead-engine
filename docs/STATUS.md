@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **D105 (2026-11-18, [Opus]; owner's rulings on D103):** `waterHandling` in the flowsheet contract (null,
+  "rigorous", "free_water"). The free-water phase gives `Water: 1` alone, with the reason code `freeWater`. A feed
+  without water gets the rigorous result with the no-water note alone. Hash unchanged (86d00e31601c1126, D104's).
+
 - **D104 (2026-11-18, [Opus]):** R12b and R12c stored. HYSYS's water alpha switch is between 277.10 and 277.11 C;
   `PR1980_HYSYS` now switches at sqrt(Tr) = 0.922 (inferred; HYSYS parity only, default unchanged). New case V045
   (194 points, all pass, engine - HYSYS -0.62 to -0.45 kJ/kgmole). HYSYS's PH inside the jump returns the lower state,
@@ -306,13 +310,15 @@ Update it at the end of every session.
 ## Handoff
 
 - **Also done (2026-11-18): D104**, R12b and R12c recorded; HYSYS-parity switch at sqrt(Tr) = 0.922; V045.
-- **Done (2026-11-18): M4-2** (D103): `flash_pt_water` / `WaterHandling` in `fs-flash`; `PtFlash::free_water`,
-  `Route::FreeWater`, `FlashError::Refused` added; 6 tests in `crates/flash/tests/free_water.rs`; hash unchanged.
+- **Done (2026-11-18): M4-2** (D103) **and the owner's rulings on it** (D105):
+  - `flash_pt_water` / `WaterHandling` in `fs-flash`;
+  - `waterHandling` in the contract, with the `freeWater` reason code;
+  - the no-water note;
+  - tests in `crates/flash/tests/free_water.rs` and `crates/api/tests/free_water.rs`. Hash unchanged.
 - **Next: M4-9** (two pre-existing two-phase failures), then M4-3. Tagged [Opus].
 - **Open items:**
-  - D103 (1): free-water mode in the flowsheet contract. It needs an option key and a way to show "not calculated"
-    for the aqueous phase's dissolved gas. Owner to rule; not built.
-  - D103 (2): a feed with no water returns the rigorous result with a note. Owner to confirm.
+  - D105, for the owner: non-PT streams under `free_water` use the rigorous flash with a warning.
+  - D105, for the owner: with one liquid, D91 keys an aqueous liquid `liquid1`, not `liquid2`.
   - The other `tm_K` cells wait for the next `build_components.py` run.
   - D104: the -0.45 to -0.62 kJ/kgmole engine - HYSYS offset on water at 20 MPa is unexplained (V045 is
     non-blocking at 1.0 for that reason). Whether R12c (b)'s H was entered as -265079 or -265079.816 is not known.
