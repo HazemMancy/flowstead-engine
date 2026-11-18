@@ -3443,3 +3443,43 @@ Only the new V047 and V048 outputs moved: with them removed, the hash is 3782a5f
 4. **Water content basis:** per standard volume of the wet gas, as built. Is that right, or should it be per dry
    gas?
 5. **Contract:** wire the dew point and water content into the API / flowsheet contract now, or later?
+
+## D112. Owner's rulings on D111: hash approved; V047 printed, V048 gas a blocking; ice on the EOS liquid's basis; content basis labelled; contract later (owner's rulings, 2026-11-18; built by [Opus])
+
+Rulings on D111's five questions, and how each was built:
+1. **Hash 160ce5b5d58c9d2c approved;** PR #37 merged (875992e).
+2. **V047:** the dew T at the measured y against the data stays printed only, until M4-7.
+3. **V048:**
+   - Gas a is blocking: dew T within 1 K, water content within 3 %. It passes: worst +0.67 K and -2.81 %.
+   - Gas s is report-only until M4-7, keeping its placeholder tolerances.
+4. **Ice on the EOS liquid's basis, anchored at 273.16 K, with the IAPWS shape below:**
+   - Built as `f_ice = A f_ice,IAPWS(T, P)`, with A constant.
+   - A makes `f_ice` equal the EOS liquid water's fugacity at the triple point (273.16 K, 611.657 Pa):
+     `ln A = ln f_L,EOS(Tt, pt) - ln f_ice,IAPWS(Tt, pt)`, about ln 0.970.
+   - The T and P dependence (sublimation curve and Poynting term) stays IAPWS's.
+   - Check: below the anchor, the ice / EOS-liquid ratio follows water's enthalpy of fusion. At 272.0 K and
+     0.1 MPa it implies 6.06 kJ/mol (test: within 5 % of 6.0).
+   - Every dew point below 0 C, B1 and B2, carries the note "ice anchored to the EOS liquid water at 273.16 K ...
+     (EOS P_sat at 273.16 K: 593.41 Pa, -2.98 % from IAPWS 611.657 Pa)", computed from the package.
+   - Effect on V048: the nine frost points rise by 0.32 to 0.41 K.
+   - Gas a at 100 ppm and 10 MPa still has no frost point. Its B1, 272.52 K, is where ice is no longer more stable
+     than the EOS liquid; this matches ice melting at about 272.4 K at 10 MPa.
+   - At 273.15 K and 0.1 MPa, 0.01 K from the anchor, ice is not quite more stable than the EOS liquid, so no ice
+     content is reported (with a note).
+5. **Content basis, the one that reproduces HYSYS R13, as default and labelled.**
+   - **Not decidable from R13.** The readout's mg/Sm3 and lb/MMscf cells and HYSYS's standard conditions are all
+     empty (D102). The mole fraction is the same on either basis.
+   - Built: `ContentBasis` (`WetGas`, `DryGas`) in `WaterDewOptions`, carried on `WaterContent` and named in its
+     notes. The default stays `WetGas` until a readout decides.
+   - Drafted for the owner's approval (not in HYSYS_REQUESTS until approved, as D95): **R15.** Gases a and s,
+     saturated (HYSYS's saturate utility) at 25 C and 1 and 7 MPa. Read the water content in mg/Sm3 and lb/MMscf,
+     HYSYS's standard conditions for each, the water mole fraction, and whether HYSYS's standard volume is of the
+     wet or the dry gas, if it says. The basis is the one of ours (wet or dry, at HYSYS's stated conditions) that
+     reproduces HYSYS's numbers from its own mole fraction.
+6. **The contract** (dew point and water content in the API / flowsheet contract) is later: task M4-11, after 4 and
+   5.
+
+**Determinism hash:** 160ce5b5d58c9d2c to 04ddacffe9c0ec8e (223 cases, 18165 numbers).
+- Only the two V048 dew-T cases moved: their nine `t_frost` values.
+- Without those two cases, the hash is 73feb75f6defff2b with this code and with main's.
+- `tools/check-local.sh` passes.

@@ -171,7 +171,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-1000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     },
     {
       "path": "t_dew[1]",
@@ -182,7 +182,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-3000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     },
     {
       "path": "t_dew[2]",
@@ -193,7 +193,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-7000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     },
     {
       "path": "t_dew[3]",
@@ -204,7 +204,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-10000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     },
     {
       "path": "t_dew[4]",
@@ -215,7 +215,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-300ppm-1000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     },
     {
       "path": "t_dew[5]",
@@ -226,7 +226,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-300ppm-3000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     },
     {
       "path": "t_dew[6]",
@@ -237,7 +237,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-300ppm-7000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     },
     {
       "path": "t_dew[7]",
@@ -248,7 +248,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-300ppm-10000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     },
     {
       "path": "t_dew[8]",
@@ -259,7 +259,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-100ppm-1000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     },
     {
       "path": "t_dew[9]",
@@ -270,7 +270,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-100ppm-3000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     },
     {
       "path": "t_dew[10]",
@@ -281,7 +281,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-100ppm-7000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     },
     {
       "path": "t_dew[11]",
@@ -292,7 +292,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-100ppm-10000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); placeholder tolerance"
     }
   ]
 }

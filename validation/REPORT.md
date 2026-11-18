@@ -12,12 +12,12 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | exact | 375 | 0 | 0 | 0 |
 | accuracy | 75 | 1 | 0 | 0 |
 | identity | 115 | 0 | 0 | 0 |
-| black-box | 8318 | 523 | 0 | 0 |
+| black-box | 8338 | 503 | 0 | 0 |
 | milestone 1 | 214 | 3 | 0 | 0 |
 | milestone 2 | 1223 | 0 | 0 | 0 |
 | milestone 3 | 6671 | 477 | 0 | 0 |
-| milestone 4 | 775 | 44 | 0 | 0 |
-| **all** | 8883 | 524 | 0 | 0 |
+| milestone 4 | 795 | 24 | 0 | 0 |
+| **all** | 8903 | 504 | 0 | 0 |
 
 ## Failures
 
@@ -503,15 +503,6 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V039 (case B, n-butane-n-heptane-n-decane) | density_thomson[391] | black-box | 720.5124366346821 | 715.46291 | 5.0e0 (7.1e-3 rel) | 5e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11) |
 | V039 (case B, n-butane-n-heptane-n-decane) | density_published[490] | black-box | 723.5780633155849 | 722.30383 | 1.3e0 (1.8e-3 rel) | 5e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11) |
 | V039 (case B, n-butane-n-heptane-n-decane) | density_thomson[490] | black-box | 728.1699433354676 | 722.30383 | 5.9e0 (8.1e-3 rel) | 5e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, 2026-11-15 (batch 3 R11, VALIDATION 8.11) |
-| V048 (part 2, gas a) | y[1] | black-box | 0.00046253526531529494 | 0.000464844391805997 | -2.3e-6 (-5.0e-3 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-3000kPa |
-| V048 (part 2, gas a) | y[2] | black-box | 0.00024308280114867994 | 0.000247491993761505 | -4.4e-6 (-1.8e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-7000kPa |
-| V048 (part 2, gas a) | y[3] | black-box | 0.0001991352828635727 | 0.000204900858780259 | -5.8e-6 (-2.8e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-10000kPa |
-| V048 (part 2, gas a) | y[5] | black-box | 0.0011825161144393373 | 0.0011870888332291 | -4.6e-6 (-3.9e-3 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-3000kPa |
-| V048 (part 2, gas a) | y[6] | black-box | 0.0006043264181837525 | 0.0006129175181509489 | -8.6e-6 (-1.4e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-7000kPa |
-| V048 (part 2, gas a) | y[7] | black-box | 0.0004833403134729843 | 0.000494191633681343 | -1.1e-5 (-2.2e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-10000kPa |
-| V048 (part 2, gas a) | y[9] | black-box | 0.0027327694858892727 | 0.00274093558232747 | -8.2e-6 (-3.0e-3 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-3000kPa |
-| V048 (part 2, gas a) | y[10] | black-box | 0.001365977342226625 | 0.00138137653742619 | -1.5e-5 (-1.1e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-7000kPa |
-| V048 (part 2, gas a) | y[11] | black-box | 0.0010728071606693995 | 0.00109181184949184 | -1.9e-5 (-1.7e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-10000kPa |
 | V048 (part 2, gas s) | y[0] | black-box | 0.0012734260205192612 | 0.00128133952233388 | -7.9e-6 (-6.2e-3 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-10C-1000kPa |
 | V048 (part 2, gas s) | y[1] | black-box | 0.0004806164295294588 | 0.000494160252111876 | -1.4e-5 (-2.7e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-10C-3000kPa |
 | V048 (part 2, gas s) | y[2] | black-box | 0.0002690401500882759 | 0.000291588543651804 | -2.3e-5 (-7.7e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-10C-7000kPa |
@@ -524,17 +515,6 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V048 (part 2, gas s) | y[9] | black-box | 0.0028129746308975913 | 0.00286529526565581 | -5.2e-5 (-1.8e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-40C-3000kPa |
 | V048 (part 2, gas s) | y[10] | black-box | 0.0014686869215410365 | 0.00154492858716319 | -7.6e-5 (-4.9e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-40C-7000kPa |
 | V048 (part 2, gas s) | y[11] | black-box | 0.0011950826553888667 | 0.00129010244650384 | -9.5e-5 (-7.4e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-40C-10000kPa |
-| V048 (part 1, gas a) | t_dew[1] | black-box | 295.34045947873227 | 295.2553049916628 | 8.5e-2 (2.9e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-3000kPa |
-| V048 (part 1, gas a) | t_dew[2] | black-box | 307.2204218977547 | 306.9683609191303 | 2.5e-1 (8.2e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-7000kPa |
-| V048 (part 1, gas a) | t_dew[3] | black-box | 311.76293920583663 | 311.3835941443229 | 3.8e-1 (1.2e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-10000kPa |
-| V048 (part 1, gas a) | t_dew[4] | black-box | 263.48517009916134 | 263.4492833009716 | 3.6e-2 (1.4e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-1000kPa |
-| V048 (part 1, gas a) | t_dew[5] | black-box | 276.78617395011355 | 276.6589593804506 | 1.3e-1 (4.6e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-3000kPa |
-| V048 (part 1, gas a) | t_dew[6] | black-box | 286.467927540868 | 286.1450003442572 | 3.2e-1 (1.1e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-7000kPa |
-| V048 (part 1, gas a) | t_dew[7] | black-box | 289.8824665897734 | 289.3964732340253 | 4.9e-1 (1.7e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-10000kPa |
-| V048 (part 1, gas a) | t_dew[8] | black-box | 250.36244050282147 | 250.25471766207428 | 1.1e-1 (4.3e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-1000kPa |
-| V048 (part 1, gas a) | t_dew[9] | black-box | 261.98137194062446 | 261.76525133216995 | 2.2e-1 (8.3e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-3000kPa |
-| V048 (part 1, gas a) | t_dew[10] | black-box | 270.003901029326 | 269.5420166015623 | 4.6e-1 (1.7e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-7000kPa |
-| V048 (part 1, gas a) | t_dew[11] | black-box | 272.5207686880353 | 271.84897933524394 | 6.7e-1 (2.5e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-10000kPa |
 | V048 (part 1, gas s) | t_dew[0] | black-box | 279.5983016128887 | 279.4861954185543 | 1.1e-1 (4.0e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-1000kPa |
 | V048 (part 1, gas s) | t_dew[1] | black-box | 294.773737150494 | 294.36155453466887 | 4.1e-1 (1.4e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-3000kPa |
 | V048 (part 1, gas s) | t_dew[2] | black-box | 305.77166266606196 | 304.67191881496376 | 1.1e0 (3.6e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-7000kPa |
@@ -10139,18 +10119,18 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V047 (propane) | identity_solved | identity | 135 | 135 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | THERMO-DESIGN 9 (water dew point, validation), D95, D111 |
 | V047 (propane) | identity_max | identity | 4.4849457481177524e-10 | 0 | 4.5e-10 | 1e-6 abs | pass | THERMO-DESIGN 9 (water dew point, validation), D95, D111 |
 | V047 (propane) | solved | identity | 135 | 135 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | THERMO-DESIGN 9 (water dew point, validation), D95, D111 |
-| V048 (part 2, gas a) | y[0] | black-box | 0.0012581696682034747 | 0.00125719679757427 | 9.7e-7 (7.7e-4 rel) | 1e-3 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-1000kPa |
-| V048 (part 2, gas a) | y[1] | black-box | 0.00046253526531529494 | 0.000464844391805997 | -2.3e-6 (-5.0e-3 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-3000kPa |
-| V048 (part 2, gas a) | y[2] | black-box | 0.00024308280114867994 | 0.000247491993761505 | -4.4e-6 (-1.8e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-7000kPa |
-| V048 (part 2, gas a) | y[3] | black-box | 0.0001991352828635727 | 0.000204900858780259 | -5.8e-6 (-2.8e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-10000kPa |
-| V048 (part 2, gas a) | y[4] | black-box | 0.00325544514144925 | 0.00325268364596278 | 2.8e-6 (8.5e-4 rel) | 1e-3 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-1000kPa |
-| V048 (part 2, gas a) | y[5] | black-box | 0.0011825161144393373 | 0.0011870888332291 | -4.6e-6 (-3.9e-3 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-3000kPa |
-| V048 (part 2, gas a) | y[6] | black-box | 0.0006043264181837525 | 0.0006129175181509489 | -8.6e-6 (-1.4e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-7000kPa |
-| V048 (part 2, gas a) | y[7] | black-box | 0.0004833403134729843 | 0.000494191633681343 | -1.1e-5 (-2.2e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-10000kPa |
-| V048 (part 2, gas a) | y[8] | black-box | 0.007598139774913228 | 0.00759137716923583 | 6.8e-6 (8.9e-4 rel) | 1e-3 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-1000kPa |
-| V048 (part 2, gas a) | y[9] | black-box | 0.0027327694858892727 | 0.00274093558232747 | -8.2e-6 (-3.0e-3 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-3000kPa |
-| V048 (part 2, gas a) | y[10] | black-box | 0.001365977342226625 | 0.00138137653742619 | -1.5e-5 (-1.1e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-7000kPa |
-| V048 (part 2, gas a) | y[11] | black-box | 0.0010728071606693995 | 0.00109181184949184 | -1.9e-5 (-1.7e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-10000kPa |
+| V048 (part 2, gas a) | y[0] | black-box | 0.0012581696682034747 | 0.00125719679757427 | 9.7e-7 (7.7e-4 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-1000kPa |
+| V048 (part 2, gas a) | y[1] | black-box | 0.00046253526531529494 | 0.000464844391805997 | -2.3e-6 (-5.0e-3 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-3000kPa |
+| V048 (part 2, gas a) | y[2] | black-box | 0.00024308280114867994 | 0.000247491993761505 | -4.4e-6 (-1.8e-2 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-7000kPa |
+| V048 (part 2, gas a) | y[3] | black-box | 0.0001991352828635727 | 0.000204900858780259 | -5.8e-6 (-2.8e-2 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-10000kPa |
+| V048 (part 2, gas a) | y[4] | black-box | 0.00325544514144925 | 0.00325268364596278 | 2.8e-6 (8.5e-4 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-1000kPa |
+| V048 (part 2, gas a) | y[5] | black-box | 0.0011825161144393373 | 0.0011870888332291 | -4.6e-6 (-3.9e-3 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-3000kPa |
+| V048 (part 2, gas a) | y[6] | black-box | 0.0006043264181837525 | 0.0006129175181509489 | -8.6e-6 (-1.4e-2 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-7000kPa |
+| V048 (part 2, gas a) | y[7] | black-box | 0.0004833403134729843 | 0.000494191633681343 | -1.1e-5 (-2.2e-2 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-10000kPa |
+| V048 (part 2, gas a) | y[8] | black-box | 0.007598139774913228 | 0.00759137716923583 | 6.8e-6 (8.9e-4 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-1000kPa |
+| V048 (part 2, gas a) | y[9] | black-box | 0.0027327694858892727 | 0.00274093558232747 | -8.2e-6 (-3.0e-3 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-3000kPa |
+| V048 (part 2, gas a) | y[10] | black-box | 0.001365977342226625 | 0.00138137653742619 | -1.5e-5 (-1.1e-2 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-7000kPa |
+| V048 (part 2, gas a) | y[11] | black-box | 0.0010728071606693995 | 0.00109181184949184 | -1.9e-5 (-1.7e-2 rel) | 3e-2 rel | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-10000kPa |
 | V048 (part 2, gas s) | y[0] | black-box | 0.0012734260205192612 | 0.00128133952233388 | -7.9e-6 (-6.2e-3 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-10C-1000kPa |
 | V048 (part 2, gas s) | y[1] | black-box | 0.0004806164295294588 | 0.000494160252111876 | -1.4e-5 (-2.7e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-10C-3000kPa |
 | V048 (part 2, gas s) | y[2] | black-box | 0.0002690401500882759 | 0.000291588543651804 | -2.3e-5 (-7.7e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-10C-7000kPa |
@@ -10163,18 +10143,18 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V048 (part 2, gas s) | y[9] | black-box | 0.0028129746308975913 | 0.00286529526565581 | -5.2e-5 (-1.8e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-40C-3000kPa |
 | V048 (part 2, gas s) | y[10] | black-box | 0.0014686869215410365 | 0.00154492858716319 | -7.6e-5 (-4.9e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-40C-7000kPa |
 | V048 (part 2, gas s) | y[11] | black-box | 0.0011950826553888667 | 0.00129010244650384 | -9.5e-5 (-7.4e-2 rel) | 1e-3 rel | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-s-40C-10000kPa |
-| V048 (part 1, gas a) | t_dew[0] | black-box | 279.7785212750485 | 279.77202266386416 | 6.5e-3 (2.3e-5 rel) | 1e-2 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-1000kPa |
-| V048 (part 1, gas a) | t_dew[1] | black-box | 295.34045947873227 | 295.2553049916628 | 8.5e-2 (2.9e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-3000kPa |
-| V048 (part 1, gas a) | t_dew[2] | black-box | 307.2204218977547 | 306.9683609191303 | 2.5e-1 (8.2e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-7000kPa |
-| V048 (part 1, gas a) | t_dew[3] | black-box | 311.76293920583663 | 311.3835941443229 | 3.8e-1 (1.2e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-10000kPa |
-| V048 (part 1, gas a) | t_dew[4] | black-box | 263.48517009916134 | 263.4492833009716 | 3.6e-2 (1.4e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-1000kPa |
-| V048 (part 1, gas a) | t_dew[5] | black-box | 276.78617395011355 | 276.6589593804506 | 1.3e-1 (4.6e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-3000kPa |
-| V048 (part 1, gas a) | t_dew[6] | black-box | 286.467927540868 | 286.1450003442572 | 3.2e-1 (1.1e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-7000kPa |
-| V048 (part 1, gas a) | t_dew[7] | black-box | 289.8824665897734 | 289.3964732340253 | 4.9e-1 (1.7e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-10000kPa |
-| V048 (part 1, gas a) | t_dew[8] | black-box | 250.36244050282147 | 250.25471766207428 | 1.1e-1 (4.3e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-1000kPa |
-| V048 (part 1, gas a) | t_dew[9] | black-box | 261.98137194062446 | 261.76525133216995 | 2.2e-1 (8.3e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-3000kPa |
-| V048 (part 1, gas a) | t_dew[10] | black-box | 270.003901029326 | 269.5420166015623 | 4.6e-1 (1.7e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-7000kPa |
-| V048 (part 1, gas a) | t_dew[11] | black-box | 272.5207686880353 | 271.84897933524394 | 6.7e-1 (2.5e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-10000kPa |
+| V048 (part 1, gas a) | t_dew[0] | black-box | 279.7785212750485 | 279.77202266386416 | 6.5e-3 (2.3e-5 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-1000kPa |
+| V048 (part 1, gas a) | t_dew[1] | black-box | 295.34045947873227 | 295.2553049916628 | 8.5e-2 (2.9e-4 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-3000kPa |
+| V048 (part 1, gas a) | t_dew[2] | black-box | 307.2204218977547 | 306.9683609191303 | 2.5e-1 (8.2e-4 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-7000kPa |
+| V048 (part 1, gas a) | t_dew[3] | black-box | 311.76293920583663 | 311.3835941443229 | 3.8e-1 (1.2e-3 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-10000kPa |
+| V048 (part 1, gas a) | t_dew[4] | black-box | 263.48517009916134 | 263.4492833009716 | 3.6e-2 (1.4e-4 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-1000kPa |
+| V048 (part 1, gas a) | t_dew[5] | black-box | 276.78617395011355 | 276.6589593804506 | 1.3e-1 (4.6e-4 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-3000kPa |
+| V048 (part 1, gas a) | t_dew[6] | black-box | 286.467927540868 | 286.1450003442572 | 3.2e-1 (1.1e-3 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-7000kPa |
+| V048 (part 1, gas a) | t_dew[7] | black-box | 289.8824665897734 | 289.3964732340253 | 4.9e-1 (1.7e-3 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-10000kPa |
+| V048 (part 1, gas a) | t_dew[8] | black-box | 250.36244050282147 | 250.25471766207428 | 1.1e-1 (4.3e-4 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-1000kPa |
+| V048 (part 1, gas a) | t_dew[9] | black-box | 261.98137194062446 | 261.76525133216995 | 2.2e-1 (8.3e-4 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-3000kPa |
+| V048 (part 1, gas a) | t_dew[10] | black-box | 270.003901029326 | 269.5420166015623 | 4.6e-1 (1.7e-3 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-7000kPa |
+| V048 (part 1, gas a) | t_dew[11] | black-box | 272.5207686880353 | 271.84897933524394 | 6.7e-1 (2.5e-3 rel) | 1e0 abs | pass | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-10000kPa |
 | V048 (part 1, gas s) | t_dew[0] | black-box | 279.5983016128887 | 279.4861954185543 | 1.1e-1 (4.0e-4 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-1000kPa |
 | V048 (part 1, gas s) | t_dew[1] | black-box | 294.773737150494 | 294.36155453466887 | 4.1e-1 (1.4e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-3000kPa |
 | V048 (part 1, gas s) | t_dew[2] | black-box | 305.77166266606196 | 304.67191881496376 | 1.1e0 (3.6e-3 rel) | 1e-2 abs | **fail** (non-blocking) | HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-7000kPa |

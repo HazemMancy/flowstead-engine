@@ -154,7 +154,7 @@ def v030():
 # V047 (task M4-3, D111; D95 validation): the V042 dew-T round trip. Identity: the dew T at the flash's own saturated
 # water fraction returns T within 1e-6 K (the dew solver's tolerance is 1e-9 K, the flash's 1e-10 in ln f). The dew T
 # at the measured water fraction against the measured T (t_aad, t_bias, t_worst) is printed, not checked: the
-# points are the k_ij fit's own, so it is consistency, not validation, and no tolerance is set (owner, D111).
+# points are the k_ij fit's own, so it is consistency, not validation (owner's ruling D112: printed only until M4-7).
 def v047():
     rows = [r for r in csv.DictReader(open(DATA, encoding="utf-8")) if "excluded" not in r["note"]]
     design = "THERMO-DESIGN 9 (water dew point, validation), D95, D111"
@@ -183,21 +183,25 @@ def v047():
         print(f"{name}: {len(pts)} points")
 
 
-# V048 (task M4-3, D111; D102: R13 used from M4-3): HYSYS R13 parts 1 and 2, gases a and s. Test reference only
-# (D25), not blocking: HYSYS uses its own water k_ij, and no tolerance is set yet (owner). Gas v is not a case: HYSYS
-# reported its hydrocarbon dew point there, not a water dew point (D102).
+# V048 (task M4-3, D111; D102: R13 used from M4-3): HYSYS R13 parts 1 and 2, gases a and s; a test reference only
+# (D25). Owner's ruling D112: gas a blocking, dew T within 1 K and water content within 3 %; gas s report-only until
+# M4-7 (the CO2 / H2S k_ij), with placeholder tolerances. Gas v is not a case: HYSYS reported its hydrocarbon dew
+# point there, not a water dew point (D102).
 R13 = os.path.join(ROOT, "validation", "hysys", "2026-11-16-R12-R13", "raw", "R12-R13-readout.csv")
 R13_NAMES = {"N2": "Nitrogen", "CO2": "Carbon dioxide", "H2S": "Hydrogen sulfide", "C1": "Methane", "C2": "Ethane",
              "C3": "Propane", "nC6": "N-hexane", "H2O": "Water"}
 R13_DRY = {"a": {"N2": 0.01, "CO2": 0.02, "C1": 0.88, "C2": 0.06, "C3": 0.03},
            "s": {"N2": 0.01, "CO2": 0.10, "H2S": 0.05, "C1": 0.762062, "C2": 0.051959, "C3": 0.025979}}
 R13_SOURCE = "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102)"
-R13_REASON = "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+R13_RULE = {"a": (True, 1.0, 0.03, "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"),
+            "s": (False, 0.01, 0.001, "owner's ruling D112: gas s report-only until M4-7 (CO2 / H2S k_ij); "
+                                      "placeholder tolerance")}
 
 
 def v048():
     rows = list(csv.DictReader(open(R13, encoding="utf-8")))
     for gas in ("a", "s"):
+        blocking, tol_t, tol_y, reason = R13_RULE[gas]
         keys = list(R13_DRY[gas]) + ["H2O"]
         comps = [R13_NAMES[k] for k in keys]
         # Part 1: wet compositions as HYSYS was given them (the CSV's composition column).
@@ -209,8 +213,8 @@ def v048():
             comp = {f[i]: float(f[i + 1]) for i in range(0, len(f), 2)}
             pts.append({"z": [comp[k] for k in keys], "p": float(r["P_kPa_given"]) * 1e3})
             checks.append({"path": f"t_dew[{len(pts) - 1}]", "expected": float(r["value_8_sig_figs"]) + 273.15,
-                           "tol": {"abs": 0.01}, "tier": "black-box", "blocking": False,
-                           "source": f"{R13_SOURCE}, {r['case']}", "tolReason": R13_REASON})
+                           "tol": {"abs": tol_t}, "tier": "black-box", "blocking": blocking,
+                           "source": f"{R13_SOURCE}, {r['case']}", "tolReason": reason})
         case = {"id": "V048", "part": f"part 1, gas {gas}",
                 "title": f"Water dew T of R13 gas {gas} at 100, 300, 1000 ppm and 1 to 10 MPa against HYSYS: PR with the "
                          f"database k_ij, rigorous (W1)",
@@ -223,9 +227,9 @@ def v048():
             if r["part"] != "R13-2" or r["gas"] != gas or r["read_this"] != "water mole fraction":
                 continue
             pts.append([float(r["T_C_given"]) + 273.15, float(r["P_kPa_given"]) * 1e3])
-            checks.append({"path": f"y[{len(pts) - 1}]", "expected": float(r["value_8_sig_figs"]), "tol": {"rel": 0.001},
-                           "tier": "black-box", "blocking": False, "source": f"{R13_SOURCE}, {r['case']}",
-                           "tolReason": R13_REASON})
+            checks.append({"path": f"y[{len(pts) - 1}]", "expected": float(r["value_8_sig_figs"]), "tol": {"rel": tol_y},
+                           "tier": "black-box", "blocking": blocking, "source": f"{R13_SOURCE}, {r['case']}",
+                           "tolReason": reason})
         case = {"id": "V048", "part": f"part 2, gas {gas}",
                 "title": f"Saturated water mole fraction of R13 gas {gas} at 10, 25, 40 C and 1 to 10 MPa against HYSYS: "
                          f"PR with the database k_ij, rigorous (W1)",

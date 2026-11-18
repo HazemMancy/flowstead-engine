@@ -153,133 +153,133 @@
       "path": "t_dew[0]",
       "expected": 279.77202266386416,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-1000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     },
     {
       "path": "t_dew[1]",
       "expected": 295.2553049916628,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-3000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     },
     {
       "path": "t_dew[2]",
       "expected": 306.9683609191303,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-7000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     },
     {
       "path": "t_dew[3]",
       "expected": 311.3835941443229,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-1000ppm-10000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     },
     {
       "path": "t_dew[4]",
       "expected": 263.4492833009716,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-1000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     },
     {
       "path": "t_dew[5]",
       "expected": 276.6589593804506,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-3000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     },
     {
       "path": "t_dew[6]",
       "expected": 286.1450003442572,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-7000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     },
     {
       "path": "t_dew[7]",
       "expected": 289.3964732340253,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-300ppm-10000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     },
     {
       "path": "t_dew[8]",
       "expected": 250.25471766207428,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-1000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     },
     {
       "path": "t_dew[9]",
       "expected": 261.76525133216995,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-3000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     },
     {
       "path": "t_dew[10]",
       "expected": 269.5420166015623,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-7000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     },
     {
       "path": "t_dew[11]",
       "expected": 271.84897933524394,
       "tol": {
-        "abs": 0.01
+        "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-a-100ppm-10000kPa",
-      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+      "tolReason": "owner's ruling D112: gas a blocking, dew T within 1 K, content within 3 %"
     }
   ]
 }

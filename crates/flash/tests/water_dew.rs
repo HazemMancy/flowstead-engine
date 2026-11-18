@@ -7,9 +7,9 @@
 
 use fs_components::{ComponentSet, Database};
 use fs_flash::{
-    EnvelopeOptions, FREE_WATER_NOTE, FROST_NOTE, FlashError, HC_LIQUID_NOTE, ISO_13443, SOUR_WARNING, STD_60F,
-    SUBCOOLED_NOTE, WaterDewOptions, WaterHandling, ice_specific_volume, lb_per_mmscf, mg_per_sm3, phase_envelope,
-    sublimation_pressure, water_content, water_dew_p, water_dew_t,
+    ContentBasis, EOS_BASIS_NOTE, EnvelopeOptions, FREE_WATER_NOTE, FROST_NOTE, FlashError, HC_LIQUID_NOTE, ISO_13443,
+    SOUR_WARNING, STD_60F, SUBCOOLED_NOTE, WaterDewOptions, WaterHandling, ice_specific_volume, lb_per_mmscf,
+    mg_per_sm3, phase_envelope, sublimation_pressure, water_content, water_dew_p, water_dew_t,
 };
 use fs_thermo::ideal::Basis;
 use fs_thermo::{CubicEos, CubicPackage, EosConfig, EosFamily, HydrocarbonKij, WaterKij, database_kij_with};
@@ -263,4 +263,42 @@ fn envelope_three_phase_check() {
     let eos = CubicEos::from_set(&set, EosFamily::PengRobinson).unwrap();
     let env = phase_envelope(&eos, &[0.7, 0.3], 1.0, &EnvelopeOptions::default()).unwrap();
     assert!(env.three_phase.is_empty(), "{:?}", env.three_phase);
+}
+
+/// Owner's ruling D112: ice on the EOS liquid's basis, anchored at the triple point. Below it the ice / EOS-liquid
+/// fugacity ratio follows the enthalpy of fusion: at 272.0 K and 0.1 MPa, `-ln(y_ice / y_liq) R T^2 / (Tt - T)` is
+/// within 5 % of 6.0 kJ/mol (water's, about 6.01 at 0 C). The dew points below 0 C carry the EOS-basis note with the
+/// EOS's P_sat error at 273.16 K.
+#[test]
+fn ice_on_eos_basis() {
+    let o = opts();
+    let (pkg, dry) = package(GAS_A);
+    let t = 272.0;
+    let c = water_content(&pkg, t, 1e5, &dry, RIG, &o).unwrap();
+    let ice = c.ice.unwrap();
+    let h_fus = -fs_numerics::math::ln(ice.y / c.liquid.y) * fs_numerics::consts::R * t * t / (273.16 - t);
+    assert!(
+        (h_fus / 6000.0 - 1.0).abs() < 0.05,
+        "implied enthalpy of fusion {h_fus} J/mol"
+    );
+    let r = water_dew_t(&pkg, 1e6, &wet(&dry, 1e-4), RIG, &o).unwrap();
+    let has = |n: &[String]| n.iter().any(|s| s.starts_with(EOS_BASIS_NOTE) && s.contains("-2.98 %"));
+    assert!(has(&r.dew.notes) && has(&r.frost.unwrap().notes), "{:?}", r.dew.notes);
+}
+
+/// Owner's ruling D112: the content basis is labelled; dry gas = wet gas / (1 - y).
+#[test]
+fn content_basis_labelled() {
+    let (pkg, dry) = package(GAS_A);
+    let wetb = water_content(&pkg, 298.15, 3e6, &dry, RIG, &opts()).unwrap().liquid;
+    let o = WaterDewOptions {
+        content_basis: ContentBasis::DryGas,
+        ..opts()
+    };
+    let dryb = water_content(&pkg, 298.15, 3e6, &dry, RIG, &o).unwrap().liquid;
+    assert_eq!(wetb.content_basis, ContentBasis::WetGas);
+    assert!(wetb.notes.iter().any(|n| n.ends_with(ContentBasis::WetGas.label())));
+    assert!(dryb.notes.iter().any(|n| n.ends_with(ContentBasis::DryGas.label())));
+    assert!((dryb.mg_per_sm3 * (1.0 - wetb.y) / wetb.mg_per_sm3 - 1.0).abs() < 1e-12);
+    assert!((dryb.lb_per_mmscf * (1.0 - wetb.y) / wetb.lb_per_mmscf - 1.0).abs() < 1e-12);
 }
