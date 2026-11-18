@@ -3702,3 +3702,76 @@ Follows D114's two "For the owner" items.
 - **Test:** `free_water_residual_random_pool` (free_water.rs): the pool with water, every converged free-water
   residual below `0.1 tol` (498 solved).
 - **Determinism hash:** unchanged (04ddacffe9c0ec8e).
+
+## D119. HYSYS R15: the water content basis is the wet gas; default decided; V049 (owner's readout and task, 2026-11-18; built by [Opus])
+
+R15 received (`validation/hysys/2026-11-18-R15/`, 19 screenshots, SHA-256 table in its README; test reference only,
+D25). It settles D112's ruling 5 and D113's provisional default.
+
+- **Basis, as checked:** HYSYS's `Water Content[Gas]` is per standard volume of the **wet** (whole) gas.
+  - `y MW 1e6 / WC` (MW_w = 18.0151, HYSYS's, R12) is one standard molar volume at all 8 points (4 gas states, y from
+    6.0e-4 to 2.8e-3, and 4 aqueous phases, y 0.9944 to 0.9999), constant to 1e-8 relative.
+  - Dry basis (`y / (1 - y)`) gives a different volume at every gas point (23.659 to 23.711 m3/kmol): rejected.
+  - HYSYS states no standard conditions and no wet / dry wording; the conclusion is from the numbers alone.
+- **Implied volumes and the exact ideal-gas ones (engine standards unchanged: ISO_13443, STD_60F; HYSYS's constants
+  not adopted, no fit):**
+
+| Unit | HYSYS implied | Exact ideal gas | Relative |
+|---|---|---|---|
+| STD_m3 | 23.6444354 m3/kmol (-> 14.9952 C at 101.325 kPa) | 23.6448300 (ISO 13443, 15 C) | -1.7e-5 |
+| Nm3 | 22.4139994 m3/kmol (-> 0.0004 C) | 22.4139695 (0 C) | +1.3e-6 |
+| MMSCF | 379.45991 scf/lbmol (-> 15.538 C at 14.696 psia) | 379.48276 (60 F) | -6.0e-5 |
+
+  The offsets are HYSYS's own rounded constants; not explained, not fitted.
+- **Default:** `ContentBasis` stays `WetGas`, `waterContentBasis` null means `"wet_gas"`. No longer provisional:
+  `contract.rs` doc, the contract's provisional note and info text removed, ARCHITECTURE 6 and THERMO-DESIGN 9
+  updated. `contentBasisProvisional` stays in the block, always `false`, so the contract's shape is unchanged (say if
+  you want the field removed).
+- **Unit check, V049 part 1 (blocking, 1e-4 relative):** the engine's `mg_per_sm3` (ISO 13443) and `lb_per_mmscf`
+  (60 F) from HYSYS's own y and MW 18.0151, against HYSYS: mg/Sm3 -1.7e-5 at all 8 states (4 gas, 4 aqueous), lb/MMscf
+  -6.0e-5 at the 4 gas states (HYSYS gave none for the aqueous phase). Passes.
+- **mg/Nm3:** the engine has no 0 C reference, so no unit was added. Open item: HYSYS's mg/Nm3 (2232.25972, 480.332668,
+  2266.09411, 548.838915) would be reproduced to 1.3e-6 by one.
+- **Parity, V049 parts 2 and 3 (report-only):** engine saturated y_H2O of R13's dry gas at HYSYS's T and P. Rigorous and
+  free-water agree to 0.04 %. The dry gas differs from HYSYS's vapour slightly (CO2 and H2S dissolve in the 10 kgmole/h
+  water), not corrected.
+
+| State | HYSYS y | Rigorous, engine / HYSYS - 1 | Free water |
+|---|---|---|---|
+| a, 22.381 C, 1 MPa | 2.77732946e-3 | +0.075 % | +0.075 % |
+| a, 24.5587 C, 7 MPa | 5.97619560e-4 | -1.41 % | -1.41 % |
+| s, 22.3518 C, 1 MPa | 2.81942549e-3 | -0.53 % | -0.52 % |
+| s, 24.5274 C, 7 MPa | 6.82853556e-4 | -6.21 % | -6.17 % |
+
+  Gas a is inside V048's 3 % at both states. Gas s is inside 3 % at 1 MPa and 6.2 % low at 7 MPa, as V048's gas s
+  (CO2 / H2S k_ij, report-only until M4-7).
+- **k_ij, HYSYS (R15) minus engine default** (engine package of V048, database k_ij, at 295 K; nothing changed):
+
+| Pair | HYSYS | Engine | Diff |
+|---|---|---|---|
+| N2-CO2 | -0.0200 | -0.0160 | -0.0040 |
+| N2-H2S | 0.1676 | 0.1520 | +0.0156 |
+| N2-C1 | 0.0360 | 0.0446 | -0.0086 |
+| N2-C2 | 0.0500 | 0.0573 | -0.0073 |
+| N2-C3 | 0.0800 | 0.0719 | +0.0081 |
+| N2-H2O | -0.3156 | 0.4778 | -0.7934 |
+| CO2-H2S | 0.1000 | 0.1060 | -0.0060 |
+| CO2-C1 | 0.1000 | 0.1146 | -0.0146 |
+| CO2-C2 | 0.1298 | 0.1134 | +0.0164 |
+| CO2-C3 | 0.1350 | 0.1121 | +0.0229 |
+| CO2-H2O | 0.0445 | 0.1896 | -0.1451 |
+| H2S-C1 | 0.0850 | 0.0820 | +0.0030 |
+| H2S-C2 | 0.0840 | 0.0768 | +0.0072 |
+| H2S-C3 | 0.0750 | 0.0708 | +0.0042 |
+| H2S-H2O | 0.0819 | 0.1432 (k(T), 295 K) | -0.0613 |
+| C1-C2 | 0.00224 | 0.00212 | +0.00012 |
+| C1-C3 | 0.00683 | 0.00690 | -0.00007 |
+| C2-C3 | 0.00126 | 0.00138 | -0.00012 |
+| C1-H2O | 0.5000 | 0.4977 | +0.0023 |
+| C2-H2O | 0.5000 | 0.4888 | +0.0112 |
+| C3-H2O | 0.5000 | 0.5339 | -0.0339 |
+
+  HYSYS notes some pairs (e.g. CO2-H2O) are temperature dependent; its values are those at the case state. HYSYS's
+  N2-H2O is negative: engine +0.478.
+- **Hash:** 04ddacffe9c0ec8e to 7c9b607559089c23 (228 cases, 18205 numbers; +5 cases V049, +40 numbers). Only V049 moved it: without those cases it is 04ddacffe9c0ec8e.
+- **Open:** mg/Nm3 (above); whether to drop `contentBasisProvisional`; the gas-s differences wait for M4-7.

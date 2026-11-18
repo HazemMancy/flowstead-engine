@@ -92,8 +92,8 @@ pub struct Flowsheet {
     /// material stream, in its `waterDew` block (THERMO-DESIGN 9 "Water dew point", D95, D111; contract D113).
     #[serde(default)]
     pub water_dew: Option<bool>,
-    /// The gas the water content's standard volume is of: null (the engine default, wet gas; provisional until
-    /// HYSYS R15, D112), "wet_gas" or "dry_gas" (D113).
+    /// The gas the water content's standard volume is of: null (the default, wet gas, decided by HYSYS R15, D119),
+    /// "wet_gas" or "dry_gas" (D113).
     #[serde(default)]
     pub water_content_basis: Option<String>,
 }
@@ -235,7 +235,7 @@ pub struct WaterContent {
     pub basis: DewBasis,
     pub mole_fraction: f64,
     pub content_basis: ContentBasis,
-    /// True when the content basis is the engine default (wet gas), provisional until HYSYS R15 (D112).
+    /// Always false since HYSYS R15 decided the default basis (D119); kept so the contract's shape does not change.
     pub content_basis_provisional: bool,
     pub mg_per_sm3: f64,
     pub mg_reference: StandardReference,

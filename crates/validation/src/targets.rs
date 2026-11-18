@@ -54,6 +54,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("flash.water_dew_round_trip", crate::water_dew::round_trip),
     ("flash.water_dew_t", crate::water_dew::dew_t),
     ("flash.water_content_sat", crate::water_dew::content),
+    ("flash.water_content_units", crate::water_dew::content_units),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).

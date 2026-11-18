@@ -1,0 +1,60 @@
+{
+  "id": "V049",
+  "part": "part 2, gas a, free_water",
+  "title": "Saturated water mole fraction of R13 gas a at HYSYS R15's T and P (mixer + separator vapour) against HYSYS: PR with the database k_ij, free_water",
+  "milestone": 4,
+  "target": "flash.water_content_sat",
+  "input": {
+    "components": [
+      "Nitrogen",
+      "Carbon dioxide",
+      "Methane",
+      "Ethane",
+      "Propane",
+      "Water"
+    ],
+    "waterHandling": "free_water",
+    "dry": [
+      0.01,
+      0.02,
+      0.88,
+      0.06,
+      0.03,
+      0.0
+    ],
+    "points": [
+      [
+        295.53099999999995,
+        1000000.0
+      ],
+      [
+        297.7087335,
+        7000000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "y[0]",
+      "expected": 0.00277732946,
+      "tol": {
+        "rel": 0.03
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas 22.381 C 1000 kPa",
+      "tolReason": "report-only (owner's task R15): V048's 3 % for gas a; gas s until M4-7 (CO2 / H2S k_ij)"
+    },
+    {
+      "path": "y[1]",
+      "expected": 0.00059761956,
+      "tol": {
+        "rel": 0.03
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas 24.5587335 C 7000 kPa",
+      "tolReason": "report-only (owner's task R15): V048's 3 % for gas a; gas s until M4-7 (CO2 / H2S k_ij)"
+    }
+  ]
+}

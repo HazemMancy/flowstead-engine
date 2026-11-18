@@ -8,11 +8,14 @@
 //!   fitted to, so not independent): the dew temperature at the measured water fraction against the measured T.
 //! - `flash.water_dew_t` (V048 part 1): dew temperatures, and frost points below 0 C, of given wet feeds.
 //! - `flash.water_content_sat` (V048 part 2): saturated water contents of given dry gases.
+//! - `flash.water_content_units` (V049, R15): the engine's mg/Sm3 and lb/MMscf from given mole fractions.
 
 use crate::targets::Outputs;
 use crate::water_content::{Point, compound, model_y};
 use fs_components::{ComponentSet, Database};
-use fs_flash::{WaterDewOptions, WaterHandling, water_content, water_dew_t};
+use fs_flash::{
+    ISO_13443, STD_60F, WaterDewOptions, WaterHandling, lb_per_mmscf, mg_per_sm3, water_content, water_dew_t,
+};
 use fs_thermo::ideal::Basis;
 use fs_thermo::{CubicEos, CubicPackage, EosConfig, EosFamily, HydrocarbonKij, WaterKij, database_kij_with};
 use serde::Deserialize;
@@ -153,6 +156,27 @@ pub fn content(input: &Value) -> Result<Outputs, String> {
         out.insert(format!("y[{i}]"), r.liquid.y);
         out.insert(format!("mg_per_sm3[{i}]"), r.liquid.mg_per_sm3);
         out.insert(format!("lb_per_mmscf[{i}]"), r.liquid.lb_per_mmscf);
+    }
+    Ok(out)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct UnitsInput {
+    /// Molar mass of water, g/mol (HYSYS's, R12).
+    mw: f64,
+    /// Water mole fractions, each with its own output index.
+    y: Vec<f64>,
+}
+
+/// V049 (R15). `mg_per_sm3[i]` (ISO 13443) and `lb_per_mmscf[i]` (60 F, 14.696 psia) of `y[i]` mol water per mol of
+/// gas, with the given water molar mass: the engine's units from HYSYS's own mole fractions (wet-gas basis, D113).
+pub fn content_units(input: &Value) -> Result<Outputs, String> {
+    let inp: UnitsInput = serde_json::from_value(input.clone()).map_err(|e| e.to_string())?;
+    let mut out = Outputs::new();
+    for (i, &y) in inp.y.iter().enumerate() {
+        out.insert(format!("mg_per_sm3[{i}]"), mg_per_sm3(y, inp.mw, ISO_13443));
+        out.insert(format!("lb_per_mmscf[{i}]"), lb_per_mmscf(y, inp.mw, STD_60F));
     }
     Ok(out)
 }

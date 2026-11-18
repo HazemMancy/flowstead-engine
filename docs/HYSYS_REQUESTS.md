@@ -203,7 +203,9 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 - **Received:** (a) the drop is between 277.10 and 277.11 C; sqrt(Tr) = 0.922 fits. (b) 274.723739862518 C, VF 0:
   the lower state, as D71's primary.
 
-### R15. Basis and standard conditions of HYSYS's water content (approved by the owner 2026-11-18, D112; open)
+### R15. Basis and standard conditions of HYSYS's water content (approved by the owner 2026-11-18, D112; **received 2026-11-18, D119**)
+
+- **Received:** `validation/hysys/2026-11-18-R15/` (19 screenshots; saturated gases at the T of an adiabatic mixer + separator, not 25 C). Wet-gas basis confirmed; case V049.
 
 - **Why:** to choose the default `ContentBasis` (D112 ruling 5): is HYSYS's water content per standard volume of the
   wet or the dry gas? R13's unit cells were empty, and the mole fraction alone cannot tell. **Test reference only

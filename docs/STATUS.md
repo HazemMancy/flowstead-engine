@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **R15 done (2026-11-18, [Opus]; D119):** HYSYS's water content is per standard volume of the wet gas (constant to
+  1e-8 over 8 points). `ContentBasis` default `WetGas` decided, no longer provisional. Engine units agree with
+  HYSYS's within 1.7e-5 (mg) and 6.0e-5 (lb); V049 added (units blocking; y parity report-only: gas a inside 3 %,
+  gas s 7 MPa -6.2 %). mg/Nm3 open (no 0 C reference). Hash 04ddacffe9c0ec8e to 7c9b607559089c23 (V049 only).
 - **D118 (2026-11-18, [Opus]; owner's ruling "fix both"):** early stops of Q's minimisation measured. The rigorous
   flash's Newton absorbs them. Free water reported 2 of 498 pool states with residual above 1e-11. Fixed: free-water
   SS also needs the residual below tol; Q's active set drops a zero phase whose direction points down; a stop
@@ -383,7 +387,7 @@ Update it at the end of every session.
   - Code: `crates/api/src/contract.rs` (`waterDew`, `waterContentBasis`, `WaterDewBlock`, `noWater`,
     `waterDewFailed`), `crates/api/src/lib.rs` (`water_dew_block`).
   - Tests: `crates/api/tests/water_dew.rs` (7). Docs: ARCHITECTURE 6, THERMO-DESIGN 9.
-  - Open: the content basis default waits for R15 (provisional in the contract).
+  - Closed by R15 (D119): the default is wet gas, not provisional.
 - **Done (2026-11-18): D112** (owner's rulings on D111), on branch `m4-3-rulings`.
   - Code: `water_dew.rs` (ice anchor `ln_ice_anchor`, `EOS_BASIS_NOTE`, `ContentBasis`).
   - Cases: V048 regenerated (gas a blocking).
@@ -416,8 +420,9 @@ Update it at the end of every session.
   `m4_12_just_inside_water_dew_point`; the sweep excuses none. Hash unchanged.
 - **Done (2026-11-18): D118**: `multiphase.rs` (`q_rachford_rice`: active set, `Q_ROUNDING` stop),
   `free_water.rs` (`ss_residual`); test `free_water_residual_random_pool`. Hash unchanged.
-- **Next:** M4-4. After R15: confirm or change the content basis default (D113
-  "For the owner").
+- **Done (2026-11-18): R15** (D119): `validation/hysys/2026-11-18-R15/`; V049 (`crates/validation/src/water_dew.rs`
+  `content_units`, `make_cases_m4.py` `v049`); `contract.rs` / `lib.rs` provisional text removed.
+- **Next:** M4-4.
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.
   - D107 closed D106's open items: the offset is HYSYS-side (not changed), V046 is blocking, and R12c (b)'s H came
@@ -498,7 +503,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-2 | [Fable], run on [Opus] (owner) | **Done 2026-11-18 (D103).** Free-water mode; equality with the rigorous result in the zero-solubility limit |
 | M4-9 | [Opus] | Done (D109). Pre-existing two-phase failures: UV in cyclohexane / benzene 0.183 / 0.817 from 539.0 K, 19.94 MPa (vapour-fraction route at 308 K, near-azeotropic); PT flash Newton not converging on water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa |
 | M4-3 | [Opus] | **Done 2026-11-18 (D111, merged #37; rulings D112, merged #38; hash 04ddacffe9c0ec8e).** Water dew point; three-phase envelope checks on two-phase envelope points |
-| M4-11 | [Opus] | **Done 2026-11-18 (D113; hash unchanged). Default content basis wet gas, provisional until R15.** Water dew point and water content in the API / flowsheet contract (owner's ruling D112) |
+| M4-11 | [Opus] | **Done 2026-11-18 (D113; hash unchanged). Default content basis wet gas, decided by R15 (D119).** Water dew point and water content in the API / flowsheet contract (owner's ruling D112) |
 | M4-12 | [Opus] | **Done (D117).** Free-water PT flash convergence: dominant-eigenvalue extrapolation and a Newton finish in `free_water.rs`; the sweep's excused states are required passes; regression methane 1 % water, 290 K, 192585.41 Pa |
 | M4-10 | [Opus] | **Done 2026-11-18 (D114; hash unchanged (04ddacffe9c0ec8e)).** Free water for PH / PS / VF flashes and valve outlets: an outer loop on `flash_pt_water` |
 | M4-4 | [Opus] | Hydrate formation (sI, sII), inhibitors |
