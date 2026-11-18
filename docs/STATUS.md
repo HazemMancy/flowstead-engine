@@ -5,6 +5,13 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-11 done (2026-11-18, [Opus]; D113):** the water dew point and water content in the flowsheet contract.
+  - `waterDew` (opt-in; null or false, off): every solved material stream gets a `waterDew` block: dew T at its P,
+    dew P at its T, the saturated content of its dry gas at its T and P; the ice members below 0 C; each with its
+    basis, references, content basis and the engine's notes. Engine units (mg/Sm3, lb/MMscf).
+  - `waterContentBasis` (null, "wet_gas", "dry_gas"): **the default wet gas is provisional until R15**, marked
+    `contentBasisProvisional: true`. New reason codes `noWater`, `waterDewFailed`.
+  - Hash unchanged (04ddacffe9c0ec8e).
 - **D112 (2026-11-18, owner's rulings on D111; built by [Opus]):** PR #38 merged; hash 04ddacffe9c0ec8e approved.
   R15 approved and added to HYSYS_REQUESTS (open: the owner's readout).
   - PR #37 merged.
@@ -349,6 +356,11 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-11-18): M4-11** (D113), on branch `claude/m4-11-water-dew-api-b3369a`.
+  - Code: `crates/api/src/contract.rs` (`waterDew`, `waterContentBasis`, `WaterDewBlock`, `noWater`,
+    `waterDewFailed`), `crates/api/src/lib.rs` (`water_dew_block`).
+  - Tests: `crates/api/tests/water_dew.rs` (7). Docs: ARCHITECTURE 6, THERMO-DESIGN 9.
+  - Open: the content basis default waits for R15 (provisional in the contract).
 - **Done (2026-11-18): D112** (owner's rulings on D111), on branch `m4-3-rulings`.
   - Code: `water_dew.rs` (ice anchor `ln_ice_anchor`, `EOS_BASIS_NOTE`, `ContentBasis`).
   - Cases: V048 regenerated (gas a blocking).
@@ -371,7 +383,7 @@ Update it at the end of every session.
   - tests in `crates/flash/tests/free_water.rs` and `crates/api/tests/free_water.rs`. Hash unchanged.
 - **Done (2026-11-18): M4-9** (D109): `stability.rs` (trivial test, other root), `pt.rs` (SS step on a hard bound
   cut); tests `m4_9_near_azeotrope_uv`, `m4_9_water_methane_eicosane`. Hash unchanged.
-- **Next:** M4-10 or M4-4; M4-11 after the R15 readout.
+- **Next:** M4-10 or M4-4. After R15: confirm or change the content basis default (D113 "For the owner").
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.
   - D107 closed D106's open items: the offset is HYSYS-side (not changed), V046 is blocking, and R12c (b)'s H came
@@ -452,7 +464,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-2 | [Fable], run on [Opus] (owner) | **Done 2026-11-18 (D103).** Free-water mode; equality with the rigorous result in the zero-solubility limit |
 | M4-9 | [Opus] | Done (D109). Pre-existing two-phase failures: UV in cyclohexane / benzene 0.183 / 0.817 from 539.0 K, 19.94 MPa (vapour-fraction route at 308 K, near-azeotropic); PT flash Newton not converging on water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa |
 | M4-3 | [Opus] | **Done 2026-11-18 (D111, merged #37; rulings D112, merged #38; hash 04ddacffe9c0ec8e).** Water dew point; three-phase envelope checks on two-phase envelope points |
-| M4-11 | [Opus] | After the R15 readout (D112 ruling 5). Water dew point and water content in the API / flowsheet contract (owner's ruling D112) |
+| M4-11 | [Opus] | **Done 2026-11-18 (D113; hash unchanged). Default content basis wet gas, provisional until R15.** Water dew point and water content in the API / flowsheet contract (owner's ruling D112) |
 | M4-10 | [Opus] | After M4-3 (D108). Free water for PH / PS / VF flashes: an outer T loop on `flash_pt_water` |
 | M4-4 | [Opus] | Hydrate formation (sI, sII), inhibitors |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |

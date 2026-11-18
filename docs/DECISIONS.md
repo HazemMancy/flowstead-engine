@@ -3483,3 +3483,37 @@ Rulings on D111's five questions, and how each was built:
 - Only the two V048 dew-T cases moved: their nine `t_frost` values.
 - Without those two cases, the hash is 73feb75f6defff2b with this code and with main's.
 - `tools/check-local.sh` passes.
+
+## D113. M4-11: the water dew point and water content in the flowsheet contract (owner's rulings, 2026-11-18; built by [Opus])
+
+Task M4-11 (D112 item 6), built before the R15 readout at the owner's request, with the content basis's default left
+as it is. The owner chose the contract shape (2026-11-18): a structured block, opt-in, the engine's units, a
+flowsheet-level basis key. As built (ARCHITECTURE 6):
+1. **`waterDew`** (flowsheet level, beside `waterHandling`): null or false, off (the default, so no existing output
+   changes); true, every solved material stream (feeds and valve outlets) gets a `waterDew` block, with the
+   flowsheet's `waterHandling`.
+   - `dewPoint`: `water_dew_t` at the stream's P; `dewPressure`: `water_dew_p` at its T. Each is
+     `{ basis, temperature, pressure, notes }` (K, Pa), `basis` `"liquid"` (B1) or `"ice"` (B2).
+   - `content`: `water_content` of the stream's dry gas at its T and P, `{ basis, moleFraction, contentBasis,
+     contentBasisProvisional, mgPerSm3, mgReference, lbPerMmscf, lbReference, notes }`. Engine units: mg/Sm3 at
+     ISO 13443 (15 C, 101.325 kPa) and lb/MMscf at 60 F, 14.696 psia; each reference `{ name, temperature,
+     pressure }`.
+   - `frostPoint`, `frostPressure`, `iceContent`: only below 0 C (D95 B2). Where none was found, the liquid
+     member's notes say why (the engine's notes).
+   - `notes` are the engine's: `SUBCOOLED_NOTE`, `FROST_NOTE`, the EOS-basis note (D112), `HC_LIQUID_NOTE`, the
+     free-water note and sour warning (free-water mode inherits its refusals and warnings), the content basis.
+2. **Two new reason codes** (closed list, D20), in the block's `reasons` for a liquid member with no number:
+   - `noWater`: "the stream has no water" (dew point and dew pressure; the content is still given) or "water is not
+     a compound of this flowsheet" (all three);
+   - `waterDewFailed`: a refusal or no root, with the engine's text, and a warning on the stream.
+3. **`waterContentBasis`**: null, the engine default `wet_gas`, **provisional until the HYSYS R15 readout (D112)**:
+   `contentBasisProvisional: true`, the note "content basis: engine default, provisional until HYSYS R15 (D112)" and
+   the solve's info line say so. `"wet_gas"` or `"dry_gas"` named: not provisional. Any other value: `invalid`.
+- **Tests:** `crates/api/tests/water_dew.rs` (7): off by default; every member's basis, references and content
+  basis; dew T and dew P at the saturated content return the stream's T and P (1e-6 K, 1e-8 relative); `dry_gas`
+  is `y / (1 - y)` per volume; below 0 C B1 + B2 with their notes and the ice content; free water's notes and sour
+  warning; a rigorous refusal (methanol-rich liquid) as `waterDewFailed`; `noWater` both ways; a valve outlet.
+- **No validation case added:** the engine's numbers are V047 / V048's (D111, D112); the contract only carries them.
+- **Determinism hash:** unchanged (04ddacffe9c0ec8e): the block is opt-in and no validation case asks for it.
+- **For the owner:** after R15, if the basis is dry gas, the default changes in `WaterDewOptions` and the contract's
+  null; `contentBasisProvisional` then goes away (or stays false).

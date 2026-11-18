@@ -535,6 +535,25 @@ Rules for the port:
   free-water phase, or the liquid with the most water when its water mole fraction is above 0.5, with any number
   of liquids. `liquid1` is the hydrocarbon-rich liquid, absent when there is none. With two or three liquids and
   none above 0.5, `liquid2` is the densest. `liquid3` is the third liquid, the denser of the two non-aqueous ones.
+- `waterDew` and `waterContentBasis` (D113; this engine's, not in the app's contract copy, whose water dew line is
+  in `phaseEnvelope` only). `waterDew`: null or false, off; true, every solved material stream (feeds and valve
+  outlets) gets a `waterDew` block (THERMO-DESIGN 9 "Water dew point"), with the flowsheet's `waterHandling`:
+  - `dewPoint` (dew T at the stream's P) and `dewPressure` (dew P at its T): `{ basis, temperature, pressure,
+    notes }`, K and Pa; `basis` is `"liquid"` (B1) or `"ice"` (B2).
+  - `content`: the saturated water content of the stream's dry gas at its T and P, `{ basis, moleFraction,
+    contentBasis, contentBasisProvisional, mgPerSm3, mgReference, lbPerMmscf, lbReference, notes }`, in the
+    engine's units (mg/Sm3, lb/MMscf, owner's ruling D113); each reference is `{ name, temperature, pressure }`
+    (ISO 13443 15 C, 101.325 kPa; 60 F, 14.696 psia).
+  - `frostPoint`, `frostPressure`, `iceContent`: the same against ice, only below 0 C; where the engine found no
+    frost point, the liquid member's notes say why.
+  - `notes` are the engine's (the B1 / B2 notes, the EOS-basis note, the free-water note, the sour warning, the
+    content basis). Free-water mode inherits its refusals and warnings.
+  - A liquid member with no number has an entry in the block's `reasons`: `noWater` (the stream has no water, or
+    water is not a compound of the flowsheet) or `waterDewFailed` (refused or no root; the engine's text, and a
+    warning on the stream).
+  - `waterContentBasis`: null, the engine default `"wet_gas"`, **provisional until the HYSYS R15 readout (D112)**,
+    marked `contentBasisProvisional: true` with a note; `"wet_gas"` or `"dry_gas"` named, not provisional; anything
+    else makes the solve `invalid`.
 - Null options (D16): a null `volumeShift`, `liquidDensity`, `enthalpyBasis` or `waterHandling` means this engine's
   default: no volume shift, COSTALD, formation basis, the rigorous flash. The methods in force are listed in an info message of every solve.
 - Other simulators' files (D19): no vendor object model below `api`. Converters (HYSYS, PRO/II, UniSim, DWSIM) will
