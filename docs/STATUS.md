@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **D127 (2026-11-18, [Opus]; owner's ruling on D124):** the natural gases' tolerance accepted: gases A to K
+  (n-butane), per gas |bias| and AAD <= 1.0 K on the points the lumping rule leaves judged. Built as 22 awaiting
+  blocking checks; they run when R16 gives the engine - HYSYS gap. On all points only gas I misses (-1.02 K). Hash
+  unchanged (dadf89dee3d32aee).
 - **D124 (2026-11-18, [Opus]; D123 step 2):** Deaton and Frost natural gases A to L transcribed (99 points; screenshots
   stored with SHA-256; owner spot-checked). Engine - measured, gases A to K, butane and heavier as n-butane: AAD 0.59
   K, bias -0.47 K, no growth with P (up to 9.4 MPa); as isobutane +1.97 K. Gas L report-only (owner's reading by the
@@ -464,8 +468,8 @@ Update it at the end of every session.
     contract; CO2 hydrate 18 % low until M4-7 (CO2 solubility); inhibitors refused until M4-7.
   - D123: [MSR88] is 0.4 to 1.2 K warm for sII methane-propane (known limit). Waiting: Deaton and Frost gases A to L
     (owner's transcription, Tables 1 and 2) and R16 (owner's HYSYS run); then a report-only V044 part.
-  - D124: gases A to L in (report-only). Waiting: the owner's ruling on the proposed tolerance, and R16 (HYSYS at the
-    same points; it also decides which points the lumping rule leaves judged).
+  - D124, D127: gases A to L in; tolerance 1.0 K ruled, its 22 checks awaiting R16 (HYSYS at the same points; it
+    decides which points the lumping rule leaves judged).
 
 ## Next step
 
