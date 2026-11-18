@@ -3352,3 +3352,94 @@ covered. Rulings:
    mechanical (D94) may be run on Sonnet. Past entries keep their tags as history.
 
 Plan only; no code or validation output changes.
+
+## D111. M4-3: water dew point, frost point and water content (W1, B1 + B2); the envelope's three-phase check (2026-11-18, [Opus])
+
+Built to D95 (THERMO-DESIGN 9, "Water dew point") and THERMO-DESIGN 10 (three-phase check), in
+`crates/flash/src/water_dew.rs` and `envelope.rs`. Not wired into the API or the flowsheet contract.
+
+- **API:** `water_dew_t` (dew T at P, primary), `water_dew_p` (dew P at T), `water_content` (saturated content at
+  T, P of a dry gas), each with `WaterHandling` and `WaterDewOptions`. Below 0 C each also gives the ice (B2)
+  result beside the liquid (B1) one. Content is a mole fraction, mg/Sm3 (`ISO_13443`, 15 C, 101.325 kPa) and
+  lb/MMscf (`STD_60F`, 60 F, 14.696 psia). Every output names its reference, and `V_std = R T_ref / P_ref` with the
+  engine's R.
+- **Residual:** positive with no aqueous phase (or ice) possible, zero at the dew (frost) point.
+  - Rigorous (W1): `tm` of the aqueous trial, minimised from 0.999 water / 0.001 reference (the M4-1 trial form),
+    against the current state's vapour.
+  - Free water: `1 - y_w phi_w^V P / f_w`, with `f_w` of pure liquid water.
+  - Ice: `1 - y_w phi_w^V P / f_ice`, with `f_ice` exactly as D95 (Poynting integral by Simpson, 40 intervals;
+    `phi_sat` from the EOS).
+  - A trial that ends trivial, unconverged or non-aqueous (x_w <= 0.5) is refused with the reason, never read as a
+    root.
+- **Current state, in order:**
+  1. The feed as one phase (a gas). This is smooth through the dew point.
+  2. The EOS's non-aqueous two-phase split, warm-started from K-values (a hydrocarbon liquid present).
+  3. The full flash (`-(aqueous amount)` below the dew point).
+  - Each root is confirmed by a flash 1e-3 K (1e-4 in ln P, ln y) on its stable side, else the next reference is
+    tried.
+  - Why: near the boundary, references 1 and 2 avoid M4-2's free-water flash, whose SS stalls when the free-water
+    amount is below about 1e-10 (it converges 0.5 mK away).
+- **Aqueous phase:** the free-water phase, or any phase but the first (largest Z) with x_w > 0.5 (D91 applies it to
+  liquid-like phases). A water-rich vapour (V042 points up to y_w 0.81) is not aqueous.
+- **Bracket:** outward from the Raoult estimate, with IF97 Region 4 taken from the database's water vapour pressure
+  (extrapolated below 273.15 K as an estimate only). Brent to 1e-9 K, or 1e-12 in ln P and ln y.
+- **B2:** searched between the B1 dew point and 273.16 K (the end of R14-08 Eq. 6); reported when it is below
+  273.15 K. A frost point not found, or not below 0 C, is a note on B1, never silent.
+- **Three-phase check of envelope points (THERMO-DESIGN 10):**
+  - `EnvelopeOptions::max_phases` (default 3) and `Envelope::three_phase`.
+  - Each point's bulk phase (`y` for beta >= 0.5, else `x`) gets the stability test with the standard trials and
+    M4-1's multiphase trials. These moved, unchanged, into `multiphase::multiphase_trials`.
+  - Flagged when `tm < -1e-7` (`BOUNDARY_TM`, the saturation-point rule of THERMO-DESIGN 8), with a note naming the
+    count and the T and P range.
+
+**Validation** (blocking checks pass; `tools/check-local.sh` passes):
+- **Ice:** R14 Table 3 and R10 Table 6 (v at three points) reproduced to every printed digit. The Gibbs-equality
+  check of D95 is not repeated: the engine has no IAPWS-95. It is the owner session's check 2 in ICE-NOTES.
+- **V047 (new, 4 cases, the V042 points):**
+  - Identity, blocking: the dew T at the two-phase flash's own water fraction returns T within 1e-6 K. Worst case
+    5.9e-9 K, all 531 points.
+  - Dew T at the measured y against the measured T, printed and not checked (the k_ij fit's own points):
+
+| System | AAD, K | Bias, K | Worst, K |
+|---|---|---|---|
+| methane | 1.09 | +0.49 | 6.30 |
+| ethane | 1.77 | +0.08 | 9.46 |
+| propane | 1.33 | -0.08 | 5.46 |
+| n-butane | 3.39 | +1.18 | 28.0 |
+
+- **V048 (new, 4 cases; R13 parts 1 and 2):** test reference only (D25), not blocking. Placeholder tolerances 0.01 K
+  and 0.1 %. Engine minus HYSYS:
+
+| Gas | Dew T, K | Water content, % |
+|---|---|---|
+| a | +0.006 to +0.672 (mean +0.263) | -2.81 to +0.09 (mean -1.00) |
+| s | +0.11 to +2.86 (mean +1.07) | -11.9 to -0.40 (mean -4.64) |
+
+  - Both grow with P; the sour gas reflects the CO2 / H2S k_ij (SW92, provisional, D90) against HYSYS's own.
+  - Gas v is not a case (HYSYS read its hydrocarbon dew point, D102). The engine's water dew point there is
+    38.16 C at 1000 ppm and 7 MPa, with a hydrocarbon liquid present.
+- **Tests** (`crates/flash/tests/water_dew.rs`, 8):
+  - dew T, dew P and content are mutual inverses (1e-6 K, 1e-8 relative) for gases a, s, v in both modes, ice
+    included;
+  - the B1 / B2 notes;
+  - free water inherits the free-water note, sour warning and refusals;
+  - sweet gas: rigorous and free water within 1 mK; sour gas at 10 MPa: rigorous +5.5 mK;
+  - methanol gas refused in rigorous mode (the first liquid is not aqueous);
+  - envelope: on 142 points of gas v's dew lines (100 ppm, 1 %), a point is flagged exactly where its T is below
+    the water dew T at its P; a dry methane / n-butane envelope is never flagged.
+
+**Determinism hash:** 3782a5f5054f315b to 160ce5b5d58c9d2c (223 cases, 18165 numbers; +8 cases, +133 numbers).
+Only the new V047 and V048 outputs moved: with them removed, the hash is 3782a5f5054f315b.
+
+**For the owner:**
+1. **V047:** a tolerance for the dew T at the measured y against the data, or keep it printed only.
+2. **V048:** tolerances against HYSYS, or keep it report-only.
+3. **B1 / B2 basis near 0 C:**
+   - B1 is the EOS liquid; its P_sat is 3.0 % below IAPWS at the triple point (593.41 against 611.657 Pa) and
+     +6.2 % at 263.15 K. B2 is IAPWS ice.
+   - So near 0 C the frost point can lie above B1 even where real ice would melt.
+   - Gas a, 100 ppm, 10 MPa: B1 is 272.52 K, and there is no frost point up to 273.16 K.
+   - Keep as built, or put ice on the EOS liquid's basis?
+4. **Water content basis:** per standard volume of the wet gas, as built. Is that right, or should it be per dry
+   gas?
+5. **Contract:** wire the dew point and water content into the API / flowsheet contract now, or later?

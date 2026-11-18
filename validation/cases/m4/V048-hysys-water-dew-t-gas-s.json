@@ -1,0 +1,298 @@
+{
+  "id": "V048",
+  "part": "part 1, gas s",
+  "title": "Water dew T of R13 gas s at 100, 300, 1000 ppm and 1 to 10 MPa against HYSYS: PR with the database k_ij, rigorous (W1)",
+  "milestone": 4,
+  "target": "flash.water_dew_t",
+  "input": {
+    "components": [
+      "Nitrogen",
+      "Carbon dioxide",
+      "Hydrogen sulfide",
+      "Methane",
+      "Ethane",
+      "Propane",
+      "Water"
+    ],
+    "points": [
+      {
+        "z": [
+          0.00999,
+          0.0999,
+          0.04995,
+          0.761299938,
+          0.051907041,
+          0.025953021,
+          0.001
+        ],
+        "p": 1000000.0
+      },
+      {
+        "z": [
+          0.00999,
+          0.0999,
+          0.04995,
+          0.761299938,
+          0.051907041,
+          0.025953021,
+          0.001
+        ],
+        "p": 3000000.0
+      },
+      {
+        "z": [
+          0.00999,
+          0.0999,
+          0.04995,
+          0.761299938,
+          0.051907041,
+          0.025953021,
+          0.001
+        ],
+        "p": 7000000.0
+      },
+      {
+        "z": [
+          0.00999,
+          0.0999,
+          0.04995,
+          0.761299938,
+          0.051907041,
+          0.025953021,
+          0.001
+        ],
+        "p": 10000000.0
+      },
+      {
+        "z": [
+          0.009997,
+          0.09997,
+          0.049985,
+          0.761833381,
+          0.051943412,
+          0.025971206,
+          0.0003
+        ],
+        "p": 1000000.0
+      },
+      {
+        "z": [
+          0.009997,
+          0.09997,
+          0.049985,
+          0.761833381,
+          0.051943412,
+          0.025971206,
+          0.0003
+        ],
+        "p": 3000000.0
+      },
+      {
+        "z": [
+          0.009997,
+          0.09997,
+          0.049985,
+          0.761833381,
+          0.051943412,
+          0.025971206,
+          0.0003
+        ],
+        "p": 7000000.0
+      },
+      {
+        "z": [
+          0.009997,
+          0.09997,
+          0.049985,
+          0.761833381,
+          0.051943412,
+          0.025971206,
+          0.0003
+        ],
+        "p": 10000000.0
+      },
+      {
+        "z": [
+          0.009999,
+          0.09999,
+          0.049995,
+          0.761985794,
+          0.051953804,
+          0.025976402,
+          0.0001
+        ],
+        "p": 1000000.0
+      },
+      {
+        "z": [
+          0.009999,
+          0.09999,
+          0.049995,
+          0.761985794,
+          0.051953804,
+          0.025976402,
+          0.0001
+        ],
+        "p": 3000000.0
+      },
+      {
+        "z": [
+          0.009999,
+          0.09999,
+          0.049995,
+          0.761985794,
+          0.051953804,
+          0.025976402,
+          0.0001
+        ],
+        "p": 7000000.0
+      },
+      {
+        "z": [
+          0.009999,
+          0.09999,
+          0.049995,
+          0.761985794,
+          0.051953804,
+          0.025976402,
+          0.0001
+        ],
+        "p": 10000000.0
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "t_dew[0]",
+      "expected": 279.4861954185543,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-1000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "t_dew[1]",
+      "expected": 294.36155453466887,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-3000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "t_dew[2]",
+      "expected": 304.67191881496376,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-7000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "t_dew[3]",
+      "expected": 307.90265748006607,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-1000ppm-10000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "t_dew[4]",
+      "expected": 263.1618970500322,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-300ppm-1000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "t_dew[5]",
+      "expected": 275.71055655264604,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-300ppm-3000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "t_dew[6]",
+      "expected": 283.544721123616,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-300ppm-7000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "t_dew[7]",
+      "expected": 285.2588044922498,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-300ppm-10000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "t_dew[8]",
+      "expected": 249.96236477746018,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-100ppm-1000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "t_dew[9]",
+      "expected": 260.7718428131364,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-100ppm-3000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "t_dew[10]",
+      "expected": 266.58043918472316,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-100ppm-7000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "t_dew[11]",
+      "expected": 266.76538562386065,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-1-s-100ppm-10000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    }
+  ]
+}

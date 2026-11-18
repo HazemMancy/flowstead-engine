@@ -4,7 +4,8 @@
 //!
 //! Design: docs/ARCHITECTURE.md section 4.5, docs/THERMO-DESIGN.md sections 7 to 10. Built so far: stream properties of a
 //! flash result ([`stream`], task M3-7); the PT flash ([`pt`], M3-3) and its free-water mode ([`free_water`], M4-2); phase
-//! stability analysis ([`stability`], task M3-2); the Rachford-Rice equation ([`rachford_rice`], task M3-1).
+//! stability analysis ([`stability`], task M3-2); the Rachford-Rice equation ([`rachford_rice`], task M3-1); the water
+//! dew point, frost point and water content ([`water_dew`], M4-3).
 
 pub mod envelope;
 pub mod free_water;
@@ -16,8 +17,12 @@ pub mod saturation;
 pub mod stability;
 pub mod stream;
 pub mod tv;
+pub mod water_dew;
 
-pub use envelope::{Envelope, EnvelopeOptions, EnvelopePoint, TpPoint, critical_points, phase_envelope};
+pub use envelope::{
+    BOUNDARY_TM, Envelope, EnvelopeOptions, EnvelopePoint, ThreePhaseFlag, TpPoint, critical_points, phase_envelope,
+    three_phase_check,
+};
 pub use free_water::{FREE_WATER_NOTE, NO_WATER_NOTE, SOUR_WARNING, WaterHandling, flash_pt_water};
 pub use ph::{
     AlternativeState, EnergyFlash, EnergyFlashOptions, EnergyRoute, EnergySpec, flash_energy_of, flash_ph, flash_ps,
@@ -37,6 +42,11 @@ pub use stability::{
 pub use stream::{SOLID_CO2, StreamPhase, StreamProps, incomplete_present, stream_props, stream_props_without_energy};
 pub use tv::{
     VolumeFlash, VolumeFlashOptions, VolumeRoute, flash_internal_energy_of, flash_tv, flash_uv, flash_volume_of,
+};
+pub use water_dew::{
+    DewBasis, FROST_NOTE, HC_LIQUID_NOTE, ISO_13443, STD_60F, SUBCOOLED_NOTE, StandardReference, WaterContent,
+    WaterContentResult, WaterDew, WaterDewOptions, WaterDewResult, ice_specific_volume, lb_per_mmscf, mg_per_sm3,
+    sublimation_pressure, water_content, water_dew_p, water_dew_t,
 };
 
 use core::fmt;

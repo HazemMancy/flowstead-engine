@@ -373,50 +373,7 @@ impl Ctx<'_> {
     /// one pure-component trial for every flagged component, the heaviest and the lightest (by Tc) present with
     /// `z_i > 1e-12`, the phases other than the reference, and for two phases `z K^(1/3)`, `z / K^(1/3)`.
     fn extra_trials(&self, x: &[Vec<f64>]) -> Vec<Vec<f64>> {
-        let reference = &x[0];
-        let mut pure: Vec<usize> = Vec::new();
-        let candidates: Vec<usize> = self.present.iter().copied().filter(|&i| self.z[i] > 1e-12).collect();
-        let tc = |i: usize| self.model.critical(i).tc;
-        let heaviest = candidates.iter().copied().max_by(|&a, &b| tc(a).total_cmp(&tc(b)));
-        let lightest = candidates.iter().copied().min_by(|&a, &b| tc(a).total_cmp(&tc(b)));
-        for &i in &candidates {
-            if self.model.multiphase_trial(i) || Some(i) == heaviest || Some(i) == lightest {
-                pure.push(i);
-            }
-        }
-        let mut out = Vec::new();
-        for &c in &pure {
-            let rest = 1.0 - reference[c];
-            let w: Vec<f64> = (0..self.nc)
-                .map(|j| {
-                    if j == c {
-                        0.999
-                    } else if rest > 0.0 {
-                        0.001 * reference[j] / rest
-                    } else {
-                        0.0
-                    }
-                })
-                .collect();
-            out.push(w);
-        }
-        out.extend(x.iter().skip(1).cloned());
-        if let [a, b] = x {
-            for sign in [1.0, -1.0] {
-                out.push(
-                    (0..self.nc)
-                        .map(|i| {
-                            if self.z[i] > 0.0 {
-                                self.z[i] * math::exp(sign * math::ln(a[i] / b[i]) / 3.0)
-                            } else {
-                                0.0
-                            }
-                        })
-                        .collect(),
-                );
-            }
-        }
-        out
+        multiphase_trials(self.model, self.z, &self.present, x)
     }
 
     /// An unstable trial of the state's reference phase that is not one of its phases, as mole fractions.
@@ -445,6 +402,63 @@ impl Ctx<'_> {
         }
         Ok(None)
     }
+}
+
+/// Trial phases for the multiphase stability test of a state with phases `x` (THERMO-DESIGN 7.2 items 4 and 5;
+/// M4-1): one pure-component trial for every flagged component, the heaviest and the lightest (by Tc) present
+/// with `z_i > 1e-12`, the phases other than the reference `x[0]`, and for two phases `z K^(1/3)`, `z / K^(1/3)`.
+/// Also used by the envelope's three-phase check (M4-3).
+pub(crate) fn multiphase_trials(
+    model: &dyn ThermoModel,
+    z: &[f64],
+    present: &[usize],
+    x: &[Vec<f64>],
+) -> Vec<Vec<f64>> {
+    let nc = z.len();
+    let reference = &x[0];
+    let mut pure: Vec<usize> = Vec::new();
+    let candidates: Vec<usize> = present.iter().copied().filter(|&i| z[i] > 1e-12).collect();
+    let tc = |i: usize| model.critical(i).tc;
+    let heaviest = candidates.iter().copied().max_by(|&a, &b| tc(a).total_cmp(&tc(b)));
+    let lightest = candidates.iter().copied().min_by(|&a, &b| tc(a).total_cmp(&tc(b)));
+    for &i in &candidates {
+        if model.multiphase_trial(i) || Some(i) == heaviest || Some(i) == lightest {
+            pure.push(i);
+        }
+    }
+    let mut out = Vec::new();
+    for &c in &pure {
+        let rest = 1.0 - reference[c];
+        let w: Vec<f64> = (0..nc)
+            .map(|j| {
+                if j == c {
+                    0.999
+                } else if rest > 0.0 {
+                    0.001 * reference[j] / rest
+                } else {
+                    0.0
+                }
+            })
+            .collect();
+        out.push(w);
+    }
+    out.extend(x.iter().skip(1).cloned());
+    if let [a, b] = x {
+        for sign in [1.0, -1.0] {
+            out.push(
+                (0..nc)
+                    .map(|i| {
+                        if z[i] > 0.0 {
+                            z[i] * math::exp(sign * math::ln(a[i] / b[i]) / 3.0)
+                        } else {
+                            0.0
+                        }
+                    })
+                    .collect(),
+            );
+        }
+    }
+    out
 }
 
 /// Michelsen's multiphase Rachford-Rice [M94]: with the fugacity coefficients `ln_phi[k][m]` of the phases fixed,

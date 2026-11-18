@@ -1,0 +1,209 @@
+{
+  "id": "V048",
+  "part": "part 2, gas a",
+  "title": "Saturated water mole fraction of R13 gas a at 10, 25, 40 C and 1 to 10 MPa against HYSYS: PR with the database k_ij, rigorous (W1)",
+  "milestone": 4,
+  "target": "flash.water_content_sat",
+  "input": {
+    "components": [
+      "Nitrogen",
+      "Carbon dioxide",
+      "Methane",
+      "Ethane",
+      "Propane",
+      "Water"
+    ],
+    "dry": [
+      0.01,
+      0.02,
+      0.88,
+      0.06,
+      0.03,
+      0.0
+    ],
+    "points": [
+      [
+        283.15,
+        1000000.0
+      ],
+      [
+        283.15,
+        3000000.0
+      ],
+      [
+        283.15,
+        7000000.0
+      ],
+      [
+        283.15,
+        10000000.0
+      ],
+      [
+        298.15,
+        1000000.0
+      ],
+      [
+        298.15,
+        3000000.0
+      ],
+      [
+        298.15,
+        7000000.0
+      ],
+      [
+        298.15,
+        10000000.0
+      ],
+      [
+        313.15,
+        1000000.0
+      ],
+      [
+        313.15,
+        3000000.0
+      ],
+      [
+        313.15,
+        7000000.0
+      ],
+      [
+        313.15,
+        10000000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "y[0]",
+      "expected": 0.00125719679757427,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-1000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "y[1]",
+      "expected": 0.000464844391805997,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-3000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "y[2]",
+      "expected": 0.000247491993761505,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-7000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "y[3]",
+      "expected": 0.000204900858780259,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-10C-10000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "y[4]",
+      "expected": 0.00325268364596278,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-1000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "y[5]",
+      "expected": 0.0011870888332291,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-3000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "y[6]",
+      "expected": 0.0006129175181509489,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-7000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "y[7]",
+      "expected": 0.000494191633681343,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-25C-10000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "y[8]",
+      "expected": 0.00759137716923583,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-1000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "y[9]",
+      "expected": 0.00274093558232747,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-3000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "y[10]",
+      "expected": 0.00138137653742619,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-7000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    },
+    {
+      "path": "y[11]",
+      "expected": 0.00109181184949184,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102), R13-2-a-40C-10000kPa",
+      "tolReason": "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+    }
+  ]
+}

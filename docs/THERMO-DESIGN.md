@@ -1195,6 +1195,16 @@ aqueous phase first appears from the vapour, or from vapour plus hydrocarbon liq
       expected, so they look low. Excluded, not proven wrong. Its hydrate-vapour rows are not VLE.
   - **Limit:** below 37.8 C the water k_ij are validated only up to about 3 MPa. Water content at high pressure and
     low temperature (hydrate conditions) has no accepted independent data yet.
+- **As built (M4-3, D111):** `water_dew_t`, `water_dew_p`, `water_content` in `crates/flash/src/water_dew.rs`.
+  - The residual is taken against the current state: the feed as one phase, else the EOS's non-aqueous two-phase
+    split, else the full flash.
+  - Each root is confirmed by a flash on its stable side.
+  - An aqueous phase is any phase but the largest-Z one with x_w > 0.5.
+  - The aqueous trial starts at 0.999 water.
+  - A first liquid that is not aqueous (a methanol-rich one, say) is refused.
+  - B2 is searched up to 273.16 K.
+  - Content is per standard volume of the wet gas.
+  - Validation V047 (round trip, identity within 1e-6 K) and V048 (R13, report-only).
 
 Hydrates (van der Waals and Platteeuw [VP59], with the parameter set of Munck, Skjold-Jorgensen and Rasmussen
 [MSR88]; structure I and II): equal chemical potential of water in the hydrate and in the coexisting aqueous
@@ -1312,7 +1322,11 @@ Algorithm for one line of constant `beta` (`beta = 1` dew line, `beta = 0` bubbl
   points hid both dew pressures of the temperatures near it).
 - **Stops added to step 9:** above `p_max` (1 GPa), and when the step falls below 1e-10 (a line making no
   progress). The point limit counts the output points.
-- **Not built:** the three-phase stability check of each point (milestone 4).
+- **Three-phase check (M4-3, D111):** built as the paragraph below says.
+  - `EnvelopeOptions::max_phases`, default 3; results in `Envelope::three_phase`.
+  - The bulk phase is `y` for beta >= 0.5, else `x`.
+  - Trials: the standard ones plus M4-1's multiphase trials.
+  - A point is flagged when `tm < -1e-7` (the rule of section 8).
 - **Heidemann-Khalil:** the volume is scanned in packing fraction b/v from 0.05 to 0.95 (181 points). At each
   volume, the temperature where the smallest eigenvalue of `B_ij = sqrt(n_i n_j) d2(A/RT)/dn_i dn_j` (cyclic
   Jacobi) vanishes is found by Brent, starting from 5 max Tc. Every sign change of the cubic form, a central

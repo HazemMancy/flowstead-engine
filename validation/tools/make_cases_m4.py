@@ -12,6 +12,8 @@ notes print two decimals; the bias moves with the rounding of k). Every point mu
 
 V030 (task M4-1): the three-phase separator of benchmark 04.
 
+V047, V048 (task M4-3, D111): the water dew-T round trip over the V042 points; HYSYS R13 parts 1 and 2.
+
 Run from the repository root: python3 -I validation/tools/make_cases_m4.py
 """
 import csv
@@ -149,7 +151,100 @@ def v030():
     print(name)
 
 
+# V047 (task M4-3, D111; D95 validation): the V042 dew-T round trip. Identity: the dew T at the flash's own saturated
+# water fraction returns T within 1e-6 K (the dew solver's tolerance is 1e-9 K, the flash's 1e-10 in ln f). The dew T
+# at the measured water fraction against the measured T (t_aad, t_bias, t_worst) is printed, not checked: the
+# points are the k_ij fit's own, so it is consistency, not validation, and no tolerance is set (owner, D111).
+def v047():
+    rows = [r for r in csv.DictReader(open(DATA, encoding="utf-8")) if "excluded" not in r["note"]]
+    design = "THERMO-DESIGN 9 (water dew point, validation), D95, D111"
+    for system, (_, _, _, paper) in OWNER.items():
+        pts = [[float(r["T_K"]), float(r["P_kPa"]) * 1e3, float(r["y_water"])] for r in rows if r["system"] == system]
+        n = float(len(pts))
+        case = {
+            "id": "V047", "part": system,
+            "title": f"Water dew-T round trip over V042's {system} points ({paper}, {len(pts)} points): the dew T at the "
+                     f"flash's saturated water fraction returns T",
+            "milestone": 4, "target": "flash.water_dew_round_trip",
+            "input": {"system": system, "points": pts},
+            "checks": [
+                {"path": "identity_solved", "expected": n, "tol": {"abs": 0.0}, "tier": "identity", "blocking": True,
+                 "source": design, "tolReason": "a count: every point has a flash water fraction and a dew T"},
+                {"path": "identity_max", "expected": 0.0, "tol": {"abs": 1e-6}, "tier": "identity", "blocking": True,
+                 "source": design, "tolReason": "dew T solved to 1e-9 K from a flash converged to 1e-10 in ln f"},
+                {"path": "solved", "expected": n, "tol": {"abs": 0.0}, "tier": "identity", "blocking": True,
+                 "source": design, "tolReason": "a count: every measured water fraction has a dew T"},
+            ],
+        }
+        name = f"V047-water-dew-round-trip-{system}.json"
+        with open(os.path.join(OUT, name), "w", encoding="utf-8", newline=chr(10)) as fh:
+            json.dump(case, fh, indent=2)
+            fh.write(chr(10))
+        print(f"{name}: {len(pts)} points")
+
+
+# V048 (task M4-3, D111; D102: R13 used from M4-3): HYSYS R13 parts 1 and 2, gases a and s. Test reference only
+# (D25), not blocking: HYSYS uses its own water k_ij, and no tolerance is set yet (owner). Gas v is not a case: HYSYS
+# reported its hydrocarbon dew point there, not a water dew point (D102).
+R13 = os.path.join(ROOT, "validation", "hysys", "2026-11-16-R12-R13", "raw", "R12-R13-readout.csv")
+R13_NAMES = {"N2": "Nitrogen", "CO2": "Carbon dioxide", "H2S": "Hydrogen sulfide", "C1": "Methane", "C2": "Ethane",
+             "C3": "Propane", "nC6": "N-hexane", "H2O": "Water"}
+R13_DRY = {"a": {"N2": 0.01, "CO2": 0.02, "C1": 0.88, "C2": 0.06, "C3": 0.03},
+           "s": {"N2": 0.01, "CO2": 0.10, "H2S": 0.05, "C1": 0.762062, "C2": 0.051959, "C3": 0.025979}}
+R13_SOURCE = "HYSYS V15, owner, R13 (validation/hysys/2026-11-16-R12-R13, D102)"
+R13_REASON = "test reference only (D25), not blocking: HYSYS's own k_ij; tolerance not set yet (owner, D111)"
+
+
+def v048():
+    rows = list(csv.DictReader(open(R13, encoding="utf-8")))
+    for gas in ("a", "s"):
+        keys = list(R13_DRY[gas]) + ["H2O"]
+        comps = [R13_NAMES[k] for k in keys]
+        # Part 1: wet compositions as HYSYS was given them (the CSV's composition column).
+        pts, checks = [], []
+        for r in rows:
+            if r["part"] != "R13-1" or r["gas"] != gas or r["read_this"] != "water dew temperature":
+                continue
+            f = r["composition_mole_fractions"].split()
+            comp = {f[i]: float(f[i + 1]) for i in range(0, len(f), 2)}
+            pts.append({"z": [comp[k] for k in keys], "p": float(r["P_kPa_given"]) * 1e3})
+            checks.append({"path": f"t_dew[{len(pts) - 1}]", "expected": float(r["value_8_sig_figs"]) + 273.15,
+                           "tol": {"abs": 0.01}, "tier": "black-box", "blocking": False,
+                           "source": f"{R13_SOURCE}, {r['case']}", "tolReason": R13_REASON})
+        case = {"id": "V048", "part": f"part 1, gas {gas}",
+                "title": f"Water dew T of R13 gas {gas} at 100, 300, 1000 ppm and 1 to 10 MPa against HYSYS: PR with the "
+                         f"database k_ij, rigorous (W1)",
+                "milestone": 4, "target": "flash.water_dew_t",
+                "input": {"components": comps, "points": pts}, "checks": checks}
+        write(f"V048-hysys-water-dew-t-gas-{gas}.json", case)
+        # Part 2: saturated water fraction of the dry gas.
+        pts, checks = [], []
+        for r in rows:
+            if r["part"] != "R13-2" or r["gas"] != gas or r["read_this"] != "water mole fraction":
+                continue
+            pts.append([float(r["T_C_given"]) + 273.15, float(r["P_kPa_given"]) * 1e3])
+            checks.append({"path": f"y[{len(pts) - 1}]", "expected": float(r["value_8_sig_figs"]), "tol": {"rel": 0.001},
+                           "tier": "black-box", "blocking": False, "source": f"{R13_SOURCE}, {r['case']}",
+                           "tolReason": R13_REASON})
+        case = {"id": "V048", "part": f"part 2, gas {gas}",
+                "title": f"Saturated water mole fraction of R13 gas {gas} at 10, 25, 40 C and 1 to 10 MPa against HYSYS: "
+                         f"PR with the database k_ij, rigorous (W1)",
+                "milestone": 4, "target": "flash.water_content_sat",
+                "input": {"components": comps, "dry": [R13_DRY[gas][k] for k in keys[:-1]] + [0.0], "points": pts},
+                "checks": checks}
+        write(f"V048-hysys-water-content-gas-{gas}.json", case)
+
+
+def write(name, case):
+    with open(os.path.join(OUT, name), "w", encoding="utf-8", newline=chr(10)) as fh:
+        json.dump(case, fh, indent=2)
+        fh.write(chr(10))
+    print(f"{name}: {len(case['checks'])} checks")
+
+
 if __name__ == "__main__":
     main()
     lowt()
     v030()
+    v047()
+    v048()

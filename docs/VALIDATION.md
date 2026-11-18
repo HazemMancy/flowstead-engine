@@ -595,6 +595,26 @@ failures: the offset is in the liquid departure.
 *D107, 2026-11-18:* blocking; passes, all 534 checks (span: liquid 0.0032, vapour 0.0011). The liquid offset cannot
 come from any PR a(T) consistent with HYSYS's own Psat (`validation/reference/hysys_water_consistency.py`).
 
+**V047. Water dew-T round trip over the V042 points** (M4-3, D111; THERMO-DESIGN 9, D95). Tier: identity, blocking.
+Four cases (methane, ethane, propane, n-butane; 531 points), PR with the database k_ij, rigorous.
+- **Identity:** the dew T at P of the two-phase PT flash's own water fraction (as V042) returns T within 1e-6 K, and
+  every point solves.
+- **Printed, not checked:** the dew T at the measured water fraction against the measured T. These are the k_ij
+  fit's own points, so this is consistency, not validation; no tolerance yet (owner).
+*D111, 2026-11-18:* passes. Worst identity 5.9e-9 K. Data deviation (AAD, bias, worst, K): methane 1.09, +0.49,
+6.30; ethane 1.77, +0.08, 9.46; propane 1.33, -0.08, 5.46; n-butane 3.39, +1.18, 28.0.
+
+**V048. Water dew T and saturated water content against HYSYS R13** (M4-3, D111; D102). Tier: black-box, not
+blocking: a test reference only (D25), and HYSYS uses its own k_ij. Placeholder tolerances 0.01 K and 0.1 %; the
+owner sets the real ones. Four cases:
+- part 1, the water dew T of gases a and s (12 each);
+- part 2, the saturated water fraction (12 each).
+Gas v is not a case: HYSYS gave its hydrocarbon dew point (D102).
+*D111, 2026-11-18:* engine - HYSYS:
+- dew T, gas a +0.006 to +0.672 K, gas s +0.11 to +2.86 K;
+- content, gas a -2.81 to +0.09 %, gas s -11.9 to -0.40 %;
+- every difference grows with P; 4 of the 48 checks are within the placeholders.
+
 ### HYSYS parity cases added 2026-11-13
 
 **V031. Standard ideal liquid volume flow** (HYSYS, blocking). The V024 stream: overall 9042 bbl/d, vapour 8415,
@@ -1233,7 +1253,7 @@ Stored in `validation/hysys/2026-11-16-R12-R13/` (raw CSV unchanged, SHA-256 in 
   expected values of the request were computed at 20 kPa by error (D102).
 - **R13:** the parity cases for M4-3 and M4-4, not used before then. Part 1 water dew T (gases a, s); gas v gives
   the hydrocarbon dew point only. Part 2 water mole fractions (content computed from them with the engine's
-  standard conditions). Part 3 hydrate T, all sII, "Ng & Robinson".
+  standard conditions). Part 3 hydrate T, all sII, "Ng & Robinson". Parts 1 and 2 are case V048 (M4-3, D111).
 
 ### 8.15 Received 2026-11-18: R12b and R12c (case V045; D104)
 
