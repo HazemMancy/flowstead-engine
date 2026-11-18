@@ -1121,6 +1121,11 @@ Free-water mode (`WaterHandling::FreeWater`; owner's ruling F2, D93; built in M4
   with fixed `ln phi_w = ln f_w* - ln P` and infinite `phi` for the other components, its active set deciding free
   water present or absent; `PtFlash::free_water` marks the pure-water phase; refusals are `FlashError::Refused`. A feed without water: the
   rigorous result with the note "free-water mode: no water in the feed, so no aqueous phase" alone (D105).
+- As built (M4-10, D114): free water in the PH, PS and vapour-fraction flashes by an outer loop on the free-water PT
+  flash (`flash_ph_water`, `flash_ps_water`, `flash_p_vf_free_water`, `flash_t_vf_free_water`). The vapour fraction
+  is the whole stream's, free water included. Inside a jump of h, s or beta (an invariant set of phases with free
+  water) the lever rule at the jump. Where pure liquid water cannot exist these flashes give no aqueous phase, with
+  a note; the PT flash refuses there (D103).
 
 Accuracy note: a cubic EOS with one k_ij per pair cannot represent both the water content of the hydrocarbon
 phases and the hydrocarbon content of the water phase [PR76b; SW92]. The database k_ij for water pairs are chosen

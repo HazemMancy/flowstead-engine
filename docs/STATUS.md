@@ -5,6 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-10 done (2026-11-18, [Opus]; D114):** free-water mode in the PH, PS, P-VF and T-VF flashes and valve outlets.
+  - Owner's rulings: VF of the whole stream; the lever rule inside a jump; no aqueous phase where pure liquid water
+    cannot exist (non-PT flashes only; the PT flash still refuses).
+  - The API uses them under `free_water`; the "PT flash only" warning is gone.
+  - Round trips PT -> PH / PS -> PT: worst 1.6e-11 K. hash unchanged (04ddacffe9c0ec8e).
 - **M4-11 done (2026-11-18, [Opus]; D113):** the water dew point and water content in the flowsheet contract.
   - `waterDew` (opt-in; null or false, off): every solved material stream gets a `waterDew` block: dew T at its P,
     dew P at its T, the saturated content of its dry gas at its T and P; the ice members below 0 C; each with its
@@ -383,7 +388,10 @@ Update it at the end of every session.
   - tests in `crates/flash/tests/free_water.rs` and `crates/api/tests/free_water.rs`. Hash unchanged.
 - **Done (2026-11-18): M4-9** (D109): `stability.rs` (trivial test, other root), `pt.rs` (SS step on a hard bound
   cut); tests `m4_9_near_azeotrope_uv`, `m4_9_water_methane_eicosane`. Hash unchanged.
-- **Next:** M4-10 or M4-4. After R15: confirm or change the content basis default (D113 "For the owner").
+- **Done (2026-11-18): M4-10** (D114): `flash_ph_water`, `flash_ps_water`, `flash_p_vf_free_water`,
+  `flash_t_vf_free_water`; tests `crates/flash/tests/free_water_energy.rs`, `crates/api/tests/free_water.rs`.
+- **Next:** M4-4. After R15: confirm or change the content basis default (D113 "For the owner"). Open from D114:
+  `water_dew_p` misses methane with 0.1 % water at 300 K.
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.
   - D107 closed D106's open items: the offset is HYSYS-side (not changed), V046 is blocking, and R12c (b)'s H came
@@ -465,7 +473,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-9 | [Opus] | Done (D109). Pre-existing two-phase failures: UV in cyclohexane / benzene 0.183 / 0.817 from 539.0 K, 19.94 MPa (vapour-fraction route at 308 K, near-azeotropic); PT flash Newton not converging on water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa |
 | M4-3 | [Opus] | **Done 2026-11-18 (D111, merged #37; rulings D112, merged #38; hash 04ddacffe9c0ec8e).** Water dew point; three-phase envelope checks on two-phase envelope points |
 | M4-11 | [Opus] | **Done 2026-11-18 (D113; hash unchanged). Default content basis wet gas, provisional until R15.** Water dew point and water content in the API / flowsheet contract (owner's ruling D112) |
-| M4-10 | [Opus] | After M4-3 (D108). Free water for PH / PS / VF flashes: an outer T loop on `flash_pt_water` |
+| M4-10 | [Opus] | **Done 2026-11-18 (D114; hash unchanged (04ddacffe9c0ec8e)).** Free water for PH / PS / VF flashes and valve outlets: an outer loop on `flash_pt_water` |
 | M4-4 | [Opus] | Hydrate formation (sI, sII), inhibitors |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |
 | M4-6 | [Opus] | IAPWS-IF97 property package (owner's ruling, 2026-11-15): Regions 1, 2 and 4 at least, tested against the verification tables of IAPWS R7-97(2012); unlocks benchmark 02 (refused until then, with its reason). Region 4 saturation exists since M1-7 |
