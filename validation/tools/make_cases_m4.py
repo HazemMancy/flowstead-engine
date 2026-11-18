@@ -468,6 +468,20 @@ def v044_natural():
                             "dry": [a.get(k, 0.0) / tot for k in keys] + [0.0], "waterHandling": "rigorous"})
             slug = label.split(",")[0].replace(" ", "-").lower() + ("-propane" if alt else "")
             lump = "" if alt else f"; butane and heavier as {c4.lower()}"
+            # Owner's ruling (D127): gases A to K with n-butane, per gas |bias| <= 1.0 K and AAD <= 1.0 K, on the
+            # points the lumping rule (D123) leaves judged. That set needs R16's engine - HYSYS gap, so the checks
+            # wait ("awaiting"; expected 0 once R16 sets the judged points).
+            tol_checks = []
+            if label == "gases A to K" and c4 == "N-butane":
+                for g in sorted({p["group"] for p in pts}):
+                    for stat in ("aad", "bias"):
+                        tol_checks.append({
+                            "path": f"dt_{stat}[{g}]", "expected": None, "tol": {"abs": 1.0}, "tier": "accuracy",
+                            "blocking": True, "status": "awaiting",
+                            "source": "Deaton and Frost 1946 Tables 1 and 2 (natural gases), D124",
+                            "tolReason": "owner's ruling D127: 1.0 K ([MSR88] RMS 0.66 K over 489 points, p. 2665, "
+                                         "plus the known sII warm bias up to 1.2 K, D123); expected 0 on the points "
+                                         "the lumping rule leaves judged, which wait for R16"})
             name = f"natural-{slug}-reading" if alt else f"natural-{slug}-{c4.lower()}"
             write(f"V044-hydrate-deaton-frost-{name}.json",
                   {"id": "V044", "part": f"Deaton and Frost natural {label}{lump}",
@@ -476,7 +490,7 @@ def v044_natural():
                             "the owner sets a tolerance (D124)",
                    "milestone": 4, "target": "flash.hydrate_t_data",
                    "input": {"components": comps, "points": pts},
-                   "checks": identity_checks(len(pts))})
+                   "checks": identity_checks(len(pts)) + tol_checks})
 
 
 def write(name, case):

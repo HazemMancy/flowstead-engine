@@ -3935,3 +3935,16 @@ HYSYS uses Ng-Robinson, the engine [MSR88]; only measurements decide. No data or
   accuracy (0.05 F) is far smaller. Gas L stays report-only.
 - **Determinism hash:** 48029d36a4fa84bc to dadf89dee3d32aee (246 cases, 19404 numbers; +5 cases, +696 numbers). The new
   cases only: without them the hash is 48029d36a4fa84bc. No existing output moved.
+
+## D127. Tolerance of the Deaton and Frost natural gases: 1.0 K per gas, waiting for R16 (owner's ruling on D124, 2026-11-18; built by [Opus])
+
+- **Ruling:** D124's proposal accepted. Gases A to K, butane and heavier as n-butane: per gas, |bias| <= 1.0 K and AAD
+  <= 1.0 K, on the points the lumping rule (D123: n-butane and isobutane results within the engine - HYSYS gap) leaves
+  judged. Gas L stays report-only. Basis: [MSR88]'s RMS of 0.66 K over 489 points (p. 2665) plus the known sII warm
+  bias of up to 1.2 K (D123). The proposal was made after D124's run; the owner ruled with that known.
+- **Built:** 22 blocking checks (`dt_aad[g]`, `dt_bias[g]`, g = A to K, tolerance 1.0 K) in
+  `V044-hydrate-deaton-frost-natural-gases-a-to-k-n-butane.json`, status "awaiting": the judged point set needs R16's
+  engine - HYSYS gap at each point. When R16 arrives, the checks get expected 0 on those points.
+- **Note for then:** on all points (none excluded) every gas passes except I: bias -1.02 K, AAD 1.02 K. The isobutane
+  - n-butane difference is 1.2 to 4.1 K at every point, so the lumping rule may leave few points judged.
+- **Determinism hash:** unchanged (dadf89dee3d32aee): expected values and tolerances are not hashed.
