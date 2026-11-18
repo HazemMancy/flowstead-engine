@@ -592,6 +592,8 @@ k_ij; the water mode named in each point (D122). Case files from `validation/too
 propane 1.47 % (1.3), 4.54 % (5.0). Worst |r| 3.3e-14; branch step 5.8e-17. CO2 18.0 % (bias -18.0 %: PR dissolves
 almost no CO2, M4-7); binaries: ethane 2.95 %, propane 7.47 %, isobutane 11.35 %, n-butane 2.57 %. R13 engine -
 HYSYS: gas a +1.47 to +2.35 K, gas s -0.01 to +1.25 K, all sII.
+*D123, 2026-11-18:* no term error. Known model limit: [MSR88] runs 0.4 to 1.2 K warm for sII methane-propane against
+Deaton and Frost (up to 4.4 MPa). Gases A to L and R16 awaited for a report-only part.
 
 **V045. HYSYS's water alpha switch** (D104; blocking since D106). Tier: black-box, blocking (owner's ruling, D106):
 |engine - HYSYS| <= 1.0 kJ/kgmole at every point, and max(delta) - min(delta) <= 0.3 kJ/kgmole (`h_delta_span`). Pure water at 20,000 kPa, liquid, 194

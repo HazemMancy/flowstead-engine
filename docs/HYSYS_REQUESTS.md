@@ -203,6 +203,27 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 - **Received:** (a) the drop is between 277.10 and 277.11 C; sqrt(Tr) = 0.922 fits. (b) 274.723739862518 C, VF 0:
   the lower state, as D71's primary.
 
+### R16. Hydrate formation T at measured Deaton and Frost points (drafted 2026-11-18, D123; owner's approval given)
+
+- **Why:** the hydrate parity check of D123. Engine minus HYSYS for R13 gas a grows with P (+1.47 to +2.35 K, D122),
+  and only measurements decide. This request gives HYSYS's error against the same measurements as the engine's.
+  **Test reference only (D25).**
+- **Settings:** as R13 (Peng-Robinson, PR options HYSYS, HYSYS's own water and k_ij); HYSYS's hydrate formation
+  utility, "assume free water", each gas water-saturated (as R13 Part 3). Full precision.
+- **Part 1, methane-propane** (Deaton and Frost 1946 Table 2 p. 15, `validation/literature/hydrate/deaton_frost_1946.csv`):
+  the hydrate formation temperature at each pressure below, dry gas of methane and propane only (24 distinct cases):
+    - propane 1.0 % (methane 99.0 %): 1627.16, 2247.69, 2254.59, 3123.33, 4357.49 kPa;
+    - propane 2.6 % (methane 97.4 %): 1151.42, 1592.69, 2192.53, 3013.01 kPa;
+    - propane 4.8 % (methane 95.2 %): 813.58, 1137.63, 1585.79, 2227.01 kPa;
+    - propane 11.7 % (methane 88.3 %): 551.58, 779.11, 1110.06, 1558.22 kPa;
+    - propane 28.8 % (methane 71.2 %): 365.42, 537.79, 799.79, 1151.42 kPa;
+    - propane 63.8 % (methane 36.2 %): 272.34, 436.44, 686.72 kPa.
+- **Part 2, natural gases A to L** (Deaton and Frost 1946 Tables 1 and 2), once transcribed from the owner's copy:
+  the hydrate formation temperature at each measured pressure, with the Table 1 analysis as the dry gas and
+  "butane and heavier" entered as n-butane; then the same cases with it entered as isobutane (owner's ruling, D123).
+- **Read, for each case:** the hydrate formation temperature (C) and the hydrate type HYSYS reports (sI or sII).
+- **Use:** report-only (D123): engine - data and HYSYS - data in K per point, beside each other.
+
 ### R15. Basis and standard conditions of HYSYS's water content (approved by the owner 2026-11-18, D112; **received 2026-11-18, D119**)
 
 - **Received:** `validation/hysys/2026-11-18-R15/` (19 screenshots; saturated gases at the T of an adiabatic mixer + separator, not 25 C). Wet-gas basis confirmed; case V049.
