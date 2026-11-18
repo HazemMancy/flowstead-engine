@@ -1,0 +1,62 @@
+{
+  "id": "V049",
+  "part": "part 4, mg/Nm3",
+  "title": "Engine mg/Nm3 (normal conditions, 0 C and 101.325 kPa, DIN 1343) from HYSYS R15's own water mole fractions (wet-gas basis, water 18.0151) against HYSYS's mg/Nm3 (4 gas states)",
+  "milestone": 4,
+  "target": "flash.water_content_nm3",
+  "input": {
+    "mw": 18.0151,
+    "y": [
+      0.00277732946,
+      0.00059761956,
+      0.00281942549,
+      0.000682853556
+    ]
+  },
+  "checks": [
+    {
+      "path": "mg_per_nm3[0]",
+      "expected": 2232.25972,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 1, mg/Nm3 tooltip",
+      "tolReason": "owner's ruling D121: within 1e-4 relative of HYSYS (actual about 1.3e-6)"
+    },
+    {
+      "path": "mg_per_nm3[1]",
+      "expected": 480.332668,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 2, mg/Nm3 tooltip",
+      "tolReason": "owner's ruling D121: within 1e-4 relative of HYSYS (actual about 1.3e-6)"
+    },
+    {
+      "path": "mg_per_nm3[2]",
+      "expected": 2266.09411,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 3, mg/Nm3 tooltip",
+      "tolReason": "owner's ruling D121: within 1e-4 relative of HYSYS (actual about 1.3e-6)"
+    },
+    {
+      "path": "mg_per_nm3[3]",
+      "expected": 548.838915,
+      "tol": {
+        "rel": 0.0001
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner, R15 (validation/hysys/2026-11-18-R15, D119), SatGas state 4, mg/Nm3 tooltip",
+      "tolReason": "owner's ruling D121: within 1e-4 relative of HYSYS (actual about 1.3e-6)"
+    }
+  ]
+}

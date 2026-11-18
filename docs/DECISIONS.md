@@ -3782,3 +3782,20 @@ The member was always `false` since R15 (D119) and nothing reads it. Removed fro
 (`contract.rs`, `lib.rs`, ARCHITECTURE 6, the API tests; a test asserts it is absent). If a default is ever
 provisional again, the engine says so in the `notes`, as absent properties give their `reasons` (D20). Hash unchanged
 (7c9b607559089c23).
+
+## D121. mg/Nm3 in the water content: normal conditions, 0 C and 101.325 kPa (DIN 1343) (owner's ruling on D119, 2026-11-18; built by [Opus])
+
+HYSYS R15 shows mg/Nm3 beside mg/STD_m3 and lb/MMSCF (D119). The engine had no 0 C reference; added:
+- **Reference:** `NORMAL_DIN_1343`, "normal conditions, 0 C and 101.325 kPa (DIN 1343)", 273.15 K, 101325 Pa. The
+  molar volume is the ideal gas's `R T / P` with the engine's R, exactly; no HYSYS constant (D119).
+- **Engine:** `mg_per_nm3(y, mw)`; `WaterContent` gets `mg_per_nm3` and `nm_reference`, on the same content basis as the
+  other units (wet gas by default).
+- **Contract:** the `waterDew` content block gets `mgPerNm3` and `nmReference` (`{ name, temperature, pressure }`,
+  ARCHITECTURE 6). The existing members are unchanged.
+- **Unit check, V049 part 4 (blocking, 1e-4 relative):** the engine's mg/Nm3 from HYSYS's own y and MW 18.0151 against
+  HYSYS's mg/Nm3: +1.3e-6 relative at all four gas states (2232.25972, 480.332668, 2266.09411, 548.838915 mg/Nm3). R15
+  gave mg/Nm3 for the gas states only (not the aqueous phase), so there are four values, not eight.
+- **Tests:** flash `content_units` (the conversion and the reference name), API `block_and_round_trip` and
+  `content_basis_key` (the reference and mg/Nm3 = mg/Sm3 x 288.15 / 273.15).
+- **Determinism hash:** 7c9b607559089c23 to 0e41e00b1ced3f1e (229 cases, 18209 numbers; +1 case, +4 numbers). The new
+  V049 part 4 case only: without it the hash is 7c9b607559089c23, main's (D119, D120). No existing output moved.

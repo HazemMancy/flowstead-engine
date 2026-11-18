@@ -228,7 +228,7 @@ pub struct WaterDewPoint {
     pub notes: Vec<String>,
 }
 
-/// A saturated water content: mole fraction, mg/Sm3 and lb/MMscf (engine units, D113), each with its reference.
+/// A saturated water content: mole fraction, mg/Sm3, lb/MMscf (engine units, D113) and mg/Nm3 (D121), each with its reference.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WaterContent {
@@ -239,6 +239,8 @@ pub struct WaterContent {
     pub mg_reference: StandardReference,
     pub lb_per_mmscf: f64,
     pub lb_reference: StandardReference,
+    pub mg_per_nm3: f64,
+    pub nm_reference: StandardReference,
     #[serde(default)]
     pub notes: Vec<String>,
 }

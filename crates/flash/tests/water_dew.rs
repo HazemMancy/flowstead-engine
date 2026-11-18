@@ -8,8 +8,9 @@
 use fs_components::{ComponentSet, Database};
 use fs_flash::{
     ContentBasis, EOS_BASIS_NOTE, EnvelopeOptions, FREE_WATER_NOTE, FROST_NOTE, FlashError, HC_LIQUID_NOTE, ISO_13443,
-    SOUR_WARNING, STD_60F, SUBCOOLED_NOTE, WaterDewOptions, WaterHandling, ice_specific_volume, lb_per_mmscf,
-    mg_per_sm3, phase_envelope, sublimation_pressure, water_content, water_dew_p, water_dew_t,
+    NORMAL_DIN_1343, SOUR_WARNING, STD_60F, SUBCOOLED_NOTE, WaterDewOptions, WaterHandling, ice_specific_volume,
+    lb_per_mmscf, mg_per_nm3, mg_per_sm3, phase_envelope, sublimation_pressure, water_content, water_dew_p,
+    water_dew_t,
 };
 use fs_thermo::ideal::Basis;
 use fs_thermo::{CubicEos, CubicPackage, EosConfig, EosFamily, HydrocarbonKij, WaterKij, database_kij_with};
@@ -225,6 +226,14 @@ fn content_units() {
         let v_std = fs_numerics::consts::R * r.t / r.p;
         assert!((a - 1e-3 * mw * 1e3 / v_std).abs() < 1e-12 * a);
     }
+    // mg/Nm3: DIN 1343 (0 C), the same conversion.
+    let n = mg_per_nm3(1e-3, mw);
+    let v_n = fs_numerics::consts::R * 273.15 / 101_325.0;
+    assert!((n - 1e-3 * mw * 1e3 / v_n).abs() < 1e-12 * n);
+    assert_eq!(
+        NORMAL_DIN_1343.name,
+        "normal conditions, 0 C and 101.325 kPa (DIN 1343)"
+    );
     assert!((STD_60F.t - 288.705_555_555_555_6).abs() < 1e-9);
     assert!((STD_60F.p - 101_325.353_08).abs() < 1e-2);
 }

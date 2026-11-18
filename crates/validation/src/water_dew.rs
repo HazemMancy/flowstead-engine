@@ -9,12 +9,14 @@
 //! - `flash.water_dew_t` (V048 part 1): dew temperatures, and frost points below 0 C, of given wet feeds.
 //! - `flash.water_content_sat` (V048 part 2): saturated water contents of given dry gases.
 //! - `flash.water_content_units` (V049, R15): the engine's mg/Sm3 and lb/MMscf from given mole fractions.
+//! - `flash.water_content_nm3` (V049 part 4, D121): the engine's mg/Nm3 (DIN 1343) from given mole fractions.
 
 use crate::targets::Outputs;
 use crate::water_content::{Point, compound, model_y};
 use fs_components::{ComponentSet, Database};
 use fs_flash::{
-    ISO_13443, STD_60F, WaterDewOptions, WaterHandling, lb_per_mmscf, mg_per_sm3, water_content, water_dew_t,
+    ISO_13443, STD_60F, WaterDewOptions, WaterHandling, lb_per_mmscf, mg_per_nm3, mg_per_sm3, water_content,
+    water_dew_t,
 };
 use fs_thermo::ideal::Basis;
 use fs_thermo::{CubicEos, CubicPackage, EosConfig, EosFamily, HydrocarbonKij, WaterKij, database_kij_with};
@@ -177,6 +179,17 @@ pub fn content_units(input: &Value) -> Result<Outputs, String> {
     for (i, &y) in inp.y.iter().enumerate() {
         out.insert(format!("mg_per_sm3[{i}]"), mg_per_sm3(y, inp.mw, ISO_13443));
         out.insert(format!("lb_per_mmscf[{i}]"), lb_per_mmscf(y, inp.mw, STD_60F));
+    }
+    Ok(out)
+}
+
+/// V049 part 4 (R15, D121). `mg_per_nm3[i]` (0 C, 101.325 kPa, DIN 1343) of `y[i]` mol water per mol of gas, with the
+/// given water molar mass.
+pub fn content_nm3(input: &Value) -> Result<Outputs, String> {
+    let inp: UnitsInput = serde_json::from_value(input.clone()).map_err(|e| e.to_string())?;
+    let mut out = Outputs::new();
+    for (i, &y) in inp.y.iter().enumerate() {
+        out.insert(format!("mg_per_nm3[{i}]"), mg_per_nm3(y, inp.mw));
     }
     Ok(out)
 }

@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **D121 (2026-11-18, [Opus]; owner's ruling on D119):** mg/Nm3 added (`NORMAL_DIN_1343`, 0 C, 101.325 kPa), in the
+  engine and the contract (`mgPerNm3`, `nmReference`). V049 part 4: HYSYS's 4 gas-state mg/Nm3 within 1.3e-6. Hash
+  7c9b607559089c23 to 0e41e00b1ced3f1e (the new case only).
 - **D120 (2026-11-18, [Opus]; owner's ruling on D119):** `contentBasisProvisional` removed from the contract; a
   provisional default would be said in the notes. Hash unchanged (7c9b607559089c23).
 - **R15 done (2026-11-18, [Opus]; D119):** HYSYS's water content is per standard volume of the wet gas (constant to
@@ -424,6 +427,8 @@ Update it at the end of every session.
   `free_water.rs` (`ss_residual`); test `free_water_residual_random_pool`. Hash unchanged.
 - **Done (2026-11-18): R15** (D119): `validation/hysys/2026-11-18-R15/`; V049 (`crates/validation/src/water_dew.rs`
   `content_units`, `make_cases_m4.py` `v049`); `contract.rs` / `lib.rs` provisional text removed.
+- **Done (2026-11-18): D120, D121**: `contentBasisProvisional` removed from the contract; mg/Nm3 (`water_dew.rs`
+  `NORMAL_DIN_1343`, `mg_per_nm3`; `contract.rs`; V049 part 4, `content_nm3`).
 - **Next:** M4-4.
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.

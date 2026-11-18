@@ -142,6 +142,13 @@ pub const ISO_13443: StandardReference = StandardReference {
     t: 288.15,
     p: 101_325.0,
 };
+/// Normal conditions, 0 C and 101.325 kPa (DIN 1343): the reference of mg/Nm3. The molar volume is the ideal gas's,
+/// `R T / P` with the engine's R, exactly (no HYSYS constants, D119, D121).
+pub const NORMAL_DIN_1343: StandardReference = StandardReference {
+    name: "normal conditions, 0 C and 101.325 kPa (DIN 1343)",
+    t: 273.15,
+    p: 101_325.0,
+};
 /// 60 F, 14.696 psia (1 psi = 6894.757293168361 Pa exactly).
 pub const STD_60F: StandardReference = StandardReference {
     name: "60 F, 14.696 psia",
@@ -183,6 +190,9 @@ pub struct WaterContent {
     /// lb of water per million standard cubic feet at `lb_reference`, on `content_basis`.
     pub lb_per_mmscf: f64,
     pub lb_reference: StandardReference,
+    /// mg of water per normal m3 at `nm_reference`, on `content_basis` (D121).
+    pub mg_per_nm3: f64,
+    pub nm_reference: StandardReference,
     pub notes: Vec<String>,
 }
 
@@ -1014,6 +1024,8 @@ pub fn water_content(
             mg_reference: ISO_13443,
             lb_per_mmscf: lb_per_mmscf(n, c.mw, STD_60F),
             lb_reference: STD_60F,
+            mg_per_nm3: mg_per_nm3(n, c.mw),
+            nm_reference: NORMAL_DIN_1343,
             notes,
         }
     };
@@ -1036,6 +1048,12 @@ pub fn water_content(
 /// mg of water per standard m3 of gas for `y` mol water per mol gas, `mw` in g/mol, `V_std = R T_ref / P_ref`.
 pub fn mg_per_sm3(y: f64, mw: f64, r: StandardReference) -> f64 {
     y * mw * 1e3 / (R_GAS * r.t / r.p)
+}
+
+/// mg of water per normal m3 (`NORMAL_DIN_1343`, 0 C and 101.325 kPa) of gas for `y` mol water per mol gas, `mw` in
+/// g/mol: the same ideal-gas conversion as `mg_per_sm3` at the DIN 1343 reference.
+pub fn mg_per_nm3(y: f64, mw: f64) -> f64 {
+    mg_per_sm3(y, mw, NORMAL_DIN_1343)
 }
 
 /// lb of water per million standard cubic feet of gas (1 ft = 0.3048 m, 1 lb = 0.45359237 kg, both exact).

@@ -49,9 +49,10 @@ pub use tv::{
     VolumeFlash, VolumeFlashOptions, VolumeRoute, flash_internal_energy_of, flash_tv, flash_uv, flash_volume_of,
 };
 pub use water_dew::{
-    ContentBasis, DewBasis, EOS_BASIS_NOTE, FROST_NOTE, HC_LIQUID_NOTE, ISO_13443, STD_60F, SUBCOOLED_NOTE,
-    StandardReference, WaterContent, WaterContentResult, WaterDew, WaterDewOptions, WaterDewResult,
-    ice_specific_volume, lb_per_mmscf, mg_per_sm3, sublimation_pressure, water_content, water_dew_p, water_dew_t,
+    ContentBasis, DewBasis, EOS_BASIS_NOTE, FROST_NOTE, HC_LIQUID_NOTE, ISO_13443, NORMAL_DIN_1343, STD_60F,
+    SUBCOOLED_NOTE, StandardReference, WaterContent, WaterContentResult, WaterDew, WaterDewOptions, WaterDewResult,
+    ice_specific_volume, lb_per_mmscf, mg_per_nm3, mg_per_sm3, sublimation_pressure, water_content, water_dew_p,
+    water_dew_t,
 };
 
 use core::fmt;
