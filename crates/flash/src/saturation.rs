@@ -796,6 +796,7 @@ pub fn saturation_state(model: &dyn ThermoModel, s: &SaturationPoint) -> Result<
             dg: 0.0,
             stability: None,
         },
+        free_water: None,
         notes: Vec::new(),
     })
 }

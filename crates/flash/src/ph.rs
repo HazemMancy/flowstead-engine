@@ -486,6 +486,7 @@ fn at_vapour_fraction(
             dg: 0.0,
             stability: None,
         },
+        free_water: None,
         notes: vec![format!(
             "PH/PS flash: the {} jumps at the saturation temperature; vapour fraction solved at the given pressure \
              (THERMO-DESIGN 8.5 step 5)",

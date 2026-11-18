@@ -1103,6 +1103,9 @@ Free-water mode (`WaterHandling::FreeWater`; owner's ruling F2, D93; built in M4
 - **Size of the shortcut, reported (not a pass / fail):** one sweet gas (V030's methane / propane / n-hexane / water
   at 313.15 K, 2.0 MPa) and one sour gas (the same with 10 % CO2 and 5 % H2S). For each: the gas and hydrocarbon
   liquid water contents and every phase amount, free-water against rigorous, with the shipped k_ij.
+- As built (M4-2, D103): `flash_pt_water` with `WaterHandling`; the aqueous phase enters the multiphase Q function
+  with fixed `ln phi_w = ln f_w* - ln P` and infinite `phi` for the other components, its active set deciding free
+  water present or absent; `PtFlash::free_water` marks the pure-water phase; refusals are `FlashError::Refused`.
 
 Accuracy note: a cubic EOS with one k_ij per pair cannot represent both the water content of the hydrocarbon
 phases and the hydrocarbon content of the water phase [PR76b; SW92]. The database k_ij for water pairs are chosen

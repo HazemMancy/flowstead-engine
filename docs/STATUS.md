@@ -5,6 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-2 done (2026-11-18, [Opus]; tagged [Fable], run on Opus; D103):** free-water mode, `flash_pt_water` with
+  `WaterHandling`. Refusals: the hydrophilic set, SO2, no liquid water. Sour warning. Zero-solubility limit: every
+  gap is 1.00 to 1.04 s, and below 6e-10 where s < 1e-9. Water ln f within 7.5e-14 of pure liquid water's. Sour-gas
+  shortcut: about +0.015 % in the water contents. Hash unchanged (96bf6528f60f73ef). Not wired into the API.
+
 - **D102 (2026-11-16, [Opus]; owner's digest v6):** R12 and R13 stored (`validation/hysys/2026-11-16-R12-R13/`). The
   R12 expected values were computed at 20 kPa by error (Pa / kPa slip). At 20 MPa the engine matches HYSYS within
   0.62 kJ/kgmole and to 0.01 in slope; PH 282.7645 C against HYSYS 282.7603 C. HYSYS's switch lies between 277.10 and
@@ -296,16 +301,16 @@ Update it at the end of every session.
 
 ## Handoff
 
-- **Done (2026-11-16): M4-1** (D100), with the owner's rulings (D101): hash 96bf6528f60f73ef; `liquid3` contract
-  key with its note; solid-CO2 warning below CO2's triple point (`tm_K` column, CO2 only, 216.592 K CoolProp); CO2
-  pool tests start at `tm`. Cyclohexane / benzene UV failure is pre-existing (same failure on a3e184f) and is M4-9.
-- **Next: M4-2, free-water mode** (THERMO-DESIGN 9, D93, D99 ruling 1: SO2 refused), in a new session. Tagged
-  [Fable]; the owner chooses the model.
-- **Also done (2026-11-16): D102**, R12 and R13 received and stored; R12's expected values corrected (computed at
-  20 kPa by error).
-- **Open items:** M4-9 (two pre-existing two-phase failures, after M4-2). The other `tm_K` cells wait for the next
-  `build_components.py` run. R12b (owner sending): where HYSYS's water alpha switch is; the switch and D71 stay
-  until then. R13 is used from M4-3.
+- **Done (2026-11-18): M4-2** (D103): `flash_pt_water` / `WaterHandling` in `fs-flash`; `PtFlash::free_water`,
+  `Route::FreeWater`, `FlashError::Refused` added; 6 tests in `crates/flash/tests/free_water.rs`; hash unchanged.
+- **Next: M4-9** (two pre-existing two-phase failures), then M4-3. Tagged [Opus].
+- **Open items:**
+  - D103 (1): free-water mode in the flowsheet contract. It needs an option key and a way to show "not calculated"
+    for the aqueous phase's dissolved gas. Owner to rule; not built.
+  - D103 (2): a feed with no water returns the rigorous result with a note. Owner to confirm.
+  - The other `tm_K` cells wait for the next `build_components.py` run.
+  - R12b (owner sending): where HYSYS's water alpha switch is. The switch and D71 stay until then.
+  - R13 is used from M4-3.
 
 ## Next step
 
@@ -377,7 +382,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 |---|---|---|
 | M4-0 | [Fable], run on [Opus] (owner) | **Done 2026-11-16, approved (D90 to D98).** Design session: extend THERMO-DESIGN section 9 to full detail (multiphase Rachford-Rice, phase addition and removal, water k_ij strategy, water dew point, hydrate model with constants and tests); add validation cases V031+ (water content of sweet and sour gas, three-phase flashes, hydrate temperatures) |
 | M4-1 | [Fable], run on [Opus] (owner) | **Done 2026-11-16 (D100, D101); V030 passes.** Multiphase stability and three-phase flash |
-| M4-2 | [Fable] | Free-water mode; equality with the rigorous result in the zero-solubility limit |
+| M4-2 | [Fable], run on [Opus] (owner) | **Done 2026-11-18 (D103).** Free-water mode; equality with the rigorous result in the zero-solubility limit |
 | M4-9 | [Opus] | After M4-2 (D101). Pre-existing two-phase failures: UV in cyclohexane / benzene 0.183 / 0.817 from 539.0 K, 19.94 MPa (vapour-fraction route at 308 K, near-azeotropic); PT flash Newton not converging on water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa |
 | M4-3 | [Fable] | Water dew point; three-phase envelope checks on two-phase envelope points |
 | M4-4 | [Fable] | Hydrate formation (sI, sII), inhibitors |
