@@ -20,7 +20,7 @@ use crate::FlashError;
 use crate::multiphase::q_rachford_rice;
 use crate::pt::{FlashDiagnostics, FlashOptions, FlashPhase, PtFlash, Route, flash_pt, pure_saturation};
 use crate::stability::{StabilityVerdict, stability};
-use fs_numerics::math;
+use fs_numerics::{DenseMatrix, math, trust_region_step};
 use fs_thermo::{CubicPackage, PhaseEval, PhaseLabel, RootChoice, ThermoModel};
 
 /// How the aqueous phase is treated (docs/ARCHITECTURE.md 4.5; THERMO-DESIGN 9). Rigorous is the default (F2).
@@ -130,6 +130,24 @@ struct Sol {
     beta: Vec<f64>,
     beta_aq: f64,
     iterations: usize,
+    dem: usize,
+    newton: usize,
+}
+
+/// A free-water state in mole numbers, for the Newton finish.
+struct Fw {
+    x: Vec<Vec<f64>>,
+    ev: Vec<PhaseEval>,
+    /// `ln x_i + ln phi_i` per EOS phase, present components.
+    lnf: Vec<Vec<f64>>,
+    /// `n_total d ln phi_i / d n_j` of every EOS phase (present components).
+    dn: Vec<DenseMatrix>,
+    /// Largest fugacity residual (water against the aqueous phase where it has an amount).
+    gmax: f64,
+    /// Gibbs energy over RT, less a constant.
+    dg: f64,
+    /// EOS-phase fractions, then the aqueous fraction where the aqueous phase takes part.
+    beta: Vec<f64>,
 }
 
 struct Ctx<'a> {
@@ -158,29 +176,44 @@ impl Ctx<'_> {
     }
 
     /// Successive substitution from the EOS-phase compositions `x0` and amounts `beta0` (EOS phases, then the
-    /// aqueous phase). Phases that merge are dropped; phases left with no amount are dropped at the end.
-    fn solve(&self, x0: Vec<Vec<f64>>, beta0: Vec<f64>) -> Result<Sol, FlashError> {
+    /// aqueous phase), with dominant-eigenvalue extrapolation and a Newton finish (THERMO-DESIGN 8.2 steps 4 and 5;
+    /// task M4-12). Phases that merge are dropped; phases left with no amount are dropped at the end.
+    ///
+    /// After `o.max_ss` steps without convergence, or when the steps stall (dominant eigenvalue above 0.95), the
+    /// state goes to [`Self::newton`] once. Plain successive substitution alone stops short just inside a water dew
+    /// point: Q's minimisation ends where its decrease is below the rounding of Q (about 2e-16), with the aqueous
+    /// amount resolved only to about 1e-11, which `1 / z_w` amplifies in the vapour's `ln x_w` (M4-12, D117). If
+    /// the Newton loses a phase or fails, successive substitution goes on from where it stopped.
+    fn solve(&self, x0: Vec<Vec<f64>>, beta0: Vec<f64>, o: &FlashOptions) -> Result<Sol, FlashError> {
         let zp: Vec<f64> = self.present.iter().map(|&i| self.z[i]).collect();
         let iw = self.present.iter().position(|&i| i == self.w);
         let mut x = x0;
         let mut beta = beta0;
         let mut ev = self.eval_all(&x)?;
         let mut done = false;
-        let mut iterations = 0;
-        for it in 0..MAX_SS {
-            iterations = it + 1;
-            let ne = x.len();
-            let mut ln_phi: Vec<Vec<f64>> = ev
+        let (mut iterations, mut dem, mut newton) = (0, 0, 0);
+        let mut newton_tried = false;
+        let mut history: Vec<Vec<f64>> = Vec::new();
+        let (mut plain, mut prev_lambda) = (0_usize, None::<f64>);
+        let ln_phi_of = |ev: &[PhaseEval]| -> Vec<Vec<f64>> {
+            let mut l: Vec<Vec<f64>> = ev
                 .iter()
                 .map(|e| self.present.iter().map(|&i| e.ln_phi[i]).collect())
                 .collect();
             if self.aqueous {
-                ln_phi.push(
+                l.push(
                     (0..self.present.len())
                         .map(|m| if Some(m) == iw { self.ln_phi_aq } else { f64::INFINITY })
                         .collect(),
                 );
             }
+            l
+        };
+        for it in 0..MAX_SS {
+            iterations = it + 1;
+            let ne = x.len();
+            let ln_phi = ln_phi_of(&ev);
+            history.push(ln_phi[..ne].concat());
             let (b, xr) = q_rachford_rice(&zp, &ln_phi, &beta)?;
             let mut change = 0.0_f64;
             let mut xn = Vec::with_capacity(ne);
@@ -226,6 +259,7 @@ impl Ctx<'_> {
                         x.remove(drop);
                         beta.remove(drop);
                         change = f64::INFINITY;
+                        history.clear();
                         k = 0;
                     }
                     None => k += 1,
@@ -236,10 +270,69 @@ impl Ctx<'_> {
                 done = true;
                 break;
             }
+            plain += 1;
+            // Dominant-eigenvalue extrapolation of the fugacity coefficients after every `dem_every` plain steps
+            // (8.2 step 4); accepted only if the Gibbs energy did not increase.
+            let mut stalled = false;
+            if plain >= o.dem_every && history.len() >= 3 {
+                plain = 0;
+                let n = history.len();
+                let (h0, h1, h2) = (&history[n - 3], &history[n - 2], &history[n - 1]);
+                let (mut dd, mut dd1) = (0.0, 0.0);
+                for ((a, b), c) in h0.iter().zip(h1).zip(h2) {
+                    dd += (c - b) * (c - b);
+                    dd1 += (c - b) * (b - a);
+                }
+                if dd1 != 0.0 {
+                    let lambda = dd / dd1;
+                    stalled = lambda > 0.95;
+                    let steady = prev_lambda.is_none_or(|q| (lambda - q).abs() < 0.05);
+                    if lambda > 0.0 && lambda < 1.0 && steady {
+                        let f = lambda / (1.0 - lambda);
+                        let nm = self.present.len();
+                        let cand: Vec<f64> = h2.iter().zip(h1).map(|(c, b)| c + (c - b) * f).collect();
+                        let mut lp: Vec<Vec<f64>> = cand.chunks(nm).map(<[f64]>::to_vec).collect();
+                        if self.aqueous {
+                            lp.push(ln_phi_of(&ev)[x.len()].clone());
+                        }
+                        let (cb, cx) = q_rachford_rice(&zp, &lp, &beta)?;
+                        let full: Vec<Vec<f64>> = cx
+                            .iter()
+                            .take(x.len())
+                            .map(|xk| {
+                                let mut v = vec![0.0; self.nc];
+                                for (m, &i) in self.present.iter().enumerate() {
+                                    v[i] = xk[m];
+                                }
+                                v
+                            })
+                            .collect();
+                        let cev = self.eval_all(&full)?;
+                        if self.gibbs(&full, &cev, &cb) <= self.gibbs(&x, &ev, &beta) {
+                            x = full;
+                            ev = cev;
+                            beta = cb;
+                            history.clear();
+                            dem += 1;
+                        }
+                    }
+                    prev_lambda = Some(lambda);
+                }
+            }
+            if !newton_tried && (stalled || iterations >= o.max_ss) {
+                newton_tried = true;
+                let (r, its) = self.newton(&x, &beta, o)?;
+                newton += its;
+                if let Some((nx, nev, nb)) = r {
+                    (x, ev, beta) = (nx, nev, nb);
+                    done = true;
+                    break;
+                }
+            }
         }
         if !done {
             return Err(FlashError::NotConverged {
-                what: "free-water flash (successive substitution)",
+                what: "free-water flash (successive substitution and Newton)",
                 iterations: MAX_SS as u32,
             });
         }
@@ -252,6 +345,299 @@ impl Ctx<'_> {
             beta: keep.iter().map(|&k| beta[k]).collect(),
             beta_aq,
             iterations,
+            dem,
+            newton,
+        })
+    }
+
+    /// Gibbs energy over RT per mole of feed, less a constant: EOS phases `x`, `ev` with the amounts `beta` (EOS
+    /// phases, then the aqueous phase).
+    fn gibbs(&self, x: &[Vec<f64>], ev: &[PhaseEval], beta: &[f64]) -> f64 {
+        let mut g = if self.aqueous {
+            beta[x.len()] * self.ln_phi_aq
+        } else {
+            0.0
+        };
+        for k in 0..x.len() {
+            for &i in &self.present {
+                if x[k][i] > 0.0 {
+                    g += beta[k] * x[k][i] * (math::ln(x[k][i]) + ev[k].ln_phi[i]);
+                }
+            }
+        }
+        g
+    }
+
+    /// The state of the EOS-phase mole numbers `n` (present components) and the aqueous amount `n_aq`.
+    fn at_moles(&self, n: &[Vec<f64>], n_aq: f64) -> Result<Fw, FlashError> {
+        let ne = n.len();
+        let m = self.present.len();
+        let sums: Vec<f64> = n.iter().map(|nk| nk.iter().sum::<f64>()).collect();
+        let mut x = vec![vec![0.0; self.nc]; ne];
+        let mut ev = Vec::with_capacity(ne);
+        let mut dn = Vec::with_capacity(ne);
+        for k in 0..ne {
+            for (c, &i) in self.present.iter().enumerate() {
+                x[k][i] = n[k][c] / sums[k];
+            }
+            let (e, de) = self
+                .model
+                .eval_with_derivs(self.t, self.p, &x[k], RootChoice::MinGibbs)?;
+            let mut a = DenseMatrix::zeros(m);
+            for (r, &i) in self.present.iter().enumerate() {
+                for (c, &j) in self.present.iter().enumerate() {
+                    a[(r, c)] = de.dlnphi_dn[(i, j)];
+                }
+            }
+            ev.push(e);
+            dn.push(a);
+        }
+        let lnf: Vec<Vec<f64>> = (0..ne)
+            .map(|k| {
+                self.present
+                    .iter()
+                    .map(|&i| math::ln(x[k][i]) + ev[k].ln_phi[i])
+                    .collect()
+            })
+            .collect();
+        let iw = self.present.iter().position(|&i| i == self.w);
+        let mut gmax = 0.0_f64;
+        let mut dg = n_aq * self.ln_phi_aq;
+        for c in 0..m {
+            let reference = if Some(c) == iw && n_aq > 0.0 {
+                self.ln_phi_aq
+            } else {
+                lnf[0][c]
+            };
+            for k in 0..ne {
+                gmax = gmax.max((lnf[k][c] - reference).abs());
+                dg += n[k][c] * lnf[k][c];
+            }
+        }
+        if !(gmax.is_finite() && dg.is_finite()) {
+            return Err(FlashError::InvalidInput {
+                what: "free-water state (not finite)",
+                value: gmax,
+            });
+        }
+        let total: f64 = sums.iter().sum::<f64>() + n_aq;
+        let mut beta: Vec<f64> = sums.iter().map(|s| s / total).collect();
+        if self.aqueous {
+            beta.push(n_aq / total);
+        }
+        Ok(Fw {
+            x,
+            ev,
+            lnf,
+            dn,
+            gmax,
+            dg,
+            beta,
+        })
+    }
+
+    /// Gibbs-energy minimisation by Newton's method in the mole numbers of the EOS phases and the aqueous amount,
+    /// inside a trust region (8.2 step 5, as the multiphase flash). The aqueous phase is pure water at fixed
+    /// fugacity: its chemical potential has no second derivative. For each component the phase that holds most of
+    /// it is the dependent one. Converged when the largest fugacity residual is below the solver's tolerance;
+    /// `None` (with the iterations spent) when a phase is lost, two merge, or it does not converge, and where the
+    /// result without an aqueous phase is supersaturated in water.
+    #[allow(clippy::type_complexity)]
+    fn newton(
+        &self,
+        x0: &[Vec<f64>],
+        beta0: &[f64],
+        o: &FlashOptions,
+    ) -> Result<(Option<(Vec<Vec<f64>>, Vec<PhaseEval>, Vec<f64>)>, usize), FlashError> {
+        let ne = x0.len();
+        let m = self.present.len();
+        let iw = self.present.iter().position(|&i| i == self.w);
+        let has_aq = self.aqueous && beta0[ne] > 0.0;
+        if beta0[..ne].iter().any(|&b| !(b > 0.0)) || (ne < 2 && !has_aq) {
+            return Ok((None, 0));
+        }
+        let np = ne + usize::from(has_aq);
+        let holds = |k: usize, c: usize| k < ne || Some(c) == iw;
+        let amount = |n: &[Vec<f64>], n_aq: f64, k: usize, c: usize| if k < ne { n[k][c] } else { n_aq };
+        // Mole numbers, each component's balance error on the phase that holds most of it.
+        let mut n: Vec<Vec<f64>> = (0..ne)
+            .map(|k| self.present.iter().map(|&i| beta0[k] * x0[k][i]).collect())
+            .collect();
+        let mut n_aq = if has_aq { beta0[ne] } else { 0.0 };
+        let reference: Vec<usize> = (0..m)
+            .map(|c| {
+                (0..np)
+                    .filter(|&k| holds(k, c))
+                    .max_by(|&a, &b| amount(&n, n_aq, a, c).total_cmp(&amount(&n, n_aq, b, c)))
+                    .unwrap_or(0)
+            })
+            .collect();
+        for (c, &i) in self.present.iter().enumerate() {
+            let r = reference[c];
+            let others: f64 = (0..np)
+                .filter(|&k| k != r && holds(k, c))
+                .map(|k| amount(&n, n_aq, k, c))
+                .sum();
+            if r < ne {
+                n[r][c] = self.z[i] - others;
+            } else {
+                n_aq = self.z[i] - others;
+            }
+        }
+        let mut vars: Vec<(usize, usize)> = Vec::with_capacity(m * np);
+        for (c, &r) in reference.iter().enumerate() {
+            vars.extend((0..np).filter(|&k| k != r && holds(k, c)).map(|k| (c, k)));
+        }
+        let nv = vars.len();
+        let lnf_of = |st: &Fw, k: usize, c: usize| if k < ne { st.lnf[k][c] } else { self.ln_phi_aq };
+        let mut st = self.at_moles(&n, n_aq)?;
+        let mut radius = 1.0_f64;
+        let mut pinned = vec![0_usize; np];
+        let mut its = 0;
+        for _ in 0..o.max_newton {
+            if st.gmax < self.tol {
+                break;
+            }
+            if self.merged(&st.x) {
+                return Ok((None, its));
+            }
+            its += 1;
+            let tot: Vec<f64> = n.iter().map(|nk| nk.iter().sum::<f64>()).collect();
+            // d mu_a^k / d n_b^k = (delta_ab / x_a - 1 + n d ln phi_a / d n_b) / N_k; zero for the aqueous phase.
+            let mu = |k: usize, a: usize, b: usize| -> f64 {
+                if k >= ne {
+                    return 0.0;
+                }
+                let mut e = (st.dn[k][(a, b)] - 1.0) / tot[k];
+                if a == b {
+                    e += 1.0 / n[k][a];
+                }
+                e
+            };
+            // Scaled variables: the ideal part of the scaled Hessian has a unit diagonal.
+            let mut s = vec![0.0; nv];
+            let mut g = vec![0.0; nv];
+            for (v, &(c, k)) in vars.iter().enumerate() {
+                let r = reference[c];
+                let (nk, nr) = (amount(&n, n_aq, k, c), amount(&n, n_aq, r, c));
+                s[v] = (nk * nr / (nk + nr)).sqrt();
+                g[v] = s[v] * (lnf_of(&st, k, c) - lnf_of(&st, r, c));
+            }
+            // As the multiphase Newton, with the reference amounts dependent.
+            let mut h = DenseMatrix::zeros(nv);
+            for (va, &(a, k)) in vars.iter().enumerate() {
+                let ra = reference[a];
+                for (vb, &(b, l)) in vars.iter().enumerate() {
+                    let rb = reference[b];
+                    let mut e = 0.0;
+                    let w1 = f64::from(u8::from(k == l)) - f64::from(u8::from(k == rb));
+                    if w1 != 0.0 {
+                        e += w1 * mu(k, a, b);
+                    }
+                    let w2 = f64::from(u8::from(ra == l)) - f64::from(u8::from(ra == rb));
+                    if w2 != 0.0 {
+                        e -= w2 * mu(ra, a, b);
+                    }
+                    h[(va, vb)] = s[va] * e * s[vb];
+                }
+            }
+            let step = trust_region_step(&h, &g, radius)?;
+            // No amount may fall more than 90 % of the way to zero, in any phase.
+            let mut cut = 1.0_f64;
+            let mut dref = vec![0.0; m];
+            for (v, &(c, k)) in vars.iter().enumerate() {
+                let dv = s[v] * step.d[v];
+                dref[c] -= dv;
+                let nk = amount(&n, n_aq, k, c);
+                if dv < 0.0 && -dv > 0.9 * nk {
+                    cut = cut.min(0.9 * nk / -dv);
+                }
+            }
+            for c in 0..m {
+                let nr = amount(&n, n_aq, reference[c], c);
+                if dref[c] < 0.0 && -dref[c] > 0.9 * nr {
+                    cut = cut.min(0.9 * nr / -dref[c]);
+                }
+            }
+            let gd: f64 = g.iter().zip(&step.d).map(|(a, b)| a * b).sum();
+            let dhd = -2.0 * (step.predicted + gd);
+            let predicted = -(cut * gd + 0.5 * cut * cut * dhd);
+            let (mut cn, mut caq) = (n.clone(), n_aq);
+            for (v, &(c, k)) in vars.iter().enumerate() {
+                let dv = cut * s[v] * step.d[v];
+                if k < ne {
+                    cn[k][c] += dv;
+                } else {
+                    caq += dv;
+                }
+                let r = reference[c];
+                if r < ne {
+                    cn[r][c] -= dv;
+                } else {
+                    caq -= dv;
+                }
+            }
+            let cand = self.at_moles(&cn, caq)?;
+            // As the multiphase Newton: below 1e-9 the decrease is taken from the gradients at both ends.
+            let actual = if predicted > 1e-9 {
+                st.dg - cand.dg
+            } else {
+                let mut a = 0.0;
+                for &(c, k) in &vars {
+                    let r = reference[c];
+                    let g0 = lnf_of(&st, k, c) - lnf_of(&st, r, c);
+                    let g1 = lnf_of(&cand, k, c) - lnf_of(&cand, r, c);
+                    a -= 0.5 * (g0 + g1) * (amount(&cn, caq, k, c) - amount(&n, n_aq, k, c));
+                }
+                a
+            };
+            if actual > 0.0 {
+                if cut >= 1.0 && actual > 0.75 * predicted {
+                    radius *= 2.0;
+                }
+                (n, n_aq, st) = (cn, caq, cand);
+                for (k, pk) in pinned.iter_mut().enumerate() {
+                    let b = if k < ne { st.beta[k] } else { n_aq };
+                    *pk = if b < 1e-13 { *pk + 1 } else { 0 };
+                    if *pk >= 3 {
+                        return Ok((None, its));
+                    }
+                }
+            } else {
+                radius = 0.25 * radius.min(cut * step.norm);
+                if radius < 1e-14 {
+                    break;
+                }
+            }
+        }
+        if !(st.gmax < self.tol) {
+            return Ok((None, its));
+        }
+        // Without an aqueous phase, the water must not be supersaturated (the active set of Q).
+        if self.aqueous
+            && !has_aq
+            && let Some(c) = iw
+            && st.lnf[0][c] > self.ln_phi_aq + self.tol
+        {
+            return Ok((None, its));
+        }
+        Ok((Some((st.x, st.ev, st.beta)), its))
+    }
+
+    /// Whether two EOS phases have merged (as 8.2 step 6).
+    fn merged(&self, x: &[Vec<f64>]) -> bool {
+        (1..x.len()).any(|k| {
+            (0..k).any(|l| {
+                let d: f64 = self
+                    .present
+                    .iter()
+                    .map(|&i| {
+                        let r = math::ln(x[k][i] / x[l][i]);
+                        r * r
+                    })
+                    .sum();
+                d < TRIVIAL
+            })
         })
     }
 
@@ -425,11 +811,11 @@ fn free_water(
         None => Some(model.eval(t, p, &xw, RootChoice::Liquid)?),
     };
     let present: Vec<usize> = (0..nc).filter(|&i| zn[i] > 0.0).collect();
-    let diag = |route, iterations, residual, dg| FlashDiagnostics {
+    let diag = |route, (iterations, dem, newton), residual, dg| FlashDiagnostics {
         route,
         ss_iterations: iterations,
-        dem_extrapolations: 0,
-        newton_iterations: 0,
+        dem_extrapolations: dem,
+        newton_iterations: newton,
         residual,
         dg,
         stability: None,
@@ -445,7 +831,7 @@ fn free_water(
                 x: xw,
                 eval: aq_eval.clone(),
             }],
-            diagnostics: diag(Route::FreeWater, 0, 0.0, 0.0),
+            diagnostics: diag(Route::FreeWater, (0, 0, 0), 0.0, 0.0),
             notes,
             free_water: Some(0),
         });
@@ -496,8 +882,8 @@ fn free_water(
     if cx.aqueous {
         beta0.push(aq0);
     }
-    let mut sol = cx.solve(x0, beta0)?;
-    let mut iterations = sol.iterations;
+    let mut sol = cx.solve(x0, beta0, o)?;
+    let (mut iterations, mut dem, mut newton) = (sol.iterations, sol.dem, sol.newton);
     for _ in 0..MAX_PASSES {
         if sol.x.len() != 1 {
             break;
@@ -512,8 +898,10 @@ fn free_water(
         if cx.aqueous {
             beta0.push(sol.beta_aq);
         }
-        let next = cx.solve(x0, beta0)?;
+        let next = cx.solve(x0, beta0, o)?;
         iterations += next.iterations;
+        dem += next.dem;
+        newton += next.newton;
         let added = next.x.len() > sol.x.len();
         sol = next;
         if !added {
@@ -567,7 +955,7 @@ fn free_water(
         p,
         beta,
         phases,
-        diagnostics: diag(Route::FreeWater, iterations, residual, dg),
+        diagnostics: diag(Route::FreeWater, (iterations, dem, newton), residual, dg),
         notes,
         free_water: free,
     })

@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-12 done (2026-11-18, [Opus]; D117):** the free-water PT flash converges just inside water dew points. Root
+  cause: Q's minimisation stops at the rounding of Q with the aqueous amount below 1e-6, a two-cycle of 1.8e-9 in
+  `ln x_w` (tolerance 1e-11). Added dominant-eigenvalue extrapolation and a Newton finish. Sweep 40 agree, none
+  excused (was 6). Hash unchanged (04ddacffe9c0ec8e).
 - **D116 (2026-11-18, [Opus]; owner's rulings on D115):** at VF 1 the single non-aqueous phase is the gas whatever
   its label, reported as vapour (as D73). Sweep 34 agree, 6 excused (was 12), all M4-12's. New task **M4-12**
   (high priority): the free-water PT flash's convergence. Hash unchanged (04ddacffe9c0ec8e).
@@ -404,7 +408,9 @@ Update it at the end of every session.
   `crates/flash/tests/free_water_energy.rs`.
 - **Done (2026-11-18): D116**: VF 1 dense phase is the gas (`as_gas`, `DENSE_GAS_NOTE`); test
   `vapour_fraction_one_dense_gas`.
-- **Next:** M4-12 (high priority, D116), then M4-4. After R15: confirm or change the content basis default (D113
+- **Done (2026-11-18): M4-12** (D117): `free_water.rs` (`Ctx::solve` with extrapolation, `Ctx::newton`); test
+  `m4_12_just_inside_water_dew_point`; the sweep excuses none. Hash unchanged.
+- **Next:** M4-4. After R15: confirm or change the content basis default (D113
   "For the owner").
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.
@@ -487,7 +493,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-9 | [Opus] | Done (D109). Pre-existing two-phase failures: UV in cyclohexane / benzene 0.183 / 0.817 from 539.0 K, 19.94 MPa (vapour-fraction route at 308 K, near-azeotropic); PT flash Newton not converging on water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa |
 | M4-3 | [Opus] | **Done 2026-11-18 (D111, merged #37; rulings D112, merged #38; hash 04ddacffe9c0ec8e).** Water dew point; three-phase envelope checks on two-phase envelope points |
 | M4-11 | [Opus] | **Done 2026-11-18 (D113; hash unchanged). Default content basis wet gas, provisional until R15.** Water dew point and water content in the API / flowsheet contract (owner's ruling D112) |
-| M4-12 | [Opus] | **High priority (D116).** Free-water PT flash convergence: give `free_water.rs` the rigorous flash's aids (dominant-eigenvalue acceleration, Newton finish); the sweep's excused states (`sweep_vf_against_water_dew`) become required passes; regression methane 1 % water, 290 K, 192585.41 Pa |
+| M4-12 | [Opus] | **Done (D117).** Free-water PT flash convergence: dominant-eigenvalue extrapolation and a Newton finish in `free_water.rs`; the sweep's excused states are required passes; regression methane 1 % water, 290 K, 192585.41 Pa |
 | M4-10 | [Opus] | **Done 2026-11-18 (D114; hash unchanged (04ddacffe9c0ec8e)).** Free water for PH / PS / VF flashes and valve outlets: an outer loop on `flash_pt_water` |
 | M4-4 | [Opus] | Hydrate formation (sI, sII), inhibitors |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |

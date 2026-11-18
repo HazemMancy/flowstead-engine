@@ -1127,6 +1127,11 @@ Free-water mode (`WaterHandling::FreeWater`; owner's ruling F2, D93; built in M4
   water) the lever rule at the jump. Where pure liquid water cannot exist these flashes give no aqueous phase, with
   a note; the PT flash refuses there (D103). At VF 1 the single non-aqueous phase is the gas whatever its label, reported as vapour
   (D116, as D73).
+- As built (M4-12, D117): the free-water solver has the rigorous flash's aids: dominant-eigenvalue extrapolation of
+  the EOS phases' `ln phi` every `dem_every` steps (accepted only if G does not rise), and after `max_ss` steps (or
+  a stall, eigenvalue above 0.95) one Newton finish on G in the EOS phases' mole numbers and the aqueous amount,
+  inside a trust region, the aqueous phase at fixed fugacity (no second derivative). Converged on the same tolerance
+  (`0.1 tol`, fugacity residual); if the Newton loses a phase or fails, successive substitution goes on.
 
 Accuracy note: a cubic EOS with one k_ij per pair cannot represent both the water content of the hydrocarbon
 phases and the hydrocarbon content of the water phase [PR76b; SW92]. The database k_ij for water pairs are chosen

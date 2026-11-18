@@ -3641,3 +3641,30 @@ Follows D114's two "For the owner" items.
   test accepts (M4-12). Methane with 0.1 % water at 300 K is still refused, now as "no state with vapour fraction 1
   up to the search limit".
 - **Determinism hash:** unchanged (04ddacffe9c0ec8e). No validation case uses the free-water VF flashes.
+
+## D117. M4-12: the free-water PT flash's convergence (task M4-12, D116 ruling 1; built by [Opus], 2026-11-18)
+
+- **Root cause** (methane 1 % water, 290 K, 192585.41108604334 Pa, the state the T-VF flash met; free-water dew
+  pressure 192576.19 Pa): not slow convergence. Plain successive substitution reached a change of 3e-10 in two steps
+  and then cycled with period two at 1.8e-9 in the gas's `ln x_w`, above its tolerance (`0.1 tol` = 1e-11), for all
+  2000 steps. The cycle comes from Q's minimisation (`q_rachford_rice`): with the aqueous amount (4.7e-7) below the
+  start floor of 1e-6, Newton on Q lands within a gradient of about 2e-9, after which every step's decrease of Q
+  (about 1e-20) is below the rounding of Q (2.2e-16) and is rejected. The aqueous amount is resolved only to about
+  1e-11; the gas's `x_w` amplifies that by `1 / z_w` = 100. Just inside a dew point only (aqueous amount below 1e-6).
+  `q_rachford_rice` is not changed (the rigorous multiphase flash uses it and finishes by Newton).
+- **As built** (`free_water.rs`, `Ctx::solve`, `Ctx::newton`): dominant-eigenvalue extrapolation of the EOS
+  phases' `ln phi` after every `dem_every` plain steps, accepted only if the Gibbs energy does not rise (8.2 step 4);
+  after `max_ss` steps without convergence, or a stall (eigenvalue above 0.95), one Newton finish on G in the EOS
+  phases' mole numbers plus the aqueous amount, in a trust region with the multiphase flash's safeguards (each
+  component's largest holder dependent, no amount more than 90 % of the way to zero, the gradient decrease below
+  1e-9, a phase pinned below 1e-13 three times is lost). The aqueous phase is pure water at fixed fugacity (no second
+  derivative). Converged when the largest fugacity residual is below `0.1 tol` (unchanged); without an aqueous phase
+  the result must not be supersaturated in water. If the Newton fails, successive substitution goes on; never an
+  unconverged state. Diagnostics report the extrapolations and Newton iterations.
+- **Tests:** `m4_12_just_inside_water_dew_point` (both pressures: aqueous phase, balance below 1e-12, pure liquid
+  water's ln f in the gas within 1e-11, residual below 1e-11; the failing state now 15 steps and 1 Newton
+  iteration). `sweep_vf_against_water_dew`: 40 agree, 14 with no dew point in either, none excused (was 6); the
+  excuse is removed. All free-water tests pass.
+- **Iterations on the M4-2 limit-test states** (24 states): unchanged, 2 to 5 SS steps, no extrapolation, no Newton
+  (all converge before `dem_every`).
+- **Determinism hash:** unchanged (04ddacffe9c0ec8e).
