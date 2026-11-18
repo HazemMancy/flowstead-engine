@@ -3301,10 +3301,33 @@ D101 item 4). The UV bracket passes 307.95 K, where the given volume is two-phas
 **Tests:** `m4_9_near_azeotrope_uv` (`crates/flash/tests/tv.rs`: two phases just below the bubble point, the
 `flash_t_vf` state, the UV and TV round trips of case 729), `m4_9_water_methane_eicosane`
 (`crates/flash/tests/three_phase.rs`). V041 full pool by hand at 1000 states: passes (266 two-phase; worst dT/T
-1.2e-11, dP/P 1.9e-9, d beta 1.2e-9); the 16-compound pool at 1000 states passes.
+1.2e-11, dP/P 1.9e-9, d beta 1.2e-9). The 16-compound pool test runs a fixed 100 states, and `NCASES` does not apply to it (correction: an earlier version of this entry said 1000).
 
 **Hash:** unchanged, `3782a5f5054f315b` (215 cases, 18,032 numbers; native and wasm32). No validation output moves.
 THERMO-DESIGN 7.6 item 2 and 8.2 step 5 updated.
+
+**Owner's approval (2026-11-18) and follow-up.** The factor-2 Z ratio and the 0.1 cut are approved, on three
+conditions:
+1. **Named constants:** done. `TRIVIAL_Z_FACTOR` (`stability.rs`) and `SS_CUT` (`pt.rs`), each with a D109 comment.
+2. **Trivial check:** a trial that converges to the feed while the ratio test is skipped is still caught at
+   convergence by `Problem::is_trivial` (composition distance squared below 1e-10, THERMO-DESIGN 7.4). It runs on
+   every trial whose residual is below tolerance.
+3. **Sensitivity, one constant at a time.** Each run covers the V041 full pool (1000), the 16-compound pool (its 100)
+   and the two M4-9 tests, with Z factor 1.5 and 3 and cut 0.05 and 0.3.
+   - **First run:** everything passed except cut 0.05, where the two-phase water / methane / n-eicosane flash failed
+     ("Newton did not converge", 16 iterations).
+   - **Cause:** the Newton had reached gmax 3.1e-7, and its last step moved only n-eicosane at 1e-103 in the aqueous
+     phase. That step would have brought gmax to 3.6e-14, but its predicted decrease of G (4.4e-39) is below the
+     rounding of the trapezoidal estimate, which read -3.7e-39. The step was rejected and the trust region shrank to
+     nothing.
+   - **Fix:** the PT Newton now has the stability test's rule (THERMO-DESIGN 7.6 item 3). An unshifted, uncut step
+     whose predicted decrease is below `TINY_PREDICTED` (1e-12) times max(1, |dG|) is accepted when it lowers the
+     fugacity residual.
+   - **Rerun:** every setting passes, and the pool numbers are identical in every run. Full pool: 266 two-phase,
+     worst dT/T 1.15e-11, dP/P 1.89e-9, d beta 1.23e-9. 16-compound pool: its fixed 100 states, worst dP/P 7.7e-10.
+     With the final code, the 16-compound pool also passes at 1000 states (run by hand with a temporary edit of the
+     count: 285 two-phase, worst dP/P 1.04e-9).
+   - **Hash:** unchanged, `3782a5f5054f315b`.
 
 ## D110. Plan additions: component library growth, petroleum assay characterisation, black oil; no more [Fable] (owner's rulings, 2026-11-18; recorded by [Opus])
 

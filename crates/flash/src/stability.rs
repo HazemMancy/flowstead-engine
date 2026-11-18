@@ -15,6 +15,9 @@ use fs_thermo::{PhaseEval, RootChoice, ThermoModel};
 const ABSENT: f64 = 1e-100;
 /// Wilson ln K is kept inside +-this, so that no trial amount overflows or underflows (exp(100) is about 2.7e43).
 const LN_K_LIMIT: f64 = 100.0;
+/// Michelsen's early trivial test is skipped while the trial's Z is more than this factor from the feed's (either
+/// way): the trial is then on the other root of the cubic and cannot reach the trivial solution (D109, approved).
+const TRIVIAL_Z_FACTOR: f64 = 2.0;
 
 /// Tolerances and limits of the stability analysis (defaults: THERMO-DESIGN 7.3 to 7.5 and section 11).
 #[derive(Debug, Clone, PartialEq)]
@@ -293,15 +296,16 @@ impl Problem<'_> {
     /// which is a proof of instability in the making, not the trivial solution.
     ///
     /// The test also assumes the trial is on the feed's root of the equation of state. A trial on the other root
-    /// (its Z more than a factor 2 from the feed's) cannot reach the trivial solution: near the bubble point of a
-    /// narrow-boiling, near-azeotropic feed the vapour stationary point lies within 0.01 in mole fraction of the
-    /// feed with tm near 0, and on its way there the trial passes the ratio test (D109).
+    /// (its Z more than `TRIVIAL_Z_FACTOR` from the feed's) cannot reach the trivial solution: near the bubble
+    /// point of a narrow-boiling, near-azeotropic feed the vapour stationary point lies within 0.01 in mole
+    /// fraction of the feed with tm near 0, and on its way there the trial passes the ratio test (D109). A trial
+    /// that does converge to the feed is still caught by `is_trivial` at convergence.
     fn heading_to_trivial(&self, pt: &Point) -> bool {
         if !(pt.tm >= 0.0 && pt.tm < 1e-3) {
             return false;
         }
         let ratio = pt.zc / self.z_feed;
-        if !(0.5..=2.0).contains(&ratio) {
+        if !(1.0 / TRIVIAL_Z_FACTOR..=TRIVIAL_Z_FACTOR).contains(&ratio) {
             return false;
         }
         let mut beta = 0.0;
