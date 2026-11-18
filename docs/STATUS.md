@@ -5,7 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
-- **D112 (2026-11-18, owner's rulings on D111; built by [Opus]; PR open, waiting for the owner's OK on the hash):**
+- **D112 (2026-11-18, owner's rulings on D111; built by [Opus]):** PR #38 merged; hash 04ddacffe9c0ec8e approved.
+  R15 approved and added to HYSYS_REQUESTS (open: the owner's readout).
   - PR #37 merged.
   - V047 data deviation printed only until M4-7; V048 gas a blocking (1 K, 3 %) and passes; gas s report-only until
     M4-7.
@@ -351,8 +352,8 @@ Update it at the end of every session.
 - **Done (2026-11-18): D112** (owner's rulings on D111), on branch `m4-3-rulings`.
   - Code: `water_dew.rs` (ice anchor `ln_ice_anchor`, `EOS_BASIS_NOTE`, `ContentBasis`).
   - Cases: V048 regenerated (gas a blocking).
-  - The hash moved by the V048 frost points only. The merge waits for the owner's OK; R15 waits for the owner's
-    approval.
+  - The hash moved by the V048 frost points only; approved, merged (#38). R15 approved, in HYSYS_REQUESTS; waiting
+    for the owner's readout.
 - **Done (2026-11-18): M4-3** (D111), on branch `m4-3-water-dew`.
   - Code: `crates/flash/src/water_dew.rs`; `envelope.rs` (the three-phase check, `EnvelopeOptions::max_phases`,
     `Envelope::three_phase`); `multiphase::multiphase_trials` (moved, unchanged).
@@ -370,7 +371,7 @@ Update it at the end of every session.
   - tests in `crates/flash/tests/free_water.rs` and `crates/api/tests/free_water.rs`. Hash unchanged.
 - **Done (2026-11-18): M4-9** (D109): `stability.rs` (trivial test, other root), `pt.rs` (SS step on a hard bound
   cut); tests `m4_9_near_azeotrope_uv`, `m4_9_water_methane_eicosane`. Hash unchanged.
-- **Next:** the owner's OK on D112's hash and on R15 (drafted in D112); then M4-10, M4-4 or M4-11.
+- **Next:** M4-10 or M4-4; M4-11 after the R15 readout.
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.
   - D107 closed D106's open items: the offset is HYSYS-side (not changed), V046 is blocking, and R12c (b)'s H came
@@ -450,8 +451,8 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-1 | [Fable], run on [Opus] (owner) | **Done 2026-11-16 (D100, D101); V030 passes.** Multiphase stability and three-phase flash |
 | M4-2 | [Fable], run on [Opus] (owner) | **Done 2026-11-18 (D103).** Free-water mode; equality with the rigorous result in the zero-solubility limit |
 | M4-9 | [Opus] | Done (D109). Pre-existing two-phase failures: UV in cyclohexane / benzene 0.183 / 0.817 from 539.0 K, 19.94 MPa (vapour-fraction route at 308 K, near-azeotropic); PT flash Newton not converging on water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa |
-| M4-3 | [Opus] | **Done 2026-11-18 (D111, merged #37; rulings D112: hash 04ddacffe9c0ec8e waiting for the owner's OK).** Water dew point; three-phase envelope checks on two-phase envelope points |
-| M4-11 | [Opus] | After D112 rulings 4 and 5 (R15). Water dew point and water content in the API / flowsheet contract (owner's ruling D112) |
+| M4-3 | [Opus] | **Done 2026-11-18 (D111, merged #37; rulings D112, merged #38; hash 04ddacffe9c0ec8e).** Water dew point; three-phase envelope checks on two-phase envelope points |
+| M4-11 | [Opus] | After the R15 readout (D112 ruling 5). Water dew point and water content in the API / flowsheet contract (owner's ruling D112) |
 | M4-10 | [Opus] | After M4-3 (D108). Free water for PH / PS / VF flashes: an outer T loop on `flash_pt_water` |
 | M4-4 | [Opus] | Hydrate formation (sI, sII), inhibitors |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |

@@ -203,6 +203,22 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 - **Received:** (a) the drop is between 277.10 and 277.11 C; sqrt(Tr) = 0.922 fits. (b) 274.723739862518 C, VF 0:
   the lower state, as D71's primary.
 
+### R15. Basis and standard conditions of HYSYS's water content (approved by the owner 2026-11-18, D112; open)
+
+- **Why:** to choose the default `ContentBasis` (D112 ruling 5): is HYSYS's water content per standard volume of the
+  wet or the dry gas? R13's unit cells were empty, and the mole fraction alone cannot tell. **Test reference only
+  (D25).**
+- **Settings:** as R13 (Peng-Robinson, PR options HYSYS, HYSYS's own water). Full precision.
+- **Gases:** R13 (a) and (s), dry basis, as listed under R13.
+- **Cases:** each gas saturated with water (HYSYS's saturate utility) at 25 C and 1 and 7 MPa (4 cases).
+- **Read, for each case:**
+  - the water mole fraction;
+  - the water content in mg/Sm3 and in lb/MMscf;
+  - the standard conditions HYSYS uses for each unit (T, P);
+  - whether HYSYS states that the standard volume is of the wet or of the dry gas (if it says).
+- **Use:** the default basis is the one of ours (wet or dry, at HYSYS's stated conditions) that reproduces HYSYS's
+  numbers from its own mole fraction.
+
 ### R14. Pure water at 10 kPa, 25 to 290 C: ideal gas against departure (received 2026-11-18, D106)
 
 - **Asked (owner, 2026-11-18):** to split V045's offset of about -0.6 kJ/kgmole into ideal-gas and departure parts,
