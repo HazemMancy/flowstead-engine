@@ -3972,3 +3972,48 @@ is stored.
   unchanged.
 - **Tests:** `msr88_range_note` (methane at 240 K has the note, at 280 K not).
 - **Determinism hash:** unchanged (dadf89dee3d32aee): notes are not hashed, and no number moved.
+## D125. M4-6: the IAPWS-IF97 property package, Regions 1, 2 and 4; benchmark 02 solves (task M4-6; owner's rulings "as proposed", 2026-11-18; built by [Opus])
+
+- **Source:** IAPWS R7-97(2012), the Revised Release on the IAPWS Industrial Formulation 1997, PDF from iapws.org
+  (`https://iapws.org/technical-guidance/release/IF97-Rev.download`, 2026-11-18), stored in
+  `validation/literature/iapws-if97/` with SHA-256 c92f887e989cbf074af1fa982083dc54195d57691eab4fbc950ef6098d4cf1f4.
+  Terms (its cover): publication in whole or in part is allowed provided that attribution is given to IAPWS. Class A.
+- **Transcription:** no value typed. `validation/reference/if97_tables.py extract` parses the PDF's text (superscript
+  exponents kept, Symbol-font minus signs mapped) into `if97-tables.csv`: 376 coefficients in 16 tables (Tables 1, 2,
+  6, 8, 10 and its footnote a, 11, 16, 19, 20, 21, 22, 25, 26, 27, 34), each with exactly the rows the release prints;
+  `if97_tables.py rust` writes `crates/thermo/src/if97/coeffs.rs`. Table 34 equals the M1-7 coefficients.
+- **Built (`fs_thermo::if97`):** Region 1 (Eq. 7), Region 2 (Eq. 15), the metastable vapour (Eq. 18, built and verified,
+  not used by `solve`), backward T(p,h) and T(p,s) of Regions 1 and 2 (subregions 2a / 2b / 2c: 4 MPa, the B2bc line,
+  5.85 kJ/(kg K)), the B23 and B2bc lines. Region 4 is the M1-7 code (`fs_components` `vp.rs`), called, not repeated.
+  Not built: Region 3 and Region 5; states there are refused naming the region. Integer powers by explicit products
+  and `fs_numerics::math` (D3).
+- **Check (to the printed digits):** Tables 5, 7, 9, 15, 18, 24, 29 and the B23 and B2bc points, all pass (Tables 35
+  and 36 are V007). Triple point: h = 0.611783 J/kg as printed; the release's coefficients give u = -1.3e-7 J/kg and
+  s = -6.2e-5 J/(kg K), not exactly 0 (an independent Python evaluation of Table 2 gives the same). Backward equations
+  against the basic ones on a grid: worst 23.6 mK (Region 1), 23.4 mK (Region 2), inside the release's 25 / 10 / 25 mK.
+- **Water states (`if97::state`):** PT; P-VF and T-VF from 273.15 K (611.213 Pa) to 623.15 K (16.529 MPa), the
+  saturated liquid by Region 1 and the vapour by Region 2 at (T_s, p_s); PH and PS by the backward equation, then a
+  safeguarded Newton step on the basic equation (owner's ruling 6): round trips PT -> PH / PS -> PT within 1e-9 K, the
+  rounding of h(T) and s(T) (test bound 1e-8 K); two-phase by the lever rule at T_s.
+- **Contract (owner's rulings, all "as proposed"):**
+  1. Name "Steam Tables (IAPWS-IF97)", aliases "IAPWS-IF97" and "IF97", case-insensitive.
+  2. Pure water only; any other compound, or more than one: the solve is invalid.
+  3. Region 3, Region 5, below 273.15 K, above 100 MPa, saturation above 623.15 K: the stream is an object error naming
+     the region (solve "failed"); never a fallback or extrapolation.
+  4. IF97's own enthalpy and entropy basis (u = s = 0 for the saturated liquid at the triple point), in an info message;
+     `enthalpyBasis` other than null is invalid.
+  5. Molar mass 18.015268 kg/kmol (IAPWS, consistent with R = 0.461526 kJ/(kg K)).
+  6. PH / PS feeds and valve outlets: backward equation, then Newton on the basic equation.
+  7. The liquid is `liquid2` (D106), the vapour `vapour` (Region 2's supercritical states too).
+  8. `waterHandling`, `waterDew`, `waterContentBasis`, `liquidDensity`, `volumeShift`, `interactionParameters`:
+     ignored with one warning naming them.
+  9. Properties as the cubic streams; Z = p v / (R T) for the vapour only; viscosity the existing reason.
+  10. Eq. (18) not used by `solve`.
+  11. V050 blocking; benchmark 02 asserted against its IF97 references.
+  Code: `crates/api/src/steam.rs`; valves by (p, h) at the outlet pressure.
+- **Benchmark 02 solves:** Tsat 373.124300 K (reference 373.1243 +-0.01), latent heat 2256.541 kJ/kg (2256.4 +-0.1 %),
+  both asserted. Against the recorded DWSIM numbers 27 of 32 within tolerance; the 5 others are DWSIM's `liquid1` key
+  (here `liquid2`, D106). h' 418990.718 and h'' 2675531.466 J/kg agree with the recorded values to their digits.
+- **V050** (blocking, `thermo.if97`): the 82 verification values above, each to half a unit of its last printed digit.
+- **Determinism hash:** dadf89dee3d32aee to 5103ce9e99a2a734 (247 cases, 19486 numbers; +1 case, +82 numbers). Without
+  V050 the hash is dadf89dee3d32aee: no existing output moved.

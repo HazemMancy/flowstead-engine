@@ -8,6 +8,12 @@ Update it at the end of every session.
 - **D128 (2026-11-18, [Opus]; the owner's sources):** [MSR88]'s fitted range (p. 2665-2666: 250 to 305 K, 0 to 500
   atm) built as a result note; Table 6 checked against the paper. The sH former list cited to Sloan and Koh 2008
   Table 2.7 p. 83 (28 guests; the proposed list confirmed), no longer provisional. Hash unchanged (dadf89dee3d32aee).
+- **M4-6 done (2026-11-18, [Opus]; D125; owner's rulings "as proposed"):** "Steam Tables (IAPWS-IF97)" (aliases
+  "IAPWS-IF97", "IF97"), pure water: Regions 1 and 2, the metastable vapour (not used by solve), backward T(p,h) and
+  T(p,s), B23 and B2bc; Region 4 is the M1-7 code. Regions 3 and 5 refused naming the region. Source IAPWS
+  R7-97(2012) stored with SHA-256; coefficients parsed from the PDF, not typed. Every verification table passes to the
+  printed digits (V050, blocking). Benchmark 02 solves: Tsat 373.1243 K, latent 2256.54 kJ/kg (asserted). Hash
+  dadf89dee3d32aee to 5103ce9e99a2a734 (V050 only).
 - **D127 (2026-11-18, [Opus]; owner's ruling on D124):** the natural gases' tolerance accepted: gases A to K
   (n-butane), per gas |bias| and AAD <= 1.0 K on the points the lumping rule leaves judged. Built as 22 awaiting
   blocking checks; they run when R16 gives the engine - HYSYS gap. On all points only gas I misses (-1.02 K). Hash
@@ -412,6 +418,10 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-11-18): M4-6** (D125): `crates/thermo/src/if97/` (`mod.rs`, `state.rs`, generated `coeffs.rs`),
+  `crates/api/src/steam.rs`; tests `crates/thermo/tests/if97.rs`, `if97_state.rs`, `crates/api/tests/benchmarks.rs`
+  (`benchmark_02_dew_bubble_point`, `steam_tables_rules`); V050 (`targets.rs` `thermo.if97`, `make_cases_m4.py`
+  `v050`); source `validation/literature/iapws-if97/`, `validation/reference/if97_tables.py`.
 - **Done (2026-11-18): M4-11** (D113), on branch `claude/m4-11-water-dew-api-b3369a`.
   - Code: `crates/api/src/contract.rs` (`waterDew`, `waterContentBasis`, `WaterDewBlock`, `noWater`,
     `waterDewFailed`), `crates/api/src/lib.rs` (`water_dew_block`).
@@ -459,7 +469,7 @@ Update it at the end of every session.
 - **Done (2026-11-18): D123** (hydrate parity check, gas a): analysis only; R16 drafted in HYSYS_REQUESTS.
 - **Done (2026-11-18): D124**: `validation/literature/hydrate/` (`raw/`, `build_df_natural_gases.py`,
   `deaton_frost_1946_natural_gases.csv`); target `flash.hydrate_t_data`; `make_cases_m4.py` `v044_natural` (5 cases).
-- **Next:** the owner's order (M4-5 / M4-6 / M4-7); D123's step 2 when gases A to L and R16 arrive.
+- **Next:** the owner's order (M4-5 / M4-7); D123's step 2 when gases A to L and R16 arrive.
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.
   - D107 closed D106's open items: the offset is HYSYS-side (not changed), V046 is blocking, and R12c (b)'s H came
@@ -477,7 +487,7 @@ Update it at the end of every session.
 **[Opus]** the owner's next order. M3-9 is done except published methane / n-butane data (needs a paper); M3-10
 is done (D85), M3-8 too (D87): milestone 3 is complete once CI shows the same hash on all five targets; M3-11 only
 if profiling asks. Next: milestone 4 starts with M4-0 ([Fable] design session).
-Waiting for the owner: Herrig Table D.1 p. 247 (MEA Cp range and the c0 reading, D86), R12 (above). Later: IAPWS-IF97 package (M4-6; benchmark 02 refused until then); the Pedersen C7+ correlations in
+Waiting for the owner: Herrig Table D.1 p. 247 (MEA Cp range and the c0 reading, D86), R12 (above). Later: the Pedersen C7+ correlations in
 the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 5.4.
 
 ## Data quality tasks (D37)
@@ -551,7 +561,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-10 | [Opus] | **Done 2026-11-18 (D114; hash unchanged (04ddacffe9c0ec8e)).** Free water for PH / PS / VF flashes and valve outlets: an outer loop on `flash_pt_water` |
 | M4-4 | [Opus] | **Done 2026-11-18 (D122; hash 48029d36a4fa84bc, V044 only).** Hydrate formation (sI, sII), [MSR88]; V044 passes; sH list and wording provisional; inhibitors refused until M4-7 |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |
-| M4-6 | [Opus] | IAPWS-IF97 property package (owner's ruling, 2026-11-15): Regions 1, 2 and 4 at least, tested against the verification tables of IAPWS R7-97(2012); unlocks benchmark 02 (refused until then, with its reason). Region 4 saturation exists since M1-7 |
+| M4-6 | [Opus] | **Done (D125, 2026-11-18).** IAPWS-IF97 property package: Regions 1, 2 and 4, tested against the verification tables of IAPWS R7-97(2012) (V050); benchmark 02 solves. Regions 3 and 5 not built (refused) |
 | M4-7 | [Opus] | Water-pair k_ij from a class A source (owner's ruling, D88), at least water with the hydrocarbons and gases, propylene glycol, sulfolane, methanol, ethanol, MEA, MDEA; no tuning. Then the D88 warning ("water pair k_ij not available; a liquid split may be false") is removed for the covered pairs, and the water / sulfolane splits of D86 are rechecked |
 | M4-8 | [Opus], **ruled L2 and built for two phases (D91)** | Phase labels of two dense phases: label each phase of a two-phase result by the phase identification parameter (THERMO-DESIGN 4.5 rules 1 and 2) instead of "the larger Z is the vapour" (8.2 step 6); two liquid-like phases are reported as liquid1 and liquid2 |
 
@@ -661,3 +671,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | Owner's digest v2 (D77): MEA; seven acentric factors; 55 compounds; MEA density test; V020 amended. |
 | 2026-11-15 | [Opus] | D78: molar masses from CIAAW 2024; Q12 checklist cited; Cp/Hf/S gap and proposals. |
 | 2026-11-15 | [Opus] | M3-9 (D79): reference critical point and saturation pressures for V026. |
+| 2026-11-18 | [Opus] | M4-6 (D125): IAPWS-IF97 package (Regions 1, 2, 4; backward equations), V050, benchmark 02 solves. |

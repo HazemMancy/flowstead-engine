@@ -1,0 +1,1070 @@
+{
+  "id": "V050",
+  "title": "IAPWS-IF97 Regions 1 and 2, the metastable vapour, the backward equations and the B23 and B2bc lines against the verification values of IAPWS R7-97(2012)",
+  "milestone": 4,
+  "target": "thermo.if97",
+  "input": {
+    "region1": [
+      [
+        300.0,
+        3000000.0
+      ],
+      [
+        300.0,
+        80000000.0
+      ],
+      [
+        500.0,
+        3000000.0
+      ]
+    ],
+    "region2": [
+      [
+        300.0,
+        3500.0
+      ],
+      [
+        700.0,
+        3500.0
+      ],
+      [
+        700.0,
+        30000000.0
+      ]
+    ],
+    "metastable": [
+      [
+        450.0,
+        1000000.0
+      ],
+      [
+        440.0,
+        1000000.0
+      ],
+      [
+        450.0,
+        1500000.0
+      ]
+    ],
+    "t_ph1": [
+      [
+        3000000.0,
+        500000.0
+      ],
+      [
+        80000000.0,
+        500000.0
+      ],
+      [
+        80000000.0,
+        1500000.0
+      ]
+    ],
+    "t_ps1": [
+      [
+        3000000.0,
+        500.0
+      ],
+      [
+        80000000.0,
+        500.0
+      ],
+      [
+        80000000.0,
+        3000.0
+      ]
+    ],
+    "t_ph2": [
+      [
+        1000.0,
+        3000000.0
+      ],
+      [
+        3000000.0,
+        3000000.0
+      ],
+      [
+        3000000.0,
+        4000000.0
+      ],
+      [
+        5000000.0,
+        3500000.0
+      ],
+      [
+        5000000.0,
+        4000000.0
+      ],
+      [
+        25000000.0,
+        3500000.0
+      ],
+      [
+        40000000.0,
+        2700000.0
+      ],
+      [
+        60000000.0,
+        2700000.0
+      ],
+      [
+        60000000.0,
+        3200000.0
+      ]
+    ],
+    "t_ps2": [
+      [
+        100000.0,
+        7500.0
+      ],
+      [
+        100000.0,
+        8000.0
+      ],
+      [
+        2500000.0,
+        8000.0
+      ],
+      [
+        8000000.0,
+        6000.0
+      ],
+      [
+        8000000.0,
+        7500.0
+      ],
+      [
+        90000000.0,
+        6000.0
+      ],
+      [
+        20000000.0,
+        5750.0
+      ],
+      [
+        80000000.0,
+        5250.0
+      ],
+      [
+        80000000.0,
+        5750.0
+      ]
+    ],
+    "b23_p": [
+      623.15
+    ],
+    "b23_t": [
+      16529164.3
+    ],
+    "b2bc_p": [
+      3516004.323
+    ],
+    "b2bc_h": [
+      100000000.0
+    ]
+  },
+  "checks": [
+    {
+      "path": "region1[0].v",
+      "expected": 0.00100215168,
+      "tol": {
+        "abs": 5.000004999999999e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[0].h",
+      "expected": 115331.273,
+      "tol": {
+        "abs": 0.0005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[0].u",
+      "expected": 112324.818,
+      "tol": {
+        "abs": 0.0005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[0].s",
+      "expected": 392.29479200000003,
+      "tol": {
+        "abs": 5.000005e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[0].cp",
+      "expected": 4173.01218,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[0].w",
+      "expected": 1507.73921,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[1].v",
+      "expected": 0.000971180894,
+      "tol": {
+        "abs": 5.000005e-13
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[1].h",
+      "expected": 184142.828,
+      "tol": {
+        "abs": 0.0005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[1].u",
+      "expected": 106448.356,
+      "tol": {
+        "abs": 0.0005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[1].s",
+      "expected": 368.563852,
+      "tol": {
+        "abs": 5.000005e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[1].cp",
+      "expected": 4010.08987,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[1].w",
+      "expected": 1634.69054,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[2].v",
+      "expected": 0.001202418,
+      "tol": {
+        "abs": 5.000004999999999e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[2].h",
+      "expected": 975542.239,
+      "tol": {
+        "abs": 0.0005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[2].u",
+      "expected": 971934.985,
+      "tol": {
+        "abs": 0.0005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[2].s",
+      "expected": 2580.41912,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[2].cp",
+      "expected": 4655.80682,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region1[2].w",
+      "expected": 1240.71337,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 5",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[0].v",
+      "expected": 39.4913866,
+      "tol": {
+        "abs": 5.0000049999999994e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[0].h",
+      "expected": 2549911.45,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[0].u",
+      "expected": 2411691.6,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[0].s",
+      "expected": 8522.38967,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[0].cp",
+      "expected": 1913.00162,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[0].w",
+      "expected": 427.920172,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[1].v",
+      "expected": 92.3015898,
+      "tol": {
+        "abs": 5.0000049999999994e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[1].h",
+      "expected": 3335683.75,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[1].u",
+      "expected": 3012628.19,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[1].s",
+      "expected": 10174.9996,
+      "tol": {
+        "abs": 5.000004999999999e-05
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[1].cp",
+      "expected": 2081.41274,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[1].w",
+      "expected": 644.289068,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[2].v",
+      "expected": 0.00542946619,
+      "tol": {
+        "abs": 5.000004999999999e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[2].h",
+      "expected": 2631494.74,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[2].u",
+      "expected": 2468610.7600000002,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[2].s",
+      "expected": 5175.402980000001,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[2].cp",
+      "expected": 10350.509199999999,
+      "tol": {
+        "abs": 5.000004999999999e-05
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "region2[2].w",
+      "expected": 480.386523,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 15",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[0].v",
+      "expected": 0.19251654,
+      "tol": {
+        "abs": 5.000005e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[0].h",
+      "expected": 2768811.15,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[0].u",
+      "expected": 2576294.61,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[0].s",
+      "expected": 6566.603770000001,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[0].cp",
+      "expected": 2763.4926499999997,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[0].w",
+      "expected": 498.408101,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[1].v",
+      "expected": 0.186212297,
+      "tol": {
+        "abs": 5.000005e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[1].h",
+      "expected": 2740151.23,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[1].u",
+      "expected": 2553938.94,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[1].s",
+      "expected": 6502.1875900000005,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[1].cp",
+      "expected": 2981.66443,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[1].w",
+      "expected": 489.363295,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[2].v",
+      "expected": 0.121685206,
+      "tol": {
+        "abs": 5.000005e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[2].h",
+      "expected": 2721345.39,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[2].u",
+      "expected": 2538817.58,
+      "tol": {
+        "abs": 0.005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[2].s",
+      "expected": 6291.7044000000005,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[2].cp",
+      "expected": 3627.9557800000002,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "metastable[2].w",
+      "expected": 481.941819,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 18",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph1[0]",
+      "expected": 391.798509,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 7",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph1[1]",
+      "expected": 378.108626,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 7",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph1[2]",
+      "expected": 611.041229,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 7",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps1[0]",
+      "expected": 307.842258,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 9",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps1[1]",
+      "expected": 309.979785,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 9",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps1[2]",
+      "expected": 565.899909,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 9",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph2[0]",
+      "expected": 534.433241,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 24",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph2[1]",
+      "expected": 575.37337,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 24",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph2[2]",
+      "expected": 1010.77577,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 24",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph2[3]",
+      "expected": 801.299102,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 24",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph2[4]",
+      "expected": 1015.31583,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 24",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph2[5]",
+      "expected": 875.279054,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 24",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph2[6]",
+      "expected": 743.056411,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 24",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph2[7]",
+      "expected": 791.137067,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 24",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ph2[8]",
+      "expected": 882.75686,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 24",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps2[0]",
+      "expected": 399.517097,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 29",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps2[1]",
+      "expected": 514.127081,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 29",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps2[2]",
+      "expected": 1039.84917,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 29",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps2[3]",
+      "expected": 600.48404,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 29",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps2[4]",
+      "expected": 1064.95556,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 29",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps2[5]",
+      "expected": 1038.01126,
+      "tol": {
+        "abs": 5.000005e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 29",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps2[6]",
+      "expected": 697.992849,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 29",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps2[7]",
+      "expected": 854.011484,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 29",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "t_ps2[8]",
+      "expected": 949.017998,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), Table 29",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "b23_p[0]",
+      "expected": 16529164.3,
+      "tol": {
+        "abs": 0.05000004999999999
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), section 4",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "b23_t[0]",
+      "expected": 623.15,
+      "tol": {
+        "abs": 5.000004999999999e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), section 4",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "b2bc_p[0]",
+      "expected": 100000000.0,
+      "tol": {
+        "abs": 0.5000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), section 6.3",
+      "tolReason": "9 printed digits: half a unit of the last"
+    },
+    {
+      "path": "b2bc_h[0]",
+      "expected": 3516004.3230000003,
+      "tol": {
+        "abs": 0.0005000005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R7-97(2012), section 6.3",
+      "tolReason": "10 printed digits: half a unit of the last"
+    }
+  ]
+}

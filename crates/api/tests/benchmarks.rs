@@ -1,4 +1,4 @@
-//! Flowstead benchmarks 01, 03 and 05 through `handle("solve", ...)` (task M3-7).
+//! Flowstead benchmarks 01, 02, 03 and 05 through `handle("solve", ...)` (task M3-7).
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
@@ -135,19 +135,13 @@ fn benchmark_01_single_phase_gas() {
     assert!(ok > 0 && n > 0);
 }
 
-/// Benchmark 02 (D73) asks for Steam Tables (IAPWS-IF97), milestone 4: refused with the reason. Its two streams
-/// (pure water at 1 atm, vapour fraction 0 and 1) with Peng-Robinson instead test the vapour-fraction
-/// specification: one saturation temperature, only the bulk phase reported (liquid water as liquid2, D106). Compared with DWSIM's steam-table
-/// numbers and printed, not asserted.
+/// Benchmark 02 (D125): pure water at 1 atm, vapour fraction 0 and 1, with Steam Tables (IAPWS-IF97). Asserted
+/// against the benchmark's own IAPWS-IF97 references (Tsat 373.1243 K within 0.01 K, latent heat 2256.4 kJ/kg
+/// within 0.1 %); the recorded DWSIM numbers are compared and printed (the liquid is liquid2 here, D106).
 #[test]
 fn benchmark_02_dew_bubble_point() {
     let (input, expected) = bench("02-dew-bubble-point");
-    let doc: Value = serde_json::from_str(&fs_api::handle("solve", &input["flowsheet"].to_string())).unwrap();
-    assert_eq!(doc["result"]["status"], "invalid");
-    assert!(doc.to_string().contains("IAPWS-IF97"));
-    let mut pr = input.clone();
-    pr["flowsheet"]["propertyPackage"] = "Peng-Robinson (PR)".into();
-    let r = solve(&pr);
+    let r = solve(&input);
     assert_eq!(r["status"], "converged", "{r}");
     let (b, d) = (&r["objects"]["bubble"], &r["objects"]["dew"]);
     for (s, vf, phase, absent) in [(b, 0.0, "liquid2", "vapour"), (d, 1.0, "vapour", "liquid2")] {
@@ -159,15 +153,83 @@ fn benchmark_02_dew_bubble_point() {
             "{s}"
         );
     }
+    for c in expected["reference"].as_array().unwrap() {
+        let path = c["path"].as_str().unwrap();
+        let mut got = at(&r, path).and_then(Value::as_f64).unwrap();
+        if let Some(minus) = c["minus"].as_str() {
+            got -= at(&r, minus).and_then(Value::as_f64).unwrap();
+        }
+        let want = c["expected"].as_f64().unwrap();
+        let tol = c["tol"]["abs"]
+            .as_f64()
+            .unwrap_or(0.0)
+            .max(c["tol"]["rel"].as_f64().unwrap_or(0.0) * want.abs());
+        assert!((got - want).abs() <= tol, "{}: {got} against {want}", c["label"]);
+    }
+    let (ok, n) = compare("02", &r, &expected);
+    assert!(ok > 0 && n > 0);
+    // The same request with Peng-Robinson still tests the vapour-fraction specification of the cubic path (D73).
+    let mut pr = input.clone();
+    pr["flowsheet"]["propertyPackage"] = "Peng-Robinson (PR)".into();
+    let q = solve(&pr);
+    assert_eq!(q["status"], "converged", "{q}");
     let t = |s: &Value| s["properties"]["temperature"].as_f64().unwrap();
-    assert_eq!(t(b), t(d));
-    let h = |s: &Value| s["properties"]["massEnthalpy"].as_f64().unwrap();
-    println!(
-        "02 with PR: Tsat {:.4} K (steam tables 373.1243); latent heat {:.1} kJ/kg (steam tables 2256.5)",
-        t(b),
-        (h(d) - h(b)) / 1e3
+    assert_eq!(t(&q["objects"]["bubble"]), t(&q["objects"]["dew"]));
+    println!("02: IF97 Tsat {:.4} K, PR {:.4} K", t(b), t(&q["objects"]["bubble"]));
+}
+
+/// Steam Tables (IAPWS-IF97) refusals and warnings (D125): pure water only; Region 3 and 5 states an object error
+/// naming the region; a (p, h) feed and a valve; options that do not apply ignored with one warning.
+#[test]
+fn steam_tables_rules() {
+    let doc = |fs: Value| -> Value {
+        let d: Value = serde_json::from_str(&fs_api::handle("solve", &fs.to_string())).unwrap();
+        d["result"].clone()
+    };
+    let stream = |id: &str, specs: Value| {
+        serde_json::json!({"id": id, "tag": id, "type": "material_stream", "specs": specs,
+            "composition": {"Water": 1.0}})
+    };
+    let mixed = doc(
+        serde_json::json!({"propertyPackage": "IAPWS-IF97", "compounds": ["Water", "Methane"],
+        "objects": []}),
     );
-    compare("02 (PR in place of IAPWS-IF97)", &r, &expected);
+    assert_eq!(mixed["status"], "invalid");
+    assert!(mixed.to_string().contains("pure water only"));
+    let basis = doc(serde_json::json!({"propertyPackage": "if97", "compounds": ["Water"],
+        "enthalpyBasis": "formation", "objects": []}));
+    assert_eq!(basis["status"], "invalid");
+    let r = doc(serde_json::json!({
+        "propertyPackage": "Steam Tables (IAPWS-IF97)", "compounds": ["Water"], "waterDew": true,
+        "liquidDensity": "eos",
+        "objects": [
+            stream("r3", serde_json::json!({"temperature": {"si": 700.0}, "pressure": {"si": 50e6}})),
+            stream("r5", serde_json::json!({"temperature": {"si": 1200.0}, "pressure": {"si": 1e6}})),
+            stream("hp", serde_json::json!({"pressure": {"si": 5e6}, "massEnthalpy": {"si": 3.0e6},
+                "massFlow": {"si": 2.0}})),
+            {"id": "v", "tag": "V", "type": "valve", "specs": {"outletPressure": {"si": 101_325.0}}},
+            {"id": "out", "tag": "OUT", "type": "material_stream", "specs": {}, "composition": {"Water": 1.0}}
+        ],
+        "connections": [{"fromObject": "hp", "toObject": "v"}, {"fromObject": "v", "toObject": "out"}]
+    }));
+    assert_eq!(r["status"], "failed", "{r}");
+    assert!(r["objects"]["r3"]["error"].as_str().unwrap().contains("Region 3"));
+    assert!(r["objects"]["r5"]["error"].as_str().unwrap().contains("Region 5"));
+    let hp = &r["objects"]["hp"];
+    check_stream(hp, &serde_json::json!({"Water": 1.0}));
+    assert!((hp["properties"]["massEnthalpy"].as_f64().unwrap() / 3.0e6 - 1.0).abs() < 1e-12);
+    let out = &r["objects"]["out"];
+    check_stream(out, &serde_json::json!({"Water": 1.0}));
+    assert!((out["properties"]["massEnthalpy"].as_f64().unwrap() / 3.0e6 - 1.0).abs() < 1e-12);
+    assert!((out["properties"]["massFlow"].as_f64().unwrap() - 2.0).abs() < 1e-12);
+    let warned = r["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|m| m["text"].as_str().unwrap().starts_with("ignored with Steam Tables"))
+        .count();
+    assert_eq!(warned, 1);
+    assert!(r.to_string().contains("waterDew, liquidDensity"));
 }
 
 /// D73: a feed stream given by pressure and mass enthalpy (or entropy) is the PH (PS) flash of that state: the

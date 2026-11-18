@@ -645,6 +645,12 @@ Gas v is not a case: HYSYS gave its hydrocarbon dew point (D102).
 - gas s stays report-only until M4-7;
 - the frost points moved +0.32 to +0.41 K (ice on the EOS liquid's basis).
 
+**V050. IAPWS-IF97 verification tables** (M4-6, D125). Tier: exact, blocking. Target `thermo.if97`. The verification
+values of IAPWS R7-97(2012): Tables 5 (Region 1), 15 (Region 2) and 18 (metastable vapour), v, h, u, s, cp, w at three
+states each; Tables 7, 9, 24 and 29 (backward T(p,h), T(p,s)); the B23 and B2bc points. 82 checks, each to half a unit
+of the last printed digit. Region 4 (Tables 35, 36) is V007.
+*D125, 2026-11-18:* passes (82 of 82).
+
 ### HYSYS parity cases added 2026-11-13
 
 **V031. Standard ideal liquid volume flow** (HYSYS, blocking). The V024 stream: overall 9042 bbl/d, vapour 8415,
