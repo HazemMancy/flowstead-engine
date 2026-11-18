@@ -2977,3 +2977,56 @@ phase then gets the properties of its reported label. The note now reads "... wi
   two-phase flash of 8.2 (unchanged by M4-1) fails with "PT flash (Newton) did not converge in 50 iterations". Added to
   M4-9.
 - The free-water miss of the two-phase flash in water-rich feeds (D100) is covered by the three-phase flash.
+
+## D102. HYSYS R12 and R13 received; the R12 expected values were computed at 20 kPa (owner's digest v6, 2026-11-16; recorded by [Opus])
+
+**Stored** (D25): `validation/hysys/2026-11-16-R12-R13/raw/` holds `R12-R13-readout.csv` unchanged (SHA-256
+`bcfe883c1814cef1a0b7dd8833fef8612f5197c6bbdf8cbfbad62899d829142d`), plus the owner's notes and `r12_check.py` as
+provenance. The files are kept byte for byte (`.gitattributes`, `-text`). The owner's xlsx is not committed: it has
+an Aspen Simulation Workbook storage sheet.
+
+**R12, why the expected values were wrong (owner's item 2b).** The table in HYSYS_REQUESTS R12 was computed at
+**20 kPa, not 20,000 kPa**, on the liquid root. A Pa / kPa slip. With HYSYS's constants (Tc 647.29901 K, Pc 22,120
+kPa, omega 0.34400001, MW 18.0151), the batch-1 ideal-gas polynomial and offset (V033) and `PR1980_HYSYS`, the engine
+at 20 kPa reproduces every value of that table to the printed digit: the six enthalpies, the jump -264503.74 /
+-264930.97 and the two PH states 548.32593 / 551.94308 K (listed 548.32597 / 551.94311 K). Near zero pressure the
+liquid root's enthalpy rises faster with T. That is the slope the owner found: 109.57 and 112.66 below the switch,
+129.29 above.
+
+Rerun at 20,000 kPa (no change to the engine, nothing tuned; `thermo.hysys_pure_grid`'s formulas):
+
+| T, C | engine, kJ/kgmole | HYSYS | engine - HYSYS |
+|---|---|---|---|
+| 267.00 | -265846.04 | -265845.42 | -0.62 |
+| 272.00 | -265352.51 | -265351.89 | -0.62 |
+| 277.00 | -264851.21 | -264850.60 | -0.61 |
+| 277.10 | -265329.23 | -264840.49 | -488.74 |
+| 282.00 | -264800.71 | -264800.25 | -0.46 |
+| 287.00 | -264250.98 | -264250.53 | -0.45 |
+
+- **Slopes** dH/dT, kJ/kgmole/K: engine 98.71, 100.26 (267 to 277 C) and 109.95 (282 to 287 C). HYSYS's are 98.71,
+  100.26 and 109.94. Split for the first: ideal gas 35.81 plus residual 62.90. The engine follows PR1980 A,B below its
+  switch and m_hi = 0.87865 above, as HYSYS does.
+- **277.10 C:** the engine has switched at 0.85 Tc (277.0542 C); HYSYS has not yet (owner's finding 2a). The -488.74
+  is the engine's jump at 20 MPa (-264845.74 just below, -265334.13 just above: -488.39) plus 0.1 K. Nothing changes
+  until R12b locates HYSYS's switch.
+- **PH at -264717.36 kJ/kgmole, 20 MPa:** the engine has one state, 555.9145296 K = 282.7645296 C, liquid (VF 0).
+  HYSYS gives 282.7603005 C. Engine - HYSYS +0.0042 K, which is the -0.46 kJ/kgmole offset over a slope of 110.
+  - The target lies above the engine's enthalpy just below the switch (-264845.74), so at 20 MPa the engine's lower
+    branch never reaches it. The "two states" of the request came from the 20 kPa calculation.
+  - D71's ruling (the lower state is primary when there are two) stays as it is (owner, item 2c). Whether HYSYS had a
+    lower state depends on where its switch is: R12b.
+- HYSYS_REQUESTS R12 now carries the corrected engine values; the 20 kPa table is kept, marked as the error.
+
+**R13, received (owner's item 3).** These are the parity cases for M4-3 (dew point, content) and M4-4 (hydrates),
+not used before then.
+- **Part 1:** water dew T, gases a and s, 24 values. HYSYS reports liquid water as the first liquid in all 24,
+  including below 0 C.
+- **Gas v:** VF = 1 gives the hydrocarbon dew point, 156.327 to 156.375 C, with an n-hexane-rich first liquid
+  (x_nC6 0.661). It is kept as a hydrocarbon dew point reference; gas v has no water dew point.
+- **Part 2:** saturated water mole fraction, 24 values. The mg/Sm3 and lb/MMscf cells and HYSYS's standard
+  conditions are empty (not read). The water content will be computed from the mole fraction with the engine's
+  stated standard conditions (D95).
+- **Part 3:** hydrate formation T, 8 values, all "Type II", model shown "Ng &Robenson". Gas a: 1.052, 9.995, 16.054,
+  18.060 C. Gas s: 6.276, 15.285, 20.725, 22.187 C. Both at 1, 3, 7 and 10 MPa.
+- **Owner-session check:** Part 1 and Part 2 agree within 0.09 to 0.25 C on the 10 overlapping cases.

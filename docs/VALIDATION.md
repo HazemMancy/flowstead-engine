@@ -1203,3 +1203,14 @@ others (D66).
 | `amine_density::diethanolamine_against_scholz_span_2021` | the same, 120 points | 2 % | ignored: DEA has no critical constants |
 | V020 pure-fluid limit (amended, THERMO-DESIGN 12 item 7) | the pure component | 1e-9, after linear extrapolation of the 1e-13 and 2e-13 traces | 6.4e-15 |
 
+### 8.14 Received 2026-11-16: R12 and R13 (D102)
+
+Stored in `validation/hysys/2026-11-16-R12-R13/` (raw CSV unchanged, SHA-256 in its README). Test references only
+(D25).
+- **R12:** engine at 20,000 kPa (HYSYS's constants, polynomial, `PR1980_HYSYS`) minus HYSYS: -0.62 to -0.45
+  kJ/kgmole at 267, 272, 277, 282 and 287 C; slopes match to 0.01. At 277.10 C the difference is -488.74, because the
+  engine has switched at 0.85 Tc and HYSYS not yet; R12b is open. PH: engine 282.7645296 C, HYSYS 282.7603005 C. The
+  expected values of the request were computed at 20 kPa by error (D102).
+- **R13:** the parity cases for M4-3 and M4-4, not used before then. Part 1 water dew T (gases a, s); gas v gives
+  the hydrocarbon dew point only. Part 2 water mole fractions (content computed from them with the engine's
+  standard conditions). Part 3 hydrate T, all sII, "Ng & Robinson".

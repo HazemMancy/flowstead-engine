@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **D102 (2026-11-16, [Opus]; owner's digest v6):** R12 and R13 stored (`validation/hysys/2026-11-16-R12-R13/`). The
+  R12 expected values were computed at 20 kPa by error (Pa / kPa slip). At 20 MPa the engine matches HYSYS within
+  0.62 kJ/kgmole and to 0.01 in slope; PH 282.7645 C against HYSYS 282.7603 C. HYSYS's switch lies between 277.10 and
+  280.00 C (R12b open; switch unchanged). R13 recorded for M4-3, M4-4.
 - **M4-1 done (2026-11-16, [Opus]; tagged [Fable], run on Opus; D100, D101):** three-phase PT flash, D99's
   relabelled-phase properties, `liquid3` in the contract, solid-CO2 warning (CO2 triple point 216.592 K entered).
   V030 passes; hash 96bf6528f60f73ef approved. Cyclohexane / benzene UV failure is pre-existing (M4-9).
@@ -297,8 +301,11 @@ Update it at the end of every session.
   pool tests start at `tm`. Cyclohexane / benzene UV failure is pre-existing (same failure on a3e184f) and is M4-9.
 - **Next: M4-2, free-water mode** (THERMO-DESIGN 9, D93, D99 ruling 1: SO2 refused), in a new session. Tagged
   [Fable]; the owner chooses the model.
+- **Also done (2026-11-16): D102**, R12 and R13 received and stored; R12's expected values corrected (computed at
+  20 kPa by error).
 - **Open items:** M4-9 (two pre-existing two-phase failures, after M4-2). The other `tm_K` cells wait for the next
-  `build_components.py` run. R12, R13 with the owner (HYSYS).
+  `build_components.py` run. R12b (owner sending): where HYSYS's water alpha switch is; the switch and D71 stay
+  until then. R13 is used from M4-3.
 
 ## Next step
 

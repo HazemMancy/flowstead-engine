@@ -157,16 +157,20 @@ for the milestone 3 and 4 cases; hydrate temperatures.
   - Stored in `validation/hysys/2026-11-15-batch3/`; the fluid-package settings are in its README.
   - Case B's bubble pressure in the engine is 75.47 kPa.
 
-### R12. Water at the alpha switch: which of two PH states HYSYS returns (open; DECISIONS D71)
+### R12. Water at the alpha switch: which of two PH states HYSYS returns (received 2026-11-16, D102; R12b open)
 
 - **Why:** with the water alpha switch at Tr = 0.85, liquid water's enthalpy drops at the switch, so an enthalpy
   inside the drop is reached at two temperatures, one either side. The engine returns the lower one (owner's
   ruling on D71). This asks which one HYSYS returns. Test reference only (D25).
 - **Settings:** as R11 (Peng-Robinson, PR options HYSYS, HYSYS's own water). 8 significant figures.
+- **Received (D102):** `validation/hysys/2026-11-16-R12-R13/`. The engine column below was computed at **20 kPa by
+  error** (a Pa / kPa slip; reproduced to every digit). Engine at 20,000 kPa minus HYSYS: -0.62, -0.62, -0.61,
+  -488.74 (277.10 C: the engine has switched, HYSYS not yet), -0.46, -0.45 kJ/kgmole. PH: the engine has one state,
+  282.7645296 C (HYSYS 282.7603005 C). The PH and jump values listed below are the 20 kPa ones as well.
 - **Part 1, the jump.** Pure water stream at **20,000 kPa**, specified by temperature. Read the **molar enthalpy**
   (kJ/kgmole) at each temperature:
 
-  | T [C] | T [K] | Engine with HYSYS's constants and polynomial, kJ/kgmole |
+  | T [C] | T [K] | Engine with HYSYS's constants and polynomial, kJ/kgmole (computed at 20 kPa by error, D102) |
   |---|---|---|
   | 267.00 | 540.15 | -265621.10 |
   | 272.00 | 545.15 | -265073.23 |
@@ -185,7 +189,13 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 - **Engine inputs used** (validation target `thermo.hysys_pure_grid`): HYSYS's water Tc 647.29901 K, Pc 22,120 kPa,
   omega 0.34400001, MW 18.0151, ideal-gas polynomial and offset of batch 1 (case V033), alpha `PR1980_HYSYS`.
 
-### R13. Water dew point, saturated water content and hydrate temperature (open; DECISIONS D95, D97)
+### R12b. Where HYSYS's water alpha switch is (open; owner sending, D102)
+
+- **Why:** R12 shows no jump between 277.00 and 277.10 C, so HYSYS's switch is not at 0.85 Tc (277.054 C); with
+  batch 1 it lies between 277.10 and 280.00 C. Molar enthalpy of pure water at 20,000 kPa, 277.10 to 282.00 C in 0.1 K
+  steps. The engine's switch is not changed until then (owner, digest v6).
+
+### R13. Water dew point, saturated water content and hydrate temperature (received 2026-11-16, D102)
 
 - **Why:** parity cases for the water dew point (THERMO-DESIGN 9, W1), the water content and the hydrate model (H1).
   **Test reference only (D25).**
@@ -209,6 +219,7 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 
 | Date | What | Recorded in |
 |---|---|---|
+| 2026-11-16 | R12 (water at 20 MPa: 6 enthalpies, PH) and R13 (24 water dew T, 24 saturated water fractions, 8 hydrate T) | DECISIONS D102, VALIDATION 8.14, `validation/hysys/2026-11-16-R12-R13/` |
 | 2026-11-13 | Methane vapour and liquid water at 25 C, 101.3 kPa: H, S | VALIDATION 8.1, case V006 (b) |
 | 2026-11-13 | C1 / C2 / C3 flash at -40 C, 3000 kPa: full property table | VALIDATION 8.2, cases V024, V031, V032 |
 | 2026-11-15 | Batch 3 R11: compressed-liquid density, n-heptane and n-C4/n-C7/n-C10 at 25 C, 0.1 to 50 MPa, 491 points each | VALIDATION 8.11, case V039, D70, `validation/hysys/2026-11-15-batch3/` |
