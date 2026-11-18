@@ -101,14 +101,21 @@ impl WaterAlpha {
         tr_switch: 0.7225,
         m_hi: None,
     };
-    /// As HYSYS behaves (VALIDATION 8.5): m_hi = 0.87865. For validation cases that compare with HYSYS only.
+    /// As HYSYS behaves, for validation cases that compare with HYSYS only (never the shipped default, D25):
+    /// m_hi = 0.87865 (VALIDATION 8.5) and the switch at sqrt(Tr) = 0.922, that is Tr = 0.850084. The switch rule is
+    /// inferred from HYSYS (R12b, R12c, D104): HYSYS's enthalpy of water at 20 MPa drops between 277.10 and 277.11 C
+    /// (Tr 0.8500708 to 0.8500863 with its Tc 647.29901 K), and sqrt(Tr) = 0.922 falls inside; not documented by
+    /// HYSYS.
     pub const PR1980_HYSYS: Self = Self::PengRobinson1980 {
         a: 1.008_567_7,
         b: 0.821_54,
-        tr_switch: 0.85,
+        tr_switch: HYSYS_SQRT_TR_SWITCH * HYSYS_SQRT_TR_SWITCH,
         m_hi: Some(0.87865),
     };
 }
+
+/// HYSYS's water alpha switch as inferred from R12c (D104): sqrt(Tr) = 0.922. HYSYS parity only.
+pub const HYSYS_SQRT_TR_SWITCH: f64 = 0.922;
 
 /// Binary interaction parameters, k_ij(T) = k0 + k1 T + k2 / T, symmetric, zero on the diagonal. Pairs not set
 /// are zero (the database table and the Chueh-Prausnitz default arrive with the k_ij data).

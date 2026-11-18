@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **D104 (2026-11-18, [Opus]):** R12b and R12c stored. HYSYS's water alpha switch is between 277.10 and 277.11 C;
+  `PR1980_HYSYS` now switches at sqrt(Tr) = 0.922 (inferred; HYSYS parity only, default unchanged). New case V045
+  (194 points, all pass, engine - HYSYS -0.62 to -0.45 kJ/kgmole). HYSYS's PH inside the jump returns the lower state,
+  as D71. Hash 86d00e31601c1126 (V045 only; no existing output moved).
 - **M4-2 done (2026-11-18, [Opus]; tagged [Fable], run on Opus; D103):** free-water mode, `flash_pt_water` with
   `WaterHandling`. Refusals: the hydrophilic set, SO2, no liquid water. Sour warning. Zero-solubility limit: every
   gap is 1.00 to 1.04 s, and below 6e-10 where s < 1e-9. Water ln f within 7.5e-14 of pure liquid water's. Sour-gas
@@ -301,6 +305,7 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Also done (2026-11-18): D104**, R12b and R12c recorded; HYSYS-parity switch at sqrt(Tr) = 0.922; V045.
 - **Done (2026-11-18): M4-2** (D103): `flash_pt_water` / `WaterHandling` in `fs-flash`; `PtFlash::free_water`,
   `Route::FreeWater`, `FlashError::Refused` added; 6 tests in `crates/flash/tests/free_water.rs`; hash unchanged.
 - **Next: M4-9** (two pre-existing two-phase failures), then M4-3. Tagged [Opus].
@@ -309,7 +314,8 @@ Update it at the end of every session.
     for the aqueous phase's dissolved gas. Owner to rule; not built.
   - D103 (2): a feed with no water returns the rigorous result with a note. Owner to confirm.
   - The other `tm_K` cells wait for the next `build_components.py` run.
-  - R12b (owner sending): where HYSYS's water alpha switch is. The switch and D71 stay until then.
+  - D104: the -0.45 to -0.62 kJ/kgmole engine - HYSYS offset on water at 20 MPa is unexplained (V045 is
+    non-blocking at 1.0 for that reason). Whether R12c (b)'s H was entered as -265079 or -265079.816 is not known.
   - R13 is used from M4-3.
 
 ## Next step

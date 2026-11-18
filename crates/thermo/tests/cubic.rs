@@ -159,8 +159,16 @@ fn water_alpha_switch() {
     let m = EosFamily::PengRobinson.m(0.344_292_084_3);
     assert!((above - (1.0 + m * (1.0 - 0.85f64.sqrt()))).abs() < 1e-14, "{above}");
     assert!((above - 1.0686).abs() < 1e-3);
-    let hy = sqrt_alpha(&water(WaterAlpha::PR1980_HYSYS), ts);
-    assert!((hy - (1.0 + 0.87865 * (1.0 - 0.85f64.sqrt()))).abs() < 1e-14);
+    // HYSYS parity (D104): the switch at sqrt(Tr) = 0.922; at 0.85 Tc the option is still on the A,B branch.
+    let hysys = water(WaterAlpha::PR1980_HYSYS);
+    assert!((sqrt_alpha(&hysys, ts) - sqrt_alpha(&w, ts * (1.0 - 1e-12))).abs() < 1e-9);
+    let th = 0.922 * 0.922 * tc;
+    let (hy_lo, hy) = (sqrt_alpha(&hysys, th * (1.0 - 1e-12)), sqrt_alpha(&hysys, th));
+    assert!((hy - (1.0 + 0.87865 * (1.0 - 0.922))).abs() < 1e-12, "{hy}");
+    assert!(
+        (hy_lo - (1.008_567_7 + 0.821_54 * (1.0 - 0.922))).abs() < 1e-9,
+        "{hy_lo}"
+    );
     // a drops by about 0.8 % at the switch.
     assert!(((above / below) * (above / below) - 1.0 + 0.008).abs() < 0.001);
     // Branch derivatives against one-sided differences away from the switch.

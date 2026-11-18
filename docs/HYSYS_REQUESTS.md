@@ -189,11 +189,19 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 - **Engine inputs used** (validation target `thermo.hysys_pure_grid`): HYSYS's water Tc 647.29901 K, Pc 22,120 kPa,
   omega 0.34400001, MW 18.0151, ideal-gas polynomial and offset of batch 1 (case V033), alpha `PR1980_HYSYS`.
 
-### R12b. Where HYSYS's water alpha switch is (open; owner sending, D102)
+### R12b. Where HYSYS's water alpha switch is (received 2026-11-18, D104)
 
 - **Why:** R12 shows no jump between 277.00 and 277.10 C, so HYSYS's switch is not at 0.85 Tc (277.054 C); with
   batch 1 it lies between 277.10 and 280.00 C. Molar enthalpy of pure water at 20,000 kPa, 277.10 to 282.00 C in 0.1 K
   steps. The engine's switch is not changed until then (owner, digest v6).
+
+### R12c. HYSYS's switch to 0.01 K, and which of two PH states HYSYS returns (received 2026-11-18, D104)
+
+- **Approved by the owner (2026-11-18).** (a) Molar enthalpy of pure water at 20,000 kPa, 277.100 to 277.200 C in
+  0.01 K steps (received as 277.00 to 278.00 C). (b) PH at 20,000 kPa, H = -265079 kJ/kgmole (inside HYSYS's
+  two-solution range, -265323.4 to -264835.4): read T and VF.
+- **Received:** (a) the drop is between 277.10 and 277.11 C; sqrt(Tr) = 0.922 fits. (b) 274.723739862518 C, VF 0:
+  the lower state, as D71's primary.
 
 ### R13. Water dew point, saturated water content and hydrate temperature (received 2026-11-16, D102)
 
@@ -219,6 +227,7 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 
 | Date | What | Recorded in |
 |---|---|---|
+| 2026-11-18 | R12b (water at 20 MPa, 275 to 285 C, 0.1 K) and R12c ((a) 277 to 278 C, 0.01 K; (b) PH inside the jump) | DECISIONS D104, VALIDATION 8.15, case V045, `validation/hysys/2026-11-18-R12b-R12c/` |
 | 2026-11-16 | R12 (water at 20 MPa: 6 enthalpies, PH) and R13 (24 water dew T, 24 saturated water fractions, 8 hydrate T) | DECISIONS D102, VALIDATION 8.14, `validation/hysys/2026-11-16-R12-R13/` |
 | 2026-11-13 | Methane vapour and liquid water at 25 C, 101.3 kPa: H, S | VALIDATION 8.1, case V006 (b) |
 | 2026-11-13 | C1 / C2 / C3 flash at -40 C, 3000 kPa: full property table | VALIDATION 8.2, cases V024, V031, V032 |
