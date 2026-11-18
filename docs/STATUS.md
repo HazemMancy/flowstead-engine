@@ -5,6 +5,13 @@ Update it at the end of every session.
 
 ## Now
 
+- **D115 (2026-11-18, [Opus]; owner's rulings):** `water_dew_p` did not miss anything. For methane with 0.1 %
+  water at 300 K no dew pressure exists: the saturated content has a minimum of 1.10e-3 near 9 MPa. The M4-10 T-VF
+  "dew point" was a phase-label flip, which is now refused.
+  - `water_dew_p` scans ln P and reports every dew pressure (lowest primary, others with a note).
+  - Free-water VF results carry the note "other states with this vapour fraction are not searched".
+  - Sweep: 28 agree, 12 found only by the water dew module (two explained VF-flash limits). Hash unchanged
+    (04ddacffe9c0ec8e).
 - **M4-10 done (2026-11-18, [Opus]; D114):** free-water mode in the PH, PS, P-VF and T-VF flashes and valve outlets.
   - Owner's rulings: VF of the whole stream; the lever rule inside a jump; no aqueous phase where pure liquid water
     cannot exist (non-PT flashes only; the PT flash still refuses).
@@ -390,8 +397,11 @@ Update it at the end of every session.
   cut); tests `m4_9_near_azeotrope_uv`, `m4_9_water_methane_eicosane`. Hash unchanged.
 - **Done (2026-11-18): M4-10** (D114): `flash_ph_water`, `flash_ps_water`, `flash_p_vf_free_water`,
   `flash_t_vf_free_water`; tests `crates/flash/tests/free_water_energy.rs`, `crates/api/tests/free_water.rs`.
-- **Next:** M4-4. After R15: confirm or change the content basis default (D113 "For the owner"). Open from D114:
-  `water_dew_p` misses methane with 0.1 % water at 300 K.
+- **Done (2026-11-18): D115**: `water_dew_p` scan and `others`; the VF boundary test; tests in
+  `crates/flash/tests/free_water_energy.rs`.
+- **Next:** M4-4. After R15: confirm or change the content basis default (D113 "For the owner"). Open from D115:
+  the free-water PT flash's successive substitution fails just inside some dew points (290 K, 192585.41 Pa, 1 %
+  water in methane); the VF 1 dense-phase dew point (owner's choice).
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.
   - D107 closed D106's open items: the offset is HYSYS-side (not changed), V046 is blocking, and R12c (b)'s H came

@@ -32,6 +32,8 @@ use fs_thermo::{CubicPackage, PhaseLabel, RootChoice, ThermoModel};
 
 /// The note of every free-water vapour-fraction result (D114 ruling 1).
 pub const FREE_WATER_VF_NOTE: &str = "vapour fraction of the whole stream, free water included (free-water mode, D114)";
+/// The note of every free-water vapour-fraction result: one solution only (owner's ruling, D115).
+pub const FREE_WATER_VF_OTHERS_NOTE: &str = "free-water mode: other states with this vapour fraction are not searched";
 /// Pressure limits of the search at fixed temperature, Pa.
 pub const P_MIN: f64 = 1e3;
 pub const P_MAX: f64 = 1e9;
@@ -420,6 +422,20 @@ fn vf_flash(pkg: &CubicPackage, var: Var, vf: f64, z: &[f64], o: &FlashOptions) 
                 (lo, r_lo) = (mid, rm);
             }
         }
+        // D115: a boundary only where the number of phases changes. A single phase whose label alone changes
+        // (the phase identification parameter of a dense, supercritical-like phase) is no dew or bubble point.
+        if !phase_count_changes(&r_lo, &r_hi) {
+            let (t, p) = var.tp(0.5 * (lo + hi));
+            return Err(FlashError::SpecNotReachable {
+                spec: "vapour fraction",
+                value: vf,
+                reason: format!(
+                    "{}: no {} point; at {t:.6} K, {p:.6e} Pa only the phase label changes, not the number of phases",
+                    var.what(),
+                    if vf <= 0.0 { "bubble" } else { "dew" }
+                ),
+            });
+        }
         return Ok(finish(if vf <= 0.0 { r_lo } else { r_hi }));
     }
     let rt = RootTol {
@@ -445,12 +461,10 @@ fn vf_flash(pkg: &CubicPackage, var: Var, vf: f64, z: &[f64], o: &FlashOptions) 
     // A jump of the vapour fraction: the lever rule at it (D114 ruling 2).
     let below = state(u - var.probe())?;
     let above = state(u + var.probe())?;
-    let same = below.phases.len() == above.phases.len()
-        && below.phases.iter().zip(&above.phases).all(|(a, b)| a.label == b.label)
-        && below.free_water == above.free_water;
-    if same {
+    if !phase_count_changes(&below, &above) {
+        // D115: a jump of the label alone is no jump of the phases.
         return Err(FlashError::NotConverged {
-            what: "free-water flash at a vapour fraction: residual above tolerance, no jump of the phase state",
+            what: "free-water flash at a vapour fraction: residual above tolerance, no change in the number of phases",
             iterations: 200,
         });
     }
@@ -466,7 +480,34 @@ fn vf_flash(pkg: &CubicPackage, var: Var, vf: f64, z: &[f64], o: &FlashOptions) 
     )?))
 }
 
+/// Relative change of Z above which two paired phases either side of a boundary are different phases. Either side
+/// lies within 2e-6 K (or 2e-9 in ln P) of the other, where a continuous phase changes Z by far less.
+const Z_JUMP: f64 = 1e-3;
+
+/// Whether the phases change between two states close on either side of a boundary (D115): another number of
+/// phases, free water appearing or going, or an EOS phase replaced by another (its Z jumps, as a hydrocarbon
+/// liquid becoming vapour at an invariant point). A phase whose label alone flips (the phase identification
+/// parameter of a dense, supercritical-like phase) is no change.
+fn phase_count_changes(a: &PtFlash, b: &PtFlash) -> bool {
+    if a.phases.len() != b.phases.len() || a.free_water.is_some() != b.free_water.is_some() {
+        return true;
+    }
+    let z_of = |r: &PtFlash| -> Vec<f64> {
+        let mut z: Vec<f64> = (0..r.phases.len())
+            .filter(|&k| r.free_water != Some(k))
+            .map(|k| r.phases[k].eval.z)
+            .collect();
+        z.sort_by(f64::total_cmp);
+        z
+    };
+    z_of(a)
+        .iter()
+        .zip(z_of(b))
+        .any(|(x, y)| (x - y).abs() > Z_JUMP * x.abs().max(y.abs()))
+}
+
 fn finish(mut r: PtFlash) -> PtFlash {
     r.notes.push(FREE_WATER_VF_NOTE.to_string());
+    r.notes.push(FREE_WATER_VF_OTHERS_NOTE.to_string());
     r
 }
