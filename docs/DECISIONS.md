@@ -3267,3 +3267,41 @@ current coefficients already match HYSYS's P_sat within 1.8e-5 over 25 to 300 C.
   - the valve-outlet warning;
   - the new warning text.
   - Benchmark 02's phase-key assertion is now `liquid2`.
+
+## D109. M4-9: two pre-existing two-phase failures fixed in the stability test and the PT Newton (2026-11-18, [Opus])
+
+**1. UV, cyclohexane / benzene 0.183 / 0.817** (case 729 of V041's full pool at 1000 states: 541.54 K, 19.94 MPa;
+D101 item 4). The UV bracket passes 307.95 K, where the given volume is two-phase 2.7e-3 Pa below the bubble point
+(20 928.43 Pa; vapour fraction 2.7e-4).
+- **Cause:** the stability test. Wilson K-values of the two compounds are almost equal, so the vapour- and
+  liquid-like trials start at the feed and are trivial. The ideal-gas trial heads for the vapour stationary point,
+  which lies 0.009 in mole fraction from the feed with tm near 0 (-1e-8 at 1 - P/Pb = 1e-8). On the way it passes
+  tm = +3.7e-5 and Michelsen's ratio test (2 tm / beta within 0.2 of 1, THERMO-DESIGN 7.4) called it trivial. The
+  PT flash then returned one liquid down to 1 - P/Pb of about 1e-5, v(P) jumped, and `flash_t_vf`'s own Newton
+  solution at the right pressure was rejected as "metastable" because the PT flash there disagreed.
+- **Fix** (`stability.rs`): the ratio test is skipped while the trial is on the other root of the cubic (its Z more
+  than a factor 2 from the feed's). Michelsen's test assumes the trial is on the feed's branch; a trial on the
+  vapour root cannot reach the liquid feed's trivial solution. The trial now converges (tm = -9.9e-9, -9.9e-7 at
+  1 - P/Pb = 1e-8, 1e-6), and the PT flash gives two phases at every P below the bubble point tested.
+
+**2. PT, water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa** (D101 open item; both `max_phases` 2 and
+3 failed with "PT flash (Newton) did not converge in 50 iterations").
+- **Cause:** the two-phase Newton (8.2 step 5). SS hands over at gmax 0.029; the first Newton step puts phase II on
+  its liquid root (Z 0.53 to 0.105, G down 0.27 RT): the aqueous liquid, where n-eicosane belongs at about 1e-103.
+  The cut that keeps every amount 10 % from its bound then binds on that trace at every step: each step is about
+  2 % of a Newton step, the eicosane amount falls tenfold per iteration, and 50 iterations end at 1e-53 with gmax
+  90.
+- **Fix** (`pt.rs`): when the bound cut is below 0.1, a successive-substitution step from the current phases
+  (ln K = ln phi^I - ln phi^II, Rachford-Rice) is taken instead if it lowers G. One such step brings gmax to 1.7e-4;
+  Newton then converges in 2 steps (residual 2.1e-14). Two-phase: hydrocarbon-rich phase 0.80 and aqueous 0.20.
+  Three-phase (default): eicosane-rich 0.552, methane-rich 0.248, aqueous 0.200 (water 0.99999991, eicosane
+  5.8e-103); balance and fugacities within the V030 limits; G below the two-phase result's.
+- Tolerances unchanged; a state that did not converge is still never returned.
+
+**Tests:** `m4_9_near_azeotrope_uv` (`crates/flash/tests/tv.rs`: two phases just below the bubble point, the
+`flash_t_vf` state, the UV and TV round trips of case 729), `m4_9_water_methane_eicosane`
+(`crates/flash/tests/three_phase.rs`). V041 full pool by hand at 1000 states: passes (266 two-phase; worst dT/T
+1.2e-11, dP/P 1.9e-9, d beta 1.2e-9); the 16-compound pool at 1000 states passes.
+
+**Hash:** unchanged, `3782a5f5054f315b` (215 cases, 18,032 numbers; native and wasm32). No validation output moves.
+THERMO-DESIGN 7.6 item 2 and 8.2 step 5 updated.

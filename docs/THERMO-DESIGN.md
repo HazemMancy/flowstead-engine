@@ -699,6 +699,10 @@ of instability. Points where the code makes the design precise, or departs from 
 2. Michelsen's early trivial-solution test (7.4) is applied only while `tm >= 0`. With `tm < 0` near the feed, the
    trial is leaving the feed along a direction of negative curvature: that is instability in the making, and
    abandoning it would miss a narrow unstable region.
+   It is also skipped while the trial is on the other root of the cubic (its Z more than a factor 2 from the
+   feed's), which cannot reach the trivial solution: next to the bubble point of a near-azeotrope the vapour
+   stationary point is within 0.01 in mole fraction of the feed with `tm` near 0, and the ratio test fired on the
+   way there (D109).
 3. At the end of the Newton iteration `tm` changes by less than its own rounding. An unshifted, uncut Newton
    step whose predicted reduction is below `1e-12 max(1, |tm|)` is therefore accepted when it lowers the
    residual, not `tm`.
@@ -811,6 +815,9 @@ step:     (H + lambda I) dv = -g       modified Cholesky + trust region, as sect
 The step must keep `0 < v_i < z_i`: cut the step length so that no `v_i` moves more than 90 % of the distance to
 its bound. Accept a step only if the Gibbs energy decreases (it is a minimisation: every accepted
 iterate has lower `G` than the one before, which is what makes Newton safe here).
+As built (D109): when that cut is below 0.1, a successive-substitution step from the current phases is taken
+instead if it lowers `G`. A trace component (n-eicosane at 1e-50 in an aqueous phase, equilibrium 1e-103) otherwise
+cuts every step to a few per cent and shrinks only tenfold per iteration.
 
 Convergence: `max_i |g_i| < 1e-10`. Limit 50 Newton iterations. If the limit is reached return
 `FlashError::NotConverged` with the residual; never return the last iterate as an answer.

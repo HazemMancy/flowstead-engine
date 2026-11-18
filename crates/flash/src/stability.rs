@@ -220,6 +220,8 @@ struct Point {
     residual: f64,
     /// `n_total d ln phi_i / d n_j` of the trial phase, present components; empty when not asked for.
     dlnphi: Option<DenseMatrix>,
+    /// Compressibility factor of the trial phase (its lower-Gibbs root).
+    zc: f64,
 }
 
 struct Problem<'a> {
@@ -233,6 +235,8 @@ struct Problem<'a> {
     /// Feed fractions and `d_i` of the present components.
     z: Vec<f64>,
     d: Vec<f64>,
+    /// Compressibility factor of the feed (its lower-Gibbs root).
+    z_feed: f64,
 }
 
 impl Problem<'_> {
@@ -280,14 +284,24 @@ impl Problem<'_> {
             tm,
             residual,
             dlnphi: dn,
+            zc: ev.z,
         })
     }
 
     /// Michelsen's test for a trial on its way to the feed composition (THERMO-DESIGN 7.4). Applied only while
     /// `tm >= 0`: near the feed with `tm < 0` the trial is leaving along a direction of negative curvature,
     /// which is a proof of instability in the making, not the trivial solution.
+    ///
+    /// The test also assumes the trial is on the feed's root of the equation of state. A trial on the other root
+    /// (its Z more than a factor 2 from the feed's) cannot reach the trivial solution: near the bubble point of a
+    /// narrow-boiling, near-azeotropic feed the vapour stationary point lies within 0.01 in mole fraction of the
+    /// feed with tm near 0, and on its way there the trial passes the ratio test (D109).
     fn heading_to_trivial(&self, pt: &Point) -> bool {
         if !(pt.tm >= 0.0 && pt.tm < 1e-3) {
+            return false;
+        }
+        let ratio = pt.zc / self.z_feed;
+        if !(0.5..=2.0).contains(&ratio) {
             return false;
         }
         let mut beta = 0.0;
@@ -451,6 +465,7 @@ pub fn stability(
         present: &present,
         z: present.iter().map(|&i| zn[i]).collect(),
         d: present.iter().map(|&i| math::ln(zn[i]) + feed.ln_phi[i]).collect(),
+        z_feed: feed.z,
     };
     let ln_k: Vec<f64> = present.iter().map(|&i| wilson_ln_k(model, t, p, i)).collect();
     let m = present.len();
