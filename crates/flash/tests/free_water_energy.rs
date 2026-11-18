@@ -276,20 +276,15 @@ fn two_water_dew_pressures() {
 
 /// D115 sweep, methane with 0.01 % to 2 % water, 270 to 350 K (dew pressure) and 0.1 to 30 MPa (dew temperature),
 /// free-water mode. Every state the VF 1 flash solves is found by `water_dew_p` / `water_dew_t` (the primary, within
-/// 1e-6 relative / 1e-6 K). Where the water dew point module finds a state and the VF flash does not, the VF
-/// flash's error is the free-water PT flash's successive substitution failing near the dew point (e.g. 290 K,
-/// 192585.41 Pa, 1 % water: task M4-12, which makes these required passes). The dense phase at 30 MPa is the gas
-/// at VF 1 (D116) and passes.
+/// 1e-6 relative / 1e-6 K), and every state `water_dew_p` / `water_dew_t` finds is found by the VF 1 flash (M4-12,
+/// D117: the six the free-water PT flash's successive substitution failed on are required passes). The dense phase
+/// at 30 MPa is the gas at VF 1 (D116) and passes.
 #[test]
 fn sweep_vf_against_water_dew() {
     let pkg = package(&["Methane", "Water"]);
     let fo = FlashOptions::default();
     let wo = WaterDewOptions::default();
-    let explained = |e: &FlashError| match e {
-        FlashError::NotConverged { what, .. } => what.contains("successive substitution"),
-        _ => false,
-    };
-    let (mut agree, mut both_none, mut vf_missing) = (0, 0, 0);
+    let (mut agree, mut both_none) = (0, 0);
     for y in [1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 2e-2] {
         let z = [1.0 - y, y];
         for t in [270.0, 290.0, 310.0, 330.0, 350.0] {
@@ -302,10 +297,7 @@ fn sweep_vf_against_water_dew() {
                 }
                 (Ok(v), Err(e)) => panic!("y {y} t {t}: VF flash {} Pa, water_dew_p {e}", v.p),
                 (Err(_), Err(_)) => both_none += 1,
-                (Err(e), Ok(_)) => {
-                    assert!(explained(&e), "y {y} t {t}: {e:?}");
-                    vf_missing += 1;
-                }
+                (Err(e), Ok(d)) => panic!("y {y} t {t}: water_dew_p {} Pa, VF flash {e:?}", d.dew.p),
             }
         }
         for p in [1e5, 1e6, 1e7, 3e7] {
@@ -318,14 +310,12 @@ fn sweep_vf_against_water_dew() {
                 }
                 (Ok(v), Err(e)) => panic!("y {y} p {p}: VF flash {} K, water_dew_t {e}", v.t),
                 (Err(_), Err(_)) => both_none += 1,
-                (Err(e), Ok(_)) => {
-                    assert!(explained(&e), "y {y} p {p}: {e:?}");
-                    vf_missing += 1;
-                }
+                (Err(e), Ok(d)) => panic!("y {y} p {p}: water_dew_t {} K, VF flash {e:?}", d.dew.t),
             }
         }
     }
-    println!("sweep: {agree} agree, {both_none} with no dew point in either, {vf_missing} found by water_dew only");
+    println!("sweep: {agree} agree, {both_none} with no dew point in either");
+    assert_eq!(agree, 40);
 }
 
 /// Owner's ruling D116: at VF 1 the single non-aqueous phase is the gas whatever its label. Methane with 0.01 %
@@ -386,4 +376,38 @@ fn refusals_notes_and_modes() {
     let a = flash_ph(&pkg, 2e6, -7e4, &z, &eo()).unwrap();
     let b = flash_ph_water(&pkg, 2e6, -7e4, &z, &eo(), WaterHandling::Rigorous).unwrap();
     assert_eq!(a, b);
+}
+
+/// Task M4-12 (D117): just inside the water dew point (methane, 1 % water, 290 K; the free-water dew pressure is
+/// 192576.19 Pa) plain successive substitution stopped in a two-cycle of 1.8e-9 in ln x_w, above its tolerance (Q's
+/// minimisation ends where its decrease is below the rounding of Q). The state the vapour-fraction flash met and the
+/// rounded one converge, with the aqueous phase, the balance, pure liquid water's fugacity in the gas, and the
+/// fugacity residual below the solver's tolerance.
+#[test]
+fn m4_12_just_inside_water_dew_point() {
+    let pkg = package(&["Methane", "Water"]);
+    let z = [0.99, 0.01];
+    let o = FlashOptions::default();
+    for p in [192_585.411_086_043_34, 192_585.41] {
+        let r = flash_pt_water(&pkg, 290.0, p, &z, &o, FW).unwrap();
+        let d = &r.diagnostics;
+        println!(
+            "{p} Pa: ss {} dem {} newton {}, residual {:.1e}",
+            d.ss_iterations, d.dem_extrapolations, d.newton_iterations, d.residual
+        );
+        assert_eq!(r.phases.len(), 2);
+        let aq = r.free_water.expect("aqueous phase");
+        assert!(
+            r.phases[aq].fraction > 4e-7 && r.phases[aq].fraction < 5e-7,
+            "{}",
+            r.phases[aq].fraction
+        );
+        assert!(balance(&r, &z) < 1e-12, "balance {:e}", balance(&r, &z));
+        let pure =
+            fs_thermo::ThermoModel::eval(&pkg.eos, 290.0, p, &[0.0, 1.0], fs_thermo::RootChoice::Liquid).unwrap();
+        let gas = &r.phases[1 - aq];
+        let gap = (fs_numerics::math::ln(gas.x[1]) + gas.eval.ln_phi[1] - pure.ln_phi[1]).abs();
+        assert!(gap < 1e-11, "ln f_w gap {gap:e}");
+        assert!(d.residual < 0.1 * o.tol, "{:e}", d.residual);
+    }
 }

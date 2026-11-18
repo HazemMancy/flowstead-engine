@@ -109,7 +109,11 @@ fn limit_of_zero_solubility() {
                 gap = gap.max((rig.phases[a].fraction - fw.phases[b].fraction).abs());
                 gap = gap.max((fw.phases[b].x[w] / rig.phases[a].x[w] - 1.0).abs());
             }
-            println!("{names:?} {t} K {p} Pa k {kw:?}: s {s:.3e}, largest gap {gap:.3e}, ln f_w {ident:.1e}");
+            let d = &fw.diagnostics;
+            println!(
+                "{names:?} {t} K {p} Pa k {kw:?}: s {s:.3e}, largest gap {gap:.3e}, ln f_w {ident:.1e}, ss {} dem {} newton {}",
+                d.ss_iterations, d.dem_extrapolations, d.newton_iterations
+            );
             assert!(
                 gap < 10.0 * s,
                 "{names:?} k {kw:?}: gap {gap:e} against 10 s = {:e}",
