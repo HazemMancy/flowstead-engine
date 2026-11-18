@@ -86,6 +86,12 @@ factor 0.3440 would give 0.87324); the difference is +0.24 to +0.32 % in saturat
 300 C. `WaterAlpha` therefore carries `{ a, b, tr_switch, m_hi: Option<f64> }`; validation cases that compare with
 HYSYS pass 0.87865, and the shipped default is the general m(omega) (D31).
 
+HYSYS's switch is not at `Tr = 0.85` (R12b, R12c; D104): its water enthalpy at 20 MPa drops between 277.10 and
+277.11 C, Tr 0.8500708 to 0.8500863 with its Tc 647.29901 K. `sqrt(Tr) = 0.922` (Tr 0.850084, 277.1085 C) falls in
+that bracket, so `PR1980_HYSYS` switches there (`HYSYS_SQRT_TR_SWITCH`). The rule is inferred from HYSYS, not
+documented by it. HYSYS parity only: the shipped default `PR1980` keeps `Tr = 0.85`, since no HYSYS-derived value is
+an engine constant (D25).
+
 The two branches do not join at `Tr = 0.85`: `sqrt(alpha)` drops from 1.07269 to about 1.0686 and `a` by about
 0.8 %. This is as HYSYS behaves (its saturated-liquid entropy falls between 275 and 280 C). Consequences the
 implementation must handle, because a discontinuous `a(T)` breaks the assumptions of section 8.5:

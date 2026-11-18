@@ -575,6 +575,15 @@ Chapoy mean deviation within 0.05 (printed to one decimal); every point solved.
 *M4-0 (D96), 2026-11-16:* passes. Mohammadi methane AAD 1.73 %, bias -1.12 %; ethane 3.73 %, -3.27 %; Chapoy near
 1 MPa mean -4.35 %.
 
+**V045. HYSYS's water alpha switch** (D104). Tier: black-box, not blocking. Pure water at 20,000 kPa, liquid, 194
+temperatures from 267 to 287 C (R12; R12b, 0.1 K steps from 275 to 285 C; R12c, 0.01 K steps from 277 to 278 C).
+Engine: PR with HYSYS's constants, polynomial and offset (as V033) and `PR1980_HYSYS`, switch at sqrt(Tr) = 0.922
+(`validation/reference/hysys_r12_cases.py`). Molar enthalpy within 1.0 kJ/kgmole of HYSYS. Away from the switch
+engine - HYSYS is -0.62 to -0.45 (D102, unexplained), so HYSYS's digits cannot set the tolerance. A point on the
+wrong side of the switch is about 488 off.
+*D104, 2026-11-18:* passes, all 194: engine - HYSYS -0.623 to -0.454 kJ/kgmole on both sides of the switch. With
+the old switch at 0.85 Tc, the five points 277.06 to 277.10 C would sit on the upper branch, about 488 off.
+
 ### HYSYS parity cases added 2026-11-13
 
 **V031. Standard ideal liquid volume flow** (HYSYS, blocking). The V024 stream: overall 9042 bbl/d, vapour 8415,
@@ -1214,3 +1223,14 @@ Stored in `validation/hysys/2026-11-16-R12-R13/` (raw CSV unchanged, SHA-256 in 
 - **R13:** the parity cases for M4-3 and M4-4, not used before then. Part 1 water dew T (gases a, s); gas v gives
   the hydrocarbon dew point only. Part 2 water mole fractions (content computed from them with the engine's
   standard conditions). Part 3 hydrate T, all sII, "Ng & Robinson".
+
+### 8.15 Received 2026-11-18: R12b and R12c (case V045; D104)
+
+Stored in `validation/hysys/2026-11-18-R12b-R12c/` (raw CSVs unchanged, SHA-256 in its README). Test references
+only (D25).
+- **Switch:** HYSYS's water enthalpy at 20 MPa drops by 487.21 kJ/kgmole between 277.10 and 277.11 C (normal steps
+  1.011 and 1.069), and nowhere else from 275 to 285 C. `PR1980_HYSYS` now switches at sqrt(Tr) = 0.922, which is
+  inside that bracket. The rule is inferred; the shipped default is unchanged.
+- **PH (R12c b),** H = -265079 kJ/kgmole: HYSYS returns 274.723739862518 C, VF 0, the state below the switch. The
+  engine has two states, 274.7298793 C (lower, D71's primary) and 279.4234888 C, at HYSYS's reported H
+  -265079.816120794. Engine - HYSYS on the lower state: +0.0061 K, the offset above over a slope of about 100.

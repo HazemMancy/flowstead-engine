@@ -3071,3 +3071,44 @@ validation number moved.
 
 - **Open for the owner:** (1) wiring into the flowsheet contract: an option key, and how "not calculated" is shown
   for the aqueous phase's non-water fractions. M4-2 does not touch the API. (2) The no-water-feed behaviour above.
+
+## D104. HYSYS R12b and R12c: HYSYS's water alpha switch at sqrt(Tr) = 0.922 (HYSYS parity only); HYSYS returns the lower PH state (owner's rulings and readouts, 2026-11-18; built by [Opus])
+
+**Stored** (D25): `validation/hysys/2026-11-18-R12b-R12c/raw/` holds `pure_water_R12b.csv` (SHA-256 `7fae01f9...ff31`)
+and `pure_water_R12c.csv` (`9c62882f...44db`), unchanged and byte for byte (`-text`). An earlier R12b export, with 3
+significant figures and two failed rows, was replaced by the owner and is not kept. R12c (b) is the HYSYS stream
+table from the owner's message, transcribed in the README.
+
+**The switch.** HYSYS's liquid-water enthalpy at 20 MPa:
+- **R12b** (0.1 K steps, 275 to 285 C): one drop, between 277.10 and 277.20 C (-477.58 kJ/kgmole; normal steps
+  10.11 and 10.70). Every other step is positive.
+- **R12c (a)** (0.01 K steps, 277.00 to 278.00 C): the drop is between 277.10 and 277.11 C (-487.21; normal steps
+  1.011 and 1.069). That is Tr 0.8500708 to 0.8500863 with HYSYS's Tc 647.29901 K, a bracket 1.5e-5 wide in Tr.
+- R12, R12b and R12c agree where they overlap (R12 to its 8 significant figures).
+- **sqrt(Tr) = 0.922**, that is Tr = 0.850084 or 277.1085 C, lies inside the bracket. R12c is consistent with it but
+  does not prove it (Tr 0.85008 also fits).
+
+**Owner's ruling 1, built.** `WaterAlpha::PR1980_HYSYS` switches at `HYSYS_SQRT_TR_SWITCH^2`, with
+`HYSYS_SQRT_TR_SWITCH = 0.922`. It is inferred from HYSYS and labelled so; HYSYS parity only, like m_hi = 0.87865
+(D31). The shipped default `PR1980` keeps Tr = 0.85 (D25: no HYSYS-derived value is an engine constant). The test
+`water_alpha_switch` checks the new switch on both sides; at 0.85 Tc the option is still on the A,B branch.
+
+**New case V045** (`validation/reference/hysys_r12_cases.py`, from the raw files and V033's water inputs): 194
+temperatures, 267 to 287 C, at 20 MPa. Checks are black-box, not blocking: enthalpy within 1.0 kJ/kgmole of HYSYS.
+- The tolerance is not HYSYS's displayed digits (about 5e-4): away from the switch the engine sits 0.45 to 0.62 below
+  HYSYS (D102), an offset not yet explained. A point on the wrong side of the switch is about 488 off.
+- **Result:** all 194 pass, engine - HYSYS -0.623 to -0.454. With the old switch at 0.85 Tc, the points 277.06 to
+  277.10 C would be on the upper branch.
+
+**The hash.** Before V045 was added, the hash with the new switch was unchanged (96bf6528f60f73ef). V033, V034 and
+V024, the cases that use `PR1980_HYSYS`, have no water state between 0.85 Tc and 0.850084 Tc (549 to 552 K), so no
+existing output moved. The new hash, **86d00e31601c1126** (213 cases, 15,363 numbers), comes only from V045's 970
+new outputs (h, cp, s, density_eos and density at 194 points).
+
+**Owner's ruling 2, R12c (b), PH at 20 MPa, H = -265079 kJ/kgmole.** HYSYS returns 274.723739862518 C, VF 0: the
+state **below** the switch. Its stream shows H -265079.816120794, 0.82 from the value specified. Either the
+specification was entered as shown, or HYSYS's PH stopped there; not known.
+- **Engine** (HYSYS parity), at HYSYS's reported H: two states, 274.7298793 C (lower, the primary of D71) and
+  279.4234888 C (upper). Engine - HYSYS on the lower state: +0.0061 K, the -0.6 kJ/kgmole offset over a slope of
+  about 100. At -265079.000: 274.7380138 and 279.4310592 C.
+- **So HYSYS picks the lower state, as D71's ruling does.** D71 needs no change.

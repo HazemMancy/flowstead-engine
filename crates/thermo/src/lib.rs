@@ -15,8 +15,8 @@ pub mod model;
 pub mod phase;
 
 pub use cubic::{
-    CubicConstants, CubicEos, CubicState, EosConfig, EosFamily, KijMatrix, Mixture, PR78_OMEGA_SWITCH, QuantumGas,
-    RootChoice, WaterAlpha, multiphase_trial_flags, quantum_gas,
+    CubicConstants, CubicEos, CubicState, EosConfig, EosFamily, HYSYS_SQRT_TR_SWITCH, KijMatrix, Mixture,
+    PR78_OMEGA_SWITCH, QuantumGas, RootChoice, WaterAlpha, multiphase_trial_flags, quantum_gas,
 };
 pub use density::{CostaldConstants, LiquidDensityMethod, RackettConstants, ShiftMethod, VolumeShift};
 pub use helmholtz::{Helmholtz, PhaseDerivs, PressureEval};
