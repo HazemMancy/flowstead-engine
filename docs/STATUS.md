@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **D110 (2026-11-18, owner's ruling; recorded by [Opus]):** plan additions: DQ-5 component library growth (run by
+  Claude, open sources only, licence check first), Milestone 5A petroleum assay characterisation (after M4, before
+  M6), M6-6B black-oil package alongside M6-6. No more [Fable]: every pending task is [Opus] (design sessions
+  included); mechanical tasks may run on Sonnet. Plan only; no code.
 - **M4-9 done (2026-11-18, [Opus]; D109):** both pre-existing two-phase failures fixed. Stability: Michelsen's
   trivial test skipped for a trial on the other cubic root (cyclohexane / benzene UV converges). PT Newton: an SS
   step when the bound cut is below 0.1 (water / methane / n-eicosane converges, three phases). V041 full pool at
@@ -361,6 +365,7 @@ the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 
 | DQ-2 | [Opus] | **Done 2026-11-14 (D57).** Physics checks (D37 item 2) on every compound | each check has a fixture that fails it |
 | DQ-3 | [Opus] | **Done 2026-11-14 (D57).** Grade column per value (verified / single source / estimated); carried into `data/compounds/*.toml` and `Sourced` | grades in the CSV, the TOML and the API |
 | DQ-4 | [Opus] | **Done 2026-11-14 (D57); R10 open with the owner.** HYSYS parity panel: choose ~30 compounds across the families; HYSYS_REQUESTS batch with one fill-in sheet | panel and sheet committed |
+| DQ-5 | [Opus] (owner, D110: Claude runs it) | Component library growth to a few hundred compounds by bulk import from open sources, every value graded as `build_components.py` does. Licence check first, per source, recorded in `data/SOURCES.toml`: CoolProp (MIT; reference EOS papers), Wikidata (CC0), ChemSep databank (licence not yet read: chemsep.org refused TLS on 2026-11-18), the NIST WebBook (look-up and cross-checks only, no bulk copy). No DIPPR or simulator databanks. Gaps filled only by named estimation methods (Joback, Lee-Kesler), graded 'estimated'. Priority: the compounds of the HYSYS and DWSIM default gas-processing and refining lists | each compound passes DQ-1 to DQ-3 checks; licence per source recorded; count and grade totals in STATUS |
 
 ## Milestone 1: workspace, units, components, ideal gas
 
@@ -407,7 +412,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M3-8 | [Opus] | **Done 2026-11-16 (D87); hash 26931b4453f10f34.** Determinism test and hash (ARCHITECTURE section 8), native and wasm in CI | same hash on all CI platforms |
 | M3-9 | [Opus] | **Done 2026-11-15 (D79) except published data (needs a paper).** Extend the reference script with an envelope tracer and critical point; fill V026's awaiting value; compare with published methane / n-butane data | values committed in VALIDATION |
 | M3-10 | [Fable], run on [Opus] (owner) | **Done 2026-11-16 (D85); V041.** TV and UV flashes, nested version (8.7); limit in VLLE regions until M4-1 | round-trip identities PT -> TV -> PT and PT -> UV -> PT to 1e-8 |
-| M3-11 | [Fable] | PH / PS Stage B (direct method) if profiling shows the nested version is the bottleneck | same results as Stage A to tolerance; measured speed-up recorded |
+| M3-11 | [Opus] | PH / PS Stage B (direct method) if profiling shows the nested version is the bottleneck | same results as Stage A to tolerance; measured speed-up recorded |
 
 ## Milestone 4: three phases, water, hydrates, IAPWS-IF97
 
@@ -417,11 +422,11 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-1 | [Fable], run on [Opus] (owner) | **Done 2026-11-16 (D100, D101); V030 passes.** Multiphase stability and three-phase flash |
 | M4-2 | [Fable], run on [Opus] (owner) | **Done 2026-11-18 (D103).** Free-water mode; equality with the rigorous result in the zero-solubility limit |
 | M4-9 | [Opus] | Done (D109). Pre-existing two-phase failures: UV in cyclohexane / benzene 0.183 / 0.817 from 539.0 K, 19.94 MPa (vapour-fraction route at 308 K, near-azeotropic); PT flash Newton not converging on water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa |
-| M4-3 | [Fable] | Water dew point; three-phase envelope checks on two-phase envelope points |
+| M4-3 | [Opus] | Water dew point; three-phase envelope checks on two-phase envelope points |
 | M4-10 | [Opus] | After M4-3 (D108). Free water for PH / PS / VF flashes: an outer T loop on `flash_pt_water` |
-| M4-4 | [Fable] | Hydrate formation (sI, sII), inhibitors |
+| M4-4 | [Opus] | Hydrate formation (sI, sII), inhibitors |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |
-| M4-6 | [Fable design, Opus implementation] | IAPWS-IF97 property package (owner's ruling, 2026-11-15): Regions 1, 2 and 4 at least, tested against the verification tables of IAPWS R7-97(2012); unlocks benchmark 02 (refused until then, with its reason). Region 4 saturation exists since M1-7 |
+| M4-6 | [Opus] | IAPWS-IF97 property package (owner's ruling, 2026-11-15): Regions 1, 2 and 4 at least, tested against the verification tables of IAPWS R7-97(2012); unlocks benchmark 02 (refused until then, with its reason). Region 4 saturation exists since M1-7 |
 | M4-7 | [Opus] | Water-pair k_ij from a class A source (owner's ruling, D88), at least water with the hydrocarbons and gases, propylene glycol, sulfolane, methanol, ethanol, MEA, MDEA; no tuning. Then the D88 warning ("water pair k_ij not available; a liquid split may be false") is removed for the covered pairs, and the water / sulfolane splits of D86 are rechecked |
 | M4-8 | [Opus], **ruled L2 and built for two phases (D91)** | Phase labels of two dense phases: label each phase of a two-phase result by the phase identification parameter (THERMO-DESIGN 4.5 rules 1 and 2) instead of "the larger Z is the vapour" (8.2 step 6); two liquid-like phases are reported as liquid1 and liquid2 |
 
@@ -429,24 +434,35 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 
 | Task | Tag | What |
 |---|---|---|
-| M5-0 | [Fable] | Short design note: equations and mixing rules for each method, validity ranges, validation cases |
+| M5-0 | [Opus] | Short design note: equations and mixing rules for each method, validity ranges, validation cases |
 | M5-1 | [Opus] | Gas viscosity: Chung; Lee-Gonzalez-Eakin |
 | M5-2 | [Opus] | Liquid viscosity: Lohrenz-Bray-Clark; Pedersen corresponding states |
 | M5-3 | [Opus] | Thermal conductivity: Chung; water by IAPWS |
 | M5-4 | [Opus] | Surface tension: Macleod-Sugden / Weinaug-Katz; water by IAPWS |
 
+## Milestone 5A: petroleum assay characterisation (owner, D110: after M4, before M6)
+
+| Task | Tag | What |
+|---|---|---|
+| M5A-0 | [Opus] | Design session: assay input (TBP, ASTM D86, D1160, D2887 SimDist; bulk SG / API, molar mass, sulfur, viscosity), curve interconversion (API Technical Data Book / Riazi-Daubert methods, with sources), extrapolation of the ends, cutting into pseudo-components (by cut points or count), each cut's Tb, SG, MW and critical constants (existing M1-10 correlations), light-ends blending with pure compounds, C7+ plus-fraction split (Pedersen Eqs. 5.10 to 5.12, Table 5.4), blending of assays, validation cases |
+| M5A-1 | [Opus] | Distillation-curve interconversion and end extrapolation |
+| M5A-2 | [Opus] | Cutting into pseudo-components; property assignment; light ends; bulk-property matching (SG, MW) |
+| M5A-3 | [Opus] | Plus-fraction characterisation (Pedersen) for gas-condensate and black-oil compositional analyses |
+| M5A-4 | [Opus] | Validation: published assays from papers or books (no proprietary crude-assay libraries are redistributed; users enter their own assays); envelope and flash checks on the characterised fluids |
+
 ## Milestone 6: unit operations, solver, contract
 
 | Task | Tag | What |
 |---|---|---|
-| M6-0 | [Fable] | Design session: solver (tear selection, Wegstein and Broyden details, convergence tests, Adjust and Set, back-solving) and each unit's equations and degrees of freedom |
+| M6-0 | [Opus] | Design session: solver (tear selection, Wegstein and Broyden details, convergence tests, Adjust and Set, back-solving) and each unit's equations and degrees of freedom |
 | M6-1 | [Opus] | `api::contract` serde types from the schema and OpenAPI file; fixtures round-trip |
 | M6-2 | [Opus] | Streams, mixer, splitter, component splitter, valve, heater, cooler |
 | M6-3 | [Opus] | Separators (2- and 3-phase), tank |
 | M6-4 | [Opus] | Pump, compressor, expander (isentropic and polytropic; curves) |
 | M6-5 | [Opus] | Heat exchanger (simple, then rated) |
 | M6-6 | [Opus] | Pipe segment (Beggs-Brill first), orifice |
-| M6-7 | [Fable] | Sequential-modular solver with recycles (Wegstein, Broyden), Adjust, Set |
+| M6-6B | [Opus] (owner, D110) | Black-oil property package for pipe, well and production work: Rs, Bo, Pb, oil compressibility (Standing; Vasquez-Beggs; Glaso; Al-Marhoun), dead and live oil viscosity (Beggs-Robinson, Chew-Connally), gas Z (Hall-Yarborough or Dranchuk-Abou-Kassem) and viscosity (Lee-Gonzalez-Eakin), water properties. Not a `ThermoModel` (no fugacities): a separate package used by the pipe segment, with its own validity ranges and warnings |
+| M6-7 | [Opus] | Sequential-modular solver with recycles (Wegstein, Broyden), Adjust, Set |
 | M6-8 | [Opus] | Flowstead benchmarks 01 to 10, 16 to 19 through `api.solve`; comparison report |
 
 ## Milestone 7: WebAssembly, HTTP service, performance
@@ -456,7 +472,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M7-1 | [Opus] | `fs-wasm` build, JS wrapper with instance recovery, size budget |
 | M7-2 | [Opus] | `fs-service` with the routes of `shared/openapi.yaml` |
 | M7-3 | [Opus] | 50-stream gas plant benchmark; profile; warm starts |
-| M7-4 | [Fable] | Performance work that touches flash convergence paths (stability skipping, direct state-function flashes) |
+| M7-4 | [Opus] | Performance work that touches flash convergence paths (stability skipping, direct state-function flashes) |
 
 ## Milestone 8 and later
 

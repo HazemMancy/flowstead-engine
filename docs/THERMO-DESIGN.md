@@ -1387,7 +1387,7 @@ For random compositions (2 to 12 components drawn from the database), `T` in 100
 
 GERG-2008, IAPWS-95 and IF-97 (IF-97 is milestone 4, task M4-6; IAPWS-95 milestone 8), activity models, CPA, electrolytes, solids other than hydrates, and the full
 detail of three-phase, hydrate and UV algorithms. Each gets its own design section, written in a session tagged
-[Fable] in `docs/STATUS.md`, before it is implemented.
+[Opus] in `docs/STATUS.md` (D110; was [Fable]), before it is implemented.
 
 ---
 
