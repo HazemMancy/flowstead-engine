@@ -3573,3 +3573,51 @@ Task M4-10 (D108 item 1). The owner's three rulings, asked before any change (20
   - `water_dew_p` (M4-3) finds no dew pressure for methane with 0.1 % water at 300 K (search to 1e8 Pa); the VF 1
     flash gives one. The test uses 1 % water. Not changed here (M4-3 code).
   - D11 among several free-water VF solutions: only the crossing nearest the rigorous solution is found (above).
+
+## D115. Water dew pressure: no miss, but a content minimum and two dew pressures; the free-water VF flash's false dew point (owner's rulings, 2026-11-18; built by [Opus])
+
+Follows D114's two "For the owner" items.
+- **Root cause (D114 item 1 was a false lead):** for methane with 0.1 % water at 300 K, PR, the saturated water
+  content of the dry gas has a minimum of 1.1038e-3 near 9.2 MPa (1.236e-3 at 5 MPa, 1.292e-3 at 15 MPa). It never
+  reaches 1e-3, so **no water dew pressure exists**, and `water_dew_p` was right to refuse. The free-water T-VF
+  flash's 15.4 MPa was false: there the single methane phase's label flips from vapour to liquid (the phase
+  identification parameter), and the M4-10 VF 0 / 1 boundary search took that flip for a dew point.
+- **Owner's rulings (2026-11-18):**
+  1. A VF boundary, or a VF jump, is accepted only where the phases change. A label-only flip gives
+     `SpecNotReachable` with the reason. Regression: 0.1 % at 300 K refused by both; the comparison at 0.1 % moved
+     to 290 K.
+  2. Two dew pressures exist just above the minimum (free water only between them). **The lowest is primary**
+     (met on compression from low P, as D11's lowest-pressure rule); the others are listed with a note.
+  3. Contract: **note only**. `WaterDewResult::others` in the engine; the flowsheet contract's shape is unchanged,
+     and the note naming the other pressure goes in `dewPressure.notes`.
+  4. Every free-water VF result carries the note "free-water mode: other states with this vapour fraction are not
+     searched" (`FREE_WATER_VF_OTHERS_NOTE`; wording confirmed).
+- **As built:**
+  - `water_dew_p`: the solve from the Raoult estimate as before, then a scan of ln P over the search range (step
+    0.2) for every dry / wet change of the flash, each solved by the same confirmed solver within its interval.
+    The roots are merged (1e-6 in ln P) and sorted, the lowest primary. With none, the reason gives the smallest
+    saturated content seen on the grid and where. Pairs closer than one grid step can be missed (the Raoult solve
+    still runs). Frost pressures are not scanned.
+  - The free-water VF flashes: two states either side of a boundary or jump are different phases only when the
+    number of phases changes, free water appears or goes, or a paired EOS phase's Z changes by more than 1e-3
+    relative (`Z_JUMP`; the two sides are within 2e-6 K or 2e-9 in ln P).
+  - `water_dew_t`: no change. The saturated content rises with T at fixed P, so there is one root. The sweep finds
+    no state where the VF flash solves and `water_dew_t` misses.
+- **Results:** 0.12 % water at 300 K, dew pressures 5.394433e6 and 1.288353e7 Pa (free water), 5.393669e6 and
+  1.288655e7 Pa (rigorous); the free-water VF 1 flash gives the lower within 1e-6.
+- **Tests:**
+  - `crates/flash/tests/free_water_energy.rs`: `vapour_fraction_one_is_water_dew_point` (0.1 %; 5 MPa and 290 K
+    agree, 300 K refused by both, both modes); `two_water_dew_pressures` (both modes, wet only between);
+    `sweep_vf_against_water_dew`; the new note in `vapour_fraction_interior`.
+  - Sweep (methane, 0.01 % to 2 % water, 270 to 350 K and 0.1 to 30 MPa, free water): 28 states agree (1e-6), 14
+    have no dew point in either, 12 are found by the water dew point module only. The VF flash fails those 12 in
+    two ways, both explained (the test allows only these):
+    - The free-water PT flash's successive substitution does not converge just inside the dew point, e.g. 290 K,
+      192585.41 Pa, 1 % water (5e-5 above the dew pressure). An M4-2 defect, left for a follow-up.
+    - At 30 MPa the dense single phase at the dew point is labelled liquid, so the VF 1 search does not count it
+      as vapour (`SpecNotReachable`). The rigorous saturation flashes report such a bulk phase as vapour (D73).
+      Whether the free-water VF 1 flash should do the same is a modelling choice for the owner.
+- **Determinism hash:** unchanged (04ddacffe9c0ec8e). No validation case uses `water_dew_p` or the free-water VF
+  flashes.
+- **For the owner:** (1) the free-water PT flash's non-convergence above (follow-up); (2) the VF 1 dense-phase dew
+  point (label liquid): count it as vapour, as the rigorous flashes do, or refuse as now.

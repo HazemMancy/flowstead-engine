@@ -56,6 +56,8 @@ const AQUEOUS: f64 = 0.5;
 /// Distance of the stable-side check flash from a solution: K, and in ln P or ln y.
 const STABLE_DT: f64 = 1e-3;
 const STABLE_DLN: f64 = 1e-4;
+/// Grid step in ln P of the scan for every water dew pressure (owner's ruling D115).
+const SCAN_DLN: f64 = 0.2;
 /// Intervals of Simpson's rule for the Poynting integral of v_ice (v_ice changes by 0.2 % up to 20 MPa).
 const SIMPSON: usize = 40;
 
@@ -119,6 +121,10 @@ pub struct WaterDew {
 pub struct WaterDewResult {
     pub dew: WaterDew,
     pub frost: Option<WaterDew>,
+    /// Other water dew points at the same specification (water dew pressure only: the saturated content can pass
+    /// through a minimum with pressure, so free water exists only between two dew pressures). `dew` is the lowest
+    /// pressure (owner's ruling, D115); these follow by increasing pressure.
+    pub others: Vec<WaterDew>,
 }
 
 /// A named standard reference condition for a gas volume (D95: every output names its reference).
@@ -588,6 +594,60 @@ impl Ctx<'_> {
         p.is_finite().then_some(p)
     }
 
+    /// Owner's ruling D115: the intervals of ln P (within `range`) at temperature `t` where the flash changes
+    /// between dry (no aqueous phase) and wet, on a grid of [`SCAN_DLN`] in ln P: `(lo, hi, rising)`, `rising` when
+    /// the state is wet below and dry above (the residual rises with ln P). A flash that fails is left out; a free-
+    /// water refusal where pure liquid water cannot exist counts as dry. Pairs closer than one grid step can be
+    /// missed (the solve from the Raoult estimate still runs).
+    fn wet_intervals(&self, t: f64, z: &[f64], (lo, hi): (f64, f64)) -> Vec<(f64, f64, bool)> {
+        let n = ((hi - lo) / SCAN_DLN).ceil().max(1.0) as usize;
+        let mut prev: Option<(f64, bool)> = None;
+        let mut out = Vec::new();
+        for k in 0..=n {
+            let lp = (lo + (hi - lo) * k as f64 / n as f64).min(hi);
+            let wet = match self.flash(t, math::exp(lp), z) {
+                Ok(fl) => self.aqueous(&fl) > 0.0,
+                Err(FlashError::Refused { .. }) if self.handling == WaterHandling::FreeWater => false,
+                Err(_) => continue,
+            };
+            if let Some((lq, was_wet)) = prev
+                && was_wet != wet
+            {
+                out.push((lq, lp, was_wet));
+            }
+            prev = Some((lp, wet));
+        }
+        out
+    }
+
+    /// The reason when no water dew pressure exists at `t`: the smallest saturated water content of the dry gas on
+    /// the scan grid, against the feed's water mole fraction `y`.
+    fn no_dew_pressure_reason(&self, t: f64, z: &[f64], y: f64) -> String {
+        let (lo, hi) = (math::ln(self.opts.p_min), math::ln(self.opts.p_max));
+        let n = ((hi - lo) / SCAN_DLN).ceil().max(1.0) as usize;
+        let mut min: Option<(f64, f64)> = None;
+        for k in 0..=n {
+            let p = math::exp((lo + (hi - lo) * k as f64 / n as f64).min(hi));
+            if let Ok(c) = water_content(self.pkg, t, p, z, self.handling, self.opts)
+                && min.is_none_or(|(m, _)| c.liquid.y < m)
+            {
+                min = Some((c.liquid.y, p));
+            }
+        }
+        match min {
+            Some((m, p)) => format!(
+                "no water dew pressure at {t} K between {:e} and {:e} Pa: the saturated water content of the dry gas \
+                 is at least {m:.6e} (smallest near {p:.3e} Pa), above the feed's water mole fraction {y:.6e}",
+                self.opts.p_min, self.opts.p_max
+            ),
+            None => format!(
+                "no water dew pressure at {t} K between {:e} and {:e} Pa: no aqueous phase forms at any pressure \
+                 scanned",
+                self.opts.p_min, self.opts.p_max
+            ),
+        }
+    }
+
     fn tsat(&self, p: f64) -> Option<f64> {
         let vp = self.pkg.set.get(self.w)?.vapour_pressure.as_ref()?;
         let t = vp.value.tsat(p);
@@ -758,7 +818,11 @@ pub fn water_dew_t(
     } else {
         None
     };
-    Ok(WaterDewResult { dew, frost })
+    Ok(WaterDewResult {
+        dew,
+        frost,
+        others: Vec::new(),
+    })
 }
 
 /// The frost point if found and below 0 C; otherwise a note on the dew point saying why there is none.
@@ -809,7 +873,72 @@ pub fn water_dew_p(
         )
         .map(|(lp, n)| (math::exp(lp), n))
     };
-    let (p, notes) = solve(DewBasis::Liquid, "water dew pressure")?;
+    // D115: the solve from the Raoult estimate, then a scan of ln P for every dew pressure; the lowest is primary.
+    let first = solve(DewBasis::Liquid, "water dew pressure");
+    let mut roots: Vec<(f64, Vec<String>)> = Vec::new();
+    for (lo, hi, rising) in c.wet_intervals(t, z, range) {
+        let x0 = if rising { hi } else { lo };
+        let r = c.solve(
+            DewBasis::Liquid,
+            state,
+            x0,
+            0.25 * (hi - lo),
+            (lo, hi),
+            rising,
+            opts.ln_tol,
+            STABLE_DLN,
+            "water dew pressure",
+        );
+        if let Ok((lp, n)) = r {
+            roots.push((math::exp(lp), n));
+        }
+    }
+    let first_err = match first {
+        Ok((p, n)) => {
+            if !roots.iter().any(|(q, _)| (math::ln(*q) - math::ln(p)).abs() < 1e-6) {
+                roots.push((p, n));
+            }
+            None
+        }
+        Err(e) => Some(e),
+    };
+    roots.sort_by(|a, b| a.0.total_cmp(&b.0));
+    if roots.is_empty() {
+        return Err(match first_err {
+            Some(FlashError::SpecNotReachable { spec, value, .. }) => FlashError::SpecNotReachable {
+                spec,
+                value,
+                reason: c.no_dew_pressure_reason(t, z, y),
+            },
+            Some(e) => e,
+            None => FlashError::NotConverged {
+                what: "water dew pressure",
+                iterations: 0,
+            },
+        });
+    }
+    let mut roots = roots.into_iter();
+    let Some((p, mut notes)) = roots.next() else {
+        return Err(FlashError::NotConverged {
+            what: "water dew pressure",
+            iterations: 0,
+        });
+    };
+    let others: Vec<WaterDew> = roots
+        .map(|(q, n)| WaterDew {
+            basis: DewBasis::Liquid,
+            t,
+            p: q,
+            notes: n,
+        })
+        .collect();
+    for o in &others {
+        notes.push(format!(
+            "another water dew pressure at {t} K: {:.6e} Pa; free water exists only between consecutive dew \
+             pressures; the lowest is primary (owner's ruling D115)",
+            o.p
+        ));
+    }
     let mut dew = WaterDew {
         basis: DewBasis::Liquid,
         t,
@@ -822,7 +951,7 @@ pub fn water_dew_p(
     } else {
         None
     };
-    Ok(WaterDewResult { dew, frost })
+    Ok(WaterDewResult { dew, frost, others })
 }
 
 /// The saturated water content at `(t, p)` of a gas of dry composition `dry` (its water entry is ignored), D95:

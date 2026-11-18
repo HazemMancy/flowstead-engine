@@ -1209,6 +1209,8 @@ aqueous phase first appears from the vapour, or from vapour plus hydrocarbon liq
   - A first liquid that is not aqueous (a methanol-rich one, say) is refused.
   - B2 is searched up to 273.16 K.
   - Content is per standard volume of the wet gas.
+  - D115: `water_dew_p` also scans ln P (step 0.2) for every dew pressure. The saturated content can have a
+    minimum with P, so there can be none or two; the lowest is primary, the others are in `others` with a note.
 - **Owner's rulings (D112):**
   - Ice is on the EOS liquid's basis: `f_ice = A f_ice,IAPWS`, with A constant so that ice equals the EOS liquid at
     273.16 K, 611.657 Pa; the IAPWS shape is kept below.

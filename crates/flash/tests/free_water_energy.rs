@@ -12,10 +12,10 @@
 
 use fs_components::{ComponentSet, Database};
 use fs_flash::{
-    EnergyFlashOptions, EnergyRoute, EnergySpec, FREE_WATER_NOTE, FREE_WATER_VF_NOTE, FlashError, FlashOptions,
-    NO_WATER_NOTE, PtFlash, SOUR_WARNING, WaterDewOptions, WaterHandling, flash_energy_of, flash_p_vf_free_water,
-    flash_ph, flash_ph_water, flash_ps_water, flash_pt, flash_pt_water, flash_t_vf_free_water, pure_saturation,
-    water_dew_p, water_dew_t,
+    EnergyFlashOptions, EnergyRoute, EnergySpec, FREE_WATER_NOTE, FREE_WATER_VF_NOTE, FREE_WATER_VF_OTHERS_NOTE,
+    FlashError, FlashOptions, NO_WATER_NOTE, PtFlash, SOUR_WARNING, WaterDewOptions, WaterHandling, flash_energy_of,
+    flash_p_vf_free_water, flash_ph, flash_ph_water, flash_ps_water, flash_pt, flash_pt_water, flash_t_vf_free_water,
+    pure_saturation, water_dew_p, water_dew_t,
 };
 use fs_thermo::ideal::Basis;
 use fs_thermo::{CubicEos, CubicPackage, EosFamily};
@@ -200,6 +200,7 @@ fn vapour_fraction_interior() {
         let r = flash_p_vf_free_water(&pkg, 2.0e6, vf, &z, &FlashOptions::default()).unwrap();
         assert!((r.beta - vf).abs() < 1e-9, "{vf} {}", r.beta);
         assert!(r.notes.iter().any(|n| n == FREE_WATER_VF_NOTE));
+        assert!(r.notes.iter().any(|n| n == FREE_WATER_VF_OTHERS_NOTE));
         let back = flash_pt_water(&pkg, r.t, 2.0e6, &z, &FlashOptions::default(), FW).unwrap();
         assert!((back.beta - vf).abs() < 1e-8);
         let s = flash_t_vf_free_water(&pkg, 313.15, vf, &z, &FlashOptions::default()).unwrap();
@@ -210,20 +211,122 @@ fn vapour_fraction_interior() {
 }
 
 /// VF 1 for a gas whose dew point is its water dew point (methane with 0.1 % water): the free-water dew point of
-/// the water dew point module (M4-3), within 1e-6 K at fixed P; at fixed T (1 % water), 1e-6 relative.
+/// the water dew point module (M4-3), within 1e-6 K at fixed P and 1e-6 relative at fixed T (290 K).
+/// D115: at 300 K the saturated water content of methane has a minimum (about 1.10e-3 near 9 MPa) above 0.1 %, so
+/// no dew pressure exists: both refuse, and the VF flash names the label-only change it met (no false dew point).
 #[test]
 fn vapour_fraction_one_is_water_dew_point() {
     let pkg = package(&["Methane", "Water"]);
     let z = [0.999, 0.001];
+    let wo = WaterDewOptions::default();
     let r = flash_p_vf_free_water(&pkg, 5.0e6, 1.0, &z, &FlashOptions::default()).unwrap();
     assert_eq!(r.phases.len(), 1);
-    let d = water_dew_t(&pkg, 5.0e6, &z, FW, &WaterDewOptions::default()).unwrap();
+    let d = water_dew_t(&pkg, 5.0e6, &z, FW, &wo).unwrap();
     assert!((r.t - d.dew.t).abs() < 1e-6, "{} {}", r.t, d.dew.t);
-    let z = [0.99, 0.01];
-    let r = flash_t_vf_free_water(&pkg, 300.0, 1.0, &z, &FlashOptions::default()).unwrap();
-    println!("T-VF 1 at 300 K: {} Pa", r.p);
-    let d = water_dew_p(&pkg, 300.0, &z, FW, &WaterDewOptions::default()).unwrap();
+    let r = flash_t_vf_free_water(&pkg, 290.0, 1.0, &z, &FlashOptions::default()).unwrap();
+    let d = water_dew_p(&pkg, 290.0, &z, FW, &wo).unwrap();
     assert!((r.p / d.dew.p - 1.0).abs() < 1e-6, "{} {}", r.p, d.dew.p);
+    let Err(FlashError::SpecNotReachable { reason, .. }) =
+        flash_t_vf_free_water(&pkg, 300.0, 1.0, &z, &FlashOptions::default())
+    else {
+        panic!("a dew pressure at 300 K")
+    };
+    assert!(reason.contains("only the phase label changes"), "{reason}");
+    for h in [FW, WaterHandling::Rigorous] {
+        let Err(FlashError::SpecNotReachable { reason, .. }) = water_dew_p(&pkg, 300.0, &z, h, &wo) else {
+            panic!("a dew pressure at 300 K ({h:?})")
+        };
+        assert!(
+            reason.contains("saturated water content of the dry gas is at least"),
+            "{reason}"
+        );
+    }
+}
+
+/// D115: just above the content minimum (0.12 % water, 300 K) two dew pressures exist, free water only between
+/// them. Both modes find both; the lower is primary, the other in `others`, with the note; the free-water VF 1
+/// flash gives the primary within 1e-6; the flash is wet between them and dry outside.
+#[test]
+fn two_water_dew_pressures() {
+    let pkg = package(&["Methane", "Water"]);
+    let z = [0.9988, 0.0012];
+    let fo = FlashOptions::default();
+    for h in [FW, WaterHandling::Rigorous] {
+        let d = water_dew_p(&pkg, 300.0, &z, h, &WaterDewOptions::default()).unwrap();
+        assert_eq!(d.others.len(), 1, "{h:?}");
+        let (p1, p2) = (d.dew.p, d.others[0].p);
+        assert!(p1 < p2);
+        assert!(
+            d.dew.notes.iter().any(|n| n.contains("another water dew pressure")),
+            "{:?}",
+            d.dew.notes
+        );
+        let wet = |p: f64| flash_pt_water(&pkg, 300.0, p, &z, &fo, h).unwrap().phases.len() > 1;
+        assert!(
+            !wet(0.99 * p1) && wet(1.01 * p1) && wet(0.99 * p2) && !wet(1.01 * p2),
+            "{h:?} {p1} {p2}"
+        );
+        if h == FW {
+            let v = flash_t_vf_free_water(&pkg, 300.0, 1.0, &z, &fo).unwrap();
+            assert!((v.p / p1 - 1.0).abs() < 1e-6, "{} {p1}", v.p);
+        }
+        println!("{h:?}: dew pressures {p1:.6e}, {p2:.6e} Pa");
+    }
+}
+
+/// D115 sweep, methane with 0.01 % to 2 % water, 270 to 350 K (dew pressure) and 0.1 to 30 MPa (dew temperature),
+/// free-water mode. Every state the VF 1 flash solves is found by `water_dew_p` / `water_dew_t` (the primary, within
+/// 1e-6 relative / 1e-6 K). Where the water dew point module finds a state and the VF flash does not, the VF
+/// flash's error is one of two explained kinds: the free-water PT flash's successive substitution failing near the
+/// dew point (e.g. 290 K, 192585.41 Pa, 1 % water: an M4-2 defect, a follow-up), or a dense single phase labelled
+/// liquid at the dew point (30 MPa), which the VF 1 boundary does not count as vapour.
+#[test]
+fn sweep_vf_against_water_dew() {
+    let pkg = package(&["Methane", "Water"]);
+    let fo = FlashOptions::default();
+    let wo = WaterDewOptions::default();
+    let explained = |e: &FlashError| match e {
+        FlashError::NotConverged { what, .. } => what.contains("successive substitution"),
+        FlashError::SpecNotReachable { .. } => true,
+        _ => false,
+    };
+    let (mut agree, mut both_none, mut vf_missing) = (0, 0, 0);
+    for y in [1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 2e-2] {
+        let z = [1.0 - y, y];
+        for t in [270.0, 290.0, 310.0, 330.0, 350.0] {
+            let a = flash_t_vf_free_water(&pkg, t, 1.0, &z, &fo);
+            let b = water_dew_p(&pkg, t, &z, FW, &wo);
+            match (a, b) {
+                (Ok(v), Ok(d)) => {
+                    assert!((v.p / d.dew.p - 1.0).abs() < 1e-6, "y {y} t {t}: {} {}", v.p, d.dew.p);
+                    agree += 1;
+                }
+                (Ok(v), Err(e)) => panic!("y {y} t {t}: VF flash {} Pa, water_dew_p {e}", v.p),
+                (Err(_), Err(_)) => both_none += 1,
+                (Err(e), Ok(_)) => {
+                    assert!(explained(&e), "y {y} t {t}: {e:?}");
+                    vf_missing += 1;
+                }
+            }
+        }
+        for p in [1e5, 1e6, 1e7, 3e7] {
+            let a = flash_p_vf_free_water(&pkg, p, 1.0, &z, &fo);
+            let b = water_dew_t(&pkg, p, &z, FW, &wo);
+            match (a, b) {
+                (Ok(v), Ok(d)) => {
+                    assert!((v.t - d.dew.t).abs() < 1e-6, "y {y} p {p}: {} {}", v.t, d.dew.t);
+                    agree += 1;
+                }
+                (Ok(v), Err(e)) => panic!("y {y} p {p}: VF flash {} K, water_dew_t {e}", v.t),
+                (Err(_), Err(_)) => both_none += 1,
+                (Err(e), Ok(_)) => {
+                    assert!(explained(&e), "y {y} p {p}: {e:?}");
+                    vf_missing += 1;
+                }
+            }
+        }
+    }
+    println!("sweep: {agree} agree, {both_none} with no dew point in either, {vf_missing} found by water_dew only");
 }
 
 /// The refusals carry through; the sour warning carries through; a feed without water is the rigorous result with
