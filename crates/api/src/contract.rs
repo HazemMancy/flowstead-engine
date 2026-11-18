@@ -169,8 +169,9 @@ pub struct ObjectResult {
     #[serde(default)]
     pub properties: BTreeMap<String, f64>,
     /// Material streams only: "overall", "vapour", "liquid1", "liquid2", "liquid3"; absent phases omitted. liquid2 is
-    /// the aqueous liquid (D91); with three liquids, liquid1 and liquid3 are the other two by density, the lighter
-    /// liquid1 (D101).
+    /// the aqueous liquid, always (D91, D108): the free-water phase, or a liquid above 0.5 water, with any number of
+    /// liquids; liquid1 the hydrocarbon-rich liquid, absent when there is none; with three liquids, liquid1 and liquid3
+    /// are the other two by density, the lighter liquid1 (D101).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phases: Option<BTreeMap<String, PhaseResult>>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

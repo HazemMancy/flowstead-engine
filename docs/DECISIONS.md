@@ -3241,3 +3241,29 @@ current coefficients already match HYSYS's P_sat within 1.8e-5 over 25 to 300 C.
   engine's liquid T dependence larger than 0.01.
 - **V046 passes:** all 534 checks; span 0.0032 (liquid, 43 points) and 0.0011 (vapour, 489 points).
 - **Hash unchanged** (3782a5f5054f315b): only check tolerances changed, and the hash covers outputs only.
+
+## D108. Owner's rulings on D105's two points: non-PT streams warned by name; an aqueous phase is always liquid2 (amends D91, D101) (owner's rulings, 2026-11-18; built by [Opus])
+
+1. **Non-PT streams in free-water mode: confirmed.** They use the rigorous flash with a warning that names the object
+   and its flash: "free-water mode applies to PT flash only; <id> (<flash>) used the rigorous flash". The flash is PH,
+   PS, P-VF or T-VF for a feed stream, and PH for a valve outlet. New task M4-10, after M4-3: free water for PH / PS /
+   VF flashes by an outer T loop on `flash_pt_water`.
+2. **An aqueous phase is always `liquid2`, in both modes** (overrules D105's point 2; amends D91 and D101):
+   - free-water mode: the free-water phase, always;
+   - rigorous: the liquid with the most water, when its water mole fraction is above 0.5 (D91's test). This holds
+     for any number of liquids, one included.
+   - With two or three liquids and none above 0.5, D91 and D101 stand: liquid2 is the densest liquid.
+   - `liquid1` is the hydrocarbon-rich liquid, absent when there is none. With three liquids, `liquid1` and `liquid3`
+     are the other two by density (D101).
+- **What moved** (built by [Opus]; determinism hash unchanged, because it covers numbers, not phase keys):
+  - a gas with an aqueous liquid and no hydrocarbon liquid: `vapour` + `liquid2` (was `vapour` + `liquid1`);
+  - a single-phase liquid above 0.5 water: `liquid2` (was `liquid1`).
+  - Benchmark 02 (pure water at 1 atm, PR in place of IAPWS-IF97): the bubble stream is now `liquid2`. Its five
+    recorded `objects.bubble.phases.liquid1.*` checks (from the old engine) now find no value, so 17 of 32 are
+    within tolerance, not 20. That count is printed, not asserted.
+  - No validation case, benchmark assertion or V-case number moved.
+- **Tests:** `crates/api/tests/free_water.rs`:
+  - gas / water, rigorous and free water, gives `liquid2`, `overall`, `vapour`;
+  - the valve-outlet warning;
+  - the new warning text.
+  - Benchmark 02's phase-key assertion is now `liquid2`.
