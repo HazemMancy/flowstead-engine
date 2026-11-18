@@ -203,6 +203,15 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 - **Received:** (a) the drop is between 277.10 and 277.11 C; sqrt(Tr) = 0.922 fits. (b) 274.723739862518 C, VF 0:
   the lower state, as D71's primary.
 
+### R14. Pure water at 10 kPa, 25 to 290 C: ideal gas against departure (received 2026-11-18, D106)
+
+- **Asked (owner, 2026-11-18):** to split V045's offset of about -0.6 kJ/kgmole into ideal-gas and departure parts,
+  the molar enthalpy of pure water at 10 kPa, where the vapour's departure is small. HYSYS-parity PR, as R12; 25 to
+  290 C in 0.01 K steps.
+- **Received:** `validation/hysys/2026-11-18-R14/raw/pure_water_10kpa.csv`, 26501 cases (pressure 10 kPa from the
+  owner, not in the file). 319 are -32767 (empty) and are dropped, leaving 26182. HYSYS changes phase between 46.00 C
+  (liquid) and 46.01 C (vapour). Case V046.
+
 ### R13. Water dew point, saturated water content and hydrate temperature (received 2026-11-16, D102)
 
 - **Why:** parity cases for the water dew point (THERMO-DESIGN 9, W1), the water content and the hydrate model (H1).
@@ -227,6 +236,7 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 
 | Date | What | Recorded in |
 |---|---|---|
+| 2026-11-18 | R14 (water at 10 kPa, 25 to 290 C, 0.01 K; 26182 usable points) | DECISIONS D106, VALIDATION 8.16, case V046, `validation/hysys/2026-11-18-R14/` |
 | 2026-11-18 | R12b (water at 20 MPa, 275 to 285 C, 0.1 K) and R12c ((a) 277 to 278 C, 0.01 K; (b) PH inside the jump) | DECISIONS D104, VALIDATION 8.15, case V045, `validation/hysys/2026-11-18-R12b-R12c/` |
 | 2026-11-16 | R12 (water at 20 MPa: 6 enthalpies, PH) and R13 (24 water dew T, 24 saturated water fractions, 8 hydrate T) | DECISIONS D102, VALIDATION 8.14, `validation/hysys/2026-11-16-R12-R13/` |
 | 2026-11-13 | Methane vapour and liquid water at 25 C, 101.3 kPa: H, S | VALIDATION 8.1, case V006 (b) |

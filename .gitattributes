@@ -3,3 +3,4 @@
 # HYSYS raw readouts are stored byte for byte, as received (D25): no line-ending conversion.
 validation/hysys/2026-11-16-R12-R13/raw/** -text
 validation/hysys/2026-11-18-R12b-R12c/raw/** -text
+validation/hysys/2026-11-18-R14/raw/** -text

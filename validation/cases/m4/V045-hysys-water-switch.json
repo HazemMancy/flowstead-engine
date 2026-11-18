@@ -1001,6 +1001,202 @@
         "p": 20000000.0,
         "phase": "liquid"
       }
+    ],
+    "hysysH": [
+      -265845.42,
+      -265351.89,
+      -265052.088,
+      -265042.045,
+      -265031.999,
+      -265021.949,
+      -265011.897,
+      -265001.84,
+      -264991.781,
+      -264981.718,
+      -264971.652,
+      -264961.583,
+      -264951.511,
+      -264941.435,
+      -264931.355,
+      -264921.273,
+      -264911.187,
+      -264901.098,
+      -264891.005,
+      -264880.909,
+      -264870.81,
+      -264860.707,
+      -264850.601,
+      -264849.591,
+      -264848.58,
+      -264847.569,
+      -264846.558,
+      -264845.547,
+      -264844.536,
+      -264843.525,
+      -264842.514,
+      -264841.503,
+      -264840.492,
+      -265327.697,
+      -265326.628,
+      -265325.559,
+      -265324.49,
+      -265323.421,
+      -265322.352,
+      -265321.282,
+      -265320.213,
+      -265319.144,
+      -265318.075,
+      -265317.005,
+      -265315.936,
+      -265314.867,
+      -265313.797,
+      -265312.728,
+      -265311.658,
+      -265310.589,
+      -265309.519,
+      -265308.449,
+      -265307.38,
+      -265306.31,
+      -265305.24,
+      -265304.17,
+      -265303.101,
+      -265302.031,
+      -265300.961,
+      -265299.891,
+      -265298.821,
+      -265297.751,
+      -265296.681,
+      -265295.611,
+      -265294.541,
+      -265293.47,
+      -265292.4,
+      -265291.33,
+      -265290.26,
+      -265289.189,
+      -265288.119,
+      -265287.048,
+      -265285.978,
+      -265284.908,
+      -265283.837,
+      -265282.766,
+      -265281.696,
+      -265280.625,
+      -265279.555,
+      -265278.484,
+      -265277.413,
+      -265276.342,
+      -265275.271,
+      -265274.201,
+      -265273.13,
+      -265272.059,
+      -265270.988,
+      -265269.917,
+      -265268.846,
+      -265267.775,
+      -265266.703,
+      -265265.632,
+      -265264.561,
+      -265263.49,
+      -265262.418,
+      -265261.347,
+      -265260.276,
+      -265259.204,
+      -265258.133,
+      -265257.061,
+      -265255.99,
+      -265254.918,
+      -265253.847,
+      -265252.775,
+      -265251.703,
+      -265250.632,
+      -265249.56,
+      -265248.488,
+      -265247.416,
+      -265246.344,
+      -265245.272,
+      -265244.2,
+      -265243.128,
+      -265242.056,
+      -265240.984,
+      -265239.912,
+      -265238.84,
+      -265237.768,
+      -265236.696,
+      -265235.623,
+      -265234.551,
+      -265233.479,
+      -265232.406,
+      -265221.68,
+      -265210.95,
+      -265200.217,
+      -265189.479,
+      -265178.737,
+      -265167.992,
+      -265157.242,
+      -265146.489,
+      -265135.731,
+      -265124.97,
+      -265114.204,
+      -265103.435,
+      -265092.662,
+      -265081.884,
+      -265071.103,
+      -265060.318,
+      -265049.528,
+      -265038.735,
+      -265027.938,
+      -265017.136,
+      -265006.331,
+      -264995.521,
+      -264984.708,
+      -264973.89,
+      -264963.068,
+      -264952.242,
+      -264941.412,
+      -264930.578,
+      -264919.74,
+      -264908.898,
+      -264898.052,
+      -264887.201,
+      -264876.347,
+      -264865.488,
+      -264854.625,
+      -264843.758,
+      -264832.887,
+      -264822.011,
+      -264811.131,
+      -264800.248,
+      -264789.36,
+      -264778.467,
+      -264767.571,
+      -264756.67,
+      -264745.765,
+      -264734.856,
+      -264723.943,
+      -264713.025,
+      -264702.103,
+      -264691.177,
+      -264680.247,
+      -264669.312,
+      -264658.373,
+      -264647.429,
+      -264636.482,
+      -264625.53,
+      -264614.573,
+      -264603.613,
+      -264592.648,
+      -264581.678,
+      -264570.704,
+      -264559.726,
+      -264548.744,
+      -264537.757,
+      -264526.765,
+      -264515.77,
+      -264504.77,
+      -264493.765,
+      -264482.756,
+      -264471.742,
+      -264250.53
     ]
   },
   "checks": [
@@ -1011,9 +1207,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12 (R12-R13-readout.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[1]",
@@ -1022,9 +1218,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12 (R12-R13-readout.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[2]",
@@ -1033,9 +1229,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[3]",
@@ -1044,9 +1240,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[4]",
@@ -1055,9 +1251,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[5]",
@@ -1066,9 +1262,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[6]",
@@ -1077,9 +1273,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[7]",
@@ -1088,9 +1284,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[8]",
@@ -1099,9 +1295,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[9]",
@@ -1110,9 +1306,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[10]",
@@ -1121,9 +1317,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[11]",
@@ -1132,9 +1328,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[12]",
@@ -1143,9 +1339,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[13]",
@@ -1154,9 +1350,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[14]",
@@ -1165,9 +1361,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[15]",
@@ -1176,9 +1372,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[16]",
@@ -1187,9 +1383,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[17]",
@@ -1198,9 +1394,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[18]",
@@ -1209,9 +1405,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[19]",
@@ -1220,9 +1416,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[20]",
@@ -1231,9 +1427,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[21]",
@@ -1242,9 +1438,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[22]",
@@ -1253,9 +1449,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[23]",
@@ -1264,9 +1460,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[24]",
@@ -1275,9 +1471,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[25]",
@@ -1286,9 +1482,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[26]",
@@ -1297,9 +1493,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[27]",
@@ -1308,9 +1504,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[28]",
@@ -1319,9 +1515,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[29]",
@@ -1330,9 +1526,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[30]",
@@ -1341,9 +1537,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[31]",
@@ -1352,9 +1548,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[32]",
@@ -1363,9 +1559,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[33]",
@@ -1374,9 +1570,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[34]",
@@ -1385,9 +1581,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[35]",
@@ -1396,9 +1592,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[36]",
@@ -1407,9 +1603,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[37]",
@@ -1418,9 +1614,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[38]",
@@ -1429,9 +1625,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[39]",
@@ -1440,9 +1636,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[40]",
@@ -1451,9 +1647,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[41]",
@@ -1462,9 +1658,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[42]",
@@ -1473,9 +1669,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[43]",
@@ -1484,9 +1680,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[44]",
@@ -1495,9 +1691,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[45]",
@@ -1506,9 +1702,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[46]",
@@ -1517,9 +1713,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[47]",
@@ -1528,9 +1724,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[48]",
@@ -1539,9 +1735,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[49]",
@@ -1550,9 +1746,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[50]",
@@ -1561,9 +1757,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[51]",
@@ -1572,9 +1768,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[52]",
@@ -1583,9 +1779,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[53]",
@@ -1594,9 +1790,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[54]",
@@ -1605,9 +1801,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[55]",
@@ -1616,9 +1812,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[56]",
@@ -1627,9 +1823,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[57]",
@@ -1638,9 +1834,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[58]",
@@ -1649,9 +1845,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[59]",
@@ -1660,9 +1856,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[60]",
@@ -1671,9 +1867,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[61]",
@@ -1682,9 +1878,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[62]",
@@ -1693,9 +1889,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[63]",
@@ -1704,9 +1900,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[64]",
@@ -1715,9 +1911,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[65]",
@@ -1726,9 +1922,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[66]",
@@ -1737,9 +1933,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[67]",
@@ -1748,9 +1944,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[68]",
@@ -1759,9 +1955,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[69]",
@@ -1770,9 +1966,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[70]",
@@ -1781,9 +1977,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[71]",
@@ -1792,9 +1988,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[72]",
@@ -1803,9 +1999,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[73]",
@@ -1814,9 +2010,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[74]",
@@ -1825,9 +2021,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[75]",
@@ -1836,9 +2032,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[76]",
@@ -1847,9 +2043,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[77]",
@@ -1858,9 +2054,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[78]",
@@ -1869,9 +2065,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[79]",
@@ -1880,9 +2076,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[80]",
@@ -1891,9 +2087,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[81]",
@@ -1902,9 +2098,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[82]",
@@ -1913,9 +2109,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[83]",
@@ -1924,9 +2120,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[84]",
@@ -1935,9 +2131,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[85]",
@@ -1946,9 +2142,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[86]",
@@ -1957,9 +2153,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[87]",
@@ -1968,9 +2164,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[88]",
@@ -1979,9 +2175,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[89]",
@@ -1990,9 +2186,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[90]",
@@ -2001,9 +2197,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[91]",
@@ -2012,9 +2208,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[92]",
@@ -2023,9 +2219,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[93]",
@@ -2034,9 +2230,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[94]",
@@ -2045,9 +2241,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[95]",
@@ -2056,9 +2252,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[96]",
@@ -2067,9 +2263,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[97]",
@@ -2078,9 +2274,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[98]",
@@ -2089,9 +2285,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[99]",
@@ -2100,9 +2296,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[100]",
@@ -2111,9 +2307,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[101]",
@@ -2122,9 +2318,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[102]",
@@ -2133,9 +2329,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[103]",
@@ -2144,9 +2340,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[104]",
@@ -2155,9 +2351,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[105]",
@@ -2166,9 +2362,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[106]",
@@ -2177,9 +2373,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[107]",
@@ -2188,9 +2384,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[108]",
@@ -2199,9 +2395,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[109]",
@@ -2210,9 +2406,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[110]",
@@ -2221,9 +2417,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[111]",
@@ -2232,9 +2428,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[112]",
@@ -2243,9 +2439,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[113]",
@@ -2254,9 +2450,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[114]",
@@ -2265,9 +2461,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[115]",
@@ -2276,9 +2472,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[116]",
@@ -2287,9 +2483,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[117]",
@@ -2298,9 +2494,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[118]",
@@ -2309,9 +2505,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[119]",
@@ -2320,9 +2516,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[120]",
@@ -2331,9 +2527,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[121]",
@@ -2342,9 +2538,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12c (pure_water_R12c.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[122]",
@@ -2353,9 +2549,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[123]",
@@ -2364,9 +2560,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[124]",
@@ -2375,9 +2571,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[125]",
@@ -2386,9 +2582,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[126]",
@@ -2397,9 +2593,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[127]",
@@ -2408,9 +2604,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[128]",
@@ -2419,9 +2615,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[129]",
@@ -2430,9 +2626,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[130]",
@@ -2441,9 +2637,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[131]",
@@ -2452,9 +2648,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[132]",
@@ -2463,9 +2659,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[133]",
@@ -2474,9 +2670,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[134]",
@@ -2485,9 +2681,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[135]",
@@ -2496,9 +2692,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[136]",
@@ -2507,9 +2703,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[137]",
@@ -2518,9 +2714,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[138]",
@@ -2529,9 +2725,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[139]",
@@ -2540,9 +2736,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[140]",
@@ -2551,9 +2747,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[141]",
@@ -2562,9 +2758,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[142]",
@@ -2573,9 +2769,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[143]",
@@ -2584,9 +2780,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[144]",
@@ -2595,9 +2791,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[145]",
@@ -2606,9 +2802,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[146]",
@@ -2617,9 +2813,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[147]",
@@ -2628,9 +2824,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[148]",
@@ -2639,9 +2835,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[149]",
@@ -2650,9 +2846,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[150]",
@@ -2661,9 +2857,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[151]",
@@ -2672,9 +2868,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[152]",
@@ -2683,9 +2879,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[153]",
@@ -2694,9 +2890,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[154]",
@@ -2705,9 +2901,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[155]",
@@ -2716,9 +2912,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[156]",
@@ -2727,9 +2923,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[157]",
@@ -2738,9 +2934,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[158]",
@@ -2749,9 +2945,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[159]",
@@ -2760,9 +2956,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[160]",
@@ -2771,9 +2967,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[161]",
@@ -2782,9 +2978,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[162]",
@@ -2793,9 +2989,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[163]",
@@ -2804,9 +3000,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[164]",
@@ -2815,9 +3011,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[165]",
@@ -2826,9 +3022,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[166]",
@@ -2837,9 +3033,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[167]",
@@ -2848,9 +3044,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[168]",
@@ -2859,9 +3055,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[169]",
@@ -2870,9 +3066,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[170]",
@@ -2881,9 +3077,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[171]",
@@ -2892,9 +3088,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[172]",
@@ -2903,9 +3099,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[173]",
@@ -2914,9 +3110,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[174]",
@@ -2925,9 +3121,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[175]",
@@ -2936,9 +3132,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[176]",
@@ -2947,9 +3143,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[177]",
@@ -2958,9 +3154,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[178]",
@@ -2969,9 +3165,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[179]",
@@ -2980,9 +3176,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[180]",
@@ -2991,9 +3187,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[181]",
@@ -3002,9 +3198,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[182]",
@@ -3013,9 +3209,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[183]",
@@ -3024,9 +3220,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[184]",
@@ -3035,9 +3231,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[185]",
@@ -3046,9 +3242,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[186]",
@@ -3057,9 +3253,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[187]",
@@ -3068,9 +3264,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[188]",
@@ -3079,9 +3275,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[189]",
@@ -3090,9 +3286,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[190]",
@@ -3101,9 +3297,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[191]",
@@ -3112,9 +3308,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[192]",
@@ -3123,9 +3319,9 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12b (pure_water_R12b.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
     },
     {
       "path": "h[193]",
@@ -3134,9 +3330,20 @@
         "abs": 1.0
       },
       "tier": "black-box",
-      "blocking": false,
+      "blocking": true,
       "source": "HYSYS V15, owner, R12 (R12-R13-readout.csv)",
-      "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); a point on the wrong side of the switch is about 488 off"
+      "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the wrong side of the switch is about 488 off"
+    },
+    {
+      "path": "h_delta_span",
+      "expected": 0.15,
+      "tol": {
+        "abs": 0.15
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "HYSYS V15, owner (R12, R12b, R12c)",
+      "tolReason": "owner's ruling (D106): max(engine - HYSYS) - min(engine - HYSYS) <= 0.3 kJ/kgmole over the 194 points (0.17 at the ruling)"
     }
   ]
 }
