@@ -308,3 +308,52 @@ fn deterministic() {
         flash_tv(&pkg, 300.0, v, &z, &o).unwrap()
     );
 }
+
+/// M4-9 (D109): cyclohexane / benzene 0.183 / 0.817, near-azeotropic, from case 729 of the full pool (1000 states,
+/// 541.5 K, 19.94 MPa). The UV bracket passes 307.95 K, where this volume is two-phase 2.7e-3 Pa below the bubble
+/// point (vapour fraction 2.7e-4). The stability test called the ideal-gas trial trivial on its way to the vapour
+/// stationary point (within 0.009 in mole fraction of the feed, tm near 0), so the PT flash returned one liquid
+/// there and the vapour-fraction route found its own solution "metastable".
+#[test]
+fn m4_9_near_azeotrope_uv() {
+    let names = ["Cyclohexane", "Benzene"];
+    let set = ComponentSet::from_names(Database::builtin(), &names).unwrap();
+    let base = CubicEos::from_set_with(&set, EosFamily::PengRobinson, false).unwrap();
+    let kij = fs_thermo::database_kij(&set, fs_thermo::HydrocarbonKij::default()).unwrap();
+    let eos = CubicEos::new(
+        (0..set.len()).map(|i| base.constants(i)).collect(),
+        EosConfig {
+            kij: kij.matrix,
+            ..base.config().clone()
+        },
+    )
+    .unwrap();
+    let pkg = CubicPackage::new(set, eos, Basis::default());
+    let z = [0.182_927_815_745_615_65, 0.817_072_184_254_384_4];
+    // Just below the bubble point at 307.95 K (20 928.43 Pa): two phases, vapour fraction of order 1e-4.
+    let t = 307.952_010_878_396_15;
+    let bubble = fs_flash::flash_t_vf(&pkg.eos, t, 0.0, &z, &fs_flash::SaturationOptions::default())
+        .unwrap()
+        .primary
+        .p;
+    for d in [1e-8, 1e-7, 1e-6] {
+        let r = flash_pt(&pkg.eos, t, bubble * (1.0 - d), &z, &FlashOptions::default()).unwrap();
+        assert_eq!(r.phases.len(), 2, "1 - P/Pb = {d:e}");
+        assert!(r.beta > 0.0 && r.beta < 1e-2, "beta {}", r.beta);
+    }
+    let q = fs_flash::flash_t_vf(
+        &pkg.eos,
+        t,
+        2.687_593_992_587_794e-4,
+        &z,
+        &fs_flash::SaturationOptions::default(),
+    )
+    .unwrap();
+    assert!(
+        (q.primary.p / bubble - 1.0) < 0.0 && (q.primary.p / bubble - 1.0) > -1e-6,
+        "P {}",
+        q.primary.p
+    );
+    let w = round_trip(&pkg, 541.536_856_567_137_5, 19_941_135.829_017_23, &z);
+    assert!(w.iter().all(|d| *d < 1e-8), "{w:?}");
+}

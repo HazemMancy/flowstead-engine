@@ -253,3 +253,33 @@ fn energy_and_volume_flashes_on_three_phase_states() {
         }
     }
 }
+
+/// M4-9 (D109): water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa. The two-phase Newton's first step put
+/// phase II on its liquid root (the aqueous phase), where n-eicosane belongs at about 1e-103; the bound cut on that
+/// trace limited every step to about 2 % and the Newton stopped at 50 iterations. Two-phase and three-phase flashes
+/// now converge.
+#[test]
+fn m4_9_water_methane_eicosane() {
+    let pkg = package(&["Water", "Methane", "N-eicosane"]);
+    let z = [0.2, 0.5, 0.3];
+    let two = FlashOptions {
+        max_phases: 2,
+        ..FlashOptions::default()
+    };
+    let r2 = flash_pt(&pkg.eos, 280.0, 8e6, &z, &two).unwrap();
+    assert_eq!(r2.phases.len(), 2);
+    let (bal, res) = identities(&r2, &z);
+    assert!(bal < 1e-10 && res < 1e-9, "two-phase: balance {bal}, fugacity {res}");
+    let r = flash_pt(&pkg.eos, 280.0, 8e6, &z, &FlashOptions::default()).unwrap();
+    assert_eq!(r.phases.len(), 3, "{r:?}");
+    let (bal, res) = identities(&r, &z);
+    assert!(bal < 1e-10 && res < 1e-9, "three-phase: balance {bal}, fugacity {res}");
+    assert!(
+        r.diagnostics.dg < r2.diagnostics.dg,
+        "{} {}",
+        r.diagnostics.dg,
+        r2.diagnostics.dg
+    );
+    let aqueous = r.phases.iter().map(|ph| ph.x[0]).fold(0.0_f64, f64::max);
+    assert!(aqueous > 0.9999, "aqueous water {aqueous}");
+}

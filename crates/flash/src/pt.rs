@@ -22,6 +22,18 @@ const DG_PROOF: f64 = -1e-12;
 /// The two phases have merged when `sum (ln K_i)^2` is below this (8.2 step 6).
 const TRIVIAL: f64 = 1e-8;
 
+/// The Newton step of 8.2 step 5 cut below this fraction by the bounds is replaced by a successive-substitution
+/// step when that lowers G (D109).
+const SS_CUT: f64 = 0.1;
+
+/// Mole numbers of phase I and phase II (present components) of a split.
+fn moles_of(present: &[usize], s: &Split) -> Moles {
+    (
+        present.iter().map(|&i| s.lfrac * s.x[i]).collect(),
+        present.iter().map(|&i| s.beta * s.y[i]).collect(),
+    )
+}
+
 /// Tolerances and limits of the PT flash (THERMO-DESIGN 8.2 and section 11).
 #[derive(Debug, Clone, PartialEq)]
 pub struct FlashOptions {
@@ -523,6 +535,19 @@ impl Ctx<'_> {
                     cut = cut.min(0.9 * room / dv.abs());
                 }
             }
+            // A trace component whose Newton step would take it most of the way to zero (a heavy component at
+            // 1e-50 in an aqueous phase whose equilibrium amount is 1e-90) cuts the whole step to a few per cent
+            // and shrinks only tenfold per iteration. A successive-substitution step from the current phases moves
+            // every ln K by its full residual and is taken when it lowers G (D109).
+            if cut < SS_CUT
+                && let Some(ss) = self.ss_step(&pt)?
+                && ss.dg < pt.dg
+            {
+                diag.ss_iterations += 1;
+                (l, v) = moles_of(self.present, &ss);
+                pt = self.at_lv(&l, &v)?;
+                continue;
+            }
             let mut gd = 0.0;
             for (gk, dk) in g.iter().zip(&step.d) {
                 gd += gk * dk;
@@ -575,6 +600,15 @@ impl Ctx<'_> {
             what: "PT flash (Newton)",
             iterations: diag.newton_iterations as u32,
         })
+    }
+
+    /// One successive-substitution step from the split `pt`: `ln K_i = ln phi_i^I(x) - ln phi_i^II(y)`, then
+    /// Rachford-Rice; `None` when it leaves the two-phase region.
+    fn ss_step(&self, pt: &Split) -> Result<Option<Split>, FlashError> {
+        let ln_k: Vec<f64> = self.present.iter().map(|&i| pt.l.ln_phi[i] - pt.v.ln_phi[i]).collect();
+        Ok(self
+            .at_k(&ln_k, Some(pt.beta))?
+            .filter(|s| s.beta > 0.0 && s.beta < 1.0))
     }
 
     /// A two-phase start from an unstable trial phase `w` (amounts, full length): a small amount of the trial
