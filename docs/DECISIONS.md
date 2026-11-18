@@ -3799,3 +3799,63 @@ HYSYS R15 shows mg/Nm3 beside mg/STD_m3 and lb/MMSCF (D119). The engine had no 0
   `content_basis_key` (the reference and mg/Nm3 = mg/Sm3 x 288.15 / 273.15).
 - **Determinism hash:** 7c9b607559089c23 to 0e41e00b1ced3f1e (229 cases, 18209 numbers; +1 case, +4 numbers). The new
   V049 part 4 case only: without it the hash is 7c9b607559089c23, main's (D119, D120). No existing output moved.
+
+## D122. M4-4: hydrate formation, sI and sII, [MSR88]; V044 (owner's rulings, 2026-11-18; built by [Opus])
+
+Task M4-4 (design D97, D98, D99). Not mechanical.
+- **Engine** (`crates/flash/src/hydrate.rs`): `hydrate_t` (formation T at P) and `hydrate_p` (P at T).
+  - van der Waals-Platteeuw with [MSR88] Tables 1, 3 and 6 as one set: Eq. 9 with `T0 = 273.15 K`, `Tbar = (T + T0)/2`
+    (Eq. 8), C in K/atm (Eq. 4). D98: dmu0(ice) = dmu0(liq); only dCp(ice) = 0.
+  - sI and sII both solved; the higher T (lower P) is reported as `structure`, the other in `other`. Also reported:
+    `water_reference` (liquid water at or above 0 C, ice below), `ln_a_w`, the cage occupancies of every former, the
+    residual, and the notes.
+  - Solve: scan up from `t_min` (2 K steps, grid points on both sides of 0 C) or `p_min` (0.2 in ln P), first
+    crossing, then Brent. A failing state breaks the bracket. Scanning from the low end is needed: at high P the
+    volume term can make the hydrate unstable again (propane), and dense states can fail (CO2 at 100 MPa).
+  - At 0 C, where the hydrate is stable against ice but not against liquid water, the result is 0 C with
+    `QUADRUPLE_NOTE`.
+- **Owner's rulings (2026-11-18):**
+  1. Ethane: the reference is rerun at Deaton and Frost's gas (97.1 %, CH4 0.8, C3H8 2.1); the D98 tolerance stays.
+     The first run failed (engine 5.19 / 5.75 % against the session's pure-ethane 2.8 / 2.6 %): the 2.1 % propane
+     is not an sI former in [MSR88] and only dilutes the ethane. The rerun (`validation/reference/hydrate_ethane_reference.py`,
+     the session's method with a mixture) reproduces the session's pure-ethane SRK result first (2.79 %, 2.58 %), then
+     gives 4.29 % (liquid) and 5.25 % (ice) with SRK, all points solved. The reference EOS failed 6 of 20 liquid points,
+     the session's script limit, so SRK is the reference.
+  2. Search ranges T 200 to 320 K and P 1 kPa to 100 MPa (the design's 0.1 MPa lost D&F propane at 261.21 K, 99.77
+     kPa). A note for results outside the [MSR88] fitted data range: **open**, since [MSR88] Table 5's ranges are not
+     transcribed (HYDRATE-NOTES gives only "489 points"). Needs the owner's transcription.
+  3. sH formers: the proposed list (THERMO-DESIGN 9), **provisional**. Only isopentane is in the database. To be cited
+     against Sloan and Koh, Clathrate Hydrates of Natural Gases, 3rd ed. (2008), with the exact table, before it is
+     final (D99). Open item.
+  4. Water side confirmed: the feed's dry gas saturated with water at (T, P), free water present, as HYSYS. Every result
+     carries "assumes free water present" (D97 wording). Rigorous: `ln a_w = ln(f_w^gas / f_w^pure liquid)` of the
+     saturated state (`water_dew::saturated_feed`, the water content's solve); free water: `a_w = 1`; below 0 C the gas
+     is saturated against ice (D112 basis), `ln a_w = 0`. The free-water refusals and warnings carry over. The
+     undersaturated-gas hydrate point is an open item, not M4-4.
+  5. V044: the pure gases in free-water mode, CO2 rigorous; the mode named in each point.
+  6. Wording provisional until hydrates enter the contract: the inhibitor refusal ("hydrate formation refused: {name} is
+     a hydrate inhibitor; its effect needs the water-inhibitor k_ij (task M4-7), and no correlation is used in its
+     place"), `QUADRUPLE_NOTE`, "no sI or sII hydrate forms between ... at this pressure / temperature", the no-former
+     refusal. The sH warning is D99's.
+  7. R13 Part 3: report-only, no tolerance: engine - HYSYS in K per point (`dt[i]`). HYSYS uses Ng-Robinson, the
+     engine [MSR88].
+- **V044** (12 cases; `make_cases_m4.py` `v044`; targets `flash.hydrate_p`, `flash.hydrate_t`, `flash.hydrate_branch`).
+  Blocking, all pass (D98 tolerance, 2.0 percentage points):
+  - methane: liquid 3.45 % (2.3), ice 5.12 % (3.7); bias +3.39, +5.12;
+  - ethane 97.1 %: 5.19 % (4.29), 5.75 % (5.25); bias +5.19, +5.75;
+  - propane: 1.47 % (1.3), 4.54 % (5.0); bias +1.34, -4.54;
+  - identities: every point solves; |r| at the results <= 3.3e-14 (1e-9 in RT); the branch step at 0 C equals the
+    volume term to 5.8e-17 (1e-12), and the misprinted dmu0(ice) = 0 fails it by more than 0.39.
+  - Reported, not judged: CO2 (rigorous) AAD 18.0 %, bias -18.0 % (-10 % to -30 %, growing with P): PR with one water
+    k_ij dissolves almost no CO2 (ln a_w -3e-5 to -9e-5, against about -0.02 from [MSR88]'s Henry's law), so M4-7.
+    Methane binaries: ethane 2.95 % (+2.13), propane 7.47 % (-7.47), isobutane 11.35 % (-11.35), n-butane 2.57 %
+    (-1.52). Propane's 6 flagged rows 4.32 % (-4.32).
+  - R13 Part 3 (rigorous), engine - HYSYS, K, at 1, 3, 7, 10 MPa: gas a +1.469, +1.664, +2.120, +2.349; gas s -0.007,
+    +0.197, +0.869, +1.251. All sII, as HYSYS.
+- **Hydrocarbon solubility:** with the D90 k_ij, PR dissolves very little methane in water: rigorous and free water
+  differ by `ln a_w` about -1e-7 for methane. A known limit (THERMO-DESIGN 9: gas solubility not fitted).
+- **Contract:** not wired (neither the STATUS row nor D97 asks for it).
+- **Tests:** `crates/flash/tests/hydrate.rs` (branch identity and the misprint, the methane round trip and identity,
+  the water side, refusals and warnings, the quadruple point).
+- **Determinism hash:** 0e41e00b1ced3f1e (main, D121) to 48029d36a4fa84bc (241 cases, 18708 numbers; +12 cases, +499
+  numbers). The new V044 cases only: without them the hash is 0e41e00b1ced3f1e. No existing output moved.

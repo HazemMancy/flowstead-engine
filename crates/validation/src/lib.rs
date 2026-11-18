@@ -9,6 +9,7 @@
 
 pub mod case;
 pub mod determinism;
+pub mod hydrate;
 pub mod identities;
 pub mod targets;
 pub mod water_content;

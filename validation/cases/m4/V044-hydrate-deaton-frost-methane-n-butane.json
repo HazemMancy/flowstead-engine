@@ -1,0 +1,100 @@
+{
+  "id": "V044",
+  "part": "Deaton and Frost, methane-n-butane",
+  "title": "Hydrate formation pressure of methane-n-butane against Deaton and Frost 1946 (Table 2, 6 points): reported, not judged (D98); free water",
+  "milestone": 4,
+  "target": "flash.hydrate_p",
+  "input": {
+    "components": [
+      "Methane",
+      "N-butane",
+      "Water"
+    ],
+    "points": [
+      {
+        "t": 274.8167,
+        "p": 3075060.0,
+        "waterHandling": "free_water",
+        "dry": [
+          0.992,
+          0.008,
+          0.0
+        ]
+      },
+      {
+        "t": 277.5944,
+        "p": 4074800.0,
+        "waterHandling": "free_water",
+        "dry": [
+          0.992,
+          0.008,
+          0.0
+        ]
+      },
+      {
+        "t": 274.8167,
+        "p": 2164950.0,
+        "waterHandling": "free_water",
+        "dry": [
+          0.975,
+          0.025,
+          0.0
+        ]
+      },
+      {
+        "t": 274.8167,
+        "p": 2047740.0,
+        "waterHandling": "free_water",
+        "dry": [
+          0.974,
+          0.026000000000000002,
+          0.0
+        ]
+      },
+      {
+        "t": 277.5944,
+        "p": 2875110.0,
+        "waterHandling": "free_water",
+        "dry": [
+          0.974,
+          0.026000000000000002,
+          0.0
+        ]
+      },
+      {
+        "t": 280.3722,
+        "p": 4061010.0,
+        "waterHandling": "free_water",
+        "dry": [
+          0.974,
+          0.026000000000000002,
+          0.0
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "solved",
+      "expected": 6.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "a count: every point has a formation pressure"
+    },
+    {
+      "path": "residual_max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "THERMO-DESIGN 9: mu_w^beta = mu_w^H at every result, 1e-9 in RT"
+    }
+  ]
+}

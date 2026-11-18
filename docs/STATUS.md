@@ -5,6 +5,13 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-4 done (2026-11-18, [Opus]; D122):** hydrate formation T at P and P at T, sI and sII, [MSR88] with the D98
+  correction; the stable structure, water reference (liquid / ice), occupancies and notes. Water side: the dry gas
+  saturated with water at (T, P) (rigorous ln a_w, or free water). Inhibitors refused until M4-7. V044 passes (AAD,
+  reference: methane 3.45 / 5.12 % (2.3 / 3.7), ethane 97.1 % 5.19 / 5.75 % (4.29 / 5.25, rerun by ruling), propane
+  1.47 / 4.54 % (1.3 / 5.0)). R13 Part 3 report-only: gas a +1.47 to +2.35 K, gas s -0.01 to +1.25 K. **Provisional:**
+  the sH former list (Sloan and Koh 2008 to cite) and the refusal / note wording (final when hydrates enter the
+  contract). Not in the contract. Hash 0e41e00b1ced3f1e to 48029d36a4fa84bc (V044 only).
 - **D121 (2026-11-18, [Opus]; owner's ruling on D119):** mg/Nm3 added (`NORMAL_DIN_1343`, 0 C, 101.325 kPa), in the
   engine and the contract (`mgPerNm3`, `nmReference`). V049 part 4: HYSYS's 4 gas-state mg/Nm3 within 1.3e-6. Hash
   7c9b607559089c23 to 0e41e00b1ced3f1e (the new case only).
@@ -429,12 +436,19 @@ Update it at the end of every session.
   `content_units`, `make_cases_m4.py` `v049`); `contract.rs` / `lib.rs` provisional text removed.
 - **Done (2026-11-18): D120, D121**: `contentBasisProvisional` removed from the contract; mg/Nm3 (`water_dew.rs`
   `NORMAL_DIN_1343`, `mg_per_nm3`; `contract.rs`; V049 part 4, `content_nm3`).
-- **Next:** M4-4.
+- **Done (2026-11-18): M4-4** (D122): `crates/flash/src/hydrate.rs` (`hydrate_t`, `hydrate_p`),
+  `water_dew::saturated_feed`; tests `crates/flash/tests/hydrate.rs`; V044 (`crates/validation/src/hydrate.rs`,
+  `make_cases_m4.py` `v044`, `validation/reference/hydrate_ethane_reference.py`).
+- **Next:** the owner's order (M4-5 / M4-6 / M4-7).
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.
   - D107 closed D106's open items: the offset is HYSYS-side (not changed), V046 is blocking, and R12c (b)'s H came
     from a HYSYS adjust.
-  - R13 parts 1 and 2 are used in V048 (M4-3). Part 3 (hydrates) waits for M4-4.
+  - R13 parts 1 and 2 are used in V048 (M4-3); Part 3 in V044 (M4-4, report-only).
+  - Hydrates (D122): the sH former list provisional (cite Sloan and Koh, Clathrate Hydrates of Natural Gases, 3rd
+    ed., 2008, the exact table); the note outside [MSR88]'s fitted data range needs [MSR88] Table 5's ranges
+    (owner's transcription); the undersaturated-gas hydrate point; refusal and note wording provisional until the
+    contract; CO2 hydrate 18 % low until M4-7 (CO2 solubility); inhibitors refused until M4-7.
 
 ## Next step
 
@@ -513,7 +527,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-11 | [Opus] | **Done 2026-11-18 (D113; hash unchanged). Default content basis wet gas, decided by R15 (D119).** Water dew point and water content in the API / flowsheet contract (owner's ruling D112) |
 | M4-12 | [Opus] | **Done (D117).** Free-water PT flash convergence: dominant-eigenvalue extrapolation and a Newton finish in `free_water.rs`; the sweep's excused states are required passes; regression methane 1 % water, 290 K, 192585.41 Pa |
 | M4-10 | [Opus] | **Done 2026-11-18 (D114; hash unchanged (04ddacffe9c0ec8e)).** Free water for PH / PS / VF flashes and valve outlets: an outer loop on `flash_pt_water` |
-| M4-4 | [Opus] | Hydrate formation (sI, sII), inhibitors |
+| M4-4 | [Opus] | **Done 2026-11-18 (D122; hash 48029d36a4fa84bc, V044 only).** Hydrate formation (sI, sII), [MSR88]; V044 passes; sH list and wording provisional; inhibitors refused until M4-7 |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |
 | M4-6 | [Opus] | IAPWS-IF97 property package (owner's ruling, 2026-11-15): Regions 1, 2 and 4 at least, tested against the verification tables of IAPWS R7-97(2012); unlocks benchmark 02 (refused until then, with its reason). Region 4 saturation exists since M1-7 |
 | M4-7 | [Opus] | Water-pair k_ij from a class A source (owner's ruling, D88), at least water with the hydrocarbons and gases, propylene glycol, sulfolane, methanol, ethanol, MEA, MDEA; no tuning. Then the D88 warning ("water pair k_ij not available; a liquid split may be false") is removed for the covered pairs, and the water / sulfolane splits of D86 are rechecked |
