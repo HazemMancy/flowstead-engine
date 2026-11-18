@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **D118 (2026-11-18, [Opus]; owner's ruling "fix both"):** early stops of Q's minimisation measured. The rigorous
+  flash's Newton absorbs them. Free water reported 2 of 498 pool states with residual above 1e-11. Fixed: free-water
+  SS also needs the residual below tol; Q's active set drops a zero phase whose direction points down; a stop
+  short of the gradient test only at rounding (8 ulp), else NotConverged. Hash unchanged (04ddacffe9c0ec8e).
 - **M4-12 done (2026-11-18, [Opus]; D117):** the free-water PT flash converges just inside water dew points. Root
   cause: Q's minimisation stops at the rounding of Q with the aqueous amount below 1e-6, a two-cycle of 1.8e-9 in
   `ln x_w` (tolerance 1e-11). Added dominant-eigenvalue extrapolation and a Newton finish. Sweep 40 agree, none
@@ -410,6 +414,8 @@ Update it at the end of every session.
   `vapour_fraction_one_dense_gas`.
 - **Done (2026-11-18): M4-12** (D117): `free_water.rs` (`Ctx::solve` with extrapolation, `Ctx::newton`); test
   `m4_12_just_inside_water_dew_point`; the sweep excuses none. Hash unchanged.
+- **Done (2026-11-18): D118**: `multiphase.rs` (`q_rachford_rice`: active set, `Q_ROUNDING` stop),
+  `free_water.rs` (`ss_residual`); test `free_water_residual_random_pool`. Hash unchanged.
 - **Next:** M4-4. After R15: confirm or change the content basis default (D113
   "For the owner").
 - **Open items:**

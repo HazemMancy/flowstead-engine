@@ -180,7 +180,7 @@ impl Ctx<'_> {
     /// task M4-12). Phases that merge are dropped; phases left with no amount are dropped at the end.
     ///
     /// After `o.max_ss` steps without convergence, or when the steps stall (dominant eigenvalue above 0.95), the
-    /// state goes to [`Self::newton`] once. Plain successive substitution alone stops short just inside a water dew
+    /// state goes to [`Self::newton`] once (also when the steps have settled with the residual above the tolerance). Plain successive substitution alone stops short just inside a water dew
     /// point: Q's minimisation ends where its decrease is below the rounding of Q (about 2e-16), with the aqueous
     /// amount resolved only to about 1e-11, which `1 / z_w` amplifies in the vapour's `ln x_w` (M4-12, D117). If
     /// the Newton loses a phase or fails, successive substitution goes on from where it stopped.
@@ -266,7 +266,10 @@ impl Ctx<'_> {
                 }
             }
             ev = self.eval_all(&x)?;
-            if change < self.tol {
+            // Converged when the steps have settled and the fugacity residual is below the tolerance too: settled
+            // steps alone can hide a Rachford-Rice result that is off by the same amount every time (D118).
+            let settled = change < self.tol;
+            if settled && self.ss_residual(&x, &ev, &beta) < self.tol {
                 done = true;
                 break;
             }
@@ -295,7 +298,15 @@ impl Ctx<'_> {
                         if self.aqueous {
                             lp.push(ln_phi_of(&ev)[x.len()].clone());
                         }
-                        let (cb, cx) = q_rachford_rice(&zp, &lp, &beta)?;
+                        // An extrapolation whose Q cannot be minimised is not taken (D118).
+                        let (cb, cx) = match q_rachford_rice(&zp, &lp, &beta) {
+                            Ok(r) => r,
+                            Err(FlashError::NotConverged { .. }) => {
+                                prev_lambda = Some(lambda);
+                                continue;
+                            }
+                            Err(e) => return Err(e),
+                        };
                         let full: Vec<Vec<f64>> = cx
                             .iter()
                             .take(x.len())
@@ -319,7 +330,7 @@ impl Ctx<'_> {
                     prev_lambda = Some(lambda);
                 }
             }
-            if !newton_tried && (stalled || iterations >= o.max_ss) {
+            if !newton_tried && (stalled || settled || iterations >= o.max_ss) {
                 newton_tried = true;
                 let (r, its) = self.newton(&x, &beta, o)?;
                 newton += its;
@@ -348,6 +359,30 @@ impl Ctx<'_> {
             dem,
             newton,
         })
+    }
+
+    /// Largest fugacity residual of the EOS phases with an amount (water against the aqueous phase where it has one),
+    /// as [`Self::residual`].
+    fn ss_residual(&self, x: &[Vec<f64>], ev: &[PhaseEval], beta: &[f64]) -> f64 {
+        let ne = x.len();
+        let with_aq = self.aqueous && beta[ne] > 0.0;
+        let live: Vec<usize> = (0..ne).filter(|&k| beta[k] > 0.0).collect();
+        let Some(&first) = live.first() else {
+            return 0.0;
+        };
+        let mut r = 0.0_f64;
+        for &i in &self.present {
+            let f = |k: usize| math::ln(x[k][i]) + ev[k].ln_phi[i];
+            let reference = if i == self.w && with_aq {
+                self.ln_phi_aq
+            } else {
+                f(first)
+            };
+            for &k in &live {
+                r = r.max((f(k) - reference).abs());
+            }
+        }
+        r
     }
 
     /// Gibbs energy over RT per mole of feed, less a constant: EOS phases `x`, `ev` with the amounts `beta` (EOS
