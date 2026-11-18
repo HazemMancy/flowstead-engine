@@ -594,6 +594,9 @@ almost no CO2, M4-7); binaries: ethane 2.95 %, propane 7.47 %, isobutane 11.35 %
 HYSYS: gas a +1.47 to +2.35 K, gas s -0.01 to +1.25 K, all sII.
 *D123, 2026-11-18:* no term error. Known model limit: [MSR88] runs 0.4 to 1.2 K warm for sII methane-propane against
 Deaton and Frost (up to 4.4 MPa). Gases A to L and R16 awaited for a report-only part.
+*D124, 2026-11-18:* natural gases A to L (`validation/literature/hydrate/deaton_frost_1946_natural_gases.csv`), target
+`flash.hydrate_t_data`, rigorous, report-only (identity checks only). Gases A to K, n-butane: AAD 0.59 K, bias -0.47 K,
+flat with P up to 9.4 MPa; isobutane +1.97 K. Gas L report-only. Tolerance proposed, owner to rule.
 
 **V045. HYSYS's water alpha switch** (D104; blocking since D106). Tier: black-box, blocking (owner's ruling, D106):
 |engine - HYSYS| <= 1.0 kJ/kgmole at every point, and max(delta) - min(delta) <= 0.3 kJ/kgmole (`h_delta_span`). Pure water at 20,000 kPa, liquid, 194

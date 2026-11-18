@@ -1,0 +1,189 @@
+{
+  "id": "V044",
+  "part": "Deaton and Frost natural gas L, propane 1.8 (alignment reading)",
+  "title": "Hydrate formation T of Deaton and Frost 1946 natural gas L, propane 1.8 (alignment reading) (Tables 1 and 2, 9 points): [MSR88] with PR, rigorous; dt = engine - measured (K), report-only until the owner sets a tolerance (D124)",
+  "milestone": 4,
+  "target": "flash.hydrate_t_data",
+  "input": {
+    "components": [
+      "Nitrogen",
+      "Carbon dioxide",
+      "Hydrogen sulfide",
+      "Methane",
+      "Ethane",
+      "Propane",
+      "N-butane",
+      "Water"
+    ],
+    "points": [
+      {
+        "group": "L",
+        "p": 1261740.0,
+        "t": 273.7056,
+        "dry": [
+          0.002,
+          0.006,
+          0.0,
+          0.965,
+          0.009000000000000001,
+          0.018000000000000002,
+          0.0,
+          0.0
+        ],
+        "waterHandling": "rigorous"
+      },
+      {
+        "group": "L",
+        "p": 1427210.0,
+        "t": 274.8167,
+        "dry": [
+          0.002,
+          0.006,
+          0.0,
+          0.965,
+          0.009000000000000001,
+          0.018000000000000002,
+          0.0,
+          0.0
+        ],
+        "waterHandling": "rigorous"
+      },
+      {
+        "group": "L",
+        "p": 1420320.0,
+        "t": 274.8167,
+        "dry": [
+          0.002,
+          0.006,
+          0.0,
+          0.965,
+          0.009000000000000001,
+          0.018000000000000002,
+          0.0,
+          0.0
+        ],
+        "waterHandling": "rigorous"
+      },
+      {
+        "group": "L",
+        "p": 2027060.0,
+        "t": 277.5944,
+        "dry": [
+          0.002,
+          0.006,
+          0.0,
+          0.965,
+          0.009000000000000001,
+          0.018000000000000002,
+          0.0,
+          0.0
+        ],
+        "waterHandling": "rigorous"
+      },
+      {
+        "group": "L",
+        "p": 2854430.0,
+        "t": 280.3722,
+        "dry": [
+          0.002,
+          0.006,
+          0.0,
+          0.965,
+          0.009000000000000001,
+          0.018000000000000002,
+          0.0,
+          0.0
+        ],
+        "waterHandling": "rigorous"
+      },
+      {
+        "group": "L",
+        "p": 4047220.0,
+        "t": 283.15,
+        "dry": [
+          0.002,
+          0.006,
+          0.0,
+          0.965,
+          0.009000000000000001,
+          0.018000000000000002,
+          0.0,
+          0.0
+        ],
+        "waterHandling": "rigorous"
+      },
+      {
+        "group": "L",
+        "p": 7425650.0,
+        "t": 287.7056,
+        "dry": [
+          0.002,
+          0.006,
+          0.0,
+          0.965,
+          0.009000000000000001,
+          0.018000000000000002,
+          0.0,
+          0.0
+        ],
+        "waterHandling": "rigorous"
+      },
+      {
+        "group": "L",
+        "p": 10328350.0,
+        "t": 289.8167,
+        "dry": [
+          0.002,
+          0.006,
+          0.0,
+          0.965,
+          0.009000000000000001,
+          0.018000000000000002,
+          0.0,
+          0.0
+        ],
+        "waterHandling": "rigorous"
+      },
+      {
+        "group": "L",
+        "p": 10438660.0,
+        "t": 289.8167,
+        "dry": [
+          0.002,
+          0.006,
+          0.0,
+          0.965,
+          0.009000000000000001,
+          0.018000000000000002,
+          0.0,
+          0.0
+        ],
+        "waterHandling": "rigorous"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "solved",
+      "expected": 9.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "a count: every point has a formation pressure"
+    },
+    {
+      "path": "residual_max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "THERMO-DESIGN 9: mu_w^beta = mu_w^H at every result, 1e-9 in RT"
+    }
+  ]
+}

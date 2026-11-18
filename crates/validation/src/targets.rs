@@ -59,6 +59,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("flash.hydrate_p", crate::hydrate::formation_p),
     ("flash.hydrate_t", crate::hydrate::formation_t),
     ("flash.hydrate_branch", crate::hydrate::branch),
+    ("flash.hydrate_t_data", crate::hydrate::formation_t_data),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
