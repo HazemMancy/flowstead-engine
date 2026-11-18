@@ -1111,7 +1111,8 @@ Free-water mode (`WaterHandling::FreeWater`; owner's ruling F2, D93; built in M4
   liquid water contents and every phase amount, free-water against rigorous, with the shipped k_ij.
 - As built (M4-2, D103): `flash_pt_water` with `WaterHandling`; the aqueous phase enters the multiphase Q function
   with fixed `ln phi_w = ln f_w* - ln P` and infinite `phi` for the other components, its active set deciding free
-  water present or absent; `PtFlash::free_water` marks the pure-water phase; refusals are `FlashError::Refused`.
+  water present or absent; `PtFlash::free_water` marks the pure-water phase; refusals are `FlashError::Refused`. A feed without water: the
+  rigorous result with the note "free-water mode: no water in the feed, so no aqueous phase" alone (D105).
 
 Accuracy note: a cubic EOS with one k_ij per pair cannot represent both the water content of the hydrocarbon
 phases and the hydrocarbon content of the water phase [PR76b; SW92]. The database k_ij for water pairs are chosen

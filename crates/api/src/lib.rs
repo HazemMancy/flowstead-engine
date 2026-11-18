@@ -16,8 +16,8 @@ use contract::{
 };
 use fs_components::{ComponentSet, Database};
 use fs_flash::{
-    EnergyFlashOptions, FlashOptions, StreamProps, flash_ph, flash_pt, incomplete_present, stream_props,
-    stream_props_without_energy,
+    EnergyFlashOptions, FlashOptions, StreamProps, WaterHandling, flash_ph, flash_pt_water, incomplete_present,
+    stream_props, stream_props_without_energy,
 };
 use fs_thermo::ideal::Basis;
 use fs_thermo::{CubicConstants, CubicEos, CubicPackage, EosConfig, EosFamily, LiquidDensityMethod, PhaseLabel, Prop};
@@ -124,7 +124,12 @@ fn family_of(name: Option<&str>) -> Result<EosFamily, String> {
 struct Model {
     pkg: CubicPackage,
     names: Vec<String>,
+    /// `waterHandling` (D105): the PT flash of feed streams only.
+    water: WaterHandling,
 }
+
+/// The reason text of the free-water aqueous phase's dissolved gas (owner's ruling, D105).
+const FREE_WATER_REASON: &str = "dissolved gas not calculated: free-water mode";
 
 fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> {
     let family = family_of(fs.property_package.as_deref())?;
@@ -214,9 +219,25 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         }
         Some(o) => return Err(format!("enthalpy basis '{o}' is not available (formation)")),
     }
+    let water = match fs.water_handling.as_deref() {
+        None | Some("rigorous") => WaterHandling::Rigorous,
+        Some("free_water") => {
+            info.push(
+                "water handling: free water in the PT flash of feed streams; streams fixed otherwise and unit \
+                 outlets use the rigorous flash (D105)"
+                    .into(),
+            );
+            WaterHandling::FreeWater
+        }
+        Some(o) => return Err(format!("water handling '{o}' is not available (rigorous, free_water)")),
+    };
+    if water == WaterHandling::Rigorous {
+        info.push("water handling: rigorous three-phase flash".into());
+    }
     Ok(Model {
         pkg,
         names: fs.compounds.clone(),
+        water,
     })
 }
 
@@ -427,7 +448,7 @@ fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(
         phases: None,
         reasons: BTreeMap::new(),
     };
-    let out = stream_result(model, &sp, &feed.z, feed.flow, None);
+    let out = stream_result(model, &sp, &feed.z, feed.flow, None, None);
     let st = Solved {
         z: feed.z.clone(),
         p: p_out,
@@ -486,6 +507,17 @@ fn state_flash(
             ));
         }
     }
+    if model.water == WaterHandling::FreeWater && used != ["temperature", "pressure"] {
+        messages.push(message(
+            MessageLevel::Warning,
+            format!(
+                "free-water mode applies to the PT flash only; this stream, fixed by {}, used the rigorous \
+                 flash (D105)",
+                used.join(" and ")
+            ),
+            Some(&o.id),
+        ));
+    }
     let eos = &model.pkg.eos;
     let mut sat = |r: Result<fs_flash::SaturationResult, fs_flash::FlashError>, what: &str| {
         let r = r.map_err(|e| format!("{what}: {e}"))?;
@@ -507,12 +539,13 @@ fn state_flash(
     let so = fs_flash::SaturationOptions::default();
     let eo = EnergyFlashOptions::default();
     match used {
-        ["temperature", "pressure"] => flash_pt(
-            eos,
+        ["temperature", "pressure"] => flash_pt_water(
+            &model.pkg,
             t.unwrap_or_default(),
             p.unwrap_or_default(),
             z,
             &FlashOptions::default(),
+            model.water,
         )
         .map_err(|e| format!("PT flash: {e}")),
         ["pressure", "vapourFraction"] => sat(
@@ -589,7 +622,10 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
         },
         flow,
     };
-    (stream_result(model, &sp, &z, flow, missing.as_deref()), Some(st))
+    (
+        stream_result(model, &sp, &z, flow, missing.as_deref(), r.free_water),
+        Some(st),
+    )
 }
 
 fn reason(code: ReasonCode, text: &str) -> Reason {
@@ -625,8 +661,16 @@ const NO_VISCOSITY: &str = "transport properties arrive with milestone 5";
 
 /// Map stream properties to the contract's keys, SI: K, Pa, mol/s, kg/s, m3/s, J/kg, J/(kg K), kg/m3, kg/kmol.
 /// `missing`: why the energy values are not calculated (D81 ruling B); they are then left out of the numbers and
-/// given as reasons, never as 0 or an empty value.
-fn stream_result(model: &Model, sp: &StreamProps, z: &[f64], flow: Option<f64>, missing: Option<&str>) -> ObjectResult {
+/// given as reasons, never as 0 or an empty value. `free_water`: the phase of free-water mode (D105), whose
+/// composition gives water alone and whose dissolved gas is a reason, never 0.
+fn stream_result(
+    model: &Model,
+    sp: &StreamProps,
+    z: &[f64],
+    flow: Option<f64>,
+    missing: Option<&str>,
+    free_water: Option<usize>,
+) -> ObjectResult {
     let o = &sp.overall;
     let energy =
         |props: &mut BTreeMap<String, f64>, reasons: &mut BTreeMap<String, Reason>, key: &str, v: f64| match missing {
@@ -767,6 +811,12 @@ fn stream_result(model: &Model, sp: &StreamProps, z: &[f64], flow: Option<f64>, 
             composition: comp(&ph.x),
             ..PhaseResult::default()
         };
+        if free_water == Some(k) {
+            pr.composition
+                .retain(|name, _| water.iter().any(|&i| model.names[i] == *name));
+            pr.reasons
+                .insert("composition".into(), reason(ReasonCode::FreeWater, FREE_WATER_REASON));
+        }
         pr.properties.insert("phaseMoleFraction".into(), ph.fraction);
         energy(&mut pr.properties, &mut pr.reasons, "massEnthalpy", q.h / q.molar_mass);
         energy(&mut pr.properties, &mut pr.reasons, "massEntropy", q.s / q.molar_mass);

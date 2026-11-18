@@ -3112,3 +3112,28 @@ specification was entered as shown, or HYSYS's PH stopped there; not known.
   279.4234888 C (upper). Engine - HYSYS on the lower state: +0.0061 K, the -0.6 kJ/kgmole offset over a slope of
   about 100. At -265079.000: 274.7380138 and 279.4310592 C.
 - **So HYSYS picks the lower state, as D71's ruling does.** D71 needs no change.
+
+## D105. Owner's rulings on D103: free water in the flowsheet contract, feed without water (owner's rulings, 2026-11-18; built by [Opus])
+
+1. **`waterHandling` in the flowsheet contract.** The key sits at the flowsheet level, beside `liquidDensity`,
+   `volumeShift` and `enthalpyBasis`. It takes null (the engine default, rigorous, D16), `"rigorous"` or
+   `"free_water"`. Any other value makes the solve `invalid`. A per-stream override is left for later.
+   - The pure-water phase's `composition` gives `Water: 1` alone. The other compounds are left out, not given as 0.
+   - The phase's `reasons` gets one entry, key `composition`: the new closed-list code **`freeWater`** with the
+     text "dissolved gas not calculated: free-water mode".
+   - The phase's properties (density, h, s, Cp, flows) are pure water's and stay numbers.
+   - Downstream values that need the dissolved gas get the same reason. None exist in this build: there are no
+     per-component flows.
+   - The contract copy in `reference/flowstead/` stays as copied (D15). The app repository has no reason codes. The
+     difference is recorded in ARCHITECTURE 6.
+2. **Feed without water: confirmed, not refused.** The rigorous result, with the note "free-water mode: no water in
+   the feed, so no aqueous phase" alone. The pure-water note and the CO2/H2S warning are dropped there.
+- **Built by [Opus]:**
+  - Free-water mode is the PT flash's. A feed stream fixed by vapour fraction, H or S, and a unit outlet (the
+    valve's PH flash), use the rigorous flash. Such a stream gets a warning, and the solve gets an info line.
+  - Tests: `crates/api/tests/free_water.rs` (5). Hash unchanged (86d00e31601c1126, from D104).
+- **For the owner:**
+  - Non-PT streams under `free_water` use the rigorous flash with a warning. They are not refused.
+  - With a vapour and one liquid, the existing D91 code keys that liquid `liquid1`, even when it is aqueous
+    (`liquid2` only where there are two or three liquids). So free water beside a gas with no hydrocarbon liquid
+    is reported as `liquid1`, with the `freeWater` reason. The same holds today for rigorous gas / water results.

@@ -12,7 +12,8 @@
 //! ordinary flash of the non-aqueous phases). Successive substitution on the EOS phases' fugacity coefficients;
 //! started from the rigorous flash's non-aqueous phases, then tested for a missing non-aqueous phase.
 //!
-//! Every result carries [`FREE_WATER_NOTE`]. Refused with a hydrophilic compound, with sulfur dioxide, and where
+//! Every result with water in the feed carries [`FREE_WATER_NOTE`]; a feed without water gets the rigorous flash's
+//! result with [`NO_WATER_NOTE`] alone (D105). Refused with a hydrophilic compound, with sulfur dioxide, and where
 //! pure liquid water does not exist at (T, P); never a silent fallback.
 
 use crate::FlashError;
@@ -37,6 +38,8 @@ pub const FREE_WATER_NOTE: &str = "free-water mode: aqueous phase taken as pure 
 /// The warning with CO2 or H2S in the feed (D93).
 pub const SOUR_WARNING: &str =
     "CO2/H2S dissolve in water; free-water mode ignores it; use the rigorous flash for sour systems";
+/// The note of a free-water flash of a feed without water (owner's ruling, D105).
+pub const NO_WATER_NOTE: &str = "free-water mode: no water in the feed, so no aqueous phase";
 /// The reason SO2 is refused (owner's ruling, D99).
 const SO2_REASON: &str = "SO2 dissolves in and reacts with water; free-water mode ignores it, and the EOS has no \
                           reaction either, so the rigorous flash is also approximate";
@@ -316,16 +319,17 @@ fn free_water(pkg: &CubicPackage, t: f64, p: f64, z: &[f64], o: &FlashOptions) -
         }
         sour |= c.cas == CAS_CO2 || c.cas == CAS_H2S;
     }
+    let Some(w) = (0..nc).find(|&i| pkg.eos.constants(i).water && zn[i] > 0.0) else {
+        // Owner's ruling (D105): not refused (a stream may carry water only sometimes); the rigorous result with
+        // the no-water note alone, since the pure-water note and the sour warning do not apply.
+        let mut r = flash_pt(model, t, p, &zn, o)?;
+        r.notes.insert(0, NO_WATER_NOTE.to_string());
+        return Ok(r);
+    };
     let mut notes = vec![FREE_WATER_NOTE.to_string()];
     if sour {
         notes.push(SOUR_WARNING.to_string());
     }
-    let Some(w) = (0..nc).find(|&i| pkg.eos.constants(i).water && zn[i] > 0.0) else {
-        let mut r = flash_pt(model, t, p, &zn, o)?;
-        notes.push("free-water mode: no water in the feed, so no aqueous phase; the rigorous flash's result".into());
-        r.notes.splice(0..0, notes);
-        return Ok(r);
-    };
 
     // Pure liquid water at (T, P), or a refusal.
     let tc = model.critical(w).tc;

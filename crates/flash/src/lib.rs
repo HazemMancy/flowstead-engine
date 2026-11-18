@@ -18,7 +18,7 @@ pub mod stream;
 pub mod tv;
 
 pub use envelope::{Envelope, EnvelopeOptions, EnvelopePoint, TpPoint, critical_points, phase_envelope};
-pub use free_water::{FREE_WATER_NOTE, SOUR_WARNING, WaterHandling, flash_pt_water};
+pub use free_water::{FREE_WATER_NOTE, NO_WATER_NOTE, SOUR_WARNING, WaterHandling, flash_pt_water};
 pub use ph::{
     AlternativeState, EnergyFlash, EnergyFlashOptions, EnergyRoute, EnergySpec, flash_energy_of, flash_ph, flash_ps,
 };
