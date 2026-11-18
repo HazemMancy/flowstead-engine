@@ -1,0 +1,771 @@
+{
+  "id": "V046",
+  "part": "liquid, 10 kPa",
+  "title": "Pure water at 10 kPa, liquid, 25.00 to 46.00 C (43 points of R14): PR with HYSYS's constants and polynomial, alpha PR1980_HYSYS; report-only",
+  "milestone": 4,
+  "target": "thermo.hysys_pure_grid",
+  "input": {
+    "model": {
+      "eos": "PR",
+      "kij": [],
+      "waterAlpha": "PR1980_HYSYS"
+    },
+    "components": [
+      {
+        "name": "Water",
+        "tc": 647.29901,
+        "pc": 22120000.0,
+        "omega": 0.34400001,
+        "molarMass": 18.0151,
+        "water": true
+      }
+    ],
+    "hysysIdealGas": {
+      "a": -5.7296,
+      "b": 1.9145,
+      "c": -0.00039574,
+      "d": 8.76206e-07,
+      "e": -4.95055e-10,
+      "f": 1.03846e-13,
+      "g": 1.0,
+      "offset": -251712.49
+    },
+    "points": [
+      {
+        "t": 298.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 298.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 299.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 299.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 300.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 300.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 301.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 301.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 302.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 302.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 303.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 303.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 304.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 304.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 305.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 305.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 306.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 306.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 307.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 307.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 308.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 308.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 309.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 309.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 310.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 310.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 311.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 311.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 312.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 312.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 313.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 313.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 314.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 314.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 315.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 315.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 316.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 316.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 317.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 317.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 318.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 318.65,
+        "p": 10000.0,
+        "phase": "liquid"
+      },
+      {
+        "t": 319.15,
+        "p": 10000.0,
+        "phase": "liquid"
+      }
+    ],
+    "hysysH": [
+      -286221.745,
+      -286182.89,
+      -286144.035,
+      -286105.181,
+      -286066.327,
+      -286027.473,
+      -285988.619,
+      -285949.765,
+      -285910.91,
+      -285872.056,
+      -285833.201,
+      -285794.346,
+      -285755.49,
+      -285716.634,
+      -285677.778,
+      -285638.92,
+      -285600.063,
+      -285561.204,
+      -285522.344,
+      -285483.484,
+      -285444.623,
+      -285405.76,
+      -285366.896,
+      -285328.032,
+      -285289.166,
+      -285250.298,
+      -285211.43,
+      -285172.559,
+      -285133.688,
+      -285094.814,
+      -285055.939,
+      -285017.062,
+      -284978.184,
+      -284939.303,
+      -284900.421,
+      -284861.536,
+      -284822.649,
+      -284783.76,
+      -284744.869,
+      -284705.976,
+      -284667.08,
+      -284628.182,
+      -284589.281
+    ]
+  },
+  "checks": [
+    {
+      "path": "h[0]",
+      "expected": -286221.745,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[1]",
+      "expected": -286182.89,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[2]",
+      "expected": -286144.035,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[3]",
+      "expected": -286105.181,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[4]",
+      "expected": -286066.327,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[5]",
+      "expected": -286027.473,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[6]",
+      "expected": -285988.619,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[7]",
+      "expected": -285949.765,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[8]",
+      "expected": -285910.91,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[9]",
+      "expected": -285872.056,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[10]",
+      "expected": -285833.201,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[11]",
+      "expected": -285794.346,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[12]",
+      "expected": -285755.49,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[13]",
+      "expected": -285716.634,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[14]",
+      "expected": -285677.778,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[15]",
+      "expected": -285638.92,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[16]",
+      "expected": -285600.063,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[17]",
+      "expected": -285561.204,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[18]",
+      "expected": -285522.344,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[19]",
+      "expected": -285483.484,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[20]",
+      "expected": -285444.623,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[21]",
+      "expected": -285405.76,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[22]",
+      "expected": -285366.896,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[23]",
+      "expected": -285328.032,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[24]",
+      "expected": -285289.166,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[25]",
+      "expected": -285250.298,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[26]",
+      "expected": -285211.43,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[27]",
+      "expected": -285172.559,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[28]",
+      "expected": -285133.688,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[29]",
+      "expected": -285094.814,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[30]",
+      "expected": -285055.939,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[31]",
+      "expected": -285017.062,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[32]",
+      "expected": -284978.184,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[33]",
+      "expected": -284939.303,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[34]",
+      "expected": -284900.421,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[35]",
+      "expected": -284861.536,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[36]",
+      "expected": -284822.649,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[37]",
+      "expected": -284783.76,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[38]",
+      "expected": -284744.869,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[39]",
+      "expected": -284705.976,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[40]",
+      "expected": -284667.08,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[41]",
+      "expected": -284628.182,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    },
+    {
+      "path": "h[42]",
+      "expected": -284589.281,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R14 (pure_water_10kpa.csv)",
+      "tolReason": "provisional and not blocking: report-only until the owner rules a tolerance (D106)"
+    }
+  ]
+}

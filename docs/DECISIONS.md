@@ -3137,3 +3137,60 @@ specification was entered as shown, or HYSYS's PH stopped there; not known.
   - With a vapour and one liquid, the existing D91 code keys that liquid `liquid1`, even when it is aqueous
     (`liquid2` only where there are two or three liquids). So free water beside a gas with no hydrocarbon liquid
     is reported as `liquid1`, with the `freeWater` reason. The same holds today for rigorous gas / water results.
+
+## D106. R14: the water enthalpy offset is in the liquid departure, not the ideal gas; V045 blocking; V046 (owner's rulings and readout, 2026-11-18; analysis by [Opus])
+
+**Owner's rulings.**
+1. V045 becomes blocking: |engine - HYSYS| <= 1.0 kJ/kgmole at every point, and a shape check: max(delta) - min(delta)
+   <= 0.3 kJ/kgmole over the 194 points. Built: `thermo.hysys_pure_grid` takes an optional `hysysH` and reports
+   `h_delta_min`, `h_delta_max`, `h_delta_span`. V045 passes, all 195 checks; span 0.1685.
+2. R14 received: `validation/hysys/2026-11-18-R14/raw/pure_water_10kpa.csv` (SHA-256 `26e43bd0...f6a8`), unchanged and
+   byte for byte; HYSYS_REQUESTS R14.
+   - Pure water at 10 kPa (from the owner; not in the file), 25 to 290 C in 0.01 K steps, 26501 cases.
+   - 319 cases are -32767 (HYSYS's empty value, 25.01 to 190.37 C, about 19 per 10 C) and are dropped, leaving 26182.
+   - HYSYS changes phase between 46.00 C (liquid) and 46.01 C (vapour).
+
+**Engine against HYSYS at 10 kPa**, every usable point. HYSYS-parity PR as V045 (HYSYS's constants, V033 polynomial
+and offset, `PR1980_HYSYS`), liquid root to 46.00 C, vapour root from 46.01 C. Delta = engine - HYSYS, kJ/kgmole:
+
+| Part | Points | Min | Max |
+|---|---|---|---|
+| Liquid, 25 to 46.00 C | 2060 | -1.373 | -1.369 |
+| Vapour, 46.01 to 290 C | 24122 | -0.000 | +0.001 |
+
+| T, C | 25 | 46.00 | 46.01 | 100 | 200 | 267 | 277 | 287 |
+|---|---|---|---|---|---|---|---|---|
+| Delta at 10 kPa | -1.372 | -1.369 | +0.000 | +0.001 | -0.000 | -0.000 | +0.000 | +0.000 |
+| Engine departure h_res at 10 kPa, J/mol | -44409.1 | -43483.0 | -8.5 | -6.9 | -4.9 | -4.0 | -3.9 | -3.8 |
+
+- **Departure part** = delta(20 MPa, V045) - delta(10 kPa): -0.622 at 267 C, -0.614 at 277 C, -0.454 at 287 C. All
+  of V045's offset is departure.
+- **Saturation** (report only): the engine's PR saturation temperature at 10 kPa is 319.156395 K = 46.0064 C, inside
+  HYSYS's 46.00 to 46.01 C bracket. IAPWS gives 45.81 C.
+
+**Diagnosis.** The vapour at 10 kPa, where the departure is only 4 to 9 J/mol, matches HYSYS to its last printed
+digit (|delta| <= 0.001) from 46.01 to 290 C. So the ideal-gas polynomial, the offset and the reference state are
+the same as HYSYS's, and none of the offset is ideal gas.
+- The offset is in the departure of the dense phase. It is -1.37 in the liquid at 10 kPa and -0.62 to -0.45 at
+  20 MPa.
+- **Not the volume shift:** P c is negligible at 10 kPa, yet the liquid there is off the most. `thermo.hysys_pure_grid`
+  uses no shift.
+- **Not specific to high Tr:** it is present at Tr 0.46 (25 C).
+- **Where the V045 "slope" comes from:** a step of +0.148 at the switch (-0.6134 at 277.10 C, -0.4652 at 277.11 C),
+  plus about +0.01 of drift on each branch. So it is carried by the upper alpha branch, not by Cp.
+- **Offline fits** (Python, the engine's h_res reproduced to 0.001 J/mol; the model unchanged), on 14 liquid points:
+  - Rounded PR constants (Omega_a 0.45724, Omega_b 0.07780) and R (8.31447, 8.3145) do not fit. Rounded Omegas give
+    -1.89 at 10 kPa but -1.8 at 20 MPa, against -0.6 observed.
+  - Tc and Pc together: rms 0.14 kJ/kgmole.
+  - Water alpha coefficients A, B and m_hi: rms 0.014 (max 0.032), with A +4.3e-6, B -4.7e-5 (-5.7e-5 relative) and
+    m_hi -2.4e-5 (-2.7e-5 relative). That is, HYSYS's liquid water behaves as if its PR1980 coefficients and m_hi
+    differed from 1.0085677, 0.82154 and 0.87865 by about 1e-5 relative.
+  - This is a hypothesis. Nothing is changed; open item for the owner.
+
+**V046** (`validation/reference/hysys_r14_cases.py`): two parts, liquid (25 to 46.00 C, 43 points) and vapour (46.01
+to 290 C, 489 points). Thinned to every 0.5 C plus the 46.00 / 46.01 pair; no thinned temperature is empty. Checks
+1.0 kJ/kgmole, black-box, **not blocking**, report-only until the owner rules a tolerance. The 43 liquid points
+show as non-blocking failures (-1.37); the vapour passes. `h_delta_*` is reported per part.
+
+**Hash:** `3782a5f5054f315b` (215 cases, 18,032 numbers). It moves because V045 gains `h_delta_min`, `_max` and
+`_span` and because V046 is new. No other output moved; native and wasm32 agree.

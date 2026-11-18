@@ -5,6 +5,10 @@ Update it at the end of every session.
 
 ## Now
 
+- **R14 (2026-11-18, [Opus]; D106):** V045's water offset is all departure. The vapour at 10 kPa matches HYSYS to
+  0.001 kJ/kgmole (the ideal gas and reference agree); the liquid is -1.37 at 10 kPa and -0.62 to -0.45 at 20 MPa.
+  An offline fit with about 1e-5 relative changes in A, B and m_hi closes it (rms 0.014); hypothesis only. V045 is
+  blocking (span 0.1685); V046 is new and report-only. Hash 3782a5f5054f315b.
 - **D105 (2026-11-18, [Opus]; owner's rulings on D103):** `waterHandling` in the flowsheet contract (null,
   "rigorous", "free_water"). The free-water phase gives `Water: 1` alone, with the reason code `freeWater`. A feed
   without water gets the rigorous result with the no-water note alone. Hash unchanged (86d00e31601c1126, D104's).
@@ -309,6 +313,7 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-11-18): R14** (D106): water offset split, V045 blocking, V046 added; hash 3782a5f5054f315b.
 - **Also done (2026-11-18): D104**, R12b and R12c recorded; HYSYS-parity switch at sqrt(Tr) = 0.922; V045.
 - **Done (2026-11-18): M4-2** (D103) **and the owner's rulings on it** (D105):
   - `flash_pt_water` / `WaterHandling` in `fs-flash`;
@@ -320,8 +325,10 @@ Update it at the end of every session.
   - D105, for the owner: non-PT streams under `free_water` use the rigorous flash with a warning.
   - D105, for the owner: with one liquid, D91 keys an aqueous liquid `liquid1`, not `liquid2`.
   - The other `tm_K` cells wait for the next `build_components.py` run.
-  - D104: the -0.45 to -0.62 kJ/kgmole engine - HYSYS offset on water at 20 MPa is unexplained (V045 is
-    non-blocking at 1.0 for that reason). Whether R12c (b)'s H was entered as -265079 or -265079.816 is not known.
+  - D106: the water offset is departure in the dense phase. An offline fit points to about 1e-5 relative differences
+    in HYSYS's water alpha coefficients (A, B, m_hi); not changed, owner to decide whether to pursue. V046 needs a
+    tolerance from the owner (report-only now). Whether R12c (b)'s H was entered as -265079 or -265079.816 is not
+    known.
   - R13 is used from M4-3.
 
 ## Next step

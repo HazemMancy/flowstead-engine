@@ -1309,7 +1309,9 @@ struct GridPoint {
 /// `cp[k]`, `s[k]` (J/mol, J/(mol K); the formulas of `thermo.hysys_ideal_gas`), `density_eos[k]` (kg/m3); for a
 /// vapour point `density[k]` (EOS); for a liquid point with `costald` `density[k]` is the saturated COSTALD
 /// density (no pressure correction: 0.01 to 104 kPa, D65) and `density_costald[k]` the engine's compressed
-/// COSTALD (Thomson 1982). Per pair `[k, j]`: `ds[k,j]` = s[k] - s[j].
+/// COSTALD (Thomson 1982). Per pair `[k, j]`: `ds[k,j]` = s[k] - s[j]. With `hysysH` (HYSYS's molar enthalpy per
+/// point, J/mol): `h_delta_min`, `h_delta_max` and `h_delta_span` of h[k] - hysysH[k] over the points (the shape
+/// check of V045, D106).
 fn thermo_hysys_pure_grid(input: &Value) -> Result<Outputs, String> {
     let mut v = input.clone();
     let obj = v.as_object_mut().ok_or("input must be an object")?;
@@ -1317,6 +1319,10 @@ fn thermo_hysys_pure_grid(input: &Value) -> Result<Outputs, String> {
         .map_err(|e| format!("hysysIdealGas: {e}"))?;
     let points: Vec<GridPoint> =
         serde_json::from_value(obj.remove("points").ok_or("no points")?).map_err(|e| format!("points: {e}"))?;
+    let hysys_h: Option<Vec<f64>> = match obj.remove("hysysH") {
+        Some(x) => Some(serde_json::from_value(x).map_err(|e| format!("hysysH: {e}"))?),
+        None => None,
+    };
     let pairs: Vec<[usize; 2]> = match obj.remove("sDifferences") {
         Some(x) => serde_json::from_value(x).map_err(|e| format!("sDifferences: {e}"))?,
         None => Vec::new(),
@@ -1379,6 +1385,20 @@ fn thermo_hysys_pure_grid(input: &Value) -> Result<Outputs, String> {
                 out.insert(format!("density[{k}]"), mw / st.v);
             }
         }
+    }
+    if let Some(hy) = &hysys_h {
+        if hy.len() != points.len() {
+            return Err("hysysH needs one value per point".into());
+        }
+        let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+        for (k, h) in hy.iter().enumerate() {
+            let d = out[&format!("h[{k}]")] - h;
+            lo = lo.min(d);
+            hi = hi.max(d);
+        }
+        out.insert("h_delta_min".into(), lo);
+        out.insert("h_delta_max".into(), hi);
+        out.insert("h_delta_span".into(), hi - lo);
     }
     for [k, j] in pairs {
         let (a, c) = (

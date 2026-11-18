@@ -9,10 +9,10 @@ water constants, ideal-gas polynomial and offset from case V033 (validation/case
 the HYSYS-parity alpha PR1980_HYSYS (switch at sqrt(Tr) = 0.922, D104). Every point is liquid. Test reference only
 (D25).
 
-Checks: h[k] against HYSYS within 1.0 kJ/kgmole, black-box, not blocking. Away from the switch the engine is 0.45 to
-0.62 kJ/kgmole below HYSYS (D102), an offset not yet explained, so HYSYS's displayed digits cannot set the
-tolerance. A point on the wrong side of the switch is about 488 kJ/kgmole off, so 1.0 still shows the switch
-position to 0.01 K.
+Checks (owner's ruling, D106), black-box, blocking: h[k] against HYSYS within 1.0 kJ/kgmole at every point, and the
+shape check h_delta_span = max(engine - HYSYS) - min(engine - HYSYS) <= 0.3 kJ/kgmole over all points. Away from the
+switch the engine is 0.45 to 0.62 kJ/kgmole below HYSYS (D102; split by R14 in D106), so HYSYS's displayed digits
+cannot set the tolerance; a point on the wrong side of the switch is about 488 kJ/kgmole off.
 
 Run from the repository root: python3 -I validation/reference/hysys_r12_cases.py
 """
@@ -68,13 +68,19 @@ def main():
             "components": base["components"],
             "hysysIdealGas": base["hysysIdealGas"],
             "points": [{"t": round(t + 273.15, 10), "p": P, "phase": "liquid"} for t in ts],
+            "hysysH": [points[t][0] for t in ts],
         },
         "checks": [
             {"path": f"h[{k}]", "expected": points[t][0], "tol": {"abs": 1.0}, "tier": "black-box",
-             "blocking": False, "source": f"HYSYS V15, owner, {points[t][1]}",
-             "tolReason": "engine - HYSYS is -0.62 to -0.45 kJ/kgmole away from the switch (D102, unexplained); "
-                          "a point on the wrong side of the switch is about 488 off"}
+             "blocking": True, "source": f"HYSYS V15, owner, {points[t][1]}",
+             "tolReason": "owner's ruling (D106): |engine - HYSYS| <= 1.0 kJ/kgmole at every point; a point on the "
+                          "wrong side of the switch is about 488 off"}
             for k, t in enumerate(ts)
+        ] + [
+            {"path": "h_delta_span", "expected": 0.15, "tol": {"abs": 0.15}, "tier": "black-box", "blocking": True,
+             "source": "HYSYS V15, owner (R12, R12b, R12c)",
+             "tolReason": "owner's ruling (D106): max(engine - HYSYS) - min(engine - HYSYS) <= 0.3 kJ/kgmole over "
+                          "the 194 points (0.17 at the ruling)"},
         ],
     }
     with open(OUT, "w", encoding="utf-8", newline=chr(10)) as fh:
