@@ -128,6 +128,12 @@ struct Model {
     water: WaterHandling,
 }
 
+/// The warning of a stream that free-water mode does not reach (owner's ruling, D106): free water is the PT flash's;
+/// `id` (its flash, e.g. "PH") used the rigorous flash.
+fn not_free_water(id: &str, flash: &str) -> String {
+    format!("free-water mode applies to PT flash only; {id} ({flash}) used the rigorous flash")
+}
+
 /// The reason text of the free-water aqueous phase's dissolved gas (owner's ruling, D105).
 const FREE_WATER_REASON: &str = "dissolved gas not calculated: free-water mode";
 
@@ -284,6 +290,9 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
                 .map(|c| c.to_object.clone());
             let (r, out) = valve(&model, o, feed);
             if let (Some(id), Some((sr, st))) = (outlet, out) {
+                if model.water == WaterHandling::FreeWater {
+                    messages.push(message(MessageLevel::Warning, not_free_water(&id, "PH"), Some(&id)));
+                }
                 objects.insert(id.clone(), sr);
                 solved.insert(id, st);
             }
@@ -510,10 +519,14 @@ fn state_flash(
     if model.water == WaterHandling::FreeWater && used != ["temperature", "pressure"] {
         messages.push(message(
             MessageLevel::Warning,
-            format!(
-                "free-water mode applies to the PT flash only; this stream, fixed by {}, used the rigorous \
-                 flash (D105)",
-                used.join(" and ")
+            not_free_water(
+                &o.id,
+                match used {
+                    ["pressure", "vapourFraction"] => "P-VF",
+                    ["temperature", "vapourFraction"] => "T-VF",
+                    ["pressure", "massEnthalpy"] => "PH",
+                    _ => "PS",
+                },
             ),
             Some(&o.id),
         ));
@@ -754,8 +767,10 @@ fn stream_result(
     op.reasons
         .insert("viscosity".into(), reason(ReasonCode::NotImplemented, NO_VISCOSITY));
     phases.insert("overall".to_string(), op);
-    // D91: liquid1 is the hydrocarbon-rich liquid, liquid2 the aqueous one (water mole fraction above 0.5, else the
-    // denser of two liquids).
+    // D91 as amended by D106 (owner's ruling): an aqueous phase is always liquid2, in both modes: the free-water
+    // phase always; otherwise the liquid of most water when its water mole fraction is above 0.5. With two liquids
+    // and neither above 0.5, liquid2 is the denser (D91). liquid1 is the hydrocarbon-rich liquid, absent when there
+    // is none; with three liquids, liquid1 and liquid3 are the other two by density, the lighter liquid1 (D101).
     let water: Vec<usize> = (0..model.names.len())
         .filter(|&i| model.pkg.eos.constants(i).water)
         .collect();
@@ -763,33 +778,21 @@ fn stream_result(
     let liquids: Vec<usize> = (0..sp.phases.len())
         .filter(|&k| sp.phases[k].label == PhaseLabel::Liquid)
         .collect();
-    let aqueous = match liquids[..] {
-        [a, b] => {
-            let (wa, wb) = (water_fraction(&sp.phases[a].x), water_fraction(&sp.phases[b].x));
-            Some(if wa > 0.5 && wa >= wb {
-                a
-            } else if wb > 0.5 {
-                b
-            } else if sp.phases[a].props.density > sp.phases[b].props.density {
-                a
-            } else {
-                b
-            })
-        }
-        // Three liquid-like phases (contract change D101): liquid2 the aqueous one (water above 0.5, else the
-        // densest, as D91); liquid1 and liquid3 the other two by density, the lighter liquid1.
-        [a, b, c] => {
-            let by_water = [a, b, c]
-                .into_iter()
-                .max_by(|&p, &q| water_fraction(&sp.phases[p].x).total_cmp(&water_fraction(&sp.phases[q].x)));
-            by_water.filter(|&k| water_fraction(&sp.phases[k].x) > 0.5).or_else(|| {
-                [a, b, c]
-                    .into_iter()
-                    .max_by(|&p, &q| sp.phases[p].props.density.total_cmp(&sp.phases[q].props.density))
-            })
-        }
-        _ => None,
+    let wettest = liquids
+        .iter()
+        .copied()
+        .max_by(|&p, &q| water_fraction(&sp.phases[p].x).total_cmp(&water_fraction(&sp.phases[q].x)))
+        .filter(|&k| water_fraction(&sp.phases[k].x) > 0.5);
+    let densest = || {
+        liquids
+            .iter()
+            .copied()
+            .max_by(|&p, &q| sp.phases[p].props.density.total_cmp(&sp.phases[q].props.density))
     };
+    let aqueous = free_water
+        .filter(|k| liquids.contains(k))
+        .or(wettest)
+        .or_else(|| if liquids.len() >= 2 { densest() } else { None });
     let third = (liquids.len() == 3)
         .then(|| {
             liquids

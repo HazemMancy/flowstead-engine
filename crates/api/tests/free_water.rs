@@ -131,7 +131,56 @@ fn non_pt_stream_warned() {
     let m = messages(&r);
     assert!(
         m.iter()
-            .any(|t| t.starts_with("free-water mode applies to the PT flash only")),
+            .any(|t| t == "free-water mode applies to PT flash only; feed (P-VF) used the rigorous flash"),
+        "{m:?}"
+    );
+}
+
+/// Owner's ruling (D106, amends D91 / D101): an aqueous phase is always liquid2, in both modes; liquid1 is absent
+/// when there is no hydrocarbon liquid.
+#[test]
+fn gas_and_water_aqueous_is_liquid2() {
+    let fs = |w: Option<&str>| {
+        let mut fs = json!({
+            "propertyPackage": "Peng-Robinson (PR)",
+            "compounds": ["Methane", "Water"],
+            "objects": [{
+                "id": "feed", "type": "material_stream", "specs": tp(),
+                "composition": { "Methane": 0.9, "Water": 0.1 }
+            }],
+            "connections": []
+        });
+        if let Some(w) = w {
+            fs["waterHandling"] = json!(w);
+        }
+        fs
+    };
+    for w in [None, Some("free_water")] {
+        let r = solve(&fs(w));
+        let ph = r["objects"]["feed"]["phases"].as_object().unwrap();
+        let keys: Vec<&str> = ph.keys().map(String::as_str).collect();
+        assert_eq!(keys, ["liquid2", "overall", "vapour"], "{w:?}: {keys:?}");
+        assert!(ph["liquid2"]["composition"]["Water"].as_f64().unwrap() > 0.99);
+    }
+}
+
+/// A valve outlet under free-water mode: its PH flash is rigorous, with the warning naming the outlet.
+#[test]
+fn valve_outlet_warned() {
+    let mut fs = flowsheet(Some("free_water"), v030(), tp());
+    fs["objects"].as_array_mut().unwrap().extend([
+        json!({ "id": "v", "type": "valve", "specs": { "outletPressure": { "si": 1.0e6 } } }),
+        json!({ "id": "out", "type": "material_stream" }),
+    ]);
+    fs["connections"] = json!([
+        { "fromObject": "feed", "fromPort": 0, "toObject": "v", "toPort": 0 },
+        { "fromObject": "v", "fromPort": 0, "toObject": "out", "toPort": 0 }
+    ]);
+    let r = solve(&fs);
+    let m = messages(&r);
+    assert!(
+        m.iter()
+            .any(|t| t == "free-water mode applies to PT flash only; out (PH) used the rigorous flash"),
         "{m:?}"
     );
 }

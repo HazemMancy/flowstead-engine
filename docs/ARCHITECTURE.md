@@ -530,7 +530,11 @@ Rules for the port:
   for the PT flash of feed streams in free-water mode (THERMO-DESIGN 9). The pure-water phase's `composition`
   gives water alone, and `reasons.composition` is `{ "code": "freeWater", "text": "dissolved gas not calculated:
   free-water mode" }`; its properties stay numbers. Streams fixed otherwise and unit outlets use the rigorous
-  flash, with a warning.
+  flash, with a warning naming the object and its flash (D108).
+- Phase keys (D91, D101, amended by D108): an aqueous phase is always `liquid2`, in both modes. That is the
+  free-water phase, or the liquid with the most water when its water mole fraction is above 0.5, with any number
+  of liquids. `liquid1` is the hydrocarbon-rich liquid, absent when there is none. With two or three liquids and
+  none above 0.5, `liquid2` is the densest. `liquid3` is the third liquid, the denser of the two non-aqueous ones.
 - Null options (D16): a null `volumeShift`, `liquidDensity`, `enthalpyBasis` or `waterHandling` means this engine's
   default: no volume shift, COSTALD, formation basis, the rigorous flash. The methods in force are listed in an info message of every solve.
 - Other simulators' files (D19): no vendor object model below `api`. Converters (HYSYS, PRO/II, UniSim, DWSIM) will

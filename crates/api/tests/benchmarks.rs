@@ -137,7 +137,7 @@ fn benchmark_01_single_phase_gas() {
 
 /// Benchmark 02 (D73) asks for Steam Tables (IAPWS-IF97), milestone 4: refused with the reason. Its two streams
 /// (pure water at 1 atm, vapour fraction 0 and 1) with Peng-Robinson instead test the vapour-fraction
-/// specification: one saturation temperature, only the bulk phase reported. Compared with DWSIM's steam-table
+/// specification: one saturation temperature, only the bulk phase reported (liquid water as liquid2, D106). Compared with DWSIM's steam-table
 /// numbers and printed, not asserted.
 #[test]
 fn benchmark_02_dew_bubble_point() {
@@ -150,7 +150,7 @@ fn benchmark_02_dew_bubble_point() {
     let r = solve(&pr);
     assert_eq!(r["status"], "converged", "{r}");
     let (b, d) = (&r["objects"]["bubble"], &r["objects"]["dew"]);
-    for (s, vf, phase, absent) in [(b, 0.0, "liquid1", "vapour"), (d, 1.0, "vapour", "liquid1")] {
+    for (s, vf, phase, absent) in [(b, 0.0, "liquid2", "vapour"), (d, 1.0, "vapour", "liquid2")] {
         check_stream(s, &input["flowsheet"]["objects"][0]["composition"]);
         assert_eq!(s["properties"]["vapourFraction"], vf);
         assert_eq!(s["properties"]["pressure"], 101_325.0);

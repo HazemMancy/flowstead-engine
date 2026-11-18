@@ -5,6 +5,12 @@ Update it at the end of every session.
 
 ## Now
 
+- **D108 (2026-11-18, [Opus]; owner's rulings on D105):**
+  - Non-PT streams under `free_water` are warned by object and flash.
+  - An aqueous phase is always `liquid2`, in both modes and with one liquid too (amends D91, D101).
+  - Hash unchanged. Phase keys moved for gas / water and single-phase water streams; benchmark 02 is 17 of 32
+    within tolerance, was 20 (printed, not asserted).
+
 - **D107 (2026-11-18, [Opus]):** the water liquid-enthalpy offset is HYSYS-side. The A, B, m_hi fit fails out of
   sample (HYSYS's P_sat worsens from 1.8e-5 to 1.9e-4). No PR a(T) consistent with HYSYS's own P_sat explains more
   than 0.08 of it. No model change. V046 is blocking (vapour 0.001, liquid 1.5, with spans); hash unchanged
@@ -320,6 +326,7 @@ Update it at the end of every session.
 - **Done (2026-11-18): D107**, water offset diagnosed as HYSYS-side; V046 blocking; hash unchanged.
 - **Done (2026-11-18): R14** (D106): water offset split, V045 blocking, V046 added; hash 3782a5f5054f315b.
 - **Also done (2026-11-18): D104**, R12b and R12c recorded; HYSYS-parity switch at sqrt(Tr) = 0.922; V045.
+- **Done (2026-11-18): D108**: free-water warnings by object and flash; an aqueous phase is always `liquid2`.
 - **Done (2026-11-18): M4-2** (D103) **and the owner's rulings on it** (D105):
   - `flash_pt_water` / `WaterHandling` in `fs-flash`;
   - `waterHandling` in the contract, with the `freeWater` reason code;
@@ -327,8 +334,6 @@ Update it at the end of every session.
   - tests in `crates/flash/tests/free_water.rs` and `crates/api/tests/free_water.rs`. Hash unchanged.
 - **Next: M4-9** (two pre-existing two-phase failures), then M4-3. Tagged [Opus].
 - **Open items:**
-  - D105, for the owner: non-PT streams under `free_water` use the rigorous flash with a warning.
-  - D105, for the owner: with one liquid, D91 keys an aqueous liquid `liquid1`, not `liquid2`.
   - The other `tm_K` cells wait for the next `build_components.py` run.
   - D107 closed D106's open items: the offset is HYSYS-side (not changed), V046 is blocking, and R12c (b)'s H came
     from a HYSYS adjust.
@@ -407,6 +412,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-2 | [Fable], run on [Opus] (owner) | **Done 2026-11-18 (D103).** Free-water mode; equality with the rigorous result in the zero-solubility limit |
 | M4-9 | [Opus] | After M4-2 (D101). Pre-existing two-phase failures: UV in cyclohexane / benzene 0.183 / 0.817 from 539.0 K, 19.94 MPa (vapour-fraction route at 308 K, near-azeotropic); PT flash Newton not converging on water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa |
 | M4-3 | [Fable] | Water dew point; three-phase envelope checks on two-phase envelope points |
+| M4-10 | [Opus] | After M4-3 (D108). Free water for PH / PS / VF flashes: an outer T loop on `flash_pt_water` |
 | M4-4 | [Fable] | Hydrate formation (sI, sII), inhibitors |
 | M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |
 | M4-6 | [Fable design, Opus implementation] | IAPWS-IF97 property package (owner's ruling, 2026-11-15): Regions 1, 2 and 4 at least, tested against the verification tables of IAPWS R7-97(2012); unlocks benchmark 02 (refused until then, with its reason). Region 4 saturation exists since M1-7 |
