@@ -4416,3 +4416,47 @@ formation T at the printed P and wt %, rigorous. Every point solves; |r| <= 2.1e
 - `methanol_ice_note`: at -5 C the note is given at 5 wt % and not at 20 wt %.
 
 **Determinism hash:** 346a47a0f5e3e95c (main, D131; D133 docs only) to 3013a2066b73252b (252 cases, 20805 numbers; +5 cases, +1319 numbers). The new V051 cases only: without them the hash is 346a47a0f5e3e95c (247 cases, 19486 numbers). No existing output moved. Non-blocking failures 506 to 520 (the 14 V051 group checks); no blocking failure.
+
+---
+## D134. M4-14: methanol / water refit on the water activity fails every allowed form; the pair goes on the CPA list; methanol stays refused (task M4-14; owner's ruling 2026-11-19; built by [Opus])
+
+Task M4-14 (D132 R2-Q1). Not mechanical. Owner's questions: `m4-14-owner-questions.md` in the shared session notes.
+
+**Scope check (before the ruling; Kurihara 1995 only, constant k):** at D130's -0.0729, gamma_w is +0.05 to +0.08
+high for x_m 0.16-0.35; the constant that zeroes it (about -0.10) puts bubble P 14 % low there.
+
+**Owner's ruling (2026-11-19, fixed before the fit):**
+- Objective (A): least squares in ln gamma_w on Kurihara 1995's printed gamma2 (water), x_m <= 0.35 (16 points).
+- Pass requires both, out-of-sample on Kurihara 1993: gamma_w AAD <= 0.010 against the printed gamma2, x_m <= 0.35
+  (8 points; 0.01 in ln a_w is about 0.7-0.9 K of hydrate T); and D130's bubble T AAD <= 1.0 K, y AAD <= 0.02 (20).
+- Forms in D130 order: constant, then k0 + k1 T, k0 + k2 / T. If none passes: CPA list, methanol stays refused,
+  record and stop; no further variants.
+
+**Method:** `validation/literature/water-pairs/fit_methanol_gamma_w.py` (D130's searches, imported from
+`fit_water_pairs.py`; the engine's `a_w` point kind, gamma_w = a_w / x_w at the printed T and P);
+`d134_results.json`.
+
+**Results** (gamma_w absolute; bubble P, y on Kurihara 1995 reported only):
+
+| Form | k_ij | Fit gamma_w AAD | 1993 gamma_w (8) | 1993 bubble T (20) | 1993 y (20) | 1995 bubble P (52) | Verdict |
+|---|---|---|---|---|---|---|---|
+| constant | -0.10050 | 0.0108 | 0.0068 | 2.31 K (bias +2.31) | 0.0325 | 10.25 % (bias -10.25) | fail (T, y) |
+| k1T | -0.42046 + 9.7491e-4 T | 0.0075 | 0.0271 | 0.78 K | 0.0139 | 10.09 % | fail (gamma_w) |
+| k2/T | 0.21865 - 104.726 / T | 0.0075 | 0.0248 | 0.77 K | 0.0132 | 10.09 % | fail (gamma_w) |
+| D130 shipped (reference) | -0.0729 | 0.0687 | 0.0323 | 0.30 K | 0.0107 | 1.72 % | (fails gamma_w) |
+
+- The constant meets the water activity but not the bubble points. The k(T) forms reach the 1993 bubble points only
+  by moving k with T (the 1993 data are at 338-370 K, the fit set at 323-333 K), and then miss gamma_w there.
+- One van der Waals k_ij cannot fit both activity coefficients of this pair (as D132 found).
+
+**Outcome (as ruled):**
+- Methanol / water goes on the **CPA list** for the water activity. The CPA list is now: CO2, ethanol, MEA, MDEA,
+  sulfolane, n-octane, n-decane, m-xylene, methanol (water activity).
+- Shipped k_ij unchanged: -0.0729 (D130; it passes D130's bubble-point standard). Methanol hydrate formation stays
+  refused (`METHANOL_REFUSAL`, D132); V051 stays report-only and was not re-run (nothing changed).
+- No code change. Outputs that use methanol / water (the D130 false-split check, V051): unchanged.
+
+**Determinism hash:** unchanged, 3013a2066b73252b (no engine or case change).
+
+**Open (for the owner):** the shipped methanol / water label still reads "tested" (D130), with no warning about the
+water activity outside the hydrate refusal. Say if it should carry a CPA-list note, as D131's polar pairs do.
