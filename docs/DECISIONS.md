@@ -4295,3 +4295,25 @@ OK.
 **D130 addendum:** the coordinator checked all 25 rows of the Spycher spot-check list against the page images
 (owner's request, 2026-11-19). Row positions, T, P, y_H2O, x_CO2, both reference numbers, the (g) / (l) marks and the
 blank cells all match.
+---
+## D133. M4-8: the phase-label scope is built; row closed (task M4-8; built by [Sonnet], mechanical; 2026-11-19)
+
+The M4-8 row was written for two phases (D91). Compared with the code (`crates/flash/src/stream.rs` `labels`;
+`crates/api/src/lib.rs` `stream_result` phase keys), every part is built or superseded. No code changed.
+
+| Part of the scope | State | Where, and the test |
+|---|---|---|
+| Each phase of a multi-phase result labelled by the phase identification parameter (4.5 rules 1, 2) | built (D91) | `labels`; `crates/flash/tests/stream.rs` (water / sulfolane split: flash says Vapour, report says Liquid, with the note) |
+| Two dense phases: liquid1 and liquid2 | built (D91) | `crates/api/tests/incomplete.rs` (water / sulfolane D91 test) |
+| Properties of the new label (liquid density method, no Z; vapour Z) | built (D99, M4-1) | `phase_props_as`; `crates/api/tests/benchmarks.rs` (`zVapourOnly` reason on a liquid) |
+| Three phases: liquid1 / liquid2 / liquid3, note "ordered by density" | built (D101) | `crates/api/tests/incomplete.rs` `three_liquids_keyed_liquid1_liquid2_liquid3` |
+| Aqueous phase always liquid2, any number of liquids | built (D108; amends D91, D101) | `crates/api/tests/free_water.rs` `gas_and_water_aqueous_is_liquid2` |
+| Vapour + two liquids; vapourFraction and every phase's fraction | built | `crates/flash/tests/three_phase.rs` (V030 separator); `phaseMoleFraction` on every phase |
+| At most one vapour (two vapour-like phases: the denser becomes liquid, with a note) | built, **no test** | `labels` demotion branch and the "two vapour-like phases" note. D91 already recorded that no case or test reaches it; none is known now |
+
+Superseded: the M4-8 row's "two phases" scope, by D101 (three phases) and D108 (aqueous key).
+
+**Open (not blocking, for the owner):** a unit test of the demotion branch would need a constructed `PtFlash` with
+two vapour-like phases, or a state that reaches it. I have not built one. Say if you want it.
+
+**Determinism hash:** unchanged (docs only).
