@@ -182,6 +182,7 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
             fs_thermo::KijSource::WaterFitted { .. }
                 | fs_thermo::KijSource::WaterTested { .. }
                 | fs_thermo::KijSource::WaterBelowStandard { .. }
+                | fs_thermo::KijSource::WaterCpaListed { .. }
                 | fs_thermo::KijSource::WaterPlaceholder { .. }
                 | fs_thermo::KijSource::SoreideWhitson1992 { .. }
         )

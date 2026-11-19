@@ -214,6 +214,29 @@ fn water_below_standard_warned() {
             "{other}"
         );
     }
+    // D134: water / methanol (D130 value, on the CPA list for the water activity): one liquid, the warning.
+    let set = ComponentSet::from_names(Database::builtin(), &["Water", "Methanol"]).unwrap();
+    let mut cfg = CubicEos::from_set(&set, EosFamily::PengRobinson)
+        .unwrap()
+        .config()
+        .clone();
+    cfg.kij = fs_thermo::database_kij(&set, fs_thermo::HydrocarbonKij::default())
+        .unwrap()
+        .matrix;
+    let consts = (0..2)
+        .map(|i| CubicEos::from_set(&set, EosFamily::PengRobinson).unwrap().constants(i))
+        .collect();
+    let pkg = CubicPackage::new(set, CubicEos::new(consts, cfg).unwrap(), Basis::default());
+    let r = flash_pt(&pkg.eos, 300.0, 1e5, &[0.5, 0.5], &FlashOptions::default()).unwrap();
+    assert_eq!(r.phases.len(), 1);
+    let sp = fs_flash::stream_props_without_energy(&pkg, &r).unwrap();
+    assert!(
+        sp.notes
+            .iter()
+            .any(|n| n.contains("water / Methanol: water pair k_ij fitted to bubble P")
+                && n.contains("(on the CPA list, D134)"))
+    );
+    assert!(!sp.notes.iter().any(|n| n.contains("below the D130 standard")));
 }
 
 /// D88 (owner's ruling): water with propylene glycol or sulfolane, where k_ij = 0 makes PR split two dense phases

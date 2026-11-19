@@ -290,6 +290,19 @@ fn water_placeholders_d130() {
         Some("fitted; below the D130 standard; on the CPA list")
     );
     assert_eq!(fs_thermo::water_below_standard_reason(&set_vec[4]), None);
+    // D134: methanol keeps its D130 value with the owner's CPA-list label.
+    let m = ComponentSet::from_names(Database::builtin(), &["Water", "Methanol"]).unwrap();
+    let tm = database_kij(&m, HydrocarbonKij::default()).unwrap();
+    let em = tm.entries.iter().find(|e| e.i == 0 && e.j == 1).unwrap();
+    assert_eq!(em.k, -0.0729);
+    assert_eq!(
+        em.source.label(),
+        "fitted to bubble P, tested on bubble T and y (D130); water activity coefficient 4-7 % high (D134); on the \
+         CPA list"
+    );
+    let mv: Vec<_> = m.iter().cloned().collect();
+    assert_eq!(fs_thermo::water_below_standard_reason(&mv[1]), None);
+    assert!(fs_thermo::water_cpa_listed_reason(&mv[1]).is_some());
     assert_eq!(
         fs_thermo::water_placeholder_reason(&set.iter().nth(1).unwrap().clone()),
         Some("no accepted water-side data")

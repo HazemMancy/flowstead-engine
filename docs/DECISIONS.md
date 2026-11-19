@@ -4454,9 +4454,18 @@ high for x_m 0.16-0.35; the constant that zeroes it (about -0.10) puts bubble P 
   sulfolane, n-octane, n-decane, m-xylene, methanol (water activity).
 - Shipped k_ij unchanged: -0.0729 (D130; it passes D130's bubble-point standard). Methanol hydrate formation stays
   refused (`METHANOL_REFUSAL`, D132); V051 stays report-only and was not re-run (nothing changed).
-- No code change. Outputs that use methanol / water (the D130 false-split check, V051): unchanged.
+- The k_ij and every number are unchanged. Outputs that use methanol / water (the D130 false-split check, V051) are
+  unchanged.
 
-**Determinism hash:** unchanged, 3013a2066b73252b (no engine or case change).
+**Determinism hash:** unchanged, 3013a2066b73252b (text only).
 
-**Open (for the owner):** the shipped methanol / water label still reads "tested" (D130), with no warning about the
-water activity outside the hydrate refusal. Say if it should carry a CPA-list note, as D131's polar pairs do.
+**Owner's ruling 2 (2026-11-19): the CPA-list label and warning, text only.**
+- `fs_thermo::kij`: a `D134` table and `KijSource::WaterCpaListed { label }`; methanol keeps -0.0729 with the label
+  "fitted to bubble P, tested on bubble T and y (D130); water activity coefficient 4-7 % high (D134); on the CPA
+  list". `fs_thermo::water_cpa_listed_reason`.
+- `fs_flash` stream notes: a result with water and methanol carries "water / Methanol: water pair k_ij fitted to
+  bubble P, but its water activity coefficient is 4-7 % high (on the CPA list, D134); water activities are
+  approximate". It has the form of D131's polar-pair warning. D131's own text ("below the D130 standard") is not
+  used, because methanol passed D130's standard.
+- Tests: `water_placeholders_d130` (label, k, reasons), `water_below_standard_warned` (one liquid at 300 K, 1 bar;
+  the warning; no D131 text).

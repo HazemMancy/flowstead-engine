@@ -8,8 +8,9 @@ Update it at the end of every session.
 - **M4-14 done (2026-11-19, [Opus]; D134; owner's ruling):** methanol / water refit on the water activity
   (Kurihara 1995 gamma2, x_m <= 0.35), tested on Kurihara 1993. **No allowed form passes:** the constant (-0.1005)
   meets gamma_w (0.0068) but misses bubble T (2.31 K) and y (0.0325); k1T and k2/T meet bubble T and y but miss
-  gamma_w (0.027, 0.025; limit 0.010). Methanol / water goes on the CPA list; the k_ij stays -0.0729; methanol stays
-  refused; V051 report-only. Hash unchanged (3013a2066b73252b).
+  gamma_w (0.027, 0.025; limit 0.010). Methanol / water goes on the CPA list; the k_ij stays -0.0729, with the owner's
+  CPA-list label and a stream warning (text only); methanol stays refused; V051 report-only. Hash unchanged
+  (3013a2066b73252b).
 - **M4-13 built (2026-11-19, [Opus]; D132; owner's rulings, R2 by the coordinator):** methanol inhibition built,
   tested on Ng and Robinson 1985 (V051, 100 methanol points), and kept **refused**.
   - 7 of 12 (gas, wt %) groups fail the ruled 1.0 K: the engine is warm, up to +3.2 K at 20 wt % (C2H6 baseline
@@ -463,9 +464,10 @@ Update it at the end of every session.
 
 ## Handoff
 
-- **Done (2026-11-19): M4-14** (D134), branch `claude/m4-14-methanol-refit-9e2d19`. No code change.
-  - `validation/literature/water-pairs/fit_methanol_gamma_w.py`, `d134_results.json`; D134; this file.
-  - Open: whether the shipped methanol / water label gets a CPA-list note (D134 "Open").
+- **Done (2026-11-19): M4-14** (D134), branch `claude/m4-14-methanol-refit-9e2d19`, PR #63.
+  - `validation/literature/water-pairs/fit_methanol_gamma_w.py`, `d134_results.json`.
+  - Text only: `kij.rs` `D134`, `WaterCpaListed`, `water_cpa_listed_reason`; `stream.rs` methanol warning; tests
+    `water_placeholders_d130`, `water_below_standard_warned`.
   - Next: the milestone 4 close-out; then milestone 5 (transport). Separate: the glycol data task.
 
 - **Done (2026-11-19): M4-13** (D132), branch `claude/m4-13-methanol-inhibition-c6c279`.
