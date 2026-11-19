@@ -1154,10 +1154,20 @@ a later, separate package. SW92's phase-dependent k_ij (option B) is rejected as
 - **Default k_ij** (`fs_thermo::kij`, `WaterKij::Engine`):
   - methane 0.4977, ethane 0.4888, propane 0.5339, n-butane 0.5380: fitted by the engine (database constants,
     PR1980 alpha, two-phase flash, least squares in ln y_w) to the water contents SW92 used (V042).
-  - N2 0.4778, CO2 0.1896, H2S 0.19031 - 0.05965 T / 373.2 K: SW92 Table 5 and Eq. 17.
-  - Other hydrocarbons: 0.5 (SW92 p. 236).
-  - The SW92 values carry "SW92 k_NA with the PR1980 alpha: provisional, refit pending".
-  - Water with glycols, amines, alcohols, sulfolane and the remaining compounds: 0 with a reason (task M4-7).
+  - Fitted and tested by the engine (M4-7, D130), `KijSource::WaterTested`; the objective is the water content of
+    the non-aqueous phase, or the bubble P for methanol; each pair passed an out-of-sample test or the C5-C10
+    n-alkane trend test:
+    - isopentane 0.4660, n-hexane 0.4541, n-heptane 0.4537;
+    - n-nonane 0.4567 (298 K only), n-undecane 0.4491, n-dodecane 0.4438, n-tridecane 0.4400 (298-313 K only);
+    - cyclohexane 0.53295 - 9.53479 / T;
+    - benzene 0.2856, toluene 0.2788, ethylbenzene 0.2930, o-xylene 0.2847, p-xylene 0.3033;
+    - N2 0.4659, H2S 0.1647, methanol -0.0729.
+  - CO2 0.1896 (SW92 Table 5, provisional): the D130 refit failed out-of-sample (CPA list).
+  - Other hydrocarbons: 0.5 (SW92 p. 236) as a placeholder, `KijSource::WaterPlaceholder`, either "no accepted
+    water-side data" or "the fit failed the out-of-sample or trend test" (n-pentane, n-octane, n-decane, m-xylene).
+    A result with water carries the D88-family warning for each such pair.
+  - Water with ethanol, MEA, MDEA and sulfolane: 0, "the fit failed the out-of-sample test (D130); on the CPA list".
+    With the glycols (not in the database) and the remaining compounds: 0, "no data in hand (D130)".
 - **SW92 option:** `WaterAlpha::SW92` with `WaterKij::SoreideWhitson1992` (Table 5 for every listed pair, SW92 Table 3
   Tc inside Eq. 9 and Eq. 17). A stream with water below 75 C carries "SW92 water alpha underpredicts water vapour
   pressure below 75 C (-7.5 % at 25 C)".
@@ -1166,8 +1176,9 @@ a later, separate package. SW92's phase-dependent k_ij (option B) is rejected as
 - **Limits:**
   - The water-content data start at 37.8 C; below that (hydrate and dew-point conditions) the k_ij are
     extrapolated, and there the error is set mainly by the water alpha.
-  - Gas solubility in water is not fitted, and stays poor with one k_ij.
-  - The N2, CO2 and H2S k_ij are not checked against primary data.
+  - Gas and hydrocarbon solubility in water is not fitted, and stays poor with one k_ij (D130: the aqueous side is
+    -80 to -100 % with the adopted k).
+  - N2 and H2S are fitted and tested against primary data (D130); CO2 failed its test and keeps SW92's value.
 
 Water dew point (owner's rulings, M4-0 step 4, D95; built in M4-3). The temperature at a given P at which an
 aqueous phase first appears from the vapour, or from vapour plus hydrocarbon liquid.
@@ -1306,7 +1317,8 @@ with gas fugacities `f_j` from the EOS and water activity `a_w` from the dissolv
     against ice with `ln a_w = 0`. The undersaturated-gas hydrate point is an open item.
   - Search ranges 200 to 320 K, 1 kPa to 100 MPa (D122); scanned up from the low end, first crossing, then Brent.
   - At 0 C, stable against ice but not against liquid water: 0 C with a note (the quadruple point).
-  - The sH former list is Sloan and Koh 2008 Table 2.7, p. 83 (D128). The wording is provisional until hydrates
+  - The sH former list is Sloan and Koh 2008 Table 2.7, p. 83 (D128), plus neopentane (p. 423, Tohidi et al.
+    1997a; D130). The wording is provisional until hydrates
     enter the contract. A result outside [MSR88]'s fitted range (250 to 305 K, 0 to 500 atm; p. 2665-2666) carries a
     note (D128).
 

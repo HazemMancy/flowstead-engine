@@ -21,6 +21,12 @@
 //! - Water with methane, ethane, propane and n-butane: one constant k_ij each, fitted by the engine (its database
 //!   constants, the default PR1980 water alpha, its two-phase flash) to the water contents SW92 used (Olds 1942,
 //!   Reamer 1943, Kobayashi and Katz 1953, Reamer 1952; `fs_validation::water_content`, VALIDATION V042; D90).
+//! - Water with the C5+ hydrocarbons, N2, H2S and methanol (D130, task M4-7): fitted by the engine (the same
+//!   constants, alpha and flash; `fs_validation::water_pairs` and `validation/literature/water-pairs/
+//!   fit_water_pairs.py`) to the M4-5 data (D129), each accepted only after an out-of-sample test (or, with data at
+//!   one temperature, the C5-C10 n-alkane trend test) under the owner's standard. The objective is the water content
+//!   of the non-aqueous phase (hydrocarbon and gas pairs) or the bubble pressure (methanol). Pairs that failed, or
+//!   have no accepted water-side data, keep their earlier value and say so.
 //!
 //! Pairs no source covers get 0 and say so.
 
@@ -43,8 +49,9 @@ pub enum HydrocarbonKij {
 /// Which water-pair k_ij (D90).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum WaterKij {
-    /// The default set (owner's ruling, M4-0 step 1): methane, ethane, propane, n-butane fitted by the engine with the
-    /// PR1980 alpha; N2, CO2, H2S from [SW92] (provisional); other hydrocarbons 0.5 ([SW92] p. 236, provisional).
+    /// The default set: methane, ethane, propane, n-butane fitted by the engine with the PR1980 alpha (D90); the C5+
+    /// pairs, N2, H2S and methanol fitted and tested by the engine (D130); CO2 from [SW92] (provisional, the D130
+    /// refit failed); other hydrocarbons 0.5 ([SW92] p. 236, a placeholder with its reason).
     #[default]
     Engine,
     /// [SW92] Table 5 and Eq. 17 for every listed pair, 0.5 for other hydrocarbons: with `WaterAlpha::SW92`, the
@@ -52,19 +59,181 @@ pub enum WaterKij {
     SoreideWhitson1992,
 }
 
-/// Water-pair k_ij as (k0, k1) of k = k0 + k1 T, with the source; `None` for a pair no source covers.
-fn water_pair(other: &Compound, water: WaterKij) -> Option<(f64, f64, KijSource)> {
+/// The water pairs fitted and tested in D130 (owner's rulings of 2026-11-19): name, (k0, k2) of k = k0 + k2 / T,
+/// the fit data, the test, and a note.
+const D130: &[(&str, f64, f64, &str, &str, &str)] = &[
+    (
+        "Isopentane",
+        0.4660,
+        0.0,
+        "SDS-81 Part 1 Table 10 (R, T)",
+        "leave one reference out",
+        "",
+    ),
+    (
+        "N-hexane",
+        0.4541,
+        0.0,
+        "SDS-81 Part 4 Table 8 (R, T, up to 373 K)",
+        "the same table above 373 K",
+        "",
+    ),
+    (
+        "N-heptane",
+        0.4537,
+        0.0,
+        "SDS-81 Part 5 Table 18 (R, T)",
+        "leave one reference out",
+        "",
+    ),
+    (
+        "N-nonane",
+        0.4567,
+        0.0,
+        "SDS-81 Part 8 Table 12 (T)",
+        "the C5-C10 n-alkane trend",
+        "; fitted at 298 K only",
+    ),
+    (
+        "N-undecane",
+        0.4491,
+        0.0,
+        "SDS-81 Part 10 Table 7 (T)",
+        "the C5-C10 n-alkane trend",
+        "; fitted at 298-313 K only",
+    ),
+    (
+        "N-dodecane",
+        0.4438,
+        0.0,
+        "SDS-81 Part 10 Table 18 (T)",
+        "the C5-C10 n-alkane trend",
+        "; fitted at 298-313 K only",
+    ),
+    (
+        "N-tridecane",
+        0.4400,
+        0.0,
+        "Schatzberg 1963 (SDS-81 Part 11 data sheet 2.7)",
+        "the C5-C10 n-alkane trend",
+        "; fitted at 298-313 K only",
+    ),
+    (
+        "Cyclohexane",
+        0.53295,
+        -9.53479,
+        "SDS-81 Part 3 Table 10 (R, T, up to 373 K)",
+        "the same table above 373 K",
+        "; k = 0.53295 - 9.53479 / T (T in K): one constant failed the test",
+    ),
+    (
+        "Benzene",
+        0.2856,
+        0.0,
+        "SDS-81 Part 2 Table 4 (R, T, up to 373 K)",
+        "the same table above 373 K",
+        "",
+    ),
+    (
+        "Toluene",
+        0.2788,
+        0.0,
+        "SDS-81 Part 5 Table 6 (R, T, up to 373 K)",
+        "the same table above 373 K",
+        "",
+    ),
+    (
+        "Ethylbenzene",
+        0.2930,
+        0.0,
+        "SDS-81 Part 6 Table 6 (R, T, up to 373 K)",
+        "the same table above 373 K",
+        "",
+    ),
+    (
+        "o-Xylene",
+        0.2847,
+        0.0,
+        "SDS-81 Part 6 Table 9 (R, T)",
+        "leave one reference out",
+        "",
+    ),
+    (
+        "p-Xylene",
+        0.3033,
+        0.0,
+        "SDS-81 Part 6 Table 16 (R, T, up to 373 K)",
+        "the same table above 373 K (one value)",
+        "",
+    ),
+    (
+        "Nitrogen",
+        0.4659,
+        0.0,
+        "Rigby and Prausnitz 1968, Table I, 25 and 50 C",
+        "the same table, 75 and 100 C",
+        "",
+    ),
+    (
+        "Hydrogen sulfide",
+        0.1647,
+        0.0,
+        "Selleck, Carmichael and Sage 1952, Table III (gas), 100-220 F",
+        "the same table, 280 and 340 F",
+        "",
+    ),
+    (
+        "Methanol",
+        -0.0729,
+        0.0,
+        "Kurihara et al. 1995, Table 2 (bubble P)",
+        "Kurihara et al. 1993, Table II (bubble T, y)",
+        "",
+    ),
+];
+
+/// Hydrocarbon pairs whose D130 fit failed the owner's test: the 0.5 placeholder stays, with the reason.
+const D130_FAILED: &[&str] = &["N-pentane", "N-octane", "N-decane", "m-Xylene"];
+/// Polar pairs whose D130 fit failed the owner's test (constant and both two-parameter forms): k_ij 0 stays.
+const D130_FAILED_POLAR: &[&str] = &["Ethanol", "Monoethanolamine", "Methyl diethanolamine", "Sulfolane"];
+
+/// Water-pair k_ij as (k0, k1, k2) of k = k0 + k1 T + k2 / T, with the source; `None` for a pair no source covers.
+fn water_pair(other: &Compound, water: WaterKij) -> Option<([f64; 3], KijSource)> {
     let sw = |k: f64, what: &'static str| {
         let provisional = water == WaterKij::Engine;
-        (k, 0.0, KijSource::SoreideWhitson1992 { what, provisional })
+        ([k, 0.0, 0.0], KijSource::SoreideWhitson1992 { what, provisional })
     };
-    let fitted = |k: f64, data: &'static str| (k, 0.0, KijSource::WaterFitted { data });
+    let fitted = |k: f64, data: &'static str| ([k, 0.0, 0.0], KijSource::WaterFitted { data });
     let engine = water == WaterKij::Engine;
-    Some(match &*other.name {
+    let name = &*other.name;
+    if engine {
+        if let Some(&(_, k0, k2, data, test, note)) = D130.iter().find(|e| e.0 == name) {
+            return Some(([k0, 0.0, k2], KijSource::WaterTested { data, test, note }));
+        }
+        if D130_FAILED.contains(&name) {
+            return Some((
+                [0.5, 0.0, 0.0],
+                KijSource::WaterPlaceholder {
+                    reason: "the fit failed the out-of-sample or trend test; on the CPA list",
+                },
+            ));
+        }
+        if D130_FAILED_POLAR.contains(&name) {
+            return Some((
+                [0.0; 3],
+                KijSource::NotCovered {
+                    reason: "water pair k_ij not available: the fit failed the out-of-sample test (D130); on the \
+                             CPA list",
+                },
+            ));
+        }
+    }
+    Some(match name {
         "Methane" if engine => fitted(0.4977, "Olds, Sage and Lacey 1942, Table II"),
         "Ethane" if engine => fitted(0.4888, "Reamer, Olds, Sage and Lacey 1943, Table II"),
         "Propane" if engine => fitted(0.5339, "Kobayashi and Katz 1953, Table V"),
         "N-butane" if engine => fitted(0.5380, "Reamer, Sage and Lacey 1952, Table I"),
+        "Carbon dioxide" if engine => sw(0.1896, "Table 5; the D130 refit failed the out-of-sample test"),
         "Methane" => sw(0.4850, "Table 5"),
         "Ethane" => sw(0.4920, "Table 5"),
         "Propane" => sw(0.5525, "Table 5"),
@@ -73,12 +242,27 @@ fn water_pair(other: &Compound, water: WaterKij) -> Option<(f64, f64, KijSource)
         "Carbon dioxide" => sw(0.1896, "Table 5"),
         "Hydrogen sulfide" => {
             // Eq. 17 with SW92 Table 3 Tc,H2S = 373.2 K: k = 0.19031 - (0.05965 / 373.2) T.
-            let (k0, _, src) = sw(0.19031, "Eq. 17");
-            (k0, -0.05965 / 373.2, src)
+            let (k, src) = sw(0.19031, "Eq. 17");
+            ([k[0], -0.05965 / 373.2, 0.0], src)
         }
+        _ if is_hydrocarbon(other) && engine => (
+            [0.5, 0.0, 0.0],
+            KijSource::WaterPlaceholder {
+                reason: "no accepted water-side data",
+            },
+        ),
         _ if is_hydrocarbon(other) => sw(0.5, "p. 236, hydrocarbons not in Table 5"),
         _ => return None,
     })
+}
+
+/// D130 (owner's ruling Q4): the reason when the default water k_ij of `other` is the 0.5 placeholder (no accepted
+/// water-side data, or a fit that failed its test), `None` otherwise.
+pub fn water_placeholder_reason(other: &Compound) -> Option<&'static str> {
+    match water_pair(other, WaterKij::Engine) {
+        Some((_, KijSource::WaterPlaceholder { reason })) => Some(reason),
+        _ => None,
+    }
 }
 
 impl Default for HydrocarbonKij {
@@ -101,6 +285,17 @@ pub enum KijSource {
     /// One constant water k_ij fitted by the engine to the measured water contents of `data` (D90).
     WaterFitted {
         data: &'static str,
+    },
+    /// One water k_ij (constant, or k0 + k2 / T) fitted by the engine to `data` and accepted by `test` (D130).
+    WaterTested {
+        data: &'static str,
+        test: &'static str,
+        note: &'static str,
+    },
+    /// The 0.5 placeholder for a water / hydrocarbon pair ([SW92] p. 236), with the reason no fitted value is
+    /// shipped (D130).
+    WaterPlaceholder {
+        reason: &'static str,
     },
     /// [SW92] k_NA. `provisional`: with the PR1980 water alpha in the default set, before a refit (D90).
     SoreideWhitson1992 {
@@ -126,6 +321,12 @@ impl KijSource {
             Self::Gao1992 => "Gao et al. 1992 Eqs. 8, 9".into(),
             Self::Nishiumi1988 { group } => format!("Nishiumi, Arai and Takeuchi 1988, group {group}"),
             Self::WaterFitted { data } => format!("fitted to {data} by the engine, D90"),
+            Self::WaterTested { data, test, note } => {
+                format!("fitted to {data} by the engine, tested on {test}, D130{note}")
+            }
+            Self::WaterPlaceholder { reason } => {
+                format!("0.5 placeholder (Soreide and Whitson 1992, p. 236): {reason} (D130)")
+            }
             Self::SoreideWhitson1992 {
                 what,
                 provisional: true,
@@ -319,20 +520,19 @@ fn is_gas(c: &Compound) -> bool {
     [CAS_CO2, CAS_N2, CAS_H2S].contains(&c.cas)
 }
 
-/// One pair's k_ij as (k0, k1) of k = k0 + k1 T, with its source.
-fn pair(a: &Compound, b: &Compound, hc: HydrocarbonKij, water: WaterKij) -> (f64, f64, KijSource) {
+/// One pair's k_ij as (k0, k1, k2) of k = k0 + k1 T + k2 / T, with its source.
+fn pair(a: &Compound, b: &Compound, hc: HydrocarbonKij, water: WaterKij) -> ([f64; 3], KijSource) {
     if a.family == Family::Water || b.family == Family::Water {
         let other = if a.family == Family::Water { b } else { a };
         return water_pair(other, water).unwrap_or((
-            0.0,
-            0.0,
+            [0.0; 3],
             KijSource::NotCovered {
-                reason: "water pair k_ij not available (milestone 4, task M4-7)",
+                reason: "water pair k_ij not available: no data in hand (D130)",
             },
         ));
     }
     let (k, source) = pair_constant(a, b, hc);
-    (k, 0.0, source)
+    ([k, 0.0, 0.0], source)
 }
 
 /// Pairs without water: constant k_ij.
@@ -389,9 +589,9 @@ pub fn database_kij_with(set: &ComponentSet, hc: HydrocarbonKij, water: WaterKij
     let comps: Vec<&Compound> = set.iter().collect();
     for i in 0..n {
         for j in i + 1..n {
-            let (k, k1, source) = pair(comps[i], comps[j], hc, water);
-            matrix.set(i, j, k, k1, 0.0)?;
-            entries.push(KijEntry { i, j, k, source });
+            let (k, source) = pair(comps[i], comps[j], hc, water);
+            matrix.set(i, j, k[0], k[1], k[2])?;
+            entries.push(KijEntry { i, j, k: k[0], source });
         }
     }
     Ok(KijTable { matrix, entries })

@@ -31,3 +31,7 @@ path = "src/main.rs"
 [[bin]]
 name = "fit-water-kij"
 path = "src/bin/fit_water_kij.rs"
+
+[[bin]]
+name = "eval-water-pairs"
+path = "src/bin/eval_water_pairs.rs"

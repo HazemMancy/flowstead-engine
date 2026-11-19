@@ -2,7 +2,8 @@
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
-//! Usage: `fs-validate [--root DIR] [--check] [--write-hash]`. Without `--check` the report is written. With
+//! Usage: `fs-validate [--root DIR] [--check] [--write-hash] [--dump FILE]`. `--dump` writes every output, one
+//! line each, for comparing two builds (D130). Without `--check` the report is written. With
 //! `--check` (CI) it is only compared with the committed file. `--write-hash` also writes
 //! `validation/determinism.hash` (ARCHITECTURE section 8, D87); the test `determinism` checks it on every
 //! platform. Exit codes: 0 all blocking checks pass; 1 a blocking check fails; 2 a case file is refused or a file cannot be read or written; 3 (`--check`) the committed report is out of date
@@ -15,11 +16,19 @@ fn main() -> ExitCode {
     let mut root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
     let mut check = false;
     let mut write_hash = false;
+    let mut dump: Option<PathBuf> = None;
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
             "--check" => check = true,
             "--write-hash" => write_hash = true,
+            "--dump" => match args.next() {
+                Some(f) => dump = Some(PathBuf::from(f)),
+                None => {
+                    eprintln!("--dump needs a file");
+                    return ExitCode::from(2);
+                }
+            },
             "--root" => match args.next() {
                 Some(r) => root = PathBuf::from(r),
                 None => {
@@ -28,7 +37,9 @@ fn main() -> ExitCode {
                 }
             },
             other => {
-                eprintln!("unknown argument '{other}'; usage: fs-validate [--root DIR] [--check] [--write-hash]");
+                eprintln!(
+                    "unknown argument '{other}'; usage: fs-validate [--root DIR] [--check] [--write-hash] [--dump FILE]"
+                );
                 return ExitCode::from(2);
             }
         }
@@ -44,6 +55,12 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if let Some(f) = &dump
+        && let Err(e) = std::fs::write(f, fs_validation::determinism::dump(&cases))
+    {
+        eprintln!("cannot write {}: {e}", f.display());
+        return ExitCode::from(2);
+    }
     if write_hash {
         let d = fs_validation::determinism::determinism(&cases);
         let path = root.join("validation").join("determinism.hash");
