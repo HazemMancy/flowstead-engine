@@ -297,3 +297,14 @@ note):
 - (b) a separate option "PPR78 water k_ij(T)", with the PR78 alpha for the pairs it covers, as SW92 is an option
   (D90 ruling 4). Class A (journal equations and coefficients);
 - (c) not the default under D90's option A, which needs one constant k_ij per pair.
+
+## 7. Owner's rulings on the survey's questions (2026-11-19)
+
+Recorded here only; no DECISIONS entry yet (D126 stays reserved, in case the owner wants one).
+1. **If a constant water k_ij fails the out-of-sample test:**
+   - a k_ij(T) with at most two parameters is allowed, k0 + k1 T or k0 + k2 / T, under the same out-of-sample test;
+   - CPA (D90 option D) only for a pair that fails even then, as a separate task.
+2. **Neopentane joins the sH-former list,** cited to Sloan and Koh 2008, p. 423 (Tohidi et al. 1997a).
+3. **C11+ and neopentane (data at 298 K only):** each pair is fitted to its own 298 K data and accepted only if it
+   continues the C5-C10 trend (the consistency test). The result carries the note "fitted at 298 K only". It is
+   neither the nearest n-alkane's k_ij nor "not available".
