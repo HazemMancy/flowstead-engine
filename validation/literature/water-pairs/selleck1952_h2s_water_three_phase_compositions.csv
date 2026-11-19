@@ -1,0 +1,8 @@
+P_psia,T_F,y_H2S_gas,x_H2S_Ls,x_H2S_aqueous,Y_over_Z,Y_over_X,note,table,printed_page,source,designation
+324.7,85.1,0.9971,0.997,0.0323,1.000,30.87,"quadruple point (P, T); G, Ls, La extrapolated",Table II,2223,"Selleck, Carmichael, Sage, Ind. Eng. Chem. 44 (1952) 2219-2226, doi:10.1021/ie50513a064","fit (three-phase, H2S-rich liquid present)"
+400.0,102.0,0.9958,0.991,0.0335,1.005,29.73,Ls extrapolated,Table II,2223,"Selleck, Carmichael, Sage, Ind. Eng. Chem. 44 (1952) 2219-2226, doi:10.1021/ie50513a064","fit (three-phase, H2S-rich liquid present)"
+600.0,137.3,0.9916,0.9727,0.0369,1.019,26.87,,Table II,2223,"Selleck, Carmichael, Sage, Ind. Eng. Chem. 44 (1952) 2219-2226, doi:10.1021/ie50513a064","fit (three-phase, H2S-rich liquid present)"
+800.0,165.4,0.9854,0.9554,0.0402,1.031,24.51,,Table II,2223,"Selleck, Carmichael, Sage, Ind. Eng. Chem. 44 (1952) 2219-2226, doi:10.1021/ie50513a064","fit (three-phase, H2S-rich liquid present)"
+1000.0,188.6,0.9758,0.9402,0.0435,1.038,22.43,,Table II,2223,"Selleck, Carmichael, Sage, Ind. Eng. Chem. 44 (1952) 2219-2226, doi:10.1021/ie50513a064","fit (three-phase, H2S-rich liquid present)"
+1250.0,209.7,0.9552,0.9325,0.0479,1.021,19.94,,Table II,2223,"Selleck, Carmichael, Sage, Ind. Eng. Chem. 44 (1952) 2219-2226, doi:10.1021/ie50513a064","fit (three-phase, H2S-rich liquid present)"
+1306.0,212.3,0.9423,0.9423,0.0488,1.000,19.31,"critical state of gas and H2S-rich liquid (P, T)",Table II,2223,"Selleck, Carmichael, Sage, Ind. Eng. Chem. 44 (1952) 2219-2226, doi:10.1021/ie50513a064","fit (three-phase, H2S-rich liquid present)"

@@ -4017,3 +4017,23 @@ is stored.
 - **V050** (blocking, `thermo.if97`): the 82 verification values above, each to half a unit of its last printed digit.
 - **Determinism hash:** dadf89dee3d32aee to 5103ce9e99a2a734 (247 cases, 19486 numbers; +1 case, +82 numbers). Without
   V050 the hash is dadf89dee3d32aee: no existing output moved.
+
+## D129. M4-5: water-pair, inhibited-hydrate and Qian data transcribed (task M4-5; built by [Sonnet], mechanical; 2026-11-19)
+
+- **What:** measured data for M4-7 to fit and test, in `validation/literature/water-pairs/`, `hydrate/inhibited/` and
+  `kij/`, each row with source, table, printed page and the survey's fit / out-of-sample use; README gives counts,
+  the papers' uncertainties and every odd printed value. Papers stay outside the repository (copyright); only values.
+- **Method (D124's pattern):** build scripts and CSVs. Born-digital tables (SDS-81, Kim, Horstmann, Yu, Chapoy) by
+  script with the exponent sign restored by rule; scans read from page images and compared with the OCR layer;
+  Kurihara 1995 by OCR word positions, then read again from the page images (owner's request): the two readings agree
+  in all 795 values once the one OCR error (gamma1 1.6623, image 1.0623) is taken from the image; the
+  implied-saturation-pressure check stays as a second test. Nothing else corrected; odd printed values are listed.
+- **Counts:** equal to the survey except 7 differences, each checked on the page image (README). Checks:
+  `check_water_pairs.py`, in `tools/check-local.sh` through `data/tools/test_water_pairs.py`.
+- **No fitting.** Hydrate `region_hint` (LW-H-V / LW-H-L) is an inference from the T-P break, not printed in the papers.
+- **Owner's rulings (2026-11-19):** (1) `region_hint` stays an inferred column; nothing relies on it; the future
+  inhibitor V-case decides each point's region by flash and reports disagreements with the hint. (2) SDS-81 Part 1
+  prose-derived flags accepted as marked (`flag_from = prose`); the conservative reading stands, so doubtful points
+  never enter the fit.
+- **Not done:** Chouireb 2018 SI (owner to fetch), propylene glycol / water (no source), Spycher 2003 Appendix A.
+- **Determinism hash:** unchanged (5103ce9e99a2a734); data files only.
