@@ -273,7 +273,8 @@ fn water_placeholder_warnings(pkg: &CubicPackage, r: &PtFlash) -> Vec<String> {
 }
 
 /// D131 (owner's ruling 3): a result with water and ethanol, MEA or MDEA, whose water k_ij is fitted but below the
-/// D130 standard, carries a warning.
+/// D130 standard, carries a warning. D134 (owner's ruling): water and methanol (on the CPA list for the water
+/// activity) carry the same kind of warning.
 fn water_below_standard_warnings(pkg: &CubicPackage, r: &PtFlash) -> Vec<String> {
     let present = |i: usize| r.phases.iter().any(|ph| ph.x.get(i).is_some_and(|&x| x > 0.0));
     if !(0..pkg.eos.len()).any(|i| pkg.eos.constants(i).water && present(i)) {
@@ -284,13 +285,21 @@ fn water_below_standard_warnings(pkg: &CubicPackage, r: &PtFlash) -> Vec<String>
         .enumerate()
         .filter(|&(i, _)| present(i))
         .filter_map(|(_, c)| {
-            fs_thermo::water_below_standard_reason(c).map(|_| {
-                format!(
+            if fs_thermo::water_below_standard_reason(c).is_some() {
+                Some(format!(
                     "water / {}: water pair k_ij fitted but below the D130 standard (on the CPA list, D131); \
                      bubble points and vapour compositions are approximate",
                     c.name
-                )
-            })
+                ))
+            } else {
+                fs_thermo::water_cpa_listed_reason(c).map(|_| {
+                    format!(
+                        "water / {}: water pair k_ij fitted to bubble P, but its water activity coefficient is \
+                         4-7 % high (on the CPA list, D134); water activities are approximate",
+                        c.name
+                    )
+                })
+            }
         })
         .collect()
 }

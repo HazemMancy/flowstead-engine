@@ -257,6 +257,14 @@ const D131: &[BelowStandardRow] = &[
     ),
 ];
 
+/// D134 (owner's ruling, 2026-11-19): D130 pairs kept at their D130 value but put on the CPA list, with the
+/// owner's label. A result with water and one of them carries [`water_cpa_listed_reason`]'s warning.
+const D134: &[(&str, &str)] = &[(
+    "Methanol",
+    "fitted to bubble P, tested on bubble T and y (D130); water activity coefficient 4-7 % high (D134); on the CPA \
+     list",
+)];
+
 /// Hydrocarbon pairs whose D130 fit failed the owner's test and no D131 rule applies: the 0.5 placeholder stays.
 const D130_FAILED: &[&str] = &["N-pentane", "N-octane"];
 /// Polar pairs whose D130 fit failed the owner's test and no D131 rule applies: k_ij 0 stays (D88 warning).
@@ -273,6 +281,9 @@ fn water_pair(other: &Compound, water: WaterKij) -> Option<([f64; 3], KijSource)
     let name = &*other.name;
     if engine {
         if let Some(&(_, k0, k2, data, test, note)) = D130.iter().find(|e| e.0 == name) {
+            if let Some(&(_, label)) = D134.iter().find(|e| e.0 == name) {
+                return Some(([k0, 0.0, k2], KijSource::WaterCpaListed { label }));
+            }
             return Some(([k0, 0.0, k2], KijSource::WaterTested { data, test, note }));
         }
         if let Some(&(_, k, verdict, data, test, note)) = D131.iter().find(|e| e.0 == name) {
@@ -350,6 +361,14 @@ pub fn water_below_standard_reason(other: &Compound) -> Option<&'static str> {
     }
 }
 
+/// D134 (owner's ruling): the label of a D130 water pair put on the CPA list (methanol), `None` otherwise.
+pub fn water_cpa_listed_reason(other: &Compound) -> Option<&'static str> {
+    match water_pair(other, WaterKij::Engine) {
+        Some((_, KijSource::WaterCpaListed { label })) => Some(label),
+        _ => None,
+    }
+}
+
 impl Default for HydrocarbonKij {
     fn default() -> Self {
         Self::ChuehPrausnitz { n: 1.0 }
@@ -384,6 +403,11 @@ pub enum KijSource {
         data: &'static str,
         test: &'static str,
         note: &'static str,
+    },
+    /// A D130 water k_ij kept at its tested value but put on the CPA list by the owner (D134), with the owner's
+    /// label.
+    WaterCpaListed {
+        label: &'static str,
     },
     /// The 0.5 placeholder for a water / hydrocarbon pair ([SW92] p. 236), with the reason no fitted value is
     /// shipped (D130).
@@ -423,6 +447,7 @@ impl KijSource {
                 test,
                 note,
             } => format!("{verdict}: fitted to {data} by the engine, tested on {test}, D131{note}"),
+            Self::WaterCpaListed { label } => (*label).into(),
             Self::WaterPlaceholder { reason } => {
                 format!("0.5 placeholder (Soreide and Whitson 1992, p. 236): {reason} (D130)")
             }
