@@ -5,6 +5,13 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-5 done (2026-11-19, [Sonnet], mechanical; D129):** measured water-pair, inhibited-hydrate and Qian k_ij(T) data
+  transcribed with source, table and page: `validation/literature/water-pairs/` (SDS-81 evaluation tables of 21
+  compounds, 1332 values; VLE for methanol, ethanol, MEA, MDEA, sulfolane, TEG; CO2, H2S, N2 and Ar / CH4 gas sets),
+  `validation/literature/hydrate/inhibited/` (Ng and Robinson 117, Ross and Toczylkin 52), `validation/literature/kij/`
+  (Qian water row). Counts match the survey except 7 listed differences (README). No fitting; hash unchanged
+  (5103ce9e99a2a734). Open: Chouireb 2018 SI, propylene glycol / water, Spycher Appendix A (not transcribed).
+
 - **D128 (2026-11-18, [Opus]; the owner's sources):** [MSR88]'s fitted range (p. 2665-2666: 250 to 305 K, 0 to 500
   atm) built as a result note; Table 6 checked against the paper. The sH former list cited to Sloan and Koh 2008
   Table 2.7 p. 83 (28 guests; the proposed list confirmed), no longer provisional. Hash unchanged (dadf89dee3d32aee).
@@ -418,6 +425,11 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-11-19): M4-5** (D129): data only. `validation/literature/water-pairs/` (builders `build_sds81.py`,
+  `build_vle_text.py`, `build_vle_scans.py`, `scans_data.py`; `check_water_pairs.py`, run by `data/tools/test_water_pairs.py`;
+  README with counts, uncertainties, odd values), `hydrate/inhibited/build_inhibited.py`, `kij/build_qian2013_water.py`.
+  M4-7 starts from these files; `region_hint` for the hydrate points is inferred, not printed.
+
 - **Done (2026-11-18): M4-6** (D125): `crates/thermo/src/if97/` (`mod.rs`, `state.rs`, generated `coeffs.rs`),
   `crates/api/src/steam.rs`; tests `crates/thermo/tests/if97.rs`, `if97_state.rs`, `crates/api/tests/benchmarks.rs`
   (`benchmark_02_dew_bubble_point`, `steam_tables_rules`); V050 (`targets.rs` `thermo.if97`, `make_cases_m4.py`
@@ -560,7 +572,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-12 | [Opus] | **Done (D117).** Free-water PT flash convergence: dominant-eigenvalue extrapolation and a Newton finish in `free_water.rs`; the sweep's excused states are required passes; regression methane 1 % water, 290 K, 192585.41 Pa |
 | M4-10 | [Opus] | **Done 2026-11-18 (D114; hash unchanged (04ddacffe9c0ec8e)).** Free water for PH / PS / VF flashes and valve outlets: an outer loop on `flash_pt_water` |
 | M4-4 | [Opus] | **Done 2026-11-18 (D122; hash 48029d36a4fa84bc, V044 only).** Hydrate formation (sI, sII), [MSR88]; V044 passes; sH list and wording provisional; inhibitors refused until M4-7 |
-| M4-5 | [Opus] | Data entry: water-pair k_ij, hydrate parameters, with sources |
+| M4-5 | [Opus] | **Done 2026-11-19 (D129; [Sonnet], hash unchanged).** Data entry: water-pair data, inhibited hydrate points, Qian water row, with sources; open: Chouireb SI, propylene glycol / water, Spycher App. A |
 | M4-6 | [Opus] | **Done (D125, 2026-11-18).** IAPWS-IF97 property package: Regions 1, 2 and 4, tested against the verification tables of IAPWS R7-97(2012) (V050); benchmark 02 solves. Regions 3 and 5 not built (refused) |
 | M4-7 | [Opus] | Water-pair k_ij from a class A source (owner's ruling, D88), at least water with the hydrocarbons and gases, propylene glycol, sulfolane, methanol, ethanol, MEA, MDEA; no tuning. Then the D88 warning ("water pair k_ij not available; a liquid split may be false") is removed for the covered pairs, and the water / sulfolane splits of D86 are rechecked |
 | M4-8 | [Opus], **ruled L2 and built for two phases (D91)** | Phase labels of two dense phases: label each phase of a two-phase result by the phase identification parameter (THERMO-DESIGN 4.5 rules 1 and 2) instead of "the larger Z is the vapour" (8.2 step 6); two liquid-like phases are reported as liquid1 and liquid2 |

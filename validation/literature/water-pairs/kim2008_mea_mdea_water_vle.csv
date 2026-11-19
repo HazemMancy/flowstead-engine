@@ -1,0 +1,149 @@
+system,set,T_C,P_kPa,x1_amine,y1_amine,table,printed_page,source,designation,uncertainty_printed
+MEA / water,"MEA (1) + H2O (2), 40 °C",40.02,7.28,0.0121,0.0001,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 40 °C",40.08,7.18,0.0297,0.0002,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 40 °C",39.93,6.98,0.0477,0.0003,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 40 °C",40.10,6.88,0.0678,0.0005,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 40 °C",40.09,6.67,0.0928,0.0007,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 40 °C",39.88,6.38,0.1192,0.0009,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 40 °C",40.04,6.18,0.1486,0.0016,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (1)",60.02,19.57,0.0136,0.0003,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (1)",60.01,19.19,0.0315,0.0007,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (1)",60.00,18.76,0.0491,0.0008,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (1)",59.11,17.98,0.0922,0.0013,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (1)",60.06,17.46,0.1167,0.0017,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (1)",60.10,18.37,0.0718,0.0010,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (2)",60.00,6.07,0.5663,0.0576,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (2)",59.94,7.87,0.4899,0.0324,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (2)",60.08,9.88,0.3966,0.0192,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (2)",60.06,12.08,0.3015,0.0109,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (2)",59.99,14.58,0.2281,0.0053,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (2)",59.96,16.06,0.1672,0.0032,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (2)",60.02,17.28,0.1033,0.0020,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (3)",60.00,6.88,0.5249,0.0463,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (3)",60.02,8.27,0.4584,0.0304,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (3)",60.04,10.37,0.3730,0.0168,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (3)",60.00,15.18,0.1995,0.0042,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (3)",60.05,16.77,0.1412,0.0024,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (3)",59.94,17.68,0.1000,0.0016,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (4)",60.03,19.88,0.0000,0.0000,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (4)",59.98,19.57,0.0131,0.0001,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (4)",60.03,18.85,0.0489,0.0007,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (4)",60.05,17.98,0.0850,0.0011,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (4)",60.02,16.98,0.1293,0.0021,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (4)",60.11,12.08,0.3256,0.0124,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (5)",60.12,14.48,0.2493,0.0049,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (5)",60.13,15.67,0.1986,0.0044,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (5)",60.12,16.97,0.1212,0.0021,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (5)",60.02,17.88,0.1016,0.0013,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (6)",60.02,19.58,0.0137,0.0001,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (6)",59.97,18.78,0.0500,0.0005,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (6)",60.05,17.48,0.1119,0.0015,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 60 °C (6)",59.98,16.26,0.1533,0.0025,Table 6,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (1)",79.97,46.45,0.0146,0.0003,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (1)",80.01,45.80,0.0305,0.0006,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (1)",79.98,44.77,0.0495,0.0010,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (1)",79.99,43.89,0.0703,0.0014,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (1)",79.98,42.86,0.0907,0.0020,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (1)",80.03,41.69,0.1167,0.0025,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (2)",79.99,45.18,0.0424,0.0009,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (2)",80.04,42.68,0.0932,0.0020,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (2)",80.01,40.18,0.1387,0.0036,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (2)",80.01,36.98,0.1952,0.0064,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (2)",79.99,31.67,0.2778,0.0122,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (2)",79.99,26.07,0.3713,0.0242,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (3)",80.02,22.27,0.4315,0.0348,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (3)",79.96,23.18,0.4190,0.0301,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (3)",79.99,27.37,0.3489,0.0191,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (3)",80.07,36.78,0.1974,0.0071,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (3)",80.00,39.58,0.1492,0.0037,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 80 °C (3)",80.01,41.58,0.1129,0.0023,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (1)",100.01,99.57,0.0143,0.0005,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (1)",99.99,97.68,0.0321,0.0012,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (1)",100.00,95.69,0.0534,0.0019,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (1)",99.98,93.68,0.0727,0.0027,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (1)",100.00,91.51,0.0955,0.0040,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (1)",100.00,89.30,0.1173,0.0045,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (2)",100.03,96.58,0.0447,0.0018,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (2)",99.99,91.08,0.0962,0.0038,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (2)",100.03,86.16,0.1412,0.0064,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (2)",100.02,79.88,0.1963,0.0099,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (2)",99.99,68.78,0.2833,0.0183,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (2)",99.99,57.28,0.3810,0.0356,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (2)",99.99,45.97,0.4773,0.0555,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (3)",99.98,50.98,0.4310,0.0490,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (3)",99.99,53.68,0.4066,0.0389,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (3)",100.01,62.19,0.3395,0.0265,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (3)",100.03,70.69,0.2685,0.0180,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (3)",100.00,79.98,0.1938,0.0096,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (3)",100.02,86.38,0.1395,0.0065,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (3)",100.00,90.28,0.1039,0.0044,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (3)",100.02,93.47,0.0749,0.0025,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (4)",99.99,58.78,0.3630,0.0284,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (4)",100.01,66.17,0.3059,0.0205,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (4)",100.00,75.06,0.2351,0.0128,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (4)",100.03,79.78,0.1957,0.0103,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (4)",100.02,84.68,0.1554,0.0068,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (4)",99.97,89.57,0.1106,0.0043,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (4)",100.02,92.88,0.0826,0.0033,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MEA / water,"MEA (1) + H2O (2), 100 °C (4)",100.03,95.26,0.0606,0.0020,Table 7,2523,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 40 °C",39.87,7.27,0.0076,0.00001,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 40 °C",40.09,7.27,0.0188,0.00000,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 40 °C",40.03,7.17,0.0292,0.00001,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 40 °C",40.00,7.08,0.0403,0.00002,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 40 °C",40.05,6.98,0.0540,0.00001,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 40 °C",39.84,6.78,0.0693,0.00002,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 40 °C",39.95,6.67,0.0850,0.00002,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 40 °C",39.95,6.47,0.1074,0.00003,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (1)",60.02,19.88,0,0,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (1)",60.02,19.77,0.0047,0.00004,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (1)",59.98,19.58,0,0,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (1)",59.96,19.47,0.0169,0.00003,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (1)",60.05,18.10,0.0878,0.00008,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (1)",59.98,17.07,0.1329,0.00012,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (1)",59.95,15.37,0.2045,0.00020,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (1)",60.04,13.38,0.2902,0.00030,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (2)",60.05,12.87,0.3045,0.00041,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (2)",59.99,13.98,0.2622,0.00033,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (2)",60.05,14.87,0.2262,0.00018,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (2)",59.97,14.66,0.2333,0.00019,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (2)",60.03,15.67,0.1947,0.00017,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (2)",60.01,16.67,0.1537,0.00015,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (2)",60.01,17.77,0.1047,0.00009,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 60 °C (2)",59.99,18.48,0.0699,0.00008,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (1)",79.96,31.97,0.3063,0.00074,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (1)",79.99,40.47,0.1480,0.00018,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (1)",79.97,42.57,0.1040,0.00009,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (1)",80.00,43.88,0.0757,0.00008,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (1)",79.99,44.77,0.0547,0.00008,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (1)",80.00,45.48,0.0390,0.00007,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (2)",79.99,47.19,0,0,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (2)",80.00,46.98,0.0056,0.00001,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (2)",80.01,46.59,0.0142,0.00003,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (2)",80.02,46.29,0.0217,0.00004,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (2)",80.02,45.09,0.0475,0.00008,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (2)",80.02,43.89,0.0742,0.00015,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (2)",80.02,42.58,0.0973,0.00014,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (2)",80.03,40.68,0.1391,0.00021,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (2)",80.01,38.68,0.1743,0.00029,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 80 °C (2)",80.00,36.20,0.2196,0.00054,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (1)",100.10,68.97,0.3194,0.00111,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (1)",100.05,74.68,0.2600,0.00095,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (1)",99.90,78.77,0.2277,0.00069,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (1)",100.03,83.08,0.1882,0.00052,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (1)",99.98,91.97,0.0989,0.00030,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (1)",100.01,94.48,0.0723,0.00027,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (1)",100.08,96.18,0.0533,0.00023,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (2)",100.01,99.88,0.0113,0.00007,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (2)",100.00,98.67,0.0239,0.00013,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (2)",100.01,96.96,0.0461,0.00017,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (2)",99.99,92.77,0.0903,0.00044,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (2)",100.00,88.38,0.1391,0.00054,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (2)",100.10,83.68,0.1867,0.00069,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (2)",99.98,71.67,0.2900,0.00098,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (2)",100.00,64.18,0.3573,0.00140,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (3)",100.00,100.40,0.0059,0.00003,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (3)",100.00,99.80,0.0120,0.00007,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (3)",100.01,98.80,0.0232,0.00013,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (3)",100.00,96.21,0.0537,0.00022,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (3)",100.01,94.00,0.0753,0.00031,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
+MDEA / water,"MDEA (1) + H2O (2), 100 °C (3)",100.00,91.66,0.0991,0.00046,Table 8,2524,"Kim, Svendsen, Borresen, J. Chem. Eng. Data 53 (2008) 2521-2531, doi:10.1021/je800290k",fit,see README
