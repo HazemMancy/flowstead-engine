@@ -12,6 +12,9 @@ Update it at the end of every session.
     0.4604, m-xylene 0.40734 - 36.5317 / T. n-octane is unchanged.
   - Ethanol, MEA, MDEA take their D130 constants, labelled "on the CPA list", with a warning. Sulfolane stays 0.
   - Hash 7d79daf6252a8ed2 to 346a47a0f5e3e95c (625 numbers, from CO2; largest: gas s water dew T -0.023 K).
+- **M4-8 closed (2026-11-19, [Sonnet], mechanical; D133; docs only):** the phase-label scope is built (D91 two-phase, D99
+  properties, D101 `liquid3`, D108 aqueous = `liquid2`); row marked done. Hash unchanged. One open item, not
+  blocking: the two-vapour-like demotion branch (`labels`) has no test.
 
 - **M4-7 built (2026-11-19, [Opus]; D130; PR waits for the owner's OK):** water-pair k_ij fitted by the engine and
   tested under the owner's rulings.
@@ -452,6 +455,8 @@ Update it at the end of every session.
   - `review_d131.py`, `d131_results.json`.
   - Tests: `water_below_standard_warned`, `water_placeholders_d130`, `test_water_kij.py`.
 
+- **Done (2026-11-19): M4-8** (D133), docs only: STATUS row and D133. No code. Next: M4-13 (D132); D131 merged
+  then the milestone 4 close-out.
 - **Done (2026-11-19): M4-7** (D130), branch `claude/m4-7-water-kij`. Merge waits for the owner's OK.
   - Code: `crates/thermo/src/kij.rs` (`D130` table, `WaterTested`, `WaterPlaceholder`, `water_placeholder_reason`);
     `crates/flash/src/stream.rs` (`water_placeholder_warnings`); `crates/flash/src/hydrate.rs` (neopentane);
@@ -614,7 +619,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-5 | [Opus] | **Done 2026-11-19 (D129; [Sonnet], hash unchanged).** Data entry: water-pair data, inhibited hydrate points, Qian water row, with sources; open: Chouireb SI, propylene glycol / water, Spycher App. A |
 | M4-6 | [Opus] | **Done (D125, 2026-11-18).** IAPWS-IF97 property package: Regions 1, 2 and 4, tested against the verification tables of IAPWS R7-97(2012) (V050); benchmark 02 solves. Regions 3 and 5 not built (refused) |
 | M4-7 | [Opus] | **Done 2026-11-19 (D130, merged 4ae8867; D131 follow-up, hash 346a47a0f5e3e95c, PR waits for the owner).** Water-pair k_ij fitted by the engine and tested out-of-sample. 16 adopted (D130); below the standard (D131): CO2, n-decane, m-xylene (2x factor), ethanol, MEA, MDEA (CPA list, warned). Placeholders: n-pentane, n-octane and the pairs without data; sulfolane 0 (D88 warning). Open: Chouireb SI, PG / water, glycol constants, CPA |
-| M4-8 | [Opus], **ruled L2 and built for two phases (D91)** | Phase labels of two dense phases: label each phase of a two-phase result by the phase identification parameter (THERMO-DESIGN 4.5 rules 1 and 2) instead of "the larger Z is the vapour" (8.2 step 6); two liquid-like phases are reported as liquid1 and liquid2 |
+| M4-8 | [Opus] | **Done 2026-11-19 (D133; docs-only, hash unchanged).** Phase labels by the phase identification parameter, L2 (D91), for one, two and three phases: at most one vapour; liquid1 / liquid2 / liquid3 by D91, D101, D108; properties of the new label (D99). Every part built or superseded; tests in D133. Open (not blocking): the two-vapour-like demotion branch has no test, no state is known that reaches it |
 
 ## Milestone 5: transport properties
 
