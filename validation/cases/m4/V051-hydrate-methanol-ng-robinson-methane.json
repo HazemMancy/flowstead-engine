@@ -1,0 +1,157 @@
+{
+  "id": "V051",
+  "part": "Ng and Robinson 1985, Methane",
+  "title": "Hydrate formation T of Methane with methanol against Ng and Robinson 1985 (12 methanol points, 0 at 0 wt %, report-only): [MSR88] with PR, rigorous, methanol in the EOS aqueous phase; report-only, methanol refused (D132); dt = engine - measured (K)",
+  "milestone": 4,
+  "target": "flash.hydrate_t_methanol",
+  "input": {
+    "components": [
+      "Methane",
+      "Methanol",
+      "Water"
+    ],
+    "former": 0,
+    "points": [
+      {
+        "group": "CH4 10.00 wt %",
+        "p": 2140000.0,
+        "t": 266.22999999999996,
+        "methanol": 0.1
+      },
+      {
+        "group": "CH4 10.00 wt %",
+        "p": 3410000.0,
+        "t": 271.23999999999995,
+        "methanol": 0.1
+      },
+      {
+        "group": "CH4 10.00 wt %",
+        "p": 5630000.0,
+        "t": 275.87,
+        "methanol": 0.1
+      },
+      {
+        "group": "CH4 10.00 wt %",
+        "p": 9070000.0,
+        "t": 280.31,
+        "methanol": 0.1
+      },
+      {
+        "group": "CH4 10.00 wt %",
+        "p": 13320000.0,
+        "t": 283.66999999999996,
+        "methanol": 0.1
+      },
+      {
+        "group": "CH4 10.00 wt %",
+        "p": 18820000.0,
+        "t": 286.4,
+        "methanol": 0.1
+      },
+      {
+        "group": "CH4 20.00 wt %",
+        "p": 2830000.0,
+        "t": 263.34,
+        "methanol": 0.2
+      },
+      {
+        "group": "CH4 20.00 wt %",
+        "p": 4200000.0,
+        "t": 267.51,
+        "methanol": 0.2
+      },
+      {
+        "group": "CH4 20.00 wt %",
+        "p": 5610000.0,
+        "t": 270.08,
+        "methanol": 0.2
+      },
+      {
+        "group": "CH4 20.00 wt %",
+        "p": 8410000.0,
+        "t": 273.54999999999995,
+        "methanol": 0.2
+      },
+      {
+        "group": "CH4 20.00 wt %",
+        "p": 13300000.0,
+        "t": 277.56,
+        "methanol": 0.2
+      },
+      {
+        "group": "CH4 20.00 wt %",
+        "p": 18750000.0,
+        "t": 280.16999999999996,
+        "methanol": 0.2
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "solved",
+      "expected": 12.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "a count: every point has a formation pressure"
+    },
+    {
+      "path": "residual_max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "THERMO-DESIGN 9: mu_w^beta = mu_w^H at every result, 1e-9 in RT"
+    },
+    {
+      "path": "dt_aad[CH4 10.00 wt %]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Ng and Robinson, Fluid Phase Equilib. 21 (1985) 145-155, Tables 1-3, pp. 148-150 (D129)",
+      "tolReason": "owner's ruling D132 Q3: 1.0 K, as D127 ([MSR88] RMS 0.66 K over 489 points, p. 2665; data T +-0.1 C); a failing group whose gas's 0 wt % baseline shows the same bias within 0.5 K is recorded as a base-model failure ([MSR88] / water k_ij), not a methanol failure; non-blocking: methanol refused, case report-only (D132 R2-Q1 (a))"
+    },
+    {
+      "path": "dt_bias[CH4 10.00 wt %]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Ng and Robinson, Fluid Phase Equilib. 21 (1985) 145-155, Tables 1-3, pp. 148-150 (D129)",
+      "tolReason": "owner's ruling D132 Q3: 1.0 K, as D127 ([MSR88] RMS 0.66 K over 489 points, p. 2665; data T +-0.1 C); a failing group whose gas's 0 wt % baseline shows the same bias within 0.5 K is recorded as a base-model failure ([MSR88] / water k_ij), not a methanol failure; non-blocking: methanol refused, case report-only (D132 R2-Q1 (a))"
+    },
+    {
+      "path": "dt_aad[CH4 20.00 wt %]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Ng and Robinson, Fluid Phase Equilib. 21 (1985) 145-155, Tables 1-3, pp. 148-150 (D129)",
+      "tolReason": "owner's ruling D132 Q3: 1.0 K, as D127 ([MSR88] RMS 0.66 K over 489 points, p. 2665; data T +-0.1 C); a failing group whose gas's 0 wt % baseline shows the same bias within 0.5 K is recorded as a base-model failure ([MSR88] / water k_ij), not a methanol failure; non-blocking: methanol refused, case report-only (D132 R2-Q1 (a))"
+    },
+    {
+      "path": "dt_bias[CH4 20.00 wt %]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Ng and Robinson, Fluid Phase Equilib. 21 (1985) 145-155, Tables 1-3, pp. 148-150 (D129)",
+      "tolReason": "owner's ruling D132 Q3: 1.0 K, as D127 ([MSR88] RMS 0.66 K over 489 points, p. 2665; data T +-0.1 C); a failing group whose gas's 0 wt % baseline shows the same bias within 0.5 K is recorded as a base-model failure ([MSR88] / water k_ij), not a methanol failure; non-blocking: methanol refused, case report-only (D132 R2-Q1 (a))"
+    }
+  ]
+}

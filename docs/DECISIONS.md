@@ -4317,3 +4317,102 @@ Superseded: the M4-8 row's "two phases" scope, by D101 (three phases) and D108 (
 two vapour-like phases, or a state that reaches it. I have not built one. Say if you want it.
 
 **Determinism hash:** unchanged (docs only).
+
+---
+## D132. M4-13: methanol inhibition built and tested on Ng and Robinson 1985; methanol stays refused (task M4-13; owner's rulings 2026-11-19, R2 relayed by the coordinator; built by [Opus])
+
+Task M4-13 (new). Not mechanical. Owner's questions and the full tables: `m4-13-owner-questions.md`,
+`m4-13-round2.md` in the shared session notes.
+
+**Owner's rulings, round 1 (before any run):**
+- **Q1, input:** methanol is given as its mass fraction in the free-water phase (methanol + water basis, dissolved gas
+  excluded), as the new option `HydrateOptions::methanol_mass_fraction`. Methanol in z without the option is refused,
+  pointing to it. The feed-based reading (flash the whole feed) comes later, with the undersaturated-gas open item.
+- **Q2, below 0 C:** the liquid solution is the reference at every T. Where [MSR88]'s ice is more stable the result
+  carries `METHANOL_ICE_NOTE`; those points stay judged.
+- **Q3, tolerance (fixed before the run):** per (gas, wt %) group, |bias| <= 1.0 K and AAD <= 1.0 K, blocking; the
+  0 wt % rows report-only. A failing group whose gas's 0 wt % baseline in the same paper shows the same bias within
+  0.5 K is recorded as a base-model failure ([MSR88] / water k_ij), not a methanol failure.
+- **Q4, refusal wording** accepted as written (provisional until hydrates enter the contract):
+  - MEG, DEG, TEG, DEA: not modelled (no Tc, Pc, omega; no Chouireb 2018 SI);
+  - ethanol, MEA, MDEA: water k_ij below the D130 standard (D131);
+  - sulfolane: failed (D130), k = 0; propylene glycol: no water-pair data; ammonia: no water-pair k_ij;
+  - free water with methanol: refused (D93). Salts are not modelled.
+
+**Engine** (`crates/flash/src/hydrate.rs`):
+- The gas is the dry gas in equilibrium with an incipient aqueous solution of the given methanol / water ratio.
+  Successive substitution on the gas's water and methanol fractions: flash the gas; the solution's dissolved gas from
+  the gas's fugacities (`x_i = f_i / (P phi_i^aq)`); water and methanol share the rest at the ratio; scale the gas's
+  water and methanol by the solution's fugacity over the gas's, to 1e-12 in ln f. `ln a_w` is the solution's.
+- The reference is `Liquid` at every T; there is no quadruple-point note with methanol.
+- `HydrateResult::methanol` (`MethanolSplit`: x in the solution, y in the gas, K = y / x, the gas's water).
+- `inhibitor_refusal` gives the Q4 texts.
+
+**V051** (new; `make_cases_m4.py` `v051`; target `flash.hydrate_t_methanol`): Ng and Robinson 1985 Tables 1-3, all
+117 rows. That is 100 methanol points, not the brief's 101: the 117 include 17 at 0 wt % (C2H6 8, CO2 9). Engine
+formation T at the printed P and wt %, rigorous. Every point solves; |r| <= 2.1e-13.
+
+| Group | n | bias, K | AAD, K | Verdict (Q3) |
+|---|---|---|---|---|
+| CH4 10.0 wt % | 6 | +0.80 | 0.80 | pass |
+| CH4 20.0 wt % | 6 | +3.24 | 3.24 | fail, methanol (no CH4 baseline) |
+| C2H6 0 wt % | 8 | +0.19 | 0.23 | baseline, report-only |
+| C2H6 10.0 wt % | 16 | +0.97 | 0.97 | pass |
+| C2H6 20.0 wt % | 11 | +3.22 | 3.22 | fail, methanol |
+| C3H8 5.00 wt % | 8 | +0.70 | 0.70 | pass |
+| C3H8 10.39 wt % | 9 | +1.15 | 1.15 | fail, methanol (no baseline) |
+| CO2 0 wt % | 9 | +3.94 | 3.94 | baseline, report-only (base model) |
+| CO2 10.00 wt % | 10 | +4.55 | 4.55 | fail, methanol: 0.61 K above the baseline, margin 0.5 (R2-Q3) |
+| CO2 20.02 wt % | 14 | +6.69 | 6.69 | fail, methanol |
+| H2S 10.0 wt % | 12 | +1.48 | 1.48 | fail, methanol (no baseline) |
+| H2S 20.0 wt % | 8 | +1.95 | 1.95 | fail, methanol (no baseline) |
+
+- **Cause: the methanol / water k_ij fits bubble P but not the water activity.** D130's -0.0729 passed its standard
+  (bubble P, bubble T and y), and none of those tests the water's activity coefficient, which sets `ln a_w`. At
+  Kurihara 1995's own states the engine's gamma_w is high:
+
+  | State | printed | engine |
+  |---|---|---|
+  | 328.15 K, x_m 0.1587 | 1.0022 | 1.0464 |
+  | 333.15 K, x_m 0.1686 | 1.0105 | 1.0510 |
+  | 323.15 K, x_m 0.2470 | 1.0270 | 1.0972 |
+
+  At 20 wt % the engine's gamma_w is 1.033 and almost independent of T. An error of about +0.03 in `ln a_w` is 2 to
+  3 K of hydrate T, the size of the 20 wt % excess. One van der Waals k_ij cannot fit both activity coefficients of
+  this asymmetric pair.
+- **The error is on the safe side** (owner's ruling R2-Q1): the engine's hydrate T is warm, which leads to
+  over-dosing methanol. Recorded as context for a later fallback to lifting the refusal with a warning (option b).
+- **Hammerschmidt (sanity only, never a target):** the engine's depression, taken against its own uninhibited T at
+  the same P, falls short of Hammerschmidt's (10.1 K at 20 wt %, 4.5 K at 10 wt %, gas formers): by 1.6 to 3.9 K at
+  20 wt %, and by 0.1 to 0.9 K at 10 wt % where the uninhibited point is above 0 C. Same direction as the data.
+- **Regions (D129 ruling 1):** the flash decides each point (the former's PR vapour pressure). All 9 "boundary?"
+  hints are resolved. One disagreement: C2H6 10 wt %, 2.91 MPa, 9.05 C, hint LW-H-L, engine LW-H-V. LW-H-L points
+  are computed and judged as the others (M4-4).
+- **Ice note:** CH4 10 wt % at -6.92 C and H2S 10 wt % at -7.46 C.
+
+**Methanol partitioning** (methanol / hydrocarbon k_ij = 0, no source), K = y / x at the result:
+- gas: CH4 0.003 to 0.026 (rises with P), C2H6 0.008 to 0.017, C3H8 0.023 to 0.044, CO2 0.005 to 0.011, H2S 0.036 to
+  0.082; the gas holds under 0.5 % methanol;
+- liquid formers: C2H6 0.19 to 0.32, C3H8 0.38 to 0.45, CO2 0.48 to 0.64, H2S 1.6 to 1.9. **Finding (R2-Q2): 1 to
+  21 % methanol goes into a liquid former** (most in H2S), which dilutes it. No data are stored to check these K.
+
+**Owner's rulings, round 2 (2026-11-19; delegated by the owner to the coordinator, relayed; the owner confirmed R2-Q1 (a), R2-Q2 and R2-Q3 directly in the M4-13 session):**
+- **R2-Q1 (a):** methanol stays refused, with `METHANOL_REFUSAL` ("hydrate formation refused: methanol's water
+  activity is not validated: ... up to 3.2 K warm at 20 wt % (D132)"). The solver, the option, the tests and V051 ship.
+  V051 is report-only: its 24 accuracy checks are non-blocking. `hydrate_t` / `hydrate_p` refuse methanol; the solve
+  runs only in `hydrate_t_report_only` / `hydrate_p_report_only` (doc-hidden; V051 and the tests). The split into
+  report-only entry points is [Opus]'s; the owner may prefer another switch.
+  New task **M4-14** (STATUS): refit methanol / water with the water activity coefficient (Kurihara 1995 gamma2, in
+  the data) in the objective; bubble P must stay within the D130 standard out-of-sample. If one k_ij cannot do both,
+  the pair goes on the CPA list.
+- **R2-Q2:** every methanol result carries `METHANOL_HC_KIJ_WARNING`: "methanol / hydrocarbon k_ij are 0 (no source):
+  methanol's loss to the gas and its solubility in a hydrocarbon or acid-gas liquid are not validated (D132)".
+- **R2-Q3:** CO2 10 wt % is a methanol failure, by the rule as written (the margin was fixed before the run).
+
+**Tests** (`crates/flash/tests/hydrate.rs`):
+- `refusals_and_warnings`: the methanol refusal, free water, the report-only entry's input checks, the Q4 texts;
+- `methanol_solution`: a vanishing fraction equals the uninhibited rigorous result (1e-6 K); 20 wt % lowers T by
+  more than 5 K; x_methanol 0.123; liquid reference below 0 C; the warning;
+- `methanol_ice_note`: at -5 C the note is given at 5 wt % and not at 20 wt %.
+
+**Determinism hash:** 346a47a0f5e3e95c (main, D131; D133 docs only) to 3013a2066b73252b (252 cases, 20805 numbers; +5 cases, +1319 numbers). The new V051 cases only: without them the hash is 346a47a0f5e3e95c (247 cases, 19486 numbers). No existing output moved. Non-blocking failures 506 to 520 (the 14 V051 group checks); no blocking failure.

@@ -1325,6 +1325,21 @@ with gas fugacities `f_j` from the EOS and water activity `a_w` from the dissolv
     1997a; D130). The wording is provisional until hydrates
     enter the contract. A result outside [MSR88]'s fitted range (250 to 305 K, 0 to 500 atm; p. 2665-2666) carries a
     note (D128).
+- **Methanol (M4-13, D132; owner's rulings):** built, then kept **refused**.
+  - Input: the methanol mass fraction of the free-water phase (methanol + water basis; `HydrateOptions::
+    methanol_mass_fraction`). The gas is the dry gas in equilibrium with an incipient solution of that ratio, so
+    methanol's loss to the gas is computed; `ln a_w` is the solution's. Rigorous mode only (free water refused, D93).
+  - Reference: the liquid solution at every T ([MSR88]'s liquid branch below 0 C too), with a note where [MSR88]'s
+    ice is more stable.
+  - V051 (Ng and Robinson 1985, 100 methanol points) failed the ruled 1.0 K in 7 of 12 groups. The engine is warm,
+    up to +3.2 K at 20 wt %: the D130 methanol / water k_ij (fitted to bubble P) gives a water activity coefficient
+    4 to 7 % high at Kurihara 1995's own states. So `hydrate_t` / `hydrate_p` refuse methanol, V051 is report-only,
+    and the solve runs only in the report-only entry points. Next: refit with the water activity coefficient in the
+    objective, or CPA.
+  - Methanol / hydrocarbon k_ij are 0 (no source); every methanol result is warned. With a liquid former the engine
+    puts 1 to 21 % methanol in that liquid.
+  - Glycols (no constants, no Chouireb SI), the other hydrophilic compounds (named reasons) and salts (not modelled)
+    stay refused.
 
 ---
 
