@@ -4155,7 +4155,8 @@ are not validated". The SW92 option (`WaterKij::SoreideWhitson1992`) is unchange
   numbers read equal, as a multiset, the text layer's numbers; the only extras are header and page tokens.
   - 165 water-in-CO2 rows from 13 references are the CO2 out-of-sample set.
   - The 39 rows of reference 2 are Wiebe 1941, the fit paper; their count equals Wiebe 1941 Table I's.
-  - Spot-check list for the owner: `m4-7-spycher-spotcheck.md` in the shared session notes.
+  - Spot-check list for the owner: `m4-7-spycher-spotcheck.md` in the shared session notes. All 25 rows checked
+    against the page images by the coordinator (D131 addendum).
 - `schatzberg1963_tridecane_water.csv`: SDS-81 Part 11, data sheet 2.7, p. 697 (page image): x_w 6.1e-4 at 25 C,
   12.6e-4 at 40 C.
 
@@ -4216,3 +4217,81 @@ OK.
   - whether failures that meet the absolute limit and fail only the 2 x fit factor stay failures (CO2 9.7 % <=
     10 %, n-decane 16.9 % <= 20 %);
   - the D88 warning for ethanol, MEA and MDEA.
+
+## D131. Owner's rulings on D130's open questions: the trend tolerance stays; pairs below the 2x factor; ethanol, MEA, MDEA (owner's rulings 2026-11-19; built by [Opus])
+
+PR #59 (D130) was merged by the owner's approval (merge commit 4ae8867, hash 7d79daf6252a8ed2). The rulings on D130's
+"Open":
+
+1. **The trend tolerance 0.025 stays** (it was fixed before the fits). n-pentane keeps 0.5.
+2. **New rule for pairs that meet the absolute limit but fail the 2 x fit factor.** The fitted value is adopted if
+   it also beats the currently shipped value on the same out-of-sample set. Label: "tested; below the 2x standard
+   (D130)". The form is chosen as in D130: the constant if it meets the absolute limit, otherwise the two-parameter
+   form with the lower fit objective among those that meet it.
+3. **Ethanol, MEA, MDEA adopt their D130 constants**, labelled "fitted; below the D130 standard; on the CPA list",
+   with a warning. Reason: they remove the false splits and beat k = 0 on every measure. Sulfolane stays 0 with the
+   D88 warning.
+
+**Rule 2 applied** (`validation/literature/water-pairs/review_d131.py`, `d131_results.json`; the engine evaluates
+the shipped values on the same out-of-sample set):
+
+| Pair | Form adopted | k_ij | Out-of-sample AAD | Shipped value, same set | Verdict |
+|---|---|---|---|---|---|
+| CO2 | k1T (the constant 10.31 % misses 10 %) | 0.11942 + 2.45014e-4 T | 9.70 % (Spycher, 165) | 0.1896: 9.74 % | adopted |
+| n-decane | constant | 0.4604 | 17.31 % (11) | 0.5: 22.97 % | adopted |
+| m-xylene | k2/T (the constant 35.5 % misses 20 %) | 0.40734 - 36.5317 / T | 16.75 % (6) | 0.5: 56.55 % | adopted |
+| n-octane | none meets 20 % (23.5, 41.3, 35.1 %) | 0.5 stays | | | not changed |
+
+- No other pair is affected: every other D130 failure is polar (rule 3) or failed the trend test (rule 1).
+- **CO2's margin is small:** 9.70 % against 9.74 % for SW92's value. The rule is met. It is also the only adopted
+  form whose own constant fit (0.1965, 10.31 %) is worse than the old value. The owner may want to look again.
+
+**Rule 3 checked** (k = 0 against the D130 constant; the fit set with its y; the out-of-sample set):
+
+| Pair | k_ij | Bubble P (fit) | y (fit) | Bubble T (out-of-sample) | y (out-of-sample) |
+|---|---|---|---|---|---|
+| ethanol | -0.0988 | 48.8 to 2.09 % | 0.118 to 0.021 | 9.43 to 0.62 K | 0.124 to 0.026 |
+| MEA | -0.1036 | 24.1 to 1.84 % | (not used) | 9.0 to 3.14 K | 0.082 to 0.035 |
+| MDEA | -0.2054 | 60.6 to 1.54 % | (not used) | 26.0 to 3.32 K | (no y) |
+
+Each beats k = 0 on every measure. With these values there is no dense-dense split in 72 states (280-360 K, 1-100
+bar; D130), and the test `water_below_standard_warned` (300 K, 1 bar) gives one liquid.
+
+**Built:**
+- `fs_thermo::kij`: a `D131` table and `KijSource::WaterBelowStandard { verdict, data, test, note }`. The label is
+  "<verdict>: fitted to <data> by the engine, tested on <test>, D131<note>"; the test text gives both AADs.
+  - `D130_FAILED` is now n-pentane and n-octane (0.5 placeholder); `D130_FAILED_POLAR` is sulfolane (0).
+  - CO2's T-dependent value shows as "temperature-dependent" in the API messages.
+- `fs_thermo::water_below_standard_reason` and `fs_flash` stream notes: a result with water and ethanol, MEA or MDEA
+  carries "water / X: water pair k_ij fitted but below the D130 standard (on the CPA list, D131); bubble points and
+  vapour compositions are approximate".
+- Sulfolane keeps the D88 warning; n-pentane and n-octane keep the D130 placeholder warning.
+- Tests:
+  - `water_placeholders_d130` updated (n-octane placeholder, ethanol, CO2 k(T), m-xylene k(T), sulfolane 0);
+  - new `water_below_standard_warned`;
+  - `data/tools/test_water_kij.py` checks the D131 table against `d131_results.json`.
+- The SW92 option is unchanged.
+- The helper `package()` in `crates/flash/tests/stream.rs` builds a zero k_ij matrix, so D88's
+  `water_pair_split_warned` runs at k = 0; the new test sets the database table, as `solve` does.
+
+**Moved outputs** (`fs-validate --dump`, against main 4ae8867): 625 of 19486 numbers in 16 case parts, all from the
+CO2 change. No blocking failure; non-blocking failures 506 before and after.
+
+| Case part | Largest change |
+|---|---|
+| V048 part 1 gas s, water dew T (17) | t_dew -0.023 K, t_frost -0.018 K |
+| V048 part 1 gas a (16) | t_dew +0.005 K |
+| V048 part 2 gas s, water content (36) | -0.13 % |
+| V048 part 2 gas a (36) | -0.026 % |
+| V049 part 2 gas s (12) | -0.045 % |
+| V049 part 2 gas a (12) | -0.009 % |
+| V044 Deaton and Frost CO2, hydrate P (41) | +0.0015 % (AAD 17.997 to 17.996 %) |
+| V044 R13 part 3 gas s / gas a (24) | 6e-6 K / 1e-6 K |
+| V044 Deaton and Frost natural gases A to L (5 parts) | at most 2e-6 K |
+
+**Determinism hash:** 7d79daf6252a8ed2 to 346a47a0f5e3e95c (247 cases, 19486 numbers). Merge waits for the owner's
+OK.
+
+**D130 addendum:** the coordinator checked all 25 rows of the Spycher spot-check list against the page images
+(owner's request, 2026-11-19). Row positions, T, P, y_H2O, x_CO2, both reference numbers, the (g) / (l) marks and the
+blank cells all match.

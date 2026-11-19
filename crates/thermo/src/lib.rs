@@ -22,7 +22,8 @@ pub use cubic::{
 pub use density::{CostaldConstants, LiquidDensityMethod, RackettConstants, ShiftMethod, VolumeShift};
 pub use helmholtz::{Helmholtz, PhaseDerivs, PressureEval};
 pub use kij::{
-    HydrocarbonKij, KijEntry, KijSource, KijTable, WaterKij, database_kij, database_kij_with, water_placeholder_reason,
+    HydrocarbonKij, KijEntry, KijSource, KijTable, WaterKij, database_kij, database_kij_with,
+    water_below_standard_reason, water_placeholder_reason,
 };
 pub use label::{LabelConvention, LabelRule, PhaseLabel, Prop, ReasonCode};
 pub use model::{Critical, ThermoModel};

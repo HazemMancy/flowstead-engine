@@ -186,6 +186,36 @@ fn single_phase_liquid_gets_the_pressure_correction() {
     );
 }
 
+/// D131 (owner's ruling 3): water / ethanol, MEA, MDEA with their D130 constants: no false liquid split at 300 K,
+/// 1 bar, and the "below the D130 standard" warning.
+#[test]
+fn water_below_standard_warned() {
+    for other in ["Ethanol", "Monoethanolamine", "Methyl diethanolamine"] {
+        // The database k_ij (as `solve` uses them), not the helper's zero matrix.
+        let set = ComponentSet::from_names(Database::builtin(), &["Water", other]).unwrap();
+        let mut cfg = CubicEos::from_set(&set, EosFamily::PengRobinson)
+            .unwrap()
+            .config()
+            .clone();
+        cfg.kij = fs_thermo::database_kij(&set, fs_thermo::HydrocarbonKij::default())
+            .unwrap()
+            .matrix;
+        let consts = (0..2)
+            .map(|i| CubicEos::from_set(&set, EosFamily::PengRobinson).unwrap().constants(i))
+            .collect();
+        let pkg = CubicPackage::new(set, CubicEos::new(consts, cfg).unwrap(), Basis::default());
+        let r = flash_pt(&pkg.eos, 300.0, 1e5, &[0.5, 0.5], &FlashOptions::default()).unwrap();
+        assert_eq!(r.phases.len(), 1, "{other}");
+        let sp = fs_flash::stream_props_without_energy(&pkg, &r).unwrap();
+        assert!(
+            sp.notes
+                .iter()
+                .any(|n| n.contains("water pair k_ij fitted but below the D130 standard")),
+            "{other}"
+        );
+    }
+}
+
 /// D88 (owner's ruling): water with propylene glycol or sulfolane, where k_ij = 0 makes PR split two dense phases
 /// (D86): the stream carries the warning, and the labels stay as the flash gives them. A single liquid carries
 /// none.

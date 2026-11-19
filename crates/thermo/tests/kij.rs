@@ -245,8 +245,9 @@ fn chueh_prausnitz_n1_within_0_05_percent() {
     assert_eq!(outside, ["i-Butane-n-Butane", "i-Pentane-n-Pentane"]);
 }
 
-/// D130 (owner's ruling Q4): the hydrocarbons without accepted water-side data and the failed fits keep the 0.5
-/// placeholder with their reason; the failed polar pairs keep 0; the SW92 option is unchanged.
+/// D130 (owner's ruling Q4) and D131: the hydrocarbons without accepted water-side data and the failed fits keep the
+/// 0.5 placeholder with their reason; ethanol, MEA, MDEA, CO2, n-decane and m-xylene are shipped below the D130
+/// standard (D131); sulfolane keeps 0; the SW92 option is unchanged.
 #[test]
 fn water_placeholders_d130() {
     let names = [
@@ -256,6 +257,8 @@ fn water_placeholders_d130() {
         "Ethanol",
         "Carbon dioxide",
         "N-hexadecane",
+        "Sulfolane",
+        "m-Xylene",
     ];
     let set = ComponentSet::from_names(Database::builtin(), &names).unwrap();
     let t = database_kij(&set, HydrocarbonKij::default()).unwrap();
@@ -266,10 +269,27 @@ fn water_placeholders_d130() {
     }
     assert!(e(1).source.label().contains("no accepted water-side data"));
     assert!(e(2).source.label().contains("failed the out-of-sample or trend test"));
-    assert_eq!(e(3).k, 0.0);
-    assert!(e(3).source.label().contains("failed the out-of-sample test (D130)"));
-    assert_eq!(e(4).k, 0.1896);
-    assert!(e(4).source.label().contains("D130 refit failed"));
+    assert_eq!(e(3).k, -0.0988);
+    assert!(
+        e(3).source
+            .label()
+            .starts_with("fitted; below the D130 standard; on the CPA list: fitted to Kurihara")
+    );
+    assert!((t.matrix.at(0, 4, 300.0).0 - (0.11942 + 0.000245014 * 300.0)).abs() < 1e-15);
+    assert!(
+        e(4).source
+            .label()
+            .starts_with("tested; below the 2x standard (D130): fitted to Wiebe")
+    );
+    assert!((t.matrix.at(0, 7, 400.0).0 - (0.40734 - 36.5317 / 400.0)).abs() < 1e-15);
+    assert_eq!(e(6).k, 0.0);
+    assert!(e(6).source.label().contains("failed the out-of-sample test (D130)"));
+    let set_vec: Vec<_> = set.iter().cloned().collect();
+    assert_eq!(
+        fs_thermo::water_below_standard_reason(&set_vec[3]),
+        Some("fitted; below the D130 standard; on the CPA list")
+    );
+    assert_eq!(fs_thermo::water_below_standard_reason(&set_vec[4]), None);
     assert_eq!(
         fs_thermo::water_placeholder_reason(&set.iter().nth(1).unwrap().clone()),
         Some("no accepted water-side data")

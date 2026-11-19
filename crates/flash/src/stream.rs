@@ -116,6 +116,7 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
         push_unique(&mut notes, &[n]);
     }
     push_unique(&mut notes, &water_placeholder_warnings(pkg, r));
+    push_unique(&mut notes, &water_below_standard_warnings(pkg, r));
     if let Some(n) = sw92_alpha_warning(pkg, r) {
         push_unique(&mut notes, &[n]);
     }
@@ -264,6 +265,29 @@ fn water_placeholder_warnings(pkg: &CubicPackage, r: &PtFlash) -> Vec<String> {
             fs_thermo::water_placeholder_reason(c).map(|why| {
                 format!(
                     "water / {}: water pair k_ij not available (0.5 placeholder: {why}, D130); the water content                      of the hydrocarbon phase and any liquid split are not validated",
+                    c.name
+                )
+            })
+        })
+        .collect()
+}
+
+/// D131 (owner's ruling 3): a result with water and ethanol, MEA or MDEA, whose water k_ij is fitted but below the
+/// D130 standard, carries a warning.
+fn water_below_standard_warnings(pkg: &CubicPackage, r: &PtFlash) -> Vec<String> {
+    let present = |i: usize| r.phases.iter().any(|ph| ph.x.get(i).is_some_and(|&x| x > 0.0));
+    if !(0..pkg.eos.len()).any(|i| pkg.eos.constants(i).water && present(i)) {
+        return Vec::new();
+    }
+    pkg.set
+        .iter()
+        .enumerate()
+        .filter(|&(i, _)| present(i))
+        .filter_map(|(_, c)| {
+            fs_thermo::water_below_standard_reason(c).map(|_| {
+                format!(
+                    "water / {}: water pair k_ij fitted but below the D130 standard (on the CPA list, D131); \
+                     bubble points and vapour compositions are approximate",
                     c.name
                 )
             })

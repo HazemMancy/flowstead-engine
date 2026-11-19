@@ -192,10 +192,75 @@ const D130: &[(&str, f64, f64, &str, &str, &str)] = &[
     ),
 ];
 
-/// Hydrocarbon pairs whose D130 fit failed the owner's test: the 0.5 placeholder stays, with the reason.
-const D130_FAILED: &[&str] = &["N-pentane", "N-octane", "N-decane", "m-Xylene"];
-/// Polar pairs whose D130 fit failed the owner's test (constant and both two-parameter forms): k_ij 0 stays.
-const D130_FAILED_POLAR: &[&str] = &["Ethanol", "Monoethanolamine", "Methyl diethanolamine", "Sulfolane"];
+/// D131 (owner's rulings on D130's open questions, 2026-11-19): fitted values shipped below the D130 standard.
+/// Name, (k0, k1, k2) of k = k0 + k1 T + k2 / T, the verdict the label starts with, the fit data, the test, a note.
+/// - Rule 2: the pair meets D130's absolute limit (20 % SDS-81, 10 % gases) but not the 2 x fit factor, and beats
+///   the earlier shipped value on the same out-of-sample set (`review_d131.py`, `d131_results.json`).
+/// - Rule 3: ethanol, MEA, MDEA take their D130 constants (they beat k = 0 on every measure and remove the false
+///   liquid splits); a result with water and one of them carries [`water_below_standard_reason`]'s warning.
+type BelowStandardRow = (
+    &'static str,
+    [f64; 3],
+    &'static str,
+    &'static str,
+    &'static str,
+    &'static str,
+);
+const D131: &[BelowStandardRow] = &[
+    (
+        "Carbon dioxide",
+        [0.11942, 0.000245014, 0.0],
+        "tested; below the 2x standard (D130)",
+        "Wiebe and Gaddy 1941, Table II",
+        "Spycher, Pruess and Ennis-King 2003, Appendix A (13 other references): 9.70 % against 9.74 % for SW92's 0.1896",
+        "; k = 0.11942 + 2.45014e-4 T (T in K)",
+    ),
+    (
+        "N-decane",
+        [0.4604, 0.0, 0.0],
+        "tested; below the 2x standard (D130)",
+        "SDS-81 Part 9 Table 20 (R, T, up to 373 K)",
+        "the same table above 373 K: 17.31 % against 22.97 % for 0.5",
+        "",
+    ),
+    (
+        "m-Xylene",
+        [0.40734, 0.0, -36.5317],
+        "tested; below the 2x standard (D130)",
+        "SDS-81 Part 6 Table 13 (R, T, up to 373 K)",
+        "the same table above 373 K: 16.75 % against 56.55 % for 0.5",
+        "; k = 0.40734 - 36.5317 / T (T in K)",
+    ),
+    (
+        "Ethanol",
+        [-0.0988, 0.0, 0.0],
+        "fitted; below the D130 standard; on the CPA list",
+        "Kurihara et al. 1995, Table 3 (bubble P)",
+        "Kurihara et al. 1993, Table II: bubble T 0.62 K, y 0.026 (limit 0.02)",
+        "",
+    ),
+    (
+        "Monoethanolamine",
+        [-0.1036, 0.0, 0.0],
+        "fitted; below the D130 standard; on the CPA list",
+        "Kim, Svendsen and Borresen 2008, Tables 6 and 7 (bubble P)",
+        "Park and Lee 1997, Table 2: bubble T 3.14 K (limit 1.0 K), y 0.035",
+        "",
+    ),
+    (
+        "Methyl diethanolamine",
+        [-0.2054, 0.0, 0.0],
+        "fitted; below the D130 standard; on the CPA list",
+        "Kim, Svendsen and Borresen 2008, Table 8 (bubble P)",
+        "Voutsas, Vrachnos and Magoulas 2004, Table 2: bubble T 3.32 K (limit 1.0 K)",
+        "",
+    ),
+];
+
+/// Hydrocarbon pairs whose D130 fit failed the owner's test and no D131 rule applies: the 0.5 placeholder stays.
+const D130_FAILED: &[&str] = &["N-pentane", "N-octane"];
+/// Polar pairs whose D130 fit failed the owner's test and no D131 rule applies: k_ij 0 stays (D88 warning).
+const D130_FAILED_POLAR: &[&str] = &["Sulfolane"];
 
 /// Water-pair k_ij as (k0, k1, k2) of k = k0 + k1 T + k2 / T, with the source; `None` for a pair no source covers.
 fn water_pair(other: &Compound, water: WaterKij) -> Option<([f64; 3], KijSource)> {
@@ -209,6 +274,17 @@ fn water_pair(other: &Compound, water: WaterKij) -> Option<([f64; 3], KijSource)
     if engine {
         if let Some(&(_, k0, k2, data, test, note)) = D130.iter().find(|e| e.0 == name) {
             return Some(([k0, 0.0, k2], KijSource::WaterTested { data, test, note }));
+        }
+        if let Some(&(_, k, verdict, data, test, note)) = D131.iter().find(|e| e.0 == name) {
+            return Some((
+                k,
+                KijSource::WaterBelowStandard {
+                    verdict,
+                    data,
+                    test,
+                    note,
+                },
+            ));
         }
         if D130_FAILED.contains(&name) {
             return Some((
@@ -265,6 +341,15 @@ pub fn water_placeholder_reason(other: &Compound) -> Option<&'static str> {
     }
 }
 
+/// D131 (owner's ruling 3): the warning for a polar water pair shipped below the D130 standard (ethanol, MEA,
+/// MDEA), `None` otherwise.
+pub fn water_below_standard_reason(other: &Compound) -> Option<&'static str> {
+    match water_pair(other, WaterKij::Engine) {
+        Some((_, KijSource::WaterBelowStandard { verdict, .. })) if verdict.contains("CPA list") => Some(verdict),
+        _ => None,
+    }
+}
+
 impl Default for HydrocarbonKij {
     fn default() -> Self {
         Self::ChuehPrausnitz { n: 1.0 }
@@ -288,6 +373,14 @@ pub enum KijSource {
     },
     /// One water k_ij (constant, or k0 + k2 / T) fitted by the engine to `data` and accepted by `test` (D130).
     WaterTested {
+        data: &'static str,
+        test: &'static str,
+        note: &'static str,
+    },
+    /// A water k_ij fitted by the engine and shipped below the D130 standard by the owner's D131 rules, with the
+    /// verdict ("tested; below the 2x standard (D130)" or "fitted; below the D130 standard; on the CPA list").
+    WaterBelowStandard {
+        verdict: &'static str,
         data: &'static str,
         test: &'static str,
         note: &'static str,
@@ -324,6 +417,12 @@ impl KijSource {
             Self::WaterTested { data, test, note } => {
                 format!("fitted to {data} by the engine, tested on {test}, D130{note}")
             }
+            Self::WaterBelowStandard {
+                verdict,
+                data,
+                test,
+                note,
+            } => format!("{verdict}: fitted to {data} by the engine, tested on {test}, D131{note}"),
             Self::WaterPlaceholder { reason } => {
                 format!("0.5 placeholder (Soreide and Whitson 1992, p. 236): {reason} (D130)")
             }
