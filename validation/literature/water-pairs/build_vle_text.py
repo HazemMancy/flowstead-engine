@@ -112,7 +112,7 @@ def yu_table(tno, nxt, comp, fn_key):
             else:
                 log.append(f"Yu T{tno} T={T}: one gamma printed, side unclear: {g}")
         out.append(dict(system=comp, P_kPa="101.33", T_K=T, x1_water=x1, y1_water_printed=y1, gamma1_printed=g1,
-                        gamma2_printed=g2, table=f"Table {tno}", printed_page=571 if tno == 2 else 572,
+                        gamma2_printed=g2, table=f"Table {tno}", printed_page=571,
                         source="Yu, Liu, Gao, J. Chem. Eng. Data 45 (2000) 570-574, doi:10.1021/je990276q",
                         designation="out-of-sample" if tno == 2 else "not designated (TeEG is not in the engine)",
                         note=("y1 experimental (footnote a); gammas calculated from the experimental data (footnote b)" if tno == 2 else
