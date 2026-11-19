@@ -5,6 +5,15 @@ Update it at the end of every session.
 
 ## Now
 
+- **M4-13 built (2026-11-19, [Opus]; D132; owner's rulings, R2 by the coordinator):** methanol inhibition built,
+  tested on Ng and Robinson 1985 (V051, 100 methanol points), and kept **refused**.
+  - 7 of 12 (gas, wt %) groups fail the ruled 1.0 K: the engine is warm, up to +3.2 K at 20 wt % (C2H6 baseline
+    +0.19 K). Cause: the D130 methanol / water k_ij gives a water activity coefficient 4 to 7 % high at Kurihara's own
+    states. The error is on the safe side (over-dosing).
+  - V051 report-only; the solver runs only in the report-only entry points. Glycols, the other hydrophilic compounds
+    and salts stay refused with named reasons. Methanol / hydrocarbon k_ij 0: warned; 1 to 21 % methanol in a
+    liquid former.
+  - New task M4-14: refit methanol / water with gamma_w in the objective. Hash 346a47a0f5e3e95c to 3013a2066b73252b (V051 only).
 - **D131 built (2026-11-19, [Opus]; owner's rulings on D130's questions; PR waits for the owner's OK):**
   - PR #59 (D130) merged, 4ae8867.
   - Trend tolerance 0.025 stays; n-pentane keeps 0.5.
@@ -449,6 +458,13 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-11-19): M4-13** (D132), branch `claude/m4-13-methanol-inhibition-c6c279`.
+  - Code: `crates/flash/src/hydrate.rs` (`methanol_mass_fraction`, `solution_state`, `MethanolSplit`,
+    `inhibitor_refusal`, `METHANOL_REFUSAL`, `METHANOL_HC_KIJ_WARNING`, `METHANOL_ICE_NOTE`, the doc-hidden
+    `hydrate_t_report_only` / `hydrate_p_report_only`); `crates/validation/src/hydrate.rs` (`flash.hydrate_t_methanol`).
+  - V051: `make_cases_m4.py` `v051`, 5 cases, report-only. Tests: `crates/flash/tests/hydrate.rs`.
+  - Next: M4-14 (the methanol / water refit); then the milestone 4 close-out.
+
 - **Done (2026-11-19): D131**, branch `claude/m4-7-rulings-d131`. Merge waits for the owner's OK.
   - `kij.rs`: the `D131` table, `WaterBelowStandard`, `water_below_standard_reason`.
   - `stream.rs`: `water_below_standard_warnings`.
@@ -620,6 +636,8 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-6 | [Opus] | **Done (D125, 2026-11-18).** IAPWS-IF97 property package: Regions 1, 2 and 4, tested against the verification tables of IAPWS R7-97(2012) (V050); benchmark 02 solves. Regions 3 and 5 not built (refused) |
 | M4-7 | [Opus] | **Done 2026-11-19 (D130, merged 4ae8867; D131 follow-up, hash 346a47a0f5e3e95c, PR waits for the owner).** Water-pair k_ij fitted by the engine and tested out-of-sample. 16 adopted (D130); below the standard (D131): CO2, n-decane, m-xylene (2x factor), ethanol, MEA, MDEA (CPA list, warned). Placeholders: n-pentane, n-octane and the pairs without data; sulfolane 0 (D88 warning). Open: Chouireb SI, PG / water, glycol constants, CPA |
 | M4-8 | [Opus] | **Done 2026-11-19 (D133; docs-only, hash unchanged).** Phase labels by the phase identification parameter, L2 (D91), for one, two and three phases: at most one vapour; liquid1 / liquid2 / liquid3 by D91, D101, D108; properties of the new label (D99). Every part built or superseded; tests in D133. Open (not blocking): the two-vapour-like demotion branch has no test, no state is known that reaches it |
+| M4-13 | [Opus] | **Done 2026-11-19 (D132; hash 3013a2066b73252b, V051 only).** Hydrate formation with methanol: the methanol mass fraction of the free-water phase as input, the EOS solution's ln a_w, the liquid-solution reference below 0 C. V051 (Ng and Robinson 1985) fails 7 of 12 groups (up to +3.2 K at 20 wt %; the D130 k_ij's water activity), so methanol stays refused and V051 is report-only. Other inhibitors and salts refused with named reasons |
+| M4-14 | [Opus] | Methanol / water k_ij refit with the water activity coefficient (Kurihara 1995 gamma2, in the data) in the objective; bubble P must stay within the D130 standard out-of-sample; if one k_ij cannot do both, the pair goes on the CPA list. Then rerun V051 and, if it passes D132's tolerance, lift the methanol refusal (owner's ruling D132 R2-Q1) |
 
 ## Milestone 5: transport properties
 
@@ -728,3 +746,4 @@ Each starts with a design session that extends the docs.
 | 2026-11-15 | [Opus] | D78: molar masses from CIAAW 2024; Q12 checklist cited; Cp/Hf/S gap and proposals. |
 | 2026-11-15 | [Opus] | M3-9 (D79): reference critical point and saturation pressures for V026. |
 | 2026-11-18 | [Opus] | M4-6 (D125): IAPWS-IF97 package (Regions 1, 2, 4; backward equations), V050, benchmark 02 solves. |
+| 2026-11-19 | [Opus] | M4-13 (D132): methanol hydrate solve and V051 (Ng and Robinson 1985); 7 of 12 groups fail on the D130 k_ij's water activity; methanol stays refused; M4-14 added. |

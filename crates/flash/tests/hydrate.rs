@@ -103,13 +103,53 @@ fn water_side() {
     assert!(r.other.unwrap().1 > r.p);
 }
 
-/// Inhibitors refused (I1, D97); no former refused; sH former warned (D99).
+/// Inhibitors refused, each with what is missing (D132 Q4); methanol refused (D132 R2-Q1 (a)), in free-water mode by
+/// the D93 reason; the report-only entry needs its concentration; no former refused; sH former warned (D99).
 #[test]
 fn refusals_and_warnings() {
     let o = HydrateOptions::default();
+    let refused = |r: Result<fs_flash::HydrateResult, FlashError>, what: &str| {
+        assert!(
+            matches!(&r, Err(FlashError::Refused { reason }) if reason.contains(what)),
+            "{what}: {r:?}"
+        );
+    };
     let (pkg, dry) = package(&[("Methane", 0.9), ("Methanol", 0.1)]);
-    let e = hydrate_t(&pkg, 5e6, &dry, RIG, &o).unwrap_err();
-    assert!(matches!(&e, FlashError::Refused { reason } if reason.contains("Methanol") && reason.contains("M4-7")));
+    let with = HydrateOptions {
+        methanol_mass_fraction: Some(0.1),
+        ..HydrateOptions::default()
+    };
+    refused(hydrate_t(&pkg, 5e6, &dry, RIG, &o), fs_flash::METHANOL_REFUSAL);
+    refused(hydrate_t(&pkg, 5e6, &dry, RIG, &with), fs_flash::METHANOL_REFUSAL);
+    refused(hydrate_p(&pkg, 275.0, &dry, RIG, &with), fs_flash::METHANOL_REFUSAL);
+    refused(hydrate_t(&pkg, 5e6, &dry, FW, &with), "free-water mode");
+    refused(hydrate_t(&pkg, 5e6, &dry, FW, &o), "free-water mode");
+    refused(
+        fs_flash::hydrate_t_report_only(&pkg, 5e6, &dry, RIG, &o),
+        "methanol_mass_fraction",
+    );
+    let bad = HydrateOptions {
+        methanol_mass_fraction: Some(1.0),
+        ..HydrateOptions::default()
+    };
+    assert!(matches!(
+        fs_flash::hydrate_t_report_only(&pkg, 5e6, &dry, RIG, &bad),
+        Err(FlashError::InvalidInput { .. })
+    ));
+    let (pkg, dry) = package(&[("Methane", 1.0)]);
+    refused(
+        fs_flash::hydrate_t_report_only(&pkg, 5e6, &dry, RIG, &with),
+        "methanol is not in the component set",
+    );
+    let (pkg, dry) = package(&[("Methane", 0.9), ("Ethanol", 0.1)]);
+    refused(hydrate_t(&pkg, 5e6, &dry, RIG, &o), "below the D130 standard (D131)");
+    let (pkg, dry) = package(&[("Methane", 0.9), ("Methanol", 0.05), ("Sulfolane", 0.05)]);
+    refused(
+        fs_flash::hydrate_t_report_only(&pkg, 5e6, &dry, RIG, &with),
+        "failed the out-of-sample test (D130)",
+    );
+    assert!(fs_flash::inhibitor_refusal("Triethylene glycol").contains("Chouireb 2018 SI"));
+    assert!(fs_flash::inhibitor_refusal("Propylene glycol").contains("no water-pair data"));
     let (pkg, dry) = package(&[("N-hexane", 1.0)]);
     assert!(matches!(
         hydrate_t(&pkg, 5e6, &dry, FW, &o),
@@ -152,4 +192,49 @@ fn msr88_range_note() {
     assert!(!inside.notes.iter().any(|n| n == MSR88_RANGE_NOTE));
     let cold = hydrate_p(&pkg, 240.0, &dry, FW, &o).unwrap();
     assert!(cold.notes.iter().any(|n| n == MSR88_RANGE_NOTE));
+}
+
+fn methanol(w: f64) -> HydrateOptions {
+    HydrateOptions {
+        methanol_mass_fraction: Some(w),
+        ..HydrateOptions::default()
+    }
+}
+
+/// Methanol (D132, report-only entry): a vanishing fraction gives the uninhibited rigorous result above 0 C; 20 wt % lowers the formation
+/// T; the solution keeps its methanol / water ratio; the reference is the liquid solution below 0 C too.
+#[test]
+fn methanol_solution() {
+    let (pkg, dry) = package(&[("Methane", 1.0), ("Methanol", 0.0)]);
+    let plain = hydrate_t(&pkg, 5e6, &dry, RIG, &HydrateOptions::default()).unwrap();
+    let tiny = fs_flash::hydrate_t_report_only(&pkg, 5e6, &dry, RIG, &methanol(1e-10)).unwrap();
+    assert!((tiny.t - plain.t).abs() < 1e-6, "{} {}", tiny.t, plain.t);
+    assert!((tiny.ln_a_w - plain.ln_a_w).abs() < 1e-8);
+    let r = fs_flash::hydrate_t_report_only(&pkg, 5e6, &dry, RIG, &methanol(0.2)).unwrap();
+    assert!(plain.t - r.t > 5.0, "{} {}", plain.t, r.t);
+    assert!(r.ln_a_w < -0.05);
+    assert!(r.residual.abs() < 1e-9);
+    let m = r.methanol.unwrap();
+    // 20 wt %: x_m = 0.1233 on the methanol + water basis; dissolved methane takes little.
+    assert!(m.x_aqueous > 0.12 && m.x_aqueous < 0.1234, "{}", m.x_aqueous);
+    assert!(m.y_gas > 0.0 && m.k > 0.0 && m.k < 0.1);
+    assert!(r.notes.iter().any(|n| n == fs_flash::METHANOL_HC_KIJ_WARNING));
+    // Below 0 C: still against the liquid solution; ln a_w < 0.
+    let c = fs_flash::hydrate_p_report_only(&pkg, 268.0, &dry, RIG, &methanol(0.2)).unwrap();
+    assert_eq!(c.water_reference, WaterReference::Liquid);
+    assert!(c.ln_a_w < -0.05 && c.residual.abs() < 1e-9);
+    assert!(!c.notes.iter().any(|n| n == QUADRUPLE_NOTE));
+}
+
+/// The ice note (D132 Q2): at -5 C a 5 wt % solution is below its freezing point by [MSR88] (ice more stable), a 20 wt
+/// % solution is not.
+#[test]
+fn methanol_ice_note() {
+    let (pkg, dry) = package(&[("Methane", 1.0), ("Methanol", 0.0)]);
+    let has = |w: f64| {
+        let r = fs_flash::hydrate_p_report_only(&pkg, 268.15, &dry, RIG, &methanol(w)).unwrap();
+        r.notes.iter().any(|n| n == fs_flash::METHANOL_ICE_NOTE)
+    };
+    assert!(has(0.05));
+    assert!(!has(0.2));
 }

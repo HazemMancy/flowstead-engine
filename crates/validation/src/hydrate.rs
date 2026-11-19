@@ -231,3 +231,93 @@ pub fn formation_t_data(input: &Value) -> Result<Outputs, String> {
     }
     Ok(out)
 }
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct MethanolInput {
+    /// Database names: one former, methanol, water.
+    components: Vec<String>,
+    /// The former's index in `components`.
+    former: usize,
+    points: Vec<MethanolPoint>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct MethanolPoint {
+    /// Group label (gas and wt %), for the per-group statistics.
+    group: String,
+    /// Measured P (Pa) and T (K).
+    p: f64,
+    t: f64,
+    /// Methanol mass fraction of the solution (methanol + water basis); 0: the uninhibited baseline (rigorous).
+    methanol: f64,
+}
+
+/// Hammerschmidt's depression, K, at methanol mass fraction `w`: `1297 w / (M (1 - w))` with `M = 32.04` g/mol (the
+/// constant 2335 in F, divided by 1.8). A sanity check only, never a target (D132).
+fn hammerschmidt(w: f64) -> f64 {
+    1297.0 * w / (32.04 * (1.0 - w))
+}
+
+/// V051, Ng and Robinson 1985 (D132): the formation T at each measured P and methanol mass fraction against the
+/// measured T, rigorous. Per point `t[i]`, `dt[i]` (K, engine - measured), `structure[i]`, `region[i]` (1 the former
+/// is vapour at the result, 2 liquid: P above its EOS vapour pressure), `ice_note[i]` (1 with the note); with methanol
+/// also `k_methanol[i]` (y / x), `y_methanol[i]`, `x_methanol[i]`, `y_water[i]`, `ln_a_w[i]`, and the depression
+/// `depression[i]` (K, the engine's uninhibited T at the same P minus `t[i]`) and `dt_hammerschmidt[i]` (depression
+/// minus Hammerschmidt's). `solved`, `residual_max`; per group `g`: `dt_aad[g]`, `dt_bias[g]`, `n[g]`.
+pub fn formation_t_methanol(input: &Value) -> Result<Outputs, String> {
+    let inp: MethanolInput = serde_json::from_value(input.clone()).map_err(|e| e.to_string())?;
+    let names: Vec<&str> = inp.components.iter().map(String::as_str).collect();
+    let pkg = package(&names)?;
+    let n = names.len();
+    let mut dry = vec![0.0; n];
+    *dry.get_mut(inp.former).ok_or("former index")? = 1.0;
+    let mut out = Outputs::new();
+    let mut groups: std::collections::BTreeMap<&str, Vec<f64>> = std::collections::BTreeMap::new();
+    let (mut solved, mut res_max) = (0usize, 0.0f64);
+    for (i, pt) in inp.points.iter().enumerate() {
+        let base = HydrateOptions::default();
+        let o = HydrateOptions {
+            methanol_mass_fraction: (pt.methanol > 0.0).then_some(pt.methanol),
+            ..base.clone()
+        };
+        let Ok(r) = fs_flash::hydrate_t_report_only(&pkg, pt.p, &dry, WaterHandling::Rigorous, &o) else {
+            continue;
+        };
+        solved += 1;
+        let d = r.t - pt.t;
+        out.insert(format!("t[{i}]"), r.t);
+        out.insert(format!("dt[{i}]"), d);
+        out.insert(format!("structure[{i}]"), structure_number(r.structure));
+        let psat = fs_flash::pure_saturation(&pkg.eos, r.t, inp.former)
+            .map_err(|e| e.to_string())?
+            .map_or(f64::INFINITY, |s| s.p);
+        out.insert(format!("region[{i}]"), if pt.p > psat { 2.0 } else { 1.0 });
+        let ice = r.notes.iter().any(|s| s == fs_flash::METHANOL_ICE_NOTE);
+        out.insert(format!("ice_note[{i}]"), f64::from(u8::from(ice)));
+        res_max = res_max.max(r.residual.abs());
+        if let Some(m) = r.methanol {
+            out.insert(format!("k_methanol[{i}]"), m.k);
+            out.insert(format!("y_methanol[{i}]"), m.y_gas);
+            out.insert(format!("x_methanol[{i}]"), m.x_aqueous);
+            out.insert(format!("y_water[{i}]"), m.y_water);
+            out.insert(format!("ln_a_w[{i}]"), r.ln_a_w);
+            if let Ok(b) = hydrate_t(&pkg, pt.p, &dry, WaterHandling::Rigorous, &base) {
+                let dep = b.t - r.t;
+                out.insert(format!("depression[{i}]"), dep);
+                out.insert(format!("dt_hammerschmidt[{i}]"), dep - hammerschmidt(pt.methanol));
+            }
+        }
+        groups.entry(pt.group.as_str()).or_default().push(d);
+    }
+    out.insert("solved".into(), solved as f64);
+    out.insert("residual_max".into(), res_max);
+    for (g, d) in &groups {
+        let k = d.len().max(1) as f64;
+        out.insert(format!("dt_aad[{g}]"), d.iter().map(|v| v.abs()).sum::<f64>() / k);
+        out.insert(format!("dt_bias[{g}]"), d.iter().sum::<f64>() / k);
+        out.insert(format!("n[{g}]"), d.len() as f64);
+    }
+    Ok(out)
+}

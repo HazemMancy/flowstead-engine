@@ -23,7 +23,16 @@
 //! - **Gas fugacities** from the saturated gas by the EOS (PR with the database k_ij); [MSR88] fitted with SRK.
 //! - **Structures:** sI and sII; the one with the higher formation T at given P (lower P at given T) is reported. sH
 //!   is not modelled: a proposed sH former in the feed is a non-former, with the D99 warning.
-//! - **Inhibitors** (the hydrophilic set of D93) are refused until M4-7 (I1).
+//! - **Methanol (task M4-13, D132):** given as the methanol mass fraction of the free-water phase (methanol + water
+//!   basis, dissolved gas excluded; [`HydrateOptions::methanol_mass_fraction`]). The gas is the dry gas in equilibrium
+//!   with an incipient aqueous solution of that methanol / water ratio (with its water and methanol vapour, so
+//!   methanol's loss to the gas is computed by the EOS); `ln a_w` is the solution's; rigorous mode only. The
+//!   reference is the liquid solution at every T ([MSR88]'s liquid-water branch below 0 C too); where [MSR88]'s ice
+//!   is more stable the result carries [`METHANOL_ICE_NOTE`]. **Refused** in [`hydrate_t`] and [`hydrate_p`]
+//!   ([`METHANOL_REFUSAL`], owner's ruling D132 R2-Q1 (a)): against Ng and Robinson 1985 (V051) the D130 methanol /
+//!   water k_ij gives too high a water activity. The solve runs only in the report-only entry points (V051, tests).
+//! - **Other inhibitors** (the rest of the hydrophilic set of D93) are refused, each with what is missing
+//!   ([`inhibitor_refusal`]). Salts are not modelled.
 //! - **The branch change at 0 C:** the liquid and ice references differ there by `(dV_liq - dV_ice) P / (R T0) -
 //!   ln a_w` (small, positive). Where the hydrate is stable against ice at 0 C but not against liquid water, the
 //!   formation temperature is 0 C itself (the quadruple point), reported with [`QUADRUPLE_NOTE`].
@@ -43,6 +52,21 @@ pub const SH_WARNING: &str = "sH formers may be present; hydrate temperature may
 pub const QUADRUPLE_NOTE: &str = "formation temperature at 0 C: the hydrate is stable against ice below 0 C but not \
                                   against liquid water above it (the ice / liquid water branch change of [MSR88])";
 
+/// The note of a methanol result where [MSR88]'s ice is more stable than the solution (owner's ruling D132 Q2;
+/// provisional wording until hydrates enter the contract).
+pub const METHANOL_ICE_NOTE: &str =
+    "the aqueous solution is below its freezing point ([MSR88]); ice may form and concentrate the methanol";
+/// Methanol stays refused (owner's ruling D132 R2-Q1 (a); wording as proposed, provisional until hydrates enter the
+/// contract): V051 against Ng and Robinson 1985 failed, the cause being the water activity of the D130 k_ij.
+pub const METHANOL_REFUSAL: &str = "hydrate formation refused: methanol's water activity is not validated: the \
+                                    methanol / water k_ij (D130, fitted to bubble P) gives a water activity \
+                                    coefficient 3 to 5 % high, and against Ng and Robinson 1985 the hydrate T is up \
+                                    to 3.2 K warm at 20 wt % (D132)";
+/// The warning of every methanol result (owner's ruling D132 R2-Q2; provisional wording as the rest).
+pub const METHANOL_HC_KIJ_WARNING: &str = "methanol / hydrocarbon k_ij are 0 (no source): methanol's loss to the gas \
+                                           and its solubility in a hydrocarbon or acid-gas liquid are not validated \
+                                           (D132)";
+
 /// [MSR88]'s reference temperature, K.
 pub const T0: f64 = 273.15;
 /// Pa per atm: [MSR88]'s Langmuir constants are per atm (Eq. 4).
@@ -51,6 +75,10 @@ const R_GAS: f64 = fs_numerics::consts::R;
 /// Scan steps of the solvers: K, and ln P.
 const SCAN_DT: f64 = 2.0;
 const SCAN_DLN: f64 = 0.2;
+/// The methanol solution's saturation solve: tolerance in ln f, and steps (outer and inner).
+const SOLUTION_TOL: f64 = 1e-12;
+const SOLUTION_ITER: usize = 200;
+const CAS_METHANOL: &str = "67-56-1";
 
 /// sH formers, by name (D128): every large guest of Sloan and Koh, Clathrate Hydrates of Natural Gases, 3rd ed. (2008),
 /// Table 2.7, p. 83 ("Structure H size ratios ... in both the small cavities"; sH with a help gas such as methane).
@@ -274,6 +302,9 @@ pub struct HydrateOptions {
     pub ln_tol: f64,
     /// The water-saturation solve (and its flash options).
     pub water: WaterDewOptions,
+    /// Methanol's mass fraction in the free-water phase, methanol + water basis (dissolved gas excluded), in (0, 1);
+    /// rigorous mode only (D132). `None`: methanol in the feed is refused.
+    pub methanol_mass_fraction: Option<f64>,
 }
 
 impl Default for HydrateOptions {
@@ -286,6 +317,7 @@ impl Default for HydrateOptions {
             t_tol: 1e-10,
             ln_tol: 1e-12,
             water: WaterDewOptions::default(),
+            methanol_mass_fraction: None,
         }
     }
 }
@@ -321,8 +353,48 @@ pub struct HydrateResult {
     /// RT`; 0 on the line, except at the quadruple point).
     pub residual: f64,
     /// The engine's notes: [`FREE_WATER_PRESENT_NOTE`] first, then the water side's (free-water note, sour
-    /// warning, hydrocarbon liquid), [`SH_WARNING`], [`MSR88_RANGE_NOTE`], [`QUADRUPLE_NOTE`].
+    /// warning, hydrocarbon liquid), [`SH_WARNING`], [`MSR88_RANGE_NOTE`], [`QUADRUPLE_NOTE`],
+    /// [`METHANOL_ICE_NOTE`].
     pub notes: Vec<String>,
+    /// With methanol: its split between the aqueous solution and the gas at the result.
+    pub methanol: Option<MethanolSplit>,
+}
+
+/// Methanol at a hydrate result (D132): mole fractions in the aqueous solution and in the gas (the first, largest-Z
+/// phase; every non-aqueous phase has the same fugacities), their ratio `K = y / x`, and the gas's water fraction.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MethanolSplit {
+    pub x_aqueous: f64,
+    pub y_gas: f64,
+    pub k: f64,
+    pub y_water: f64,
+}
+
+/// Methanol in the feed: component indices and the aqueous solution's methanol / water mole ratio.
+#[derive(Debug, Clone, Copy)]
+struct Methanol {
+    m: usize,
+    w: usize,
+    ratio: f64,
+}
+
+/// The refusal of a hydrophilic compound other than methanol (owner's ruling D132 Q4; provisional wording until
+/// hydrates enter the contract).
+pub fn inhibitor_refusal(name: &str) -> String {
+    let why = match name.to_ascii_lowercase().as_str() {
+        "ethylene glycol" | "diethylene glycol" | "triethylene glycol" | "diethanolamine" => {
+            "it is not modelled: no critical constants (Tc, Pc, omega) in the database and no water-pair data \
+             (Chouireb 2018 SI)"
+        }
+        "ethanol" | "monoethanolamine" | "methyl diethanolamine" => {
+            "its water k_ij is below the D130 standard (D131), so its effect on the water activity is not validated"
+        }
+        "sulfolane" => "its water k_ij failed the out-of-sample test (D130); k = 0",
+        "propylene glycol" => "no water-pair data (D130)",
+        "ammonia" => "no water-pair k_ij",
+        _ => "its effect on the water activity is not validated",
+    };
+    format!("hydrate formation refused: {name} is a hydrate inhibitor; {why}")
 }
 
 /// One former of the feed: component index, name, Langmuir constants per structure.
@@ -340,6 +412,7 @@ struct Ctx<'a> {
     opts: &'a HydrateOptions,
     formers: Vec<Former>,
     notes: Vec<String>,
+    methanol: Option<Methanol>,
 }
 
 /// The state at (T, P): the saturated gas's fugacities (atm) and `ln a_w`, with the water side's notes.
@@ -347,6 +420,7 @@ struct State {
     f_atm: Vec<f64>,
     ln_a_w: f64,
     notes: Vec<String>,
+    methanol: Option<MethanolSplit>,
 }
 
 fn s_index(s: Structure) -> usize {
@@ -361,6 +435,7 @@ fn context<'a>(
     z: &[f64],
     handling: WaterHandling,
     opts: &'a HydrateOptions,
+    report_only: bool,
 ) -> Result<Ctx<'a>, FlashError> {
     let n = pkg.eos.n_components();
     if z.len() != n || pkg.set.len() != n {
@@ -384,19 +459,66 @@ fn context<'a>(
             reason: "hydrate formation: water is not in the component set".into(),
         });
     }
+    let w = (0..n).find(|&i| pkg.eos.constants(i).water).unwrap_or(0);
+    let m_idx = pkg.set.iter().position(|c| c.cas == CAS_METHANOL);
+    let methanol = match opts.methanol_mass_fraction {
+        None => None,
+        Some(wf) => {
+            if !(wf.is_finite() && wf > 0.0 && wf < 1.0) {
+                return Err(FlashError::InvalidInput {
+                    what: "methanol mass fraction",
+                    value: wf,
+                });
+            }
+            let Some(m) = m_idx else {
+                return Err(FlashError::Refused {
+                    reason: "hydrate formation: methanol_mass_fraction is set but methanol is not in the component set"
+                        .into(),
+                });
+            };
+            let (mw_m, mw_w) = (
+                pkg.set.get(m).map_or(f64::NAN, |c| c.molar_mass.value),
+                pkg.set.get(w).map_or(f64::NAN, |c| c.molar_mass.value),
+            );
+            Some(Methanol {
+                m,
+                w,
+                ratio: (wf / mw_m) / ((1.0 - wf) / mw_w),
+            })
+        }
+    };
+    if (methanol.is_some() || m_idx.is_some_and(|m| z[m] > 0.0)) && handling == WaterHandling::FreeWater {
+        return Err(FlashError::Refused {
+            reason: "hydrate formation refused in free-water mode: methanol makes the aqueous phase a solution \
+                     (a_w < 1); use the rigorous flash"
+                .into(),
+        });
+    }
+    if (methanol.is_some() || m_idx.is_some_and(|m| z[m] > 0.0)) && !report_only {
+        return Err(FlashError::Refused {
+            reason: METHANOL_REFUSAL.into(),
+        });
+    }
     let mut formers = Vec::new();
     let mut sh = false;
     for (i, c) in pkg.set.iter().enumerate() {
         if z[i] <= 0.0 || pkg.eos.constants(i).water {
             continue;
         }
+        if Some(i) == m_idx {
+            if methanol.is_none() {
+                return Err(FlashError::Refused {
+                    reason: "hydrate formation refused: methanol is in the feed but its concentration is not given; \
+                             set HydrateOptions::methanol_mass_fraction (the methanol mass fraction of the free-water \
+                             phase, methanol + water basis)"
+                        .into(),
+                });
+            }
+            continue;
+        }
         if HYDROPHILIC.iter().any(|h| h.eq_ignore_ascii_case(&c.name)) {
             return Err(FlashError::Refused {
-                reason: format!(
-                    "hydrate formation refused: {} is a hydrate inhibitor; its effect needs the water-inhibitor k_ij \
-                     (task M4-7), and no correlation is used in its place",
-                    c.name
-                ),
+                reason: inhibitor_refusal(&c.name),
             });
         }
         sh |= SH_FORMERS.iter().any(|h| h.eq_ignore_ascii_case(&c.name));
@@ -432,12 +554,25 @@ fn context<'a>(
         opts,
         formers,
         notes,
+        methanol,
     })
 }
 
 impl Ctx<'_> {
+    /// The water reference at `t`: with methanol the liquid solution at every T (D132), else [`WaterReference::at`].
+    fn reference(&self, t: f64) -> WaterReference {
+        if self.methanol.is_some() {
+            WaterReference::Liquid
+        } else {
+            WaterReference::at(t)
+        }
+    }
+
     /// The saturated gas at (T, P) against the reference of `t`.
     fn state(&self, t: f64, p: f64) -> Result<State, FlashError> {
+        if let Some(m) = self.methanol {
+            return self.solution_state(m, t, p);
+        }
         let reference = WaterReference::at(t);
         let basis = match reference {
             WaterReference::Liquid => DewBasis::Liquid,
@@ -480,7 +615,142 @@ impl Ctx<'_> {
                     && !n.starts_with(crate::water_dew::EOS_BASIS_NOTE)
             })
             .collect();
-        Ok(State { f_atm, ln_a_w, notes })
+        Ok(State {
+            f_atm,
+            ln_a_w,
+            notes,
+            methanol: None,
+        })
+    }
+
+    /// With methanol (D132): the dry gas in equilibrium with an incipient aqueous solution of the given methanol /
+    /// water ratio. Successive substitution on the gas's water and methanol fractions: the gas (water and methanol
+    /// added to the dry gas) is flashed; the solution's dissolved gas follows from the gas's fugacities (`x_i = f_i /
+    /// (P phi_i^aq)`), and its water and methanol share the rest at the ratio; the gas's water and methanol fractions
+    /// are scaled by the solution's fugacity over the gas's until both agree to [`SOLUTION_TOL`] in ln f.
+    fn solution_state(&self, mt: Methanol, t: f64, p: f64) -> Result<State, FlashError> {
+        let model: &dyn ThermoModel = &self.pkg.eos;
+        let n = self.dry.len();
+        let (w, m) = (mt.w, mt.m);
+        let mut d = self.dry.clone();
+        d[w] = 0.0;
+        d[m] = 0.0;
+        let s: f64 = d.iter().sum();
+        if !(s > 0.0) {
+            return Err(FlashError::InvalidInput {
+                what: "dry gas: sum of the non-water, non-methanol mole fractions",
+                value: s,
+            });
+        }
+        let wet = |yw: f64, ym: f64| -> Vec<f64> {
+            let mut z: Vec<f64> = d.iter().map(|v| v / s * (1.0 - yw - ym)).collect();
+            z[w] = yw;
+            z[m] = ym;
+            z
+        };
+        let mut x = vec![0.0; n];
+        x[w] = 1.0 / (1.0 + mt.ratio);
+        x[m] = mt.ratio / (1.0 + mt.ratio);
+        let aq0 = model.eval(t, p, &x, RootChoice::Liquid)?;
+        // Start: the ideal gas over the solution.
+        let mut yw = (x[w] * math::exp(aq0.ln_phi[w])).min(0.3);
+        let mut ym = (x[m] * math::exp(aq0.ln_phi[m])).min(0.3);
+        let ln_p = math::ln(p);
+        for _ in 0..SOLUTION_ITER {
+            let z = wet(yw, ym);
+            let fl = flash_pt_water(self.pkg, t, p, &z, &self.opts.water.flash, WaterHandling::Rigorous)?;
+            let Some(gas) = fl.phases.first() else {
+                return Err(FlashError::Refused {
+                    reason: "hydrate formation: the flash of the saturated gas returned no phase".into(),
+                });
+            };
+            // ln (f_i / P) of the gas.
+            let lf: Vec<f64> = (0..n)
+                .map(|j| {
+                    if gas.x[j] > 0.0 {
+                        math::ln(gas.x[j]) + gas.eval.ln_phi[j]
+                    } else {
+                        f64::NEG_INFINITY
+                    }
+                })
+                .collect();
+            let mut aq = model.eval(t, p, &x, RootChoice::Liquid)?;
+            for _ in 0..SOLUTION_ITER {
+                let mut nx = vec![0.0; n];
+                for j in 0..n {
+                    if j != w && j != m && d[j] > 0.0 {
+                        nx[j] = math::exp(lf[j] - aq.ln_phi[j]);
+                    }
+                }
+                let rest = 1.0 - nx.iter().sum::<f64>();
+                if !(rest > 0.5) {
+                    return Err(FlashError::Refused {
+                        reason: format!(
+                            "hydrate formation: the methanol solution at {t} K, {p} Pa would hold more dissolved gas \
+                             than water and methanol"
+                        ),
+                    });
+                }
+                nx[w] = rest / (1.0 + mt.ratio);
+                nx[m] = rest * mt.ratio / (1.0 + mt.ratio);
+                let dx = nx.iter().zip(&x).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
+                x = nx;
+                aq = model.eval(t, p, &x, RootChoice::Liquid)?;
+                if dx < 1e-15 {
+                    break;
+                }
+            }
+            let dw = math::ln(x[w]) + aq.ln_phi[w] - lf[w];
+            let dm = math::ln(x[m]) + aq.ln_phi[m] - lf[m];
+            if dw.abs() < SOLUTION_TOL && dm.abs() < SOLUTION_TOL {
+                let mut xw = vec![0.0; n];
+                xw[w] = 1.0;
+                let ln_phi_pure = model.eval(t, p, &xw, RootChoice::Liquid)?.ln_phi[w];
+                let f_atm = (0..n)
+                    .map(|j| {
+                        if gas.x[j] > 0.0 {
+                            math::exp(lf[j] + ln_p) / ATM
+                        } else {
+                            0.0
+                        }
+                    })
+                    .collect();
+                let mut notes = vec![METHANOL_HC_KIJ_WARNING.to_string()];
+                if fl.phases.iter().filter(|ph| ph.x[w] < 0.5).count() > 1 {
+                    notes.push(crate::water_dew::HC_LIQUID_NOTE.to_string());
+                }
+                for nt in &fl.notes {
+                    if !notes.contains(nt) {
+                        notes.push(nt.clone());
+                    }
+                }
+                return Ok(State {
+                    f_atm,
+                    ln_a_w: math::ln(x[w]) + aq.ln_phi[w] - ln_phi_pure,
+                    notes,
+                    methanol: Some(MethanolSplit {
+                        x_aqueous: x[m],
+                        y_gas: gas.x[m],
+                        k: gas.x[m] / x[m],
+                        y_water: gas.x[w],
+                    }),
+                });
+            }
+            yw *= math::exp(dw);
+            ym *= math::exp(dm);
+            if !(yw + ym < 0.9) {
+                return Err(FlashError::Refused {
+                    reason: format!(
+                        "hydrate formation: no gas in equilibrium with the methanol solution at {t} K, {p} Pa (water \
+                         and methanol above 90 % of the gas)"
+                    ),
+                });
+            }
+        }
+        Err(FlashError::NotConverged {
+            what: "gas saturated with the methanol solution",
+            iterations: SOLUTION_ITER as u32,
+        })
     }
 
     /// Occupancies `Y_mj` of each former in structure `s` (small, large) at `t` and the fugacities, and `sum_k C_mk
@@ -515,7 +785,7 @@ impl Ctx<'_> {
         let (_, sum) = self.occupancies(s, t, &st.f_atm);
         // -ln(1 - sum_j Y_mj) = ln(1 + sum_k C_mk f_k), free of cancellation at high occupancy.
         let stab = props.nu[0] * math::ln(1.0 + sum[0]) + props.nu[1] * math::ln(1.0 + sum[1]);
-        props.delta_mu_rt(WaterReference::at(t), t, p) - (st.ln_a_w + stab)
+        props.delta_mu_rt(self.reference(t), t, p) - (st.ln_a_w + stab)
     }
 
     fn result(
@@ -547,16 +817,25 @@ impl Ctx<'_> {
                 notes.push(n.clone());
             }
         }
+        if self.methanol.is_some() && t < T0 {
+            let props = s.props();
+            if props.delta_mu_rt(WaterReference::Ice, t, p)
+                > props.delta_mu_rt(WaterReference::Liquid, t, p) - st.ln_a_w
+            {
+                notes.push(METHANOL_ICE_NOTE.to_string());
+            }
+        }
         Ok(HydrateResult {
             t,
             p,
             structure: s,
-            water_reference: WaterReference::at(t),
+            water_reference: self.reference(t),
             ln_a_w: st.ln_a_w,
             occupancies,
             other,
             residual: self.residual(s, t, p, &st),
             notes,
+            methanol: st.methanol,
         })
     }
 
@@ -582,7 +861,7 @@ impl Ctx<'_> {
             return Ok(None);
         };
         #[allow(clippy::float_cmp, reason = "the grid holds these two values exactly")]
-        if a == T0.next_down() && b == T0 {
+        if self.methanol.is_none() && a == T0.next_down() && b == T0 {
             return Ok(Some((T0, true)));
         }
         root(r, a, b, o.t_tol, "hydrate formation temperature").map(|t| Some((t, false)))
@@ -658,6 +937,7 @@ where
 
 /// Hydrate formation temperature at `p` (Pa) of the feed `z` (water entry ignored: the gas is taken saturated with
 /// water, free water present). sI and sII are solved; the higher temperature is reported, the other in `other`.
+/// Methanol is refused ([`METHANOL_REFUSAL`], D132).
 pub fn hydrate_t(
     pkg: &CubicPackage,
     p: f64,
@@ -665,13 +945,62 @@ pub fn hydrate_t(
     handling: WaterHandling,
     opts: &HydrateOptions,
 ) -> Result<HydrateResult, FlashError> {
+    formation_t(pkg, p, z, handling, opts, false)
+}
+
+/// Hydrate formation pressure at `t` (K) of the feed `z` (as [`hydrate_t`]); the lower pressure of sI and sII is
+/// reported, the other in `other`. Methanol is refused ([`METHANOL_REFUSAL`], D132).
+pub fn hydrate_p(
+    pkg: &CubicPackage,
+    t: f64,
+    z: &[f64],
+    handling: WaterHandling,
+    opts: &HydrateOptions,
+) -> Result<HydrateResult, FlashError> {
+    formation_p(pkg, t, z, handling, opts, false)
+}
+
+/// [`hydrate_t`] with methanol's refusal lifted: for the report-only validation case V051 and the tests only (owner's
+/// ruling D132 R2-Q1 (a)), never for results shown to a user. Every methanol result carries
+/// [`METHANOL_HC_KIJ_WARNING`].
+#[doc(hidden)]
+pub fn hydrate_t_report_only(
+    pkg: &CubicPackage,
+    p: f64,
+    z: &[f64],
+    handling: WaterHandling,
+    opts: &HydrateOptions,
+) -> Result<HydrateResult, FlashError> {
+    formation_t(pkg, p, z, handling, opts, true)
+}
+
+/// [`hydrate_p`] with methanol's refusal lifted, as [`hydrate_t_report_only`].
+#[doc(hidden)]
+pub fn hydrate_p_report_only(
+    pkg: &CubicPackage,
+    t: f64,
+    z: &[f64],
+    handling: WaterHandling,
+    opts: &HydrateOptions,
+) -> Result<HydrateResult, FlashError> {
+    formation_p(pkg, t, z, handling, opts, true)
+}
+
+fn formation_t(
+    pkg: &CubicPackage,
+    p: f64,
+    z: &[f64],
+    handling: WaterHandling,
+    opts: &HydrateOptions,
+    report_only: bool,
+) -> Result<HydrateResult, FlashError> {
     if !(p.is_finite() && p > 0.0) {
         return Err(FlashError::InvalidInput {
             what: "pressure",
             value: p,
         });
     }
-    let c = context(pkg, z, handling, opts)?;
+    let c = context(pkg, z, handling, opts, report_only)?;
     let mut found: Vec<(Structure, f64, bool)> = Vec::new();
     for s in Structure::ALL {
         if c.has_former(s)
@@ -699,14 +1028,13 @@ pub fn hydrate_t(
     Ok(r)
 }
 
-/// Hydrate formation pressure at `t` (K) of the feed `z` (as [`hydrate_t`]); the lower pressure of sI and sII is
-/// reported, the other in `other`.
-pub fn hydrate_p(
+fn formation_p(
     pkg: &CubicPackage,
     t: f64,
     z: &[f64],
     handling: WaterHandling,
     opts: &HydrateOptions,
+    report_only: bool,
 ) -> Result<HydrateResult, FlashError> {
     if !(t.is_finite() && t > 0.0) {
         return Err(FlashError::InvalidInput {
@@ -714,7 +1042,7 @@ pub fn hydrate_p(
             value: t,
         });
     }
-    let c = context(pkg, z, handling, opts)?;
+    let c = context(pkg, z, handling, opts, report_only)?;
     let mut found: Vec<(Structure, f64)> = Vec::new();
     for s in Structure::ALL {
         if c.has_former(s)

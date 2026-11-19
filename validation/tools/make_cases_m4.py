@@ -574,6 +574,45 @@ def v050():
            "milestone": 4, "target": "thermo.if97", "input": inp, "checks": checks})
 
 
+# V051 (task M4-13, D132): Ng and Robinson 1985 (validation/literature/hydrate/inhibited/ng_robinson_1985_methanol.csv,
+# D129), methanol 5 to 20 wt %. Engine formation T at the printed P and wt % (the methanol mass fraction of the
+# solution, owner's ruling D132 Q1), rigorous, against the printed T. Owner's ruling D132 Q3, set before any run: per
+# (gas, wt %) group with methanol, |bias| <= 1.0 K and AAD <= 1.0 K; the 0 wt % rows are report-only (the uninhibited
+# baseline). 7 of 12 groups failed (the D130 k_ij's water activity), so methanol stays refused and the case is
+# report-only, the checks non-blocking (owner's ruling D132 R2-Q1 (a)); it runs the report-only entry point. The region (LW-H-V or LW-H-L) is the engine's (D129 ruling 1), reported per point.
+NG = os.path.join(ROOT, "validation", "literature", "hydrate", "inhibited", "ng_robinson_1985_methanol.csv")
+NG_GASES = {"CH4": "Methane", "C2H6": "Ethane", "C3H8": "Propane", "CO2": "Carbon dioxide", "H2S": "Hydrogen sulfide"}
+NG_SOURCE = "Ng and Robinson, Fluid Phase Equilib. 21 (1985) 145-155, Tables 1-3, pp. 148-150 (D129)"
+NG_REASON = ("owner's ruling D132 Q3: 1.0 K, as D127 ([MSR88] RMS 0.66 K over 489 points, p. 2665; data T +-0.1 C); "
+             "a failing group whose gas's 0 wt % baseline shows the same bias within 0.5 K is recorded as a base-model "
+             "failure ([MSR88] / water k_ij), not a methanol failure; non-blocking: methanol refused, case report-only "
+             "(D132 R2-Q1 (a))")
+
+
+def v051():
+    rows = list(csv.DictReader(open(NG, encoding="utf-8")))
+    for gas, name in NG_GASES.items():
+        sel = [r for r in rows if r["gas"] == gas]
+        pts = [{"group": f"{gas} {float(r['methanol_wt_pct']):.2f} wt %", "p": float(r["P_MPa"]) * 1e6,
+                "t": float(r["T_C"]) + 273.15, "methanol": float(r["methanol_wt_pct"]) / 100.0} for r in sel]
+        checks = identity_checks(len(pts))
+        for g in sorted({p["group"] for p in pts}):
+            if g.endswith(" 0.00 wt %"):
+                continue
+            for stat in ("aad", "bias"):
+                checks.append({"path": f"dt_{stat}[{g}]", "expected": 0.0, "tol": {"abs": 1.0}, "tier": "accuracy",
+                               "blocking": False, "source": NG_SOURCE, "tolReason": NG_REASON})
+        n_m = sum(1 for p in pts if p["methanol"] > 0)
+        write(f"V051-hydrate-methanol-ng-robinson-{name.lower().replace(' ', '-')}.json",
+              {"id": "V051", "part": f"Ng and Robinson 1985, {name}",
+               "title": f"Hydrate formation T of {name} with methanol against Ng and Robinson 1985 ({n_m} methanol "
+                        f"points, {len(pts) - n_m} at 0 wt %, report-only): [MSR88] with PR, rigorous, methanol in "
+                        "the EOS aqueous phase; report-only, methanol refused (D132); dt = engine - measured (K)",
+               "milestone": 4, "target": "flash.hydrate_t_methanol",
+               "input": {"components": [name, "Methanol", "Water"], "former": 0, "points": pts},
+               "checks": checks})
+
+
 def write(name, case):
     with open(os.path.join(OUT, name), "w", encoding="utf-8", newline=chr(10)) as fh:
         json.dump(case, fh, indent=2)
@@ -591,3 +630,4 @@ if __name__ == "__main__":
     v044()
     v044_natural()
     v050()
+    v051()
