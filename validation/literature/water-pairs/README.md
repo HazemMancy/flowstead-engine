@@ -119,5 +119,8 @@ regions and CH4 only in LW-H-V.
   `crates/thermo/src/kij.rs` equal the adopted results.
 - `review_d131.py` writes `d131_results.json`: the owner's D131 rules (pairs below the 2x factor against the
   shipped value on the same out-of-sample set; ethanol, MEA, MDEA against k = 0).
+- `fit_methanol_gamma_w.py` writes `d134_results.json`: the M4-14 refit of methanol / water on Kurihara 1995's
+  printed gamma2 (x_m <= 0.35), tested on Kurihara 1993 (gamma_w, bubble T, y) under the owner's D134 ruling. No
+  form passed; nothing shipped from it.
 - Not used: Herskowitz 1984 (TEG is not in the database); Chapoy 2004, Wiebe and Gaddy 1939 / 1940 and the aqueous
   sides of SDS-81 and Selleck are report-only (owner's ruling Q1, D130).
