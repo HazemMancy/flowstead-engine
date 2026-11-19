@@ -1162,11 +1162,15 @@ a later, separate package. SW92's phase-dependent k_ij (option B) is rejected as
     - cyclohexane 0.53295 - 9.53479 / T;
     - benzene 0.2856, toluene 0.2788, ethylbenzene 0.2930, o-xylene 0.2847, p-xylene 0.3033;
     - N2 0.4659, H2S 0.1647, methanol -0.0729.
-  - CO2 0.1896 (SW92 Table 5, provisional): the D130 refit failed out-of-sample (CPA list).
+  - Below the D130 standard, by the owner's D131 rules (`KijSource::WaterBelowStandard`):
+    - "tested; below the 2x standard (D130)": CO2 0.11942 + 2.45014e-4 T, n-decane 0.4604, m-xylene
+      0.40734 - 36.5317 / T. Each meets the absolute limit and beats the earlier value on the same out-of-sample set.
+    - "fitted; below the D130 standard; on the CPA list": ethanol -0.0988, MEA -0.1036, MDEA -0.2054, with a
+      warning on every result with water.
   - Other hydrocarbons: 0.5 (SW92 p. 236) as a placeholder, `KijSource::WaterPlaceholder`, either "no accepted
-    water-side data" or "the fit failed the out-of-sample or trend test" (n-pentane, n-octane, n-decane, m-xylene).
+    water-side data" or "the fit failed the out-of-sample or trend test" (n-pentane, n-octane).
     A result with water carries the D88-family warning for each such pair.
-  - Water with ethanol, MEA, MDEA and sulfolane: 0, "the fit failed the out-of-sample test (D130); on the CPA list".
+  - Water with sulfolane: 0, "the fit failed the out-of-sample test (D130); on the CPA list" (D88 warning).
     With the glycols (not in the database) and the remaining compounds: 0, "no data in hand (D130)".
 - **SW92 option:** `WaterAlpha::SW92` with `WaterKij::SoreideWhitson1992` (Table 5 for every listed pair, SW92 Table 3
   Tc inside Eq. 9 and Eq. 17). A stream with water below 75 C carries "SW92 water alpha underpredicts water vapour
@@ -1178,7 +1182,7 @@ a later, separate package. SW92's phase-dependent k_ij (option B) is rejected as
     extrapolated, and there the error is set mainly by the water alpha.
   - Gas and hydrocarbon solubility in water is not fitted, and stays poor with one k_ij (D130: the aqueous side is
     -80 to -100 % with the adopted k).
-  - N2 and H2S are fitted and tested against primary data (D130); CO2 failed its test and keeps SW92's value.
+  - N2 and H2S are fitted and tested against primary data (D130); CO2 is below the 2x standard (D131).
 
 Water dew point (owner's rulings, M4-0 step 4, D95; built in M4-3). The temperature at a given P at which an
 aqueous phase first appears from the vapour, or from vapour plus hydrocarbon liquid.

@@ -5,6 +5,14 @@ Update it at the end of every session.
 
 ## Now
 
+- **D131 built (2026-11-19, [Opus]; owner's rulings on D130's questions; PR waits for the owner's OK):**
+  - PR #59 (D130) merged, 4ae8867.
+  - Trend tolerance 0.025 stays; n-pentane keeps 0.5.
+  - Below the 2x standard, adopted: CO2 0.11942 + 2.45014e-4 T (9.70 % against 9.74 % for SW92's value), n-decane
+    0.4604, m-xylene 0.40734 - 36.5317 / T. n-octane is unchanged.
+  - Ethanol, MEA, MDEA take their D130 constants, labelled "on the CPA list", with a warning. Sulfolane stays 0.
+  - Hash 7d79daf6252a8ed2 to 346a47a0f5e3e95c (625 numbers, from CO2; largest: gas s water dew T -0.023 K).
+
 - **M4-7 built (2026-11-19, [Opus]; D130; PR waits for the owner's OK):** water-pair k_ij fitted by the engine and
   tested under the owner's rulings.
   - Objective: the water content of the non-aqueous phase (bubble P for the polar pairs). Standard: out-of-sample
@@ -438,6 +446,12 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-11-19): D131**, branch `claude/m4-7-rulings-d131`. Merge waits for the owner's OK.
+  - `kij.rs`: the `D131` table, `WaterBelowStandard`, `water_below_standard_reason`.
+  - `stream.rs`: `water_below_standard_warnings`.
+  - `review_d131.py`, `d131_results.json`.
+  - Tests: `water_below_standard_warned`, `water_placeholders_d130`, `test_water_kij.py`.
+
 - **Done (2026-11-19): M4-7** (D130), branch `claude/m4-7-water-kij`. Merge waits for the owner's OK.
   - Code: `crates/thermo/src/kij.rs` (`D130` table, `WaterTested`, `WaterPlaceholder`, `water_placeholder_reason`);
     `crates/flash/src/stream.rs` (`water_placeholder_warnings`); `crates/flash/src/hydrate.rs` (neopentane);
@@ -505,15 +519,14 @@ Update it at the end of every session.
 - **Done (2026-11-18): D123** (hydrate parity check, gas a): analysis only; R16 drafted in HYSYS_REQUESTS.
 - **Done (2026-11-18): D124**: `validation/literature/hydrate/` (`raw/`, `build_df_natural_gases.py`,
   `deaton_frost_1946_natural_gases.csv`); target `flash.hydrate_t_data`; `make_cases_m4.py` `v044_natural` (5 cases).
-- **Next:** the owner's OK on M4-7 (D130) and its open questions; then inhibitors (D97); D123's step 2 when gases
-  A to L and R16 arrive.
+- **Next:** the owner's OK on D131; then inhibitors (D97); D123's step 2 when gases A to L and R16 arrive.
 - **Open items:**
   - The other `tm_K` cells wait for the next `build_components.py` run.
   - D107 closed D106's open items: the offset is HYSYS-side (not changed), V046 is blocking, and R12c (b)'s H came
     from a HYSYS adjust.
   - R13 parts 1 and 2 are used in V048 (M4-3); Part 3 in V044 (M4-4, report-only).
   - Hydrates (D122): the undersaturated-gas hydrate point; refusal and note wording provisional until the
-    contract; CO2 hydrate 18 % low (CO2 solubility; the CO2 / water k_ij failed its D130 test, CPA list);
+    contract; CO2 hydrate 18 % low (CO2 solubility; the CO2 / water k_ij is below the D130 standard, D131);
     inhibitors refused (the next task, D130).
   - D123: [MSR88] is 0.4 to 1.2 K warm for sII methane-propane (known limit). Waiting: Deaton and Frost gases A to L
     (owner's transcription, Tables 1 and 2) and R16 (owner's HYSYS run); then a report-only V044 part.
@@ -600,7 +613,7 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 | M4-4 | [Opus] | **Done 2026-11-18 (D122; hash 48029d36a4fa84bc, V044 only).** Hydrate formation (sI, sII), [MSR88]; V044 passes; sH list and wording provisional; inhibitors refused until M4-7 |
 | M4-5 | [Opus] | **Done 2026-11-19 (D129; [Sonnet], hash unchanged).** Data entry: water-pair data, inhibited hydrate points, Qian water row, with sources; open: Chouireb SI, propylene glycol / water, Spycher App. A |
 | M4-6 | [Opus] | **Done (D125, 2026-11-18).** IAPWS-IF97 property package: Regions 1, 2 and 4, tested against the verification tables of IAPWS R7-97(2012) (V050); benchmark 02 solves. Regions 3 and 5 not built (refused) |
-| M4-7 | [Opus] | **Built 2026-11-19 (D130; hash 7d79daf6252a8ed2; PR waits for the owner).** Water-pair k_ij fitted by the engine and tested out-of-sample: 16 adopted (C5-C13 alkanes except C5, C8, C10; cyclohexane k(T); benzene, toluene, ethylbenzene, o-, p-xylene; N2, H2S, methanol). CPA list: CO2, ethanol, MEA, MDEA, sulfolane, n-octane, n-decane, m-xylene (n-pentane by 0.0007). D88 warning unchanged (PG, sulfolane not covered); placeholders warned. Open: Chouireb SI, PG / water, glycol constants |
+| M4-7 | [Opus] | **Done 2026-11-19 (D130, merged 4ae8867; D131 follow-up, hash 346a47a0f5e3e95c, PR waits for the owner).** Water-pair k_ij fitted by the engine and tested out-of-sample. 16 adopted (D130); below the standard (D131): CO2, n-decane, m-xylene (2x factor), ethanol, MEA, MDEA (CPA list, warned). Placeholders: n-pentane, n-octane and the pairs without data; sulfolane 0 (D88 warning). Open: Chouireb SI, PG / water, glycol constants, CPA |
 | M4-8 | [Opus], **ruled L2 and built for two phases (D91)** | Phase labels of two dense phases: label each phase of a two-phase result by the phase identification parameter (THERMO-DESIGN 4.5 rules 1 and 2) instead of "the larger Z is the vapour" (8.2 step 6); two liquid-like phases are reported as liquid1 and liquid2 |
 
 ## Milestone 5: transport properties
