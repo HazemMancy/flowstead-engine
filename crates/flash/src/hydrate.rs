@@ -54,11 +54,15 @@ const SCAN_DLN: f64 = 0.2;
 
 /// sH formers, by name (D128): every large guest of Sloan and Koh, Clathrate Hydrates of Natural Gases, 3rd ed. (2008),
 /// Table 2.7, p. 83 ("Structure H size ratios ... in both the small cavities"; sH with a help gas such as methane).
-/// Database synonyms beside the table's names (isopentane, neohexane). Of these, only isopentane is in the database
-/// now; the rest are listed for when they enter it.
+/// Database synonyms beside the table's names (isopentane, neohexane). Neopentane (2,2-dimethylpropane) is not in
+/// Table 2.7 but forms sH with methane: Sloan and Koh p. 423, methane + neopentane, LW-H(sH)-V-LHC, 276.6-292.8 K
+/// (Tohidi et al. 1997a); added by the owner's ruling (D130). In the database now: isopentane, neopentane,
+/// methylcyclopentane, methylcyclohexane; the rest are listed for when they enter it.
 const SH_FORMERS: &[&str] = &[
     "2-Methylbutane",
     "Isopentane",
+    "2,2-Dimethylpropane",
+    "Neopentane",
     "2,2-Dimethylbutane",
     "Neohexane",
     "2,3-Dimethylbutane",

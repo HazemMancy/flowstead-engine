@@ -93,9 +93,7 @@ regions and CH4 only in LW-H-V.
 
 - **Chouireb 2018 SI (MEG, DEG / water): not in hand.** The owner must fetch Tables S1 to S4 (free, ACS page).
 - **Propylene glycol / water: no source found.**
-- Spycher, Pruess, Ennis-King 2003 Appendix A (about 200 CO2 / water rows): not transcribed; its text layer loses the
-  column alignment (blank cells), so it needs a reading from the page images. Wiebe 1939 / 1940 / 1941 cover the
-  survey's CO2 fit sets.
+- Spycher, Pruess, Ennis-King 2003 Appendix A: transcribed from the page images in M4-7 (D130), see below.
 - SDS-81: the compiled data sheets after each evaluation (original measurements) and the compounds without an evaluation
   table (neopentane, tridecane, eicosane: single data sheets) are not transcribed; Tsonopoulos (W3, W4, W5) not in hand.
 - Horstmann Table 3 (excess enthalpy), Park's ethanol / MEA, Kurihara 1993's methanol / ethanol and Wiebe 1939 Table I
@@ -103,3 +101,21 @@ regions and CH4 only in LW-H-V.
 - Qian 2013: the survey's transcription check (109 of 142 caption k_ij reproduced) used the engine's constants and the
   files in `D:\flowstead\support\sources\qian2013-check\`; here the water row was re-read from the table image and agrees
   with the survey's list for all 17 values and the three "Not available" entries.
+
+## M4-7 additions (D130)
+
+- `spycher2003_appendix_a.csv` (`build_spycher_a.py`): Spycher, Pruess, Ennis-King 2003, Appendix A.1, pp. 3028-3030,
+  281 rows read from the page images (the text layer loses the columns). With the PDF present, the builder checks that
+  the numbers read equal the text layer's as a multiset. `designation`: 165 water-in-CO2 rows of references other
+  than Wiebe and Gaddy 1941 are the CO2 out-of-sample set; the 39 Wiebe 1941 rows (reference 2) are not used; the
+  three-phase (g) / (l) rows and the x_CO2 values are report-only. Owner's spot-check list: session notes,
+  `m4-7-spycher-spotcheck.md`.
+- `schatzberg1963_tridecane_water.csv`: SDS-81 Part 11, data sheet 2.7, p. 697 (page image), water in tridecane at
+  25 and 40 C.
+- `make_fit_points.py` writes `fit_points.csv`: every value as an engine-comparable point, with the owner's split in
+  `role` (fit, oos, lofo, single, report, d90_check, excluded). `fit_water_pairs.py` fits and tests (it runs the
+  engine binary `eval-water-pairs`; build it first with `cargo build --release -p fs-validation --bin
+  eval-water-pairs`) and writes `fit_results.json`. `data/tools/test_water_kij.py` checks that the k_ij shipped in
+  `crates/thermo/src/kij.rs` equal the adopted results.
+- Not used: Herskowitz 1984 (TEG is not in the database); Chapoy 2004, Wiebe and Gaddy 1939 / 1940 and the aqueous
+  sides of SDS-81 and Selleck are report-only (owner's ruling Q1, D130).

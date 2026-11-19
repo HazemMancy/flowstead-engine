@@ -119,6 +119,10 @@ fn refusals_and_warnings() {
     let r = hydrate_t(&pkg, 5e6, &dry, FW, &o).unwrap();
     assert!(r.notes.iter().any(|n| n == SH_WARNING));
     assert_eq!(r.occupancies.len(), 1, "isopentane is a non-former");
+    // Neopentane forms sH with methane (Sloan and Koh p. 423, Tohidi et al. 1997a; owner's ruling, D130).
+    let (pkg, dry) = package(&[("Methane", 0.95), ("Neopentane", 0.05)]);
+    let r = hydrate_t(&pkg, 5e6, &dry, FW, &o).unwrap();
+    assert!(r.notes.iter().any(|n| n == SH_WARNING));
 }
 
 /// The formation T at the quadruple point carries its note; otherwise not.

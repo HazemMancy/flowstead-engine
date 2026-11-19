@@ -14,6 +14,7 @@ pub mod identities;
 pub mod targets;
 pub mod water_content;
 pub mod water_dew;
+pub mod water_pairs;
 
 use case::{Case, Check, Tier};
 use std::fmt::Write as _;

@@ -175,18 +175,27 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
     if family == EosFamily::Srk {
         info.push("k_ij: the sources were fitted with Peng-Robinson; used for SRK as they are".into());
     }
-    // Water pairs (D90): each one with its source, fitted or provisional.
+    // Water pairs (D90, D130): each one with its source, fitted, tested, provisional or a placeholder.
     for e in table.entries.iter().filter(|e| {
         matches!(
             e.source,
-            fs_thermo::KijSource::WaterFitted { .. } | fs_thermo::KijSource::SoreideWhitson1992 { .. }
+            fs_thermo::KijSource::WaterFitted { .. }
+                | fs_thermo::KijSource::WaterTested { .. }
+                | fs_thermo::KijSource::WaterPlaceholder { .. }
+                | fs_thermo::KijSource::SoreideWhitson1992 { .. }
         )
     }) {
         let (a, b) = (
             set.requested_name(e.i).unwrap_or("?"),
             set.requested_name(e.j).unwrap_or("?"),
         );
-        info.push(format!("k_ij {a} / {b} = {}: {}", e.k, e.source.label()));
+        // A temperature-dependent pair (k1 or k2 set) has no single value; its label gives the form.
+        let (_, d1, _) = table.matrix.at(e.i, e.j, 300.0);
+        if d1 == 0.0 {
+            info.push(format!("k_ij {a} / {b} = {}: {}", e.k, e.source.label()));
+        } else {
+            info.push(format!("k_ij {a} / {b} (temperature-dependent): {}", e.source.label()));
+        }
     }
     for e in table.not_covered() {
         let (a, b) = (

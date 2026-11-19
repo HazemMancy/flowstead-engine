@@ -125,22 +125,26 @@ fn database_table_sources() {
     assert_eq!(src(1, 7), KijSource::Nishiumi1988 { group: 6 });
     assert_eq!(src(2, 7), KijSource::Nishiumi1988 { group: 12 });
     assert_eq!(src(4, 5), KijSource::ChuehPrausnitz1967 { n: 1.0 });
-    // Water pairs (D90): N2 from SW92 Table 5 (provisional with the PR1980 alpha), methane fitted by the engine,
-    // H2S by SW92 Eq. 17 (temperature-dependent), cyclohexane and benzene 0.5 (SW92 p. 236).
-    assert_eq!(
-        src(0, 3),
-        KijSource::SoreideWhitson1992 {
-            what: "Table 5",
-            provisional: true
-        }
-    );
+    // Water pairs: methane fitted by the engine (D90); N2, H2S, cyclohexane (k0 + k2 / T) and benzene fitted and
+    // tested by the engine (D130).
+    assert!(matches!(src(0, 3), KijSource::WaterTested { .. }));
+    assert!(matches!(src(2, 3), KijSource::WaterTested { .. }));
     assert!(matches!(src(3, 4), KijSource::WaterFitted { .. }));
     assert_eq!(t.matrix.at(3, 4, 300.0).0, 0.4977);
-    assert_eq!(t.matrix.at(0, 3, 300.0).0, 0.4778);
-    assert!((t.matrix.at(2, 3, 373.2).0 - (0.19031 - 0.05965)).abs() < 1e-15);
-    assert_eq!(t.matrix.at(3, 6, 300.0).0, 0.5);
-    assert_eq!(t.matrix.at(3, 7, 300.0).0, 0.5);
-    assert!(src(3, 6).label().contains("provisional, refit pending"));
+    assert_eq!(t.matrix.at(0, 3, 300.0).0, 0.4659);
+    assert_eq!(t.matrix.at(2, 3, 373.2).0, 0.1647);
+    assert!((t.matrix.at(3, 6, 300.0).0 - (0.53295 - 9.53479 / 300.0)).abs() < 1e-15);
+    assert_eq!(t.matrix.at(3, 7, 300.0).0, 0.2856);
+    assert!(
+        src(3, 6)
+            .label()
+            .contains("k = 0.53295 - 9.53479 / T (T in K): one constant failed the test")
+    );
+    assert!(
+        src(3, 7)
+            .label()
+            .starts_with("fitted to SDS-81 Part 2 Table 4 (R, T, up to 373 K) by the engine, tested on the same table")
+    );
     assert!(
         src(3, 4)
             .label()
@@ -239,4 +243,39 @@ fn chueh_prausnitz_n1_within_0_05_percent() {
     }
     assert_eq!((within, outside.len()), (64, 2), "{outside:?}");
     assert_eq!(outside, ["i-Butane-n-Butane", "i-Pentane-n-Pentane"]);
+}
+
+/// D130 (owner's ruling Q4): the hydrocarbons without accepted water-side data and the failed fits keep the 0.5
+/// placeholder with their reason; the failed polar pairs keep 0; the SW92 option is unchanged.
+#[test]
+fn water_placeholders_d130() {
+    let names = [
+        "Water",
+        "Neopentane",
+        "N-octane",
+        "Ethanol",
+        "Carbon dioxide",
+        "N-hexadecane",
+    ];
+    let set = ComponentSet::from_names(Database::builtin(), &names).unwrap();
+    let t = database_kij(&set, HydrocarbonKij::default()).unwrap();
+    let e = |j: usize| t.entries.iter().find(|e| e.i == 0 && e.j == j).unwrap();
+    for j in [1, 2, 5] {
+        assert_eq!(e(j).k, 0.5);
+        assert!(matches!(e(j).source, KijSource::WaterPlaceholder { .. }));
+    }
+    assert!(e(1).source.label().contains("no accepted water-side data"));
+    assert!(e(2).source.label().contains("failed the out-of-sample or trend test"));
+    assert_eq!(e(3).k, 0.0);
+    assert!(e(3).source.label().contains("failed the out-of-sample test (D130)"));
+    assert_eq!(e(4).k, 0.1896);
+    assert!(e(4).source.label().contains("D130 refit failed"));
+    assert_eq!(
+        fs_thermo::water_placeholder_reason(&set.iter().nth(1).unwrap().clone()),
+        Some("no accepted water-side data")
+    );
+    let sw =
+        fs_thermo::database_kij_with(&set, HydrocarbonKij::default(), fs_thermo::WaterKij::SoreideWhitson1992).unwrap();
+    assert_eq!(sw.matrix.at(0, 4, 300.0).0, 0.1896);
+    assert_eq!(sw.matrix.at(0, 2, 300.0).0, 0.5);
 }

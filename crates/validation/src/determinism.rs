@@ -96,6 +96,24 @@ pub fn determinism(cases: &[Case]) -> Determinism {
     }
 }
 
+/// Every output of every case, one line each (`label | target | key = value`, or the not-yet / failed text): the
+/// same values the hash covers, for a line-by-line comparison of two builds (`fs-validate --dump FILE`, D130).
+pub fn dump(cases: &[Case]) -> String {
+    use std::fmt::Write as _;
+    let mut s = String::new();
+    for c in cases {
+        let head = format!("{} | {}", c.label(), c.target);
+        let _ = match targets::run(&c.target, &c.input) {
+            Run::Ran(outputs) => outputs
+                .iter()
+                .try_for_each(|(key, value)| writeln!(s, "{head} | {key} = {value:e}")),
+            Run::NotYet { task } => writeln!(s, "{head} | not yet: {task}"),
+            Run::Failed(message) => writeln!(s, "{head} | failed: {message}"),
+        };
+    }
+    s
+}
+
 /// The committed hash from the text of `validation/determinism.hash` (the first line; `#` lines are comments).
 pub fn parse_committed(text: &str) -> Option<u64> {
     text.lines()

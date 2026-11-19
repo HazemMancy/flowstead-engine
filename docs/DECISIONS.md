@@ -4037,3 +4037,182 @@ is stored.
   never enter the fit.
 - **Not done:** Chouireb 2018 SI (owner to fetch), propylene glycol / water (no source), Spycher 2003 Appendix A.
 - **Determinism hash:** unchanged (5103ce9e99a2a734); data files only.
+
+## D130. M4-7: water-pair k_ij fitted and tested under the owner's rulings; Spycher Appendix A; neopentane sH (task M4-7; owner's rulings 2026-11-19; built by [Opus])
+
+**Owner's rulings (2026-11-19, on the survey's section 7 and on this task's questions Q1 to Q4):**
+- Constant k_ij first (D90 option A); if it fails the out-of-sample test, k0 + k1 T or k0 + k2 / T under the same
+  test; a second failure goes on the CPA list (D90 option D, a later task). No tuning to HYSYS.
+- **Q1, objective:** hydrocarbon and gas pairs are fitted to the water content of the non-aqueous phase (as D90,
+  THERMO-DESIGN 9); the aqueous side is reported only. One k cannot fit both sides (scope check below: at the same T
+  they need values 0.3 to 0.9 apart). Chapoy 2004 (N2) and Wiebe and Gaddy 1939 / 1940 (CO2) become report-only.
+- **Q2, splits:** SDS-81 water in hydrocarbon (R and T values; D excluded): fit T <= 373.15 K, test above; with no
+  value above, leave one reference out; one reference: ruling 2. N2 (Rigby): fit 25, 50 C, test 75, 100 C. H2S
+  (Selleck y): fit 100-220 F, test 280, 340 F. CO2: fit Wiebe 1941 Table II, test Spycher 2003 Appendix A
+  (transcribed from the page images only). Polar pairs: M4-5's designations.
+- **Q3, pass standard (fixed before the fits):** SDS-81: out-of-sample AAD <= 2 x fit AAD (at least 5 %) and <= 20 %;
+  gas pairs: the same with <= 10 %; polar pairs: out-of-sample bubble T AAD <= 1.0 K and vapour composition AAD
+  <= 0.02.
+- **Ruling 2 (C11+, neopentane):** fitted to their own data, accepted only if they continue the C5-C10 trend; never
+  the nearest n-alkane's value.
+- **Q4:** cyclopentane, methylcyclopentane, methylcyclohexane (water side all D), neopentane, n-tetradecane,
+  n-eicosane (no water-side data) keep 0.5 labelled "no accepted water-side data" with the D88 warning; tridecane:
+  Schatzberg 1963 transcribed (ruling 2); n-C16 stays labelled (fails the trend test).
+- **Neopentane** joins the sH-former list, cited to Sloan and Koh 2008 p. 423 (Tohidi et al. 1997a).
+- Glycols: "MEG / DEG / TEG constants missing" is an open item for a separate data task.
+
+**Method.**
+- The engine evaluates every point (`fs_validation::water_pairs`, binary `eval-water-pairs`): database constants,
+  PR1980 water alpha, the two-phase PT flash, phi-phi bubble P and T, water activity.
+- `validation/literature/water-pairs/fit_water_pairs.py` (standard library) searches and computes the statistics:
+  - objective: least squares in ln water content (D90) or ln P_bubble (polar pairs);
+  - search: a 0.01 grid, a 0.0005 grid and a parabola for the constant; Nelder-Mead from the constant for the
+    two-parameter forms;
+  - points from `make_fit_points.py` (`fit_points.csv`, column `role`); results in `fit_results.json`.
+- Liquid-liquid points are taken at the larger of the printed P and 1.5 times the sum of the pure vapour pressures.
+  The printed SDS-81 P is often the three-phase pressure, where a two-phase flash rightly finds vapour and liquid.
+- Single-T pairs: the trend band is the adopted constant n-hexane and n-heptane values +- 0.025 (0.4287 to 0.4791).
+  [Opus] set this tolerance before fitting the trend pairs; for the owner to confirm.
+
+**Scope check (before the rulings; one constant per side, 0.025 grid):**
+
+| Pair | Water content of the non-aqueous phase | Aqueous side (solubility in water) |
+|---|---|---|
+| C5-C12 alkanes | +0.45 to +0.48 | -0.25 to -0.40 |
+| aromatics | +0.28 to +0.30 | -0.10 to -0.23 |
+| N2 | +0.475 | below -0.4 |
+| CO2 | +0.20 | -0.08 to -0.10 |
+| H2S | +0.175 | +0.025 |
+
+**Results** (AAD: % for water contents and bubble P, K for bubble T, mole fraction for y; points in brackets):
+
+| Pair | k_ij | Fit set, AAD | Out-of-sample, AAD | Verdict |
+|---|---|---|---|---|
+| benzene | 0.2856 | SDS-81 <= 373 K, 8.18 % (130) | > 373 K, 12.56 % (23) | pass |
+| toluene | 0.2788 | 20.91 % (54) | 10.98 % (23) | pass |
+| ethylbenzene | 0.2930 | 13.19 % (29) | 9.17 % (6) | pass |
+| p-xylene | 0.3033 | 11.70 % (10) | 6.49 % (1 value) | pass |
+| o-xylene | 0.2847 | 5.68 % (3) | leave-one-out 8.64 % (3) | pass |
+| m-xylene | const 0.2838; k1T best | 8.03 % / 6.48 % | 35.5 % / 16.0 % (limit 13.0 %) | **fail: CPA list** |
+| cyclohexane | 0.53295 - 9.53479 / T | 12.49 % (17) | 17.99 % (5); constant 21.3 %, failed | pass (k(T)) |
+| isopentane | 0.4660 | 13.03 % (7) | leave-one-out 18.46 % | pass |
+| n-hexane | 0.4541 | 15.82 % (14) | 17.42 % (12) | pass |
+| n-heptane | 0.4537 | 15.63 % (10) | leave-one-out 18.58 % | pass |
+| n-octane | const 0.4531 | 13.92 % (7) | 23.5 %; k(T) 35-41 % | **fail: CPA list** |
+| n-decane | const 0.4604 | 2.48 % (4) | 17.3 %; k(T) 16.9 % (limit 5 %) | **fail: CPA list** |
+| n-pentane | 0.4798 | 298 K, 1 value | trend band 0.4287-0.4791 | **fail by 0.0007** |
+| n-nonane | 0.4567 | 298 K, 1 value | trend | pass, "298 K only" |
+| n-undecane | 0.4491 | 298-313 K, 2 | trend | pass, "298-313 K only" |
+| n-dodecane | 0.4438 | 298-313 K, 2 | trend | pass, "298-313 K only" |
+| n-tridecane | 0.4400 | Schatzberg, 2 | trend | pass, "298-313 K only" |
+| n-hexadecane | 0.3361 | 293-323 K, 4 | trend | fail (ruled out, Q4) |
+| N2 | 0.4659 | Rigby 25-50 C, 1.19 % (7) | 75-100 C, 1.08 % (6) | pass |
+| H2S | 0.1647 | Selleck y <= 220 F, 12.97 % (33) | 280-340 F, 6.86 % (34) | pass |
+| CO2 | const 0.1965; k1T 0.11942 + 2.45e-4 T | Wiebe 1941 II, 3.47 % / 2.60 % | Spycher 10.31 % / 9.70 % (limit 6.9 / 5.2 %) | **fail: CPA list** |
+| methanol | -0.0729 | Kurihara 1995 P, 1.72 % (52) | Kurihara 1993: T 0.30 K, y 0.011 (20) | pass |
+| ethanol | -0.0988; k(T) best | P 2.09 % (107) | T 0.55 K, y 0.0248 | **fail (y): CPA list** |
+| MEA | -0.1036; k1T best | Kim P 1.84 % / 1.52 % (86) | Park T 3.14 / 1.57 K, y 0.035 / 0.015 | **fail (T): CPA list** |
+| MDEA | -0.2054; k2/T best | Kim P 1.54 % / 0.83 % (58) | Voutsas T 3.32 / 2.03 K | **fail (T): CPA list** |
+| sulfolane | 0.015 | Horstmann P 2.65 % (30) | Yu T 3.58 K | **fail; k(T) not identifiable from one isotherm: CPA list** |
+
+- D90's methane k_ij (0.4977) on Rigby's methane (out-of-sample): AAD 2.17 %, bias +1.54 %.
+- Aqueous side with the adopted k (report only): hydrocarbon in water -100 % (the model gives almost none); N2
+  -99.8 % (Chapoy); H2S -80 % (Selleck x); CO2 -95 to -99 %. THERMO-DESIGN 9's accuracy note stands.
+- Not fitted: TEG, MEG, DEG are not in the database (no constants). TEG also has no fit set (Herskowitz is
+  out-of-sample only; Yu's second table is TeEG).
+
+**Shipped** (`fs_thermo::kij`, `KijSource::WaterTested`, label "fitted to <data> by the engine, tested on <test>,
+D130<note>"):
+- the 16 passing pairs above;
+- H2S is now a constant (SW92 Eq. 17 stays in the SW92 option);
+- cyclohexane is k0 + k2 / T; the API message says "temperature-dependent" and the label gives the form.
+
+Failures keep their earlier value, with a reason:
+- n-pentane, n-octane, n-decane, m-xylene: 0.5, `KijSource::WaterPlaceholder`, "the fit failed the out-of-sample or
+  trend test; on the CPA list";
+- CO2: SW92 0.1896 provisional, "the D130 refit failed the out-of-sample test";
+- ethanol, MEA, MDEA, sulfolane: 0, "the fit failed the out-of-sample test (D130); on the CPA list".
+
+The Q4 hydrocarbons and every other hydrocarbon without data (isobutane, the alkenes, acetylene) get 0.5, "no
+accepted water-side data". Every such pair with water present carries the D88-family warning: "water / X: water pair
+k_ij not available (0.5 placeholder: <reason>, D130); the water content of the hydrocarbon phase and any liquid split
+are not validated". The SW92 option (`WaterKij::SoreideWhitson1992`) is unchanged.
+
+**D88 / D86 recheck.**
+- No pair on D88's list (propylene glycol, sulfolane) is covered: propylene glycol has no data, and sulfolane
+  failed. So the D88 split warning stays, and the D86 water / sulfolane splits are unchanged (test
+  `water_pair_split_warned` passes).
+- With sulfolane's fitted 0.015 the split would persist: 33 of 72 states (280-360 K, 1-100 bar) give two dense
+  phases.
+- With k = 0, false two-liquid splits also occur for:
+  - methanol 24 / 72 (now gone: 0 / 72 with -0.0729);
+  - ethanol 53 / 72, MEA 12 / 72, MDEA 42 / 72. These carry no warning: D88's extension to them was proposed, not
+    ruled. Their fitted constants remove the splits (0 / 72), but the fits failed the standard. **Question for the
+    owner.**
+
+**Data added (D129's pattern):**
+- `spycher2003_appendix_a.csv` (`build_spycher_a.py`): 281 rows, pp. 3028-3030, read from the page images. The
+  numbers read equal, as a multiset, the text layer's numbers; the only extras are header and page tokens.
+  - 165 water-in-CO2 rows from 13 references are the CO2 out-of-sample set.
+  - The 39 rows of reference 2 are Wiebe 1941, the fit paper; their count equals Wiebe 1941 Table I's.
+  - Spot-check list for the owner: `m4-7-spycher-spotcheck.md` in the shared session notes.
+- `schatzberg1963_tridecane_water.csv`: SDS-81 Part 11, data sheet 2.7, p. 697 (page image): x_w 6.1e-4 at 25 C,
+  12.6e-4 at 40 C.
+
+**Also:**
+- `fs-validate --dump FILE` writes every output, one line each, for comparing two builds.
+- `data/tools/test_water_kij.py`: the shipped values equal the adopted values in `fit_results.json`.
+- Neopentane in `SH_FORMERS` (test in `refusals_and_warnings`).
+
+**Inhibitors (D97): the next task, not wired.**
+- Methanol / water is now tested, so `ln a_w` with methanol in the aqueous phase is possible.
+- The methanol / hydrocarbon k_ij are still 0 (no source); they set methanol's loss to the gas.
+- MEG, DEG and TEG are blocked on their missing constants (and Chouireb's SI).
+- The refusal text still says "until M4-7"; reword it in that task.
+
+**Cross-check with Qian 2013 (PPR78 k_ij(T); not shipped).** The values compared are the survey's reproduction with
+the engine's constants (`D:\flowstead\support\sources\qian2013-check\qian_repro.txt`). PPR78 fits both phases,
+with the PR78 alpha, so it is not interchangeable with these k_ij (survey section 6):
+- they agree where the non-aqueous side dominates PPR78's data:
+  - n-hexane, n-octane, n-decane, n-dodecane at 470-550 K: PPR78 0.34-0.53, ours 0.44-0.46;
+  - N2 at 373 K: 0.480 against 0.466;
+- they part where the aqueous side pulls PPR78 down:
+  - CO2 -0.10 (298 K) to +0.14 (633 K) against 0.197 (failed);
+  - H2S 0.00 to 0.11 against 0.165;
+  - benzene 0.59 (298 K) to 0.10 (573 K) against 0.286;
+  - N2 0.70 at 311 K.
+
+The sign and size of the gap match the Q1 scope check. No fitted value was changed by the cross-check.
+
+**Moved outputs** (`--dump` diff against main f40372e): 637 of 19486 numbers, in 15 case parts. All come from the
+new N2 and H2S k_ij. Non-blocking failures: 506 before and after; no blocking failure.
+
+| Case part | Largest change |
+|---|---|
+| V048 part 1 gas s, water dew T (17) | t_dew +0.052 K, t_frost +0.046 K |
+| V048 part 1 gas a (16) | -0.003 K |
+| V048 part 2 gas s, water content (36) | -0.31 % |
+| V048 part 2 gas a (36) | +0.015 % |
+| V049 part 2 gas s (12) | -0.20 % |
+| V049 part 2 gas a (12) | +0.009 % |
+| V044 R13 part 3 gas s, hydrate T (12) | +0.0048 K |
+| V044 R13 part 3 gas a (12) | 3e-7 K |
+| V044 Deaton and Frost A to K and L (5 parts, 550) | at most 1.6e-4 K |
+
+Solver residuals also moved, at the 1e-13 level.
+
+**Determinism hash:** 5103ce9e99a2a734 to 7d79daf6252a8ed2 (247 cases, 19486 numbers). Merge waits for the owner's
+OK.
+
+**Open:**
+- Data:
+  - Chouireb 2018 SI (MEG, DEG / water; free, doi:10.1021/acs.jced.7b00945);
+  - propylene glycol / water (no source);
+  - MEG / DEG / TEG constants (a data task).
+- The CPA list: CO2, ethanol, MEA, MDEA, sulfolane, n-octane, n-decane, m-xylene. n-pentane misses the trend band by
+  0.0007.
+- For the owner to rule:
+  - the trend tolerance (0.025);
+  - whether failures that meet the absolute limit and fail only the 2 x fit factor stay failures (CO2 9.7 % <=
+    10 %, n-decane 16.9 % <= 20 %);
+  - the D88 warning for ethanol, MEA and MDEA.

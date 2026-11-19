@@ -89,6 +89,18 @@ def check():
     ro = rd("hydrate", "inhibited", "ross_toczylkin_1992_teg.csv")
     eq("Ross and Toczylkin", len(ro), 52)
     eq("Qian row", len(rd("kij", "qian2013_table1_water_row.csv")), 20)
+    # D130 additions: Spycher 2003 Appendix A (from the page images) and Schatzberg 1963 (tridecane).
+    sp = rd("water-pairs", "spycher2003_appendix_a.csv")
+    eq("Spycher Appendix A", len(sp), 281)
+    des = collections.Counter(r["designation"].split(" (")[0] for r in sp)
+    eq("Spycher out-of-sample (gas side)", des["out-of-sample"], 165)
+    eq("Spycher Wiebe 1941 rows (= Wiebe 1941 Table I)", des["not used"], 39)
+    for r in sp:
+        if r["y_H2O_per_mil"] and not 0 < float(r["y_H2O_per_mil"]) < 1000:
+            bad.append(f"Spycher y outside (0, 1000) per mil: {r}")
+        if r["x_CO2_pct"] and not 0 < float(r["x_CO2_pct"]) < 100:
+            bad.append(f"Spycher x outside (0, 100) %: {r}")
+    eq("Schatzberg 1963", len(rd("water-pairs", "schatzberg1963_tridecane_water.csv")), 2)
     return bad
 
 
