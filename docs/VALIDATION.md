@@ -731,9 +731,9 @@ GPSA Section 20 data; heavy condensate retrograde dew points; hydrate formation 
 Munck et al. data set; transport properties against the reference correlations; each Flowstead benchmark 01 to 22
 through `api.solve`.
 
-**Planned transport cases, V052 to V061 (M5-0, D140; THERMO-DESIGN 12A).** Not active: sources, states and
-tolerances are *proposed* and wait for the owner's rulings (D140 Q7, Q8). "Reference values" for pure fluids
-means the source ruled under Q7.
+**Planned transport cases, V052 to V061 (M5-0, D140; THERMO-DESIGN 12A).** Not active until built. Tolerances
+as proposed, ruled 2026-11-21 (D141 Q8). "Reference values" for pure fluids are CoolProp values, version pinned
+(D141 Q7); mixture data are measured, from papers the owner supplies.
 
 **V052. IAPWS 2008 water viscosity, verification table** (M5-4). Tier: exact, blocking. The verification table of
 IAPWS R12-08 (table number on receipt), every state; proposed tolerance half a unit of the last printed digit

@@ -1467,8 +1467,8 @@ For random compositions (2 to 12 components drawn from the database), `T` in 100
 
 ## 12A. Transport properties (milestone 5; design note M5-0, D140)
 
-Status: **plan, not ruled.** Every method default, data choice, tolerance and contract change below is a question
-for the owner (D140 "Questions"); nothing here is adopted until a ruling is quoted with its date (D141). Crate:
+Status: **ruled 2026-11-21 (D141): every recommendation (a) of D140 Q1 to Q13 approved by the owner.** Where a
+line below says "question Qn", the ruling is D140's option (a) for that question. Crate:
 `fs-transport` (ARCHITECTURE 4.6); it reads `fs-thermo` and `fs-flash` results, and neither depends on it.
 
 **Sources.** None of the M5 sources is in hand (`D:\flowstead\support\papers\` holds no transport paper on

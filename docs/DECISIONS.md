@@ -4576,3 +4576,35 @@ receipt):
     fluids and mixtures. Ind. Eng. Chem. Fundam. 22 (1983) 90-97; part 1 (viscosity) 20 (1981) 323-332.
 
 **Check.** Docs only; `tools/check-local.sh` passes; hash 3013a2066b73252b unchanged.
+
+## D141. Owner's rulings on D140 Q1 to Q13: every recommendation (a) approved; M5-0b first (owner's ruling 2026-11-21, relayed by the M5 coordinator; recorded by [Opus])
+
+**Ruling.** The owner, 2026-11-21, replying to the coordinator's table of recommendations (option (a) on every
+question): "Yes, send all". This is the owner's approval of the recommendations, not the coordinator's ruling.
+- **Q1:** contract keys added in M5: per-phase `thermalConductivity`; `surfaceTension` per liquid phase against
+  the vapour; an optional request object selecting methods. (Contract change, built by M5-0b.)
+- **Q2:** vapour viscosity default Chung 1988; Lee-Gonzalez-Eakin an option, warned outside natural gases.
+- **Q3:** liquid viscosity default Pedersen corresponding states; LBC an option; V061 reports the jump at a
+  vapour / liquid label change.
+- **Q4:** density input is the reported phase density (COSTALD liquid by default, D8; EOS vapour).
+- **Q5:** an aqueous `liquid2` takes the pure-water IAPWS value at its T and P, noted "dissolved components
+  neglected"; a vapour with water takes the gas method. **Q5b:** the IF97 density where the release's
+  industrial-use section permits it; otherwise refused.
+- **Q6:** water / hydrocarbon-liquid interfacial tension is `NotApplicable` in M5.
+- **Q7:** pure-fluid reference values from CoolProp (MIT, version pinned, stored with the version); mixture data
+  measured, from papers the owner supplies. The NIST WebBook stays look-up and cross-check only (D110).
+- **Q8:** tolerances as proposed in V052 to V061 (IAPWS tables half a unit of the last printed digit;
+  implementation checks 1e-3 relative; data comparisons report-only until the source's stated deviation is read,
+  then blocking at it; identities as V061).
+- **Q9:** Chung kappa from the published table only, others 0 with a warning; parachors from Quayle 1953, others by
+  Quayle's increments, graded "estimated"; LBC Vc of pseudo-components from the M1-10 correlations, no tuning.
+- **Q10:** correlations compute with a warning outside their range; IAPWS releases refuse, naming the bound (D125).
+- **Q11:** a short mechanical task M5-0b ([Sonnet]) comes first: `TransportConfig`, the `TransportData` fields
+  (`chung_kappa`, `parachor`), the API wiring of the Q1 keys.
+- **Q12:** Ely and Hanley 1983 is out of M5.
+- **Q13:** overall multiphase transport values are `NotApplicable`, "single-phase property".
+
+**Order.** M5-0b; then M5-1, M5-2 and M5-4 in parallel; M5-3 after M5-1. The sources of D140 are still to be
+supplied; each task starts when its sources are in hand.
+
+**Check.** Docs only; hash unchanged, 3013a2066b73252b.
