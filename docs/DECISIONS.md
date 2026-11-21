@@ -4698,3 +4698,28 @@ question): "Yes, send all". This is the owner's approval of the recommendations,
 supplied; each task starts when its sources are in hand.
 
 **Check.** Docs only; hash unchanged, 3013a2066b73252b.
+
+## D142. M5-0b: transport scaffolding; the contract choices ruled (task M5-0b; 2026-11-21; built by [Sonnet], mechanical)
+
+**Owner's approval.** The owner, 2026-11-21, replying to the coordinator's table that recommended the proposals
+below: "Yes, all as recommended". This is the owner's approval of the recommendations, not the coordinator's own
+ruling.
+- **Q-A.** An optional `transport` object on the flowsheet: `vapourViscosity` (`"chung"` default | `"leeGonzalezEakin"`),
+  `liquidViscosity` (`"pedersenCs"` default | `"lbc"`), `thermalConductivity` (`"chung"`), `surfaceTension`
+  (`"macleodSugden"`, Weinaug-Katz mixing included). Absent or null: the defaults; an unknown value is an error.
+- **Q-B.** Per-phase SI keys: `viscosity` Pa s, `thermalConductivity` W/(m K), `surfaceTension` N/m (liquid phases only,
+  against the vapour; the vapour gets a reason, not a value).
+- **Q-C.** The existing `notImplemented` code with named texts; `singlePhaseProperty` for `overall` and for the
+  vapour's surface tension. No new `ReasonCode`.
+- **Q-D.** `overall` viscosity changes now from `notImplemented` to `singlePhaseProperty` (D141 Q13).
+- **Flat fields.** `chung_kappa` and `parachor: Option<Sourced<f64>>` on `Compound` (no `TransportData` struct exists;
+  `dipole` and `vc` are flat). No values; the data files are untouched. ARCHITECTURE 4.6 and the `Compound` sketch updated.
+
+**Built.** `fs-transport`: the four method enums, `TransportConfig` (defaults per D141), `viscosity`,
+`thermal_conductivity`, `surface_tension` returning `NotBuilt { method, task }`; no equation, constant or fit.
+`fs-api`: `transport` on the flowsheet, the three keys per phase (the Steam Tables package and the aqueous `liquid2`
+name the IAPWS release and task: "dissolved components neglected", D141 Q5). Tests: `fs-transport` unit tests
+(defaults, every method not built); `crates/api/tests/transport.rs` (keys, defaults, named methods, unknown value);
+the benchmark key check now includes the new keys.
+
+**Hash.** See STATUS handoff.

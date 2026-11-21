@@ -166,7 +166,8 @@ pub struct Compound {
     pub vapour_pressure: Option<Sourced<VapourPressure>>,
     pub liquid_density: LiquidDensityData,      // COSTALD V*, omega_SRK; Rackett Z_RA; std density at 15.556 C
     pub volume_shift: VolumeShiftData,          // Peneloux c for SRK and PR, with method recorded
-    pub transport: TransportData,               // parachor, Chung kappa, LBC inputs
+    pub chung_kappa: Option<Sourced<f64>>,      // Chung association factor (D142; flat fields, no TransportData struct)
+    pub parachor: Option<Sourced<f64>>,         // Quayle 1953 (D142); Vc and dipole are the existing fields
     pub family: Family,                         // Paraffin, Naphthene, Aromatic, Olefin, Water, AcidGas, Inert, ...
     pub origin: Origin,                         // Database | Hypothetical { method } | Structure { method }
 }
@@ -381,11 +382,14 @@ pub fn hydrate_temperature(model: &dyn ThermoModel, p: f64, z: &[f64], inhibitor
 
 ### 4.6 `fs-transport`
 
-Design: THERMO-DESIGN section 12A (M5-0 plan, D140; methods, defaults and contract keys wait for the owner's
-rulings). The sketch below is unchanged.
+Design: THERMO-DESIGN section 12A (M5-0 plan, D140; rulings D141). Scaffolding built by M5-0b (D142): the method
+enums and `TransportConfig` (defaults Chung, Pedersen CS, Chung, Macleod-Sugden), the dispatch, and the contract keys;
+every method returns `NotBuilt` (method and task named) until M5-1 to M5-4 build it. The dispatch signatures below
+are the target; the scaffold takes the phase kind only and gains the inputs as each method is built.
 
 ```rust
-pub struct TransportConfig { pub vapour_viscosity: VapourViscosity, pub liquid_viscosity: LiquidViscosity, /* ... */ }
+pub struct TransportConfig { pub vapour_viscosity: VapourViscosity, pub liquid_viscosity: LiquidViscosity,
+    pub thermal_conductivity: Conductivity, pub surface_tension: SurfaceTension }
 pub fn viscosity(set: &ComponentSet, cfg: &TransportConfig, ph: &PhaseProps, t: f64, p: f64, x: &[f64]) -> Prop<f64>;
 pub fn thermal_conductivity(set: &ComponentSet, cfg: &TransportConfig, ph: &PhaseProps, t: f64, p: f64, x: &[f64]) -> Prop<f64>;
 /// Between two phases of a flash result; NotApplicable for a single phase.
@@ -562,6 +566,14 @@ Rules for the port:
     content is per standard volume of the wet gas); `"dry_gas"`; anything else makes the solve `invalid`.
     There is no "provisional" member (D120). If a default is ever provisional again, say so in the `notes`, as with
     `reasons` (D20).
+- `transport` (D141 Q1, D142): optional object on the flowsheet selecting the transport methods; each field null or
+  absent means the default, an unknown value makes the solve `invalid`: `vapourViscosity` `"chung"` (default) |
+  `"leeGonzalezEakin"`; `liquidViscosity` `"pedersenCs"` (default) | `"lbc"`; `thermalConductivity` `"chung"`;
+  `surfaceTension` `"macleodSugden"` (Weinaug-Katz mixing included). Water is by the IAPWS releases always.
+- Transport keys per phase, SI: `viscosity` (Pa s), `thermalConductivity` (W/(m K)), `surfaceTension` (N/m, a liquid
+  phase against the vapour; the vapour has a reason, not a value). `overall` carries all three as reason
+  `singlePhaseProperty` (D141 Q13). Until M5-1 to M5-4 build the methods every phase key is a reason: `notImplemented`
+  with a text naming the method and the task (D142). No new reason code.
 - Null options (D16): a null `volumeShift`, `liquidDensity`, `enthalpyBasis` or `waterHandling` means this engine's
   default: no volume shift, COSTALD, formation basis, the rigorous flash. The methods in force are listed in an info message of every solve.
 - Other simulators' files (D19): no vendor object model below `api`. Converters (HYSYS, PRO/II, UniSim, DWSIM) will

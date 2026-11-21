@@ -96,6 +96,28 @@ pub struct Flowsheet {
     /// "wet_gas" or "dry_gas" (D113).
     #[serde(default)]
     pub water_content_basis: Option<String>,
+    /// Transport-property methods (D141 Q1, D142). null: the defaults (Chung, Pedersen corresponding states, Chung,
+    /// Macleod-Sugden).
+    #[serde(default)]
+    pub transport: Option<TransportSelection>,
+}
+
+/// The `transport` object (D142). Each field null or absent: the default. An unknown value is an error.
+#[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TransportSelection {
+    /// "chung" (default) | "leeGonzalezEakin".
+    #[serde(default)]
+    pub vapour_viscosity: Option<String>,
+    /// "pedersenCs" (default) | "lbc".
+    #[serde(default)]
+    pub liquid_viscosity: Option<String>,
+    /// "chung" (default).
+    #[serde(default)]
+    pub thermal_conductivity: Option<String>,
+    /// "macleodSugden" (default; Weinaug-Katz mixing included).
+    #[serde(default)]
+    pub surface_tension: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]

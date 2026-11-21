@@ -73,6 +73,8 @@ fn check_stream(r: &Value, z_input: &Value) {
         "density",
         "molecularWeight",
         "viscosity",
+        "thermalConductivity",
+        "surfaceTension",
         "compressibilityFactor",
     ];
     for (name, ph) in phases {
