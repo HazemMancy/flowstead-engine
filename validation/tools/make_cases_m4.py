@@ -470,20 +470,9 @@ def v044_natural():
                             "dry": [a.get(k, 0.0) / tot for k in keys] + [0.0], "waterHandling": "rigorous"})
             slug = label.split(",")[0].replace(" ", "-").lower() + ("-propane" if alt else "")
             lump = "" if alt else f"; butane and heavier as {c4.lower()}"
-            # Owner's ruling (D127): gases A to K with n-butane, per gas |bias| <= 1.0 K and AAD <= 1.0 K, on the
-            # points the lumping rule (D123) leaves judged. That set needs R16's engine - HYSYS gap, so the checks
-            # wait ("awaiting"; expected 0 once R16 sets the judged points).
+            # D127's 22 checks moved to the R16 case (V044-hysys-r16-natural-gases-a-to-k-n-butane.json, D136), where
+            # the judged point set is computed with HYSYS's gap.
             tol_checks = []
-            if label == "gases A to K" and c4 == "N-butane":
-                for g in sorted({p["group"] for p in pts}):
-                    for stat in ("aad", "bias"):
-                        tol_checks.append({
-                            "path": f"dt_{stat}[{g}]", "expected": None, "tol": {"abs": 1.0}, "tier": "accuracy",
-                            "blocking": True, "status": "awaiting",
-                            "source": "Deaton and Frost 1946 Tables 1 and 2 (natural gases), D124",
-                            "tolReason": "owner's ruling D127: 1.0 K ([MSR88] RMS 0.66 K over 489 points, p. 2665, "
-                                         "plus the known sII warm bias up to 1.2 K, D123); expected 0 on the points "
-                                         "the lumping rule leaves judged, which wait for R16"})
             name = f"natural-{slug}-reading" if alt else f"natural-{slug}-{c4.lower()}"
             write(f"V044-hydrate-deaton-frost-{name}.json",
                   {"id": "V044", "part": f"Deaton and Frost natural {label}{lump}",
@@ -493,6 +482,153 @@ def v044_natural():
                    "milestone": 4, "target": "flash.hydrate_t_data",
                    "input": {"components": comps, "points": pts},
                    "checks": identity_checks(len(pts)) + tol_checks})
+
+# V044 R16 (D136): HYSYS's hydrate formation T (Ng & Robinson, "Assume Free Water"; validation/hysys/2026-11-20-R16)
+# at the measured Deaton and Frost points, beside the engine's: per point dt (engine - measured), dt_hysys (HYSYS -
+# measured) and gap (engine - HYSYS), K. Report-only (D123, D25): no accuracy check. The engine runs as in D124
+# (rigorous, PR with the database k_ij). HYSYS gave no T at 17 n-butane points ("Ice Forms First"): those points carry
+# no `hysys` value. HYSYS's type is checked report-only (Type II, or Type I where it says so).
+R16 = os.path.join(ROOT, "validation", "hysys", "2026-11-20-R16", "raw", "R16-readout.csv")
+R16_SOURCE = "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136)"
+
+
+def r16_rows():
+    """case -> {"p": kPa, "t": K or None, "type": text, "part": ...}."""
+    out = {}
+    for r in csv.DictReader(open(R16, encoding="utf-8")):
+        if not r["case"]:
+            continue
+        c = out.setdefault(r["case"], {"part": r["part"], "p": float(r["P_kPa_given"])})
+        v = r["value_8_sig_figs"]
+        if r["read_this"] == "hydrate formation temperature":
+            c["t"] = None if v == "<empty>" else float(v) + 273.15
+        elif r["read_this"] == "hydrate type (sI or sII)":
+            c["type"] = v
+        else:
+            assert v == "Ng & Robinson", r
+    return out
+
+
+# Owner's rulings (D136): the "Ice Forms First" points stay judged against the data (ruling 1), with no HYSYS value
+# and no gap (rulings 2, 3); at four of them the engine is below 0 C, and they stay judged (D136 ruling 4), F, G and I
+# are known failures of D127's 1.0 K, and gas E has no judged point.
+R16_SUBZERO = {("F", 765.32), ("G", 758.42), ("I", 792.9), ("J", 882.53)}
+R16_SUBZERO_NOTE = "engine puts hydrate below the ice point where the data have liquid water (measured 0.56 C)"
+R16_KNOWN_FAILURES = {"F", "G", "I"}
+R16_NO_POINTS = {"E"}
+D127_SOURCE = "Deaton and Frost 1946 Tables 1 and 2 (natural gases), D124"
+D127_REASON = ("owner's ruling D127: 1.0 K ([MSR88] RMS 0.66 K over 489 points, p. 2665, plus the known sII warm bias up "
+               "to 1.2 K, D123); expected 0 on the judged points: the D123 lumping rule (|isobutane - n-butane| <= "
+               "|engine - HYSYS|), and every HYSYS ice-first point (D136)")
+
+
+def d127_checks(groups):
+    out = []
+    for g in groups:
+        for stat in ("aad", "bias"):
+            c = {"path": f"dtj_{stat}[{g}]", "expected": 0.0, "tol": {"abs": 1.0}, "tier": "accuracy",
+                 "blocking": True, "source": D127_SOURCE, "tolReason": D127_REASON}
+            if g in R16_KNOWN_FAILURES:
+                c["status"] = "known-failure"
+                c["tolReason"] += ("; KNOWN FAILURE (owner's ruling D136): fails on its sub-zero ice-first point(s), "
+                                   "no engine change")
+            elif g in R16_NO_POINTS:
+                c["status"], c["expected"] = "no-points", None
+                c["tolReason"] += ("; NO JUDGED POINTS (owner's ruling D136): the lumping rule leaves none; not a "
+                                   "pass")
+            out.append(c)
+    return out
+
+
+def r16_case(name, part, title, comps, pts, hys, extra=None, alt=None):
+    checks = identity_checks(len(pts)) + (extra or [])
+    for i, h in enumerate(hys):
+        if h["type"] in ("Type I", "Type II"):
+            checks.append({"path": f"structure[{i}]", "expected": 1.0 if h["type"] == "Type I" else 2.0,
+                           "tol": {"abs": 0.0}, "tier": "black-box", "blocking": False,
+                           "source": f"{R16_SOURCE}, {h['case']}",
+                           "tolReason": f"report-only (D25, D136): HYSYS reports {h['type']}"})
+        else:
+            assert h["type"] == "Ice Forms First" and h["t"] is None, h
+    write(f"V044-hysys-r16-{name}.json",
+          {"id": "V044", "part": f"R16, {part}",
+           "title": f"Hydrate formation T of {title} ({len(pts)} points) against the data and HYSYS (R16): [MSR88] "
+                    "with PR, rigorous; dt = engine - measured, dt_hysys = HYSYS - measured, gap = engine - HYSYS "
+                    "(K); report-only (D123, D136); HYSYS uses Ng-Robinson, the engine [MSR88]",
+           "milestone": 4, "target": "flash.hydrate_t_data",
+           "input": dict({"components": comps}, **({"altComponents": alt} if alt else {}), points=pts),
+           "checks": checks})
+
+
+def v044_r16():
+    hy = r16_rows()
+    for k, v in hy.items():
+        v["case"] = k
+    # Part 1: methane-propane (Deaton and Frost 1946 Table 2 p. 15), each R16 pressure matched to its stored row.
+    rows = [r for r in csv.DictReader(open(DF, encoding="utf-8")) if r["system"] == "methane-propane"]
+    pts, hys = [], []
+    for k, h in hy.items():
+        if h["part"] != "R16-1":
+            continue
+        x = k.split("-")[3]
+        m = [r for r in rows if float(r["P_kPa"]) == h["p"] and f"propane {x} %" in r["composition"]]
+        # 799.79 kPa at 28.8 % is printed twice (identical rows): R16 asked it once.
+        assert len(m) == 1 or (len(m) == 2 and m[0] == m[1]), (k, m)
+        pts.append({"group": f"propane {x} %", "p": h["p"] * 1e3, "t": float(m[0]["T_K"]),
+                    "dry": [1.0 - float(x) / 100.0, float(x) / 100.0, 0.0], "waterHandling": "rigorous",
+                    "hysys": h["t"]})
+        hys.append(h)
+    assert len(pts) == 24
+    r16_case("methane-propane", "part 1, methane-propane", "Deaton and Frost 1946 methane-propane",
+             ["Methane", "Propane", "Water"], pts, hys)
+    # Part 2: gases A to L, the D124 points and compositions, matched by gas and pressure.
+    nat = list(csv.DictReader(open(DFN, encoding="utf-8")))
+    keys = list(DFN_KEYS) + ["C4+"]
+    tag = {"N-butane": "nC4", "Isobutane": "iC4"}
+    for c4, label, gases, alt in (("N-butane", "gases A to K", "ABCDEFGHIJK", False),
+                                  ("Isobutane", "gases A to K", "ABCDEFGHIJK", False),
+                                  ("N-butane", "gas L", "L", False), ("Isobutane", "gas L", "L", False),
+                                  ("N-butane", "gas L, propane 1.8 (alignment reading)", "L", True)):
+        part = "R16-2-Lalt" if alt else f"R16-2-{tag[c4]}"
+        judged = c4 == "N-butane" and gases == "ABCDEFGHIJK"
+        pts, hys = [], []
+        for r in nat:
+            g = r["system"].split()[-1]
+            if g not in gases:
+                continue
+            a = {k: float(v) for k, v in (x.rsplit(" ", 1) for x in r["composition"].split(", "))}
+            if alt:
+                a["C3H8"], a["C4+"] = a.pop("C4+"), 0.0
+            tot = sum(a.values())
+            m = [h for h in hy.values() if h["part"] == part and h["case"].split("-")[2] == g
+                 and h["p"] == float(r["P_kPa"])]
+            assert len(m) == 1, (r, m)
+            pt = {"group": g, "p": float(r["P_kPa"]) * 1e3, "t": float(r["T_K"]),
+                  "dry": [a.get(k, 0.0) / tot for k in keys] + [0.0], "waterHandling": "rigorous",
+                  "hysys": m[0]["t"]}
+            if m[0]["t"] is None:
+                pt["note"] = "HYSYS: Ice Forms First (no value); no gap (HYSYS ice-first)"
+                if (g, float(r["P_kPa"])) in R16_SUBZERO:
+                    pt["note"] += "; " + R16_SUBZERO_NOTE
+            if judged:
+                pt["altDry"] = pt["dry"]
+            pts.append(pt)
+            hys.append(m[0])
+        lump = "" if alt else f"; butane and heavier as {c4.lower()}"
+        slug = label.split(",")[0].replace(" ", "-").lower() + ("-propane-reading" if alt else f"-{c4.lower()}")
+        comps = list(DFN_KEYS.values()) + [c4, "Water"]
+        if judged:
+            assert sum(1 for p in pts if p["hysys"] is None) == 14
+            assert sum(1 for p in pts if "below the ice point" in p.get("note", "")) == 4
+        r16_case(f"natural-{slug}", f"Deaton and Frost natural {label}{lump}" + ("; D127's checks" if judged else ""),
+                 f"Deaton and Frost 1946 natural {label}{lump}", comps, pts, hys,
+                 d127_checks("ABCDEFGHIJK") if judged else None,
+                 list(DFN_KEYS.values()) + ["Isobutane", "Water"] if judged else None)
+    ice = sum(1 for h in hy.values() if h["part"] == "R16-2-nC4" and h["t"] is None)
+    assert ice == 17, ice  # nC4: 80 of 97 with a value
+    n = sum(1 for h in hy.values() if h["part"].startswith("R16-2"))
+    assert n == 97 * 2 + 9, n
+
 
 # V050 (task M4-6, D125). IAPWS R7-97(2012) (validation/literature/iapws-if97/IF97-Rev.pdf): the verification values of
 # Tables 5, 7, 9, 15, 18, 24 and 29 and of the B23 and B2bc lines as printed, (mantissa, exponent) in the release's
@@ -629,5 +765,6 @@ if __name__ == "__main__":
     v049()
     v044()
     v044_natural()
+    v044_r16()
     v050()
     v051()

@@ -73,6 +73,41 @@ fn non_blocking_and_awaiting_checks_do_not_fail_the_run() {
 }
 
 #[test]
+fn known_failures_and_no_point_checks_are_expected_outcomes() {
+    // D136: a failing "known-failure" is not a blocking failure; a passing one is an error to review. A "no-points"
+    // check with no value is expected; with a value it is an error.
+    let known_fail = vp_case("3537.0", true, r#", "status": "known-failure""#);
+    let known_pass = vp_case("3536.58941", true, r#", "status": "known-failure""#).replace("V007", "V008");
+    let no_points = vp_case("null", true, r#", "status": "no-points""#)
+        .replace("psat(300 K)", "psat(301 K)")
+        .replace("V007", "V009");
+    let has_points = vp_case("null", true, r#", "status": "no-points""#).replace("V007", "V010");
+    let dir = fixture(
+        "known",
+        &[
+            ("V007-a.json", &known_fail),
+            ("V008-b.json", &known_pass),
+            ("V009-c.json", &no_points),
+            ("V010-d.json", &has_points),
+        ],
+    );
+    let cases = case::load(&dir, &dir).unwrap();
+    let r = run(&cases);
+    assert_eq!(r[0].outcome, Outcome::KnownFailure);
+    assert!(matches!(r[1].outcome, Outcome::Error(_)));
+    assert_eq!(r[2].outcome, Outcome::NoPoints);
+    assert!(matches!(r[3].outcome, Outcome::Error(_)));
+    assert_eq!(blocking_failures(&r), 2);
+    let text = report(&cases, &r);
+    assert!(
+        text.contains("## Known failures and checks with no judged points"),
+        "{text}"
+    );
+    let m = refused("known-null", &vp_case("null", true, r#", "status": "known-failure""#));
+    assert!(m.contains("is allowed only as"), "{m}");
+}
+
+#[test]
 fn a_planned_target_is_not_run_and_a_missing_path_is_an_error() {
     let planned = vp_case("1.0", true, "").replace("components.vapour_pressure", "api.solve");
     let missing = vp_case("1.0", true, "")

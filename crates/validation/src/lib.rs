@@ -27,6 +27,10 @@ pub enum Outcome {
     Fail,
     /// No reference value yet (`status = "awaiting"`); never counted as a pass.
     Awaiting,
+    /// An owner-ruled failure that failed, as expected (`status = "known-failure"`); not a blocking failure.
+    KnownFailure,
+    /// No points to judge and no value, as expected (`status = "no-points"`); never counted as a pass.
+    NoPoints,
     /// The target arrives with a later task.
     NotRun {
         task: &'static str,
@@ -82,6 +86,23 @@ pub fn run(cases: &[Case]) -> Vec<CheckResult> {
                     let ours = o.get(&ch.path).copied();
                     let outcome = if ch.awaiting() && ours.is_some() {
                         Outcome::Awaiting
+                    } else if ch.no_points() {
+                        match ours {
+                            None => Outcome::NoPoints,
+                            Some(_) => Outcome::Error(format!(
+                                "'{}' is marked no-points but has a value: review the ruling",
+                                ch.path
+                            )),
+                        }
+                    } else if ch.known_failure() {
+                        match judge(ch, ours) {
+                            Outcome::Fail => Outcome::KnownFailure,
+                            Outcome::Pass => Outcome::Error(format!(
+                                "'{}' is a known failure but passes: review the ruling",
+                                ch.path
+                            )),
+                            other => other,
+                        }
                     } else {
                         judge(ch, ours)
                     };
@@ -146,6 +167,8 @@ fn result_text(r: &CheckResult) -> String {
         Outcome::Fail => format!("**fail**{nb}"),
         Outcome::Error(_) => format!("**error**{nb}"),
         Outcome::Awaiting => "no reference yet".into(),
+        Outcome::KnownFailure => "known failure".into(),
+        Outcome::NoPoints => "no judged points".into(),
         Outcome::NotRun { task } => format!("not run (target arrives with {task})"),
     }
 }
@@ -170,6 +193,7 @@ struct Counts {
     pass: usize,
     fail: usize,
     awaiting: usize,
+    known: usize,
     not_run: usize,
 }
 
@@ -179,14 +203,15 @@ impl Counts {
             Outcome::Pass => self.pass += 1,
             Outcome::Fail | Outcome::Error(_) => self.fail += 1,
             Outcome::Awaiting => self.awaiting += 1,
+            Outcome::KnownFailure | Outcome::NoPoints => self.known += 1,
             Outcome::NotRun { .. } => self.not_run += 1,
         }
     }
 
     fn line(&self, label: &str) -> String {
         format!(
-            "| {label} | {} | {} | {} | {} |",
-            self.pass, self.fail, self.awaiting, self.not_run
+            "| {label} | {} | {} | {} | {} | {} |",
+            self.pass, self.fail, self.awaiting, self.known, self.not_run
         )
     }
 }
@@ -245,6 +270,19 @@ pub fn report(cases: &[Case], results: &[CheckResult]) -> String {
             if let Outcome::Error(m) = &r.outcome {
                 let _ = writeln!(s, "\n- {} `{}`: {m}", r.case, r.check.path);
             }
+        }
+    }
+    let _ = writeln!(s, "\n## Known failures and checks with no judged points\n");
+    let known: Vec<&CheckResult> = results
+        .iter()
+        .filter(|r| matches!(r.outcome, Outcome::KnownFailure | Outcome::NoPoints))
+        .collect();
+    if known.is_empty() {
+        let _ = writeln!(s, "None.");
+    } else {
+        let _ = writeln!(s, "{header}");
+        for r in &known {
+            let _ = writeln!(s, "{}", row(r));
         }
     }
     let _ = writeln!(s, "\n## Cases\n\n| Case | Title | Target | File |\n|---|---|---|---|");

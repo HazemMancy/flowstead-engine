@@ -5,6 +5,14 @@ Update it at the end of every session.
 
 ## Now
 
+- **R16 ingested (2026-11-21, [Opus]; D136; owner's rulings via the main session):** HYSYS (Ng & Robinson) against
+  Deaton and Frost beside the engine, report-only (`V044-hysys-r16-*`). HYSYS minus measured: methane-propane -0.16 K;
+  gases A to K n-butane -2.12 K on 76 of 90 points (14 "Ice Forms First", no value; the bias is understated); isobutane
+  +1.44 K. D127's 22 checks are live, with the judged set computed in the target and the ice-first points judged:
+  A, B, C, D, H, J, K pass. **Known failures** are F, G and I, each failing on a sub-zero engine result at an ice-first
+  point (F 765.32, G 758.42, I 792.90 kPa; J 882.53 also sub-zero, passes). Gas E has **no judged points**. New
+  runner statuses `known-failure` and `no-points`. Open: judged sets of 1 or 2 points make D127 fragile; its lumping
+  rule may need review. Hash 3013a2066b73252b to dc16c678a608b247 (new cases only).
 - **M4-14 done (2026-11-19, [Opus]; D134; owner's ruling):** methanol / water refit on the water activity
   (Kurihara 1995 gamma2, x_m <= 0.35), tested on Kurihara 1993. **No allowed form passes:** the constant (-0.1005)
   meets gamma_w (0.0068) but misses bubble T (2.31 K) and y (0.0325); k1T and k2/T meet bubble T and y but miss

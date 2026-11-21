@@ -203,7 +203,10 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 - **Received:** (a) the drop is between 277.10 and 277.11 C; sqrt(Tr) = 0.922 fits. (b) 274.723739862518 C, VF 0:
   the lower state, as D71's primary.
 
-### R16. Hydrate formation T at measured Deaton and Frost points (drafted 2026-11-18, D123; owner's approval given)
+### R16. Hydrate formation T at measured Deaton and Frost points (drafted 2026-11-18, D123; owner's approval given; **received 2026-11-20, D136**)
+
+- **Received:** `validation/hysys/2026-11-20-R16/` (227 cases; model "Ng & Robinson" on all). 17 n-butane points
+  read "Ice Forms First", no T. Cases `V044-hysys-r16-*`.
 
 - **Why:** the hydrate parity check of D123. Engine minus HYSYS for R13 gas a grows with P (+1.47 to +2.35 K, D122),
   and only measurements decide. This request gives HYSYS's error against the same measurements as the engine's.
