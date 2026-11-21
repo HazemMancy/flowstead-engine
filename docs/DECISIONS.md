@@ -4469,3 +4469,142 @@ high for x_m 0.16-0.35; the constant that zeroes it (about -0.10) puts bubble P 
   used, because methanol passed D130's standard.
 - Tests: `water_placeholders_d130` (label, k, reasons), `water_below_standard_warned` (one liquid at 300 K, 1 bar;
   the warning; no D131 text).
+
+## D140. M5-0: transport-properties design note; questions for the owner; the sources to supply (task M5-0; 2026-11-21; [Opus]; plan only, nothing ruled)
+
+**What was done.** THERMO-DESIGN section 12A (plan for M5-1 to M5-4), the section 13 line, an ARCHITECTURE 4.6
+cross-reference, planned cases V052 to V061 (VALIDATION section 7). Docs only; hash unchanged, 3013a2066b73252b.
+Section 12A is numbered so that sections 13 and 14, cited elsewhere, keep their numbers.
+
+**What was not done.** No equation, constant, mixing rule or validity range is written: none of the M5 sources is
+in hand (`D:\flowstead\support\papers\` has none on 2026-11-21), and the task forbids reconstruction from memory.
+Each is "source needed" in 12A and is transcribed by the implementing task from the page images. No HYSYS request
+(none needed). DWSIM not consulted (D17).
+
+**Questions for the owner** (recommendation first; the ruling goes in D141, quoted with its date):
+- **Q1 Contract.** The per-phase `viscosity` key exists (now `NotImplemented`). (a) Add per-phase
+  `thermalConductivity`, a `surfaceTension` per liquid phase against the vapour, and an optional request object
+  selecting methods; (b) fill `viscosity` only in M5 and decide the other keys later; (c) other.
+- **Q2 Default vapour viscosity.** (a) Chung 1988, LGE an option (warned outside natural gases); (b) LGE default;
+  (c) Pedersen CS for the vapour too (one method for both phases).
+- **Q3 Default liquid viscosity.** (a) Pedersen CS, LBC an option; (b) LBC default; (c) the same method for both
+  phases (Pedersen CS or LBC) so values are continuous near the critical point. With (a), V061 reports the jump
+  between Chung vapour and Pedersen liquid where the vapour / liquid label changes.
+- **Q4 Density input** for LBC, Pedersen CS and Macleod-Sugden. (a) The reported phase density (COSTALD liquid by
+  default, D8; EOS vapour), so the transport values match the density the user sees; (b) the EOS density
+  (volume-translated if the shift is on); (c) what each source prescribes, where it does.
+- **Q5 Aqueous liquid of a mixture** (`liquid2`). (a) Pure-water IAPWS value at the phase's T and P, note
+  "dissolved components neglected"; (b) the hydrocarbon method on the aqueous phase; (c) refused with a reason.
+  Vapour with water: the gas method with water's dipole and kappa.
+  **Q5b** If the IAPWS 2008 / 2011 releases require the IAPWS-95 density (milestone 8): (a) use the IF97 density
+  with a note where the release's industrial-use section permits it, else refuse until IAPWS-95; (b) build the
+  IAPWS-95 density for this purpose now; (c) refuse until milestone 8.
+- **Q6 Water / hydrocarbon-liquid interfacial tension.** (a) `NotApplicable` with a reason in M5; (b) add a method
+  (source needed, owner to name it).
+- **Q7 Reference data for the out-of-sample tests.** (a) Pure fluids: values computed with CoolProp (MIT; version
+  pinned, values stored with the version, as D26 used CoolProp 8.0.0), whose transport correlations are published
+  reference correlations; mixtures: measured data from papers the owner supplies (natural-gas viscosity, oil
+  viscosity, a hydrocarbon binary's surface tension); (b) NIST WebBook spot values (D110 allows look-ups and
+  cross-checks only: are test references allowed?); (c) measured data only, from papers.
+- **Q8 Tolerances (proposed in V052 to V061).** (a) IAPWS tables half a unit of the last printed digit;
+  implementation checks against a paper's printed results 1e-3 relative; correlations against reference or
+  measured data report-only until the source's stated deviation is read, then blocking at that deviation (AAD per
+  compound or fluid); identities as V061; (b) fixed numbers now (owner to give them).
+- **Q9 Missing component data.** Chung kappa: (a) the published table only, others 0 with a warning (non-polar
+  compounds need none); (b) estimated by a named method. Parachor: (a) Quayle 1953 values, others estimated by
+  Quayle's increments, graded "estimated"; (b) Quayle only, others refused. LBC Vc for pseudo-components: (a) the
+  M1-10 correlations (D53), no tuning; (b) Vc regressed to measured viscosity as a user option (a fit under the
+  owner's rule).
+- **Q10 Outside validity ranges.** (a) Correlations compute with a warning; IAPWS releases refuse outside their
+  range, naming the bound (as D125); (b) both refuse; (c) both warn.
+- **Q11 Scaffolding.** (a) A short M5-0b step (mechanical, [Sonnet]) builds `TransportConfig`, the `TransportData`
+  fields and the API wiring before M5-1 to M5-4; (b) M5-1 does it.
+- **Q12 Ely and Hanley 1983** (listed in DATA_SOURCES, not in the M5 plan). (a) Out of M5; (b) an option in M5-3.
+- **Q13 Overall multiphase transport values.** (a) `NotApplicable`, "single-phase property"; (b) a named mixing
+  rule.
+
+**Parallelism (12A.9).** After the scaffolding step: M5-1, M5-2 and M5-4 touch separate files and can run in
+parallel; M5-3 runs after M5-1 (it shares the Chung core). The data columns, validation files and the determinism
+hash are merged one task at a time.
+
+**Sources the owner must supply** (citations from the bibliographic record; each checked against the copy on
+receipt):
+1. Chung, T.H., Ajlan, M., Lee, L.L., Starling, K.E. Generalized multiparameter correlation for nonpolar and polar
+   fluid transport properties. Ind. Eng. Chem. Res. 27 (1988) 671-679. Whole paper (viscosity and conductivity
+   equations, constants tables, kappa table, mixing rules, ranges, deviations). ACS, or a library.
+2. Chung, T.H., Lee, L.L., Starling, K.E. Applications of kinetic gas theories and multiparameter correlation for
+   prediction of dilute gas viscosity and thermal conductivity. Ind. Eng. Chem. Fundam. 23 (1984) 8-13. Whole
+   paper (dilute-gas part). ACS.
+3. Lee, A.L., Gonzalez, M.H., Eakin, B.E. The viscosity of natural gases. J. Pet. Technol. 18 (1966) 997-1000
+   (SPE-1340-PA). Whole paper (equations, range, data). OnePetro.
+4. Lohrenz, J., Bray, B.G., Clark, C.R. Calculating viscosities of reservoir fluids from their compositions.
+   J. Pet. Technol. 16 (1964) 1171-1176 (SPE-915-PA). Whole paper (polynomial, mixture rules, examples). OnePetro.
+5. Jossi, J.A., Stiel, L.I., Thodos, G. The viscosity of pure substances in the dense gaseous and liquid phases.
+   AIChE J. 8 (1962) 59-63. The reduced-density polynomial. Wiley.
+6. Stiel, L.I., Thodos, G. The viscosity of nonpolar gases at normal pressures. AIChE J. 7 (1961) 611-615. The
+   dilute-gas equations LBC uses. Wiley.
+7. Herning, F., Zipperer, L. Beitrag zur Berechnung der Zaehigkeit technischer Gasgemische aus den
+   Zaehigkeitswerten der Einzelbestandteile. Gas- und Wasserfach 79 (1936) 49-54, 69-73. The mixing rule, or the
+   page of [PCS24] that reprints it (owner's choice). Library.
+8. Pedersen, K.S., Fredenslund, Aa., Christensen, P.L., Thomassen, P. Viscosity of crude oils. Chem. Eng. Sci. 39
+   (1984) 1011-1016. Whole paper. Elsevier.
+9. Pedersen, K.S., Fredenslund, Aa. An improved corresponding states model for the prediction of oil and gas
+   viscosities and thermal conductivities. Chem. Eng. Sci. 42 (1987) 182-186. Whole paper. Elsevier.
+10. Hanley, H.J.M., McCarty, R.D., Haynes, W.M. Equations for the viscosity and thermal conductivity coefficients
+    of methane. Cryogenics 15 (1975) 413-417. The methane reference viscosity, and the methane density equation the
+    Pedersen papers name if it is a separate source. Elsevier.
+11. Pedersen, K.S., Christensen, P.L., Shaikh, J.A. Phase Behavior of Petroleum Reservoir Fluids, 3rd ed. (2024):
+    the viscosity chapter (corresponding states, LBC) and the surface-tension pages. Owner's copy (D69); page images.
+12. Macleod, D.B. On a relation between surface tension and density. Trans. Faraday Soc. 19 (1923) 38-41.
+13. Sugden, S. The variation of surface tension with temperature and some related functions. J. Chem. Soc.,
+    Trans. 125 (1924) 32-41.
+14. Quayle, O.R. The parachors of organic compounds. Chem. Rev. 53 (1953) 439-589. The parachor tables and the
+    increments. ACS.
+15. Weinaug, C.F., Katz, D.L. Surface tensions of methane-propane mixtures. Ind. Eng. Chem. 35 (1943) 239-246.
+    The mixture form and the data. ACS.
+16. IAPWS R12-08, Release on the IAPWS Formulation 2008 for the Viscosity of Ordinary Water Substance, with its
+    industrial-use section and verification tables. Free, iapws.org (Releases).
+17. IAPWS R15-11, Release on the IAPWS Formulation 2011 for the Thermal Conductivity of Ordinary Water Substance,
+    with its industrial-use section and verification tables. Free, iapws.org.
+18. IAPWS R1-76(2014), Revised Release on Surface Tension of Ordinary Water Substance. Free, iapws.org.
+19. Validation data (Q7): one set of measured natural-gas viscosities not in [LGE66]; one set of measured oil or
+    condensate viscosities with compositional analyses; one measured surface-tension set of a hydrocarbon binary.
+    Owner to name them, or to have the next session propose papers.
+20. If Q7 (a): the source paper of each pure-fluid transport correlation CoolProp uses (cited in its fluid files,
+    MIT); the version to pin.
+21. If Q12 (b): Ely, J.F., Hanley, H.J.M. Prediction of transport properties. 2. Thermal conductivity of pure
+    fluids and mixtures. Ind. Eng. Chem. Fundam. 22 (1983) 90-97; part 1 (viscosity) 20 (1981) 323-332.
+
+**Check.** Docs only; `tools/check-local.sh` passes; hash 3013a2066b73252b unchanged.
+
+## D141. Owner's rulings on D140 Q1 to Q13: every recommendation (a) approved; M5-0b first (owner's ruling 2026-11-21, relayed by the M5 coordinator; recorded by [Opus])
+
+**Ruling.** The owner, 2026-11-21, replying to the coordinator's table of recommendations (option (a) on every
+question): "Yes, send all". This is the owner's approval of the recommendations, not the coordinator's ruling.
+- **Q1:** contract keys added in M5: per-phase `thermalConductivity`; `surfaceTension` per liquid phase against
+  the vapour; an optional request object selecting methods. (Contract change, built by M5-0b.)
+- **Q2:** vapour viscosity default Chung 1988; Lee-Gonzalez-Eakin an option, warned outside natural gases.
+- **Q3:** liquid viscosity default Pedersen corresponding states; LBC an option; V061 reports the jump at a
+  vapour / liquid label change.
+- **Q4:** density input is the reported phase density (COSTALD liquid by default, D8; EOS vapour).
+- **Q5:** an aqueous `liquid2` takes the pure-water IAPWS value at its T and P, noted "dissolved components
+  neglected"; a vapour with water takes the gas method. **Q5b:** the IF97 density where the release's
+  industrial-use section permits it; otherwise refused.
+- **Q6:** water / hydrocarbon-liquid interfacial tension is `NotApplicable` in M5.
+- **Q7:** pure-fluid reference values from CoolProp (MIT, version pinned, stored with the version); mixture data
+  measured, from papers the owner supplies. The NIST WebBook stays look-up and cross-check only (D110).
+- **Q8:** tolerances as proposed in V052 to V061 (IAPWS tables half a unit of the last printed digit;
+  implementation checks 1e-3 relative; data comparisons report-only until the source's stated deviation is read,
+  then blocking at it; identities as V061).
+- **Q9:** Chung kappa from the published table only, others 0 with a warning; parachors from Quayle 1953, others by
+  Quayle's increments, graded "estimated"; LBC Vc of pseudo-components from the M1-10 correlations, no tuning.
+- **Q10:** correlations compute with a warning outside their range; IAPWS releases refuse, naming the bound (D125).
+- **Q11:** a short mechanical task M5-0b ([Sonnet]) comes first: `TransportConfig`, the `TransportData` fields
+  (`chung_kappa`, `parachor`), the API wiring of the Q1 keys.
+- **Q12:** Ely and Hanley 1983 is out of M5.
+- **Q13:** overall multiphase transport values are `NotApplicable`, "single-phase property".
+
+**Order.** M5-0b; then M5-1, M5-2 and M5-4 in parallel; M5-3 after M5-1. The sources of D140 are still to be
+supplied; each task starts when its sources are in hand.
+
+**Check.** Docs only; hash unchanged, 3013a2066b73252b.

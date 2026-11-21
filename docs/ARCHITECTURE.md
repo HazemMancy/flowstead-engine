@@ -381,6 +381,9 @@ pub fn hydrate_temperature(model: &dyn ThermoModel, p: f64, z: &[f64], inhibitor
 
 ### 4.6 `fs-transport`
 
+Design: THERMO-DESIGN section 12A (M5-0 plan, D140; methods, defaults and contract keys wait for the owner's
+rulings). The sketch below is unchanged.
+
 ```rust
 pub struct TransportConfig { pub vapour_viscosity: VapourViscosity, pub liquid_viscosity: LiquidViscosity, /* ... */ }
 pub fn viscosity(set: &ComponentSet, cfg: &TransportConfig, ph: &PhaseProps, t: f64, p: f64, x: &[f64]) -> Prop<f64>;
