@@ -73,13 +73,17 @@ impl Tol {
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Check {
     pub path: String,
-    /// `None` only with `status = "awaiting"`.
+    /// `None` only with `status = "awaiting"` or `"no-points"`.
     pub expected: Option<f64>,
     pub tol: Tol,
     pub tier: Tier,
     pub blocking: bool,
     pub source: String,
     pub tol_reason: String,
+    /// `"awaiting"` (no reference yet, expected null); `"known-failure"` (an owner-ruled failure, expected a number:
+    /// a failure is the expected outcome, not a blocking one, and a pass is an error to review); `"no-points"` (the
+    /// check has no points to judge, expected null: no value is the expected outcome, and a value is an error to
+    /// review). D136.
     #[serde(default)]
     pub status: Option<String>,
 }
@@ -87,6 +91,14 @@ pub struct Check {
 impl Check {
     pub fn awaiting(&self) -> bool {
         self.status.as_deref() == Some("awaiting")
+    }
+
+    pub fn known_failure(&self) -> bool {
+        self.status.as_deref() == Some("known-failure")
+    }
+
+    pub fn no_points(&self) -> bool {
+        self.status.as_deref() == Some("no-points")
     }
 }
 
@@ -139,9 +151,10 @@ fn check_case(c: &Case, errors: &mut Vec<String>) {
         match (&ch.status, ch.expected) {
             (None, Some(e)) if e.is_finite() => {}
             (None, _) => errors.push(format!("{w}: expected must be a finite number")),
-            (Some(s), None) if s == "awaiting" => {}
+            (Some(s), None) if s == "awaiting" || s == "no-points" => {}
+            (Some(s), Some(e)) if s == "known-failure" && e.is_finite() => {}
             (Some(s), _) => errors.push(format!(
-                "{w}: status '{s}' is allowed only as \"awaiting\" with expected null"
+                "{w}: status '{s}' is allowed only as \"awaiting\" or \"no-points\" with expected null, or                  \"known-failure\" with a finite expected"
             )),
         }
     }

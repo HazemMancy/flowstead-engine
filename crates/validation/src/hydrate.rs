@@ -167,6 +167,9 @@ pub fn branch(input: &Value) -> Result<Outputs, String> {
 struct TDataInput {
     /// Database names; water among them.
     components: Vec<String>,
+    /// The lumping alternative's components (D123: butane and heavier as isobutane), for points with `alt_dry`.
+    #[serde(default)]
+    alt_components: Option<Vec<String>>,
     points: Vec<TDataPoint>,
 }
 
@@ -181,19 +184,43 @@ struct TDataPoint {
     /// Dry gas (water entry ignored).
     dry: Vec<f64>,
     water_handling: String,
+    /// HYSYS's formation T at this P (K; R16, D136), when the case carries it. `None` where HYSYS gave none ("Ice
+    /// Forms First").
+    #[serde(default)]
+    hysys: Option<f64>,
+    /// The dry gas with the lumping alternative (in `alt_components`): marks the point for D127's judged set.
+    #[serde(default)]
+    alt_dry: Option<Vec<f64>>,
+    /// Free text for the reader (e.g. "Ice Forms First (no value)"); not used.
+    #[serde(default)]
+    #[allow(dead_code)]
+    note: Option<String>,
 }
 
 /// V044, Deaton and Frost natural gases (D124): the formation T at each measured P against the measured T.
 /// `t[i]`, `dt[i]` (K, engine - measured), `structure[i]`; `solved`, `residual_max`; over all points and per group
-/// `g`: `dt_aad`, `dt_bias`, `dt_worst` and `dt_aad[g]`, `dt_bias[g]`.
+/// `g`: `dt_aad`, `dt_bias`, `dt_worst` and `dt_aad[g]`, `dt_bias[g]`. Points with a HYSYS T (R16, D136) also give
+/// `dt_hysys[i]` (HYSYS - measured) and `gap[i]` (engine - HYSYS), and per group `dth_aad[g]`, `dth_bias[g]`,
+/// `n_hysys[g]` and `n_hysys`, `n_hysys_none`, `dth_aad`, `dth_bias`; nothing of these when no point carries one.
+/// Points with `alt_dry` also give `t_alt[i]` and `lump[i]` (engine with the alternative - engine), and `judged[i]`
+/// (1 or 0): judged when HYSYS gave no T ("Ice Forms First": the owner's ruling, D136) or `|lump| <= |gap|` (D123's
+/// lumping rule). Then `n_judged[g]` for every such group and, over its judged points, `dtj_aad[g]`, `dtj_bias[g]`
+/// (none for a group with no judged point).
 pub fn formation_t_data(input: &Value) -> Result<Outputs, String> {
     let inp: TDataInput = serde_json::from_value(input.clone()).map_err(|e| e.to_string())?;
     let names: Vec<&str> = inp.components.iter().map(String::as_str).collect();
     let pkg = package(&names)?;
+    let alt_pkg = match &inp.alt_components {
+        Some(a) => Some(package(&a.iter().map(String::as_str).collect::<Vec<_>>())?),
+        None => None,
+    };
     let o = HydrateOptions::default();
     let mut out = Outputs::new();
     let mut all = Vec::new();
     let mut groups: std::collections::BTreeMap<&str, Vec<f64>> = std::collections::BTreeMap::new();
+    let mut hysys: std::collections::BTreeMap<&str, Vec<f64>> = std::collections::BTreeMap::new();
+    let mut judged: std::collections::BTreeMap<&str, Vec<f64>> = std::collections::BTreeMap::new();
+    let mut hysys_none = 0usize;
     let mut res_max = 0.0f64;
     for (i, pt) in inp.points.iter().enumerate() {
         let h = handling(Some(&pt.water_handling))?;
@@ -207,6 +234,26 @@ pub fn formation_t_data(input: &Value) -> Result<Outputs, String> {
         res_max = res_max.max(r.residual.abs());
         all.push(d);
         groups.entry(pt.group.as_str()).or_default().push(d);
+        if let Some(th) = pt.hysys {
+            out.insert(format!("dt_hysys[{i}]"), th - pt.t);
+            out.insert(format!("gap[{i}]"), r.t - th);
+            hysys.entry(pt.group.as_str()).or_default().push(th - pt.t);
+        } else if inp.points.iter().any(|p| p.hysys.is_some()) {
+            hysys_none += 1;
+        }
+        if let Some(alt) = &pt.alt_dry {
+            let ap = alt_pkg.as_ref().ok_or("altDry needs altComponents")?;
+            let ra = hydrate_t(ap, pt.p, alt, h, &o).map_err(|e| format!("point {i}, lumping alternative: {e}"))?;
+            let lump = ra.t - r.t;
+            out.insert(format!("t_alt[{i}]"), ra.t);
+            out.insert(format!("lump[{i}]"), lump);
+            let is = pt.hysys.is_none_or(|th| lump.abs() <= (r.t - th).abs());
+            out.insert(format!("judged[{i}]"), if is { 1.0 } else { 0.0 });
+            let j = judged.entry(pt.group.as_str()).or_default();
+            if is {
+                j.push(d);
+            }
+        }
     }
     out.insert("solved".into(), all.len() as f64);
     out.insert("residual_max".into(), res_max);
@@ -228,6 +275,28 @@ pub fn formation_t_data(input: &Value) -> Result<Outputs, String> {
         let (aad, bias) = stats(d);
         out.insert(format!("dt_aad[{g}]"), aad);
         out.insert(format!("dt_bias[{g}]"), bias);
+    }
+    for (g, d) in &hysys {
+        let (aad, bias) = stats(d);
+        out.insert(format!("dth_aad[{g}]"), aad);
+        out.insert(format!("dth_bias[{g}]"), bias);
+        out.insert(format!("n_hysys[{g}]"), d.len() as f64);
+    }
+    if !hysys.is_empty() {
+        let h: Vec<f64> = hysys.values().flatten().copied().collect();
+        let (aad, bias) = stats(&h);
+        out.insert("dth_aad".into(), aad);
+        out.insert("dth_bias".into(), bias);
+        out.insert("n_hysys".into(), h.len() as f64);
+        out.insert("n_hysys_none".into(), hysys_none as f64);
+    }
+    for (g, d) in &judged {
+        out.insert(format!("n_judged[{g}]"), d.len() as f64);
+        if !d.is_empty() {
+            let (aad, bias) = stats(d);
+            out.insert(format!("dtj_aad[{g}]"), aad);
+            out.insert(format!("dtj_bias[{g}]"), bias);
+        }
     }
     Ok(out)
 }

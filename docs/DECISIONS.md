@@ -4470,6 +4470,55 @@ high for x_m 0.16-0.35; the constant that zeroes it (about -0.10) puts bubble P 
 - Tests: `water_placeholders_d130` (label, k, reasons), `water_below_standard_warned` (one liquid at 300 K, 1 bar;
   the warning; no D131 text).
 
+## D136. R16 ingested: HYSYS against Deaton and Frost beside the engine; D127's checks live; F, G, I known failures, E no judged points (owner's rulings 2026-11-20 and 2026-11-21, relayed by the main session; built by [Opus])
+
+- **Received:** `validation/hysys/2026-11-20-R16/` (README, SHA-256): HYSYS V15, PR, Hydrate Formation Utility with
+  "Assume Free Water", model "Ng & Robinson" on all 227 cases. 208 Type II, 2 Type I (gas L n-butane, 10328.35 and
+  10438.66 kPa), 17 n-butane cases "Ice Forms First" with no T (gases B, C, D, F, G, H, I, J, K, L at low P,
+  measured 0.56 to 2.17 C; 14 in A to K, 3 in L). No R16-NOTES; test reference only (D25), no tuning.
+- **Report-only cases** (`V044-hysys-r16-*`, six; target `flash.hydrate_t_data` with a `hysys` T per point): per
+  point `dt` (engine - measured), `dt_hysys` (HYSYS - measured), `gap` (engine - HYSYS); per gas `dth_aad`,
+  `dth_bias`, `n_hysys`. HYSYS's type checked report-only. Engine rigorous as D124; methane-propane also rigorous.
+  - Methane-propane (24): HYSYS bias -0.16 K, AAD 0.20 K; engine +0.61 K (AAD 0.61); gap +0.33 to +0.98 K.
+  - Gases A to K, n-butane: HYSYS bias -2.12 K, AAD 2.12 K on the **76 of 90 points with a value** (n-butane over
+    A to L: 80 of 97 with a value, 17 ice-first). Per gas -1.45 (A) to -2.58 (F). This **understates HYSYS's cold
+    bias**: its coldest points are the missing ones. Engine -0.48 K (AAD 0.59).
+  - Gases A to K, isobutane: HYSYS +1.44 K (per gas +0.36 to +2.31); engine +1.97 K.
+  - Gas L: n-butane HYSYS -3.54 K (6 with a value), engine -4.06; isobutane HYSYS +2.91, engine +3.46; propane reading
+    HYSYS +0.75, engine +1.87. Report-only (D124).
+- **Owner's rulings on the ice-first points (2026-11-20, "yes give it this ruling"):**
+  1. They stay in D127's checks, judged against the measurements (liquid water at 0.56 to 2.17 C); HYSYS giving no
+     value does not remove a point.
+  2. HYSYS column: "Ice Forms First (no value)" (each point's `note`), left out of HYSYS's bias and AAD, with the count
+     and the understatement note above.
+  3. No engine - HYSYS gap there ("HYSYS ice-first"); no value, never 0 or a substitute (`hysys` null; no `gap[i]`).
+  4. No HYSYS re-run, no tuning.
+  5. The engine's T at those points must be above 0 C, or the owner is asked. **It is not at 4 of the 14:** F 765.32
+     kPa -0.97 C, G 758.42 -0.92, I 792.90 -0.95, J 882.53 -0.26 (the other 10 at 0.03 to 1.23 C).
+- **Owner's rulings on that (2026-11-21, "yes do the best"):**
+  1. All 4 stay judged. Each carries "engine puts hydrate below the ice point where the data have liquid water
+     (measured 0.56 C)". F, G and I fail D127's 1.0 K and are **known failures**. No engine change, no tuning, nothing
+     dropped.
+  2. Gas E's 2 checks report "no judged points": not a pass, listed beside the known failures.
+  3. **Open, not decided:** judged sets of 1 or 2 points make the 1.0 K test fragile; D127's lumping rule may need
+     review.
+- **D127's 22 checks, live** (moved from the D124 n-butane case to `V044-hysys-r16-natural-gases-a-to-k-n-butane.json`;
+  `dtj_aad[g]`, `dtj_bias[g]`, expected 0, 1.0 K, blocking). The judged set is computed in the target: each point
+  carries the isobutane composition (`altDry`, `altComponents`); judged when HYSYS gave no T (ruling 1) or
+  `|engine iC4 - engine nC4| <= |engine nC4 - HYSYS nC4|` (D123). Outputs `t_alt[i]`, `lump[i]`, `judged[i]`,
+  `n_judged[g]`.
+  - Judged / points, AAD, bias (K): A 7/9 0.55 +0.55; B 9/9 0.56 -0.56; C 2/8 0.35 -0.35; D 6/6 0.10 +0.00; E 0/4;
+    F 1/9 1.53 -1.53; G 1/7 1.48 -1.48; H 5/5 0.47 -0.47; I 2/4 1.22 -1.22; J 4/23 0.67 -0.67; K 1/6 0.44 -0.44.
+  - The judged sets of C, F, G, I, J and K are their ice-first points only.
+  - Pass: A, B, C, D, H, J, K. **Known failures:** F, G, I (both checks each). **No judged points:** E.
+- **Runner:** two check statuses (docs/VALIDATION.md section 3). `"known-failure"`: failing is the expected outcome,
+  not a blocking failure; passing is an error, so the ruling is reviewed. `"no-points"` (expected null): no value is
+  expected and is never a pass; a value is an error. Report: a summary column and a section "Known failures and
+  checks with no judged points". Test `known_failures_and_no_point_checks_are_expected_outcomes`.
+- **Determinism hash:** 3013a2066b73252b to dc16c678a608b247 (258 cases, 22436 numbers; +6 cases, +1631 numbers). New
+  cases only: every output of the 252 existing cases is unchanged (dump compared). Checks moved between cases are
+  not hashed.
+
 ## D140. M5-0: transport-properties design note; questions for the owner; the sources to supply (task M5-0; 2026-11-21; [Opus]; plan only, nothing ruled)
 
 **What was done.** THERMO-DESIGN section 12A (plan for M5-1 to M5-4), the section 13 line, an ARCHITECTURE 4.6

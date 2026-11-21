@@ -1,0 +1,592 @@
+{
+  "id": "V044",
+  "part": "R16, part 1, methane-propane",
+  "title": "Hydrate formation T of Deaton and Frost 1946 methane-propane (24 points) against the data and HYSYS (R16): [MSR88] with PR, rigorous; dt = engine - measured, dt_hysys = HYSYS - measured, gap = engine - HYSYS (K); report-only (D123, D136); HYSYS uses Ng-Robinson, the engine [MSR88]",
+  "milestone": 4,
+  "target": "flash.hydrate_t_data",
+  "input": {
+    "components": [
+      "Methane",
+      "Propane",
+      "Water"
+    ],
+    "points": [
+      {
+        "group": "propane 1.0 %",
+        "p": 1627160.0,
+        "t": 274.8167,
+        "dry": [
+          0.99,
+          0.01,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 274.74618336199995
+      },
+      {
+        "group": "propane 1.0 %",
+        "p": 2247690.0,
+        "t": 277.5944,
+        "dry": [
+          0.99,
+          0.01,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 277.49219838199997
+      },
+      {
+        "group": "propane 1.0 %",
+        "p": 2254590.0,
+        "t": 277.5944,
+        "dry": [
+          0.99,
+          0.01,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 277.51808892099996
+      },
+      {
+        "group": "propane 1.0 %",
+        "p": 3123330.0,
+        "t": 280.3722,
+        "dry": [
+          0.99,
+          0.01,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 280.237966177
+      },
+      {
+        "group": "propane 1.0 %",
+        "p": 4357490.0,
+        "t": 283.0389,
+        "dry": [
+          0.99,
+          0.01,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 282.91018497299996
+      },
+      {
+        "group": "propane 2.6 %",
+        "p": 1151420.0,
+        "t": 274.8167,
+        "dry": [
+          0.974,
+          0.026000000000000002,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 275.03647457299996
+      },
+      {
+        "group": "propane 2.6 %",
+        "p": 1592690.0,
+        "t": 277.5944,
+        "dry": [
+          0.974,
+          0.026000000000000002,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 277.741440244
+      },
+      {
+        "group": "propane 2.6 %",
+        "p": 2192530.0,
+        "t": 280.3722,
+        "dry": [
+          0.974,
+          0.026000000000000002,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 280.397699504
+      },
+      {
+        "group": "propane 2.6 %",
+        "p": 3013010.0,
+        "t": 283.15,
+        "dry": [
+          0.974,
+          0.026000000000000002,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 282.987914434
+      },
+      {
+        "group": "propane 4.8 %",
+        "p": 813580.0,
+        "t": 274.8167,
+        "dry": [
+          0.952,
+          0.048,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 274.401924179
+      },
+      {
+        "group": "propane 4.8 %",
+        "p": 1137630.0,
+        "t": 277.5944,
+        "dry": [
+          0.952,
+          0.048,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 277.12944455999997
+      },
+      {
+        "group": "propane 4.8 %",
+        "p": 1585790.0,
+        "t": 280.3722,
+        "dry": [
+          0.952,
+          0.048,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 279.861265443
+      },
+      {
+        "group": "propane 4.8 %",
+        "p": 2227010.0,
+        "t": 283.15,
+        "dry": [
+          0.952,
+          0.048,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 282.644713784
+      },
+      {
+        "group": "propane 11.7 %",
+        "p": 551580.0,
+        "t": 274.8167,
+        "dry": [
+          0.883,
+          0.11699999999999999,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 274.616241351
+      },
+      {
+        "group": "propane 11.7 %",
+        "p": 779110.0,
+        "t": 277.5944,
+        "dry": [
+          0.883,
+          0.11699999999999999,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 277.271221262
+      },
+      {
+        "group": "propane 11.7 %",
+        "p": 1110060.0,
+        "t": 280.3722,
+        "dry": [
+          0.883,
+          0.11699999999999999,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 280.06388928599995
+      },
+      {
+        "group": "propane 11.7 %",
+        "p": 1558220.0,
+        "t": 283.15,
+        "dry": [
+          0.883,
+          0.11699999999999999,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 282.77604191999995
+      },
+      {
+        "group": "propane 28.8 %",
+        "p": 365420.0,
+        "t": 274.8167,
+        "dry": [
+          0.712,
+          0.28800000000000003,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 274.715112498
+      },
+      {
+        "group": "propane 28.8 %",
+        "p": 537790.0,
+        "t": 277.5944,
+        "dry": [
+          0.712,
+          0.28800000000000003,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 277.395105007
+      },
+      {
+        "group": "propane 28.8 %",
+        "p": 799790.0,
+        "t": 280.3722,
+        "dry": [
+          0.712,
+          0.28800000000000003,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 280.26016979999997
+      },
+      {
+        "group": "propane 28.8 %",
+        "p": 1151420.0,
+        "t": 283.15,
+        "dry": [
+          0.712,
+          0.28800000000000003,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 282.968187549
+      },
+      {
+        "group": "propane 63.8 %",
+        "p": 272340.0,
+        "t": 274.8167,
+        "dry": [
+          0.362,
+          0.638,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 274.862926304
+      },
+      {
+        "group": "propane 63.8 %",
+        "p": 436440.0,
+        "t": 277.5944,
+        "dry": [
+          0.362,
+          0.638,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 277.612084038
+      },
+      {
+        "group": "propane 63.8 %",
+        "p": 686720.0,
+        "t": 280.3722,
+        "dry": [
+          0.362,
+          0.638,
+          0.0
+        ],
+        "waterHandling": "rigorous",
+        "hysys": 280.36085580699995
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "solved",
+      "expected": 24.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "a count: every point has a formation pressure"
+    },
+    {
+      "path": "residual_max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 9 (hydrate design, validation), D97, D98",
+      "tolReason": "THERMO-DESIGN 9: mu_w^beta = mu_w^H at every result, 1e-9 in RT"
+    },
+    {
+      "path": "structure[0]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-1.0-1627.16kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[1]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-1.0-2247.69kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[2]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-1.0-2254.59kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[3]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-1.0-3123.33kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[4]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-1.0-4357.49kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[5]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-2.6-1151.42kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[6]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-2.6-1592.69kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[7]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-2.6-2192.53kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[8]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-2.6-3013.01kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[9]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-4.8-813.58kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[10]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-4.8-1137.63kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[11]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-4.8-1585.79kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[12]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-4.8-2227.01kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[13]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-11.7-551.58kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[14]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-11.7-779.11kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[15]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-11.7-1110.06kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[16]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-11.7-1558.22kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[17]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-28.8-365.42kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[18]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-28.8-537.79kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[19]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-28.8-799.79kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[20]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-28.8-1151.42kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[21]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-63.8-272.34kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[22]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-63.8-436.44kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    },
+    {
+      "path": "structure[23]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "HYSYS V15, owner, R16 (validation/hysys/2026-11-20-R16, D136), R16-1-C3-63.8-686.72kPa",
+      "tolReason": "report-only (D25, D136): HYSYS reports Type II"
+    }
+  ]
+}
