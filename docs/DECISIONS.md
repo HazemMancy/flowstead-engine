@@ -4722,4 +4722,4 @@ name the IAPWS release and task: "dissolved components neglected", D141 Q5). Tes
 (defaults, every method not built); `crates/api/tests/transport.rs` (keys, defaults, named methods, unknown value);
 the benchmark key check now includes the new keys.
 
-**Hash.** See STATUS handoff.
+**Hash.** Unchanged, 3013a2066b73252b (252 cases); `tools/check-local.sh` passes.
