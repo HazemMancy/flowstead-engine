@@ -4470,6 +4470,47 @@ high for x_m 0.16-0.35; the constant that zeroes it (about -0.10) puts bubble P 
 - Tests: `water_placeholders_d130` (label, k, reasons), `water_below_standard_warned` (one liquid at 300 K, 1 bar;
   the warning; no D131 text).
 
+## D135. M4 close-out: every row M4-0 to M4-14 checked; deferred and open items listed; milestone 4 closed after R16 (task M4-close-out; owner's rulings 2026-11-21; built by [Sonnet], mechanical, finished on [Opus]; 2026-11-19 to 2026-11-21)
+
+Docs only. No engine code. Rows checked against their decision entries and the merged PRs (git log of `main`).
+
+| Row | Status | Decisions | PRs |
+|---|---|---|---|
+| M4-0 | done | D90 to D98 | #16 to #24 |
+| M4-1 | done | D100, D101 | #26 |
+| M4-2 | done | D103, D105 | #28, #30 |
+| M4-3 | done | D111, D112 | #37, #38 |
+| M4-4 | done; D127's checks live since R16 (D136), F, G, I known failures, E no judged points (rows 8, 9 of the list) | D122, D123, D124, D127, D128, D136 | #49, #50, #51, #53, #54, #67 |
+| M4-5 | done | D129 | #58 |
+| M4-6 | done (Regions 3, 5 not built, row 11) | D125 | #56 |
+| M4-7 | done (CPA list, placeholders, rows 1 to 4) | D130, D131 | #59, #60 |
+| M4-8 | done (one untested branch, row 13) | D133 | #61 |
+| M4-9 | done | D109 | #34, #36 |
+| M4-10 | done | D114, D115, D116 | #41, #42, #43 |
+| M4-11 | done | D113, D119 to D121 | #40, #46, #47, #48 |
+| M4-12 | done | D117, D118 | #44, #45 |
+| M4-13 | done; methanol stays refused (row 5) | D132 | #62 |
+| M4-14 | done; no allowed form passes (row 1) | D134 | #63, #64 |
+
+No row is open. "Done" for M4-4, M4-7 and M4-13 means the task's own scope is built and tested; what each leaves is in
+the deferred list (STATUS, "Milestone 4 deferred and open items", 13 rows), with what unblocks it and whether it
+belongs to a later milestone or a standalone task.
+
+**Corrections to STATUS (text only):** the M4-7 row said the D131 PR waited for the owner (merged, #60); the M4-5 row
+listed Spycher App. A as open (transcribed in D130); the stale "Open items" and "Next step" text is superseded; PR
+numbers added to each M4 row.
+
+**Owner's rulings (2026-11-21):**
+1. "Finish R16 first": milestone 4 closes after R16, the other items stay deferred.
+2. R16 merged (D136, PR #67). Relayed by the main session: "make sure all, in R16 and M4 close out, is merged an
+   pushed perfectly without any conflicts". The R16 item leaves the list; D136's known failures (F, G, I), gas E's
+   checks with no judged points and the fragile judged sets join it.
+
+**Milestone 4 closed** (2026-11-21) with the 13 deferred and open items in STATUS. Next: milestone 5 (D110 order:
+M5, M5A, M6), owned by the M5 coordinator.
+
+**Determinism hash:** unchanged, dc16c678a608b247 (docs only; D136's hash).
+
 ## D136. R16 ingested: HYSYS against Deaton and Frost beside the engine; D127's checks live; F, G, I known failures, E no judged points (owner's rulings 2026-11-20 and 2026-11-21, relayed by the main session; built by [Opus])
 
 - **Received:** `validation/hysys/2026-11-20-R16/` (README, SHA-256): HYSYS V15, PR, Hydrate Formation Utility with

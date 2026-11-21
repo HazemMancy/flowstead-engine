@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **Milestone 4 closed (2026-11-21; D135; owner's rulings: R16 first, then closed; docs only):** all 15 rows M4-0 to
+  M4-14 checked against their decisions and merged PRs: all done. 13 deferred or open items are listed under Milestone
+  4 (D136's known failures included). Hash unchanged (dc16c678a608b247).
 - **R16 ingested (2026-11-21, [Opus]; D136; owner's rulings via the main session):** HYSYS (Ng & Robinson) against
   Deaton and Frost beside the engine, report-only (`V044-hysys-r16-*`). HYSYS minus measured: methane-propane -0.16 K;
   gases A to K n-butane -2.12 K on 76 of 90 points (14 "Ice Forms First", no value; the bias is understated); isobutane
@@ -472,6 +475,9 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-11-21): M4 close-out** (D135), docs only: STATUS (PR cites, deferred list, M4 closed, Next step), D135.
+  Milestone 4 closed. Next: milestone 5 (M5 coordinator).
+
 - **Done (2026-11-21): M5-0** (D140), branch `claude/m5-0-transport-design-9777b1`. Docs only; hash unchanged
   (3013a2066b73252b).
   - THERMO-DESIGN 12A (plan), section 13 line, ARCHITECTURE 4.6 cross-reference, VALIDATION V052 to V061 (planned,
@@ -585,11 +591,9 @@ Update it at the end of every session.
 
 ## Next step
 
-**[Opus]** the owner's next order. M3-9 is done except published methane / n-butane data (needs a paper); M3-10
-is done (D85), M3-8 too (D87): milestone 3 is complete once CI shows the same hash on all five targets; M3-11 only
-if profiling asks. Next: milestone 4 starts with M4-0 ([Fable] design session).
-Waiting for the owner: Herrig Table D.1 p. 247 (MEA Cp range and the c0 reading, D86), R12 (above). Later: the Pedersen C7+ correlations in
-the characterization with the plus-fraction split (Eqs. 5.10 to 5.12) and Table 5.4.
+**Milestone 5**, owned by the M5 coordinator: see the Milestone 5 table and the M5-0 handoff (D140, D141; next
+M5-0b). Order (D110): M5, then M5A, then M6. Milestone 4 is closed (D135). Standalone, outside that order: the
+glycol data task (item 3 of the M4 deferred list) and the review of D127's lumping rule (item 10).
 
 ## Data quality tasks (D37)
 
@@ -650,23 +654,48 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 
 ## Milestone 4: three phases, water, hydrates, IAPWS-IF97
 
+**Closed 2026-11-21** (D135; owner's rulings: R16 first, then closed). Every row M4-0 to M4-14 done and merged; the
+deferred and open items are listed below the table. Hash dc16c678a608b247 (D136).
+
 | Task | Tag | What |
 |---|---|---|
-| M4-0 | [Fable], run on [Opus] (owner) | **Done 2026-11-16, approved (D90 to D98).** Design session: extend THERMO-DESIGN section 9 to full detail (multiphase Rachford-Rice, phase addition and removal, water k_ij strategy, water dew point, hydrate model with constants and tests); add validation cases V031+ (water content of sweet and sour gas, three-phase flashes, hydrate temperatures) |
-| M4-1 | [Fable], run on [Opus] (owner) | **Done 2026-11-16 (D100, D101); V030 passes.** Multiphase stability and three-phase flash |
-| M4-2 | [Fable], run on [Opus] (owner) | **Done 2026-11-18 (D103).** Free-water mode; equality with the rigorous result in the zero-solubility limit |
-| M4-9 | [Opus] | Done (D109). Pre-existing two-phase failures: UV in cyclohexane / benzene 0.183 / 0.817 from 539.0 K, 19.94 MPa (vapour-fraction route at 308 K, near-azeotropic); PT flash Newton not converging on water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa |
+| M4-0 | [Fable], run on [Opus] (owner) | **Done 2026-11-16, approved (D90 to D98; PRs #16 to #24).** Design session: extend THERMO-DESIGN section 9 to full detail (multiphase Rachford-Rice, phase addition and removal, water k_ij strategy, water dew point, hydrate model with constants and tests); add validation cases V031+ (water content of sweet and sour gas, three-phase flashes, hydrate temperatures) |
+| M4-1 | [Fable], run on [Opus] (owner) | **Done 2026-11-16 (D100, D101; PR #26); V030 passes.** Multiphase stability and three-phase flash |
+| M4-2 | [Fable], run on [Opus] (owner) | **Done 2026-11-18 (D103, D105; PRs #28, #30).** Free-water mode; equality with the rigorous result in the zero-solubility limit |
+| M4-9 | [Opus] | Done (D109; PRs #34, #36). Pre-existing two-phase failures: UV in cyclohexane / benzene 0.183 / 0.817 from 539.0 K, 19.94 MPa (vapour-fraction route at 308 K, near-azeotropic); PT flash Newton not converging on water / methane / n-eicosane 0.2 / 0.5 / 0.3 at 280 K, 8 MPa |
 | M4-3 | [Opus] | **Done 2026-11-18 (D111, merged #37; rulings D112, merged #38; hash 04ddacffe9c0ec8e).** Water dew point; three-phase envelope checks on two-phase envelope points |
-| M4-11 | [Opus] | **Done 2026-11-18 (D113; hash unchanged). Default content basis wet gas, decided by R15 (D119).** Water dew point and water content in the API / flowsheet contract (owner's ruling D112) |
-| M4-12 | [Opus] | **Done (D117).** Free-water PT flash convergence: dominant-eigenvalue extrapolation and a Newton finish in `free_water.rs`; the sweep's excused states are required passes; regression methane 1 % water, 290 K, 192585.41 Pa |
-| M4-10 | [Opus] | **Done 2026-11-18 (D114; hash unchanged (04ddacffe9c0ec8e)).** Free water for PH / PS / VF flashes and valve outlets: an outer loop on `flash_pt_water` |
-| M4-4 | [Opus] | **Done 2026-11-18 (D122; hash 48029d36a4fa84bc, V044 only).** Hydrate formation (sI, sII), [MSR88]; V044 passes; sH list and wording provisional; inhibitors refused until M4-7 |
-| M4-5 | [Opus] | **Done 2026-11-19 (D129; [Sonnet], hash unchanged).** Data entry: water-pair data, inhibited hydrate points, Qian water row, with sources; open: Chouireb SI, propylene glycol / water, Spycher App. A |
-| M4-6 | [Opus] | **Done (D125, 2026-11-18).** IAPWS-IF97 property package: Regions 1, 2 and 4, tested against the verification tables of IAPWS R7-97(2012) (V050); benchmark 02 solves. Regions 3 and 5 not built (refused) |
-| M4-7 | [Opus] | **Done 2026-11-19 (D130, merged 4ae8867; D131 follow-up, hash 346a47a0f5e3e95c, PR waits for the owner).** Water-pair k_ij fitted by the engine and tested out-of-sample. 16 adopted (D130); below the standard (D131): CO2, n-decane, m-xylene (2x factor), ethanol, MEA, MDEA (CPA list, warned). Placeholders: n-pentane, n-octane and the pairs without data; sulfolane 0 (D88 warning). Open: Chouireb SI, PG / water, glycol constants, CPA |
-| M4-8 | [Opus] | **Done 2026-11-19 (D133; docs-only, hash unchanged).** Phase labels by the phase identification parameter, L2 (D91), for one, two and three phases: at most one vapour; liquid1 / liquid2 / liquid3 by D91, D101, D108; properties of the new label (D99). Every part built or superseded; tests in D133. Open (not blocking): the two-vapour-like demotion branch has no test, no state is known that reaches it |
-| M4-13 | [Opus] | **Done 2026-11-19 (D132; hash 3013a2066b73252b, V051 only).** Hydrate formation with methanol: the methanol mass fraction of the free-water phase as input, the EOS solution's ln a_w, the liquid-solution reference below 0 C. V051 (Ng and Robinson 1985) fails 7 of 12 groups (up to +3.2 K at 20 wt %; the D130 k_ij's water activity), so methanol stays refused and V051 is report-only. Other inhibitors and salts refused with named reasons |
-| M4-14 | [Opus] | **Done 2026-11-19 (D134): no allowed form passes; methanol / water on the CPA list; methanol stays refused; hash unchanged.** Methanol / water k_ij refit with the water activity coefficient (Kurihara 1995 gamma2, in the data) in the objective; bubble P must stay within the D130 standard out-of-sample; if one k_ij cannot do both, the pair goes on the CPA list. Then rerun V051 and, if it passes D132's tolerance, lift the methanol refusal (owner's ruling D132 R2-Q1) |
+| M4-11 | [Opus] | **Done 2026-11-18 (D113; PR #40; hash unchanged). Default content basis wet gas, decided by R15 (D119).** Water dew point and water content in the API / flowsheet contract (owner's ruling D112) |
+| M4-12 | [Opus] | **Done (D117, D118; PRs #44, #45).** Free-water PT flash convergence: dominant-eigenvalue extrapolation and a Newton finish in `free_water.rs`; the sweep's excused states are required passes; regression methane 1 % water, 290 K, 192585.41 Pa |
+| M4-10 | [Opus] | **Done 2026-11-18 (D114; PR #41; D115, D116: #42, #43; hash unchanged (04ddacffe9c0ec8e)).** Free water for PH / PS / VF flashes and valve outlets: an outer loop on `flash_pt_water` |
+| M4-4 | [Opus] | **Done 2026-11-18 (D122; PR #49; D123, D124, D127, D128: #50, #51, #53, #54; R16 D136: #67).** Hydrate formation (sI, sII), [MSR88]; V044 passes; sH list final (D128); wording provisional; inhibitors: M4-13. D127's 22 checks live (D136): F, G, I known failures, E no judged points |
+| M4-5 | [Opus] | **Done 2026-11-19 (D129; PR #58; [Sonnet], hash unchanged).** Data entry: water-pair data, inhibited hydrate points, Qian water row, with sources. Spycher App. A transcribed in D130. Not in the data: Chouireb 2018 SI (now in hand, not transcribed), propylene glycol / water (no source) |
+| M4-6 | [Opus] | **Done (D125, 2026-11-18; PR #56).** IAPWS-IF97 property package: Regions 1, 2 and 4, tested against the verification tables of IAPWS R7-97(2012) (V050); benchmark 02 solves. Regions 3 and 5 not built (refused) |
+| M4-7 | [Opus] | **Done 2026-11-19 (D130, PR #59, merged 4ae8867; D131, PR #60, merged 6f38496; hash 346a47a0f5e3e95c).** Water-pair k_ij fitted by the engine and tested out-of-sample. 16 adopted (D130); below the standard (D131): CO2, n-decane, m-xylene (2x factor), ethanol, MEA, MDEA (CPA list, warned). Placeholders: n-pentane, n-octane and the pairs without data; sulfolane 0 (D88 warning). Open items: see the M4 deferred list below |
+| M4-8 | [Opus] | **Done 2026-11-19 (D133; PR #61; docs-only, hash unchanged).** Phase labels by the phase identification parameter, L2 (D91), for one, two and three phases: at most one vapour; liquid1 / liquid2 / liquid3 by D91, D101, D108; properties of the new label (D99). Every part built or superseded; tests in D133. Open (not blocking): the two-vapour-like demotion branch has no test, no state is known that reaches it |
+| M4-13 | [Opus] | **Done 2026-11-19 (D132; PR #62; hash 3013a2066b73252b, V051 only).** Hydrate formation with methanol: the methanol mass fraction of the free-water phase as input, the EOS solution's ln a_w, the liquid-solution reference below 0 C. V051 (Ng and Robinson 1985) fails 7 of 12 groups (up to +3.2 K at 20 wt %; the D130 k_ij's water activity), so methanol stays refused and V051 is report-only. Other inhibitors and salts refused with named reasons |
+| M4-14 | [Opus] | **Done 2026-11-19 (D134; PRs #63, #64): no allowed form passes; methanol / water on the CPA list; methanol stays refused; hash unchanged.** Methanol / water k_ij refit with the water activity coefficient (Kurihara 1995 gamma2, in the data) in the objective; bubble P must stay within the D130 standard out-of-sample; if one k_ij cannot do both, the pair goes on the CPA list. Then rerun V051 and, if it passes D132's tolerance, lift the methanol refusal (owner's ruling D132 R2-Q1) |
+
+### Milestone 4 deferred and open items (D135; milestone 4 closed 2026-11-21 with these)
+
+Every M4 row (M4-0 to M4-14) is built and merged. What follows is not built, not final, or a recorded failure.
+
+| # | Item | Why | What unblocks it | Where it goes |
+|---|---|---|---|---|
+| 1 | **CPA list** (D134): CO2, ethanol, MEA, MDEA, sulfolane, n-octane, n-decane, m-xylene, methanol (water activity). Shipped: CO2 k(T), n-decane 0.4604, m-xylene k(T), ethanol, MEA, MDEA, methanol -0.0729, each labelled and warned (D131, D134); sulfolane 0 (D88 warning); n-octane 0.5 | One van der Waals k_ij does not pass the out-of-sample test (D130) or the water activity (methanol, D132, D134) | An association model (CPA) or an activity model; no k_ij form allowed in D130 passes | Later milestone (milestone 8, CPA) |
+| 2 | **Pairs at the 0.5 placeholder** with the D88-family warning: n-pentane (misses the trend band by 0.0007; D131 kept 0.5), n-octane (fit failed), isobutane, the alkenes, acetylene and the other hydrocarbons without data ("no accepted water-side data"); ammonia has no water-pair k_ij | No accepted measured water-side data, or the fit failed the standard | New measured data per pair (DQ-5 open sources) and a rerun of the D130 fit | Standalone data task |
+| 3 | **MEG / DEG / TEG constants** (and DEA's) missing from the database | No Tc, Pc, omega, Cp in the repository. The Chouireb 2018 SI (`D:\flowstead\support\papers\chouireb2018_si.pdf`) is now in hand | Transcribe the SI; enter the constants (graded); then the water-pair fit (MEG, DEG have data in the SI; TEG has Herskowitz as a test only) and lift the refusal | Standalone data task (the glycol data task) |
+| 4 | **Propylene glycol / water** | No water-pair source; PG's Pc is 23 % off (D76); the D88 split warning stays | A published data source for the pair | Standalone; needs a paper |
+| 5 | **Methanol hydrates refused; V051 report-only** (D132, D134). Methanol / hydrocarbon k_ij 0 (no source) | 7 of 12 groups miss 1.0 K (up to +3.2 K at 20 wt %); the cause is the water activity, and no allowed k_ij form fixes it | Row 1 (a model that gets the water activity), or the owner accepts a warned result; a methanol / hydrocarbon k_ij source | Later milestone (with row 1) |
+| 6 | **Undersaturated-gas hydrate point** (D122, D132) | Hydrates assume the dry gas saturated with water and free water present; the feed-based reading is not built | The owner's design ruling, then a task | Standalone, before hydrates enter the contract |
+| 7 | **Hydrate wording provisional** (refusal and notes, D122, D132 Q4); hydrates are not in the contract. The sH former list is final since D128 | The wording is final only when hydrates enter the flowsheet contract | Wiring hydrates into `api::contract` | Milestone 6 (M6-1, contract types) or a standalone task, owner's choice |
+| 8 | **D136 known failures** (owner's ruling 2026-11-21): D127's 1.0 K per-gas checks fail for Deaton and Frost gases F (bias -1.53 K), G (-1.48 K) and I (-1.22 K), n-butane. Each fails on a sub-zero engine hydrate T at a HYSYS "Ice Forms First" point (F 765.32, G 758.42, I 792.90 kPa; measured 0.56 C). No engine change | Runner status `known-failure`: not blocking; a pass is an error, so the ruling is reviewed | A model change that moves those points (none planned), or the owner's review of the ruling | Recorded; reviewed with row 10 |
+| 9 | **D136 no judged points:** gas E's 2 D127 checks (`dtj_aad[E]`, `dtj_bias[E]`) have no judged points: the lumping rule leaves none (iC4 - nC4 2.1 to 2.2 K > gap 1.5 to 2.0 K). Not a pass | Runner status `no-points` | A review of D127's lumping rule (row 10) | Recorded; with row 10 |
+| 10 | **D136 open:** judged sets of 1 or 2 points (C, F, G, I, K; J 4) make D127's 1.0 K test fragile; D127's lumping rule may need review | Few points decide each per-gas check | The owner's review of the lumping rule and tolerance | Standalone (owner's ruling) |
+| 11 | **IAPWS-IF97 Regions 3 and 5 not built** (D125); states there are refused naming the region | Not needed by the M4 range | A use case (steam above 623.15 K at high P, or above 100 MPa) | Standalone, or milestone 8 (IAPWS package) |
+| 12 | **Salts not modelled**; refused with a named reason (D132 Q4) | No electrolyte model | An electrolyte or salt-inhibition model | Not planned; milestone 8 or later |
+| 13 | M4-8's two-vapour-like demotion branch has no test (D133) | No state reaches it | The owner asks for a constructed test | Standalone, low priority |
+
+The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are superseded by this list.
 
 ## Milestone 5: transport properties
 
