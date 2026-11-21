@@ -480,7 +480,7 @@ Update it at the end of every session.
 - **Done (2026-11-21): M5-0b** (D142), branch `claude/m5-0b-transport-scaffold-935076`.
   - `fs-transport` enums, `TransportConfig`, dispatch (all `NotBuilt`); `Compound.chung_kappa`, `.parachor` (no values);
     `transport` flowsheet object and per-phase `viscosity`, `thermalConductivity`, `surfaceTension` reasons in `fs-api`;
-    overall viscosity now `singlePhaseProperty`. No method code. Hash unchanged (3013a2066b73252b).
+    overall viscosity now `singlePhaseProperty`. No method code. Hash unchanged (dc16c678a608b247, main 643055e).
   - Next: M5-1, M5-2, M5-4 in parallel (separate files, 12A.9; replace the `NotBuilt` arms in `crates/transport/src/lib.rs`
     and in `transport_reasons` of `crates/api/src/lib.rs` as each lands); M5-3 after M5-1.
 
