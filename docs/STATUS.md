@@ -477,6 +477,12 @@ Update it at the end of every session.
 
 - **Done (2026-11-21): M4 close-out** (D135), docs only: STATUS (PR cites, deferred list, M4 closed, Next step), D135.
   Milestone 4 closed. Next: milestone 5 (M5 coordinator).
+- **Done (2026-11-21): M5-0b** (D142), branch `claude/m5-0b-transport-scaffold-935076`.
+  - `fs-transport` enums, `TransportConfig`, dispatch (all `NotBuilt`); `Compound.chung_kappa`, `.parachor` (no values);
+    `transport` flowsheet object and per-phase `viscosity`, `thermalConductivity`, `surfaceTension` reasons in `fs-api`;
+    overall viscosity now `singlePhaseProperty`. No method code. Hash unchanged (dc16c678a608b247, main 643055e).
+  - Next: M5-1, M5-2, M5-4 in parallel (separate files, 12A.9; replace the `NotBuilt` arms in `crates/transport/src/lib.rs`
+    and in `transport_reasons` of `crates/api/src/lib.rs` as each lands); M5-3 after M5-1.
 
 - **Done (2026-11-21): M5-0** (D140), branch `claude/m5-0-transport-design-9777b1`. Docs only; hash unchanged
   (3013a2066b73252b).
@@ -702,7 +708,7 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | Task | Tag | What |
 |---|---|---|
 | M5-0 | [Opus] | **Done 2026-11-21 (D140; docs only, hash unchanged).** Design note THERMO-DESIGN 12A: methods, inputs, component data, tests, water handling, `TransportConfig` sketch, parallelism; planned cases V052 to V061. Equations "source needed" (no M5 source in hand). 13 owner questions and the source list in D140; **ruled 2026-11-21, all (a) (D141)** |
-| M5-0b | [Sonnet] | Mechanical, first (D141 Q11): `TransportConfig`, `TransportData` fields (`chung_kappa`, `parachor`), dispatch in `fs-transport`, API wiring of `viscosity`, `thermalConductivity`, `surfaceTension` and the method-selection object (D141 Q1); no method code |
+| M5-0b | [Sonnet] | **Done 2026-11-21 (D142).** Mechanical, first (D141 Q11): `TransportConfig`, `TransportData` fields (`chung_kappa`, `parachor`), dispatch in `fs-transport`, API wiring of `viscosity`, `thermalConductivity`, `surfaceTension` and the method-selection object (D141 Q1); no method code |
 | M5-1 | [Opus] | Gas viscosity: Chung (default); Lee-Gonzalez-Eakin (option, D141). After M5-0b, in parallel with M5-2 and M5-4; sources 1 to 3 (D140) |
 | M5-2 | [Opus] | Liquid viscosity: Pedersen corresponding states (default); Lohrenz-Bray-Clark (option, D141). After M5-0b, in parallel with M5-1 and M5-4; sources 4 to 11 (D140) |
 | M5-3 | [Opus] | Thermal conductivity: Chung; water by IAPWS 2011. After M5-1 (shared Chung core); sources 1, 2, 17 (D140) |

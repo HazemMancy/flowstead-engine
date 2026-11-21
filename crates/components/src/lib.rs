@@ -200,6 +200,10 @@ pub struct Compound {
     pub costald_omega: Option<Sourced<f64>>,
     /// Rackett compressibility Z_RA (Hankinson and Thomson 1979, Table 6).
     pub z_ra: Option<Sourced<f64>>,
+    /// Chung association factor kappa (D141 Q9; Chung et al. 1988 table). No values yet (task M5-1).
+    pub chung_kappa: Option<Sourced<f64>>,
+    /// Parachor (Quayle 1953; D141 Q9). No values yet (task M5-4).
+    pub parachor: Option<Sourced<f64>>,
     pub cp_ig: Option<Sourced<CpIdealGas>>,
     /// True when the heat capacity must not be used outside its range: Cp, H and S are refused there instead of
     /// extrapolated with a note (owner's ruling on a provisional range, D86).

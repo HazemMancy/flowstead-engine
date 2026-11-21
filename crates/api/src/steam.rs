@@ -11,7 +11,7 @@
 //! - Feeds by (p, h) or (p, s) and valve outlets: the backward equation, then Newton on the basic equation.
 //! - The liquid is `liquid2` (D106), the vapour `vapour`; options that do not apply are ignored with one warning.
 
-use super::{ENGINE_VERSION, NO_FLOW, NO_VISCOSITY, invalid, message, not_solved, object_error, put_prop, reason};
+use super::{ENGINE_VERSION, NO_FLOW, invalid, message, not_solved, object_error, put_prop, reason};
 use crate::contract::{
     Flowsheet, MessageLevel, ObjectResult, ObjectStatus, PhaseResult, ReasonCode, SimObject, SolveResult, SolveStatus,
     SolverMessage,
@@ -398,8 +398,7 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
         },
     };
     put_prop(&mut op.properties, &mut op.reasons, "compressibilityFactor", &z);
-    op.reasons
-        .insert("viscosity".into(), reason(ReasonCode::NotImplemented, NO_VISCOSITY));
+    crate::transport_reasons(&mut op.reasons, &Default::default(), crate::TransportPhase::Overall);
     phases.insert("overall".to_string(), op);
     for (p, vapour, fraction) in present {
         let mut pr = PhaseResult {
@@ -419,8 +418,15 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
             "compressibilityFactor",
             &z_of(p, vapour),
         );
-        pr.reasons
-            .insert("viscosity".into(), reason(ReasonCode::NotImplemented, NO_VISCOSITY));
+        crate::transport_reasons(
+            &mut pr.reasons,
+            &Default::default(),
+            if vapour {
+                crate::TransportPhase::Vapour
+            } else {
+                crate::TransportPhase::Aqueous
+            },
+        );
         // D106: the aqueous liquid is always liquid2.
         phases.insert(if vapour { "vapour" } else { "liquid2" }.to_string(), pr);
     }

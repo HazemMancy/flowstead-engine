@@ -153,6 +153,7 @@ dependencies = [
  "fs-flash",
  "fs-solver",
  "fs-thermo",
+ "fs-transport",
  "serde",
  "serde_json",
 ]

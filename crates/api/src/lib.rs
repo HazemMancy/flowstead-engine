@@ -131,6 +131,8 @@ struct Model {
     water_dew: bool,
     /// `waterContentBasis` (D113); the default, wet gas, is decided by HYSYS R15 (D119).
     content_basis: fs_flash::ContentBasis,
+    /// `transport` (D142): the transport-property methods.
+    transport: fs_transport::TransportConfig,
 }
 
 /// The reason text of the free-water aqueous phase's dissolved gas (owner's ruling, D105).
@@ -256,6 +258,7 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         Some("dry_gas") => fs_flash::ContentBasis::DryGas,
         Some(o) => return Err(format!("water content basis '{o}' is not available (wet_gas, dry_gas)")),
     };
+    let transport = transport_config(fs.transport.as_ref())?;
     let water_dew = fs.water_dew.unwrap_or(false);
     if water_dew {
         info.push(format!(
@@ -274,6 +277,7 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         water,
         water_dew,
         content_basis,
+        transport,
     })
 }
 
@@ -738,7 +742,121 @@ fn put_prop(props: &mut BTreeMap<String, f64>, reasons: &mut BTreeMap<String, Re
 }
 
 const NO_FLOW: &str = "the stream has no molarFlow or massFlow specification";
-const NO_VISCOSITY: &str = "transport properties arrive with milestone 5";
+
+/// The `transport` object to the engine's method selection (D142). An unknown value is an error naming the choices.
+fn transport_config(sel: Option<&contract::TransportSelection>) -> Result<fs_transport::TransportConfig, String> {
+    use fs_transport::{Conductivity, LiquidViscosity, SurfaceTension, VapourViscosity};
+    let mut cfg = fs_transport::TransportConfig::default();
+    let Some(s) = sel else { return Ok(cfg) };
+    match s.vapour_viscosity.as_deref() {
+        None | Some("chung") => cfg.vapour_viscosity = VapourViscosity::Chung,
+        Some("leeGonzalezEakin") => cfg.vapour_viscosity = VapourViscosity::LeeGonzalezEakin,
+        Some(o) => {
+            return Err(format!(
+                "transport vapourViscosity '{o}' is not available (chung, leeGonzalezEakin)"
+            ));
+        }
+    }
+    match s.liquid_viscosity.as_deref() {
+        None | Some("pedersenCs") => cfg.liquid_viscosity = LiquidViscosity::PedersenCs,
+        Some("lbc") => cfg.liquid_viscosity = LiquidViscosity::Lbc,
+        Some(o) => {
+            return Err(format!(
+                "transport liquidViscosity '{o}' is not available (pedersenCs, lbc)"
+            ));
+        }
+    }
+    match s.thermal_conductivity.as_deref() {
+        None | Some("chung") => cfg.thermal_conductivity = Conductivity::Chung,
+        Some(o) => return Err(format!("transport thermalConductivity '{o}' is not available (chung)")),
+    }
+    match s.surface_tension.as_deref() {
+        None | Some("macleodSugden") => cfg.surface_tension = SurfaceTension::MacleodSugden,
+        Some(o) => {
+            return Err(format!(
+                "transport surfaceTension '{o}' is not available (macleodSugden)"
+            ));
+        }
+    }
+    Ok(cfg)
+}
+
+/// Which phase of a stream a transport property is asked of.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TransportPhase {
+    Overall,
+    Vapour,
+    Liquid,
+    /// The aqueous liquid (liquid2): pure-water IAPWS value, dissolved components neglected (D141 Q5).
+    Aqueous,
+}
+
+const SINGLE_PHASE: &str = "a single-phase property; ask the phase, not the overall stream";
+
+/// `viscosity`, `thermalConductivity` and `surfaceTension` of one phase (D141 Q1, Q13; D142). No transport method is
+/// built yet, so each key carries a reason: `NotImplemented` naming the method and the task, or `SinglePhaseProperty`
+/// for the overall stream (all three) and for the surface tension of a vapour.
+pub(crate) fn transport_reasons(
+    reasons: &mut BTreeMap<String, Reason>,
+    cfg: &fs_transport::TransportConfig,
+    ph: TransportPhase,
+) {
+    use fs_transport::PhaseKind;
+    // A computed value is not wired to the contract until a method is built (M5-1 to M5-4 replace this).
+    let not_built = |r: Result<f64, fs_transport::NotBuilt>| match r {
+        Err(nb) => reason(ReasonCode::NotImplemented, &nb.text()),
+        Ok(_) => reason(
+            ReasonCode::NotImplemented,
+            "transport value computed but not yet reported",
+        ),
+    };
+    let water = |what: &str, release: &str, task: &str| {
+        reason(
+            ReasonCode::NotImplemented,
+            &format!(
+                "aqueous {what} (IAPWS {release}, dissolved components neglected): not built; arrives with task {task}"
+            ),
+        )
+    };
+    match ph {
+        TransportPhase::Overall => {
+            for k in ["viscosity", "thermalConductivity", "surfaceTension"] {
+                reasons.insert(k.into(), reason(ReasonCode::SinglePhaseProperty, SINGLE_PHASE));
+            }
+        }
+        TransportPhase::Vapour | TransportPhase::Liquid => {
+            let kind = if ph == TransportPhase::Vapour {
+                PhaseKind::Vapour
+            } else {
+                PhaseKind::Liquid
+            };
+            reasons.insert("viscosity".into(), not_built(fs_transport::viscosity(cfg, kind)));
+            reasons.insert(
+                "thermalConductivity".into(),
+                not_built(fs_transport::thermal_conductivity(cfg, kind)),
+            );
+            reasons.insert(
+                "surfaceTension".into(),
+                if kind == PhaseKind::Vapour {
+                    reason(
+                        ReasonCode::SinglePhaseProperty,
+                        "surface tension is reported for a liquid phase against the vapour",
+                    )
+                } else {
+                    not_built(fs_transport::surface_tension(cfg))
+                },
+            );
+        }
+        TransportPhase::Aqueous => {
+            reasons.insert("viscosity".into(), water("viscosity", "R12-08", "M5-4"));
+            reasons.insert(
+                "thermalConductivity".into(),
+                water("thermal conductivity", "R15-11", "M5-3"),
+            );
+            reasons.insert("surfaceTension".into(), water("surface tension", "R1-76(2014)", "M5-4"));
+        }
+    }
+}
 
 /// Map stream properties to the contract's keys, SI: K, Pa, mol/s, kg/s, m3/s, J/kg, J/(kg K), kg/m3, kg/kmol.
 /// `missing`: why the energy values are not calculated (D81 ruling B); they are then left out of the numbers and
@@ -832,8 +950,7 @@ fn stream_result(
     op.properties.insert("molecularWeight".into(), mw * 1e3);
     flows(&mut op.properties, &mut op.reasons, flow, mw, o.molar_volume);
     put_prop(&mut op.properties, &mut op.reasons, "compressibilityFactor", &o.z);
-    op.reasons
-        .insert("viscosity".into(), reason(ReasonCode::NotImplemented, NO_VISCOSITY));
+    transport_reasons(&mut op.reasons, &model.transport, TransportPhase::Overall);
     phases.insert("overall".to_string(), op);
     // D91 as amended by D106 (owner's ruling): an aqueous phase is always liquid2, in both modes: the free-water
     // phase always; otherwise the liquid of most water when its water mole fraction is above 0.5. With two liquids
@@ -907,8 +1024,15 @@ fn stream_result(
             q.molar_volume,
         );
         put_prop(&mut pr.properties, &mut pr.reasons, "compressibilityFactor", &q.z);
-        pr.reasons
-            .insert("viscosity".into(), reason(ReasonCode::NotImplemented, NO_VISCOSITY));
+        transport_reasons(
+            &mut pr.reasons,
+            &model.transport,
+            match key.as_str() {
+                "vapour" => TransportPhase::Vapour,
+                "liquid2" => TransportPhase::Aqueous,
+                _ => TransportPhase::Liquid,
+            },
+        );
         phases.insert(key, pr);
     }
     ObjectResult {

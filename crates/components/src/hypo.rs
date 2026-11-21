@@ -622,6 +622,8 @@ pub fn characterise(
         costald_vstar: None,
         costald_omega: None,
         z_ra: None,
+        chung_kappa: None,
+        parachor: None,
         cp_ig: kesler_lee_cp(mw, kw, omega).map(|cp| Sourced {
             value: cp,
             source: KL76_CP,
