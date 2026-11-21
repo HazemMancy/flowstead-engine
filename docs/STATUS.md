@@ -464,6 +464,15 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-11-21): M5-0** (D140), branch `claude/m5-0-transport-design-9777b1`. Docs only; hash unchanged
+  (3013a2066b73252b).
+  - THERMO-DESIGN 12A (plan), section 13 line, ARCHITECTURE 4.6 cross-reference, VALIDATION V052 to V061 (planned,
+    not active).
+  - Open: D140 Q1 to Q13 (contract keys, defaults, density input, aqueous phases, IAPWS density, reference data,
+    tolerances, missing data, ranges, scaffolding, Ely-Hanley, overall values); the 21 sources in D140.
+  - Next: the owner's rulings (D141) and the sources; then the scaffolding step (Q11), then M5-1, M5-2, M5-4 in
+    parallel and M5-3 after M5-1.
+
 - **Done (2026-11-19): M4-14** (D134), branch `claude/m4-14-methanol-refit-9e2d19`, PR #63.
   - `validation/literature/water-pairs/fit_methanol_gamma_w.py`, `d134_results.json`.
   - Text only: `kij.rs` `D134`, `WaterCpaListed`, `water_cpa_listed_reason`; `stream.rs` methanol warning; tests
@@ -655,11 +664,11 @@ open, only if profiling asks. Open item kept: M3-9's published methane / n-butan
 
 | Task | Tag | What |
 |---|---|---|
-| M5-0 | [Opus] | Short design note: equations and mixing rules for each method, validity ranges, validation cases |
-| M5-1 | [Opus] | Gas viscosity: Chung; Lee-Gonzalez-Eakin |
-| M5-2 | [Opus] | Liquid viscosity: Lohrenz-Bray-Clark; Pedersen corresponding states |
-| M5-3 | [Opus] | Thermal conductivity: Chung; water by IAPWS |
-| M5-4 | [Opus] | Surface tension: Macleod-Sugden / Weinaug-Katz; water by IAPWS |
+| M5-0 | [Opus] | **Done 2026-11-21 (D140; docs only, hash unchanged).** Design note THERMO-DESIGN 12A: methods, inputs, component data, tests, water handling, `TransportConfig` sketch, parallelism; planned cases V052 to V061. Equations "source needed" (no M5 source in hand). 13 owner questions and the source list in D140; rulings go in D141 |
+| M5-1 | [Opus] | Gas viscosity: Chung; Lee-Gonzalez-Eakin. Waits for D141 and sources 1 to 3 (D140); can run beside M5-2 and M5-4 after the scaffolding (D140 Q11) |
+| M5-2 | [Opus] | Liquid viscosity: Lohrenz-Bray-Clark; Pedersen corresponding states. Waits for D141 and sources 4 to 11 (D140) |
+| M5-3 | [Opus] | Thermal conductivity: Chung; water by IAPWS 2011. After M5-1 (shared Chung core); sources 1, 2, 17 (D140) |
+| M5-4 | [Opus] | Surface tension: Macleod-Sugden / Weinaug-Katz; water by IAPWS 2014; water viscosity by IAPWS 2008. Sources 12 to 16, 18 (D140) |
 
 ## Milestone 5A: petroleum assay characterisation (owner, D110: after M4, before M6)
 

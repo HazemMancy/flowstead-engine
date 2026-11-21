@@ -1465,9 +1465,148 @@ For random compositions (2 to 12 components drawn from the database), `T` in 100
 
 ---
 
+## 12A. Transport properties (milestone 5; design note M5-0, D140)
+
+Status: **plan, not ruled.** Every method default, data choice, tolerance and contract change below is a question
+for the owner (D140 "Questions"); nothing here is adopted until a ruling is quoted with its date (D141). Crate:
+`fs-transport` (ARCHITECTURE 4.6); it reads `fs-thermo` and `fs-flash` results, and neither depends on it.
+
+**Sources.** None of the M5 sources is in hand (`D:\flowstead\support\papers\` holds no transport paper on
+2026-11-21). Equations, constants, mixing rules and validity ranges are therefore **not written here**; each is
+marked "source needed" and is transcribed by the implementing task from the page images of the owner's copy, with
+page and equation or table number (owner's rule: values only, never text; never from memory, never from another
+program's code, D1, D17). The full citation list is 12A.8.
+
+### 12A.1 Common rules (proposed)
+
+- **Inputs.** Each method takes T, P, the phase composition and the phase's reported properties (`PhaseProps`:
+  molar volume, density, molar mass). Which density feeds a density-based method (LBC, Pedersen CS,
+  Macleod-Sugden, IAPWS) is question Q4.
+- **Outside the validity range:** the value is computed and carries a warning naming the method, the variable and
+  the range (as for the hydrate and correlation warnings). IAPWS releases: outside their stated range the value is
+  refused, naming the bound (as D125 for IF97 Regions 3 and 5). Question Q10.
+- **Missing component data:** never a silent zero. A value from an estimation method is graded "estimated" with the
+  method named (D37); with no method, the property is refused for that phase with the compound named. Question Q9.
+- **Overall multiphase values:** `NotApplicable`, reason "single-phase property", as speed of sound (4.1).
+  Question Q13.
+- **No tuning to HYSYS** (D25). HYSYS may later be a parity test only; no HYSYS request is needed for M5-0.
+- **Fits.** The methods are published correlations with published constants; the engine fits nothing by default.
+  A fit arises only where component data must be estimated or regressed (Chung kappa, parachors, LBC critical
+  volumes of pseudo-components). Each such fit needs a fit set, an out-of-sample test and a consistency test
+  before adoption (owner's rule, D130 standard), listed per method below.
+
+### 12A.2 Gas viscosity (M5-1)
+
+| Item | Chung et al. 1988 [C88] | Lee, Gonzalez and Eakin 1966 [LGE66] |
+|---|---|---|
+| Equations, mixing rules | source needed: [C88] dense-fluid equations and constants table, with the dilute-gas part of [C84]; mixing rules of [C88] (page and equation numbers on receipt) | source needed: [LGE66] equations (page and equation numbers on receipt) |
+| Validity range, warning | source needed; warning outside it | source needed (natural gases; the range stated in the paper); warning outside it, and a warning for a non-natural-gas phase (water, high CO2 / H2S share) once the paper's range is read |
+| Component data | Tc, Vc, omega (database); dipole moment (`dipole`, present); association factor kappa (new `TransportData` field, from [C88]'s table; Q9) | phase density and molar mass only (no component data) |
+| Fit set | none (published constants) | none |
+| Out-of-sample test | V055: pure gases against reference values (Q7); V056: measured natural-gas viscosities (source needed, Q7) | V056: measured natural-gas data **not** in [LGE66]'s own data set (source needed) |
+| Consistency test | V061: dilute limit equals [C84]; pure limit; order invariance; continuity across P at fixed T | V061: dilute limit and T, density trends; agreement with Chung in the natural-gas range reported |
+| Water | water vapour in a gas phase: the gas method with water's dipole and kappa (Q5) | outside its range when water is not a trace: warning |
+
+### 12A.3 Liquid viscosity (M5-2)
+
+| Item | Lohrenz, Bray and Clark 1964 [LBC64] | Pedersen corresponding states [P84; PF87] |
+|---|---|---|
+| Equations, mixing rules | source needed: [LBC64] reduced-density polynomial and mixture rules (the dilute-gas part as cited by [LBC64]: [ST61], mixing [HZ36], polynomial [JST62]; pages on receipt) | source needed: [P84], [PF87] corresponding-states equations, alpha-factor correlation and mixing rules; methane reference viscosity [HMH75] and the methane reference density the papers name; or the same as reprinted in [PCS24]'s viscosity chapter (pages on receipt) |
+| Validity range, warning | source needed; warning outside it | source needed (the papers' reduced-T range of the reference fluid; the methane freezing-point region); warning outside it |
+| Component data | Tc, Pc, M (database); critical volume Vc (database for defined compounds; pseudo-components from the M1-10 correlations, D53); no tuning by default (Q9) | Tc, Pc, M (database) |
+| Fit set | none by default. Vc regression to measured viscosity, if ever offered, is a user option and a fit under the owner's rule (Q9) | none |
+| Out-of-sample test | V057: measured oil and condensate liquid viscosities (source needed); pure liquids against reference values (Q7) | V058: the same liquids; the papers' own oils are their fit set and only check the implementation |
+| Consistency test | V061: one formula for both phases, so gas and liquid values meet at the critical point; pure limit; order invariance | V061: methane reproduces the reference correlation exactly; gas / liquid continuity; pure limit |
+| Water | not applied to an aqueous phase (Q5) | not applied to an aqueous phase (Q5) |
+
+### 12A.4 Thermal conductivity (M5-3)
+
+| Item | Chung et al. 1988 [C88] | Water: IAPWS R15-11 [IAPWS11] |
+|---|---|---|
+| Equations | source needed: [C88] conductivity equations and constants table; mixing rules as for viscosity | source needed: the release's dilute-gas, residual and critical-enhancement terms; whether the industrial variant permits IF97 density (Q5b) |
+| Validity range, warning | source needed; warning outside it | the release's stated range; refused outside it; Region 3 states refused naming the region (IF97 Region 3 not built, D125) |
+| Component data | as 12A.2 plus the ideal-gas Cv (from `cp_ig`, present) | none (pure water) |
+| Fit set | none | none |
+| Out-of-sample test | V059: pure gases and liquids against reference values (Q7) | V053: the release's verification table (exact tier, as V050) |
+| Consistency test | V061: dilute limit; pure limit; order invariance; shares Chung's parameters with M5-1 | V053 by construction; continuity at the saturation line on each side |
+| Water | aqueous phase: Q5 | pure water and the Steam Tables package |
+
+Ely and Hanley 1983 [EH83] is in DATA_SOURCES but not in the M5 plan; Q12 asks whether it stays out.
+
+### 12A.5 Surface tension (M5-4)
+
+| Item | Macleod-Sugden with Weinaug-Katz mixing [M23; S24; WK43] | Water: IAPWS R1-76(2014) [IAPWS14] |
+|---|---|---|
+| Equations | source needed: [M23], [S24] parachor relation; [WK43] mixture form; the units of the parachor as tabulated in [Q53] | source needed: the release's equation and constants |
+| Applies to | a hydrocarbon liquid against its equilibrium vapour (both phases' densities and compositions); `surface_tension(set, liquid, other, t)` of ARCHITECTURE 4.6 | pure water against its vapour (function of T only) |
+| Validity range, warning | source needed; zero at the critical point by construction | the release's range (triple point to critical point); refused outside |
+| Component data | parachor (new `TransportData` field; [Q53] values; others estimated by a named method, graded "estimated", Q9) | none |
+| Fit set | none by default; parachor estimation, if regressed, is a fit (Q9) | none |
+| Out-of-sample test | V060: pure hydrocarbons against reference values (Q7); [WK43] methane / propane data (the source of the mixing form, so an implementation check); one further measured binary (source needed) | V054: the release's table (exact tier) |
+| Consistency test | V061: zero when the two phases' densities and compositions become equal; pure limit; order invariance | V054 by construction |
+| Water | water against a hydrocarbon liquid: `NotApplicable` with a reason, or a method (source needed); Q6. Gas against an aqueous liquid with dissolved gas: Q5 | |
+
+### 12A.6 Water and water-containing phases (all methods; Q5)
+
+- Pure water, and every phase of the Steam Tables package (D125): IAPWS releases [IAPWS08] (viscosity),
+  [IAPWS11] (conductivity), [IAPWS14] (surface tension), with the IF97 density at T, P if the releases permit it
+  (Q5b); else the IAPWS-95 density they name, which is milestone 8.
+- Aqueous liquid (`liquid2`, D108) of a mixture: proposed, the pure-water IAPWS value at the phase's T and P with
+  the note "dissolved components neglected", mole fraction of water shown. Alternatives in Q5.
+- Vapour containing water: the gas method (Chung with water's dipole and kappa; LGE with a warning).
+- Hydrocarbon liquid (`liquid1`) with dissolved water: the hydrocarbon method; water is one component.
+
+### 12A.7 `TransportConfig` sketch and contract (no contract change made)
+
+```rust
+// fs-transport (sketch; field names to be fixed by the scaffolding step, 12A.9)
+pub struct TransportConfig {
+    pub vapour_viscosity: VapourViscosity,     // Chung | LeeGonzalezEakin                 (default: Q2)
+    pub liquid_viscosity: LiquidViscosity,     // PedersenCs | Lbc                         (default: Q3)
+    pub thermal_conductivity: Conductivity,    // Chung                                    (Q12)
+    pub surface_tension: SurfaceTension,       // MacleodSugden                            (Q6)
+    pub density_input: TransportDensity,       // Reported | Eos                           (Q4)
+    pub aqueous: AqueousTransport,             // PureWaterIapws | HydrocarbonMethod | Refuse (Q5)
+}
+// fs-components: TransportData { chung_kappa: Option<Sourced<f64>>, parachor: Option<Sourced<f64>> }
+// (Vc, dipole are existing fields.)
+```
+
+The contract today has a per-phase `viscosity` key, returned as `NotImplemented` ("transport properties arrive
+with milestone 5"). Filling it is not a contract change. Adding `thermalConductivity`, a `surfaceTension` result
+and a request field that selects methods would be; that is question Q1, and nothing is added until it is ruled.
+The units exist in `fs-units` (Viscosity, ThermalConductivity, SurfaceTension).
+
+### 12A.8 References for this section (to be supplied; full list with pages in D140)
+
+[C84] Chung, Lee, Starling 1984; [C88] Chung, Ajlan, Lee, Starling 1988; [LGE66] Lee, Gonzalez, Eakin 1966;
+[LBC64] Lohrenz, Bray, Clark 1964; [JST62] Jossi, Stiel, Thodos 1962; [ST61] Stiel, Thodos 1961; [HZ36] Herning,
+Zipperer 1936; [P84] Pedersen, Fredenslund, Christensen, Thomassen 1984; [PF87] Pedersen, Fredenslund 1987;
+[HMH75] Hanley, McCarty, Haynes 1975; [PCS24] Pedersen, Christensen, Shaikh 2024 (owner's copy, D69); [EH83] Ely,
+Hanley 1983; [M23] Macleod 1923; [S24] Sugden 1924; [Q53] Quayle 1953; [WK43] Weinaug, Katz 1943; [IAPWS08]
+R12-08; [IAPWS11] R15-11; [IAPWS14] R1-76(2014). Citations are written from the bibliographic record and are
+checked against each copy on receipt.
+
+### 12A.9 Parallel work
+
+- **First, one scaffolding step** (part of M5-1 or a short M5-0b, owner's choice): `TransportConfig`, the
+  `TransportData` fields, the dispatch in `crates/transport/src/lib.rs`, the API wiring of the `viscosity` key and
+  of any keys ruled under Q1. These files are shared by all four tasks.
+- **Then in parallel, separate files:** M5-1 `gas_viscosity.rs` (and `chung.rs`, the Chung core), M5-2
+  `liquid_viscosity.rs` (LBC, Pedersen CS, the methane reference), M5-4 `surface_tension.rs` and
+  `water_iapws.rs` (IAPWS 2008 viscosity, 2014 surface tension).
+- **M5-3 after M5-1:** Chung conductivity reuses `chung.rs` (kappa, dipole terms); its IAPWS 2011 part goes in
+  `water_iapws.rs` after M5-4's, or in its own `water_conductivity.rs` if run alongside.
+- **Shared, merged one at a time:** component data columns (proposed: one file per property under
+  `data/transport/` to avoid conflicts), the validation case files, and `validation/determinism.hash`: each task
+  rebases and regenerates the hash after the previous task merges.
+
+---
+
 ## 13. What is deliberately not in this design yet
 
-GERG-2008, IAPWS-95 and IF-97 (IF-97 is milestone 4, task M4-6; IAPWS-95 milestone 8), activity models, CPA, electrolytes, solids other than hydrates, and the full
+GERG-2008, IAPWS-95 and IF-97 (IF-97 is milestone 4, task M4-6; IAPWS-95 milestone 8), the equations of the
+transport methods (section 12A is a plan; each equation is transcribed from its source by tasks M5-1 to M5-4, D140), activity models, CPA, electrolytes, solids other than hydrates, and the full
 detail of three-phase, hydrate and UV algorithms. Each gets its own design section, written in a session tagged
 [Opus] in `docs/STATUS.md` (D110; was [Fable]), before it is implemented.
 

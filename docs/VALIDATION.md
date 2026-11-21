@@ -731,6 +731,52 @@ GPSA Section 20 data; heavy condensate retrograde dew points; hydrate formation 
 Munck et al. data set; transport properties against the reference correlations; each Flowstead benchmark 01 to 22
 through `api.solve`.
 
+**Planned transport cases, V052 to V061 (M5-0, D140; THERMO-DESIGN 12A).** Not active: sources, states and
+tolerances are *proposed* and wait for the owner's rulings (D140 Q7, Q8). "Reference values" for pure fluids
+means the source ruled under Q7.
+
+**V052. IAPWS 2008 water viscosity, verification table** (M5-4). Tier: exact, blocking. The verification table of
+IAPWS R12-08 (table number on receipt), every state; proposed tolerance half a unit of the last printed digit
+(as V050). Density input as ruled under Q5b.
+
+**V053. IAPWS 2011 water thermal conductivity, verification table** (M5-3). Tier: exact, blocking. IAPWS R15-11's
+verification tables (numbers on receipt), the states outside IF97 Region 3; Region 3 states refused (D125).
+Proposed tolerance half a unit of the last printed digit.
+
+**V054. IAPWS 2014 water surface tension** (M5-4). Tier: exact, blocking. The values tabulated in IAPWS
+R1-76(2014) (table on receipt), triple point to critical point; proposed tolerance half a unit of the last printed
+digit.
+
+**V055. Chung gas viscosity, pure gases** (M5-1). Methane, ethane, propane, n-butane, nitrogen, CO2, H2S; 250 to
+500 K; 0.1 to 30 MPa where the fluid is a gas. Against reference values. Proposed: report-only until [C88]'s
+stated deviation for the class is read; then blocking at that deviation as AAD per compound.
+
+**V056. Gas viscosity, natural-gas mixtures** (M5-1, Chung and LGE). Measured natural-gas viscosities not in
+[LGE66]'s own data set (source needed, Q7). Proposed: AAD per gas within the source's stated deviation for each
+method; report-only until the source is in hand.
+
+**V057. LBC, oils and condensates** (M5-2). Measured liquid viscosities of characterised fluids (source needed,
+Q7); pure liquids n-hexane, n-heptane, n-decane, toluene against reference values, 280 to 400 K, saturated and
+compressed. Proposed: report-only (LBC without Vc tuning is known to be loose; the deviation is reported).
+
+**V058. Pedersen corresponding states** (M5-2). The V057 fluids and pure liquids; the papers' own oils as an
+implementation check (fit set, not out-of-sample). Proposed: implementation check 1e-3 relative against the
+papers' printed results; out-of-sample report-only until the source's stated deviation is read.
+
+**V059. Chung thermal conductivity** (M5-3). The V055 gases and the V057 pure liquids against reference values.
+Proposed: report-only until [C88]'s stated deviation is read; then blocking at that deviation.
+
+**V060. Macleod-Sugden / Weinaug-Katz surface tension** (M5-4). Pure hydrocarbons C1 to C10, CO2, at saturation,
+Tr 0.5 to 0.95, against reference values; [WK43] methane / propane mixtures (implementation check); one further
+measured binary (source needed). Proposed: report-only for mixtures; pure fluids blocking at the reference's
+stated uncertainty times 2 once read.
+
+**V061. Transport consistency** (M5-1 to M5-4). Tier: identity, blocking. For random compositions as section 12 of
+THERMO-DESIGN: pure-component limit (1e-9 relative, with the 12.7 extrapolation); component-order invariance
+(1e-12); dilute-gas limit of Chung equal to [C84] at 1 Pa (1e-6); LBC and Pedersen CS gas and liquid values meet
+at a mixture critical point (1e-6 relative); Pedersen CS on methane equals the methane reference correlation
+(1e-12); surface tension tends to zero as the two phases' densities meet; every value positive and finite.
+
 **Stored test fluid (D69).** Pedersen et al. (2024) Table 5.4, North Sea gas condensate:
 `validation/fluids/pedersen-2024-table-5.4.csv` (mol %; M and density at 15 C for C7 to C20+; sum 100.000, tested).
 Used now by `crates/thermo/tests/c7plus.rs`, where every check is an identity, not a reference value. Pedersen Eqs.
