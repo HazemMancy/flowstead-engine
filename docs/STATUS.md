@@ -492,7 +492,8 @@ Update it at the end of every session.
   - M5 deferred: Macleod-Sugden 19 to 49 % low at Tr 0.95 (method limit, near-critical). The out-of-sample binary
     (Stegemeier et al. 1962) is in: V060 (c), report-only, engine 0.13 to 0.87 dyn/cm low per isotherm (D145
     follow-up); the API's `notApplicable` where the engine labels both phases liquid goes to the owner (D133).
-  - Follow-up fix: a hydrocarbon `liquid2` (D91) no longer takes the water path (D145).
+  - Follow-up fix: a hydrocarbon `liquid2` (D91) no longer takes the water path (D145). Hash 93f40eaec4663e8b (new
+    case V060 (c) only).
 
 - **Done (2026-11-21): M4 close-out** (D135), docs only: STATUS (PR cites, deferred list, M4 closed, Next step), D135.
   Milestone 4 closed. Next: milestone 5 (M5 coordinator).
