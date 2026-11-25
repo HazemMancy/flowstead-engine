@@ -133,6 +133,8 @@ struct Model {
     content_basis: fs_flash::ContentBasis,
     /// `transport` (D142): the transport-property methods.
     transport: fs_transport::TransportConfig,
+    /// The component data the transport methods take, in the order of `names` (D143).
+    transport_components: Vec<fs_transport::TransportComponent>,
 }
 
 /// The reason text of the free-water aqueous phase's dissolved gas (owner's ruling, D105).
@@ -272,12 +274,17 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         ));
     }
     Ok(Model {
-        pkg,
         names: fs.compounds.clone(),
         water,
         water_dew,
         content_basis,
         transport,
+        transport_components: pkg
+            .set
+            .iter()
+            .map(fs_transport::TransportComponent::from_compound)
+            .collect(),
+        pkg,
     })
 }
 
@@ -800,6 +807,7 @@ pub(crate) fn transport_reasons(
     reasons: &mut BTreeMap<String, Reason>,
     cfg: &fs_transport::TransportConfig,
     ph: TransportPhase,
+    state: Option<&fs_transport::PhaseState>,
 ) {
     use fs_transport::PhaseKind;
     // A computed value is not wired to the contract until a method is built (M5-1 to M5-4 replace this).
@@ -830,7 +838,23 @@ pub(crate) fn transport_reasons(
             } else {
                 PhaseKind::Liquid
             };
-            reasons.insert("viscosity".into(), not_built(fs_transport::viscosity(cfg, kind)));
+            // A phase without component data (the Steam Tables vapour) has an empty state until its method is wired.
+            let empty = fs_transport::PhaseState {
+                t: f64::NAN,
+                p: f64::NAN,
+                x: &[],
+                components: &[],
+                density: f64::NAN,
+                molar_mass: f64::NAN,
+            };
+            let visc = match fs_transport::viscosity(cfg, kind, state.unwrap_or(&empty)) {
+                Err(e) => reason(ReasonCode::NotImplemented, &e.text()),
+                Ok(_) => reason(
+                    ReasonCode::NotImplemented,
+                    "transport value computed but not yet reported",
+                ),
+            };
+            reasons.insert("viscosity".into(), visc);
             reasons.insert(
                 "thermalConductivity".into(),
                 not_built(fs_transport::thermal_conductivity(cfg, kind)),
@@ -950,7 +974,7 @@ fn stream_result(
     op.properties.insert("molecularWeight".into(), mw * 1e3);
     flows(&mut op.properties, &mut op.reasons, flow, mw, o.molar_volume);
     put_prop(&mut op.properties, &mut op.reasons, "compressibilityFactor", &o.z);
-    transport_reasons(&mut op.reasons, &model.transport, TransportPhase::Overall);
+    transport_reasons(&mut op.reasons, &model.transport, TransportPhase::Overall, None);
     phases.insert("overall".to_string(), op);
     // D91 as amended by D106 (owner's ruling): an aqueous phase is always liquid2, in both modes: the free-water
     // phase always; otherwise the liquid of most water when its water mole fraction is above 0.5. With two liquids
@@ -1024,6 +1048,14 @@ fn stream_result(
             q.molar_volume,
         );
         put_prop(&mut pr.properties, &mut pr.reasons, "compressibilityFactor", &q.z);
+        let state = fs_transport::PhaseState {
+            t: sp.t,
+            p: sp.p,
+            x: &ph.x,
+            components: &model.transport_components,
+            density: q.density,
+            molar_mass: q.molar_mass,
+        };
         transport_reasons(
             &mut pr.reasons,
             &model.transport,
@@ -1032,6 +1064,7 @@ fn stream_result(
                 "liquid2" => TransportPhase::Aqueous,
                 _ => TransportPhase::Liquid,
             },
+            Some(&state),
         );
         phases.insert(key, pr);
     }
