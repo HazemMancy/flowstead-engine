@@ -1,0 +1,999 @@
+{
+  "id": "V060",
+  "part": "c, Stegemeier methane-n-decane",
+  "title": "Surface tension of methane / n-decane through the engine (Peng-Robinson flash, reported densities, Weinaug-Katz) against Stegemeier et al. 1962 Table 1 (smoothed; report-only)",
+  "milestone": 5,
+  "target": "transport.surface_tension_flash",
+  "input": {
+    "package": "Peng-Robinson (PR)",
+    "components": [
+      "Methane",
+      "N-decane"
+    ],
+    "feeds": [
+      0.5,
+      0.6,
+      0.7,
+      0.4,
+      0.8,
+      0.3,
+      0.9
+    ],
+    "points": [
+      {
+        "t": 310.927778,
+        "p": 10342135.939752541,
+        "observed": 9.76,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 13789514.58633672,
+        "observed": 7.35,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 17236893.232920904,
+        "observed": 5.67,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 20684271.879505083,
+        "observed": 3.66,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 24131650.526089262,
+        "observed": 2.4,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 27579029.17267344,
+        "observed": 1.43,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 28957980.631307114,
+        "observed": 1.11,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 30336932.089940786,
+        "observed": 0.82,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 31715883.54857446,
+        "observed": 0.569,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 32060621.413232878,
+        "observed": 0.513,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 32405359.277891297,
+        "observed": 0.459,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 32750097.142549712,
+        "observed": 0.405,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 33094835.00720813,
+        "observed": 0.353,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 33439572.87186655,
+        "observed": 0.303,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 33784310.73652497,
+        "observed": 0.254,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 34129048.601183385,
+        "observed": 0.207,
+        "group": "100F"
+      },
+      {
+        "t": 310.927778,
+        "p": 34473786.46584181,
+        "observed": 0.163,
+        "group": "100F"
+      },
+      {
+        "t": 327.594444,
+        "p": 10342135.939752541,
+        "observed": 9.88,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 13789514.58633672,
+        "observed": 7.61,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 17236893.232920904,
+        "observed": 5.5,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 20684271.879505083,
+        "observed": 3.51,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 24131650.526089262,
+        "observed": 2.43,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 27579029.17267344,
+        "observed": 1.41,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 28957980.631307114,
+        "observed": 1.08,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 30336932.089940786,
+        "observed": 0.78,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 31715883.54857446,
+        "observed": 0.535,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 32060621.413232878,
+        "observed": 0.479,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 32405359.277891297,
+        "observed": 0.421,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 32750097.142549712,
+        "observed": 0.366,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 33094835.00720813,
+        "observed": 0.312,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 33439572.87186655,
+        "observed": 0.258,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 33784310.73652497,
+        "observed": 0.206,
+        "group": "130F"
+      },
+      {
+        "t": 327.594444,
+        "p": 34129048.601183385,
+        "observed": 0.155,
+        "group": "130F"
+      },
+      {
+        "t": 344.261111,
+        "p": 10342135.939752541,
+        "observed": 9.77,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 13789514.58633672,
+        "observed": 7.52,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 17236893.232920904,
+        "observed": 5.5,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 20684271.879505083,
+        "observed": 3.75,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 24131650.526089262,
+        "observed": 2.41,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 27579029.17267344,
+        "observed": 1.38,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 28957980.631307114,
+        "observed": 1.03,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 30336932.089940786,
+        "observed": 0.73,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 31371145.68391604,
+        "observed": 0.539,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 31715883.54857446,
+        "observed": 0.478,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 32060621.413232878,
+        "observed": 0.419,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 32405359.277891297,
+        "observed": 0.36,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 32750097.142549712,
+        "observed": 0.305,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 33094835.00720813,
+        "observed": 0.251,
+        "group": "160F"
+      },
+      {
+        "t": 344.261111,
+        "p": 33439572.87186655,
+        "observed": 0.2,
+        "group": "160F"
+      },
+      {
+        "t": 360.927778,
+        "p": 31715883.54857446,
+        "observed": 0.402,
+        "group": "190F"
+      },
+      {
+        "t": 360.927778,
+        "p": 32060621.413232878,
+        "observed": 0.339,
+        "group": "190F"
+      },
+      {
+        "t": 360.927778,
+        "p": 32405359.277891297,
+        "observed": 0.28,
+        "group": "190F"
+      },
+      {
+        "t": 360.927778,
+        "p": 32750097.142549712,
+        "observed": 0.226,
+        "group": "190F"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "sigma[0]",
+      "expected": 9.76,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 1500 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[1]",
+      "expected": 7.35,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 2000 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[2]",
+      "expected": 5.67,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 2500 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[3]",
+      "expected": 3.66,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 3000 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[4]",
+      "expected": 2.4,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 3500 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[5]",
+      "expected": 1.43,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 4000 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[6]",
+      "expected": 1.11,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 4200 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[7]",
+      "expected": 0.82,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 4400 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[8]",
+      "expected": 0.569,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 4600 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[9]",
+      "expected": 0.513,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 4650 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[10]",
+      "expected": 0.459,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 4700 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[11]",
+      "expected": 0.405,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 4750 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[12]",
+      "expected": 0.353,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 4800 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[13]",
+      "expected": 0.303,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 4850 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[14]",
+      "expected": 0.254,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 4900 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[15]",
+      "expected": 0.207,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 4950 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[16]",
+      "expected": 0.163,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 100 F, 5000 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[17]",
+      "expected": 9.88,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 1500 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[18]",
+      "expected": 7.61,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 2000 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[19]",
+      "expected": 5.5,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 2500 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[20]",
+      "expected": 3.51,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 3000 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[21]",
+      "expected": 2.43,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 3500 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[22]",
+      "expected": 1.41,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 4000 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[23]",
+      "expected": 1.08,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 4200 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[24]",
+      "expected": 0.78,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 4400 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[25]",
+      "expected": 0.535,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 4600 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[26]",
+      "expected": 0.479,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 4650 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[27]",
+      "expected": 0.421,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 4700 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[28]",
+      "expected": 0.366,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 4750 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[29]",
+      "expected": 0.312,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 4800 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[30]",
+      "expected": 0.258,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 4850 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[31]",
+      "expected": 0.206,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 4900 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[32]",
+      "expected": 0.155,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 130 F, 4950 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[33]",
+      "expected": 9.77,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 1500 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[34]",
+      "expected": 7.52,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 2000 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[35]",
+      "expected": 5.5,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 2500 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[36]",
+      "expected": 3.75,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 3000 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[37]",
+      "expected": 2.41,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 3500 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[38]",
+      "expected": 1.38,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 4000 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[39]",
+      "expected": 1.03,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 4200 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[40]",
+      "expected": 0.73,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 4400 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[41]",
+      "expected": 0.539,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 4550 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[42]",
+      "expected": 0.478,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 4600 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[43]",
+      "expected": 0.419,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 4650 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[44]",
+      "expected": 0.36,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 4700 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[45]",
+      "expected": 0.305,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 4750 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[46]",
+      "expected": 0.251,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 4800 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[47]",
+      "expected": 0.2,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 160 F, 4850 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[48]",
+      "expected": 0.402,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 190 F, 4600 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[49]",
+      "expected": 0.339,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 190 F, 4650 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[50]",
+      "expected": 0.28,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 190 F, 4700 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "sigma[51]",
+      "expected": 0.226,
+      "tol": {
+        "rel": 0.2
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, 190 F, 4750 psia",
+      "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the compositions and densities, so the comparison includes the EOS phase-split and density error"
+    },
+    {
+      "path": "aad[100F]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1, isotherm 100F",
+      "tolReason": "report-only (D145): no stated uncertainty, so no blocking limit (D141 Q8)"
+    },
+    {
+      "path": "bias[100F]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1, isotherm 100F",
+      "tolReason": "report-only (D145): no stated uncertainty, so no blocking limit (D141 Q8)"
+    },
+    {
+      "path": "aad[130F]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1, isotherm 130F",
+      "tolReason": "report-only (D145): no stated uncertainty, so no blocking limit (D141 Q8)"
+    },
+    {
+      "path": "bias[130F]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1, isotherm 130F",
+      "tolReason": "report-only (D145): no stated uncertainty, so no blocking limit (D141 Q8)"
+    },
+    {
+      "path": "aad[160F]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1, isotherm 160F",
+      "tolReason": "report-only (D145): no stated uncertainty, so no blocking limit (D141 Q8)"
+    },
+    {
+      "path": "bias[160F]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1, isotherm 160F",
+      "tolReason": "report-only (D145): no stated uncertainty, so no blocking limit (D141 Q8)"
+    },
+    {
+      "path": "aad[190F]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1, isotherm 190F",
+      "tolReason": "report-only (D145): no stated uncertainty, so no blocking limit (D141 Q8)"
+    },
+    {
+      "path": "bias[190F]",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Stegemeier et al. 1962, Table 1, isotherm 190F",
+      "tolReason": "report-only (D145): no stated uncertainty, so no blocking limit (D141 Q8)"
+    }
+  ]
+}

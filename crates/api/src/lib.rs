@@ -1121,6 +1121,10 @@ fn stream_result(
         })
         .flatten();
     let mut keys: Vec<(usize, String)> = Vec::new();
+    // The water path of the transport properties (D141 Q5) is for an aqueous liquid only: the free-water phase or the
+    // liquid of most water above 0.5 (D106). A `liquid2` that is the denser of two hydrocarbon liquids (D91) is not
+    // aqueous and takes the hydrocarbon methods (D145).
+    let is_water = |k: usize| free_water.filter(|f| liquids.contains(f)).or(wettest) == Some(k);
     for (k, ph) in sp.phases.iter().enumerate() {
         let key = match ph.label {
             PhaseLabel::Vapour => "vapour".to_string(),
@@ -1173,7 +1177,7 @@ fn stream_result(
             &model.transport,
             match key.as_str() {
                 "vapour" => TransportPhase::Vapour,
-                "liquid2" => TransportPhase::Aqueous,
+                _ if is_water(k) => TransportPhase::Aqueous,
                 _ => TransportPhase::Liquid,
             },
             Some(&state),
@@ -1195,7 +1199,7 @@ fn stream_result(
     };
     let vapour = keys.iter().find(|(_, key)| key == "vapour").map(|&(k, _)| state_of(k));
     for (k, key) in &keys {
-        if key == "vapour" || key == "liquid2" {
+        if key == "vapour" || is_water(*k) {
             continue;
         }
         let Some(pr) = phases.get_mut(key) else { continue };
