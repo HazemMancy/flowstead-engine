@@ -4823,6 +4823,32 @@ in any V055 or V056 output: 2.1e-14 (CO2 `aad_in`, 1.0966391197391 before and af
 outputs of V055, V056 and V061 differ, all at round-off; V061 `order` 1.6e-15 to 1.8e-15 (limit 1e-12),
 `dilute_limit` 1.3e-8 unchanged to 8 digits.
 
+**Follow-up: V056 on the two supplied papers (2026-11-25; branch `claude/m5-1-v056-papers`).** The owner supplied
+Langelandsvik, Solvang, Rousselet, Metaxa, Assael, Int. J. Thermophys. 28 (2007) 1120-1130, and Schley, Jaeschke,
+Kuchenmeister, Vogel, Int. J. Thermophys. 25 (2004) 1623-1652; both citations checked against the copies. Transcribed
+from the page images into `validation/literature/gas-viscosity/`: Langelandsvik Table 2 (compositions) and Tables 3 to
+5 (124 points: 45, 34, 45; the text says 35 for sample 2, Table 4 prints 34; T, P, AGA8-DX92 density, viscosity;
+uncertainty +-1 %, Table 1); Schley Table I (compositions; molar mass from them 17.995 and 18.468 against the printed
+17.993 and 18.468) and Tables III, IV (448 points, 8 marked "influenced by slip"; density by ISO 12213; uncertainty
++-0.5 % for the natural gases). Checks on the transcription: Langelandsvik's composition sums equal its printed Sum
+row; every Schley isotherm is monotone and smooth to 0.2 %; Langelandsvik's viscosities scatter 1 to 3 % along an
+isotherm as printed (unsmoothed core data, T drifting up to 0.4 K). Both papers are out-of-sample for both methods;
+each method is fed the paper's density. New cases V056-{chung, leeGonzalezEakin}-{langelandsvik-2007, schley-2004}.
+Rulings (coordinator under the owner's delegation, 2026-11-25):
+- **Q1** Chung: blocking at [C88] Table VII's 9.19 % (the method's stated class deviation, dense nonpolar mixtures,
+  not a fit) on each paper's overall AAD without slip points; data uncertainty +-1 % (Langelandsvik), +-0.5 % (Schley)
+  recorded beside it. Observed: Langelandsvik 2.94 % (samples 2.21 / 5.56 / 1.70), Schley 2.17 % (H 1.79, L 2.51).
+- **Q2** LGE: blocking at [LGE66]'s 2.69 % only on the points where LGE raises no warning (Q7: T 310.93 to 444.26 K,
+  P <= 55.158 MPa, natural-gas composition): Schley gas H at 320 K, 1.19 % over 55 points; report-only elsewhere
+  (new opt-in output `aad_in_domain`). Langelandsvik (263 to 304 K) is all below LGE's data range: 5.60 %
+  (5.16 / 7.43 / 4.64), report-only. Schley gas L (9.75 % N2, 11.3 % non-hydrocarbons) is -4 % biased at every T
+  (4.15 % AAD), the case the existing LGE composition warning covers.
+- **Q3** Data: hexanes, heptanes, octanes, nonanes, decanes+ / C10 plus taken as n-hexane to n-decane; argon +
+  oxygen as argon; xylene(s) as m-xylene; Langelandsvik sample 1's 0.0006 mol % water dropped (Chung refuses water
+  without a dipole moment, Q3) before normalising to 100 %; slip points kept and flagged, left out of the headline
+  AAD (the authors' rule) and reported with them too.
+Hash: 2f3cec2cc512fb27 (main d382d0e) to **1bc74d6d36cdb88d** (303 cases), new cases only; with the four new files set aside 2f3cec2cc512fb27. `tools/check-local.sh` passes on the final head.
+
 ## D144. M5-2: liquid viscosity, Pedersen corresponding states (default) and Lohrenz-Bray-Clark (option); cases V057, V058 (task M5-2; rulings by the coordinator under the owner's delegation, 2026-11-25; built by [Opus])
 
 **Rulings.** "The owner delegated the rulings to the coordinator, 2026-11-25, in the owner's words: 'Reply to them all

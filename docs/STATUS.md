@@ -475,13 +475,16 @@ Update it at the end of every session.
 
 ## Handoff
 
-- **Done (2026-11-25): M5-1** (D143), branch `claude/m5-1-gas-viscosity-method`; shared changes PR #69 (viscosity
+- **Done (2026-11-25): M5-1 V056 follow-up** (D143), branch `claude/m5-1-v056-papers`: Langelandsvik 2007 (124
+  points) and Schley 2004 (448) in V056; Chung blocking at 9.19 % (observed 2.94 / 2.17 %), LGE blocking at 2.69 % in
+  its domain (Schley H at 320 K, 1.19 %). Hash 1bc74d6d36cdb88d, new cases only.
+- **Done (2026-11-25): M5-1** (D143, PR #76), branch `claude/m5-1-gas-viscosity-method`; shared changes PR #69 (viscosity
   inputs) and PR #72 (`transport_reasons`: value into properties, warnings into messages).
   - `crates/transport/src/gas_viscosity.rs`; kappa `data/transport/chung-1988-table1-kappa.csv`; V055 (CoolProp
     8.0.0), V056 (Lee et al. 1966 data), V061 gas part and vapour / liquid jump; `validation/tools/make_cases_m5.py`. Hash 300cb0882449800b.
   - M5 deferred: Chung near-critical propane 3.3 % vs CoolProp (V055 known failure); dipole moments and the 18
-    missing Vc (data task after M5; Chung refuses polar compounds until then); V056 papers Langelandsvik 2007 and
-    Schley 2004 (supplied 2026-11-25; follow-up PR); Poling et al. ch. 9 examples (D143 Q2).
+    missing Vc (data task after M5; Chung refuses polar compounds until then); Poling et al. ch. 9 examples
+    (D143 Q2).
   - Next: M5-3 (Chung conductivity) reuses `chung_mix`, `omega_v` and the kappa data.
 - **Done (2026-11-25): M5-4** (D145), branch `claude/beautiful-chebyshev-49f769`.
   - `crates/transport/src/water_iapws.rs`, `surface_tension.rs`; `data/transport/parachor.toml`; API values for
@@ -754,7 +757,7 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 - M5-2 (D144): LBC on characterised fluids and points below saturation with M5A.
 - M5-1 (D143): Chung near-critical propane 3.3 % vs CoolProp (V055 known failure). Dipole moments and the Vc of 18
   compounds (a data task after M5): until then Chung refuses phases with water, H2S, alcohols, glycols, amines and
-  the other polar compounds. V056: the Langelandsvik 2007 and Schley 2004 data (supplied 2026-11-25; follow-up PR). Poling et al. chapter 9
+  the other polar compounds. V056: Langelandsvik 2007 and Schley 2004 added (D143 follow-up): Chung 2.94 / 2.17 %, LGE in its domain 1.19 %. Poling et al. chapter 9
   examples as a 1e-3 check, if supplied (D143 Q2). The Chung / Pedersen jump is reported in V061 (D143): propane up to 37 % near its critical point.
 
 ## Milestone 5A: petroleum assay characterisation (owner, D110: after M4, before M6)

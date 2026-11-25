@@ -766,8 +766,9 @@ Propane in range: known failure (D143). H2S: refused, no dipole moment (D143 Q3)
 **V056. Gas viscosity, natural-gas mixtures** (M5-1, Chung and LGE; **built, D143**). Now: [LGE66] Tables 1 to 5,
 115 measured points of four natural gases, each method fed the measured density
 (`validation/literature/gas-viscosity/`); out-of-sample for Chung, in-sample for LGE Eqs. 6 to 9. Report-only, AAD
-with and without three flagged points. To add when supplied: Langelandsvik et al. 2007 and Schley et al. 2004
-(D143 Q11), measured data not in [LGE66].
+with and without three flagged points. Also Langelandsvik et al. 2007 (124 points) and Schley et al. 2004 (448 points),
+out-of-sample for both methods (D143 follow-up): Chung blocking at [C88] Table VII's 9.19 % per paper; LGE blocking
+at 2.69 % on the points where it raises no warning; the rest report-only.
 
 **V057. LBC, oils and condensates** (M5-2, built, D144). `validation/cases/m5/V057-*`. (a) The reduced-density
 polynomial against the [JST62] table of Eq. 8, exact tier, blocking at one unit of the last printed digit. (b) Pure

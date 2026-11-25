@@ -127,6 +127,93 @@ def v056():
         print(f"V056 {method}: {len(pts)} points")
 
 
+# Langelandsvik et al. (2007) Table 2 and Schley et al. (2004) Table I constituents -> database names (D143 follow-up).
+# Lumped fractions are taken as the normal alkane of their carbon number, "argon + oxygen" as argon, xylene(s) as
+# m-xylene; the 0.0006 mol % water of Langelandsvik's sample 1 is left out (Chung refuses water without a dipole
+# moment, D143 Q3) and every composition is normalised to 100 %.
+PAPER_MAP = {"hydrogen": "Hydrogen", "helium": "Helium", "argon + oxygen": "Argon", "oxygen + argon": "Argon",
+             "nitrogen": "Nitrogen", "carbon dioxide": "Carbon dioxide", "methane": "Methane", "ethane": "Ethane",
+             "propane": "Propane", "n-butane": "N-butane", "i-butane": "Isobutane", "isobutane": "Isobutane",
+             "n-pentane": "N-pentane", "i-pentane": "Isopentane", "isopentane": "Isopentane",
+             "neo-pentane": "Neopentane", "neopentane": "Neopentane", "hexanes": "N-hexane", "heptanes": "N-heptane",
+             "octanes": "N-octane", "nonanes": "N-nonane", "decanes+": "N-decane", "C10 plus higher": "N-decane",
+             "benzene": "Benzene", "toluene": "Toluene", "xylene": "m-Xylene", "xylenes": "m-Xylene"}
+LEFT_OUT = {"water"}
+
+
+def paper_gases(fname, cols, label):
+    rows = list(csv.DictReader(open(os.path.join(LIT, fname), encoding="utf-8")))
+    names = []
+    for r in rows:
+        n = r["constituent"]
+        if n in LEFT_OUT:
+            continue
+        db = PAPER_MAP[n]
+        if db not in names:
+            names.append(db)
+    gases = {}
+    for c in cols:
+        z = [0.0] * len(names)
+        for r in rows:
+            if r["constituent"] in LEFT_OUT:
+                continue
+            z[names.index(PAPER_MAP[r["constituent"]])] += float(r[c])
+        gases[label(c)] = z
+    return names, gases
+
+
+def v056_papers():
+    src_l = ("Langelandsvik, Solvang, Rousselet, Metaxa and Assael (2007) Tables 2 to 5: vibrating-wire viscosity "
+             "(uncertainty +-1 %), density by AGA8-DX92 as tabulated")
+    names, gases = paper_gases("langelandsvik-2007-compositions.csv", ["sample1", "sample2", "sample3"],
+                               lambda c: "sample" + c[-1])
+    data = list(csv.DictReader(open(os.path.join(LIT, "langelandsvik-2007-viscosity.csv"), encoding="utf-8")))
+    pts_l = [[f"sample{r['sample']}", float(r["t_K"]), float(r["p_MPa"]) * 1e6, float(r["rho_kg_per_m3"]),
+              float(r["eta_uPa_s"]) * 1e-6, 0] for r in data]
+    src_s = ("Schley, Jaeschke, Kuchenmeister and Vogel (2004) Tables I, III, IV: vibrating-wire viscosity "
+             "(uncertainty +-0.5 %), density by ISO 12213 as tabulated; flagged: influenced by slip (excluded by the "
+             "authors)")
+    names_s, gases_s = paper_gases("schley-2004-compositions.csv", ["H", "L"], lambda c: "gas" + c)
+    data = list(csv.DictReader(open(os.path.join(LIT, "schley-2004-viscosity.csv"), encoding="utf-8")))
+    pts_s = [[f"gas{r['gas']}", float(r["t_K"]), float(r["p_MPa"]) * 1e6, float(r["rho_mol_per_L"]) * 1e3,
+              float(r["eta_uPa_s"]) * 1e-6, 1 if r["slip"] == "a" else 0] for r in data]
+    rul = "ruled 2026-11-25 by the coordinator under the owner's delegation (D143)"
+    unc = {"langelandsvik-2007": "data uncertainty +-1 %", "schley-2004": "data uncertainty +-0.5 %"}
+    for method, label in [("chung", "Chung"), ("leeGonzalezEakin", "Lee-Gonzalez-Eakin")]:
+        for key, paper, src, nm, gs, pts, extra in [
+            ("langelandsvik-2007", "Langelandsvik et al. 2007", src_l, names, gases, pts_l, {}),
+            ("schley-2004", "Schley et al. 2004", src_s, names_s, gases_s, pts_s, {"molarDensity": True}),
+        ]:
+            extra = {**extra, "inDomain": True}
+            n_flag = sum(1 for p in pts if p[5] == 0)
+            if method == "chung":
+                why = "Chung et al. (1988) Table VII: 9.19 % AAD, dense nonpolar mixtures (the method's stated class deviation)"
+                checks = [acc("aad_unflagged", 9.19, True, src, f"{why}; blocking, {rul}; {unc[key]}; without slip points"),
+                          acc("aad", 9.19, False, src, why + "; report-only, every point")]
+                checks += [acc(f"aad[{g}]", 9.19, False, src, why + f"; report-only, {g}") for g in gs]
+            else:
+                why = "Lee et al. (1966) p. 999: standard deviation 2.69 % for natural gases (the method's stated deviation)"
+                n_dom = 55 if key == "schley-2004" else 0
+                checks = []
+                if n_dom:
+                    checks.append(acc("aad_in_domain", 2.69, True, src,
+                                      f"{why}; blocking on the points where LGE raises no warning (T 310.93 to 444.26 K, "
+                                      f"P <= 55.158 MPa, natural-gas composition: gas H at 320 K), {rul}; {unc[key]}"))
+                checks.append(ident("n_in_domain", n_dom, src, "a count: points where LGE raises no warning"))
+                checks += [acc("aad", 2.69, False, src, why + "; report-only, every point"),
+                           acc("aad_unflagged", 2.69, False, src, why + "; report-only, without slip points")]
+                checks += [acc(f"aad[{g}]", 2.69, False, src, why + f"; report-only, {g}") for g in gs]
+            checks += [ident("n", len(pts), src, "a count"), ident("n_unflagged", n_flag, src, "a count")]
+            write(f"V056-{method}-{key}.json", {
+                "id": "V056", "part": f"{label}, {paper}",
+                "title": f"{label} gas viscosity of the natural gases of {paper}, fed the paper's density, "
+                         f"{len(pts)} points (out-of-sample)",
+                "milestone": 5, "target": "transport.gas_viscosity_data",
+                "input": {"method": method, "compounds": nm, "gases": gs, "points": pts, **extra},
+                "checks": checks})
+            print(f"V056 {method} {key}: {len(pts)} points")
+
+
 def v061():
     names = ["Methane", "Ethane", "Propane", "N-butane", "Nitrogen", "Carbon dioxide", "N-hexane"]
     rng = random.Random(143)
@@ -182,6 +269,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     v055()
     v056()
+    v056_papers()
     v061()
 
 
