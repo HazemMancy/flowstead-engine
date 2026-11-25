@@ -399,10 +399,12 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
     };
     put_prop(&mut op.properties, &mut op.reasons, "compressibilityFactor", &z);
     crate::transport_reasons(
+        &mut op.properties,
         &mut op.reasons,
         &Default::default(),
         crate::TransportPhase::Overall,
         None,
+        &mut Vec::new(),
     );
     phases.insert("overall".to_string(), op);
     for (p, vapour, fraction) in present {
@@ -424,6 +426,7 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
             &z_of(p, vapour),
         );
         crate::transport_reasons(
+            &mut pr.properties,
             &mut pr.reasons,
             &Default::default(),
             if vapour {
@@ -432,6 +435,8 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
                 crate::TransportPhase::Aqueous
             },
             None,
+            // No state is passed, so no value and no warning arise here; M5-4 routes its own (D143 Q8, Q9).
+            &mut Vec::new(),
         );
         // D106: the aqueous liquid is always liquid2.
         phases.insert(if vapour { "vapour" } else { "liquid2" }.to_string(), pr);

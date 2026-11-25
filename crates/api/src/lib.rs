@@ -334,12 +334,15 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
                 .find(|c| c.from_object == o.id)
                 .map(|c| c.to_object.clone());
             let (r, out) = valve(&model, o, feed);
-            if let (Some(id), Some((sr, st, notes))) = (outlet, out) {
+            if let (Some(id), Some((sr, st, notes, transport_warnings))) = (outlet, out) {
                 // The free-water notes of the outlet's PH flash (D114): never dropped.
                 if model.water == WaterHandling::FreeWater {
                     for n in notes {
                         messages.push(message(MessageLevel::Info, n, Some(&id)));
                     }
+                }
+                for w in transport_warnings {
+                    messages.push(message(MessageLevel::Warning, w, Some(&id)));
                 }
                 objects.insert(id.clone(), sr);
                 solved.insert(id, st);
@@ -473,7 +476,10 @@ const ENERGY_UNITS: &[&str] = &["valve", "heater", "cooler", "heat_exchanger", "
 
 /// An isenthalpic valve (D71): outlet pressure from `outletPressure` or `pressureDrop`; the outlet stream by a PH
 /// flash at that pressure with the inlet's composition and molar enthalpy; the molar flow is conserved.
-fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(ObjectResult, Solved, Vec<String>)>) {
+/// The outlet part is (result, state, free-water notes, transport warnings).
+type ValveOutlet = (ObjectResult, Solved, Vec<String>, Vec<String>);
+
+fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<ValveOutlet>) {
     let spec = |k: &str| o.specs.get(k).map(|s| s.si);
     let p_out = match (spec("outletPressure"), spec("pressureDrop")) {
         (Some(p), _) => p,
@@ -524,7 +530,7 @@ fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(
         reasons: BTreeMap::new(),
         water_dew: None,
     };
-    let out = stream_result(model, &sp, &feed.z, feed.flow, None, e.flash.free_water);
+    let (out, transport_warnings) = stream_result(model, &sp, &feed.z, feed.flow, None, e.flash.free_water);
     let st = Solved {
         z: feed.z.clone(),
         t: sp.t,
@@ -532,7 +538,7 @@ fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(
         h: Ok(sp.overall.h),
         flow: feed.flow,
     };
-    (vr, Some((out, st, sp.notes.clone())))
+    (vr, Some((out, st, sp.notes.clone(), transport_warnings)))
 }
 
 /// The flash that fixes a feed stream from two of its specifications (D73), in this order of precedence:
@@ -714,10 +720,11 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
         },
         flow,
     };
-    (
-        stream_result(model, &sp, &z, flow, missing.as_deref(), r.free_water),
-        Some(st),
-    )
+    let (out, transport_warnings) = stream_result(model, &sp, &z, flow, missing.as_deref(), r.free_water);
+    for w in transport_warnings {
+        messages.push(message(MessageLevel::Warning, w, Some(&o.id)));
+    }
+    (out, Some(st))
 }
 
 fn reason(code: ReasonCode, text: &str) -> Reason {
@@ -800,14 +807,16 @@ pub(crate) enum TransportPhase {
 
 const SINGLE_PHASE: &str = "a single-phase property; ask the phase, not the overall stream";
 
-/// `viscosity`, `thermalConductivity` and `surfaceTension` of one phase (D141 Q1, Q13; D142). No transport method is
-/// built yet, so each key carries a reason: `NotImplemented` naming the method and the task, or `SinglePhaseProperty`
-/// for the overall stream (all three) and for the surface tension of a vapour.
+/// `viscosity`, `thermalConductivity` and `surfaceTension` of one phase (D141 Q1, Q13; D142). A computed viscosity goes
+/// into `properties` in Pa s and its warnings into `warnings` (D143), each prefixed with the property; otherwise each key carries a reason: `NotImplemented` naming the method and the
+/// task, or `SinglePhaseProperty` for the overall stream (all three) and for the surface tension of a vapour.
 pub(crate) fn transport_reasons(
+    properties: &mut BTreeMap<String, f64>,
     reasons: &mut BTreeMap<String, Reason>,
     cfg: &fs_transport::TransportConfig,
     ph: TransportPhase,
     state: Option<&fs_transport::PhaseState>,
+    warnings: &mut Vec<String>,
 ) {
     use fs_transport::PhaseKind;
     // A computed value is not wired to the contract until a method is built (M5-1 to M5-4 replace this).
@@ -847,14 +856,17 @@ pub(crate) fn transport_reasons(
                 density: f64::NAN,
                 molar_mass: f64::NAN,
             };
-            let visc = match fs_transport::viscosity(cfg, kind, state.unwrap_or(&empty)) {
-                Err(e) => reason(ReasonCode::NotImplemented, &e.text()),
-                Ok(_) => reason(
-                    ReasonCode::NotImplemented,
-                    "transport value computed but not yet reported",
-                ),
-            };
-            reasons.insert("viscosity".into(), visc);
+            match fs_transport::viscosity(cfg, kind, state.unwrap_or(&empty)) {
+                Ok(v) => {
+                    // Pa s (D142 Q-B).
+                    properties.insert("viscosity".into(), v.value);
+                    // D143 Q8: reported as solver warnings of the stream (the caller names the phase).
+                    warnings.extend(v.warnings.into_iter().map(|w| format!("viscosity: {w}")));
+                }
+                Err(e) => {
+                    reasons.insert("viscosity".into(), reason(ReasonCode::NotImplemented, &e.text()));
+                }
+            }
             reasons.insert(
                 "thermalConductivity".into(),
                 not_built(fs_transport::thermal_conductivity(cfg, kind)),
@@ -893,7 +905,7 @@ fn stream_result(
     flow: Option<f64>,
     missing: Option<&str>,
     free_water: Option<usize>,
-) -> ObjectResult {
+) -> (ObjectResult, Vec<String>) {
     let o = &sp.overall;
     let energy =
         |props: &mut BTreeMap<String, f64>, reasons: &mut BTreeMap<String, Reason>, key: &str, v: f64| match missing {
@@ -953,6 +965,8 @@ fn stream_result(
         }
     }
     let mut phases = BTreeMap::new();
+    // Transport warnings, "<phase> <property>: <text>" (D143 Q8); the caller reports them against the stream.
+    let mut transport_warnings = Vec::new();
     // Overall.
     let mut op = PhaseResult {
         composition: comp(z),
@@ -974,7 +988,14 @@ fn stream_result(
     op.properties.insert("molecularWeight".into(), mw * 1e3);
     flows(&mut op.properties, &mut op.reasons, flow, mw, o.molar_volume);
     put_prop(&mut op.properties, &mut op.reasons, "compressibilityFactor", &o.z);
-    transport_reasons(&mut op.reasons, &model.transport, TransportPhase::Overall, None);
+    transport_reasons(
+        &mut op.properties,
+        &mut op.reasons,
+        &model.transport,
+        TransportPhase::Overall,
+        None,
+        &mut transport_warnings,
+    );
     phases.insert("overall".to_string(), op);
     // D91 as amended by D106 (owner's ruling): an aqueous phase is always liquid2, in both modes: the free-water
     // phase always; otherwise the liquid of most water when its water mole fraction is above 0.5. With two liquids
@@ -1048,6 +1069,7 @@ fn stream_result(
             q.molar_volume,
         );
         put_prop(&mut pr.properties, &mut pr.reasons, "compressibilityFactor", &q.z);
+        let mut phase_warnings = Vec::new();
         let state = fs_transport::PhaseState {
             t: sp.t,
             p: sp.p,
@@ -1057,6 +1079,7 @@ fn stream_result(
             molar_mass: q.molar_mass,
         };
         transport_reasons(
+            &mut pr.properties,
             &mut pr.reasons,
             &model.transport,
             match key.as_str() {
@@ -1065,17 +1088,22 @@ fn stream_result(
                 _ => TransportPhase::Liquid,
             },
             Some(&state),
+            &mut phase_warnings,
         );
+        transport_warnings.extend(phase_warnings.into_iter().map(|w| format!("{key} {w}")));
         phases.insert(key, pr);
     }
-    ObjectResult {
-        status: ObjectStatus::Solved,
-        error: None,
-        properties: props,
-        phases: Some(phases),
-        reasons,
-        water_dew: None,
-    }
+    (
+        ObjectResult {
+            status: ObjectStatus::Solved,
+            error: None,
+            properties: props,
+            phases: Some(phases),
+            reasons,
+            water_dew: None,
+        },
+        transport_warnings,
+    )
 }
 
 fn dew_point(d: &fs_flash::WaterDew) -> contract::WaterDewPoint {
