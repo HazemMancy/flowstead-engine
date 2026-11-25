@@ -1,0 +1,247 @@
+{
+  "id": "V058",
+  "part": "b, n-heptane",
+  "title": "Pedersen CS liquid viscosity of n-heptane, mPa s, 280 to 400 K, saturated and 10, 50 MPa, against CoolProp 8.0.0 (out-of-sample, report-only)",
+  "milestone": 5,
+  "target": "transport.liquid_viscosity",
+  "input": {
+    "method": "pedersenCs",
+    "components": [
+      {
+        "name": "n-heptane"
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "points": [
+      [
+        280.0,
+        2294.0
+      ],
+      [
+        280.0,
+        10000000.0
+      ],
+      [
+        280.0,
+        50000000.0
+      ],
+      [
+        300.0,
+        6675.0
+      ],
+      [
+        300.0,
+        10000000.0
+      ],
+      [
+        300.0,
+        50000000.0
+      ],
+      [
+        340.0,
+        36179.0
+      ],
+      [
+        340.0,
+        10000000.0
+      ],
+      [
+        340.0,
+        50000000.0
+      ],
+      [
+        380.0,
+        129102.0
+      ],
+      [
+        380.0,
+        10000000.0
+      ],
+      [
+        380.0,
+        50000000.0
+      ],
+      [
+        400.0,
+        218250.0
+      ],
+      [
+        400.0,
+        10000000.0
+      ],
+      [
+        400.0,
+        50000000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "viscosity(T 280 K, P 2294 Pa)",
+      "expected": 0.4796700935104172,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 280 K, P 10000000 Pa)",
+      "expected": 0.5314888812915648,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 280 K, P 50000000 Pa)",
+      "expected": 0.7507167559203657,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 300 K, P 6675 Pa)",
+      "expected": 0.3819572651977194,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 300 K, P 10000000 Pa)",
+      "expected": 0.4247489404630513,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 300 K, P 50000000 Pa)",
+      "expected": 0.6009446396668088,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 340 K, P 36179 Pa)",
+      "expected": 0.2586300322611049,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 340 K, P 10000000 Pa)",
+      "expected": 0.2913058933089444,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 340 K, P 50000000 Pa)",
+      "expected": 0.4183527950594294,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 380 K, P 129102 Pa)",
+      "expected": 0.1846112866496236,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 380 K, P 10000000 Pa)",
+      "expected": 0.212461357900547,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 380 K, P 50000000 Pa)",
+      "expected": 0.31380173860687965,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 400 K, P 218250 Pa)",
+      "expected": 0.15765879030338836,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 400 K, P 10000000 Pa)",
+      "expected": 0.18421875408047675,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    },
+    {
+      "path": "viscosity(T 400 K, P 50000000 Pa)",
+      "expected": 0.2772255518227474,
+      "tol": {
+        "rel": 0.04
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Heptane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C7, 4.0 %"
+    }
+  ]
+}

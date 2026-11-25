@@ -1,0 +1,606 @@
+{
+  "id": "V058",
+  "part": "a, methane reference",
+  "title": "Methane reference of Pedersen CS: BWR critical point; HMH75 Eq. 1 at the HMH75 Table 3 states (against the table and CoolProp); database methane against the reference",
+  "milestone": 5,
+  "target": "transport.methane_reference",
+  "input": {
+    "densities": [
+      [
+        95.0,
+        27.789
+      ],
+      [
+        100.0,
+        27.367
+      ],
+      [
+        105.0,
+        26.934
+      ],
+      [
+        110.0,
+        26.491
+      ],
+      [
+        115.0,
+        26.035
+      ],
+      [
+        120.0,
+        25.566
+      ],
+      [
+        125.0,
+        25.081
+      ],
+      [
+        130.0,
+        24.578
+      ],
+      [
+        135.0,
+        24.055
+      ],
+      [
+        140.0,
+        23.508
+      ],
+      [
+        145.0,
+        22.932
+      ],
+      [
+        150.0,
+        22.322
+      ],
+      [
+        155.0,
+        21.672
+      ],
+      [
+        160.0,
+        20.971
+      ],
+      [
+        165.0,
+        20.206
+      ],
+      [
+        170.0,
+        19.356
+      ],
+      [
+        175.0,
+        18.386
+      ],
+      [
+        180.0,
+        17.226
+      ],
+      [
+        185.0,
+        15.69
+      ],
+      [
+        190.0,
+        12.485
+      ]
+    ],
+    "states": [
+      [
+        120.0,
+        3000000.0
+      ],
+      [
+        150.0,
+        10000000.0
+      ],
+      [
+        200.0,
+        10000000.0
+      ],
+      [
+        300.0,
+        10000000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "bwr_pc_atm",
+      "expected": 45.387,
+      "tol": {
+        "rel": 0.001
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "HMH75 Appendix A, Pc of methane at Tc 190.55 K and 10.15 mol/L",
+      "tolReason": "1e-3 (D144 Q8): the BWR of PCS24 Table 10.2 at the critical point"
+    },
+    {
+      "path": "viscosity_uP(T 95 K, rho 27.789 mol/L)",
+      "expected": 1792.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 95 K, rho 27.789 mol/L)",
+      "expected": 1799.2335262206232,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 100 K, rho 27.367 mol/L)",
+      "expected": 1563.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 100 K, rho 27.367 mol/L)",
+      "expected": 1560.1135573877752,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 105 K, rho 26.934 mol/L)",
+      "expected": 1377.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 105 K, rho 26.934 mol/L)",
+      "expected": 1370.484817446454,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 110 K, rho 26.491 mol/L)",
+      "expected": 1223.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 110 K, rho 26.491 mol/L)",
+      "expected": 1217.2248951897031,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 115 K, rho 26.035 mol/L)",
+      "expected": 1094.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 115 K, rho 26.035 mol/L)",
+      "expected": 1090.4681203012922,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 120 K, rho 25.566 mol/L)",
+      "expected": 984.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 120 K, rho 25.566 mol/L)",
+      "expected": 984.0454382678233,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 125 K, rho 25.081 mol/L)",
+      "expected": 889.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 125 K, rho 25.081 mol/L)",
+      "expected": 893.0361047153484,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 130 K, rho 24.578 mol/L)",
+      "expected": 807.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 130 K, rho 24.578 mol/L)",
+      "expected": 814.051945088975,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 135 K, rho 24.055 mol/L)",
+      "expected": 734.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 135 K, rho 24.055 mol/L)",
+      "expected": 744.578321920197,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 140 K, rho 23.508 mol/L)",
+      "expected": 669.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 140 K, rho 23.508 mol/L)",
+      "expected": 682.5288970143241,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 145 K, rho 22.932 mol/L)",
+      "expected": 611.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 145 K, rho 22.932 mol/L)",
+      "expected": 626.2752886132822,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 150 K, rho 22.322 mol/L)",
+      "expected": 558.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 150 K, rho 22.322 mol/L)",
+      "expected": 574.6172729917928,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 155 K, rho 21.672 mol/L)",
+      "expected": 509.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 155 K, rho 21.672 mol/L)",
+      "expected": 526.6068610744215,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 160 K, rho 20.971 mol/L)",
+      "expected": 464.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 160 K, rho 20.971 mol/L)",
+      "expected": 481.2859702744629,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 165 K, rho 20.206 mol/L)",
+      "expected": 421.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 165 K, rho 20.206 mol/L)",
+      "expected": 437.93496709612924,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 170 K, rho 19.356 mol/L)",
+      "expected": 380.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 170 K, rho 19.356 mol/L)",
+      "expected": 395.79240084030323,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 175 K, rho 18.386 mol/L)",
+      "expected": 340.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 175 K, rho 18.386 mol/L)",
+      "expected": 353.9877694085025,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 180 K, rho 17.226 mol/L)",
+      "expected": 300.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 180 K, rho 17.226 mol/L)",
+      "expected": 311.18229755563726,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 185 K, rho 15.69 mol/L)",
+      "expected": 256.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 185 K, rho 15.69 mol/L)",
+      "expected": 264.33913925958996,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "viscosity_uP(T 190 K, rho 12.485 mol/L)",
+      "expected": 187.0,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HMH75 p. 415 Table 3",
+      "tolReason": "report-only (D144 Q8): a smooth -2.0 % to 0.0 % trend, cause not found; band: HMH75's stated 2 % uncertainty"
+    },
+    {
+      "path": "viscosity_uP(T 190 K, rho 12.485 mol/L)",
+      "expected": 193.80642739412912,
+      "tol": {
+        "rel": 0.02
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 Methane at the HMH75 Table 3 state, validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q8): which of HMH75's table and the engine is off"
+    },
+    {
+      "path": "db_methane_rel(T 120 K, P 3000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "identity",
+      "blocking": false,
+      "source": "D144 Q6: Pedersen CS on the database methane against the reference correlation",
+      "tolReason": "report-only (D144 Q6): the difference the database critical constants make"
+    },
+    {
+      "path": "db_methane_rel(T 150 K, P 10000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "identity",
+      "blocking": false,
+      "source": "D144 Q6: Pedersen CS on the database methane against the reference correlation",
+      "tolReason": "report-only (D144 Q6): the difference the database critical constants make"
+    },
+    {
+      "path": "db_methane_rel(T 200 K, P 10000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "identity",
+      "blocking": false,
+      "source": "D144 Q6: Pedersen CS on the database methane against the reference correlation",
+      "tolReason": "report-only (D144 Q6): the difference the database critical constants make"
+    },
+    {
+      "path": "db_methane_rel(T 300 K, P 10000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "identity",
+      "blocking": false,
+      "source": "D144 Q6: Pedersen CS on the database methane against the reference correlation",
+      "tolReason": "report-only (D144 Q6): the difference the database critical constants make"
+    }
+  ]
+}

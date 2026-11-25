@@ -1,0 +1,247 @@
+{
+  "id": "V058",
+  "part": "b, n-decane",
+  "title": "Pedersen CS liquid viscosity of n-decane, mPa s, 280 to 400 K, saturated and 10, 50 MPa, against CoolProp 8.0.0 (out-of-sample, report-only)",
+  "milestone": 5,
+  "target": "transport.liquid_viscosity",
+  "input": {
+    "method": "pedersenCs",
+    "components": [
+      {
+        "name": "n-decane"
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "points": [
+      [
+        280.0,
+        47.0
+      ],
+      [
+        280.0,
+        10000000.0
+      ],
+      [
+        280.0,
+        50000000.0
+      ],
+      [
+        300.0,
+        208.0
+      ],
+      [
+        300.0,
+        10000000.0
+      ],
+      [
+        300.0,
+        50000000.0
+      ],
+      [
+        340.0,
+        2171.0
+      ],
+      [
+        340.0,
+        10000000.0
+      ],
+      [
+        340.0,
+        50000000.0
+      ],
+      [
+        380.0,
+        12495.0
+      ],
+      [
+        380.0,
+        10000000.0
+      ],
+      [
+        380.0,
+        50000000.0
+      ],
+      [
+        400.0,
+        25514.0
+      ],
+      [
+        400.0,
+        10000000.0
+      ],
+      [
+        400.0,
+        50000000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "viscosity(T 280 K, P 47 Pa)",
+      "expected": 1.127633043984889,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 280 K, P 10000000 Pa)",
+      "expected": 1.268997706052847,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 280 K, P 50000000 Pa)",
+      "expected": 1.9247804300863727,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 300 K, P 208 Pa)",
+      "expected": 0.8247681589364294,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 300 K, P 10000000 Pa)",
+      "expected": 0.9263666224195316,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 300 K, P 50000000 Pa)",
+      "expected": 1.3803206598163298,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 340 K, P 2171 Pa)",
+      "expected": 0.5027913625553229,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 340 K, P 10000000 Pa)",
+      "expected": 0.5656549828791978,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 340 K, P 50000000 Pa)",
+      "expected": 0.8313302075824444,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 380 K, P 12495 Pa)",
+      "expected": 0.3416468541625299,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 380 K, P 10000000 Pa)",
+      "expected": 0.3871623383390709,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 380 K, P 50000000 Pa)",
+      "expected": 0.5700386596476755,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 400 K, P 25514 Pa)",
+      "expected": 0.28891576190525325,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 400 K, P 10000000 Pa)",
+      "expected": 0.32932756032709154,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    },
+    {
+      "path": "viscosity(T 400 K, P 50000000 Pa)",
+      "expected": 0.48734496410508377,
+      "tol": {
+        "rel": 0.081
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Decane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 lists no n-C10; n-C11 method 4 AAD, 8.1 %"
+    }
+  ]
+}

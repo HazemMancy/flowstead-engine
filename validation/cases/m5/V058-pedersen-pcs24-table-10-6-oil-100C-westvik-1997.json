@@ -1,0 +1,202 @@
+{
+  "id": "V058",
+  "part": "c, PCS24 Table 10.6",
+  "title": "Pedersen CS against PCS24 Table 10.7 measured viscosities (mPa s) of the Table 10.6 fluid at 100 C, single-phase points at and above saturation; out-of-sample (Westvik 1997, after PF87); report-only. Composition as printed (mol %), C7+ fractions by Pedersen Eqs. 5.1 to 5.5 (PR set), no plus-fraction split; C6 as n-hexane",
+  "milestone": 5,
+  "target": "transport.liquid_viscosity",
+  "input": {
+    "method": "pedersenCs",
+    "components": [
+      {
+        "name": "nitrogen"
+      },
+      {
+        "name": "carbon dioxide"
+      },
+      {
+        "name": "methane"
+      },
+      {
+        "name": "ethane"
+      },
+      {
+        "name": "propane"
+      },
+      {
+        "name": "isobutane"
+      },
+      {
+        "name": "n-butane"
+      },
+      {
+        "name": "isopentane"
+      },
+      {
+        "name": "n-pentane"
+      },
+      {
+        "name": "n-hexane"
+      },
+      {
+        "name": "C7",
+        "molarMass": 96.2,
+        "rho15": 712.3000000000001
+      },
+      {
+        "name": "C8",
+        "molarMass": 109.7,
+        "rho15": 739.3
+      },
+      {
+        "name": "C9",
+        "molarMass": 123.8,
+        "rho15": 758.3
+      },
+      {
+        "name": "C10+",
+        "molarMass": 348.6,
+        "rho15": 898.2
+      }
+    ],
+    "composition": [
+      0.291,
+      0.481,
+      17.813,
+      1.454,
+      2.914,
+      1.146,
+      2.75,
+      1.769,
+      2.425,
+      3.949,
+      4.976,
+      5.467,
+      4.387,
+      50.178
+    ],
+    "points": [
+      [
+        373.15,
+        30400000.0
+      ],
+      [
+        373.15,
+        26660000.000000004
+      ],
+      [
+        373.15,
+        23100000.0
+      ],
+      [
+        373.15,
+        22100000.0
+      ],
+      [
+        373.15,
+        14100000.0
+      ],
+      [
+        373.15,
+        11100000.0
+      ],
+      [
+        373.15,
+        8100000.0
+      ],
+      [
+        373.15,
+        6150000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "viscosity(T 373.15 K, P 30400000 Pa)",
+      "expected": 2.468,
+      "tol": {
+        "rel": 0.039
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.6 column), out-of-sample (Westvik 1997, after PF87)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD above 2.0 cP, 3.9 %"
+    },
+    {
+      "path": "viscosity(T 373.15 K, P 26660000.000000004 Pa)",
+      "expected": 2.38,
+      "tol": {
+        "rel": 0.039
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.6 column), out-of-sample (Westvik 1997, after PF87)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD above 2.0 cP, 3.9 %"
+    },
+    {
+      "path": "viscosity(T 373.15 K, P 23100000 Pa)",
+      "expected": 2.277,
+      "tol": {
+        "rel": 0.039
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.6 column), out-of-sample (Westvik 1997, after PF87)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD above 2.0 cP, 3.9 %"
+    },
+    {
+      "path": "viscosity(T 373.15 K, P 22100000 Pa)",
+      "expected": 2.23,
+      "tol": {
+        "rel": 0.039
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.6 column), out-of-sample (Westvik 1997, after PF87)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD above 2.0 cP, 3.9 %"
+    },
+    {
+      "path": "viscosity(T 373.15 K, P 14100000 Pa)",
+      "expected": 2.144,
+      "tol": {
+        "rel": 0.039
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.6 column), out-of-sample (Westvik 1997, after PF87)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD above 2.0 cP, 3.9 %"
+    },
+    {
+      "path": "viscosity(T 373.15 K, P 11100000 Pa)",
+      "expected": 2.092,
+      "tol": {
+        "rel": 0.039
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.6 column), out-of-sample (Westvik 1997, after PF87)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD above 2.0 cP, 3.9 %"
+    },
+    {
+      "path": "viscosity(T 373.15 K, P 8100000 Pa)",
+      "expected": 2.01,
+      "tol": {
+        "rel": 0.039
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.6 column), out-of-sample (Westvik 1997, after PF87)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD above 2.0 cP, 3.9 %"
+    },
+    {
+      "path": "viscosity(T 373.15 K, P 6150000 Pa)",
+      "expected": 1.866,
+      "tol": {
+        "rel": 0.065
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.6 column), out-of-sample (Westvik 1997, after PF87)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD 1.0 to 2.0 cP, 6.5 %"
+    }
+  ]
+}

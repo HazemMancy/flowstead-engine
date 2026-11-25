@@ -4723,3 +4723,78 @@ name the IAPWS release and task: "dissolved components neglected", D141 Q5). Tes
 the benchmark key check now includes the new keys.
 
 **Hash.** Unchanged, dc16c678a608b247 (258 cases); `tools/check-local.sh` passes.
+
+## D144. M5-2: liquid viscosity, Pedersen corresponding states (default) and Lohrenz-Bray-Clark (option); cases V057, V058 (task M5-2; rulings by the coordinator under the owner's delegation, 2026-11-25; built by [Opus])
+
+**Rulings.** "The owner delegated the rulings to the coordinator, 2026-11-25, in the owner's words: 'Reply to them all
+with what is technically right. Do the best and drive them all to the finally perfect merge/push.' Rulings by the
+coordinator under that delegation." They are not the owner's own rulings.
+- **Q1** LBC polynomial a4 = -0.040758, as [JST62] p. 61 Eq. 8 and [PCS24] Table 10.3 print it. [LBC64] Eq. 14 prints
+  -0.40758, a misprint: [JST62]'s own table of Eq. 8 (14 rows, rho_r 0.10 to 3.00) holds only with -0.040758.
+- **Q2** Pedersen CS is [PF87] as [PCS24] sect. 10.1.1 reprints it (Eqs. 10.12 to 10.32, Tables 10.1, 10.2):
+  Mmix = 1.304e-4 (Mw^2.303 - Mn^2.303) + Mn; alpha = 1 + 7.378e-3 rho_r^1.847 M^0.5173; the Delta-eta'' term below
+  methane's freezing point 91 K, tanh blend. [PF87] itself is not in hand; the reprint is not checked against it.
+- **Q3** The heavy-oil extension ([PCS24] sect. 10.1.2) is not built; a warning when T0 < 65 K.
+- **Q4** Pedersen CS takes T and P only (the density is methane's at the corresponding state). D141 Q4 (reported
+  phase density) applies to LBC only.
+- **Q5** A liquid phase takes the densest mechanically stable root of the methane BWR.
+- **Q6** Methane reference constants from [HMH75] Appendix A: 190.55 K, 45.387 atm, 10.15 mol/L, 16.043 g/mol
+  (rho_c 0.16284 g/cm3 as [PCS24] p. 282). The database methane is reported against them (below).
+- **Q7** [HMH75] densities are g/cm3 (its Table 2); [PCS24] p. 277 says mol/L, which gives 1e14 uP.
+- **Q8** Tolerances: [JST62] table, one unit of the last printed digit, blocking; [ST61] Table 1 xi, 1e-4 absolute,
+  blocking, methane report-only; [JST62] ethylene example and the BWR critical point, 1e-3, blocking; V061
+  identities blocking; [HMH75] Table 3 report-only, beside CoolProp 8.0.0.
+- **Q9** Warnings: Pedersen CS when T0 < 65 K or the reference state is outside [HMH75]'s range (T0 > 423 K,
+  P0 > 54 MPa); LBC when rho_r > 3.0 ([JST62]) or outside [LBC64] Table 4 (73 to 262 F, to 7015 psia).
+- **Q10** Data: [PCS24] Tables 10.4 to 10.7, report-only, Westvik 1997 "out-of-sample", the others "possibly in-sample
+  (PF87 development data)"; pure liquids against CoolProp 8.0.0, pinned.
+- **Q11** eta1(T) multiplies rho, as [HMH75] Eq. 1 and [PCS24] Eq. 10.6; [PCS24] Eq. 10.29 omits rho, a misprint.
+- [HMH75] j1 to j7 at full precision ([HMH75] Table 2; [PCS24] Table 10.1 rounds them); k1 to k7 from [PCS24]
+  Table 10.1 (only there). Q12 (file ownership): M5-1 makes the shared `transport_reasons` change.
+
+**Sources** (page images, values only): [LBC64] Lohrenz, Bray, Clark, JPT 16 (1964) 1171-1176, Eqs. 4 to 7, 11,
+12, 14, 15, Table 4; [JST62] Jossi, Stiel, Thodos, AIChE J. 8 (1962) 59-63, Eq. 8 and table p. 61; [ST61] Stiel,
+Thodos, AIChE J. 7 (1961) 611-615, Eqs. 9, 10, Table 1; [P84] Pedersen et al., Chem. Eng. Sci. 39 (1984) 1011-1016
+(read; its variant not used; its Tables 1, 2 give the report-only bands); [HMH75] Hanley, McCarty, Haynes,
+Cryogenics 15 (1975) 413-417; [PCS24] sect. 10.1, book pp. 277-291. [HZ36] not needed: [LBC64] Eq. 7 prints the rule.
+[PF87] missing.
+
+**Built.** `crates/transport/src/liquid_viscosity.rs`: Stiel-Thodos, Herning-Zipperer, xi, the [JST62] polynomial,
+`lbc`; the methane BWR (`methane::pressure`, `methane::density`), [HMH75] Eq. 1, the [PF87] blend; `pedersen_cs`.
+SI inputs; `fs_numerics::math` (D3). The liquid arms of `fs_transport::viscosity` (D143 signature) call them; a
+missing Vc is `MissingData` naming the compound. The API still reports "computed but not yet reported" until M5-1's
+`transport_reasons` change lands (Q12). Tests: `crates/transport/tests/liquid_viscosity.rs` (printed checks, V061
+identities: Pedersen CS on methane equals the reference to 1e-12, order invariance 1e-12, pure limit 1e-9;
+warnings). Cases: V057 (a) [JST62] table, blocking; V057 (b), V058 (b) pure n-hexane, n-heptane, n-decane, toluene
+(280 to 400 K, saturated, 10 and 50 MPa) against CoolProp 8.0.0; V058 (a) methane reference; V058 (c) the [PCS24]
+fluids. Generator `validation/reference/m5_2_liquid_viscosity.py` (asserts CoolProp 8.0.0).
+
+**Results (report-only unless said).**
+- [JST62] table: AAD 0.11 %, worst 0.33 % (rho_r 1.75); blocking, passes. BWR critical point 45.3796 vs 45.387 atm.
+- [HMH75] Table 3: the engine is low by 2.05 % at 95 K, falling smoothly to 0.0 % at 190 K (AAD 0.96 %); every
+  constant re-read from the image; cause not found, not fixed. CoolProp 8.0.0 at the same states: HMH75's table is
+  within 0.5 % of CoolProp at 95 to 110 K, where the engine is 1.1 to 2.4 % low; from 150 K up both the table and the
+  engine are 3 to 4 % below CoolProp (AAD engine vs CoolProp 2.85 %). So at low T the table is closer to CoolProp
+  than the equations as printed; HMH75's equation, not its table, is what the engine uses. Compressed liquid methane
+  (100 K, 1 to 30 MPa): [HMH75] vs CoolProp -1.6 to -4.1 %.
+- [PCS24] Fig. 10.4 (graph read): methane at 70 K, PF87 1.29 / 0.78 / 0.44 cP at 2000 / 800 / 100 bar against about
+  1.32 / 0.80 / 0.45 read off the figure; HMH75 0.96 / 0.69 / 0.47 against about 0.97 / 0.70 / 0.47.
+- Database methane against the reference constants (Q6): +0.02 % to +0.03 % at four states.
+- Pure liquids, Pedersen CS: bias +23 % (n-hexane), +25 % (n-heptane), +27 % (n-decane), +33 % (toluene); the
+  deviation grows with pressure (n-heptane +9 % near saturation, +44 to +51 % at 50 MPa). The [P84] variant, run
+  outside the engine on the same states, shows the same trend (n-heptane -2 % at 0.1 MPa, +31 % at 50 MPa), and the
+  methane reference agrees with CoolProp there, so the excess is the method's, not the code's. Reported, not fitted.
+- Pure liquids, LBC with the engine's COSTALD density: bias -23 % (n-hexane), +3 % (n-heptane, AAD 21 %), -29 %
+  (n-decane), -14 % (toluene); [LBC64] states 16 % AAD on oils.
+- [PCS24] fluids, Pedersen CS, single-phase points only: Table 10.4 gas condensate +9.1 % AAD (possibly in-sample);
+  Table 10.5 oil -25.9 %; Table 10.6 oil (Westvik 1997, out-of-sample) -17.3 %. Caveat: each C7+ fraction is one
+  pseudo-component by Pedersen Eqs. 5.1 to 5.5 with no plus-fraction split (the C10+, C11+, C20+ rows lumped), and
+  C6 is n-hexane; the lumping lowers Mw and with it the viscosity. The split arrives with M5A.
+
+**Not done.** LBC on the [PCS24] fluids and every point below saturation (need the C7+ split, pseudo-component Vc
+from Tb and SG, and the flash of a characterised fluid: M5A). V061's Chung / Pedersen jump at a label change waits
+for M5-1's Chung. The API value and its warnings wait for M5-1 (Q12; warnings to `SolveResult.messages`, M5-1 Q8).
+`data/LITERATURE_CONSTANTS.md` (D53) does not list the M5-2 constants yet (not this task's file).
+
+**Hash.** dc16c678a608b247 (258 cases, 22436 numbers) to f96a835051180bea (271 cases, 22621 numbers): new cases only
+(V057, V058: 185 numbers); no existing output moves. `tools/check-local.sh` passes.

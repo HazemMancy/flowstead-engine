@@ -1,0 +1,247 @@
+{
+  "id": "V058",
+  "part": "b, n-hexane",
+  "title": "Pedersen CS liquid viscosity of n-hexane, mPa s, 280 to 400 K, saturated and 10, 50 MPa, against CoolProp 8.0.0 (out-of-sample, report-only)",
+  "milestone": 5,
+  "target": "transport.liquid_viscosity",
+  "input": {
+    "method": "pedersenCs",
+    "components": [
+      {
+        "name": "n-hexane"
+      }
+    ],
+    "composition": [
+      1.0
+    ],
+    "points": [
+      [
+        280.0,
+        8624.0
+      ],
+      [
+        280.0,
+        10000000.0
+      ],
+      [
+        280.0,
+        50000000.0
+      ],
+      [
+        300.0,
+        21838.0
+      ],
+      [
+        300.0,
+        10000000.0
+      ],
+      [
+        300.0,
+        50000000.0
+      ],
+      [
+        340.0,
+        95522.0
+      ],
+      [
+        340.0,
+        10000000.0
+      ],
+      [
+        340.0,
+        50000000.0
+      ],
+      [
+        380.0,
+        292662.0
+      ],
+      [
+        380.0,
+        10000000.0
+      ],
+      [
+        380.0,
+        50000000.0
+      ],
+      [
+        400.0,
+        466277.0
+      ],
+      [
+        400.0,
+        10000000.0
+      ],
+      [
+        400.0,
+        50000000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "viscosity(T 280 K, P 8624 Pa)",
+      "expected": 0.35867953502057254,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 280 K, P 10000000 Pa)",
+      "expected": 0.395526011266282,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 280 K, P 50000000 Pa)",
+      "expected": 0.5448543855805942,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 300 K, P 21838 Pa)",
+      "expected": 0.29234439184732053,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 300 K, P 10000000 Pa)",
+      "expected": 0.32425665979055907,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 300 K, P 50000000 Pa)",
+      "expected": 0.4497155528376361,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 340 K, P 95522 Pa)",
+      "expected": 0.20321732880055424,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 340 K, P 10000000 Pa)",
+      "expected": 0.22945430768625666,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 340 K, P 50000000 Pa)",
+      "expected": 0.326045399714107,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 380 K, P 292662 Pa)",
+      "expected": 0.14620988816617622,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 380 K, P 10000000 Pa)",
+      "expected": 0.1699092032143107,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 380 K, P 50000000 Pa)",
+      "expected": 0.25058990212790283,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 400 K, P 466277 Pa)",
+      "expected": 0.12461779164359667,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (saturated), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 400 K, P 10000000 Pa)",
+      "expected": 0.14783822352923248,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    },
+    {
+      "path": "viscosity(T 400 K, P 50000000 Pa)",
+      "expected": 0.22327151442013013,
+      "tol": {
+        "rel": 0.069
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 n-Hexane (compressed), validation/reference/m5_2_liquid_viscosity.py",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 2 method 4 AAD for n-C6, 6.9 %"
+    }
+  ]
+}

@@ -11,10 +11,11 @@ const ATM: f64 = 101_325.0;
 
 /// Half a unit of the last printed digit of `printed`, given its number of decimals.
 fn half_unit(decimals: i32) -> f64 {
-    0.5 * 10f64.powi(-decimals)
+    0.5 * fs_numerics::math::pow(10.0, -f64::from(decimals))
 }
 
-/// [JST62] p. 61, the table of (mu - mu*) xi x 1e5 from Eq. 8: (rho_r, value, decimals printed).
+/// [JST62] p. 61, the table of (mu - mu*) xi x 1e5 from Eq. 8: (rho_r, value, decimals printed). Blocking at one unit
+/// of the last printed digit (D144 Q8; rho_r 2.25 gives 251.40 against 252).
 #[test]
 fn jst62_equation_8_table() {
     let rows: [(f64, f64, i32); 14] = [
@@ -35,11 +36,12 @@ fn jst62_equation_8_table() {
     ];
     for (r, v, d) in rows {
         let y = jst_residual(r) * 1e5;
-        assert!((y - v).abs() <= half_unit(d), "rho_r {r}: {y} vs {v}");
+        assert!((y - v).abs() <= 2.0 * half_unit(d), "rho_r {r}: {y} vs {v}");
     }
 }
 
-/// [ST61] p. 612 Table 1: M, Tc K, Pc atm, xi (four decimals).
+/// [ST61] p. 612 Table 1: M, Tc K, Pc atm, xi (four decimals). Blocking at 1e-4 absolute; methane report-only: its
+/// printed constants give 0.04681 against the printed 0.0464 (D144 Q8).
 #[test]
 fn st61_table_1_xi() {
     let rows: [(&str, f64, f64, f64, f64); 13] = [
@@ -59,7 +61,11 @@ fn st61_table_1_xi() {
     ];
     for (name, m, tc, pc, v) in rows {
         let y = xi(tc, m, pc);
-        assert!((y - v).abs() <= half_unit(4), "{name}: {y} vs {v}");
+        if name == "methane" {
+            println!("ST61 Table 1 methane (report-only): {y:.5} vs {v}");
+            continue;
+        }
+        assert!((y - v).abs() <= 1e-4, "{name}: {y} vs {v}");
     }
 }
 
@@ -99,8 +105,9 @@ fn bwr_critical_point_and_ideal_gas() {
     }
 }
 
-/// [HMH75] p. 415 Table 3, saturated liquid methane, density printed (mol/L), viscosity ug/(cm s). The equation
-/// misses the table by up to 2.0 % at 95 K (D144); blocking at [HMH75]'s stated 2 % uncertainty.
+/// [HMH75] p. 415 Table 3, saturated liquid methane, density printed (mol/L), viscosity ug/(cm s). Report-only
+/// (D144 Q8): the equations miss the table smoothly, -2.05 % at 95 K to 0.0 % at 190 K; cause not found. The
+/// identity part (the PF87 blend equals HMH75 above the freezing point) is blocking.
 #[test]
 fn hmh75_table_3_saturated_liquid() {
     let rows: [(f64, f64, f64); 20] = [
@@ -127,10 +134,14 @@ fn hmh75_table_3_saturated_liquid() {
     ];
     for (t, r, v) in rows {
         let eta = methane::viscosity_hmh75(r * methane::M * 1e-3, t);
-        let dev = eta / v - 1.0;
-        assert!(dev.abs() <= 0.02, "{t} K: {eta} vs {v} ({dev:+.4})");
-        // Above the freezing point the PF87 blend equals HMH75 to rounding.
-        assert!((methane::viscosity_pf87(r * methane::M * 1e-3, t) / eta - 1.0).abs() < 1e-9);
+        println!(
+            "HMH75 Table 3 {t} K: {eta:.1} vs {v} ({:+.4}, report-only)",
+            eta / v - 1.0
+        );
+        // Well above the freezing point (tanh = 1) the PF87 blend equals HMH75.
+        if t >= 115.0 {
+            assert!((methane::viscosity_pf87(r * methane::M * 1e-3, t) / eta - 1.0).abs() < 1e-12);
+        }
     }
 }
 
@@ -190,8 +201,8 @@ fn v061_order_invariance_and_pure_limit() {
     let a = pedersen_cs(t, p, &x, &c).unwrap().value;
     let b = pedersen_cs(t, p, &xp, &cp).unwrap().value;
     assert!(a > 0.0 && a.is_finite() && (a / b - 1.0).abs() < 1e-12);
-    let a = lbc(t, &x, &c, rho).unwrap().value;
-    let b = lbc(t, &xp, &cp, rho).unwrap().value;
+    let a = lbc(t, p, &x, &c, rho).unwrap().value;
+    let b = lbc(t, p, &xp, &cp, rho).unwrap().value;
     assert!(a > 0.0 && a.is_finite() && (a / b - 1.0).abs() < 1e-12);
     // Pure limit: a vanishing second component.
     let d = 1e-10;
@@ -201,8 +212,8 @@ fn v061_order_invariance_and_pure_limit() {
     let a = pedersen_cs(t, p, &[1.0], &one).unwrap().value;
     let b = pedersen_cs(t, p, &xs, &near).unwrap().value;
     assert!((a / b - 1.0).abs() < 1e-9, "{a} {b}");
-    let a = lbc(t, &[1.0], &one, rho).unwrap().value;
-    let b = lbc(t, &xs, &near, rho).unwrap().value;
+    let a = lbc(t, p, &[1.0], &one, rho).unwrap().value;
+    let b = lbc(t, p, &xs, &near, rho).unwrap().value;
     assert!((a / b - 1.0).abs() < 1e-9, "{a} {b}");
 }
 
@@ -211,6 +222,27 @@ fn v061_order_invariance_and_pure_limit() {
 fn lbc_missing_vc_refused() {
     let mut c = comps();
     c[1].vc = None;
-    let e = lbc(300.0, &[0.3, 0.2, 0.5], &c, 6000.0).unwrap_err();
+    let e = lbc(300.0, 1e5, &[0.3, 0.2, 0.5], &c, 6000.0).unwrap_err();
     assert!(e.text().contains("component 1"));
+}
+
+/// D144 Q9: LBC warns outside [LBC64] Table 4 (73 to 262 F, to 7015 psia) and above rho_r 3; Pedersen CS warns
+/// below T0 = 65 K.
+#[test]
+fn range_warnings() {
+    let c = comps();
+    let x = [0.3, 0.2, 0.5];
+    assert!(lbc(350.0, 10e6, &x, &c, 6000.0).unwrap().warnings.is_empty());
+    let w = lbc(250.0, 60e6, &x, &c, 6000.0).unwrap().warnings;
+    assert!(w.iter().any(|s| s.contains("7015 psia")));
+    let w = lbc(350.0, 10e6, &x, &c, 9000.0).unwrap().warnings;
+    assert!(w.iter().any(|s| s.contains("reduced density")));
+    let heavy = [LiquidComponent {
+        tc: 900.0,
+        pc: 1.0e6,
+        molar_mass: 0.6,
+        vc: None,
+    }];
+    let w = pedersen_cs(300.0, 1e5, &[1.0], &heavy).unwrap().warnings;
+    assert!(w.iter().any(|s| s.contains("65 K")), "{w:?}");
 }

@@ -16,6 +16,8 @@
 //! molar density in mol/m3. Results are in Pa s. The sources' own units (K, atm, g/mol, cP, g/cm3, mol/L) are used
 //! inside, at the equations that need them.
 
+use fs_numerics::math;
+
 /// 1 atm in Pa.
 const ATM: f64 = 101_325.0;
 
@@ -94,7 +96,7 @@ fn check(x: &[f64], comps: &[LiquidComponent]) -> Result<(), LiquidViscosityErro
 /// Viscosity parameter xi = Tc^(1/6) / (M^(1/2) Pc^(2/3)), Tc in K, M in g/mol, Pc in atm ([ST61] p. 612 Eq. 7 and
 /// Table 1; [LBC64] Eq. 6; [PCS24] Eq. 10.45). Units 1/cP.
 pub fn xi(tc: f64, m_g_mol: f64, pc_atm: f64) -> f64 {
-    tc.powf(1.0 / 6.0) / (m_g_mol.sqrt() * pc_atm.powf(2.0 / 3.0))
+    math::pow(tc, 1.0 / 6.0) / (m_g_mol.sqrt() * math::pow(pc_atm, 2.0 / 3.0))
 }
 
 /// Dilute-gas viscosity, cP, of a nonpolar gas ([ST61] p. 613 Eqs. 9 and 10; [LBC64] Eqs. 4A, 4B):
@@ -102,9 +104,9 @@ pub fn xi(tc: f64, m_g_mol: f64, pc_atm: f64) -> f64 {
 pub fn stiel_thodos(t: f64, tc: f64, m_g_mol: f64, pc_atm: f64) -> f64 {
     let tr = t / tc;
     let mu_xi = if tr <= 1.5 {
-        34.0e-5 * tr.powf(0.94)
+        34.0e-5 * math::pow(tr, 0.94)
     } else {
-        17.78e-5 * (4.58 * tr - 1.67).powf(5.0 / 8.0)
+        17.78e-5 * math::pow(4.58 * tr - 1.67, 5.0 / 8.0)
     };
     mu_xi / xi(tc, m_g_mol, pc_atm)
 }
@@ -135,13 +137,26 @@ pub const JST_RHO_R_MAX: f64 = 3.0;
 /// (mu - mu*) xi, cP times xi, from [JST62] Eq. 8: [(mu - mu*) xi + 1e-4]^(1/4) = sum a_k rho_r^(k-1).
 pub fn jst_residual(rho_r: f64) -> f64 {
     let s = JST_A[0] + rho_r * (JST_A[1] + rho_r * (JST_A[2] + rho_r * (JST_A[3] + rho_r * JST_A[4])));
-    s.powi(4) - 1e-4
+    let s2 = s * s;
+    s2 * s2 - 1e-4
 }
 
+/// Range of the 260 oils [LBC64] evaluated the method on (Table 4, p. 1175): 73 to 262 F, pressure to 7015 psia.
+pub const LBC_T_MIN: f64 = (73.0 - 32.0) / 1.8 + 273.15;
+pub const LBC_T_MAX: f64 = (262.0 - 32.0) / 1.8 + 273.15;
+pub const LBC_P_MAX_PA: f64 = 7015.0 * 6894.757293168;
+
 /// Lohrenz-Bray-Clark liquid viscosity, Pa s ([LBC64] Eqs. 4 to 7, 11, 12, 14, 15). `density` is the phase molar
-/// density, mol/m3 (the reported phase density, D141 Q4). Critical volumes are the components' own (D141 Q9: no
-/// tuning; [LBC64] Eq. 13 for a C7+ fraction is not used).
-pub fn lbc(t: f64, x: &[f64], comps: &[LiquidComponent], density: f64) -> Result<ViscosityValue, LiquidViscosityError> {
+/// density, mol/m3 (the reported phase density, D141 Q4, which applies to LBC only). Critical volumes are the
+/// components' own (D141 Q9: no tuning; [LBC64] Eq. 13 for a C7+ fraction is not used). `p` (Pa) is used only for
+/// the range warning (D144 Q9).
+pub fn lbc(
+    t: f64,
+    p: f64,
+    x: &[f64],
+    comps: &[LiquidComponent],
+    density: f64,
+) -> Result<ViscosityValue, LiquidViscosityError> {
     check(x, comps)?;
     if !(t > 0.0 && density > 0.0 && t.is_finite() && density.is_finite()) {
         return Err(LiquidViscosityError::BadInput("temperature or density not positive"));
@@ -174,6 +189,12 @@ pub fn lbc(t: f64, x: &[f64], comps: &[LiquidComponent], density: f64) -> Result
              of Jossi, Stiel and Thodos 1962"
         ));
     }
+    if !(LBC_T_MIN..=LBC_T_MAX).contains(&t) || p > LBC_P_MAX_PA {
+        warnings.push(format!(
+            "liquid viscosity (Lohrenz-Bray-Clark): {t:.1} K, {:.2} MPa outside the range Lohrenz, Bray and Clark              1964 evaluated (73 to 262 F, to 7015 psia)",
+            p * 1e-6
+        ));
+    }
     let mu_cp = mu_star + jst_residual(rho_r) / xi_mix;
     Ok(ViscosityValue {
         value: mu_cp * 1e-3,
@@ -188,6 +209,7 @@ pub fn lbc(t: f64, x: &[f64], comps: &[LiquidComponent], density: f64) -> Result
 /// Methane reference constants, [HMH75] Appendix A (p. 416): Tc K, Pc atm, critical density mol/L, M g/mol.
 pub mod methane {
     use super::LiquidViscosityError;
+    use fs_numerics::math;
 
     pub const TC: f64 = 190.55;
     pub const PC_ATM: f64 = 45.387;
@@ -274,7 +296,7 @@ pub mod methane {
             rn *= rho;
             p += an * rn;
         }
-        let e = (-GAMMA * rho * rho).exp();
+        let e = math::exp(-GAMMA * rho * rho);
         let r2 = rho * rho;
         let mut rk = rho * r2; // rho^3 for n = 10
         let mut tail = 0.0;
@@ -289,7 +311,7 @@ pub mod methane {
     const RHO_SCAN_MAX: f64 = 40.0;
     const SCAN_STEPS: usize = 1600;
 
-    /// Methane density, mol/L, at `t` K and `p_atm`: the densest mechanically stable root of the BWR (D144 Q5 (a)).
+    /// Methane density, mol/L, at `t` K and `p_atm`: the densest mechanically stable root of the BWR (D144 Q5: a liquid phase takes the densest root).
     pub fn density(t: f64, p_atm: f64) -> Result<f64, LiquidViscosityError> {
         let err = LiquidViscosityError::NoReferenceDensity { t0: t, p0_atm: p_atm };
         if !(t > 0.0 && p_atm > 0.0 && t.is_finite() && p_atm.is_finite()) {
@@ -359,7 +381,7 @@ pub mod methane {
 
     /// Dilute-gas viscosity, ug/(cm s), [HMH75] Eq. 9 ([PCS24] Eq. 10.7).
     pub fn eta0(t: f64) -> f64 {
-        let c = t.cbrt();
+        let c = math::cbrt(t);
         let mut s = 0.0;
         // Exponents -1, -2/3, ..., 5/3 in steps of 1/3.
         let mut p = 1.0 / t;
@@ -372,17 +394,15 @@ pub mod methane {
 
     /// First density correction eta1(T), [HMH75] Eq. 3 ([PCS24] Eq. 10.8); multiplies rho in g/cm3.
     pub fn eta1(t: f64) -> f64 {
-        let d = C - (t / F).ln();
+        let d = C - math::ln(t / F);
         A + B * d * d
     }
 
     fn excess(c: &[f64; 7], scale: f64, rho: f64, t: f64) -> f64 {
         let theta = (rho - RHO_C_G_CM3) / RHO_C_G_CM3;
-        scale
-            * (c[0] + c[3] / t).exp()
-            * ((rho.powf(0.1) * (c[1] + c[2] / t.powf(1.5)) + theta * rho.sqrt() * (c[4] + c[5] / t + c[6] / (t * t)))
-                .exp()
-                - 1.0)
+        let arg = math::pow(rho, 0.1) * (c[1] + c[2] / math::pow(t, 1.5))
+            + theta * rho.sqrt() * (c[4] + c[5] / t + c[6] / (t * t));
+        scale * math::exp(c[0] + c[3] / t) * (math::exp(arg) - 1.0)
     }
 
     /// Delta eta'(rho, T), [HMH75] Eq. 4 ([PCS24] Eq. 10.9); rho in g/cm3.
@@ -400,10 +420,11 @@ pub mod methane {
         eta0(t) + eta1(t) * rho + delta_eta(rho, t)
     }
 
-    /// Methane viscosity, ug/(cm s), with the [PF87] term below the freezing point ([PCS24] Eqs. 10.29 to 10.32):
+    /// Methane viscosity, ug/(cm s), with the [PF87] term below the freezing point ([PCS24] Eqs. 10.29 to 10.32;
+    /// eta1 multiplies rho as in [HMH75] Eq. 1 and [PCS24] Eq. 10.6: Eq. 10.29 omits rho, a misprint, D144 Q11):
     /// eta0 + eta1 rho + F1 Delta eta' + F2 Delta eta'', F1 = (1 + tanh(T - TF)) / 2, F2 = (1 - tanh(T - TF)) / 2.
     pub fn viscosity_pf87(rho: f64, t: f64) -> f64 {
-        let h = (t - T_FREEZE).tanh();
+        let h = math::tanh(t - T_FREEZE);
         let f1 = 0.5 * (h + 1.0);
         let f2 = 0.5 * (1.0 - h);
         let low = if f2 > 0.0 { f2 * delta_eta2(rho, t) } else { 0.0 };
@@ -424,12 +445,13 @@ pub const PEDERSEN_P0_MAX_PA: f64 = 54.0e6;
 /// Mixture critical temperature and pressure ([P84] Eqs. 19, 20; [PCS24] Eqs. 10.19, 10.22). `pc` in any unit;
 /// the result's pressure has the same unit.
 pub fn pedersen_critical(x: &[f64], tc: &[f64], pc: &[f64]) -> (f64, f64) {
-    let r: Vec<f64> = tc.iter().zip(pc).map(|(t, p)| (t / p).cbrt()).collect();
+    let r: Vec<f64> = tc.iter().zip(pc).map(|(t, p)| math::cbrt(t / p)).collect();
     let mut s = 0.0;
     let mut st = 0.0;
     for i in 0..x.len() {
         for j in 0..x.len() {
-            let v = (r[i] + r[j]).powi(3) * x[i] * x[j];
+            let rr = r[i] + r[j];
+            let v = rr * rr * rr * x[i] * x[j];
             s += v;
             st += v * (tc[i] * tc[j]).sqrt();
         }
@@ -441,17 +463,18 @@ pub fn pedersen_critical(x: &[f64], tc: &[f64], pc: &[f64]) -> (f64, f64) {
 pub fn pedersen_molar_mass(x: &[f64], m_g_mol: &[f64]) -> f64 {
     let mn: f64 = x.iter().zip(m_g_mol).map(|(a, m)| a * m).sum();
     let mw: f64 = x.iter().zip(m_g_mol).map(|(a, m)| a * m * m).sum::<f64>() / mn;
-    1.304e-4 * (mw.powf(2.303) - mn.powf(2.303)) + mn
+    1.304e-4 * (math::pow(mw, 2.303) - math::pow(mn, 2.303)) + mn
 }
 
 /// The alpha parameter ([PCS24] Eq. 10.26, [PF87]): 1 + 7.378e-3 rho_r^1.847 M^0.5173.
 pub fn pedersen_alpha(rho_r: f64, m_g_mol: f64) -> f64 {
-    1.0 + 7.378e-3 * rho_r.powf(1.847) * m_g_mol.powf(0.5173)
+    1.0 + 7.378e-3 * math::pow(rho_r, 1.847) * math::pow(m_g_mol, 0.5173)
 }
 
 /// Pedersen corresponding-states viscosity, Pa s, of a phase at `t` K and `p` Pa ([PCS24] sect. 10.1.1, calculation
-/// scheme p. 282, with the [PF87] methane viscosity Eq. 10.29). No phase density enters: the density is methane's at
-/// the corresponding state (D144 Q4).
+/// scheme p. 282, with the [PF87] methane viscosity Eq. 10.29). [PF87] as [PCS24] reprints it, not checked against
+/// [PF87] itself (D144 Q2). No phase density enters: the density is methane's at the corresponding state (D144 Q4).
+/// The heavy-oil extension of [PCS24] sect. 10.1.2 is not built; below T0 = 65 K a warning (D144 Q3).
 pub fn pedersen_cs(
     t: f64,
     p: f64,
@@ -482,8 +505,8 @@ pub fn pedersen_cs(
     let rho0_g = rho0 * methane::M * 1e-3;
     let eta_o = methane::viscosity_pf87(rho0_g, t0);
     // Step 6: Eq. 10.12.
-    let eta = (tc_mix / methane::TC).powf(-1.0 / 6.0)
-        * (pc_mix / methane::PC_ATM).powf(2.0 / 3.0)
+    let eta = math::pow(tc_mix / methane::TC, -1.0 / 6.0)
+        * math::pow(pc_mix / methane::PC_ATM, 2.0 / 3.0)
         * (m_mix / methane::M).sqrt()
         * (a_mix / a_o)
         * eta_o;
@@ -535,7 +558,7 @@ pub(crate) fn dispatch(
         ),
         LiquidViscosity::Lbc => (
             "liquid viscosity (Lohrenz-Bray-Clark)",
-            lbc(state.t, state.x, &comps, state.molar_density()),
+            lbc(state.t, state.p, state.x, &comps, state.molar_density()),
         ),
     };
     match r {
