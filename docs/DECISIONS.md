@@ -5076,5 +5076,5 @@ unchanged (D133 untouched). Built: `fs_transport::surface_roles` (unit-tested), 
 reason) and `three_phases_with_water`. V060 (c) now also checks the API path: it gives a value at all 52 points and
 equals the validation path's Weinaug-Katz on the same phases to 4.7e-15 relative (not bit-exact: the molar mass
 passes through g/mol); two identity checks, blocking (52 points; difference <= 1e-12).
-Hash 2f3cec2cc512fb27 (main d382d0e) to 860cbeb8f0da2cad: a full dump against d382d0e shows no existing output moved
+Hash 1bc74d6d36cdb88d (main 750879f) to 353d4ec3fc7bd2ab: a full dump against 750879f shows no existing output moved
 and 2 new outputs (V060 (c) `api_points`, `api_max_rel_diff`); no other case asks the API for a no-vapour state.
