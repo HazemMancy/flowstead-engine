@@ -11,6 +11,8 @@
 //! - [HMH75] Hanley, McCarty, Haynes, Cryogenics 15 (1975) 413-417.
 //! - [PCS24] Pedersen, Christensen, Shaikh, Phase Behavior of Petroleum Reservoir Fluids, 3rd ed. (2024), sect. 10.1
 //!   (book pp. 277-286), which reprints Pedersen and Fredenslund 1987 [PF87] and McCarty's methane BWR.
+//! - [PF87] Pedersen, Fredenslund, Chem. Eng. Sci. 42 (1987) 182-186: checked against the reprint (D144); its Eq. 8
+//!   k3/T^(2/3) and theta = (rho - rho_c)/rho are misprints, not followed.
 //!
 //! Inputs are SI: T in K, P in Pa, critical pressure in Pa, molar mass in kg/mol, critical volume in m3/mol,
 //! molar density in mol/m3. Results are in Pa s. The sources' own units (K, atm, g/mol, cP, g/cm3, mol/L) are used
@@ -472,8 +474,8 @@ pub fn pedersen_alpha(rho_r: f64, m_g_mol: f64) -> f64 {
 }
 
 /// Pedersen corresponding-states viscosity, Pa s, of a phase at `t` K and `p` Pa ([PCS24] sect. 10.1.1, calculation
-/// scheme p. 282, with the [PF87] methane viscosity Eq. 10.29). [PF87] as [PCS24] reprints it, not checked against
-/// [PF87] itself (D144 Q2). No phase density enters: the density is methane's at the corresponding state (D144 Q4).
+/// scheme p. 282, with the [PF87] methane viscosity Eq. 10.29). [PF87] as [PCS24] reprints it, checked against
+/// [PF87] (D144). No phase density enters: the density is methane's at the corresponding state (D144 Q4).
 /// The heavy-oil extension of [PCS24] sect. 10.1.2 is not built; below T0 = 65 K a warning (D144 Q3).
 pub fn pedersen_cs(
     t: f64,
