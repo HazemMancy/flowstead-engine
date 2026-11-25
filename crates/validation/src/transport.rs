@@ -174,7 +174,12 @@ struct FlashInput {
 /// Weinaug-Katz on the two phases of the engine's PT flash (`api.solve`), mN/m, at the first feed that splits into
 /// exactly two phases, whatever their labels: the lighter phase stands as the vapour (D145 V060 (c) ruling). The
 /// phases' reported compositions, densities and molar masses, and the database parachors, as the API uses them.
-fn engine_sigma(inp: &FlashInput, comps: &[TransportComponent], t: f64, p: f64) -> Result<Option<f64>, String> {
+fn engine_sigma(
+    inp: &FlashInput,
+    comps: &[TransportComponent],
+    t: f64,
+    p: f64,
+) -> Result<Option<(f64, Option<f64>)>, String> {
     for &z in &inp.feeds {
         let fs = serde_json::json!({
             "propertyPackage": inp.package,
@@ -209,6 +214,10 @@ fn engine_sigma(inp: &FlashInput, comps: &[TransportComponent], t: f64, p: f64) 
         let (Some(a), Some(b)) = (read(two[0]), read(two[1])) else {
             return Err(format!("incomplete phase data at {t} K, {p} Pa"));
         };
+        // The API's own value on the denser phase (ruling (b)), mN/m, for the agreement check.
+        let api = if a.1 >= b.1 { two[0] } else { two[1] }["properties"]["surfaceTension"]
+            .as_f64()
+            .map(|s| s * 1e3);
         let (liq, vap) = if a.1 >= b.1 { (a, b) } else { (b, a) };
 
         let (lx, ld, lm) = liq;
@@ -229,7 +238,7 @@ fn engine_sigma(inp: &FlashInput, comps: &[TransportComponent], t: f64, p: f64) 
             density: vd,
             molar_mass: vm,
         };
-        return Ok(Some(sigma(&ls, &vs)? * 1e3));
+        return Ok(Some((sigma(&ls, &vs)? * 1e3, api)));
     }
     Ok(None)
 }
@@ -242,15 +251,24 @@ pub fn surface_tension_flash(input: &Value) -> Result<Outputs, String> {
     let comps = components(&[inp.components[0].as_str(), inp.components[1].as_str()])?;
     let mut out = Outputs::new();
     let mut groups: std::collections::BTreeMap<&str, (f64, f64, usize)> = std::collections::BTreeMap::new();
+    let (mut max_rel, mut n_api) = (0.0_f64, 0usize);
     for (i, pt) in inp.points.iter().enumerate() {
-        if let Some(s) = engine_sigma(&inp, &comps, pt.t, pt.p)? {
+        if let Some((s, api)) = engine_sigma(&inp, &comps, pt.t, pt.p)? {
             out.insert(format!("sigma[{i}]"), s);
+            if let Some(a) = api {
+                max_rel = max_rel.max((a - s).abs() / s.abs());
+                n_api += 1;
+            }
             let g = groups.entry(pt.group.as_str()).or_insert((0.0, 0.0, 0));
             g.0 += (s - pt.observed).abs();
             g.1 += s - pt.observed;
             g.2 += 1;
         }
     }
+    // The API path (ruling (b)): how many points it gives a value for, and its largest relative difference from the
+    // validation path's own Weinaug-Katz on the same phases.
+    out.insert("api_points".into(), n_api as f64);
+    out.insert("api_max_rel_diff".into(), max_rel);
     for (g, (a, b, n)) in groups {
         out.insert(format!("aad[{g}]"), a / n as f64);
         out.insert(format!("bias[{g}]"), b / n as f64);

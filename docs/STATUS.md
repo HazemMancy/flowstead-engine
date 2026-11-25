@@ -486,18 +486,17 @@ Update it at the end of every session.
     missing Vc (data task after M5; Chung refuses polar compounds until then); Poling et al. ch. 9 examples
     (D143 Q2).
   - Next: M5-3 (Chung conductivity) reuses `chung_mix`, `omega_v` and the kappa data.
-- **Done (2026-11-25): M5-4** (D145), branch `claude/beautiful-chebyshev-49f769`.
-  - `crates/transport/src/water_iapws.rs`, `surface_tension.rs`; `data/transport/parachor.toml`; API values for
-    `surfaceTension` (hydrocarbon liquids, aqueous `liquid2`, Steam Tables liquid) and water `viscosity`; cases V052,
-    V054, V060 (`validation/cases/m5/`, written by `validation/reference/m5_4_cases.py`, CoolProp 8.0.0).
-  - Hash 72abf5998fcd43f5 (was f96a835051180bea): new cases only; every existing output unchanged.
-  - Methane parachor 72.6 (Quayle), revised from 77.3 on the pure-methane evidence (D145).
-  - M5 deferred: Macleod-Sugden 19 to 49 % low at Tr 0.95 (method limit, near-critical); Macleod-Sugden
-    near-critical with EOS densities, V060 (c). The out-of-sample binary
-    (Stegemeier et al. 1962) is in: V060 (c), report-only, engine 0.13 to 0.87 dyn/cm low per isotherm (D145
-    follow-up); the API's `notApplicable` where the engine labels both phases liquid goes to the owner (D133).
-  - Follow-up fix: a hydrocarbon `liquid2` (D91) no longer takes the water path (D145). Hash 2f3cec2cc512fb27 (new
-    case V060 (c) only).
+- **Done (2026-11-25): M5-4** (D145). PRs #70 (reason codes), #73 (methods, merged e6e004e), #75 (V060 (c), the
+  hydrocarbon `liquid2` fix, merged d382d0e), #78 (ruling (b)). Final hash 353d4ec3fc7bd2ab.
+  - `crates/transport/src/water_iapws.rs` (IAPWS R1-76(2014), R12-08 with mu2 = 1 and the IF97 density),
+    `surface_tension.rs` (Macleod-Sugden / Weinaug-Katz), `surface_roles` (ruling (b)); `data/transport/parachor.toml`
+    (Quayle 1953; Pedersen 2024 Table 10.19 for N2, CO2, H2S; methane 72.6); API `surfaceTension` against the lighter
+    coexisting non-aqueous phase (the vapour if present), aqueous phases by IAPWS; reason codes `notApplicable`,
+    `outOfRange`.
+  - Cases V052, V054 (exact, pass); V060 (a) Weinaug-Katz, (b) pure fluids vs CoolProp 8.0.0, (c) Stegemeier 1962
+    methane / n-decane through the engine (report-only; API path identity checks blocking), written by
+    `validation/reference/m5_4_cases.py`.
+  - Deferred: see the Milestone 5 list (M5-4 items).
 
 - **Done (2026-11-21): M4 close-out** (D135), docs only: STATUS (PR cites, deferred list, M4 closed, Next step), D135.
   Milestone 4 closed. Next: milestone 5 (M5 coordinator).
@@ -749,12 +748,17 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | M5-1 | [Opus] | **Done 2026-11-25 (D143; PRs #69, #72 shared changes; method PR below; hash 300cb0882449800b, new cases only).** Gas viscosity: Chung 1988 (default, kappa from its Table I), Lee-Gonzalez-Eakin Eqs. 6 to 9 (option); warnings to solver messages; V055, V056, V061 (gas part). Polar compounds refused until dipole moments are entered (data task after M5) |
 | M5-2 | [Opus] | **Done 2026-11-25 (D144).** Liquid viscosity: Pedersen corresponding states (PF87 as PCS24 reprints it, default) and Lohrenz-Bray-Clark (option), wired in `fs_transport::viscosity` and reported per liquid phase by the API; cases V057, V058 (new cases only). LBC on characterised fluids and below-saturation points wait for M5A |
 | M5-3 | [Opus] | Thermal conductivity: Chung; water by IAPWS 2011. After M5-1 (shared Chung core); sources 1, 2, 17 (D140) |
-| M5-4 | [Opus] | **Done 2026-11-25 (D145).** Surface tension: Macleod-Sugden / Weinaug-Katz (parachors `data/transport/parachor.toml`); water by IAPWS R1-76(2014); water viscosity by IAPWS R12-08 (mu2 = 1, IF97 density); reason codes `notApplicable`, `outOfRange`. V052, V054 exact, pass; V060 report-only. Open: an out-of-sample binary data set (owner) |
+| M5-4 | [Opus] | **Done 2026-11-25 (D145; PRs #70, #73, #75, #78).** Surface tension: Macleod-Sugden / Weinaug-Katz (parachors `data/transport/parachor.toml`), against the lighter coexisting non-aqueous phase; water by IAPWS R1-76(2014); water viscosity by IAPWS R12-08 (mu2 = 1, IF97 density); reason codes `notApplicable`, `outOfRange`. V052, V054 exact, pass; V060 (a) to (c) report-only (Stegemeier 1962 supplied). Deferred items in the M5 list |
 
 ### Milestone 5 deferred and open items
 
 - Closed (2026-11-25): default liquid method. The owner kept Chung (vapour) and Pedersen CS (liquid), "Keep Chung + Pedersen" (D144); the Pedersen CS pure-liquid bias of +17 to +51 % at high pressure is a known method limit.
 - M5-2 (D144): LBC on characterised fluids and points below saturation with M5A.
+- M5-4 (D145): Macleod-Sugden 19 to 49 % low at Tr 0.95 (method limit, near-critical). Macleod-Sugden near-critical
+  with EOS densities, V060 (c): engine 0.13 to 0.87 dyn/cm low per isotherm, -50 to -90 % from 3000 psia up (PR
+  density difference to the 4th power; report-only, no change). V060 (c) stays report-only: Stegemeier 1962 states no
+  uncertainty. R12-08 critical enhancement (Table 5) needs IAPWS-95 (milestone 8). Compounds without a parachor
+  (He, Ar, O2, CO, SO2, NH3, N2O, COS, CS2) refuse the surface tension.
 - M5-1 (D143): Chung near-critical propane 3.3 % vs CoolProp (V055 known failure). Dipole moments and the Vc of 18
   compounds (a data task after M5): until then Chung refuses phases with water, H2S, alcohols, glycols, amines and
   the other polar compounds. V056: Langelandsvik 2007 and Schley 2004 added (D143 follow-up): Chung 2.94 / 2.17 %, LGE in its domain 1.19 %. Poling et al. chapter 9

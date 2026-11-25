@@ -202,10 +202,70 @@ pub fn thermal_conductivity(cfg: &TransportConfig, _kind: PhaseKind) -> Result<f
 }
 
 /// Why a liquid with no vapour phase has no surface tension (D142 Q-B; D145 Q3c).
-pub const NO_VAPOUR: &str = "surface tension is reported against the vapour, and this stream has no vapour phase";
+pub const NO_VAPOUR: &str =
+    "surface tension is reported against the lighter coexisting non-aqueous phase, and this stream has none";
+/// Why the lighter of two non-aqueous phases with no vapour has no surface tension of its own (D145, ruling (b)).
+pub const LIGHTER_SIDE: &str =
+    "surface tension is reported on the denser coexisting non-aqueous phase, against this lighter one";
+/// Why a middle phase of three or more non-aqueous phases with no vapour has none (D145, ruling (b)).
+pub const NOT_PAIRED: &str = "with three or more non-aqueous phases and no vapour, surface tension is reported for the      densest phase against the lightest only";
 
-/// Surface tension, N/m, of a hydrocarbon liquid phase against the vapour (task M5-4, D145). `vapour` is `None` when
-/// the stream has no vapour phase: refused with [`NO_VAPOUR`]. Water phases use [`water_iapws`] (12A.6).
+/// The role of one non-aqueous fluid phase for the surface tension (D145, ruling (b); phase labels unchanged, D133).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SurfaceRole {
+    /// Reported against the phase at this index of the input.
+    Against(usize),
+    /// The vapour, or with no vapour the lightest phase: the other side of the interface, no value of its own.
+    OtherSide,
+    /// No vapour and three or more phases: a middle phase, not paired ([`NOT_PAIRED`]).
+    NotPaired,
+    /// The only non-aqueous phase ([`NO_VAPOUR`]).
+    Alone,
+}
+
+/// Which non-aqueous phase is reported against which (D145, ruling (b)). `phases`: (labelled vapour, density) of each
+/// non-aqueous fluid phase. With a vapour, every other phase stands against it. Without one, the densest stands
+/// against the lightest; any others are not paired. Equal densities resolve by index (the first is taken).
+pub fn surface_roles(phases: &[(bool, f64)]) -> Vec<SurfaceRole> {
+    if let Some(v) = phases.iter().position(|p| p.0) {
+        return (0..phases.len())
+            .map(|i| {
+                if i == v {
+                    SurfaceRole::OtherSide
+                } else {
+                    SurfaceRole::Against(v)
+                }
+            })
+            .collect();
+    }
+    if phases.len() < 2 {
+        return vec![SurfaceRole::Alone; phases.len()];
+    }
+    let mut densest = 0;
+    let mut lightest = 0;
+    for (i, p) in phases.iter().enumerate() {
+        if p.1 > phases[densest].1 {
+            densest = i;
+        }
+        if p.1 < phases[lightest].1 {
+            lightest = i;
+        }
+    }
+    (0..phases.len())
+        .map(|i| {
+            if i == densest {
+                SurfaceRole::Against(lightest)
+            } else if i == lightest {
+                SurfaceRole::OtherSide
+            } else {
+                SurfaceRole::NotPaired
+            }
+        })
+        .collect()
+}
+
+/// Surface tension, N/m, of a non-aqueous phase against the lighter coexisting phase, the vapour if present (task M5-4,
+/// D145; [`surface_roles`]). `vapour` is `None` when there is no other side: refused with [`NO_VAPOUR`]. Water phases use [`water_iapws`] (12A.6).
 pub fn surface_tension(
     cfg: &TransportConfig,
     liquid: &PhaseState,
@@ -284,6 +344,29 @@ mod tests {
             assert!(thermal_conductivity(&c, k).unwrap_err().text().contains("M5-3"));
         }
         assert_eq!(surface_tension(&c, &st, None).unwrap_err().text(), NO_VAPOUR);
+    }
+
+    /// Ruling (b): who stands against whom. Covers a vapour with one and with two hydrocarbon liquids (each liquid
+    /// against the vapour), two phases with no vapour (the denser against the lighter), three hydrocarbon phases with no
+    /// vapour (only the densest, against the lightest; the middle one not paired), one phase, none.
+    #[test]
+    fn surface_roles_rules() {
+        use SurfaceRole::*;
+        assert_eq!(surface_roles(&[(false, 600.0), (true, 50.0)]), [Against(1), OtherSide]);
+        assert_eq!(
+            surface_roles(&[(false, 600.0), (false, 700.0), (true, 50.0)]),
+            [Against(2), Against(2), OtherSide]
+        );
+        assert_eq!(
+            surface_roles(&[(false, 160.0), (false, 580.0)]),
+            [OtherSide, Against(0)]
+        );
+        assert_eq!(
+            surface_roles(&[(false, 400.0), (false, 700.0), (false, 150.0)]),
+            [NotPaired, Against(2), OtherSide]
+        );
+        assert_eq!(surface_roles(&[(false, 600.0)]), [Alone]);
+        assert!(surface_roles(&[]).is_empty());
     }
 
     /// Pure methane against its own vapour: Macleod-Sugden with the database parachor 72.6, hand-computed.

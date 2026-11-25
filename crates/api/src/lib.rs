@@ -936,7 +936,16 @@ fn put_transport(
             let code = match &e {
                 E::NotBuilt(_) => ReasonCode::NotImplemented,
                 E::MissingData { .. } => ReasonCode::MissingData,
-                E::Refused(t) if t == fs_transport::NO_VAPOUR => NOT_APPLICABLE,
+                E::Refused(t)
+                    if [
+                        fs_transport::NO_VAPOUR,
+                        fs_transport::LIGHTER_SIDE,
+                        fs_transport::NOT_PAIRED,
+                    ]
+                    .contains(&t.as_str()) =>
+                {
+                    NOT_APPLICABLE
+                }
                 E::Refused(_) => OUT_OF_RANGE,
             };
             pr.properties.remove(key);
@@ -1187,8 +1196,9 @@ fn stream_result(
         keys.push((k, key.clone()));
         phases.insert(key, pr);
     }
-    // Surface tension of each hydrocarbon liquid against the vapour (task M5-4, D145): it needs both phases, so it is
-    // filled here, after every phase has its keys; the aqueous liquid2 has its water values from `transport_reasons`.
+    // Surface tension of each non-aqueous phase against the lighter coexisting one, the vapour if present (task M5-4,
+    // D145, ruling (b)): it needs both phases, so it is filled here, after every phase has its keys. Aqueous phases
+    // have their water values from `transport_reasons`.
     let state_of = |k: usize| fs_transport::PhaseState {
         t: sp.t,
         p: sp.p,
@@ -1197,13 +1207,23 @@ fn stream_result(
         density: sp.phases[k].props.density,
         molar_mass: sp.phases[k].props.molar_mass,
     };
-    let vapour = keys.iter().find(|(_, key)| key == "vapour").map(|&(k, _)| state_of(k));
-    for (k, key) in &keys {
-        if key == "vapour" || is_water(*k) {
-            continue;
-        }
+    let fluid: Vec<&(usize, String)> = keys.iter().filter(|(k, _)| !is_water(*k)).collect();
+    let roles = fs_transport::surface_roles(
+        &fluid
+            .iter()
+            .map(|(k, key)| (key == "vapour", sp.phases[*k].props.density))
+            .collect::<Vec<_>>(),
+    );
+    for ((k, key), role) in fluid.iter().map(|e| (e.0, &e.1)).zip(roles) {
         let Some(pr) = phases.get_mut(key) else { continue };
-        let r = fs_transport::surface_tension(&model.transport, &state_of(*k), vapour.as_ref());
+        use fs_transport::SurfaceRole as R;
+        let r = match role {
+            R::Against(o) => fs_transport::surface_tension(&model.transport, &state_of(k), Some(&state_of(fluid[o].0))),
+            R::Alone => fs_transport::surface_tension(&model.transport, &state_of(k), None),
+            R::OtherSide if key == "vapour" => continue, // keeps its `singlePhaseProperty` reason
+            R::OtherSide => Err(fs_transport::TransportError::Refused(fs_transport::LIGHTER_SIDE.into())),
+            R::NotPaired => Err(fs_transport::TransportError::Refused(fs_transport::NOT_PAIRED.into())),
+        };
         let w = put_transport(pr, "surfaceTension", r);
         transport_warnings.extend(w.into_iter().map(|w| format!("{key} surfaceTension: {w}")));
     }
@@ -1327,6 +1347,24 @@ fn water_dew_block(model: &Model, st: &Solved, id: &str, messages: &mut Vec<Solv
 mod transport_error_tests {
     use super::*;
     use fs_transport::{NotBuilt, TransportError};
+
+    /// Ruling (b): the lighter side, a middle phase of three with no vapour, and a lone phase are `notApplicable`, each
+    /// with its named text (D145).
+    #[test]
+    fn surface_roles_refusals_are_not_applicable() {
+        for text in [
+            fs_transport::LIGHTER_SIDE,
+            fs_transport::NOT_PAIRED,
+            fs_transport::NO_VAPOUR,
+        ] {
+            let mut pr = PhaseResult::default();
+            put_transport(&mut pr, "surfaceTension", Err(TransportError::Refused(text.into())));
+            let r = &pr.reasons["surfaceTension"];
+            assert_eq!(r.code, ReasonCode::NotApplicable, "{text}");
+            assert_eq!(r.text, text);
+            assert!(!pr.properties.contains_key("surfaceTension"));
+        }
+    }
 
     #[test]
     fn each_transport_error_maps_to_its_reason_code() {

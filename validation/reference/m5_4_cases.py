@@ -132,6 +132,12 @@ def v060_flash():
             checks.append({"path": f"{k}[{g}]", "expected": 0.0, "tol": {"abs": 0.1}, "tier": "accuracy",
                            "blocking": False, "source": "Stegemeier et al. 1962, Table 1, isotherm " + g,
                            "tolReason": "report-only (D145): no stated uncertainty, so no blocking limit (D141 Q8)"})
+    checks.append({"path": "api_points", "expected": float(len(keep)), "tol": {"abs": 0.0}, "tier": "identity",
+                   "blocking": True, "source": "D145 ruling (b): the API gives surfaceTension on the denser of two "
+                   "non-aqueous phases with no vapour", "tolReason": "every point has an API value"})
+    checks.append({"path": "api_max_rel_diff", "expected": 0.0, "tol": {"abs": 1e-12}, "tier": "identity",
+                   "blocking": True, "source": "D145 ruling (b): the API value equals Weinaug-Katz on the same phases",
+                   "tolReason": "the same arithmetic; the molar mass passes through g/mol in the API"})
     write("V060-surface-tension-stegemeier-methane-n-decane.json", {
         "id": "V060", "part": "c, Stegemeier methane-n-decane", "title": "Surface tension of methane / n-decane "
         "through the engine (Peng-Robinson flash, reported densities, Weinaug-Katz) against Stegemeier et al. 1962 "
