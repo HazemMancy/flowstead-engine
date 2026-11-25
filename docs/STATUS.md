@@ -508,8 +508,8 @@ Update it at the end of every session.
     `V058-*` from `validation/reference/m5_2_liquid_viscosity.py` (CoolProp 8.0.0).
   - Findings: LBC64 a4 misprint; HMH75 Table 3 vs its equation -2.05 % to 0.0 %; Pedersen CS high on pure liquids
     at pressure (the method's, not the code's). Rulings by the coordinator under the owner's delegation (D144).
-  - The API reports the liquid value (M5-1's `transport_reasons`, PR #72). Next: V061's Chung / Pedersen jump after M5-1's Chung; LBC on PCS24 fluids with M5A.
-  - Open for the owner: Pedersen CS pure-liquid bias +17 to +51 % at high pressure (method limit, D144); whether it stays the default liquid method is for the owner, after M5-1's V061 jump is known. PF87 states 10 to 15 % for mixtures and oil fractions, with no pressure range (D144).
+  - The API reports the liquid value (M5-1's `transport_reasons`, PR #72). Next: LBC on PCS24 fluids with M5A.
+  - Closed (2026-11-25): the owner kept Pedersen CS as the default liquid method ("Keep Chung + Pedersen", D144), knowing its pure-liquid bias of +17 to +51 % at high pressure and the V061 jump.
 
 - **Done (2026-11-21): M5-0b** (D142), branch `claude/m5-0b-transport-scaffold-935076`.
   - `fs-transport` enums, `TransportConfig`, dispatch (all `NotBuilt`); `Compound.chung_kappa`, `.parachor` (no values);
@@ -750,8 +750,8 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 
 ### Milestone 5 deferred and open items
 
-- Pedersen CS pure-liquid bias +17 to +51 % at high pressure (method limit, D144); whether it stays the default liquid method is for the owner, after M5-1's V061 jump is known. PF87 states 10 to 15 % for mixtures and oil fractions, with no pressure range (D144).
-- M5-2 (D144): LBC on characterised fluids and points below saturation with M5A; V061's Chung / Pedersen jump.
+- Closed (2026-11-25): default liquid method. The owner kept Chung (vapour) and Pedersen CS (liquid), "Keep Chung + Pedersen" (D144); the Pedersen CS pure-liquid bias of +17 to +51 % at high pressure is a known method limit.
+- M5-2 (D144): LBC on characterised fluids and points below saturation with M5A.
 - M5-1 (D143): Chung near-critical propane 3.3 % vs CoolProp (V055 known failure). Dipole moments and the Vc of 18
   compounds (a data task after M5): until then Chung refuses phases with water, H2S, alcohols, glycols, amines and
   the other polar compounds. V056: the Langelandsvik 2007 and Schley 2004 data (supplied 2026-11-25; follow-up PR). Poling et al. chapter 9

@@ -4939,6 +4939,11 @@ refitted on 93 pure-component points with Tr > 0.4, light components (C2, C3, CO
 mixtures and oil fractions are stated within 10 to 15 %, with no pressure range. This bears on, and does not settle,
 the owner's open question on the default liquid method.
 
+**Owner's ruling on the default (2026-11-25).** In the owner's words: "Keep Chung + Pedersen". The defaults stay as
+D141 Q2 and Q3: vapour Chung, liquid Pedersen CS; LBC and LGE stay options. Before the owner: the Pedersen CS
+pure-liquid bias above (+17 to +51 % at high pressure) and M5-1's V061 jump (mean / max: methane 2.4 / 8.3 %,
+C1-C3 5.6 / 10.8 %, propane 18.4 / 37.3 %). The deferred item is closed.
+
 **Hash.** dc16c678a608b247 (258 cases, 22436 numbers) to f96a835051180bea (271 cases, 22621 numbers): new cases only
 (V057, V058: 185 numbers); no existing output moves. `tools/check-local.sh` passes.
 
