@@ -8,6 +8,8 @@
 //! M5-1 (vapour viscosity), M5-2 (liquid viscosity), M5-3 (conductivity) and M5-4 (surface tension, water) replace
 //! the `NotBuilt` arms and add the inputs (T, P, composition, phase properties) their methods need.
 
+pub mod liquid_viscosity;
+
 /// Vapour viscosity method (D141 Q2). Default Chung 1988.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum VapourViscosity {
