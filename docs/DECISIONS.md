@@ -5064,3 +5064,15 @@ every existing output unchanged and 197 new outputs, all from V052, V054 and V06
 - **Hash.** 300cb0882449800b (main 405edba) to 2f3cec2cc512fb27: new case only. A full dump against 405edba shows every
   existing output unchanged and 60 new outputs, all V060 (c) (52 values, 4 AAD, 4 bias); the fix moves no existing
   output (no case has a hydrocarbon `liquid2` through the API).
+
+**Ruling (b): surface tension with no vapour (2026-11-25).** The owner delegated, 2026-11-25, in the owner's words:
+"Do the best". Ruling by the coordinator under that delegation. When a result has two non-aqueous fluid phases and
+neither is labelled vapour, `surfaceTension` is given on the denser phase against the lighter (Macleod-Sugden /
+Weinaug-Katz, the same parachors); the lighter gets `notApplicable`. Contract text: "against the lighter coexisting
+non-aqueous phase (the vapour if present)". With three or more non-aqueous phases: each against the vapour if one
+exists; otherwise only the densest against the lightest, the others `notApplicable` with a named text. Phase labels
+unchanged (D133 untouched). Built: `fs_transport::surface_roles` (unit-tested), the API post-pass, tests
+`hydrocarbon_liquid2_is_not_water` (methane / n-decane, 100 F, 3000 psia: `liquid2` has the value, `liquid1` the
+reason) and `three_phases_with_water`. V060 (c) now also checks the API path: it gives a value at all 52 points and
+equals the validation path's Weinaug-Katz on the same phases to 4.7e-15 relative (not bit-exact: the molar mass
+passes through g/mol); two identity checks, blocking (52 points; difference <= 1e-12).

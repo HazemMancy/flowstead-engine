@@ -994,6 +994,28 @@
       "blocking": false,
       "source": "Stegemeier et al. 1962, Table 1, isotherm 190F",
       "tolReason": "report-only (D145): no stated uncertainty, so no blocking limit (D141 Q8)"
+    },
+    {
+      "path": "api_points",
+      "expected": 52.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D145 ruling (b): the API gives surfaceTension on the denser of two non-aqueous phases with no vapour",
+      "tolReason": "every point has an API value"
+    },
+    {
+      "path": "api_max_rel_diff",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D145 ruling (b): the API value equals Weinaug-Katz on the same phases",
+      "tolReason": "the same arithmetic; the molar mass passes through g/mol in the API"
     }
   ]
 }

@@ -577,8 +577,11 @@ Rules for the port:
   apply to the phase as it stands, e.g. a liquid's `surfaceTension` when the stream has no vapour phase) and
   `outOfRange` (a method or IAPWS release refuses the state, the text naming the bound, D141 Q10); a compound
   without a datum the method needs is `missingData` (e.g. no parachor).
-- Surface tension and water (D145): `surfaceTension` of `liquid1` / `liquid3` by Macleod-Sugden with Weinaug-Katz
-  mixing against the vapour, from the reported phase densities; the aqueous `liquid2` takes pure water's IAPWS
+- Surface tension and water (D145): `surfaceTension` of each non-aqueous phase by Macleod-Sugden with Weinaug-Katz
+  mixing against the lighter coexisting non-aqueous phase (the vapour if present), from the reported phase densities.
+  With no vapour, the denser of two non-aqueous phases has the value and the lighter a `notApplicable` reason; with
+  three or more and no vapour, only the densest against the lightest (the others `notApplicable`, named); phase
+  labels unchanged (D133). The aqueous phase (free water, or a liquid above 0.5 water) takes pure water's IAPWS
   R1-76(2014) surface tension at T and R12-08 viscosity with the IF97 liquid density at T and P (dissolved components
   neglected); the Steam Tables phases take R12-08 viscosity with their IF97 density and, for the liquid, R1-76(2014).
 - Null options (D16): a null `volumeShift`, `liquidDensity`, `enthalpyBasis` or `waterHandling` means this engine's

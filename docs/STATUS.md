@@ -495,7 +495,8 @@ Update it at the end of every session.
   - M5 deferred: Macleod-Sugden 19 to 49 % low at Tr 0.95 (method limit, near-critical); Macleod-Sugden
     near-critical with EOS densities, V060 (c). The out-of-sample binary
     (Stegemeier et al. 1962) is in: V060 (c), report-only, engine 0.13 to 0.87 dyn/cm low per isotherm (D145
-    follow-up); the API's `notApplicable` where the engine labels both phases liquid goes to the owner (D133).
+    follow-up). Ruling (b) built: with no vapour, `surfaceTension` on the denser non-aqueous phase against the
+    lighter (D145); phase labels unchanged.
   - Follow-up fix: a hydrocarbon `liquid2` (D91) no longer takes the water path (D145). Hash 2f3cec2cc512fb27 (new
     case V060 (c) only).
 

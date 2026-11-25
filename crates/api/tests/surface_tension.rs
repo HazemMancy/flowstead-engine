@@ -94,7 +94,13 @@ fn no_vapour_and_missing_parachor_are_reasons() {
     let r = solve(&stream("Peng-Robinson (PR)", &["N-hexane"], &[1.0], 300.0, 1e6));
     let reason = &phase(&r, "liquid1")["reasons"]["surfaceTension"];
     assert_eq!(reason["code"], "notApplicable");
-    assert!(reason["text"].as_str().unwrap().contains("no vapour phase"), "{reason}");
+    assert!(
+        reason["text"]
+            .as_str()
+            .unwrap()
+            .contains("lighter coexisting non-aqueous phase"),
+        "{reason}"
+    );
     // Helium has no parachor (D145 Q2b): refused, named.
     let r = solve(&stream(
         "Peng-Robinson (PR)",
@@ -177,8 +183,20 @@ fn hydrocarbon_liquid2_is_not_water() {
     ));
     let l2 = phase(&r, "liquid2");
     assert!(l2["composition"]["N-decane"].as_f64().unwrap() > 0.3, "{l2}");
-    // No vapour phase: surface tension does not apply; never IAPWS water's 0.07 N/m.
-    assert_eq!(l2["reasons"]["surfaceTension"]["code"], "notApplicable", "{l2}");
+    // No vapour: the denser phase has its surface tension against the lighter (ruling (b)), Weinaug-Katz, never
+    // IAPWS water's 0.07 N/m; the lighter phase has a reason.
+    let l1 = phase(&r, "liquid1");
+    let st = l2["properties"]["surfaceTension"]
+        .as_f64()
+        .expect("denser phase has a value");
+    assert!(st > 0.0 && st < 0.01, "{st}");
+    assert_eq!(l1["reasons"]["surfaceTension"]["code"], "notApplicable", "{l1}");
+    assert!(
+        l1["reasons"]["surfaceTension"]["text"]
+            .as_str()
+            .unwrap()
+            .contains("denser coexisting")
+    );
     // Viscosity by the hydrocarbon liquid method (Pedersen corresponding states, M5-2), not IAPWS R12-08.
     let mu = l2["properties"]["viscosity"]
         .as_f64()
@@ -186,4 +204,27 @@ fn hydrocarbon_liquid2_is_not_water() {
     let water = water_iapws::aqueous_liquid_viscosity(310.927_777_777_777_8, 3000.0 * 6_894.757_293_168_361).unwrap();
     assert!((mu - water).abs() > 0.1 * water, "{mu} vs water {water}");
     assert!(l2["reasons"].get("viscosity").is_none(), "{l2}");
+}
+
+/// Three phases: vapour, hydrocarbon liquid and water. The hydrocarbon liquid against the vapour; the aqueous phase by
+/// IAPWS at T; the vapour a reason (D145, ruling (b)).
+#[test]
+fn three_phases_with_water() {
+    let comps = ["Methane", "N-decane", "Water"];
+    let r = solve(&stream("Peng-Robinson (PR)", &comps, &[0.4, 0.3, 0.3], 320.0, 2e6));
+    let phases = r["objects"]["s"]["phases"].as_object().unwrap();
+    assert!(
+        phases.contains_key("vapour") && phases.contains_key("liquid1") && phases.contains_key("liquid2"),
+        "{phases:?}"
+    );
+    let l1 = phase(&r, "liquid1")["properties"]["surfaceTension"].as_f64().unwrap();
+    assert!(l1 > 0.01 && l1 < 0.03, "{l1}");
+    assert_eq!(
+        phase(&r, "liquid2")["properties"]["surfaceTension"].as_f64().unwrap(),
+        water_iapws::surface_tension(320.0).unwrap()
+    );
+    assert_eq!(
+        phase(&r, "vapour")["reasons"]["surfaceTension"]["code"],
+        "singlePhaseProperty"
+    );
 }
