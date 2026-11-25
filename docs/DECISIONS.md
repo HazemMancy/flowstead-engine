@@ -4794,7 +4794,31 @@ fluids. Generator `validation/reference/m5_2_liquid_viscosity.py` (asserts CoolP
 **Not done.** LBC on the [PCS24] fluids and every point below saturation (need the C7+ split, pseudo-component Vc
 from Tb and SG, and the flash of a characterised fluid: M5A). V061's Chung / Pedersen jump at a label change waits
 for M5-1's Chung. The API value and its warnings wait for M5-1 (Q12; warnings to `SolveResult.messages`, M5-1 Q8).
-`data/LITERATURE_CONSTANTS.md` (D53) does not list the M5-2 constants yet (not this task's file).
+`data/LITERATURE_CONSTANTS.md` lists the M5-2 constants in its own rows.
+
+**The pure-liquid bias examined (coordinator's checks before merge, 2026-11-25).**
+1. Mapping: as printed, [PCS24] Eqs. 10.12, 10.13 and the scheme p. 282 (steps 2 to 6), and [P84] Eqs. 18, 24 alike:
+   rho_r for both alphas is methane's at (T Tc0/Tcmix, P Pc0/Pcmix), without alpha, no iteration; T0, P0 carry
+   alpha0/alphamix; the viscosity carries (Tcmix/Tc0)^-1/6 (Pcmix/Pc0)^2/3 (Mmix/M0)^1/2 (alphamix/alpha0). Every
+   constant re-read from the page images (Eqs. 10.12, 10.13, 10.23, 10.26). An iterated variant (alpha at methane's
+   own density at (T0, P0)) is worse: n-heptane 300 K +18 % at 0.1 MPa, +54 % at 50 MPa; n-decane 298 K +20 %.
+2. Units: rho_r = rho (mol/L) x 16.043e-3 / 0.16284 g/cm3; BWR pressure and P0 in atm.
+3. Pure limit: Tcmix, Pcmix reduce to the component's (V061 test); Mmix = Mn exactly when Mw = Mn.
+4. [PCS24] prints no calculated values in Tables 10.4 to 10.7, only the CSP curves of Figs. 10.5 to 10.7 (pp. 290,
+   291; the captions of Figs. 10.5 and 10.6 are swapped against the data plotted). Graph read: the Table 10.6 oil
+   (Fig. 10.7) CSP curve rises from about 1.8 to 2.6 cP between 61.5 and 304 bar (+44 %) where the data rise +32 %
+   (1.866 to 2.468); the engine, with C10+ lumped, gives 1.437 to 2.231 (+55 %). The Table 10.4 condensate
+   (Fig. 10.6): CSP about 0.058 at 400 bar and 0.099 at 1035 bar, the engine 0.063 and 0.106 (+7 to +9 %, the same
+   slope). The book's own curves thus show the steeper pressure slope; the engine's offsets follow the lumping.
+5. n-decane 298.15 K, 0.1 MPa: T' 91.97 K, P' 2.151 atm, methane rho 28.049 mol/L, rho_r 2.763, alpha_mix 1.6267,
+   alpha_0 1.2027, T0 68.00 K, P0 1.590 atm, rho0 29.944 mol/L, eta0 0.4459 cP, factor 1.9697: 0.8783 mPa s against
+   CoolProp 0.8481 (+3.6 %).
+The methane reference at the mapped states agrees with CoolProp 8.0.0 methane (n-hexane 380 K 10 and 50 MPa, n-heptane
+400 K 50 MPa map to 112 to 120 K, 13 to 67 MPa: viscosity -0.9 to -4.2 %, density within 0.1 %), while the model is
++17 to +33 % there. The code reproduces the printed model; the excess is the model's at high pressure and at
+reference states below about 95 K (the PF87 term), worst where P0 exceeds [HMH75]'s 54 MPa (warned). No page of
+[PCS24] or [P84] prints pure-liquid results at pressure ([P84] Table 2 gives AAD only, its data mostly near 1 atm).
+Recorded as a method limit, report-only.
 
 **Hash.** dc16c678a608b247 (258 cases, 22436 numbers) to f96a835051180bea (271 cases, 22621 numbers): new cases only
 (V057, V058: 185 numbers); no existing output moves. `tools/check-local.sh` passes.
