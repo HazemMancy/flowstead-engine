@@ -163,3 +163,27 @@ fn aqueous_liquid_of_a_mixture() {
         water_iapws::surface_tension(300.0).unwrap()
     );
 }
+
+/// A `liquid2` that is the denser of two hydrocarbon liquids (D91) is not aqueous: no pure-water values (D145).
+/// Methane / n-decane at 100 F, 3000 psia splits into two phases the engine labels liquid.
+#[test]
+fn hydrocarbon_liquid2_is_not_water() {
+    let r = solve(&stream(
+        "Peng-Robinson (PR)",
+        &["Methane", "N-decane"],
+        &[0.7, 0.3],
+        310.927_777_777_777_8,
+        3000.0 * 6_894.757_293_168_361,
+    ));
+    let l2 = phase(&r, "liquid2");
+    assert!(l2["composition"]["N-decane"].as_f64().unwrap() > 0.3, "{l2}");
+    // No vapour phase: surface tension does not apply; never IAPWS water's 0.07 N/m.
+    assert_eq!(l2["reasons"]["surfaceTension"]["code"], "notApplicable", "{l2}");
+    // Viscosity by the hydrocarbon liquid method (Pedersen corresponding states, M5-2), not IAPWS R12-08.
+    let mu = l2["properties"]["viscosity"]
+        .as_f64()
+        .expect("liquid2 viscosity is a value");
+    let water = water_iapws::aqueous_liquid_viscosity(310.927_777_777_777_8, 3000.0 * 6_894.757_293_168_361).unwrap();
+    assert!((mu - water).abs() > 0.1 * water, "{mu} vs water {water}");
+    assert!(l2["reasons"].get("viscosity").is_none(), "{l2}");
+}

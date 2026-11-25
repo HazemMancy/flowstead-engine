@@ -148,3 +148,112 @@ pub fn surface_tension_pure(input: &Value) -> Result<Outputs, String> {
     }
     Ok(out)
 }
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FlashPoint {
+    /// K, Pa.
+    t: f64,
+    p: f64,
+    /// Measured interfacial tension, mN/m, and the isotherm label for the per-group AAD and bias.
+    observed: f64,
+    group: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FlashInput {
+    package: String,
+    /// Two compounds; `feeds` are mole fractions of the first, tried in order until the flash gives two phases (a
+    /// binary's phase compositions at fixed T, P do not depend on the feed inside the two-phase region).
+    components: [String; 2],
+    feeds: Vec<f64>,
+    points: Vec<FlashPoint>,
+}
+
+/// Weinaug-Katz on the two phases of the engine's PT flash (`api.solve`), mN/m, at the first feed that splits into
+/// exactly two phases, whatever their labels: the lighter phase stands as the vapour (D145 V060 (c) ruling). The
+/// phases' reported compositions, densities and molar masses, and the database parachors, as the API uses them.
+fn engine_sigma(inp: &FlashInput, comps: &[TransportComponent], t: f64, p: f64) -> Result<Option<f64>, String> {
+    for &z in &inp.feeds {
+        let fs = serde_json::json!({
+            "propertyPackage": inp.package,
+            "compounds": inp.components,
+            "objects": [{
+                "id": "s", "type": "material_stream",
+                "specs": { "temperature": { "si": t }, "pressure": { "si": p }, "molarFlow": { "si": 1.0 } },
+                "composition": { inp.components[0].clone(): z, inp.components[1].clone(): 1.0 - z }
+            }],
+            "connections": []
+        });
+        let doc: Value = serde_json::from_str(&fs_api::handle("solve", &fs.to_string())).map_err(|e| e.to_string())?;
+        let Some(phases) = doc["result"]["objects"]["s"]["phases"].as_object() else {
+            return Err(format!("no phases at {t} K, {p} Pa"));
+        };
+        let two: Vec<&Value> = phases.iter().filter(|(k, _)| *k != "overall").map(|(_, v)| v).collect();
+        if two.len() != 2 {
+            continue;
+        }
+        let read = |ph: &Value| -> Option<(Vec<f64>, f64, f64)> {
+            let x = inp
+                .components
+                .iter()
+                .map(|c| ph["composition"][c.as_str()].as_f64())
+                .collect::<Option<Vec<f64>>>()?;
+            Some((
+                x,
+                ph["properties"]["density"].as_f64()?,
+                ph["properties"]["molecularWeight"].as_f64()? * 1e-3,
+            ))
+        };
+        let (Some(a), Some(b)) = (read(two[0]), read(two[1])) else {
+            return Err(format!("incomplete phase data at {t} K, {p} Pa"));
+        };
+        let (liq, vap) = if a.1 >= b.1 { (a, b) } else { (b, a) };
+
+        let (lx, ld, lm) = liq;
+        let (vx, vd, vm) = vap;
+        let ls = PhaseState {
+            t,
+            p,
+            x: &lx,
+            components: comps,
+            density: ld,
+            molar_mass: lm,
+        };
+        let vs = PhaseState {
+            t,
+            p,
+            x: &vx,
+            components: comps,
+            density: vd,
+            molar_mass: vm,
+        };
+        return Ok(Some(sigma(&ls, &vs)? * 1e3));
+    }
+    Ok(None)
+}
+
+/// Surface tension of a binary through the whole engine (PT flash, reported phase densities, Weinaug-Katz):
+/// `sigma[i]` mN/m for each point that splits into two phases, and per group `aad[<group>]` and
+/// `bias[<group>]` (mean of engine minus observed), mN/m, over those points.
+pub fn surface_tension_flash(input: &Value) -> Result<Outputs, String> {
+    let inp: FlashInput = parse(input)?;
+    let comps = components(&[inp.components[0].as_str(), inp.components[1].as_str()])?;
+    let mut out = Outputs::new();
+    let mut groups: std::collections::BTreeMap<&str, (f64, f64, usize)> = std::collections::BTreeMap::new();
+    for (i, pt) in inp.points.iter().enumerate() {
+        if let Some(s) = engine_sigma(&inp, &comps, pt.t, pt.p)? {
+            out.insert(format!("sigma[{i}]"), s);
+            let g = groups.entry(pt.group.as_str()).or_insert((0.0, 0.0, 0));
+            g.0 += (s - pt.observed).abs();
+            g.1 += s - pt.observed;
+            g.2 += 1;
+        }
+    }
+    for (g, (a, b, n)) in groups {
+        out.insert(format!("aad[{g}]"), a / n as f64);
+        out.insert(format!("bias[{g}]"), b / n as f64);
+    }
+    Ok(out)
+}

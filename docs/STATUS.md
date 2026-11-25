@@ -489,8 +489,12 @@ Update it at the end of every session.
     V054, V060 (`validation/cases/m5/`, written by `validation/reference/m5_4_cases.py`, CoolProp 8.0.0).
   - Hash 72abf5998fcd43f5 (was f96a835051180bea): new cases only; every existing output unchanged.
   - Methane parachor 72.6 (Quayle), revised from 77.3 on the pure-methane evidence (D145).
-  - M5 deferred: Macleod-Sugden 19 to 49 % low at Tr 0.95 (method limit, near-critical); out-of-sample binary
-    surface-tension set awaited (owner).
+  - M5 deferred: Macleod-Sugden 19 to 49 % low at Tr 0.95 (method limit, near-critical); Macleod-Sugden
+    near-critical with EOS densities, V060 (c). The out-of-sample binary
+    (Stegemeier et al. 1962) is in: V060 (c), report-only, engine 0.13 to 0.87 dyn/cm low per isotherm (D145
+    follow-up); the API's `notApplicable` where the engine labels both phases liquid goes to the owner (D133).
+  - Follow-up fix: a hydrocarbon `liquid2` (D91) no longer takes the water path (D145). Hash 2f3cec2cc512fb27 (new
+    case V060 (c) only).
 
 - **Done (2026-11-21): M4 close-out** (D135), docs only: STATUS (PR cites, deferred list, M4 closed, Next step), D135.
   Milestone 4 closed. Next: milestone 5 (M5 coordinator).
