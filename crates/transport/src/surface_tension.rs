@@ -84,6 +84,7 @@ pub fn macleod_sugden(liquid: &PhaseState, vapour: &PhaseState) -> Result<Transp
 }
 
 #[cfg(test)]
+#[allow(clippy::float_cmp)]
 mod tests {
     use super::*;
 

@@ -219,6 +219,7 @@ pub fn aqueous_liquid_viscosity(t: f64, p: f64) -> Result<f64, WaterRefusal> {
 }
 
 #[cfg(test)]
+#[allow(clippy::float_cmp)]
 mod tests {
     use super::*;
 
