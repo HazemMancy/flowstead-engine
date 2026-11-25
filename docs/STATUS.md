@@ -477,6 +477,10 @@ Update it at the end of every session.
 
 - **Done (2026-11-21): M4 close-out** (D135), docs only: STATUS (PR cites, deferred list, M4 closed, Next step), D135.
   Milestone 4 closed. Next: milestone 5 (M5 coordinator).
+- **Done (2026-11-25): M5-2 follow-up** (D144), branch `claude/m5-2-pf87-check`. Docs only; hash unchanged
+  (f96a835051180bea). PF87 checked against the PCS24 reprint: matches, two PF87 misprints not followed (k3/T^(2/3);
+  theta over rho), T_F 91 K per PCS24; no calculated values in PF87, so no new blocking check.
+
 - **Done (2026-11-25): M5-2** (D144), branch `claude/distracted-hertz-7900a1`.
   - `crates/transport/src/liquid_viscosity.rs` (LBC, Pedersen CS, methane BWR and HMH75); liquid arms of
     `fs_transport::viscosity`; `crates/transport/tests/liquid_viscosity.rs`; cases `validation/cases/m5/V057-*`,
@@ -484,7 +488,7 @@ Update it at the end of every session.
   - Findings: LBC64 a4 misprint; HMH75 Table 3 vs its equation -2.05 % to 0.0 %; Pedersen CS high on pure liquids
     at pressure (the method's, not the code's). Rulings by the coordinator under the owner's delegation (D144).
   - The API reports the liquid value (M5-1's `transport_reasons`, PR #72). Next: V061's Chung / Pedersen jump after M5-1's Chung; LBC on PCS24 fluids with M5A.
-  - Open for the owner: Pedersen CS pure-liquid bias +17 to +51 % at high pressure (method limit, D144); whether it stays the default liquid method is for the owner, after M5-1's V061 jump is known.
+  - Open for the owner: Pedersen CS pure-liquid bias +17 to +51 % at high pressure (method limit, D144); whether it stays the default liquid method is for the owner, after M5-1's V061 jump is known. PF87 states 10 to 15 % for mixtures and oil fractions, with no pressure range (D144).
 
 - **Done (2026-11-21): M5-0b** (D142), branch `claude/m5-0b-transport-scaffold-935076`.
   - `fs-transport` enums, `TransportConfig`, dispatch (all `NotBuilt`); `Compound.chung_kappa`, `.parachor` (no values);
@@ -725,7 +729,7 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 
 ### Milestone 5 deferred and open items
 
-- Pedersen CS pure-liquid bias +17 to +51 % at high pressure (method limit, D144); whether it stays the default liquid method is for the owner, after M5-1's V061 jump is known.
+- Pedersen CS pure-liquid bias +17 to +51 % at high pressure (method limit, D144); whether it stays the default liquid method is for the owner, after M5-1's V061 jump is known. PF87 states 10 to 15 % for mixtures and oil fractions, with no pressure range (D144).
 - M5-2 (D144): LBC on characterised fluids and points below saturation with M5A; V061's Chung / Pedersen jump.
 
 ## Milestone 5A: petroleum assay characterisation (owner, D110: after M4, before M6)

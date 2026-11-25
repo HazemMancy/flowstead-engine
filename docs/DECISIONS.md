@@ -4733,7 +4733,7 @@ coordinator under that delegation." They are not the owner's own rulings.
   -0.40758, a misprint: [JST62]'s own table of Eq. 8 (14 rows, rho_r 0.10 to 3.00) holds only with -0.040758.
 - **Q2** Pedersen CS is [PF87] as [PCS24] sect. 10.1.1 reprints it (Eqs. 10.12 to 10.32, Tables 10.1, 10.2):
   Mmix = 1.304e-4 (Mw^2.303 - Mn^2.303) + Mn; alpha = 1 + 7.378e-3 rho_r^1.847 M^0.5173; the Delta-eta'' term below
-  methane's freezing point 91 K, tanh blend. [PF87] itself is not in hand; the reprint is not checked against it.
+  methane's freezing point 91 K, tanh blend. [PF87] received 2026-11-25 and checked against the reprint (below).
 - **Q3** The heavy-oil extension ([PCS24] sect. 10.1.2) is not built; a warning when T0 < 65 K.
 - **Q4** Pedersen CS takes T and P only (the density is methane's at the corresponding state). D141 Q4 (reported
   phase density) applies to LBC only.
@@ -4757,7 +4757,7 @@ coordinator under that delegation." They are not the owner's own rulings.
 Thodos, AIChE J. 7 (1961) 611-615, Eqs. 9, 10, Table 1; [P84] Pedersen et al., Chem. Eng. Sci. 39 (1984) 1011-1016
 (read; its variant not used; its Tables 1, 2 give the report-only bands); [HMH75] Hanley, McCarty, Haynes,
 Cryogenics 15 (1975) 413-417; [PCS24] sect. 10.1, book pp. 277-291. [HZ36] not needed: [LBC64] Eq. 7 prints the rule.
-[PF87] missing.
+[PF87] Pedersen, Fredenslund, Chem. Eng. Sci. 42 (1987) 182-186 (received 2026-11-25; checked below).
 
 **Built.** `crates/transport/src/liquid_viscosity.rs`: Stiel-Thodos, Herning-Zipperer, xi, the [JST62] polynomial,
 `lbc`; the methane BWR (`methane::pressure`, `methane::density`), [HMH75] Eq. 1, the [PF87] blend; `pedersen_cs`.
@@ -4819,6 +4819,26 @@ The methane reference at the mapped states agrees with CoolProp 8.0.0 methane (n
 reference states below about 95 K (the PF87 term), worst where P0 exceeds [HMH75]'s 54 MPa (warned). No page of
 [PCS24] or [P84] prints pure-liquid results at pressure ([P84] Table 2 gives AAD only, its data mostly near 1 atm).
 Recorded as a method limit, report-only.
+
+**[PF87] checked against the [PCS24] reprint (follow-up, 2026-11-25; ruling (a) by the coordinator under the owner's
+delegation of 2026-11-25: the code stays as built).** Matches: Eq. 2 alpha (p. 182) = [PCS24] Eq. 10.26; Eq. 5 Mmix
+(p. 182) = Eq. 10.23; k1 to k7 (p. 183) = Table 10.1; Eq. 9 (p. 183) has eta1(T) rho, confirming Q11; F1, F2, HTAN
+(p. 183) = Eqs. 10.30 to 10.32. T_F: [PF87] says "freezing point of methane" with no number; the engine uses 91 K as
+[PCS24] p. 283 ([HMH75]'s triple point is 90.68 K). Two [PF87] misprints, not followed:
+- D1: Eq. 8 (p. 183) prints k3/T^(2/3); [PCS24] Eq. 10.28 and the code have k3/T^(3/2), the form of [PF87]'s own
+  conductivity analogue, Eq. 18 (p. 185).
+- D2: theta = (rho - rho_c)/rho after Eq. 7 (p. 182) and in the notation (p. 185); [HMH75] Eq. 6 and [PCS24]
+  Eq. 10.10 have (rho - rho_c)/rho_c.
+Evidence ([HMH75] Table 3 at 95, 110, 130, 150, 170, 190 K; methane cP against [PCS24] Fig. 10.4 read at 70 K 100,
+800, 2000 bar and 80 K 2000 bar: 0.45, 0.80, 1.32, 0.92): as built -2.0, -1.6, -1.1, -0.8, -0.4, -0.0 %; 0.444,
+0.781, 1.292, 0.906. D2 in both terms: -79.6, -68.1, -52.0, -35.8, -19.6, -1.1 %; 0.007, 0.007, 0.008, 0.012. D2 in
+Delta-eta'' only: Table 3 unchanged; 0.007 to 0.012. D1: 0.003 cP at all four states. Either reading collapses liquid
+methane viscosity by two orders of magnitude, against [PCS24]'s own figure.
+[PF87] prints no calculated viscosities (Tables 1, 2, p. 183: AAD and bias by viscosity band only, 14 oils and the
+Baltatu oil fractions), so no new blocking check. It reports no pure-liquid or high-pressure deviations: alpha was
+refitted on 93 pure-component points with Tr > 0.4, light components (C2, C3, CO2) improved over [P84], and
+mixtures and oil fractions are stated within 10 to 15 %, with no pressure range. This bears on, and does not settle,
+the owner's open question on the default liquid method.
 
 **Hash.** dc16c678a608b247 (258 cases, 22436 numbers) to f96a835051180bea (271 cases, 22621 numbers): new cases only
 (V057, V058: 185 numbers); no existing output moves. `tools/check-local.sh` passes.
