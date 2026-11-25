@@ -479,6 +479,7 @@ Update it at the end of every session.
   - `crates/transport/src/water_iapws.rs`, `surface_tension.rs`; `data/transport/parachor.toml`; API values for
     `surfaceTension` (hydrocarbon liquids, aqueous `liquid2`, Steam Tables liquid) and water `viscosity`; cases V052,
     V054, V060 (`validation/cases/m5/`, written by `validation/reference/m5_4_cases.py`, CoolProp 8.0.0).
+  - Hash 90c4bb0d879b4136 (was dc16c678a608b247): new cases only (272 cases; the 22436 existing outputs unchanged).
   - Open: the out-of-sample binary (owner); the sum <= 0 warning to `SolveResult.messages` once M5-1's hook is on main;
     methane parachor 77.3 is +30 % on pure saturated methane against CoolProp (72.6 about +1 %), report-only, for the
     coordinator; Tr 0.95 values 19 to 49 % low (the method).

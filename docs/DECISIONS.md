@@ -4896,4 +4896,6 @@ tests: the hand-computed pure limit; the stabilizer example recomputed; equal ph
 invariance (1e-12) through `api.solve`; refusals (no vapour, missing parachor, IAPWS bounds); the database parachor
 list. Warnings (sum <= 0) wait for M5-1's `SolveResult.messages` hook.
 
-**Hash.** Moves by new cases only (V052, V054, V060; existing outputs unchanged): see the STATUS handoff.
+**Hash.** dc16c678a608b247 (258 cases, 22436 numbers) to 90c4bb0d879b4136 (272 cases, 22633 numbers): new cases only.
+A full output dump against main (b708145) shows every one of the 22436 existing outputs unchanged and 197 new
+outputs, all from V052, V054 and V060. `tools/check-local.sh` passes.
