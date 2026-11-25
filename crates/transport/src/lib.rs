@@ -69,8 +69,102 @@ impl NotBuilt {
     }
 }
 
-/// Viscosity, Pa s, of one phase by the selected method. Not built (M5-1, M5-2).
-pub fn viscosity(cfg: &TransportConfig, kind: PhaseKind) -> Result<f64, NotBuilt> {
+/// Component data a transport method may need, in SI (taken from `fs_components::Compound`). Missing values stay
+/// `None`; each method decides whether it refuses, warns or needs none (D141 Q9).
+#[derive(Debug, Clone, PartialEq)]
+pub struct TransportComponent {
+    pub name: String,
+    /// kg/mol.
+    pub molar_mass: f64,
+    /// K, Pa.
+    pub tc: f64,
+    pub pc: f64,
+    pub omega: f64,
+    /// m3/mol.
+    pub vc: Option<f64>,
+    /// C m.
+    pub dipole: Option<f64>,
+    /// Chung association factor kappa (D141 Q9).
+    pub chung_kappa: Option<f64>,
+}
+
+impl TransportComponent {
+    pub fn from_compound(c: &fs_components::Compound) -> Self {
+        Self {
+            name: c.name.to_string(),
+            molar_mass: c.molar_mass.value,
+            tc: c.tc.value,
+            pc: c.pc.value,
+            omega: c.omega.value,
+            vc: c.vc.map(|v| v.value),
+            dipole: c.dipole.map(|v| v.value),
+            chung_kappa: c.chung_kappa.map(|v| v.value),
+        }
+    }
+}
+
+/// One phase at its state: what a viscosity method takes (12A.1). The density is the reported phase density
+/// (D141 Q4: COSTALD liquid by default, EOS vapour).
+#[derive(Debug, Clone, Copy)]
+pub struct PhaseState<'a> {
+    /// K, Pa.
+    pub t: f64,
+    pub p: f64,
+    /// Mole fractions, in the order of `components`.
+    pub x: &'a [f64],
+    pub components: &'a [TransportComponent],
+    /// Reported phase density, kg/m3, and the phase molar mass, kg/mol.
+    pub density: f64,
+    pub molar_mass: f64,
+}
+
+impl PhaseState<'_> {
+    /// Molar density, mol/m3, from the reported density.
+    pub fn molar_density(&self) -> f64 {
+        self.density / self.molar_mass
+    }
+}
+
+/// A computed transport value with its warnings (outside a validity range, a defaulted datum; D141 Q9, Q10).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Transported {
+    pub value: f64,
+    pub warnings: Vec<String>,
+}
+
+/// Why a transport value is not given.
+#[derive(Debug, Clone, PartialEq)]
+pub enum TransportError {
+    NotBuilt(NotBuilt),
+    /// A compound lacks a datum the method needs (never a silent zero, 12A.1).
+    MissingData {
+        method: &'static str,
+        compound: String,
+        item: &'static str,
+    },
+    /// The state is outside what the method can evaluate at all (not a range warning).
+    Refused(String),
+}
+
+impl TransportError {
+    /// Reason text for the contract.
+    pub fn text(&self) -> String {
+        match self {
+            Self::NotBuilt(nb) => nb.text(),
+            Self::MissingData { method, compound, item } => format!("{method}: {compound} has no {item}"),
+            Self::Refused(t) => t.clone(),
+        }
+    }
+}
+
+impl From<NotBuilt> for TransportError {
+    fn from(nb: NotBuilt) -> Self {
+        Self::NotBuilt(nb)
+    }
+}
+
+/// Viscosity, Pa s, of one phase by the selected method. M5-1 owns the vapour arms, M5-2 the liquid arms.
+pub fn viscosity(cfg: &TransportConfig, kind: PhaseKind, _state: &PhaseState) -> Result<Transported, TransportError> {
     Err(match kind {
         PhaseKind::Vapour => match cfg.vapour_viscosity {
             VapourViscosity::Chung => NotBuilt {
@@ -92,7 +186,8 @@ pub fn viscosity(cfg: &TransportConfig, kind: PhaseKind) -> Result<f64, NotBuilt
                 task: "M5-2",
             },
         },
-    })
+    }
+    .into())
 }
 
 /// Thermal conductivity, W/(m K), of one phase by the selected method. Not built (M5-3).
@@ -128,15 +223,37 @@ mod tests {
         assert_eq!(c.surface_tension, SurfaceTension::MacleodSugden);
     }
 
+    fn methane() -> Vec<TransportComponent> {
+        vec![TransportComponent {
+            name: "methane".into(),
+            molar_mass: 0.016_043,
+            tc: 190.56,
+            pc: 4.599e6,
+            omega: 0.011,
+            vc: Some(9.86e-5),
+            dipole: None,
+            chung_kappa: None,
+        }]
+    }
+
     #[test]
     fn every_method_reports_not_built() {
+        let comps = methane();
+        let st = PhaseState {
+            t: 300.0,
+            p: 1e5,
+            x: &[1.0],
+            components: &comps,
+            density: 0.65,
+            molar_mass: 0.016_043,
+        };
         for v in [VapourViscosity::Chung, VapourViscosity::LeeGonzalezEakin] {
             let c = TransportConfig {
                 vapour_viscosity: v,
                 ..Default::default()
             };
             assert!(
-                viscosity(&c, PhaseKind::Vapour)
+                viscosity(&c, PhaseKind::Vapour, &st)
                     .unwrap_err()
                     .text()
                     .contains("not built")
@@ -148,7 +265,7 @@ mod tests {
                 ..Default::default()
             };
             assert!(
-                viscosity(&c, PhaseKind::Liquid)
+                viscosity(&c, PhaseKind::Liquid, &st)
                     .unwrap_err()
                     .text()
                     .contains("not built")

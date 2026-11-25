@@ -398,7 +398,12 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
         },
     };
     put_prop(&mut op.properties, &mut op.reasons, "compressibilityFactor", &z);
-    crate::transport_reasons(&mut op.reasons, &Default::default(), crate::TransportPhase::Overall);
+    crate::transport_reasons(
+        &mut op.reasons,
+        &Default::default(),
+        crate::TransportPhase::Overall,
+        None,
+    );
     phases.insert("overall".to_string(), op);
     for (p, vapour, fraction) in present {
         let mut pr = PhaseResult {
@@ -426,6 +431,7 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
             } else {
                 crate::TransportPhase::Aqueous
             },
+            None,
         );
         // D106: the aqueous liquid is always liquid2.
         phases.insert(if vapour { "vapour" } else { "liquid2" }.to_string(), pr);
