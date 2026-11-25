@@ -5030,6 +5030,6 @@ every existing output unchanged and 197 new outputs, all from V052, V054 and V06
   the denser of two hydrocarbon liquids. Now, as D141 Q5 is written, only the free-water phase or the liquid above 0.5
   water (D106) is aqueous; any other `liquid2` takes the hydrocarbon methods (Pedersen viscosity, M5-2). Regression
   test `hydrocarbon_liquid2_is_not_water` (methane / n-decane, 100 F, 3000 psia).
-- **Hash.** 72abf5998fcd43f5 (main e6e004e) to 93f40eaec4663e8b: new case only. A full dump against e6e004e shows every
+- **Hash.** 300cb0882449800b (main 405edba) to 2f3cec2cc512fb27: new case only. A full dump against 405edba shows every
   existing output unchanged and 60 new outputs, all V060 (c) (52 values, 4 AAD, 4 bias); the fix moves no existing
   output (no case has a hydrocarbon `liquid2` through the API).
