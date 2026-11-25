@@ -105,3 +105,14 @@ fn unknown_method_is_an_error() {
         assert!(s.contains("is not available") && s.contains(k), "{k}: {s}");
     }
 }
+
+/// The reason codes added by D145 (amending D142 Q-C) serialise camelCase.
+#[test]
+fn reason_codes_of_d145_serialise() {
+    use fs_api::contract::ReasonCode;
+    assert_eq!(
+        serde_json::to_value(ReasonCode::NotApplicable).unwrap(),
+        "notApplicable"
+    );
+    assert_eq!(serde_json::to_value(ReasonCode::OutOfRange).unwrap(), "outOfRange");
+}

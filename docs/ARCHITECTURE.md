@@ -572,8 +572,11 @@ Rules for the port:
   `surfaceTension` `"macleodSugden"` (Weinaug-Katz mixing included). Water is by the IAPWS releases always.
 - Transport keys per phase, SI: `viscosity` (Pa s), `thermalConductivity` (W/(m K)), `surfaceTension` (N/m, a liquid
   phase against the vapour; the vapour has a reason, not a value). `overall` carries all three as reason
-  `singlePhaseProperty` (D141 Q13). Until M5-1 to M5-4 build the methods every phase key is a reason: `notImplemented`
-  with a text naming the method and the task (D142). No new reason code.
+  `singlePhaseProperty` (D141 Q13). A method not built yet is a reason `notImplemented` with a text naming the method
+  and the task (D142). Two reason codes added by D145 (amending D142 Q-C): `notApplicable` (the property does not
+  apply to the phase as it stands, e.g. a liquid's `surfaceTension` when the stream has no vapour phase) and
+  `outOfRange` (a method or IAPWS release refuses the state, the text naming the bound, D141 Q10); a compound
+  without a datum the method needs is `missingData` (e.g. no parachor).
 - Null options (D16): a null `volumeShift`, `liquidDensity`, `enthalpyBasis` or `waterHandling` means this engine's
   default: no volume shift, COSTALD, formation basis, the rigorous flash. The methods in force are listed in an info message of every solve.
 - Other simulators' files (D19): no vendor object model below `api`. Converters (HYSYS, PRO/II, UniSim, DWSIM) will

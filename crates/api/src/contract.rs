@@ -176,6 +176,12 @@ pub enum ReasonCode {
     NoWater,
     /// The water dew-point solver refused or found no root; the text is the engine's reason (D113).
     WaterDewFailed,
+    /// The property does not apply to this phase as it stands, e.g. a liquid's surface tension when the stream has
+    /// no vapour phase (D145, amending D142 Q-C).
+    NotApplicable,
+    /// The method or release refuses the state: outside its stated range (D141 Q10); the text names the bound
+    /// (D145, amending D142 Q-C).
+    OutOfRange,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
