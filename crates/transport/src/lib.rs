@@ -9,6 +9,8 @@
 //! the `NotBuilt` arms and add the inputs (T, P, composition, phase properties) their methods need.
 
 pub mod liquid_viscosity;
+pub mod surface_tension;
+pub mod water_iapws;
 
 /// Vapour viscosity method (D141 Q2). Default Chung 1988.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
