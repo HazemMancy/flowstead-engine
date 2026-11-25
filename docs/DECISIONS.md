@@ -5020,7 +5020,9 @@ every existing output unchanged and 197 new outputs, all from V052, V054 and V06
   where the flash gives one phase for every feed tried (CH4 0.5, 0.6, 0.7, 0.4, 0.8, 0.3, 0.9) are excluded (none
   was). 52 points. AAD and bias (engine minus data), dyn/cm: 100 F 0.768 and -0.768 (17 points); 130 F 0.791 and
   -0.791 (15); 160 F 0.873 and -0.873 (16); 190 F 0.133 and -0.133 (4). The engine is low everywhere: -7 to -16 % at
-  1500 psia, -50 to -90 % from 3000 psia up. Through the API, 45 of these 52 states have no `vapour` (the engine labels
+  1500 psia, -50 to -90 % from 3000 psia up. That range is near-critical: the absolute AAD stays below 0.9 dyn/cm,
+  and the relative error is likely dominated by the Peng-Robinson density difference, which enters to the 4th
+  power. No change recommended (coordinator, 2026-11-25); report-only. Through the API, 45 of these 52 states have no `vapour` (the engine labels
   the gas-like phase a liquid at high pressure), so `surfaceTension` there is `notApplicable`. Whether the API should
   give the value between two non-aqueous phases with no vapour is a contract question for the owner (touches D133);
   not built.
