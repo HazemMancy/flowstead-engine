@@ -1,0 +1,181 @@
+{
+  "id": "V057",
+  "part": "a, JST62 Eq. 8",
+  "title": "LBC reduced-density polynomial (a4 = -0.040758, D144 Q1) against the table of Jossi, Stiel and Thodos 1962 Eq. 8, (mu - mu*) xi x 1e5",
+  "milestone": 5,
+  "target": "transport.lbc_residual",
+  "input": {
+    "rhoR": [
+      0.1,
+      0.2,
+      0.35,
+      0.5,
+      0.7,
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0,
+      2.25,
+      2.5,
+      2.75,
+      3.0
+    ]
+  },
+  "checks": [
+    {
+      "path": "residual_x1e5(0.1)",
+      "expected": 2.24,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(0.2)",
+      "expected": 4.12,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(0.35)",
+      "expected": 8.13,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(0.5)",
+      "expected": 13.7,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(0.7)",
+      "expected": 23.8,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(1)",
+      "expected": 44.5,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(1.25)",
+      "expected": 66.2,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(1.5)",
+      "expected": 92.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(1.75)",
+      "expected": 125.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(2)",
+      "expected": 172.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(2.25)",
+      "expected": 252.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(2.5)",
+      "expected": 408.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(2.75)",
+      "expected": 750.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    },
+    {
+      "path": "residual_x1e5(3)",
+      "expected": 1570.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "JST62 p. 61 table, column Equation (8)",
+      "tolReason": "one unit of the last printed digit (D144 Q8)"
+    }
+  ]
+}

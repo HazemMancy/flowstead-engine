@@ -62,6 +62,12 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("flash.hydrate_branch", crate::hydrate::branch),
     ("flash.hydrate_t_data", crate::hydrate::formation_t_data),
     ("flash.hydrate_t_methanol", crate::hydrate::formation_t_methanol),
+    ("transport.liquid_viscosity", crate::transport_liquid::liquid_viscosity),
+    ("transport.lbc_residual", crate::transport_liquid::lbc_residual),
+    (
+        "transport.methane_reference",
+        crate::transport_liquid::methane_reference,
+    ),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).
@@ -1186,7 +1192,7 @@ fn flash_pure_saturation(input: &Value) -> Result<Outputs, String> {
 /// Liquid density of the selected root (default: liquid) by the package's methods (THERMO-DESIGN 4.4, D8):
 /// `density_eos` (untranslated EOS) and `density_costald` (COSTALD with the constants of
 /// `costald_constants`), kg/m3. Needs database compounds; tc, pc, omega overrides apply to the EOS only.
-fn thermo_liquid_density(input: &Value) -> Result<Outputs, String> {
+pub(crate) fn thermo_liquid_density(input: &Value) -> Result<Outputs, String> {
     use fs_thermo::{CubicPackage, LiquidDensityMethod, RootChoice};
     let mut inp: CubicInput = parse(input)?;
     if inp.root.is_none() {

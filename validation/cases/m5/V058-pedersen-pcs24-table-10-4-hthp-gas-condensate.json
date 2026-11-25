@@ -1,0 +1,253 @@
+{
+  "id": "V058",
+  "part": "c, PCS24 Table 10.4",
+  "title": "Pedersen CS against PCS24 Table 10.7 measured viscosities (mPa s) of the Table 10.4 fluid at 140 C, single-phase points at and above saturation; possibly in-sample (PF87 development data); report-only. Composition as printed (mol %), C7+ fractions by Pedersen Eqs. 5.1 to 5.5 (PR set), no plus-fraction split; C6 as n-hexane",
+  "milestone": 5,
+  "target": "transport.liquid_viscosity",
+  "input": {
+    "method": "pedersenCs",
+    "components": [
+      {
+        "name": "nitrogen"
+      },
+      {
+        "name": "carbon dioxide"
+      },
+      {
+        "name": "methane"
+      },
+      {
+        "name": "ethane"
+      },
+      {
+        "name": "propane"
+      },
+      {
+        "name": "isobutane"
+      },
+      {
+        "name": "n-butane"
+      },
+      {
+        "name": "isopentane"
+      },
+      {
+        "name": "n-pentane"
+      },
+      {
+        "name": "n-hexane"
+      },
+      {
+        "name": "C7",
+        "molarMass": 109.6,
+        "rho15": 691.2
+      },
+      {
+        "name": "C8",
+        "molarMass": 120.2,
+        "rho15": 725.5
+      },
+      {
+        "name": "C9",
+        "molarMass": 129.5,
+        "rho15": 745.4
+      },
+      {
+        "name": "C10",
+        "molarMass": 135.3,
+        "rho15": 786.4
+      },
+      {
+        "name": "C11+",
+        "molarMass": 236.2,
+        "rho15": 839.8
+      }
+    ],
+    "composition": [
+      0.34,
+      3.59,
+      67.42,
+      9.02,
+      4.31,
+      0.93,
+      1.71,
+      0.74,
+      0.85,
+      1.38,
+      1.5,
+      1.69,
+      1.14,
+      0.8,
+      4.58
+    ],
+    "points": [
+      [
+        413.15,
+        103520000.0
+      ],
+      [
+        413.15,
+        96630000.0
+      ],
+      [
+        413.15,
+        89400000.0
+      ],
+      [
+        413.15,
+        82840000.0
+      ],
+      [
+        413.15,
+        75940000.0
+      ],
+      [
+        413.15,
+        69050000.0
+      ],
+      [
+        413.15,
+        62150000.0
+      ],
+      [
+        413.15,
+        55260000.0
+      ],
+      [
+        413.15,
+        48360000.0
+      ],
+      [
+        413.15,
+        41470000.0
+      ],
+      [
+        413.15,
+        39640000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "viscosity(T 413.15 K, P 103520000 Pa)",
+      "expected": 0.1052,
+      "tol": {
+        "rel": 0.046
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.4 column), possibly in-sample (PF87 development data)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD below 0.5 cP, 4.6 %"
+    },
+    {
+      "path": "viscosity(T 413.15 K, P 96630000 Pa)",
+      "expected": 0.0999,
+      "tol": {
+        "rel": 0.046
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.4 column), possibly in-sample (PF87 development data)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD below 0.5 cP, 4.6 %"
+    },
+    {
+      "path": "viscosity(T 413.15 K, P 89400000 Pa)",
+      "expected": 0.0943,
+      "tol": {
+        "rel": 0.046
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.4 column), possibly in-sample (PF87 development data)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD below 0.5 cP, 4.6 %"
+    },
+    {
+      "path": "viscosity(T 413.15 K, P 82840000 Pa)",
+      "expected": 0.0891,
+      "tol": {
+        "rel": 0.046
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.4 column), possibly in-sample (PF87 development data)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD below 0.5 cP, 4.6 %"
+    },
+    {
+      "path": "viscosity(T 413.15 K, P 75940000 Pa)",
+      "expected": 0.0837,
+      "tol": {
+        "rel": 0.046
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.4 column), possibly in-sample (PF87 development data)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD below 0.5 cP, 4.6 %"
+    },
+    {
+      "path": "viscosity(T 413.15 K, P 69050000 Pa)",
+      "expected": 0.0783,
+      "tol": {
+        "rel": 0.046
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.4 column), possibly in-sample (PF87 development data)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD below 0.5 cP, 4.6 %"
+    },
+    {
+      "path": "viscosity(T 413.15 K, P 62150000 Pa)",
+      "expected": 0.0729,
+      "tol": {
+        "rel": 0.046
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.4 column), possibly in-sample (PF87 development data)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD below 0.5 cP, 4.6 %"
+    },
+    {
+      "path": "viscosity(T 413.15 K, P 55260000 Pa)",
+      "expected": 0.0674,
+      "tol": {
+        "rel": 0.046
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.4 column), possibly in-sample (PF87 development data)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD below 0.5 cP, 4.6 %"
+    },
+    {
+      "path": "viscosity(T 413.15 K, P 48360000 Pa)",
+      "expected": 0.0619,
+      "tol": {
+        "rel": 0.046
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.4 column), possibly in-sample (PF87 development data)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD below 0.5 cP, 4.6 %"
+    },
+    {
+      "path": "viscosity(T 413.15 K, P 41470000 Pa)",
+      "expected": 0.0563,
+      "tol": {
+        "rel": 0.046
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.4 column), possibly in-sample (PF87 development data)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD below 0.5 cP, 4.6 %"
+    },
+    {
+      "path": "viscosity(T 413.15 K, P 39640000 Pa)",
+      "expected": 0.0547,
+      "tol": {
+        "rel": 0.046
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Table 10.7 (Table 10.4 column), possibly in-sample (PF87 development data)",
+      "tolReason": "report-only (D144 Q10); band: P84 Table 1 method 4 AAD below 0.5 cP, 4.6 %"
+    }
+  ]
+}

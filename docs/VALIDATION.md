@@ -765,13 +765,18 @@ stated deviation for the class is read; then blocking at that deviation as AAD p
 [LGE66]'s own data set (source needed, Q7). Proposed: AAD per gas within the source's stated deviation for each
 method; report-only until the source is in hand.
 
-**V057. LBC, oils and condensates** (M5-2). Measured liquid viscosities of characterised fluids (source needed,
-Q7); pure liquids n-hexane, n-heptane, n-decane, toluene against reference values, 280 to 400 K, saturated and
-compressed. Proposed: report-only (LBC without Vc tuning is known to be loose; the deviation is reported).
+**V057. LBC, oils and condensates** (M5-2, built, D144). `validation/cases/m5/V057-*`. (a) The reduced-density
+polynomial against the [JST62] table of Eq. 8, exact tier, blocking at one unit of the last printed digit. (b) Pure
+n-hexane, n-heptane, n-decane, toluene, 280 to 400 K, saturated and 10, 50 MPa, with the engine's COSTALD density,
+against CoolProp 8.0.0: report-only (band: [LBC64]'s 16 % AAD). Measured oils and condensates: waiting for the C7+
+split and pseudo-component Vc (M5A).
 
-**V058. Pedersen corresponding states** (M5-2). The V057 fluids and pure liquids; the papers' own oils as an
-implementation check (fit set, not out-of-sample). Proposed: implementation check 1e-3 relative against the
-papers' printed results; out-of-sample report-only until the source's stated deviation is read.
+**V058. Pedersen corresponding states** (M5-2, built, D144). `validation/cases/m5/V058-*`. (a) Methane reference:
+the BWR at [HMH75]'s critical point (1e-3, blocking); [HMH75] Eq. 1 at the Table 3 states against the table and
+against CoolProp 8.0.0 (report-only); the database methane against the reference constants (report-only). (b) The
+V057 pure liquids against CoolProp 8.0.0, report-only (bands: [P84] Table 2). (c) [PCS24] Table 10.7 measured
+viscosities of the Tables 10.4 to 10.6 fluids, single-phase points, report-only (Westvik 1997 out-of-sample; the
+others possibly in-sample). No printed numerical example of the mixture model exists in the sources in hand.
 
 **V059. Chung thermal conductivity** (M5-3). The V055 gases and the V057 pure liquids against reference values.
 Proposed: report-only until [C88]'s stated deviation is read; then blocking at that deviation.

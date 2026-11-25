@@ -8,6 +8,8 @@
 //! M5-1 (vapour viscosity), M5-2 (liquid viscosity), M5-3 (conductivity) and M5-4 (surface tension, water) replace
 //! the `NotBuilt` arms and add the inputs (T, P, composition, phase properties) their methods need.
 
+pub mod liquid_viscosity;
+
 /// Vapour viscosity method (D141 Q2). Default Chung 1988.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum VapourViscosity {
@@ -164,9 +166,9 @@ impl From<NotBuilt> for TransportError {
 }
 
 /// Viscosity, Pa s, of one phase by the selected method. M5-1 owns the vapour arms, M5-2 the liquid arms.
-pub fn viscosity(cfg: &TransportConfig, kind: PhaseKind, _state: &PhaseState) -> Result<Transported, TransportError> {
-    Err(match kind {
-        PhaseKind::Vapour => match cfg.vapour_viscosity {
+pub fn viscosity(cfg: &TransportConfig, kind: PhaseKind, state: &PhaseState) -> Result<Transported, TransportError> {
+    match kind {
+        PhaseKind::Vapour => Err(match cfg.vapour_viscosity {
             VapourViscosity::Chung => NotBuilt {
                 method: "vapour viscosity (Chung)",
                 task: "M5-1",
@@ -175,19 +177,11 @@ pub fn viscosity(cfg: &TransportConfig, kind: PhaseKind, _state: &PhaseState) ->
                 method: "vapour viscosity (Lee-Gonzalez-Eakin)",
                 task: "M5-1",
             },
-        },
-        PhaseKind::Liquid => match cfg.liquid_viscosity {
-            LiquidViscosity::PedersenCs => NotBuilt {
-                method: "liquid viscosity (Pedersen corresponding states)",
-                task: "M5-2",
-            },
-            LiquidViscosity::Lbc => NotBuilt {
-                method: "liquid viscosity (Lohrenz-Bray-Clark)",
-                task: "M5-2",
-            },
-        },
+        }
+        .into()),
+        // M5-2 (D144).
+        PhaseKind::Liquid => liquid_viscosity::dispatch(cfg.liquid_viscosity, state),
     }
-    .into())
 }
 
 /// Thermal conductivity, W/(m K), of one phase by the selected method. Not built (M5-3).
@@ -264,12 +258,9 @@ mod tests {
                 liquid_viscosity: l,
                 ..Default::default()
             };
-            assert!(
-                viscosity(&c, PhaseKind::Liquid, &st)
-                    .unwrap_err()
-                    .text()
-                    .contains("not built")
-            );
+            // M5-2 (D144): built.
+            let v = viscosity(&c, PhaseKind::Liquid, &st).unwrap().value;
+            assert!(v > 0.0 && v.is_finite());
         }
         let c = TransportConfig::default();
         for k in [PhaseKind::Vapour, PhaseKind::Liquid] {
