@@ -77,7 +77,7 @@ def v060_binary():
     checks.append({"path": "aad", "expected": 0.0, "tol": {"abs": 0.05}, "tier": "accuracy", "blocking": False,
                    "source": "Weinaug and Katz 1943, p. 244: arithmetic average deviation above 50 F, 0.05 dyn/cm",
                    "tolReason": "report-only: the paper's 0.05 is with its own parachors (CH4 77.0, C3H8 150.3) and "
-                   "densities; the engine uses 77.3 (Pedersen 2024) and 150.8 (Quayle 1953), D145 Q2"})
+                   "densities; the engine uses 72.6 and 150.8 (Quayle 1953), D145 Q2"})
     write("V060-surface-tension-weinaug-katz-methane-propane.json", {
         "id": "V060", "part": "a, Weinaug-Katz methane-propane", "title": "Weinaug-Katz Eq. 6 at the paper's own "
         "phase compositions and densities against its observed surface tensions (report-only)", "milestone": 5,

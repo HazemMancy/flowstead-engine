@@ -34,11 +34,11 @@ fn phase<'a>(r: &'a Value, ph: &str) -> &'a Value {
     &r["objects"]["s"]["phases"][ph]
 }
 
-/// Database parachors (data/transport/parachor.toml): Methane 77.3 (Pedersen 2024 Table 10.19), n-hexane 270.8
+/// Database parachors (data/transport/parachor.toml): Methane 72.6 (Quayle 1953 Table 26), n-hexane 270.8
 /// (Quayle 1953 Table 6).
 fn parachor(name: &str) -> f64 {
     match name {
-        "Methane" => 77.3,
+        "Methane" => 72.6,
         "N-hexane" => 270.8,
         "Propane" => 150.8,
         _ => panic!("{name}"),

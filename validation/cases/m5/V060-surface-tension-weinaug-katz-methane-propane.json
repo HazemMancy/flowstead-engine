@@ -919,7 +919,7 @@
       "tier": "accuracy",
       "blocking": false,
       "source": "Weinaug and Katz 1943, p. 244: arithmetic average deviation above 50 F, 0.05 dyn/cm",
-      "tolReason": "report-only: the paper's 0.05 is with its own parachors (CH4 77.0, C3H8 150.3) and densities; the engine uses 77.3 (Pedersen 2024) and 150.8 (Quayle 1953), D145 Q2"
+      "tolReason": "report-only: the paper's 0.05 is with its own parachors (CH4 77.0, C3H8 150.3) and densities; the engine uses 72.6 and 150.8 (Quayle 1953), D145 Q2"
     }
   ]
 }

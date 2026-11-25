@@ -241,7 +241,7 @@ mod tests {
             vc: Some(9.86e-5),
             dipole: None,
             chung_kappa: None,
-            parachor: Some(77.3),
+            parachor: Some(72.6),
         }]
     }
 
@@ -284,7 +284,7 @@ mod tests {
         assert_eq!(surface_tension(&c, &st, None).unwrap_err().text(), NO_VAPOUR);
     }
 
-    /// Pure methane against its own vapour: Macleod-Sugden with the database parachor 77.3, hand-computed.
+    /// Pure methane against its own vapour: Macleod-Sugden with the database parachor 72.6, hand-computed.
     #[test]
     fn surface_tension_pure_methane() {
         let comps = methane();
@@ -299,7 +299,7 @@ mod tests {
         };
         let vap = PhaseState { density: 3.2, ..liq };
         // Molar densities in mol/cm3 (mol/m3 x 1e-6); S in (mN/m)^(1/4).
-        let s = 77.3 * (410.0 - 3.2) / m * 1e-6;
+        let s = 72.6 * (410.0 - 3.2) / m * 1e-6;
         let got = surface_tension(&TransportConfig::default(), &liq, Some(&vap)).unwrap();
         let hand = s * s * s * s * 1e-3;
         assert!((got.value - hand).abs() <= 1e-12 * hand);

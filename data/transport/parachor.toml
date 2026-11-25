@@ -109,11 +109,11 @@ grade = "single source"
 note = "Quayle 1953 Table 26 (p. 490, 2-methylbutane): arithmetic mean of the 2 entries 230.0, 229.7 (D145 Q2a)"
 
 [parachor."Methane"]
-value = 77.3
+value = 72.6
 unit = "(mN/m)^(1/4) cm3/mol"
-source = "pedersen-2024"
+source = "quayle-1953"
 grade = "single source"
-note = "Pedersen 2024 Table 10.19 (p. 306); Quayle 1953 Table 26 gives 72.6, the recorded alternative (D145 Q2)"
+note = "Quayle 1953 Table 26 (p. 490), the single entry; Pedersen 2024 Table 10.19's 77.3 rejected: +30 % on saturated pure methane against CoolProp 8.0.0, 72.6 about +1 % (D145 Q2, revised)"
 
 [parachor."Methanol"]
 value = 88.25714285714285

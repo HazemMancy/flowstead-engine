@@ -153,7 +153,7 @@ mod tests {
             ]
         );
         let get = |n: &str| db.iter().find(|c| c.name == n).and_then(|c| c.parachor).unwrap();
-        assert_eq!(get("Methane").value, 77.3);
+        assert_eq!(get("Methane").value, 72.6);
         assert_eq!(get("N-hexane").value, 270.8);
         assert_eq!(get("Water").value, 51.0);
         assert_eq!(get("Water").grade, fs_components::Grade::Estimated);
