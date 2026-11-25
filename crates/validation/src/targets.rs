@@ -74,6 +74,10 @@ const RUNNABLE: &[(&str, Runner)] = &[
         crate::transport::surface_tension_binary,
     ),
     ("transport.surface_tension_pure", crate::transport::surface_tension_pure),
+    ("transport.gas_viscosity_pure", crate::gas_viscosity::pure),
+    ("transport.gas_viscosity_data", crate::gas_viscosity::data),
+    ("transport.gas_viscosity_identities", crate::gas_viscosity::identities),
+    ("transport.vapour_liquid_jump", crate::gas_viscosity::vapour_liquid_jump),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).

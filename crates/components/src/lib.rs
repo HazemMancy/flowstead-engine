@@ -200,7 +200,7 @@ pub struct Compound {
     pub costald_omega: Option<Sourced<f64>>,
     /// Rackett compressibility Z_RA (Hankinson and Thomson 1979, Table 6).
     pub z_ra: Option<Sourced<f64>>,
-    /// Chung association factor kappa (D141 Q9; Chung et al. 1988 table). No values yet (task M5-1).
+    /// Chung association factor kappa (D141 Q9; Chung et al. 1988 Table I; water, methanol, ethanol; D143).
     pub chung_kappa: Option<Sourced<f64>>,
     /// Parachor, (mN/m)^(1/4) cm3/mol, the unit of its sources (D145): `data/transport/parachor.toml` (Quayle 1953,
     /// Pedersen 2024 Table 10.19, D145 Q2); pseudo-components by Pedersen 2024 Eq. 10.85.

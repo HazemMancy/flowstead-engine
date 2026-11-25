@@ -96,6 +96,13 @@ source = "hankinson-thomson-1979"
 grade = "single source"
 note = "Hankinson and Thomson (1979) p. 658: V* and the acentric factor fitted together for water (Table 6 prints V* 0.04357 and the SRK acentric factor 0.3852)"
 
+[chung_kappa]
+value = 0.075908
+unit = "-"
+source = "chung-1988"
+grade = "single source"
+note = "Chung et al. (1988) p. 672 Table I"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259

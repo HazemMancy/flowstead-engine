@@ -220,6 +220,9 @@ HT79_CSV = os.path.join(DATA, "liquid_density", "hankinson-thomson-1979-table6.c
 # Not taken from Table 6: hydrogen and helium were correlated with temperature-dependent critical constants
 # (Prausnitz and Chueh), which the engine does not use (DECISIONS D51).
 HT79_SKIP = ["Hydrogen", "Helium"]
+# Chung association factor kappa (D141 Q9: the published table only; D143): Chung et al. (1988) Table I, transcribed
+# from the page image (the same values as Chung et al. 1984, Table I).
+CHUNG_KAPPA_CSV = os.path.join(DATA, "transport", "chung-1988-table1-kappa.csv")
 # Water: the paper fits V* and the acentric factor together for COSTALD (p. 658); Table 6 prints the SRK value.
 HT79_WATER = (43.5669e-3, -0.65445)
 
@@ -290,6 +293,12 @@ def r7_values():
     return out
 
 
+def chung_kappa_table():
+    """Compound name (lower case) -> (kappa, where)."""
+    return {r["compound"].lower(): (float(r["kappa"]), r["where"])
+            for r in csv.DictReader(open(CHUNG_KAPPA_CSV, encoding="utf-8"))}
+
+
 def sources_toml(manifest):
     s = manifest["sources"]
     nasa, cp = s["nasa"], s["coolprop"]
@@ -307,6 +316,9 @@ def sources_toml(manifest):
         ("hankinson-thomson-1979", "Hankinson, R. W., Thomson, G. H. A new correlation for saturated densities of liquids and their mixtures. AIChE J. 25 (1979) 653-663, Table 6 (characteristic volume, SRK acentric factor, Rackett compressibility)",
          "journal", "A", "published values, cited (DATA_SOURCES section 5: correlations and their parameters from the journal article)",
          "data/liquid_density/hankinson-thomson-1979-table6.csv, transcribed by the owner from the article, 2026-11-14", "2026-11-14", "https://doi.org/10.1002/aic.690250412"),
+        ("chung-1988", "Chung, T. H., Ajlan, M., Lee, L. L., Starling, K. E. Generalized multiparameter correlation for nonpolar and polar fluid transport properties. Ind. Eng. Chem. Res. 27 (1988) 671-679, Table I (association factor kappa)",
+         "journal", "A", "published values, cited (DATA_SOURCES section 5: correlations and their parameters from the journal article)",
+         "data/transport/chung-1988-table1-kappa.csv, transcribed from the page image (M5-1, D143), 2026-11-25", "2026-11-25", ""),
         ("owner-hysys-v15-batch1", "HYSYS V15 readout, batch 1: Aspen HYSYS V15 (41.0.0.842) values read by the owner, 2026-11-13 (validation/hysys/2026-11-13-batch1)",
          "owner-readout", "owner-exception", "owner-approved exception, DECISIONS D26, D27, D31; only the pairs the build whitelists",
          "validation/hysys/2026-11-13-batch1/raw/batch1-filled.csv", "2026-11-13", ""),
@@ -319,6 +331,16 @@ def sources_toml(manifest):
                         "data/literature/, transcribed by the owner from the paper, 2026-11-15", "2026-11-15", ""))
     entries.append(("ciaaw-2024", "IUPAC Commission on Isotopic Abundances and Atomic Weights (CIAAW): Abridged Standard Atomic Weights 2024, based on Prohaska, T. et al., Standard atomic weights of the elements 2021 (IUPAC Technical Report), Pure Appl. Chem. 94 (2022) 573-600, with the 2024 revisions; molar masses computed from the formula",
                     "dataset", "A", "published values, free to use with citation", "data/atomic_weights/ciaaw-abridged-2024.csv, read from https://www.ciaaw.org/abridged-atomic-weights.htm", "2026-11-15", "https://www.ciaaw.org"))
+    # Transport-property sources of task M5-4 (D145), as that task wrote them.
+    entries.append(('quayle-1953', 'Quayle, O. R. The parachors of organic compounds. Chem. Rev. 53 (1953) 439-589: Table 2 (atomic and structural constants, p. 443), Table 6 (n-alkanes observed at 20 C, p. 453), Table 26 (catalogue, pp. 490-577)',
+                    'journal', 'A', 'published values, cited (DATA_SOURCES section 5); the paper is not stored',
+                    "data/transport/parachor.toml, transcribed from the page images of the owner's copy, 2026-11-25 (task M5-4, D145)", '2026-11-25', 'https://doi.org/10.1021/cr60166a003'))
+    entries.append(('pedersen-2024', 'Pedersen, K. S., Christensen, P. L., Shaikh, J. A. Phase Behavior of Petroleum Reservoir Fluids, 3rd ed., CRC Press (2024): Table 10.19 (parachors, p. 306, from Poling et al. 2000) and Eq. 10.85 (parachor of a C7+ component, p. 305)',
+                    'book', 'A', "published values, cited (DATA_SOURCES section 5); the owner's copy (D69), not stored",
+                    "data/transport/parachor.toml, transcribed from the page images of the owner's copy, 2026-11-25 (task M5-4, D145)", '2026-11-25', ''))
+    entries.append(('weinaug-katz-1943', 'Weinaug, C. F., Katz, D. L. Surface tensions of methane-propane mixtures. Ind. Eng. Chem. 35 (1943) 239-246: parachor list (p. 245) and Table I (p. 241)',
+                    'journal', 'A', 'published values, cited (DATA_SOURCES section 5); the paper is not stored',
+                    "data/transport/parachor.toml and validation/literature/weinaug-katz-1943/, transcribed from the page images of the owner's copy, 2026-11-25 (task M5-4, D145)", '2026-11-25', 'https://doi.org/10.1021/ie50398a028'))
     out = ["# Generated by data/tools/generate_compounds.py from data/components.sources.json. Do not edit.",
            "# Licence classes and rules: docs/DATA_SOURCES.md; checked by crates/components/build.rs (DECISIONS D34).", ""]
     for sid, cit, kind, cls, lic, obtained, accessed, url in entries:
@@ -382,9 +404,10 @@ def main():
     written, gaps = [], []
     r7, batch2_names = r7_values(), []
     props = [p[0] for p in REQUIRED + OPTIONAL] + ["hf_ig_298_hysys", "s_ig_datum_hysys", "std_liquid_density", "costald_vstar",
-                                                     "costald_omega", "z_ra", "cp_ig", "vapour_pressure"]
+                                                     "costald_omega", "z_ra", "chung_kappa", "cp_ig", "vapour_pressure"]
     coverage = {}
     lit = literature()
+    kappa = chung_kappa_table()
     nist_tb = nist_tb_agreements()
     weights = ciaaw()
     mw_changes = []
@@ -493,6 +516,12 @@ def main():
             if t6["z_ra"]:
                 lines += value_table("z_ra", t6["z_ra"], "-", "hankinson-thomson-1979", where, SINGLE)
                 cov["z_ra"] = "hankinson-thomson-1979"
+        kap = kappa.get(name.lower())
+        if kap:
+            lines += value_table("chung_kappa", kap[0], "-", "chung-1988", kap[1], SINGLE)
+            cov["chung_kappa"] = "chung-1988"
+        else:
+            cov["chung_kappa"] = "-"
         if row["cp_form"]:
             lines += cp_table(row)
             cov["cp_ig"] = f"{source_id(row['cp_coefficients_source'])} ({row['cp_form']})"
@@ -512,7 +541,7 @@ def main():
         written.append(name)
         coverage[name] = cov
 
-    short = {"nasa-glenn-thermo-inp": "NASA", "coolprop": "CoolProp", "iapws-95": "IAPWS", "iapws-if97": "IF97", "wikidata": "Wikidata", "hankinson-thomson-1979": "HT79", "owner": "owner", "-": "-"}
+    short = {"nasa-glenn-thermo-inp": "NASA", "coolprop": "CoolProp", "iapws-95": "IAPWS", "iapws-if97": "IF97", "wikidata": "Wikidata", "hankinson-thomson-1979": "HT79", "chung-1988": "C88", "owner": "owner", "-": "-"}
     doc = ["# Data coverage", "",
            "Generated by `data/tools/generate_compounds.py`; do not edit. Which properties each compound of the first",
            "database has, and from which source (docs/DATA_SOURCES.md sections 4 and 8; owner exceptions: DECISIONS D26,",

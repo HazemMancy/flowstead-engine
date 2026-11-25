@@ -75,6 +75,13 @@ source = "owner-hysys-v15-batch2"
 grade = "single source"
 note = "HYSYS entropy datum s_ig(298.15 K, 1 kPa), derived from HYSYS V15 batch 2 R7 coefficients of Methanol by the D28 formula (D66), checked against R8"
 
+[chung_kappa]
+value = 0.215175
+unit = "-"
+source = "chung-1988"
+grade = "single source"
+note = "Chung et al. (1988) p. 672 Table I"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259

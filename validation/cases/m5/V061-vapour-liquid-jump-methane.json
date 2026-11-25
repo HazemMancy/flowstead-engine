@@ -1,0 +1,100 @@
+{
+  "id": "V061",
+  "part": "vapour / liquid jump, methane",
+  "title": "Chung (vapour default) against Pedersen CS (liquid default) at the same state near the critical point of methane: the jump at a label change, report-only",
+  "milestone": 5,
+  "target": "transport.vapour_liquid_jump",
+  "input": {
+    "compounds": [
+      "Methane"
+    ],
+    "x": [
+      1.0
+    ],
+    "states": [
+      [
+        185.0,
+        4000000.0
+      ],
+      [
+        185.0,
+        4600000.0
+      ],
+      [
+        185.0,
+        5500000.0
+      ],
+      [
+        190.0,
+        4000000.0
+      ],
+      [
+        190.0,
+        4600000.0
+      ],
+      [
+        190.0,
+        5500000.0
+      ],
+      [
+        195.0,
+        4000000.0
+      ],
+      [
+        195.0,
+        4600000.0
+      ],
+      [
+        195.0,
+        5500000.0
+      ],
+      [
+        200.0,
+        4000000.0
+      ],
+      [
+        200.0,
+        4600000.0
+      ],
+      [
+        200.0,
+        5500000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "jump_mean_abs",
+      "expected": 0.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "D141 Q3: V061 reports the jump between Chung vapour and Pedersen liquid at a label change",
+      "tolReason": "report-only (D141 Q3): no tolerance is ruled; 10 % shown for scale"
+    },
+    {
+      "path": "jump_max_abs",
+      "expected": 0.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "D141 Q3: V061 reports the jump between Chung vapour and Pedersen liquid at a label change",
+      "tolReason": "report-only (D141 Q3): no tolerance is ruled; 10 % shown for scale"
+    },
+    {
+      "path": "n",
+      "expected": 12.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D141 Q3: V061 reports the jump between Chung vapour and Pedersen liquid at a label change",
+      "tolReason": "a count"
+    }
+  ]
+}

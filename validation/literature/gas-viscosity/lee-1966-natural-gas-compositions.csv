@@ -1,0 +1,12 @@
+constituent,gas1,gas2,gas3,gas4
+nitrogen,0,1.40,4.80,0.55
+carbon dioxide,3.20,1.40,0.90,1.70
+helium,0,0.03,0.03,0
+methane,86.30,71.70,80.70,91.50
+ethane,6.80,14.00,8.70,3.10
+propane,2.40,8.30,2.90,1.40
+n-butane,0.48,1.90,1.70,0.50
+i-butane,0.43,0.77,0,0.67
+pentanes,0.22,0.39,0.13,0.28
+hexanes,0.10,0.09,0.06,0.26
+heptanes plus,0.04,0.01,0.03,0.08

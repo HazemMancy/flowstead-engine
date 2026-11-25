@@ -9,6 +9,7 @@
 
 pub mod case;
 pub mod determinism;
+pub mod gas_viscosity;
 pub mod hydrate;
 pub mod identities;
 pub mod targets;
