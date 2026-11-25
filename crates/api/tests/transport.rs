@@ -49,8 +49,9 @@ fn keys_present_with_reasons_and_default_methods() {
     let v = reason(&r, "vapour", "viscosity");
     assert_eq!(v["code"], "notImplemented");
     assert!(v["text"].as_str().unwrap().contains("Chung") && v["text"].as_str().unwrap().contains("not built"));
+    // M5-2 (D144): the liquid method is built; the value reaches the contract with M5-1's `transport_reasons` change.
     let l = reason(&r, "liquid1", "viscosity");
-    assert!(l["text"].as_str().unwrap().contains("Pedersen") && l["text"].as_str().unwrap().contains("not built"));
+    assert!(l["text"].as_str().unwrap().contains("computed but not yet reported"));
     assert!(
         reason(&r, "vapour", "thermalConductivity")["text"]
             .as_str()
@@ -83,11 +84,12 @@ fn selected_methods_are_named() {
             .unwrap()
             .contains("Lee-Gonzalez-Eakin")
     );
+    // M5-2 (D144): LBC is built; the value reaches the contract with M5-1's `transport_reasons` change.
     assert!(
         reason(&r, "liquid1", "viscosity")["text"]
             .as_str()
             .unwrap()
-            .contains("Lohrenz-Bray-Clark")
+            .contains("computed but not yet reported")
     );
 }
 
