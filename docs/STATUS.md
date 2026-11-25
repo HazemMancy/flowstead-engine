@@ -479,10 +479,10 @@ Update it at the end of every session.
   - `crates/transport/src/water_iapws.rs`, `surface_tension.rs`; `data/transport/parachor.toml`; API values for
     `surfaceTension` (hydrocarbon liquids, aqueous `liquid2`, Steam Tables liquid) and water `viscosity`; cases V052,
     V054, V060 (`validation/cases/m5/`, written by `validation/reference/m5_4_cases.py`, CoolProp 8.0.0).
-  - Hash 90c4bb0d879b4136 (was dc16c678a608b247): new cases only (272 cases; the 22436 existing outputs unchanged).
-  - Open: the out-of-sample binary (owner); the sum <= 0 warning to `SolveResult.messages` once M5-1's hook is on main;
-    methane parachor 77.3 is +30 % on pure saturated methane against CoolProp (72.6 about +1 %), report-only, for the
-    coordinator; Tr 0.95 values 19 to 49 % low (the method).
+  - Hash 72abf5998fcd43f5 (was f96a835051180bea): new cases only; every existing output unchanged.
+  - Methane parachor 72.6 (Quayle), revised from 77.3 on the pure-methane evidence (D145).
+  - M5 deferred: Macleod-Sugden 19 to 49 % low at Tr 0.95 (method limit, near-critical); out-of-sample binary
+    surface-tension set awaited (owner).
 
 - **Done (2026-11-21): M4 close-out** (D135), docs only: STATUS (PR cites, deferred list, M4 closed, Next step), D135.
   Milestone 4 closed. Next: milestone 5 (M5 coordinator).
