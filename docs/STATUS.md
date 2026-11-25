@@ -475,6 +475,14 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-11-25): M5-1** (D143), branch `claude/m5-1-gas-viscosity-method`; shared changes PR #69 (viscosity
+  inputs) and PR #72 (`transport_reasons`: value into properties, warnings into messages).
+  - `crates/transport/src/gas_viscosity.rs`; kappa `data/transport/chung-1988-table1-kappa.csv`; V055 (CoolProp
+    8.0.0), V056 (Lee et al. 1966 data), V061 gas part and vapour / liquid jump; `validation/tools/make_cases_m5.py`. Hash 300cb0882449800b.
+  - M5 deferred: Chung near-critical propane 3.3 % vs CoolProp (V055 known failure); dipole moments and the 18
+    missing Vc (data task after M5; Chung refuses polar compounds until then); V056 papers Langelandsvik 2007 and
+    Schley 2004 (supplied 2026-11-25; follow-up PR); Poling et al. ch. 9 examples (D143 Q2).
+  - Next: M5-3 (Chung conductivity) reuses `chung_mix`, `omega_v` and the kappa data.
 - **Done (2026-11-25): M5-4** (D145), branch `claude/beautiful-chebyshev-49f769`.
   - `crates/transport/src/water_iapws.rs`, `surface_tension.rs`; `data/transport/parachor.toml`; API values for
     `surfaceTension` (hydrocarbon liquids, aqueous `liquid2`, Steam Tables liquid) and water `viscosity`; cases V052,
@@ -731,7 +739,7 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 |---|---|---|
 | M5-0 | [Opus] | **Done 2026-11-21 (D140; docs only, hash unchanged).** Design note THERMO-DESIGN 12A: methods, inputs, component data, tests, water handling, `TransportConfig` sketch, parallelism; planned cases V052 to V061. Equations "source needed" (no M5 source in hand). 13 owner questions and the source list in D140; **ruled 2026-11-21, all (a) (D141)** |
 | M5-0b | [Sonnet] | **Done 2026-11-21 (D142).** Mechanical, first (D141 Q11): `TransportConfig`, `TransportData` fields (`chung_kappa`, `parachor`), dispatch in `fs-transport`, API wiring of `viscosity`, `thermalConductivity`, `surfaceTension` and the method-selection object (D141 Q1); no method code |
-| M5-1 | [Opus] | Gas viscosity: Chung (default); Lee-Gonzalez-Eakin (option, D141). After M5-0b, in parallel with M5-2 and M5-4; sources 1 to 3 (D140) |
+| M5-1 | [Opus] | **Done 2026-11-25 (D143; PRs #69, #72 shared changes; method PR below; hash 300cb0882449800b, new cases only).** Gas viscosity: Chung 1988 (default, kappa from its Table I), Lee-Gonzalez-Eakin Eqs. 6 to 9 (option); warnings to solver messages; V055, V056, V061 (gas part). Polar compounds refused until dipole moments are entered (data task after M5) |
 | M5-2 | [Opus] | **Done 2026-11-25 (D144).** Liquid viscosity: Pedersen corresponding states (PF87 as PCS24 reprints it, default) and Lohrenz-Bray-Clark (option), wired in `fs_transport::viscosity` and reported per liquid phase by the API; cases V057, V058 (new cases only). LBC on characterised fluids and below-saturation points wait for M5A |
 | M5-3 | [Opus] | Thermal conductivity: Chung; water by IAPWS 2011. After M5-1 (shared Chung core); sources 1, 2, 17 (D140) |
 | M5-4 | [Opus] | **Done 2026-11-25 (D145).** Surface tension: Macleod-Sugden / Weinaug-Katz (parachors `data/transport/parachor.toml`); water by IAPWS R1-76(2014); water viscosity by IAPWS R12-08 (mu2 = 1, IF97 density); reason codes `notApplicable`, `outOfRange`. V052, V054 exact, pass; V060 report-only. Open: an out-of-sample binary data set (owner) |
@@ -740,6 +748,10 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 
 - Pedersen CS pure-liquid bias +17 to +51 % at high pressure (method limit, D144); whether it stays the default liquid method is for the owner, after M5-1's V061 jump is known. PF87 states 10 to 15 % for mixtures and oil fractions, with no pressure range (D144).
 - M5-2 (D144): LBC on characterised fluids and points below saturation with M5A; V061's Chung / Pedersen jump.
+- M5-1 (D143): Chung near-critical propane 3.3 % vs CoolProp (V055 known failure). Dipole moments and the Vc of 18
+  compounds (a data task after M5): until then Chung refuses phases with water, H2S, alcohols, glycols, amines and
+  the other polar compounds. V056: the Langelandsvik 2007 and Schley 2004 data (supplied 2026-11-25; follow-up PR). Poling et al. chapter 9
+  examples as a 1e-3 check, if supplied (D143 Q2). The Chung / Pedersen jump is reported in V061 (D143): propane up to 37 % near its critical point.
 
 ## Milestone 5A: petroleum assay characterisation (owner, D110: after M4, before M6)
 

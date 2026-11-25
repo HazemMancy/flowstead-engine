@@ -55,6 +55,14 @@ obtained = "data/liquid_density/hankinson-thomson-1979-table6.csv, transcribed b
 accessed = "2026-11-14"
 url = "https://doi.org/10.1002/aic.690250412"
 
+[sources.chung-1988]
+citation = "Chung, T. H., Ajlan, M., Lee, L. L., Starling, K. E. Generalized multiparameter correlation for nonpolar and polar fluid transport properties. Ind. Eng. Chem. Res. 27 (1988) 671-679, Table I (association factor kappa)"
+kind = "journal"
+licence_class = "A"
+licence = "published values, cited (DATA_SOURCES section 5: correlations and their parameters from the journal article)"
+obtained = "data/transport/chung-1988-table1-kappa.csv, transcribed from the page image (M5-1, D143), 2026-11-25"
+accessed = "2026-11-25"
+
 [sources.owner-hysys-v15-batch1]
 citation = "HYSYS V15 readout, batch 1: Aspen HYSYS V15 (41.0.0.842) values read by the owner, 2026-11-13 (validation/hysys/2026-11-13-batch1)"
 kind = "owner-readout"

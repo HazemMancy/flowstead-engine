@@ -1,0 +1,307 @@
+{
+  "id": "V055",
+  "part": "n-butane",
+  "title": "Chung gas viscosity of n-butane against CoolProp 8.0.0, fed the reference density, 40 points",
+  "milestone": 5,
+  "target": "transport.gas_viscosity_pure",
+  "input": {
+    "compound": "N-butane",
+    "method": "chung",
+    "rangeK": [
+      213,
+      444
+    ],
+    "rangeBar": [
+      7,
+      544
+    ],
+    "points": [
+      [
+        275.0,
+        100000.0,
+        45.52823882,
+        6.817057179e-06
+      ],
+      [
+        300.0,
+        100000.0,
+        41.28878486,
+        7.452169982e-06
+      ],
+      [
+        325.0,
+        100000.0,
+        37.84122132,
+        8.075912134e-06
+      ],
+      [
+        350.0,
+        100000.0,
+        34.96328241,
+        8.690687988e-06
+      ],
+      [
+        350.0,
+        500000.0,
+        189.2758452,
+        8.750674313e-06
+      ],
+      [
+        375.0,
+        100000.0,
+        32.51461135,
+        9.297974359e-06
+      ],
+      [
+        375.0,
+        500000.0,
+        172.7415729,
+        9.370522019e-06
+      ],
+      [
+        375.0,
+        1000000.0,
+        379.7216451,
+        9.573728627e-06
+      ],
+      [
+        400.0,
+        100000.0,
+        30.40036861,
+        9.898744644e-06
+      ],
+      [
+        400.0,
+        500000.0,
+        159.4027894,
+        9.980057126e-06
+      ],
+      [
+        400.0,
+        1000000.0,
+        341.8057808,
+        1.015638096e-05
+      ],
+      [
+        400.0,
+        2000000.0,
+        837.1114283,
+        1.097606061e-05
+      ],
+      [
+        425.0,
+        100000.0,
+        28.55326947,
+        1.04936782e-05
+      ],
+      [
+        425.0,
+        500000.0,
+        148.2906106,
+        1.058095653e-05
+      ],
+      [
+        425.0,
+        1000000.0,
+        312.8636157,
+        1.074058662e-05
+      ],
+      [
+        425.0,
+        2000000.0,
+        717.3837173,
+        1.132172501e-05
+      ],
+      [
+        450.0,
+        100000.0,
+        26.92377399,
+        1.108327242e-05
+      ],
+      [
+        450.0,
+        500000.0,
+        138.8220834,
+        1.117444565e-05
+      ],
+      [
+        450.0,
+        1000000.0,
+        289.578668,
+        1.13225338e-05
+      ],
+      [
+        450.0,
+        2000000.0,
+        640.185332,
+        1.177847876e-05
+      ],
+      [
+        450.0,
+        5000000.0,
+        3120.932884,
+        1.932151914e-05
+      ],
+      [
+        450.0,
+        10000000.0,
+        6568.00935,
+        4.832626392e-05
+      ],
+      [
+        450.0,
+        20000000.0,
+        7672.162576,
+        6.900606357e-05
+      ],
+      [
+        450.0,
+        30000000.0,
+        8232.179895,
+        8.381064462e-05
+      ],
+      [
+        475.0,
+        100000.0,
+        25.47436342,
+        1.16679067e-05
+      ],
+      [
+        475.0,
+        500000.0,
+        130.6177756,
+        1.176143429e-05
+      ],
+      [
+        475.0,
+        1000000.0,
+        270.201271,
+        1.190087013e-05
+      ],
+      [
+        475.0,
+        2000000.0,
+        583.4700002,
+        1.227931392e-05
+      ],
+      [
+        475.0,
+        5000000.0,
+        2070.126976,
+        1.542211219e-05
+      ],
+      [
+        475.0,
+        10000000.0,
+        5615.495803,
+        3.615305497e-05
+      ],
+      [
+        475.0,
+        20000000.0,
+        7174.694548,
+        5.841671225e-05
+      ],
+      [
+        475.0,
+        30000000.0,
+        7843.270168,
+        7.320996286e-05
+      ],
+      [
+        500.0,
+        100000.0,
+        24.17596596,
+        1.224788086e-05
+      ],
+      [
+        500.0,
+        500000.0,
+        123.4158814,
+        1.234261151e-05
+      ],
+      [
+        500.0,
+        1000000.0,
+        253.6903888,
+        1.247514086e-05
+      ],
+      [
+        500.0,
+        2000000.0,
+        538.9072319,
+        1.280102105e-05
+      ],
+      [
+        500.0,
+        5000000.0,
+        1705.125326,
+        1.477546436e-05
+      ],
+      [
+        500.0,
+        10000000.0,
+        4608.874446,
+        2.707551037e-05
+      ],
+      [
+        500.0,
+        20000000.0,
+        6669.035677,
+        4.941124248e-05
+      ],
+      [
+        500.0,
+        30000000.0,
+        7456.290172,
+        6.409904886e-05
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "aad_in",
+      "expected": 0.0,
+      "tol": {
+        "abs": 2.13
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_gas_viscosity.py), viscosity correlation per row; limit Chung, Ajlan, Lee and Starling (1988) Table III",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table III: 2.13 % AAD for n-butane (D143 Q10), inside its T and P range"
+    },
+    {
+      "path": "n_in",
+      "expected": 5.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the grid inside Table III's range",
+      "tolReason": "a count"
+    },
+    {
+      "path": "aad_out",
+      "expected": 0.0,
+      "tol": {
+        "abs": 2.13
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_gas_viscosity.py), viscosity correlation per row; limit Chung, Ajlan, Lee and Starling (1988) Table III",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table III: 2.13 % AAD for n-butane; report-only outside its range"
+    },
+    {
+      "path": "aad_engine_density",
+      "expected": 0.0,
+      "tol": {
+        "abs": 2.13
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_gas_viscosity.py), viscosity correlation per row; limit Chung, Ajlan, Lee and Starling (1988) Table III",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table III: 2.13 % AAD for n-butane; report-only: Chung fed the engine's Peng-Robinson density, every point"
+    }
+  ]
+}

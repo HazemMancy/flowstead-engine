@@ -807,6 +807,18 @@ pub(crate) enum TransportPhase {
 
 const SINGLE_PHASE: &str = "a single-phase property; ask the phase, not the overall stream";
 
+/// The reason of a transport method's error (D143; codes D145): a method not built is `notImplemented`, a missing
+/// datum `missingData`, a refusal (a state the method cannot evaluate) `outOfRange`.
+pub(crate) fn transport_error_reason(e: &fs_transport::TransportError) -> Reason {
+    use fs_transport::TransportError as E;
+    let code = match e {
+        E::NotBuilt(_) => ReasonCode::NotImplemented,
+        E::MissingData { .. } => ReasonCode::MissingData,
+        E::Refused(_) => ReasonCode::OutOfRange,
+    };
+    reason(code, &e.text())
+}
+
 /// `viscosity`, `thermalConductivity` and `surfaceTension` of one phase (D141 Q1, Q13; D142). A computed viscosity goes
 /// into `properties` in Pa s and its warnings into `warnings` (D143), each prefixed with the property; otherwise each key carries a reason: `NotImplemented` naming the method and the
 /// task, or `SinglePhaseProperty` for the overall stream (all three) and for the surface tension of a vapour.
@@ -847,24 +859,27 @@ pub(crate) fn transport_reasons(
             } else {
                 PhaseKind::Liquid
             };
-            // A phase without component data (the Steam Tables vapour) has an empty state until its method is wired.
-            let empty = fs_transport::PhaseState {
-                t: f64::NAN,
-                p: f64::NAN,
-                x: &[],
-                components: &[],
-                density: f64::NAN,
-                molar_mass: f64::NAN,
-            };
-            match fs_transport::viscosity(cfg, kind, state.unwrap_or(&empty)) {
-                Ok(v) => {
-                    // Pa s (D142 Q-B).
-                    properties.insert("viscosity".into(), v.value);
-                    // D143 Q8: reported as solver warnings of the stream (the caller names the phase).
-                    warnings.extend(v.warnings.into_iter().map(|w| format!("viscosity: {w}")));
-                }
-                Err(e) => {
-                    reasons.insert("viscosity".into(), reason(ReasonCode::NotImplemented, &e.text()));
+            match state {
+                Some(st) => match fs_transport::viscosity(cfg, kind, st) {
+                    Ok(v) => {
+                        // Pa s (D142 Q-B).
+                        properties.insert("viscosity".into(), v.value);
+                        // D143 Q8: reported as solver warnings of the stream (the caller names the phase).
+                        warnings.extend(v.warnings.into_iter().map(|w| format!("viscosity: {w}")));
+                    }
+                    Err(e) => {
+                        reasons.insert("viscosity".into(), transport_error_reason(&e));
+                    }
+                },
+                // A phase without component data: the Steam Tables package (D143 Q9: its text and method are M5-4's).
+                None => {
+                    reasons.insert(
+                        "viscosity".into(),
+                        reason(
+                            ReasonCode::NotImplemented,
+                            "viscosity of the Steam Tables package (IAPWS R12-08): not built; arrives with task M5-4",
+                        ),
+                    );
                 }
             }
             reasons.insert(
@@ -1302,4 +1317,30 @@ fn water_dew_block(model: &Model, st: &Solved, id: &str, messages: &mut Vec<Solv
         Err(e) => failed(&mut b, "content", e),
     }
     b
+}
+
+#[cfg(test)]
+mod transport_error_tests {
+    use super::*;
+    use fs_transport::{NotBuilt, TransportError};
+
+    #[test]
+    fn each_transport_error_maps_to_its_reason_code() {
+        let nb = transport_error_reason(&TransportError::NotBuilt(NotBuilt {
+            method: "m",
+            task: "M5-9",
+        }));
+        assert_eq!(nb.code, ReasonCode::NotImplemented);
+        assert_eq!(nb.text, "m: not built; arrives with task M5-9");
+        let md = transport_error_reason(&TransportError::MissingData {
+            method: "liquid viscosity (Lohrenz-Bray-Clark)",
+            compound: "X".into(),
+            item: "Vc",
+        });
+        assert_eq!(md.code, ReasonCode::MissingData);
+        assert_eq!(md.text, "liquid viscosity (Lohrenz-Bray-Clark): X has no Vc");
+        let rf = transport_error_reason(&TransportError::Refused("no methane reference density".into()));
+        assert_eq!(rf.code, ReasonCode::OutOfRange);
+        assert_eq!(rf.text, "no methane reference density");
+    }
 }

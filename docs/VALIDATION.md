@@ -757,13 +757,17 @@ Proposed tolerance half a unit of the last printed digit.
 **V054. IAPWS 2014 water surface tension** (M5-4, built, D145). Tier: exact, blocking. IAPWS R1-76(2014) Table 1
 column 4 (the equation's values, pp. 4-5), 0.01 to 370 C, 75 points; tolerance 0.005 mN/m. Target `transport.water`.
 
-**V055. Chung gas viscosity, pure gases** (M5-1). Methane, ethane, propane, n-butane, nitrogen, CO2, H2S; 250 to
-500 K; 0.1 to 30 MPa where the fluid is a gas. Against reference values. Proposed: report-only until [C88]'s
-stated deviation for the class is read; then blocking at that deviation as AAD per compound.
+**V055. Chung gas viscosity, pure gases** (M5-1, **built, D143**). Methane, ethane, propane, n-butane, nitrogen, CO2,
+H2S; 250 to 500 K by 25 K; 0.1 to 30 MPa, gas side below Tc (P < 0.95 Psat). Against CoolProp 8.0.0 (pinned,
+`validation/reference/coolprop_gas_viscosity.py`), Chung fed the reference density. Blocking at [C88] Table III's AAD
+per compound inside that table's T and P range; report-only outside it and with the engine's Peng-Robinson density.
+Propane in range: known failure (D143). H2S: refused, no dipole moment (D143 Q3), an identity check.
 
-**V056. Gas viscosity, natural-gas mixtures** (M5-1, Chung and LGE). Measured natural-gas viscosities not in
-[LGE66]'s own data set (source needed, Q7). Proposed: AAD per gas within the source's stated deviation for each
-method; report-only until the source is in hand.
+**V056. Gas viscosity, natural-gas mixtures** (M5-1, Chung and LGE; **built, D143**). Now: [LGE66] Tables 1 to 5,
+115 measured points of four natural gases, each method fed the measured density
+(`validation/literature/gas-viscosity/`); out-of-sample for Chung, in-sample for LGE Eqs. 6 to 9. Report-only, AAD
+with and without three flagged points. To add when supplied: Langelandsvik et al. 2007 and Schley et al. 2004
+(D143 Q11), measured data not in [LGE66].
 
 **V057. LBC, oils and condensates** (M5-2, built, D144). `validation/cases/m5/V057-*`. (a) The reduced-density
 polynomial against the [JST62] table of Eq. 8, exact tier, blocking at one unit of the last printed digit. (b) Pure
@@ -789,7 +793,7 @@ the observed values, and the AAD above 50 F against the paper's 0.05 dyn/cm (tar
 EOS vapour) against CoolProp 8.0.0 (target `transport.surface_tension_pure`); blocking at the reference's stated
 uncertainty times 2 once read. One further measured binary: source needed (owner).
 
-**V061. Transport consistency** (M5-1 to M5-4). Tier: identity, blocking. For random compositions as section 12 of
+**V061. Transport consistency** (M5-1 to M5-4; the gas-viscosity part built, D143). Tier: identity, blocking. For random compositions as section 12 of
 THERMO-DESIGN: pure-component limit (1e-9 relative, with the 12.7 extrapolation); component-order invariance
 (1e-12); dilute-gas limit of Chung equal to [C84] at 1 Pa (1e-6); LBC and Pedersen CS gas and liquid values meet
 at a mixture critical point (1e-6 relative); Pedersen CS on methane equals the methane reference correlation

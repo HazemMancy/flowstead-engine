@@ -4724,6 +4724,105 @@ the benchmark key check now includes the new keys.
 
 **Hash.** Unchanged, dc16c678a608b247 (258 cases); `tools/check-local.sh` passes.
 
+## D143. M5-1: vapour viscosity by Chung 1988 (default) and Lee-Gonzalez-Eakin 1966 (option); rulings Q1 to Q11 (task M5-1; 2026-11-25; built by [Opus])
+
+**Rulings.** The owner delegated the rulings to the coordinator, 2026-11-25, in the owner's words: "Reply to them all
+with what is technically right. Do the best and drive them all to the finally perfect merge/push." Rulings by the
+coordinator under that delegation (not the owner's own rulings), on the questions of this task
+(side-session notes `m5-1-questions-d143.md`; recommendation (a) unless stated):
+- **Q1** LGE constants: [LGE66] Eqs. 6 to 9 (p. 999; fitted with Kay's-method densities, sd 2.69 %, max 8.99 %),
+  not Eqs. 2 to 5 (p. 997).
+- **Q2** No printed worked example exists in [C88], [C84] or [LGE66]: identities only for now; the CoolProp check of
+  V055 is the independent check of the implementation. If the owner supplies the Poling, Prausnitz, O'Connell
+  (5th ed.) chapter 9 examples, they become a blocking check at 1e-3.
+- **Q3** Dipole moments (the database has none): non-polar compounds mu = 0; a polar compound present without a
+  dipole moment is refused, `missingData`, naming the compound and "dipole moment". Polar: water, alcohol, glycol,
+  amine, refrigerant and "other" families; H2S, SO2, CO, COS, methyl and ethyl mercaptan by CAS. Non-polar:
+  paraffins, naphthenes, aromatics, olefins, the other acid gases, inerts and sulfur compounds, and every
+  pseudo-component (petroleum fractions). Entering dipole moments is a data task after M5 (named source).
+- **Q4** Vc missing (18 compounds): refused, `missingData`, naming the compound and "Vc"; the same data task.
+- **Q5** kappa: [C88] Table I only (water, methanol, ethanol of the database); 0 for every other compound, with a
+  warning only for a hydrogen-bonding one (water, alcohol, glycol, amine families; ammonia).
+- **Q6** Binary parameters xi_ij = zeta_ij = 1 ([C88] Eqs. 23, 24), no user input.
+- **Q7** Warnings, value still computed (D141 Q10). Chung: T/Tc,m < 0.4 or rho/rho_c,m > 2.5 ([C88] p. 673, the
+  high-accuracy region), T outside 70 to 973 K, P above 344.7 MPa (the tested ranges, p. 673). LGE: T outside
+  100 to 340 F (310.93 to 444.26 K), P above 8000 psia (55.158 MPa) ([LGE66] p. 997); non-hydrocarbons
+  (anything but paraffins and pseudo-components) above 5 mol %; any compound other than a paraffin,
+  pseudo-component, N2, CO2 or He above 1 mol %.
+- **Q8** Warnings go to `SolveResult.messages`, level warning, `objectId` the stream, text
+  "<phase> viscosity: <method>: <text>"; built in the shared `transport_reasons` (PR #72) for reuse by M5-2, M5-4.
+- **Q9** The Steam Tables vapour viscosity is M5-4's (IAPWS R12-08); its reason now names that release and M5-4.
+- **Q10** V055: CoolProp 8.0.0, pinned; Chung fed the reference density; blocking at [C88] Table III's AAD per
+  compound inside its T and P range, report-only outside it and with the engine's density. **Propane** in range is a
+  known failure (ruling 2026-11-25, D136 pattern): 3.31 % against 2.18 %; the in-range grid points sit at 375 to
+  400 K near Tc (369.9 K) and rho_r 1.4 to 2.1 (Chung -4 to -5.6 %), Table III's propane data are mostly liquid,
+  and the dilute values are +2.2 to +3.2 % ([C84] Table II gives propane 1.48 % AAD). The database Vc and the grid
+  are not changed. H2S: refused (Q3), an identity check.
+- **Q11** V056: [LGE66]'s own measured data now, report-only (out-of-sample for Chung, in-sample for LGE Eqs. 6 to 9);
+  the owner is asked for Langelandsvik et al., Int. J. Thermophys. 28 (2007) 1120-1130, and Schley et al.,
+  Int. J. Thermophys. 25 (2004) 1623-1652. Data rulings (2026-11-25): the lumped "pentanes", "hexanes",
+  "heptanes plus" of [LGE66] Table 1 are n-pentane, n-hexane, n-heptane, normalised to 100 % (effect below 0.1 % at
+  their 0.01 to 0.39 mol %); three printed points non-monotonic in P at fixed T are kept as printed, flagged, and the
+  AAD reported with and without them: gas 3, 160 F, 1000 psia, 139.9 uP (below 142.1 at 800 psia); gas 3, 280 F,
+  1000 psia, 157.2 uP (below 162.0 at 800 psia); gas 4, 280 F, 2000 psia, 202.3 uP (above 201.3 at 3000 psia).
+
+**Sources read** (page images; values only): [C88] Chung, Ajlan, Lee, Starling, Ind. Eng. Chem. Res. 27 (1988)
+671-679: p. 672 Eqs. 2 to 8, 10, 11 and Table I; p. 673 Table II and the range text; p. 674 Table III; p. 675
+Eqs. 14 to 27; pp. 676-677 Tables VI, VII. [C84] Chung, Lee, Starling, Ind. Eng. Chem. Fundam. 23 (1984) 8-13:
+p. 9 Eqs. 2 to 5, 8, 9, Table I (the same kappa); p. 10 Table II. [C84] Eq. 5 (sigma^3 = 0.3189/rho_c) agrees with
+[C88] Eq. 4 when rho_c is a number density in nm^-3. [LGE66] Lee, Gonzalez, Eakin, J. Pet. Technol. 18 (1966)
+997-1000: Eqs. 2 to 9, Tables 1 to 5. [LGE66]'s printed calculated values mu_c are reproduced by neither constant
+set from the tabulated densities (1 to 6 %), so they are not used.
+
+**Built.** `crates/transport/src/gas_viscosity.rs`: the collision integral ([C88] Eq. 2), Table II, the mixing rules
+(Eqs. 14 to 27), the dilute gas (Eqs. 6, 7), the dense fluid (Eqs. 10, 11; (1 - exp(-A4 Y))/Y by `exp_m1` so the
+dilute limit is exact), LGE (both printed sets coded, Eqs. 6 to 9 used), and the phase functions with the Q3 to Q7
+rules (absent components, x = 0, are left out). `fs-transport`: `TransportComponent` gains `cas`, `family`,
+`hypothetical`; the vapour arms dispatch to Chung and LGE. `fs-api`: a refusal's reason is `missingData` for
+missing data, `outOfRange` for `Refused` (D145), `notImplemented` for a method not built (`transport_error_reason`, one unit test per variant, with M5-2's LBC
+missing-Vc and "no methane reference density" refusals). Data:
+`data/transport/chung-1988-table1-kappa.csv` (all 11 values of [C88] Table I) through
+`data/tools/generate_compounds.py` into `[chung_kappa]` of water, methanol, ethanol (source `chung-1988`, single
+source); `chung_kappa` read by `crates/components/build/datafile.rs`. Tests: `fs-transport` unit tests (dilute and
+pure limits, order, refusals, warnings), `crates/api/tests/transport.rs` (value, LGE warning in the messages,
+water refused).
+
+**Validation.** V055 (7 parts), V056 (2 parts), V061 (gas part; vapour / liquid jump, 3 parts), 13 new case files, `validation/tools/make_cases_m5.py`; reference values
+`validation/reference/coolprop_gas_viscosity.py` (CoolProp 8.0.0, 491 points); data
+`validation/literature/gas-viscosity/`. Results (0 blocking failures):
+  V055, AAD % inside [C88] Table III's range (blocking at its AAD): methane 1.86 (88 points; limit 2.40), ethane 0.81
+  (35; 1.90), n-butane 1.71 (5; 2.13), nitrogen 0.99 (35; 1.24), CO2 1.10 (40; 1.96), propane 3.31 (15; 2.18, known
+  failure). Report-only outside the range: ethane 1.20, n-butane 2.49, nitrogen 1.21, CO2 4.01, propane 2.30
+  (methane has no point outside). Report-only with the engine's PR density, every point: methane 2.39, ethane 1.58,
+  propane 3.23, n-butane 3.39, nitrogen 1.43, CO2 2.42. H2S refused (identity).
+  V056, 115 points (112 unflagged): Chung AAD 3.79 % (3.68 without the flagged points), out-of-sample, against
+  [C88] Table VII's 9.19 %; LGE Eqs. 6 to 9 AAD 2.20 % (2.12), in-sample, against its 2.69 % standard deviation.
+  V061 (gas part): pure limit 0, order 1.6e-15, dilute limit at 1 Pa 1.3e-8, every value positive and finite.
+  V061 jump (D141 Q3, report-only; `transport.vapour_liquid_jump`): Chung against Pedersen CS (M5-2, D144) at the
+  same T, P, composition and PR density near the critical point, mean / max |difference|: methane 2.4 / 8.3 %
+  (12 states, 185 to 200 K, 4.0 to 5.5 MPa); propane 18.4 / 37.3 % (9 states, 360 to 380 K, 3.8 to 5.0 MPa);
+  methane 0.6 / propane 0.4 5.6 / 10.8 % (9 states, 300 to 340 K, 8 to 11 MPa). This is the jump a user sees when
+  the phase label flips near the critical point (D141 Q3; the M5-2 deferred item on keeping Pedersen CS as the
+  liquid default can use it).
+
+**Deferred (M5 list).** Chung near-critical propane 3.3 % vs CoolProp (V055 known failure). Dipole moments and the
+missing Vc of 18 compounds (data task after M5): until then Chung refuses phases with water, H2S, alcohols, glycols,
+amines and the other polar compounds. Langelandsvik 2007 and Schley 2004 data for V056. The Poling et al. examples
+(Q2).
+
+**Hash.** Moves by new cases only. Rebased on main e6e004e (M5-4, hash 72abf5998fcd43f5, 285 cases): with the 13
+new case files set aside the hash is 72abf5998fcd43f5, so no existing output moved; with them **300cb0882449800b** (298 cases, 22925 numbers).
+`tools/check-local.sh` passes on the final head.
+
+**Deterministic math (D3).** The first build used the platform's `f64::powf`, `exp`, `exp_m1`, `cbrt`, `sin` and
+`powi` in `gas_viscosity.rs` (collision integral, mixing rules, dense-fluid terms, LGE). Clippy refuses them under D3
+(results must be bit-identical on every platform the hash is checked on); they were replaced by
+`fs_numerics::math::{pow, exp, exp_m1, cbrt, sin}`, and `powi` by explicit products. This moved the new cases' hash
+(179428076475d264 to 822c762020c582ec before the rebase on e6e004e), not any existing output. Largest relative change
+in any V055 or V056 output: 2.1e-14 (CO2 `aad_in`, 1.0966391197391 before and after to 13 digits); 23 of the 46
+outputs of V055, V056 and V061 differ, all at round-off; V061 `order` 1.6e-15 to 1.8e-15 (limit 1e-12),
+`dilute_limit` 1.3e-8 unchanged to 8 digits.
+
 ## D144. M5-2: liquid viscosity, Pedersen corresponding states (default) and Lohrenz-Bray-Clark (option); cases V057, V058 (task M5-2; rulings by the coordinator under the owner's delegation, 2026-11-25; built by [Opus])
 
 **Rulings.** "The owner delegated the rulings to the coordinator, 2026-11-25, in the owner's words: 'Reply to them all

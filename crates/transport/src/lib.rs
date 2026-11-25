@@ -8,6 +8,7 @@
 //! M5-1 (vapour viscosity), M5-2 (liquid viscosity), M5-3 (conductivity) and M5-4 (surface tension, water) replace
 //! the `NotBuilt` arms and add the inputs (T, P, composition, phase properties) their methods need.
 
+pub mod gas_viscosity;
 pub mod liquid_viscosity;
 pub mod surface_tension;
 pub mod water_iapws;
@@ -78,6 +79,10 @@ impl NotBuilt {
 #[derive(Debug, Clone, PartialEq)]
 pub struct TransportComponent {
     pub name: String,
+    pub cas: String,
+    pub family: fs_components::Family,
+    /// A pseudo-component (petroleum fraction, M1-10).
+    pub hypothetical: bool,
     /// kg/mol.
     pub molar_mass: f64,
     /// K, Pa.
@@ -98,6 +103,9 @@ impl TransportComponent {
     pub fn from_compound(c: &fs_components::Compound) -> Self {
         Self {
             name: c.name.to_string(),
+            cas: c.cas.to_string(),
+            family: c.family,
+            hypothetical: c.origin == fs_components::Origin::Hypothetical,
             molar_mass: c.molar_mass.value,
             tc: c.tc.value,
             pc: c.pc.value,
@@ -173,17 +181,11 @@ impl From<NotBuilt> for TransportError {
 /// Viscosity, Pa s, of one phase by the selected method. M5-1 owns the vapour arms, M5-2 the liquid arms.
 pub fn viscosity(cfg: &TransportConfig, kind: PhaseKind, state: &PhaseState) -> Result<Transported, TransportError> {
     match kind {
-        PhaseKind::Vapour => Err(match cfg.vapour_viscosity {
-            VapourViscosity::Chung => NotBuilt {
-                method: "vapour viscosity (Chung)",
-                task: "M5-1",
-            },
-            VapourViscosity::LeeGonzalezEakin => NotBuilt {
-                method: "vapour viscosity (Lee-Gonzalez-Eakin)",
-                task: "M5-1",
-            },
-        }
-        .into()),
+        // M5-1 (D143).
+        PhaseKind::Vapour => match cfg.vapour_viscosity {
+            VapourViscosity::Chung => gas_viscosity::chung_phase(state),
+            VapourViscosity::LeeGonzalezEakin => gas_viscosity::lge_phase(state),
+        },
         // M5-2 (D144).
         PhaseKind::Liquid => liquid_viscosity::dispatch(cfg.liquid_viscosity, state),
     }
@@ -234,6 +236,9 @@ mod tests {
     fn methane() -> Vec<TransportComponent> {
         vec![TransportComponent {
             name: "methane".into(),
+            cas: "74-82-8".into(),
+            family: fs_components::Family::Paraffin,
+            hypothetical: false,
             molar_mass: 0.016_043,
             tc: 190.56,
             pc: 4.599e6,
@@ -256,17 +261,14 @@ mod tests {
             density: 0.65,
             molar_mass: 0.016_043,
         };
+        // M5-1: both vapour methods are built (D143); methane at 300 K, 1 bar is about 11.2 uPa s.
         for v in [VapourViscosity::Chung, VapourViscosity::LeeGonzalezEakin] {
             let c = TransportConfig {
                 vapour_viscosity: v,
                 ..Default::default()
             };
-            assert!(
-                viscosity(&c, PhaseKind::Vapour, &st)
-                    .unwrap_err()
-                    .text()
-                    .contains("not built")
-            );
+            let r = viscosity(&c, PhaseKind::Vapour, &st).unwrap();
+            assert!((10e-6..12e-6).contains(&r.value), "{v:?}: {}", r.value);
         }
         for l in [LiquidViscosity::PedersenCs, LiquidViscosity::Lbc] {
             let c = TransportConfig {

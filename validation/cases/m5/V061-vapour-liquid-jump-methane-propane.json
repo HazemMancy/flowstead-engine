@@ -1,0 +1,90 @@
+{
+  "id": "V061",
+  "part": "vapour / liquid jump, methane-propane",
+  "title": "Chung (vapour default) against Pedersen CS (liquid default) at the same state near the critical point of methane-propane: the jump at a label change, report-only",
+  "milestone": 5,
+  "target": "transport.vapour_liquid_jump",
+  "input": {
+    "compounds": [
+      "Methane",
+      "Propane"
+    ],
+    "x": [
+      0.6,
+      0.4
+    ],
+    "states": [
+      [
+        300.0,
+        8000000.0
+      ],
+      [
+        300.0,
+        9500000.0
+      ],
+      [
+        300.0,
+        11000000.0
+      ],
+      [
+        320.0,
+        8000000.0
+      ],
+      [
+        320.0,
+        9500000.0
+      ],
+      [
+        320.0,
+        11000000.0
+      ],
+      [
+        340.0,
+        8000000.0
+      ],
+      [
+        340.0,
+        9500000.0
+      ],
+      [
+        340.0,
+        11000000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "jump_mean_abs",
+      "expected": 0.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "D141 Q3: V061 reports the jump between Chung vapour and Pedersen liquid at a label change",
+      "tolReason": "report-only (D141 Q3): no tolerance is ruled; 10 % shown for scale"
+    },
+    {
+      "path": "jump_max_abs",
+      "expected": 0.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "D141 Q3: V061 reports the jump between Chung vapour and Pedersen liquid at a label change",
+      "tolReason": "report-only (D141 Q3): no tolerance is ruled; 10 % shown for scale"
+    },
+    {
+      "path": "n",
+      "expected": 9.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D141 Q3: V061 reports the jump between Chung vapour and Pedersen liquid at a label change",
+      "tolReason": "a count"
+    }
+  ]
+}

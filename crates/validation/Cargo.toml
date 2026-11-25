@@ -14,8 +14,8 @@ fs-units.workspace = true
 fs-components.workspace = true
 fs-thermo.workspace = true
 fs-flash.workspace = true
-fs-api.workspace = true
 fs-transport.workspace = true
+fs-api.workspace = true
 serde = { workspace = true }
 serde_json = { workspace = true }
 

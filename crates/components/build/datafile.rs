@@ -259,6 +259,8 @@ pub struct CompoundFile {
     pub costald_vstar: Option<Value>,
     pub costald_omega: Option<Value>,
     pub z_ra: Option<Value>,
+    /// Chung association factor kappa (Chung et al. 1988 Table I; D141 Q9, D143).
+    pub chung_kappa: Option<Value>,
     pub cp_ig: Option<CpEntry>,
     pub vapour_pressure: Option<VpEntry>,
 }
@@ -351,7 +353,7 @@ fn unit_factor(property: &str, unit: &str) -> Option<f64> {
         "s_ig_298" | "s_ig_datum_hysys" => &[("J/mol/K", 1.0), ("kJ/kgmole/K", 1.0)],
         "std_liquid_density" => &[("kg/m3", 1.0)],
         "costald_vstar" => &[("m3/mol", 1.0), ("L/mol", 1e-3)],
-        "costald_omega" | "z_ra" => &[("-", 1.0)],
+        "costald_omega" | "z_ra" | "chung_kappa" => &[("-", 1.0)],
         // Kept in the unit of the sources (Weinaug-Katz Eq. 6 with mN/m and mol/cm3; D145).
         "parachor" => &[("(mN/m)^(1/4) cm3/mol", 1.0)],
         _ => &[],
@@ -649,7 +651,7 @@ fn check_compound(
         ("pc", &c.pc),
         ("omega", &c.omega),
     ];
-    let optional: [(&'static str, &Option<Value>); 13] = [
+    let optional: [(&'static str, &Option<Value>); 14] = [
         ("vc", &c.vc),
         ("tb", &c.tb),
         ("tm", &c.tm),
@@ -663,6 +665,7 @@ fn check_compound(
         ("costald_vstar", &c.costald_vstar),
         ("costald_omega", &c.costald_omega),
         ("z_ra", &c.z_ra),
+        ("chung_kappa", &c.chung_kappa),
     ];
     for (prop, v) in required
         .into_iter()
@@ -684,6 +687,7 @@ fn check_compound(
         "std_liquid_density",
         "costald_vstar",
         "z_ra",
+        "chung_kappa",
     ];
     for k in positive {
         if let Some(x) = get(k)
@@ -996,7 +1000,7 @@ pub fn render(l: &Loaded) -> String {
         let aliases: Vec<String> = d.aliases.iter().map(|a| format!("{a:?}")).collect();
         let _ = writeln!(
             s,
-            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        costald_vstar: {}, costald_omega: {}, z_ra: {}, chung_kappa: None, parachor: {},\n        cp_ig: {}, cp_ig_strict: {}, vapour_pressure: {} }},",
+            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        costald_vstar: {}, costald_omega: {}, z_ra: {}, chung_kappa: {}, parachor: {},\n        cp_ig: {}, cp_ig_strict: {}, vapour_pressure: {} }},",
             d.name,
             aliases.join(", "),
             d.cas,
@@ -1019,6 +1023,7 @@ pub fn render(l: &Loaded) -> String {
             opt(c, "costald_vstar", &d.costald_vstar),
             opt(c, "costald_omega", &d.costald_omega),
             opt(c, "z_ra", &d.z_ra),
+            opt(c, "chung_kappa", &d.chung_kappa),
             parachor_code(l, &d.name),
             cp_code(&d.cp_ig),
             d.cp_ig.as_ref().and_then(|c| c.strict_range).unwrap_or(false),

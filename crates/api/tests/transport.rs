@@ -1,4 +1,5 @@
-//! The transport keys of the contract (D141 Q1, Q13; D142). No method is built: every key carries a reason.
+//! The transport keys of the contract (D141 Q1, Q13; D142). Vapour (M5-1, D143) and liquid (M5-2, D144) viscosity are
+//! built; every other key carries a reason until its task.
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 
@@ -56,9 +57,11 @@ fn keys_present_with_reasons_and_default_methods() {
         let o = reason(&r, "overall", k);
         assert_eq!(o["code"], "singlePhaseProperty", "{k}");
     }
-    let v = reason(&r, "vapour", "viscosity");
-    assert_eq!(v["code"], "notImplemented");
-    assert!(v["text"].as_str().unwrap().contains("Chung") && v["text"].as_str().unwrap().contains("not built"));
+    // M5-1 (D143): the vapour viscosity is Chung's, a number in Pa s.
+    let v = r["objects"]["feed"]["phases"]["vapour"]["properties"]["viscosity"]
+        .as_f64()
+        .unwrap();
+    assert!((5e-6..30e-6).contains(&v), "{v}");
     // M5-2 (D144): Pedersen CS is built; the liquid carries a value, Pa s, and no reason.
     let l = liquid_viscosity(&r);
     assert!(l > 0.0 && l.is_finite(), "{l}");
@@ -89,12 +92,10 @@ fn selected_methods_are_named() {
     let t = json!({ "vapourViscosity": "leeGonzalezEakin", "liquidViscosity": "lbc", "thermalConductivity": "chung",
                     "surfaceTension": "macleodSugden" });
     let r = solve(&flowsheet(Some(t)));
-    assert!(
-        reason(&r, "vapour", "viscosity")["text"]
-            .as_str()
-            .unwrap()
-            .contains("Lee-Gonzalez-Eakin")
-    );
+    let v = r["objects"]["feed"]["phases"]["vapour"]["properties"]["viscosity"]
+        .as_f64()
+        .unwrap();
+    assert!((5e-6..30e-6).contains(&v), "{v}");
     // M5-2 (D144): LBC is built and selected: a value, different from the default method's.
     let lbc = liquid_viscosity(&r);
     let pedersen = liquid_viscosity(&solve(&flowsheet(None)));
@@ -125,4 +126,52 @@ fn reason_codes_of_d145_serialise() {
         "notApplicable"
     );
     assert_eq!(serde_json::to_value(ReasonCode::OutOfRange).unwrap(), "outOfRange");
+}
+
+fn warnings(r: &Value) -> Vec<String> {
+    r["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|m| m["level"] == "warning" && m["objectId"] == "feed")
+        .map(|m| m["text"].as_str().unwrap().to_string())
+        .collect()
+}
+
+/// D143 Q7, Q8: LGE outside its data range warns, as a solver warning of the stream naming phase and property.
+#[test]
+fn lge_warns_outside_its_range() {
+    let r = solve(&flowsheet(Some(json!({ "vapourViscosity": "leeGonzalezEakin" }))));
+    let w = warnings(&r);
+    assert!(
+        w.iter()
+            .any(|t| t.starts_with("vapour viscosity: Lee-Gonzalez-Eakin: T = 300.00 K")),
+        "{w:?}"
+    );
+    // The default Chung at 300 K, 1 MPa on this vapour: no warning.
+    assert!(
+        warnings(&solve(&flowsheet(None)))
+            .iter()
+            .all(|t| !t.contains("viscosity"))
+    );
+}
+
+/// D143 Q3: a polar compound without a dipole moment is refused with `missingData`, naming it.
+#[test]
+fn chung_refuses_polar_compound_without_dipole() {
+    let fs = json!({
+        "propertyPackage": "Peng-Robinson (PR)",
+        "compounds": ["Methane", "Water"],
+        "objects": [{
+            "id": "feed", "type": "material_stream",
+            "specs": { "temperature": { "si": 400.0 }, "pressure": { "si": 1.0e5 }, "molarFlow": { "si": 1.0 } },
+            "composition": { "Methane": 0.9, "Water": 0.1 }
+        }],
+        "connections": []
+    });
+    let r = solve(&fs);
+    let v = reason(&r, "vapour", "viscosity");
+    assert_eq!(v["code"], "missingData");
+    let t = v["text"].as_str().unwrap();
+    assert!(t.contains("Water") && t.contains("dipole moment"), "{t}");
 }
