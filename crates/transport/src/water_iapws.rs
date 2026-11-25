@@ -19,7 +19,7 @@ pub const TC: f64 = 647.096;
 pub const T_TRIPLE: f64 = 273.16;
 
 /// Why an IAPWS water property is refused (D141 Q10: refused outside the release's range, naming the bound).
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum WaterRefusal {
     /// Temperature below the release's lower bound.
     BelowRange { release: &'static str, t: f64, bound: f64 },
@@ -28,7 +28,9 @@ pub enum WaterRefusal {
     /// Inside the near-critical region of R12-08 Eq. (13), where the industrial simplification does not apply.
     NearCritical { t: f64, rho: f64 },
     /// The IF97 density is unavailable at this state (IF97's own refusal text).
-    Density(&'static str),
+    Density(String),
+    /// An aqueous liquid at a (T, P) where pure water is vapour (D145 Q4c).
+    PureWaterIsVapour { t: f64, p: f64 },
     /// Not a finite positive input.
     InvalidInput { what: &'static str, value: f64 },
 }
@@ -36,7 +38,7 @@ pub enum WaterRefusal {
 impl WaterRefusal {
     /// Reason text for the contract.
     pub fn text(&self) -> String {
-        match *self {
+        match self {
             WaterRefusal::BelowRange { release, t, bound } => {
                 format!("IAPWS {release}: T = {t} K is below the release's range (T >= {bound} K)")
             }
@@ -48,6 +50,9 @@ impl WaterRefusal {
                  (645.91 < T < 650.77 K, 245.8 < density < 405.3 kg/m3), where the industrial formulation does not apply"
             ),
             WaterRefusal::Density(why) => format!("IAPWS R12-08: no IF97 density at this state: {why}"),
+            WaterRefusal::PureWaterIsVapour { t, p } => format!(
+                "IAPWS R12-08 for an aqueous liquid: pure water at {t} K, {p} Pa is vapour (IF97 Region 2), so no liquid                  density; refused (D145 Q4c)"
+            ),
             WaterRefusal::InvalidInput { what, value } => format!("{what} = {value} is not a finite positive value"),
         }
     }
@@ -160,7 +165,7 @@ pub fn viscosity_t_rho(t: f64, rho: f64) -> f64 {
 
 /// Viscosity of water, Pa s, at T and an IF97 density, with the bounds of R12-08 that the IF97 path can reach:
 /// below the triple point refused (Eq. (9), first line); the Eq. (13) region refused (section 3).
-/// (Bounds pending the owner's ruling on D145 Q4.)
+/// T >= 273.16 K at every pressure (D145 Q4a); the Eq. (9) upper bound 1173.15 K; the Eq. (13) region (Q4b).
 pub fn viscosity_checked(t: f64, rho: f64) -> Result<f64, WaterRefusal> {
     const REL: &str = "R12-08";
     if !(t.is_finite() && t > 0.0) {
@@ -193,6 +198,24 @@ pub fn viscosity_checked(t: f64, rho: f64) -> Result<f64, WaterRefusal> {
         return Err(WaterRefusal::NearCritical { t, rho });
     }
     Ok(viscosity_t_rho(t, rho))
+}
+
+/// Viscosity, Pa s, of the aqueous liquid of a mixture: pure water at the phase's T and P with the IF97 liquid
+/// density (D141 Q5, Q5b; R12-08 section 3). Refused where IF97 refuses, where pure water is vapour (Q4c), and by
+/// [`viscosity_checked`].
+pub fn aqueous_liquid_viscosity(t: f64, p: f64) -> Result<f64, WaterRefusal> {
+    use fs_thermo::if97;
+    match if97::region_of(t, p) {
+        Ok(if97::Region::One) => viscosity_checked(t, if97::region1(t, p).density()),
+        Ok(_) => Err(WaterRefusal::PureWaterIsVapour { t, p }),
+        Err(e) => {
+            // Below the triple point the release's own bound is named first (IF97 starts at 273.15 K).
+            if t.is_finite() && t > 0.0 && t < T_TRIPLE {
+                return viscosity_checked(t, 1000.0);
+            }
+            Err(WaterRefusal::Density(e.to_string()))
+        }
+    }
 }
 
 #[cfg(test)]
@@ -314,13 +337,40 @@ mod tests {
     fn surface_tension_bounds() {
         assert_eq!(surface_tension(TC).unwrap(), 0.0);
         assert!(matches!(surface_tension(273.15), Err(WaterRefusal::BelowRange { .. })));
-        assert!(matches!(surface_tension(TC + 0.01), Err(WaterRefusal::AboveRange { .. })));
+        assert!(matches!(
+            surface_tension(TC + 0.01),
+            Err(WaterRefusal::AboveRange { .. })
+        ));
+    }
+
+    /// The aqueous path uses the IF97 Region 1 density: at 298.15 K, 0.1 MPa it is 997.05 kg/m3, so the value
+    /// lies between Table 4's 998 kg/m3 point and the dilute value; refused where pure water is vapour.
+    #[test]
+    fn aqueous_path() {
+        let mu = aqueous_liquid_viscosity(298.15, 1e5).unwrap();
+        let rho = fs_thermo::if97::region1(298.15, 1e5).density();
+        assert_eq!(mu, viscosity_t_rho(298.15, rho));
+        assert!((mu * 1e6 - 889.7).abs() < 1.5, "{}", mu * 1e6);
+        assert!(matches!(
+            aqueous_liquid_viscosity(400.0, 1e5),
+            Err(WaterRefusal::PureWaterIsVapour { .. })
+        ));
+        assert!(matches!(
+            aqueous_liquid_viscosity(273.155, 1e5),
+            Err(WaterRefusal::BelowRange { .. })
+        ));
     }
 
     #[test]
     fn viscosity_bounds() {
-        assert!(matches!(viscosity_checked(648.0, 322.0), Err(WaterRefusal::NearCritical { .. })));
-        assert!(matches!(viscosity_checked(273.15, 1000.0), Err(WaterRefusal::BelowRange { .. })));
+        assert!(matches!(
+            viscosity_checked(648.0, 322.0),
+            Err(WaterRefusal::NearCritical { .. })
+        ));
+        assert!(matches!(
+            viscosity_checked(273.15, 1000.0),
+            Err(WaterRefusal::BelowRange { .. })
+        ));
         assert!(viscosity_checked(298.15, 998.0).is_ok());
     }
 }

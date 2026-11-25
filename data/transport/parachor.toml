@@ -1,0 +1,326 @@
+# Parachors, (mN/m)^(1/4) cm3/mol, for the Macleod-Sugden / Weinaug-Katz surface tension (task M5-4, D145;
+# owner's delegation 2026-11-25, rulings Q2 by the coordinator). Values transcribed from the page images.
+# Compounds absent here have no parachor; their surface tension is refused with the compound named:
+# Helium, Argon, Oxygen, Carbon monoxide, Sulfur dioxide, Ammonia, Nitrous oxide, Carbonyl sulfide, Carbon disulfide.
+
+[parachor."1,3-butadiene"]
+value = 167.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 4 C (Quayle 9.0) + 6 H (Quayle 15.5) + 2 double bonds (Mumford and Phillips 19.0); not in Table 26 (D145 Q2e)"
+
+[parachor."1-butene"]
+value = 179.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 4 C (Quayle 9.0) + 8 H (Quayle 15.5) + a double bond (Mumford and Phillips 19.0); not in Table 26 (D145 Q2e)"
+
+[parachor."Benzene"]
+value = 206.14444444444445
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 500): arithmetic mean of the 9 entries 205.7, 206.1, 206.1, 206.0, 207.6, 207.4, 206.3, 204.0, 206.1 (D145 Q2a)"
+
+[parachor."Carbon dioxide"]
+value = 78.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "pedersen-2024"
+grade = "single source"
+note = "Pedersen 2024 Table 10.19 (p. 306) (D145 Q2b)"
+
+[parachor."Cyclohexane"]
+value = 240.61428571428573
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 496): arithmetic mean of the 7 entries 242.1, 240.1, 239.3, 241.7, 241.7, 237.6, 241.8 (D145 Q2a)"
+
+[parachor."Cyclopentane"]
+value = 205.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 495), the single entry"
+
+[parachor."Ethane"]
+value = 110.5
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 490), the single entry"
+
+[parachor."Ethanol"]
+value = 127.25
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 507): arithmetic mean of the 12 entries 126.8, 127.5, 127.3, 126.8, 128.8, 129.7, 126.9, 126.5, 127.0, 126.6, 126.5, 126.6 (D145 Q2a)"
+
+[parachor."Ethylbenzene"]
+value = 284.3222222222222
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 501): arithmetic mean of the 9 entries 284.3, 284.4, 284.0, 284.5, 284.4, 283.0, 283.8, 285.4, 285.1 (D145 Q2a)"
+
+[parachor."Ethylene"]
+value = 100.2
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 497): arithmetic mean of the 5 entries 99.5, 100.5, 100.4, 100.5, 100.1 (D145 Q2a)"
+
+[parachor."Hydrogen"]
+value = 34.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "weinaug-katz-1943"
+grade = "estimated"
+note = "Weinaug and Katz 1943 p. 245, printed as 34 (approx.) (D145 Q2b)"
+
+[parachor."Hydrogen sulfide"]
+value = 80.1
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "pedersen-2024"
+grade = "single source"
+note = "Pedersen 2024 Table 10.19 (p. 306) (D145 Q2b)"
+
+[parachor."Isobutane"]
+value = 191.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 4 C (Quayle 9.0) + 10 H (Quayle 15.5); not in Table 26 (D145 Q2e)"
+
+[parachor."Isobutene"]
+value = 179.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 4 C (Quayle 9.0) + 8 H (Quayle 15.5) + a double bond (Mumford and Phillips 19.0); not in Table 26 (D145 Q2e)"
+
+[parachor."Isopentane"]
+value = 229.85
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 490, 2-methylbutane): arithmetic mean of the 2 entries 230.0, 229.7 (D145 Q2a)"
+
+[parachor."Methane"]
+value = 77.3
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "pedersen-2024"
+grade = "single source"
+note = "Pedersen 2024 Table 10.19 (p. 306); Quayle 1953 Table 26 gives 72.6, the recorded alternative (D145 Q2)"
+
+[parachor."Methanol"]
+value = 88.25714285714285
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 507): arithmetic mean of the 7 entries 88.8, 87.9, 88.0, 88.2, 88.0, 88.2, 88.7 (D145 Q2a)"
+
+[parachor."Methyl diethanolamine"]
+value = 304.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 5 C (Quayle 9.0) + 13 H (Quayle 15.5) + N (Mumford and Phillips 17.5) + 2 O (Mumford and Phillips 20.0); not found in Table 26 (D145 Q2e)"
+
+[parachor."Methylcyclohexane"]
+value = 281.3
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 496): arithmetic mean of the 4 entries 280.0, 282.0, 281.6, 281.6 (D145 Q2a)"
+
+[parachor."Methylcyclopentane"]
+value = 242.8
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 495), the single entry"
+
+[parachor."Monoethanolamine"]
+value = 164.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 2 C (Quayle 9.0) + 7 H (Quayle 15.5) + N (Mumford and Phillips 17.5) + O (Mumford and Phillips 20.0); not found in Table 26 (D145 Q2e)"
+
+[parachor."N-butane"]
+value = 190.3
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 490), the single entry"
+
+[parachor."N-decane"]
+value = 431.2
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 6 (p. 453), Quayle's own value observed at 20 C (D145 Q2a)"
+
+[parachor."N-dodecane"]
+value = 510.1
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 6 (p. 453), Quayle's own value observed at 20 C (D145 Q2a)"
+
+[parachor."N-eicosane"]
+value = 831.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 20 C (Quayle 9.0) + 42 H (Quayle 15.5); not in Table 26 (D145 Q2e)"
+
+[parachor."N-heptane"]
+value = 311.3
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 6 (p. 453), Quayle's own value observed at 20 C (D145 Q2a)"
+
+[parachor."N-hexadecane"]
+value = 671.2
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 495): arithmetic mean of the 2 entries 670.6, 671.8 (D145 Q2a)"
+
+[parachor."N-hexane"]
+value = 270.8
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 6 (p. 453), Quayle's own value observed at 20 C (D145 Q2a)"
+
+[parachor."N-nonane"]
+value = 391.1
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 6 (p. 453), Quayle's own value observed at 20 C (D145 Q2a)"
+
+[parachor."N-octane"]
+value = 351.1
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 6 (p. 453), Quayle's own value observed at 20 C (D145 Q2a)"
+
+[parachor."N-pentane"]
+value = 231.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 6 (p. 453), Quayle's own value observed at 20 C (D145 Q2a)"
+
+[parachor."N-tetradecane"]
+value = 591.4
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 495): arithmetic mean of the 2 entries 591.3, 591.5 (D145 Q2a)"
+
+[parachor."N-tridecane"]
+value = 550.55
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 495): arithmetic mean of the 2 entries 550.7, 550.4 (D145 Q2a)"
+
+[parachor."N-undecane"]
+value = 470.6
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 6 (p. 453), Quayle's own value observed at 20 C (D145 Q2a)"
+
+[parachor."Neopentane"]
+value = 231.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 5 C (Quayle 9.0) + 12 H (Quayle 15.5); not in Table 26 (D145 Q2e)"
+
+[parachor."Nitrogen"]
+value = 41.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "pedersen-2024"
+grade = "single source"
+note = "Pedersen 2024 Table 10.19 (p. 306) (D145 Q2b)"
+
+[parachor."Propane"]
+value = 150.8
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 490), the single entry"
+
+[parachor."Propylene"]
+value = 146.46666666666667
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 498): arithmetic mean of the 3 entries 139.9, 151.2, 148.3 (D145 Q2a)"
+
+[parachor."Propylene glycol"]
+value = 191.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 3 C (Quayle 9.0) + 8 H (Quayle 15.5) + 2 O (Mumford and Phillips 20.0); 1,2-propanediol is not in Table 26 (p. 513) (D145 Q2e)"
+
+[parachor."R134a"]
+value = 151.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 2 C (Quayle 9.0) + 2 H (Quayle 15.5) + 4 F (Mumford and Phillips 25.5); not found in Table 26 (D145 Q2e)"
+
+[parachor."Sulfolane"]
+value = 253.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 4 C (Quayle 9.0) + 8 H (Quayle 15.5) + S (Mumford and Phillips 50.0) + 2 O (Mumford and Phillips 20.0) + five-membered ring (Mumford and Phillips 3.0); not found in Table 26 (D145 Q2e)"
+
+[parachor."Toluene"]
+value = 245.9
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 500): arithmetic mean of the 11 entries 245.7, 245.7, 245.0, 246.0, 245.9, 245.3, 246.2, 246.2, 246.9, 246.5, 245.5 (D145 Q2a)"
+
+[parachor."Water"]
+value = 51.0
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "estimated"
+note = "Quayle 1953 Table 2 (p. 443) increments: 2 H (Quayle 15.5) + O (Mumford and Phillips 20.0) (D145 Q2c)"
+
+[parachor."m-Xylene"]
+value = 284.3285714285714
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 501): arithmetic mean of the 7 entries 284.2, 284.3, 284.0, 284.6, 285.1, 283.8, 284.3 (D145 Q2a)"
+
+[parachor."o-Xylene"]
+value = 282.875
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 501): arithmetic mean of the 4 entries 282.4, 282.5, 283.3, 283.3 (D145 Q2a)"
+
+[parachor."p-Xylene"]
+value = 284.6666666666667
+unit = "(mN/m)^(1/4) cm3/mol"
+source = "quayle-1953"
+grade = "single source"
+note = "Quayle 1953 Table 26 (p. 501): arithmetic mean of the 6 entries 284.5, 284.6, 283.8, 287.5, 283.8, 283.8 (D145 Q2a)"

@@ -1,0 +1,86 @@
+{
+  "id": "V060",
+  "part": "b, N-pentane",
+  "title": "Macleod-Sugden on saturated N-pentane (Peng-Robinson pressure, COSTALD liquid and EOS vapour densities, database parachor) against CoolProp 8.0.0 (report-only)",
+  "milestone": 5,
+  "target": "transport.surface_tension_pure",
+  "input": {
+    "component": "N-pentane",
+    "t": [
+      234.85,
+      281.82,
+      328.79,
+      375.76,
+      422.73,
+      446.21
+    ]
+  },
+  "checks": [
+    {
+      "path": "sigma[0]",
+      "expected": 22.600816193635055,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Pentane at 234.85 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[1]",
+      "expected": 17.267237399726422,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Pentane at 281.82 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[2]",
+      "expected": 12.128534871513986,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Pentane at 328.79 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[3]",
+      "expected": 7.30436152521617,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Pentane at 375.76 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[4]",
+      "expected": 3.0181752864121405,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Pentane at 422.73 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[5]",
+      "expected": 1.2323458115492627,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Pentane at 446.21 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    }
+  ]
+}

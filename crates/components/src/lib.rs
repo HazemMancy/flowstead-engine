@@ -202,7 +202,8 @@ pub struct Compound {
     pub z_ra: Option<Sourced<f64>>,
     /// Chung association factor kappa (D141 Q9; Chung et al. 1988 table). No values yet (task M5-1).
     pub chung_kappa: Option<Sourced<f64>>,
-    /// Parachor (Quayle 1953; D141 Q9). No values yet (task M5-4).
+    /// Parachor, (mN/m)^(1/4) cm3/mol, the unit of its sources (D145): `data/transport/parachor.toml` (Quayle 1953,
+    /// Pedersen 2024 Table 10.19, D145 Q2); pseudo-components by Pedersen 2024 Eq. 10.85.
     pub parachor: Option<Sourced<f64>>,
     pub cp_ig: Option<Sourced<CpIdealGas>>,
     /// True when the heat capacity must not be used outside its range: Cp, H and S are refused there instead of

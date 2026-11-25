@@ -879,19 +879,92 @@ pub(crate) fn transport_reasons(
                         "surface tension is reported for a liquid phase against the vapour",
                     )
                 } else {
-                    not_built(fs_transport::surface_tension(cfg))
+                    // Replaced by the value when the stream has a vapour phase (M5-4: `put_transport`).
+                    reason(NOT_APPLICABLE, fs_transport::NO_VAPOUR)
                 },
             );
         }
         TransportPhase::Aqueous => {
-            reasons.insert("viscosity".into(), water("viscosity", "R12-08", "M5-4"));
+            // Viscosity and surface tension of pure water at the phase's T and P (M5-4, D145); the Steam Tables pass no
+            // state and fill both from their own IF97 phase (steam.rs).
+            if let Some(st) = state {
+                aqueous_transport(properties, reasons, st.t, st.p);
+            }
             reasons.insert(
                 "thermalConductivity".into(),
                 water("thermal conductivity", "R15-11", "M5-3"),
             );
-            reasons.insert("surfaceTension".into(), water("surface tension", "R1-76(2014)", "M5-4"));
         }
     }
+}
+
+/// Reason code of a transport value that does not apply to the phase (no vapour phase to stand against; D145 Q3c).
+const NOT_APPLICABLE: ReasonCode = ReasonCode::NotApplicable;
+/// Reason code of a refusal outside a method's or release's range (D141 Q10; D145 Q4).
+const OUT_OF_RANGE: ReasonCode = ReasonCode::OutOfRange;
+
+/// A transport result into a phase: the value, or the reason (task M5-4, D145). The warnings are returned for
+/// `SolveResult.messages` (D143 Q8).
+fn put_transport(
+    pr: &mut PhaseResult,
+    key: &str,
+    r: Result<fs_transport::Transported, fs_transport::TransportError>,
+) -> Vec<String> {
+    use fs_transport::TransportError as E;
+    match r {
+        Ok(v) => {
+            pr.reasons.remove(key);
+            pr.properties.insert(key.into(), v.value);
+            v.warnings
+        }
+        Err(e) => {
+            let code = match &e {
+                E::NotBuilt(_) => ReasonCode::NotImplemented,
+                E::MissingData { .. } => ReasonCode::MissingData,
+                E::Refused(t) if t == fs_transport::NO_VAPOUR => NOT_APPLICABLE,
+                E::Refused(_) => OUT_OF_RANGE,
+            };
+            pr.properties.remove(key);
+            pr.reasons.insert(key.into(), reason(code, &e.text()));
+            Vec::new()
+        }
+    }
+}
+
+/// An IAPWS water value into a phase's maps, or its refusal (D141 Q10).
+pub(crate) fn put_water(
+    properties: &mut BTreeMap<String, f64>,
+    reasons: &mut BTreeMap<String, Reason>,
+    key: &str,
+    r: Result<f64, fs_transport::water_iapws::WaterRefusal>,
+    note: &str,
+) {
+    match r {
+        Ok(v) => {
+            reasons.remove(key);
+            properties.insert(key.into(), v);
+        }
+        Err(e) => {
+            properties.remove(key);
+            reasons.insert(key.into(), reason(OUT_OF_RANGE, &format!("{}{note}", e.text())));
+        }
+    }
+}
+
+/// The aqueous liquid (liquid2) of a mixture: pure-water IAPWS values at the phase's T and P, dissolved components
+/// neglected (D141 Q5): viscosity R12-08 with the IF97 liquid density (Q5b), surface tension R1-76(2014) at T, also
+/// when the stream has no vapour phase (D145 Q3d).
+fn aqueous_transport(properties: &mut BTreeMap<String, f64>, reasons: &mut BTreeMap<String, Reason>, t: f64, p: f64) {
+    use fs_transport::water_iapws as w;
+    const NOTE: &str = " (aqueous liquid as pure water, dissolved components neglected)";
+    put_water(
+        properties,
+        reasons,
+        "viscosity",
+        w::aqueous_liquid_viscosity(t, p),
+        NOTE,
+    );
+    put_water(properties, reasons, "surfaceTension", w::surface_tension(t), NOTE);
 }
 
 /// Map stream properties to the contract's keys, SI: K, Pa, mol/s, kg/s, m3/s, J/kg, J/(kg K), kg/m3, kg/kmol.
@@ -1032,6 +1105,7 @@ fn stream_result(
                 .max_by(|&p, &q| sp.phases[p].props.density.total_cmp(&sp.phases[q].props.density))
         })
         .flatten();
+    let mut keys: Vec<(usize, String)> = Vec::new();
     for (k, ph) in sp.phases.iter().enumerate() {
         let key = match ph.label {
             PhaseLabel::Vapour => "vapour".to_string(),
@@ -1091,7 +1165,28 @@ fn stream_result(
             &mut phase_warnings,
         );
         transport_warnings.extend(phase_warnings.into_iter().map(|w| format!("{key} {w}")));
+        keys.push((k, key.clone()));
         phases.insert(key, pr);
+    }
+    // Surface tension of each hydrocarbon liquid against the vapour (task M5-4, D145): it needs both phases, so it is
+    // filled here, after every phase has its keys; the aqueous liquid2 has its water values from `transport_reasons`.
+    let state_of = |k: usize| fs_transport::PhaseState {
+        t: sp.t,
+        p: sp.p,
+        x: &sp.phases[k].x,
+        components: &model.transport_components,
+        density: sp.phases[k].props.density,
+        molar_mass: sp.phases[k].props.molar_mass,
+    };
+    let vapour = keys.iter().find(|(_, key)| key == "vapour").map(|&(k, _)| state_of(k));
+    for (k, key) in &keys {
+        if key == "vapour" || key == "liquid2" {
+            continue;
+        }
+        let Some(pr) = phases.get_mut(key) else { continue };
+        let r = fs_transport::surface_tension(&model.transport, &state_of(*k), vapour.as_ref());
+        let w = put_transport(pr, "surfaceTension", r);
+        transport_warnings.extend(w.into_iter().map(|w| format!("{key} surfaceTension: {w}")));
     }
     (
         ObjectResult {

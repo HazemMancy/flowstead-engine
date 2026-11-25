@@ -8,6 +8,8 @@
 //! Eqs. 10.83 and 10.84 (p. 305). Units of the source: surface tension in dyn/cm (= mN/m), densities in g/cm3, so the
 //! molar densities in mol/cm3 and the parachor in (mN/m)^(1/4) cm3/mol. Exponent 1/4 (Weinaug and Katz).
 
+use crate::{PhaseState, TransportError, Transported};
+
 /// One component's share of the Weinaug-Katz sum.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ParachorTerm {
@@ -31,6 +33,54 @@ pub fn weinaug_katz_sum(terms: &[ParachorTerm], rho_l_molar: f64, rho_v_molar: f
 pub fn sigma_from_sum(s: f64) -> f64 {
     let s2 = s * s;
     s2 * s2 * 1e-3
+}
+
+const METHOD: &str = "surface tension (Macleod-Sugden, Weinaug-Katz mixing)";
+
+/// Surface tension, N/m, of a liquid phase against its equilibrium vapour by Weinaug-Katz Eq. 6, with each phase's
+/// reported density (D141 Q4). Every component present in either phase needs a parachor; else refused with the
+/// compound named (D141 Q9). No validity range is stated by the sources, so none is warned (D145 Q3a). A sum <= 0
+/// (phases indistinguishable or near-critical) gives 0 with a warning (D145 Q3b).
+pub fn macleod_sugden(liquid: &PhaseState, vapour: &PhaseState) -> Result<Transported, TransportError> {
+    let n = liquid.components.len();
+    if vapour.components.len() != n || liquid.x.len() != n || vapour.x.len() != n {
+        return Err(TransportError::Refused(format!(
+            "{METHOD}: the liquid and vapour phases have different component lists"
+        )));
+    }
+    let mut terms = Vec::with_capacity(n);
+    for (i, c) in liquid.components.iter().enumerate() {
+        let (x, y) = (liquid.x[i], vapour.x[i]);
+        if x == 0.0 && y == 0.0 {
+            continue;
+        }
+        let Some(parachor) = c.parachor else {
+            return Err(TransportError::MissingData {
+                method: METHOD,
+                compound: c.name.clone(),
+                item: "parachor",
+            });
+        };
+        terms.push(ParachorTerm { parachor, x, y });
+    }
+    let s = weinaug_katz_sum(&terms, liquid.molar_density(), vapour.molar_density());
+    if !s.is_finite() {
+        return Err(TransportError::Refused(format!(
+            "{METHOD}: not a finite value at this state"
+        )));
+    }
+    if s <= 0.0 {
+        return Ok(Transported {
+            value: 0.0,
+            warnings: vec![format!(
+                "{METHOD}: the Weinaug-Katz sum is {s:.3e} <= 0 (the liquid and vapour are not distinguishable,                  near-critical); surface tension set to 0"
+            )],
+        });
+    }
+    Ok(Transported {
+        value: sigma_from_sum(s),
+        warnings: Vec::new(),
+    })
 }
 
 #[cfg(test)]
@@ -57,6 +107,56 @@ mod tests {
         assert!((s - hand).abs() <= 1e-12 * hand);
         let sig = sigma_from_sum(s);
         assert!((sig - hand * hand * hand * hand * 1e-3).abs() <= 1e-12 * sig);
+    }
+
+    /// Weinaug-Katz's stabilizer-plate example (pp. 245-246) recomputed from its own inputs (x, y; densities
+    /// 0.505 and 0.0268 g/cc; molar masses 51.7 and 38.2) with the parachors of its list (p. 245). The printed
+    /// result, 4.05 dyn/cm, carries arithmetic slips (propane row 130.3 for 150.3; isobutane row; 1.4179^4 = 4.04),
+    /// so the reference here is an independent recomputation (Python, double precision): S = 1.5610769466697725,
+    /// sigma = 5.938780053210545 mN/m. A regression of the form, not a reference value (D145 Q1).
+    #[test]
+    fn weinaug_katz_example_recomputed() {
+        let p = [77.0, 108.0, 150.3, 181.5, 189.9, 225.0];
+        let y = [0.231, 0.220, 0.289, 0.131, 0.128, 0.001];
+        let x = [0.015, 0.071, 0.275, 0.268, 0.367, 0.004];
+        let t: Vec<ParachorTerm> = (0..6)
+            .map(|i| ParachorTerm {
+                parachor: p[i],
+                x: x[i],
+                y: y[i],
+            })
+            .collect();
+        let s = weinaug_katz_sum(&t, 0.505 / 51.7 * 1e6, 0.0268 / 38.2 * 1e6);
+        assert!((s - 1.561_076_946_669_772_5).abs() <= 1e-12);
+        assert!((sigma_from_sum(s) * 1e3 - 5.938_780_053_210_545).abs() <= 1e-10);
+    }
+
+    /// The database parachors (D145 Q2): the compounds without one are exactly those ruled refused; spot values.
+    #[test]
+    fn database_parachors() {
+        let db = fs_components::Database::builtin().compounds();
+        let mut missing: Vec<&str> = db.iter().filter(|c| c.parachor.is_none()).map(|c| &*c.name).collect();
+        missing.sort_unstable();
+        assert_eq!(
+            missing,
+            [
+                "Ammonia",
+                "Argon",
+                "Carbon disulfide",
+                "Carbon monoxide",
+                "Carbonyl sulfide",
+                "Helium",
+                "Nitrous oxide",
+                "Oxygen",
+                "Sulfur dioxide"
+            ]
+        );
+        let get = |n: &str| db.iter().find(|c| c.name == n).and_then(|c| c.parachor).unwrap();
+        assert_eq!(get("Methane").value, 77.3);
+        assert_eq!(get("N-hexane").value, 270.8);
+        assert_eq!(get("Water").value, 51.0);
+        assert_eq!(get("Water").grade, fs_components::Grade::Estimated);
+        assert!((get("Propylene").value - (139.9 + 151.2 + 148.3) / 3.0).abs() <= 1e-12);
     }
 
     /// Equal phases give zero (V061: surface tension tends to zero as the phases meet).

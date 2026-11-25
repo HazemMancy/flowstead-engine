@@ -13,6 +13,10 @@ fn main() {
     let data = manifest.join("..").join("..").join("data");
     println!("cargo::rerun-if-changed={}", data.display());
     println!("cargo::rerun-if-changed={}", data.join("compounds").display());
+    println!(
+        "cargo::rerun-if-changed={}",
+        data.join("transport").join("parachor.toml").display()
+    );
     println!("cargo::rerun-if-changed=build/datafile.rs");
     if let Ok(rd) = std::fs::read_dir(data.join("compounds")) {
         for e in rd.flatten() {

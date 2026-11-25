@@ -1,0 +1,50 @@
+{
+  "id": "V060",
+  "part": "b, Carbon dioxide",
+  "title": "Macleod-Sugden on saturated Carbon dioxide (Peng-Robinson pressure, COSTALD liquid and EOS vapour densities, database parachor) against CoolProp 8.0.0 (report-only)",
+  "milestone": 5,
+  "target": "transport.surface_tension_pure",
+  "input": {
+    "component": "Carbon dioxide",
+    "t": [
+      243.3,
+      273.72,
+      288.92
+    ]
+  },
+  "checks": [
+    {
+      "path": "sigma[0]",
+      "expected": 10.449641190683831,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of CarbonDioxide at 243.3 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[1]",
+      "expected": 4.380284458323095,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of CarbonDioxide at 273.72 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[2]",
+      "expected": 1.837189526153804,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of CarbonDioxide at 288.92 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    }
+  ]
+}

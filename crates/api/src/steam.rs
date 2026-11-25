@@ -438,6 +438,24 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
             // No state is passed, so no value and no warning arise here; M5-4 routes its own (D143 Q8, Q9).
             &mut Vec::new(),
         );
+        // Water by IAPWS (task M5-4, D145): R12-08 viscosity with this phase's IF97 density (industrial use,
+        // section 3), both phases; the liquid's surface tension by R1-76(2014) at T.
+        crate::put_water(
+            &mut pr.properties,
+            &mut pr.reasons,
+            "viscosity",
+            fs_transport::water_iapws::viscosity_checked(st.t, p.density()),
+            "",
+        );
+        if !vapour {
+            crate::put_water(
+                &mut pr.properties,
+                &mut pr.reasons,
+                "surfaceTension",
+                fs_transport::water_iapws::surface_tension(st.t),
+                "",
+            );
+        }
         // D106: the aqueous liquid is always liquid2.
         phases.insert(if vapour { "vapour" } else { "liquid2" }.to_string(), pr);
     }

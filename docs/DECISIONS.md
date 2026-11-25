@@ -4842,3 +4842,58 @@ the owner's open question on the default liquid method.
 
 **Hash.** dc16c678a608b247 (258 cases, 22436 numbers) to f96a835051180bea (271 cases, 22621 numbers): new cases only
 (V057, V058: 185 numbers); no existing output moves. `tools/check-local.sh` passes.
+## D145. M5-4: surface tension (Macleod-Sugden / Weinaug-Katz) and water viscosity and surface tension (IAPWS R12-08, R1-76(2014)) built and tested; two reason codes added (task M5-4; rulings by the coordinator under the owner's delegation, 2026-11-25; built by [Opus])
+
+**Rulings.** The owner delegated the rulings to the coordinator, 2026-11-25, in the owner's words: "Reply to them all
+with what is technically right. Do the best and drive them all to the finally perfect merge/push." Rulings by the
+coordinator under that delegation (the questions with numbers and page cites were sent to the coordinator; all (a)):
+- **Q1.** Weinaug-Katz's printed examples cannot be the 1e-3 check of D141 Q8: the stabilizer example (pp. 245-246) has
+  arithmetic slips (propane row with 130.3 for the listed 150.3; the isobutane row, 0.002526 x 181.5 printed 0.3295;
+  isopentane 232.0 for 225.0; 1.4179^4 = 4.04 printed 4.05; recomputed from its inputs: 5.94 dyn/cm), and Table IV
+  "Calcd." is not reproduced from Table I's printed compositions and densities (AAD 0.19 dyn/cm). The implementation is
+  checked by identities and hand cases; the example recomputed is a regression; the observed data are report-only.
+- **Q2.** Parachors: methane 77.3, N2 41.0, CO2 78.0, H2S 80.1 from Pedersen 2024 Table 10.19 (p. 306; Quayle's
+  methane 72.6 is the recorded alternative); others Quayle 1953: Quayle's own value (Table 6, n-C5 to n-C12) where
+  given, else the mean of the Table 26 entries; H2 34 (Weinaug-Katz p. 245, estimated); water 51.0 by Quayle /
+  Mumford-Phillips increments (estimated); pseudo-components Pedersen Eq. 10.85, 59.3 + 2.34 M (estimated); defined
+  organics missing from Table 26 by the increments of Table 2 (estimated); every other compound refused, named.
+- **Q3.** No range warning (none stated); a Weinaug-Katz sum <= 0 gives 0 with a warning; a liquid with no vapour phase
+  has no surface tension (`notApplicable`); water with no vapour still gets R1-76(2014) at T.
+- **Q4.** R12-08 refused below 273.16 K at every pressure, above 1173.15 K and inside its Eq. (13) near-critical region;
+  an aqueous liquid at a (T, P) where IF97 gives vapour is refused; R1-76(2014) refused below 273.16 K and above Tc.
+- **Q5.** CoolProp 8.0.0, pinned, for V060's pure fluids; the out-of-sample binary stays report-only until the owner
+  supplies one (candidates sent: Stegemeier et al. 1962 methane / n-decane, preferred; Reno and Katz 1943; Deam and
+  Maddox 1970).
+- **Q6.** `transport_reasons` keeps its signature; one pass after it fills the values; the vapour viscosity dispatch of
+  M5-1 is untouched; `fs-transport` depends on `fs-thermo` (IF97).
+- **Reason codes.** The owner delegated this ruling to the coordinator, 2026-11-25, in the owner's words: "Do which is
+  technically right. Do the best". Ruling by the coordinator under that delegation; it amends D142 Q-C: two
+  `ReasonCode` values, `notApplicable` and `outOfRange` (camelCase); a missing parachor is `missingData`.
+- **Cross-reference.** D142 Q-C ("no new ReasonCode") is amended by this entry.
+
+**Sources read** (page images; values only): IAPWS R12-08 (Eqs. (1) to (13), Tables 1, 2, 4; section 3, industrial
+use: mu2 = 1 and the IF97 density); IAPWS R1-76(2014) (p. 3 equation, Table 1); Weinaug and Katz 1943 (Eqs. 1, 6;
+Tables I, IV; parachor list); Pedersen 2024 pp. 305-308 (Eqs. 10.83 to 10.85, Table 10.19); Quayle 1953 (Tables 2,
+6, 26). Macleod 1923 and Sugden 1924 give the pure-component form only, as reprinted in Weinaug-Katz Eq. 1. Table 5
+of R12-08 (critical enhancement) needs IAPWS-95 (milestone 8): not built, not tested.
+
+**Built.** `fs-transport`: `water_iapws.rs` (R1-76(2014) surface tension; R12-08 viscosity with mu2 = 1; bounds;
+the aqueous path with the IF97 Region 1 density); `surface_tension.rs` (Weinaug-Katz sum, `macleod_sugden` on two
+`PhaseState`s); `surface_tension(cfg, liquid, vapour)`; `TransportComponent.parachor`. `fs-components`:
+`data/transport/parachor.toml` (46 compounds, each with source, grade and note) loaded and checked by
+`build/datafile.rs`; hypotheticals get Eq. 10.85. `fs-api`: `surfaceTension` of `liquid1` / `liquid3` against the
+vapour; aqueous `liquid2` viscosity and surface tension (pure water, dissolved components neglected); the Steam Tables
+phases' viscosity and the liquid's surface tension; `ReasonCode::NotApplicable`, `OutOfRange`. Sources in
+`data/SOURCES.toml`: `quayle-1953`, `pedersen-2024`, `weinaug-katz-1943`.
+
+**Tests.** V052 (R12-08 Table 4, 11 points, 5e-7 uPa s) and V054 (R1-76(2014) Table 1, 75 points, 0.005 mN/m), exact,
+blocking: pass. V060 (report-only): (a) Weinaug-Katz Table I at the paper's own densities, AAD above 50 F 0.0477
+dyn/cm with methane 77.3 (0.0535 with Quayle's 72.6; the paper's own 0.05; a consistency check, not a fit);
+(b) saturated pure fluids (PR pressure, COSTALD liquid, EOS vapour) against CoolProp 8.0.0, Tr 0.5 to 0.9: AAD
+n-C4 to n-C10 0.4 to 4.5 %, ethane 4.5 %, propane 3.4 %, CO2 7.2 %, methane 26.5 % (+30 % at low Tr; 72.6 would give
+about +1 %); at Tr 0.95 every fluid is 19 to 49 % low (the fixed exponent 4 near the critical point). Unit and API
+tests: the hand-computed pure limit; the stabilizer example recomputed; equal phases give 0; component-order
+invariance (1e-12) through `api.solve`; refusals (no vapour, missing parachor, IAPWS bounds); the database parachor
+list. Warnings (sum <= 0) wait for M5-1's `SolveResult.messages` hook.
+
+**Hash.** Moves by new cases only (V052, V054, V060; existing outputs unchanged): see the STATUS handoff.

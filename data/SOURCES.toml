@@ -175,3 +175,29 @@ licence = "published values, free to use with citation"
 obtained = "data/atomic_weights/ciaaw-abridged-2024.csv, read from https://www.ciaaw.org/abridged-atomic-weights.htm"
 accessed = "2026-11-15"
 url = "https://www.ciaaw.org"
+
+[sources.quayle-1953]
+citation = "Quayle, O. R. The parachors of organic compounds. Chem. Rev. 53 (1953) 439-589: Table 2 (atomic and structural constants, p. 443), Table 6 (n-alkanes observed at 20 C, p. 453), Table 26 (catalogue, pp. 490-577)"
+kind = "journal"
+licence_class = "A"
+licence = "published values, cited (DATA_SOURCES section 5); the paper is not stored"
+obtained = "data/transport/parachor.toml, transcribed from the page images of the owner's copy, 2026-11-25 (task M5-4, D145)"
+accessed = "2026-11-25"
+url = "https://doi.org/10.1021/cr60166a003"
+
+[sources.pedersen-2024]
+citation = "Pedersen, K. S., Christensen, P. L., Shaikh, J. A. Phase Behavior of Petroleum Reservoir Fluids, 3rd ed., CRC Press (2024): Table 10.19 (parachors, p. 306, from Poling et al. 2000) and Eq. 10.85 (parachor of a C7+ component, p. 305)"
+kind = "book"
+licence_class = "A"
+licence = "published values, cited (DATA_SOURCES section 5); the owner's copy (D69), not stored"
+obtained = "data/transport/parachor.toml, transcribed from the page images of the owner's copy, 2026-11-25 (task M5-4, D145)"
+accessed = "2026-11-25"
+
+[sources.weinaug-katz-1943]
+citation = "Weinaug, C. F., Katz, D. L. Surface tensions of methane-propane mixtures. Ind. Eng. Chem. 35 (1943) 239-246: parachor list (p. 245) and Table I (p. 241)"
+kind = "journal"
+licence_class = "A"
+licence = "published values, cited (DATA_SOURCES section 5); the paper is not stored"
+obtained = "data/transport/parachor.toml and validation/literature/weinaug-katz-1943/, transcribed from the page images of the owner's copy, 2026-11-25 (task M5-4, D145)"
+accessed = "2026-11-25"
+url = "https://doi.org/10.1021/ie50398a028"

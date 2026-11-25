@@ -745,17 +745,17 @@ through `api.solve`.
 as proposed, ruled 2026-11-21 (D141 Q8). "Reference values" for pure fluids are CoolProp values, version pinned
 (D141 Q7); mixture data are measured, from papers the owner supplies.
 
-**V052. IAPWS 2008 water viscosity, verification table** (M5-4). Tier: exact, blocking. The verification table of
-IAPWS R12-08 (table number on receipt), every state; proposed tolerance half a unit of the last printed digit
-(as V050). Density input as ruled under Q5b.
+**V052. IAPWS 2008 water viscosity, verification table** (M5-4, built, D145). Tier: exact, blocking. IAPWS R12-08
+Table 4 (p. 8), the 11 states at the given T and density, Eq. (10) with mu2 = 1 (the industrial form, section 3);
+tolerance half a unit of the 6th decimal (5e-7 uPa s). Table 5 (critical enhancement) needs IAPWS-95: not tested.
+`validation/cases/m5/V052-*.json`, target `transport.water`.
 
 **V053. IAPWS 2011 water thermal conductivity, verification table** (M5-3). Tier: exact, blocking. IAPWS R15-11's
 verification tables (numbers on receipt), the states outside IF97 Region 3; Region 3 states refused (D125).
 Proposed tolerance half a unit of the last printed digit.
 
-**V054. IAPWS 2014 water surface tension** (M5-4). Tier: exact, blocking. The values tabulated in IAPWS
-R1-76(2014) (table on receipt), triple point to critical point; proposed tolerance half a unit of the last printed
-digit.
+**V054. IAPWS 2014 water surface tension** (M5-4, built, D145). Tier: exact, blocking. IAPWS R1-76(2014) Table 1
+column 4 (the equation's values, pp. 4-5), 0.01 to 370 C, 75 points; tolerance 0.005 mN/m. Target `transport.water`.
 
 **V055. Chung gas viscosity, pure gases** (M5-1). Methane, ethane, propane, n-butane, nitrogen, CO2, H2S; 250 to
 500 K; 0.1 to 30 MPa where the fluid is a gas. Against reference values. Proposed: report-only until [C88]'s
@@ -781,10 +781,13 @@ others possibly in-sample). No printed numerical example of the mixture model ex
 **V059. Chung thermal conductivity** (M5-3). The V055 gases and the V057 pure liquids against reference values.
 Proposed: report-only until [C88]'s stated deviation is read; then blocking at that deviation.
 
-**V060. Macleod-Sugden / Weinaug-Katz surface tension** (M5-4). Pure hydrocarbons C1 to C10, CO2, at saturation,
-Tr 0.5 to 0.95, against reference values; [WK43] methane / propane mixtures (implementation check); one further
-measured binary (source needed). Proposed: report-only for mixtures; pure fluids blocking at the reference's
-stated uncertainty times 2 once read.
+**V060. Macleod-Sugden / Weinaug-Katz surface tension** (M5-4, built, D145). Report-only. (a) Weinaug-Katz 1943
+Table I (`validation/literature/weinaug-katz-1943/`), at the paper's own compositions and densities, 47 points against
+the observed values, and the AAD above 50 F against the paper's 0.05 dyn/cm (target
+`transport.surface_tension_binary`). The paper's printed calculations are not reproducible (D145 Q1), so there is no
+1e-3 implementation check from it. (b) C1 to C10 and CO2 at saturation, Tr 0.5 to 0.95 (PR pressure, COSTALD liquid,
+EOS vapour) against CoolProp 8.0.0 (target `transport.surface_tension_pure`); blocking at the reference's stated
+uncertainty times 2 once read. One further measured binary: source needed (owner).
 
 **V061. Transport consistency** (M5-1 to M5-4). Tier: identity, blocking. For random compositions as section 12 of
 THERMO-DESIGN: pure-component limit (1e-9 relative, with the 12.7 extrapolation); component-order invariance

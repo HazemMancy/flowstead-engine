@@ -577,6 +577,10 @@ Rules for the port:
   apply to the phase as it stands, e.g. a liquid's `surfaceTension` when the stream has no vapour phase) and
   `outOfRange` (a method or IAPWS release refuses the state, the text naming the bound, D141 Q10); a compound
   without a datum the method needs is `missingData` (e.g. no parachor).
+- Surface tension and water (D145): `surfaceTension` of `liquid1` / `liquid3` by Macleod-Sugden with Weinaug-Katz
+  mixing against the vapour, from the reported phase densities; the aqueous `liquid2` takes pure water's IAPWS
+  R1-76(2014) surface tension at T and R12-08 viscosity with the IF97 liquid density at T and P (dissolved components
+  neglected); the Steam Tables phases take R12-08 viscosity with their IF97 density and, for the liquid, R1-76(2014).
 - Null options (D16): a null `volumeShift`, `liquidDensity`, `enthalpyBasis` or `waterHandling` means this engine's
   default: no volume shift, COSTALD, formation basis, the rigorous flash. The methods in force are listed in an info message of every solve.
 - Other simulators' files (D19): no vendor object model below `api`. Converters (HYSYS, PRO/II, UniSim, DWSIM) will
