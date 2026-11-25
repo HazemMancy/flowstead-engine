@@ -30,6 +30,16 @@ fn flowsheet(transport: Option<Value>) -> Value {
     fs
 }
 
+/// The liquid1 viscosity value, Pa s (M5-2, D144); it carries no reason.
+fn liquid_viscosity(r: &Value) -> f64 {
+    let p = &r["objects"]["feed"]["phases"]["liquid1"];
+    assert!(
+        p["reasons"].get("viscosity").is_none(),
+        "liquid1.viscosity has a reason"
+    );
+    p["properties"]["viscosity"].as_f64().expect("liquid1 viscosity value")
+}
+
 fn reason<'a>(r: &'a Value, phase: &str, key: &str) -> &'a Value {
     let p = &r["objects"]["feed"]["phases"][phase];
     assert!(p["properties"].get(key).is_none(), "{phase}.{key} has a value");
@@ -49,9 +59,9 @@ fn keys_present_with_reasons_and_default_methods() {
     let v = reason(&r, "vapour", "viscosity");
     assert_eq!(v["code"], "notImplemented");
     assert!(v["text"].as_str().unwrap().contains("Chung") && v["text"].as_str().unwrap().contains("not built"));
-    // M5-2 (D144): the liquid method is built; the value reaches the contract with M5-1's `transport_reasons` change.
-    let l = reason(&r, "liquid1", "viscosity");
-    assert!(l["text"].as_str().unwrap().contains("computed but not yet reported"));
+    // M5-2 (D144): Pedersen CS is built; the liquid carries a value, Pa s, and no reason.
+    let l = liquid_viscosity(&r);
+    assert!(l > 0.0 && l.is_finite(), "{l}");
     assert!(
         reason(&r, "vapour", "thermalConductivity")["text"]
             .as_str()
@@ -84,13 +94,10 @@ fn selected_methods_are_named() {
             .unwrap()
             .contains("Lee-Gonzalez-Eakin")
     );
-    // M5-2 (D144): LBC is built; the value reaches the contract with M5-1's `transport_reasons` change.
-    assert!(
-        reason(&r, "liquid1", "viscosity")["text"]
-            .as_str()
-            .unwrap()
-            .contains("computed but not yet reported")
-    );
+    // M5-2 (D144): LBC is built and selected: a value, different from the default method's.
+    let lbc = liquid_viscosity(&r);
+    let pedersen = liquid_viscosity(&solve(&flowsheet(None)));
+    assert!(lbc > 0.0 && lbc.is_finite() && lbc != pedersen, "{lbc} {pedersen}");
 }
 
 #[test]

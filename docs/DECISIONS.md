@@ -4762,8 +4762,9 @@ Cryogenics 15 (1975) 413-417; [PCS24] sect. 10.1, book pp. 277-291. [HZ36] not n
 **Built.** `crates/transport/src/liquid_viscosity.rs`: Stiel-Thodos, Herning-Zipperer, xi, the [JST62] polynomial,
 `lbc`; the methane BWR (`methane::pressure`, `methane::density`), [HMH75] Eq. 1, the [PF87] blend; `pedersen_cs`.
 SI inputs; `fs_numerics::math` (D3). The liquid arms of `fs_transport::viscosity` (D143 signature) call them; a
-missing Vc is `MissingData` naming the compound. The API still reports "computed but not yet reported" until M5-1's
-`transport_reasons` change lands (Q12). Tests: `crates/transport/tests/liquid_viscosity.rs` (printed checks, V061
+missing Vc is `MissingData` naming the compound. The API reports the liquid value (Pa s) through M5-1's shared
+`transport_reasons` (PR #72; Q12), its warnings in the solver messages; `crates/api/tests/transport.rs` checks the
+liquid value for both methods. Tests: `crates/transport/tests/liquid_viscosity.rs` (printed checks, V061
 identities: Pedersen CS on methane equals the reference to 1e-12, order invariance 1e-12, pure limit 1e-9;
 warnings). Cases: V057 (a) [JST62] table, blocking; V057 (b), V058 (b) pure n-hexane, n-heptane, n-decane, toluene
 (280 to 400 K, saturated, 10 and 50 MPa) against CoolProp 8.0.0; V058 (a) methane reference; V058 (c) the [PCS24]
@@ -4793,8 +4794,7 @@ fluids. Generator `validation/reference/m5_2_liquid_viscosity.py` (asserts CoolP
 
 **Not done.** LBC on the [PCS24] fluids and every point below saturation (need the C7+ split, pseudo-component Vc
 from Tb and SG, and the flash of a characterised fluid: M5A). V061's Chung / Pedersen jump at a label change waits
-for M5-1's Chung. The API value and its warnings wait for M5-1 (Q12; warnings to `SolveResult.messages`, M5-1 Q8).
-`data/LITERATURE_CONSTANTS.md` lists the M5-2 constants in its own rows.
+for M5-1's Chung. `data/LITERATURE_CONSTANTS.md` lists the M5-2 constants in its own rows.
 
 **The pure-liquid bias examined (coordinator's checks before merge, 2026-11-25).**
 1. Mapping: as printed, [PCS24] Eqs. 10.12, 10.13 and the scheme p. 282 (steps 2 to 6), and [P84] Eqs. 18, 24 alike:

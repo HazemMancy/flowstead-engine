@@ -483,8 +483,7 @@ Update it at the end of every session.
     `V058-*` from `validation/reference/m5_2_liquid_viscosity.py` (CoolProp 8.0.0).
   - Findings: LBC64 a4 misprint; HMH75 Table 3 vs its equation -2.05 % to 0.0 %; Pedersen CS high on pure liquids
     at pressure (the method's, not the code's). Rulings by the coordinator under the owner's delegation (D144).
-  - Next: after M5-1's `transport_reasons` change, the liquid lines of the API and `crates/api/tests/transport.rs`;
-    V061's Chung / Pedersen jump after M5-1's Chung; LBC on PCS24 fluids with M5A.
+  - The API reports the liquid value (M5-1's `transport_reasons`, PR #72). Next: V061's Chung / Pedersen jump after M5-1's Chung; LBC on PCS24 fluids with M5A.
   - Open for the owner: Pedersen CS pure-liquid bias +17 to +51 % at high pressure (method limit, D144); whether it stays the default liquid method is for the owner, after M5-1's V061 jump is known.
 
 - **Done (2026-11-21): M5-0b** (D142), branch `claude/m5-0b-transport-scaffold-935076`.
@@ -720,15 +719,14 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | M5-0 | [Opus] | **Done 2026-11-21 (D140; docs only, hash unchanged).** Design note THERMO-DESIGN 12A: methods, inputs, component data, tests, water handling, `TransportConfig` sketch, parallelism; planned cases V052 to V061. Equations "source needed" (no M5 source in hand). 13 owner questions and the source list in D140; **ruled 2026-11-21, all (a) (D141)** |
 | M5-0b | [Sonnet] | **Done 2026-11-21 (D142).** Mechanical, first (D141 Q11): `TransportConfig`, `TransportData` fields (`chung_kappa`, `parachor`), dispatch in `fs-transport`, API wiring of `viscosity`, `thermalConductivity`, `surfaceTension` and the method-selection object (D141 Q1); no method code |
 | M5-1 | [Opus] | Gas viscosity: Chung (default); Lee-Gonzalez-Eakin (option, D141). After M5-0b, in parallel with M5-2 and M5-4; sources 1 to 3 (D140) |
-| M5-2 | [Opus] | **Done 2026-11-25 (D144).** Liquid viscosity: Pedersen corresponding states (PF87 as PCS24 reprints it, default) and Lohrenz-Bray-Clark (option), wired in `fs_transport::viscosity`; cases V057, V058 (new cases only). API value waits for M5-1's `transport_reasons` change; LBC on characterised fluids and below-saturation points wait for M5A |
+| M5-2 | [Opus] | **Done 2026-11-25 (D144).** Liquid viscosity: Pedersen corresponding states (PF87 as PCS24 reprints it, default) and Lohrenz-Bray-Clark (option), wired in `fs_transport::viscosity` and reported per liquid phase by the API; cases V057, V058 (new cases only). LBC on characterised fluids and below-saturation points wait for M5A |
 | M5-3 | [Opus] | Thermal conductivity: Chung; water by IAPWS 2011. After M5-1 (shared Chung core); sources 1, 2, 17 (D140) |
 | M5-4 | [Opus] | Surface tension: Macleod-Sugden / Weinaug-Katz; water by IAPWS 2014; water viscosity by IAPWS 2008. After M5-0b, in parallel with M5-1 and M5-2; sources 12 to 16, 18 (D140) |
 
 ### Milestone 5 deferred and open items
 
 - Pedersen CS pure-liquid bias +17 to +51 % at high pressure (method limit, D144); whether it stays the default liquid method is for the owner, after M5-1's V061 jump is known.
-- M5-2 (D144): the liquid API lines after M5-1's `transport_reasons` change; LBC on characterised fluids and points
-  below saturation with M5A.
+- M5-2 (D144): LBC on characterised fluids and points below saturation with M5A; V061's Chung / Pedersen jump.
 
 ## Milestone 5A: petroleum assay characterisation (owner, D110: after M4, before M6)
 
