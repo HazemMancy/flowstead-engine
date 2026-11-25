@@ -1348,6 +1348,24 @@ mod transport_error_tests {
     use super::*;
     use fs_transport::{NotBuilt, TransportError};
 
+    /// Ruling (b): the lighter side, a middle phase of three with no vapour, and a lone phase are `notApplicable`, each
+    /// with its named text (D145).
+    #[test]
+    fn surface_roles_refusals_are_not_applicable() {
+        for text in [
+            fs_transport::LIGHTER_SIDE,
+            fs_transport::NOT_PAIRED,
+            fs_transport::NO_VAPOUR,
+        ] {
+            let mut pr = PhaseResult::default();
+            put_transport(&mut pr, "surfaceTension", Err(TransportError::Refused(text.into())));
+            let r = &pr.reasons["surfaceTension"];
+            assert_eq!(r.code, ReasonCode::NotApplicable, "{text}");
+            assert_eq!(r.text, text);
+            assert!(!pr.properties.contains_key("surfaceTension"));
+        }
+    }
+
     #[test]
     fn each_transport_error_maps_to_its_reason_code() {
         let nb = transport_error_reason(&TransportError::NotBuilt(NotBuilt {

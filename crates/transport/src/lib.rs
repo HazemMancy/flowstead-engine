@@ -346,7 +346,9 @@ mod tests {
         assert_eq!(surface_tension(&c, &st, None).unwrap_err().text(), NO_VAPOUR);
     }
 
-    /// Ruling (b): who stands against whom.
+    /// Ruling (b): who stands against whom. Covers a vapour with one and with two hydrocarbon liquids (each liquid
+    /// against the vapour), two phases with no vapour (the denser against the lighter), three hydrocarbon phases with no
+    /// vapour (only the densest, against the lightest; the middle one not paired), one phase, none.
     #[test]
     fn surface_roles_rules() {
         use SurfaceRole::*;
