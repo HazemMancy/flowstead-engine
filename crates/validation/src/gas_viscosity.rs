@@ -116,8 +116,14 @@ struct DataInput {
     compounds: Vec<String>,
     /// Gas label -> mole fractions (normalised here).
     gases: std::collections::BTreeMap<String, Vec<f64>>,
-    /// [gas, T K, P Pa, measured density kg/m3, measured viscosity Pa s, flagged (1) or not (0)].
+    /// [gas, T K, P Pa, density, measured viscosity Pa s, flagged (1) or not (0)]; the density in kg/m3, or in mol/m3
+    /// when `molarDensity` is true (Schley et al. 2004 tabulate mol/L).
     points: Vec<(String, f64, f64, f64, f64, u8)>,
+    #[serde(default)]
+    molar_density: bool,
+    /// Also report the points inside the method's stated domain (no warning), `aad_in_domain` and its count.
+    #[serde(default)]
+    in_domain: bool,
 }
 
 /// V056: the method fed the measured density; AAD and bias over all points and over the unflagged ones (D143), per
@@ -127,7 +133,7 @@ pub fn data(input: &Value) -> Result<Outputs, String> {
     let names: Vec<&str> = inp.compounds.iter().map(String::as_str).collect();
     let comps = components(&names)?;
     let mut out = Outputs::new();
-    let (mut all, mut clean) = (Vec::new(), Vec::new());
+    let (mut all, mut clean, mut domain) = (Vec::new(), Vec::new(), Vec::new());
     for (gas, z) in &inp.gases {
         let s: f64 = z.iter().sum();
         let x: Vec<f64> = z.iter().map(|v| v / s).collect();
@@ -142,14 +148,18 @@ pub fn data(input: &Value) -> Result<Outputs, String> {
                 p: *p,
                 x: &x,
                 components: &comps,
-                density: *rho,
+                density: if inp.molar_density { *rho * m } else { *rho },
                 molar_mass: m,
             };
-            let v = method(&inp.method, &st)?.map_err(|e| e.text())?.value;
-            let dev = 100.0 * (v / mu - 1.0);
+            let r = method(&inp.method, &st)?.map_err(|e| e.text())?;
+            let dev = 100.0 * (r.value / mu - 1.0);
             ga.push(dev);
             if *flag == 0 {
                 gc.push(dev);
+                // Inside the method's stated domain: it raises no warning (D143 Q7).
+                if r.warnings.is_empty() {
+                    domain.push(dev);
+                }
             }
         }
         let (a, b, n) = stats(&ga);
@@ -161,6 +171,12 @@ pub fn data(input: &Value) -> Result<Outputs, String> {
     }
     let (a, b, n) = stats(&all);
     let (ac, bc, nc) = stats(&clean);
+    if inp.in_domain {
+        let (ad, bd, nd) = stats(&domain);
+        out.insert("aad_in_domain".into(), ad);
+        out.insert("bias_in_domain".into(), bd);
+        out.insert("n_in_domain".into(), nd);
+    }
     out.insert("aad".into(), a);
     out.insert("bias".into(), b);
     out.insert("n".into(), n);
