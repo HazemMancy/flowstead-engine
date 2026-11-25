@@ -1,0 +1,86 @@
+{
+  "id": "V060",
+  "part": "b, N-butane",
+  "title": "Macleod-Sugden on saturated N-butane (Peng-Robinson pressure, COSTALD liquid and EOS vapour densities, database parachor) against CoolProp 8.0.0 (report-only)",
+  "milestone": 5,
+  "target": "transport.surface_tension_pure",
+  "input": {
+    "component": "N-butane",
+    "t": [
+      212.56,
+      255.08,
+      297.59,
+      340.1,
+      382.61,
+      403.87
+    ]
+  },
+  "checks": [
+    {
+      "path": "sigma[0]",
+      "expected": 22.22567761165086,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Butane at 212.56 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[1]",
+      "expected": 16.969505649192225,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Butane at 255.08 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[2]",
+      "expected": 11.984596162892188,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Butane at 297.59 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[3]",
+      "expected": 7.340731929341844,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Butane at 340.1 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[4]",
+      "expected": 3.175594023618468,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Butane at 382.61 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[5]",
+      "expected": 1.3734661403115815,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Butane at 403.87 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    }
+  ]
+}

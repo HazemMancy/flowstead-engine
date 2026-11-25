@@ -1,0 +1,912 @@
+{
+  "id": "V054",
+  "title": "IAPWS R1-76(2014) water surface tension against Table 1 (equation values)",
+  "milestone": 5,
+  "target": "transport.water",
+  "input": {
+    "surface_tension": [
+      273.16,
+      278.15,
+      283.15,
+      288.15,
+      293.15,
+      298.15,
+      303.15,
+      308.15,
+      313.15,
+      318.15,
+      323.15,
+      328.15,
+      333.15,
+      338.15,
+      343.15,
+      348.15,
+      353.15,
+      358.15,
+      363.15,
+      368.15,
+      373.15,
+      378.15,
+      383.15,
+      388.15,
+      393.15,
+      398.15,
+      403.15,
+      408.15,
+      413.15,
+      418.15,
+      423.15,
+      428.15,
+      433.15,
+      438.15,
+      443.15,
+      448.15,
+      453.15,
+      458.15,
+      463.15,
+      468.15,
+      473.15,
+      478.15,
+      483.15,
+      488.15,
+      493.15,
+      498.15,
+      503.15,
+      508.15,
+      513.15,
+      518.15,
+      523.15,
+      528.15,
+      533.15,
+      538.15,
+      543.15,
+      548.15,
+      553.15,
+      558.15,
+      563.15,
+      568.15,
+      573.15,
+      578.15,
+      583.15,
+      588.15,
+      593.15,
+      598.15,
+      603.15,
+      608.15,
+      613.15,
+      618.15,
+      623.15,
+      628.15,
+      633.15,
+      638.15,
+      643.15
+    ]
+  },
+  "checks": [
+    {
+      "path": "surface_tension[0]",
+      "expected": 75.65,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[1]",
+      "expected": 74.94,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[2]",
+      "expected": 74.22,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[3]",
+      "expected": 73.49,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[4]",
+      "expected": 72.74,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[5]",
+      "expected": 71.97,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[6]",
+      "expected": 71.19,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[7]",
+      "expected": 70.4,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[8]",
+      "expected": 69.6,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[9]",
+      "expected": 68.78,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[10]",
+      "expected": 67.94,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[11]",
+      "expected": 67.1,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[12]",
+      "expected": 66.24,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[13]",
+      "expected": 65.37,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[14]",
+      "expected": 64.48,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[15]",
+      "expected": 63.58,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[16]",
+      "expected": 62.67,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[17]",
+      "expected": 61.75,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[18]",
+      "expected": 60.82,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[19]",
+      "expected": 59.87,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[20]",
+      "expected": 58.91,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[21]",
+      "expected": 57.94,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[22]",
+      "expected": 56.96,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[23]",
+      "expected": 55.97,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[24]",
+      "expected": 54.97,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[25]",
+      "expected": 53.96,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[26]",
+      "expected": 52.93,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[27]",
+      "expected": 51.9,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[28]",
+      "expected": 50.86,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[29]",
+      "expected": 49.8,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[30]",
+      "expected": 48.74,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[31]",
+      "expected": 47.67,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[32]",
+      "expected": 46.59,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[33]",
+      "expected": 45.5,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[34]",
+      "expected": 44.41,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[35]",
+      "expected": 43.3,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[36]",
+      "expected": 42.19,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[37]",
+      "expected": 41.07,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[38]",
+      "expected": 39.95,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[39]",
+      "expected": 38.81,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[40]",
+      "expected": 37.67,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[41]",
+      "expected": 36.53,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[42]",
+      "expected": 35.38,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[43]",
+      "expected": 34.23,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[44]",
+      "expected": 33.07,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[45]",
+      "expected": 31.9,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[46]",
+      "expected": 30.74,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[47]",
+      "expected": 29.57,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[48]",
+      "expected": 28.39,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[49]",
+      "expected": 27.22,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[50]",
+      "expected": 26.04,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[51]",
+      "expected": 24.87,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[52]",
+      "expected": 23.69,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[53]",
+      "expected": 22.51,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[54]",
+      "expected": 21.34,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[55]",
+      "expected": 20.16,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[56]",
+      "expected": 18.99,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[57]",
+      "expected": 17.83,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[58]",
+      "expected": 16.66,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[59]",
+      "expected": 15.51,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[60]",
+      "expected": 14.36,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[61]",
+      "expected": 13.22,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[62]",
+      "expected": 12.09,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[63]",
+      "expected": 10.97,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[64]",
+      "expected": 9.86,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[65]",
+      "expected": 8.77,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[66]",
+      "expected": 7.7,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[67]",
+      "expected": 6.65,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[68]",
+      "expected": 5.63,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[69]",
+      "expected": 4.63,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[70]",
+      "expected": 3.67,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[71]",
+      "expected": 2.74,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[72]",
+      "expected": 1.88,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[73]",
+      "expected": 1.08,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "surface_tension[74]",
+      "expected": 0.39,
+      "tol": {
+        "abs": 0.0050000010000000004
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R1-76(2014), Table 1 column 4 (pp. 4-5)",
+      "tolReason": "2 printed decimals: half a unit of the last"
+    }
+  ]
+}

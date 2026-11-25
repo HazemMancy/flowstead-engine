@@ -74,11 +74,12 @@ fn keys_present_with_reasons_and_default_methods() {
             .unwrap()
             .contains("Chung")
     );
+    // Built by M5-4 (D145): a value against the vapour; tests in surface_tension.rs.
     assert!(
-        reason(&r, "liquid1", "surfaceTension")["text"]
-            .as_str()
+        r["objects"]["feed"]["phases"]["liquid1"]["properties"]["surfaceTension"]
+            .as_f64()
             .unwrap()
-            .contains("Macleod-Sugden")
+            > 0.0
     );
     assert_eq!(reason(&r, "vapour", "surfaceTension")["code"], "singlePhaseProperty");
 }

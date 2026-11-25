@@ -475,6 +475,15 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-11-25): M5-4** (D145), branch `claude/beautiful-chebyshev-49f769`.
+  - `crates/transport/src/water_iapws.rs`, `surface_tension.rs`; `data/transport/parachor.toml`; API values for
+    `surfaceTension` (hydrocarbon liquids, aqueous `liquid2`, Steam Tables liquid) and water `viscosity`; cases V052,
+    V054, V060 (`validation/cases/m5/`, written by `validation/reference/m5_4_cases.py`, CoolProp 8.0.0).
+  - Hash 72abf5998fcd43f5 (was f96a835051180bea): new cases only; every existing output unchanged.
+  - Methane parachor 72.6 (Quayle), revised from 77.3 on the pure-methane evidence (D145).
+  - M5 deferred: Macleod-Sugden 19 to 49 % low at Tr 0.95 (method limit, near-critical); out-of-sample binary
+    surface-tension set awaited (owner).
+
 - **Done (2026-11-21): M4 close-out** (D135), docs only: STATUS (PR cites, deferred list, M4 closed, Next step), D135.
   Milestone 4 closed. Next: milestone 5 (M5 coordinator).
 - **Done (2026-11-25): M5-2 follow-up** (D144), branch `claude/m5-2-pf87-check`. Docs only; hash unchanged
@@ -725,7 +734,7 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | M5-1 | [Opus] | Gas viscosity: Chung (default); Lee-Gonzalez-Eakin (option, D141). After M5-0b, in parallel with M5-2 and M5-4; sources 1 to 3 (D140) |
 | M5-2 | [Opus] | **Done 2026-11-25 (D144).** Liquid viscosity: Pedersen corresponding states (PF87 as PCS24 reprints it, default) and Lohrenz-Bray-Clark (option), wired in `fs_transport::viscosity` and reported per liquid phase by the API; cases V057, V058 (new cases only). LBC on characterised fluids and below-saturation points wait for M5A |
 | M5-3 | [Opus] | Thermal conductivity: Chung; water by IAPWS 2011. After M5-1 (shared Chung core); sources 1, 2, 17 (D140) |
-| M5-4 | [Opus] | Surface tension: Macleod-Sugden / Weinaug-Katz; water by IAPWS 2014; water viscosity by IAPWS 2008. After M5-0b, in parallel with M5-1 and M5-2; sources 12 to 16, 18 (D140) |
+| M5-4 | [Opus] | **Done 2026-11-25 (D145).** Surface tension: Macleod-Sugden / Weinaug-Katz (parachors `data/transport/parachor.toml`); water by IAPWS R1-76(2014); water viscosity by IAPWS R12-08 (mu2 = 1, IF97 density); reason codes `notApplicable`, `outOfRange`. V052, V054 exact, pass; V060 report-only. Open: an out-of-sample binary data set (owner) |
 
 ### Milestone 5 deferred and open items
 

@@ -68,6 +68,12 @@ const RUNNABLE: &[(&str, Runner)] = &[
         "transport.methane_reference",
         crate::transport_liquid::methane_reference,
     ),
+    ("transport.water", crate::transport::water),
+    (
+        "transport.surface_tension_binary",
+        crate::transport::surface_tension_binary,
+    ),
+    ("transport.surface_tension_pure", crate::transport::surface_tension_pure),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).

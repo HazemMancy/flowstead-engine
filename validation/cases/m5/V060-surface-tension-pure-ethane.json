@@ -1,0 +1,86 @@
+{
+  "id": "V060",
+  "part": "b, Ethane",
+  "title": "Macleod-Sugden on saturated Ethane (Peng-Robinson pressure, COSTALD liquid and EOS vapour densities, database parachor) against CoolProp 8.0.0 (report-only)",
+  "milestone": 5,
+  "target": "transport.surface_tension_pure",
+  "input": {
+    "component": "Ethane",
+    "t": [
+      152.66,
+      183.19,
+      213.73,
+      244.26,
+      274.79,
+      290.06
+    ]
+  },
+  "checks": [
+    {
+      "path": "sigma[0]",
+      "expected": 21.335751057350937,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of Ethane at 152.66 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[1]",
+      "expected": 16.41105924604982,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of Ethane at 183.19 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[2]",
+      "expected": 11.642236310931118,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of Ethane at 213.73 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[3]",
+      "expected": 7.1217899033449905,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of Ethane at 244.26 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[4]",
+      "expected": 3.0244887247104364,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of Ethane at 274.79 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[5]",
+      "expected": 1.2647737097838765,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of Ethane at 290.06 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    }
+  ]
+}

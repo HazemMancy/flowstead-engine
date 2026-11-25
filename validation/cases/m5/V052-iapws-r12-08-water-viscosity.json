@@ -1,0 +1,177 @@
+{
+  "id": "V052",
+  "title": "IAPWS R12-08 water viscosity, Eq. (10) with mu2 = 1 (industrial use, section 3), against Table 4",
+  "milestone": 5,
+  "target": "transport.water",
+  "input": {
+    "viscosity": [
+      [
+        298.15,
+        998.0
+      ],
+      [
+        298.15,
+        1200.0
+      ],
+      [
+        373.15,
+        1000.0
+      ],
+      [
+        433.15,
+        1.0
+      ],
+      [
+        433.15,
+        1000.0
+      ],
+      [
+        873.15,
+        1.0
+      ],
+      [
+        873.15,
+        100.0
+      ],
+      [
+        873.15,
+        600.0
+      ],
+      [
+        1173.15,
+        1.0
+      ],
+      [
+        1173.15,
+        100.0
+      ],
+      [
+        1173.15,
+        400.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "viscosity[0]",
+      "expected": 889.7351,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R12-08, Table 4 (p. 8)",
+      "tolReason": "6 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "viscosity[1]",
+      "expected": 1437.649467,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R12-08, Table 4 (p. 8)",
+      "tolReason": "6 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "viscosity[2]",
+      "expected": 307.883622,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R12-08, Table 4 (p. 8)",
+      "tolReason": "6 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "viscosity[3]",
+      "expected": 14.538324,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R12-08, Table 4 (p. 8)",
+      "tolReason": "6 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "viscosity[4]",
+      "expected": 217.685358,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R12-08, Table 4 (p. 8)",
+      "tolReason": "6 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "viscosity[5]",
+      "expected": 32.619287,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R12-08, Table 4 (p. 8)",
+      "tolReason": "6 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "viscosity[6]",
+      "expected": 35.802262,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R12-08, Table 4 (p. 8)",
+      "tolReason": "6 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "viscosity[7]",
+      "expected": 77.430195,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R12-08, Table 4 (p. 8)",
+      "tolReason": "6 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "viscosity[8]",
+      "expected": 44.217245,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R12-08, Table 4 (p. 8)",
+      "tolReason": "6 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "viscosity[9]",
+      "expected": 47.640433,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R12-08, Table 4 (p. 8)",
+      "tolReason": "6 printed decimals: half a unit of the last"
+    },
+    {
+      "path": "viscosity[10]",
+      "expected": 64.154608,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "IAPWS R12-08, Table 4 (p. 8)",
+      "tolReason": "6 printed decimals: half a unit of the last"
+    }
+  ]
+}

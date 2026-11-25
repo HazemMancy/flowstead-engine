@@ -1,0 +1,86 @@
+{
+  "id": "V060",
+  "part": "b, N-heptane",
+  "title": "Macleod-Sugden on saturated N-heptane (Peng-Robinson pressure, COSTALD liquid and EOS vapour densities, database parachor) against CoolProp 8.0.0 (report-only)",
+  "milestone": 5,
+  "target": "transport.surface_tension_pure",
+  "input": {
+    "component": "N-heptane",
+    "t": [
+      270.61,
+      324.74,
+      378.86,
+      432.98,
+      487.1,
+      514.16
+    ]
+  },
+  "checks": [
+    {
+      "path": "sigma[0]",
+      "expected": 22.494450237420992,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Heptane at 270.61 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[1]",
+      "expected": 17.12414251288158,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Heptane at 324.74 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[2]",
+      "expected": 12.009185180302744,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Heptane at 378.86 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[3]",
+      "expected": 7.24124056957365,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Heptane at 432.98 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[4]",
+      "expected": 3.0020361237365716,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Heptane at 487.1 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    },
+    {
+      "path": "sigma[5]",
+      "expected": 1.2156771611924007,
+      "tol": {
+        "rel": 0.1
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 surface tension of n-Heptane at 514.16 K (its pure-fluid correlation)",
+      "tolReason": "report-only (D141 Q8): the reference's stated uncertainty is not read yet; 10 % is the reporting band"
+    }
+  ]
+}

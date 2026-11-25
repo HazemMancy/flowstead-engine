@@ -162,6 +162,13 @@ pub struct SourcesFile {
     pub sources: BTreeMap<String, SourceEntry>,
 }
 
+/// `data/transport/parachor.toml` (task M5-4, D145): one `[parachor."<compound name>"]` value per compound.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ParachorFile {
+    pub parachor: BTreeMap<String, Value>,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SourceEntry {
@@ -345,6 +352,8 @@ fn unit_factor(property: &str, unit: &str) -> Option<f64> {
         "std_liquid_density" => &[("kg/m3", 1.0)],
         "costald_vstar" => &[("m3/mol", 1.0), ("L/mol", 1e-3)],
         "costald_omega" | "z_ra" => &[("-", 1.0)],
+        // Kept in the unit of the sources (Weinaug-Katz Eq. 6 with mN/m and mol/cm3; D145).
+        "parachor" => &[("(mN/m)^(1/4) cm3/mol", 1.0)],
         _ => &[],
     };
     table.iter().find(|(u, _)| *u == unit).map(|(_, f)| *f)
@@ -361,6 +370,8 @@ pub struct Checked {
 pub struct Loaded {
     pub sources: BTreeMap<String, SourceEntry>,
     pub compounds: Vec<Checked>,
+    /// Parachors by compound name, checked (D145); a compound absent here has none.
+    pub parachors: BTreeMap<String, Value>,
 }
 
 /// Every problem found, so one run reports all of them.
@@ -784,10 +795,60 @@ pub fn load(dir: &Path) -> Result<Loaded, Problems> {
             }
         }
     }
+    let parachors = load_parachors(dir, &compounds, &sources, &mut p);
     if p.0.is_empty() {
-        Ok(Loaded { sources, compounds })
+        Ok(Loaded {
+            sources,
+            compounds,
+            parachors,
+        })
     } else {
         Err(p)
+    }
+}
+
+/// `<dir>/transport/parachor.toml`, if present: each key a compound name of the database, each value checked as any
+/// other (source, grade, unit) and positive (D145).
+fn load_parachors(
+    dir: &Path,
+    compounds: &[Checked],
+    sources: &BTreeMap<String, SourceEntry>,
+    p: &mut Problems,
+) -> BTreeMap<String, Value> {
+    const FILE: &str = "transport/parachor.toml";
+    let Ok(text) = std::fs::read_to_string(dir.join(FILE)) else {
+        return BTreeMap::new();
+    };
+    let map = match toml::from_str::<ParachorFile>(&text) {
+        Ok(f) => f.parachor,
+        Err(e) => {
+            p.push(FILE, e.to_string().trim_end().to_string());
+            return BTreeMap::new();
+        }
+    };
+    for (name, v) in &map {
+        if !compounds.iter().any(|c| &c.data.name == name) {
+            p.push(FILE, format!("'{name}' is not a compound of the database"));
+        }
+        if let Some(x) = check_value(FILE, name, "parachor", v, sources, p)
+            && !(x > 0.0)
+        {
+            p.push(FILE, format!("parachor of {name} must be positive, is {x}"));
+        }
+    }
+    map
+}
+
+fn parachor_code(l: &Loaded, name: &str) -> String {
+    match l.parachors.get(name) {
+        Some(v) => format!(
+            "Some(Sourced {{ value: {:?}, source: {:?}, note: {:?}, grade: {} }})",
+            v.value,
+            v.source,
+            v.note.as_deref().unwrap_or(""),
+            grade_code(&v.grade)
+        ),
+        None => "None".into(),
     }
 }
 
@@ -935,7 +996,7 @@ pub fn render(l: &Loaded) -> String {
         let aliases: Vec<String> = d.aliases.iter().map(|a| format!("{a:?}")).collect();
         let _ = writeln!(
             s,
-            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        costald_vstar: {}, costald_omega: {}, z_ra: {}, chung_kappa: None, parachor: None,\n        cp_ig: {}, cp_ig_strict: {}, vapour_pressure: {} }},",
+            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        costald_vstar: {}, costald_omega: {}, z_ra: {}, chung_kappa: None, parachor: {},\n        cp_ig: {}, cp_ig_strict: {}, vapour_pressure: {} }},",
             d.name,
             aliases.join(", "),
             d.cas,
@@ -958,6 +1019,7 @@ pub fn render(l: &Loaded) -> String {
             opt(c, "costald_vstar", &d.costald_vstar),
             opt(c, "costald_omega", &d.costald_omega),
             opt(c, "z_ra", &d.z_ra),
+            parachor_code(l, &d.name),
             cp_code(&d.cp_ig),
             d.cp_ig.as_ref().and_then(|c| c.strict_range).unwrap_or(false),
             vp_code(&d.vapour_pressure),

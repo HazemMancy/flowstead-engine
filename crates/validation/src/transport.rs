@@ -1,0 +1,150 @@
+//! Transport targets of task M5-4 (D145): IAPWS water viscosity and surface tension (V052, V054), and the
+//! Macleod-Sugden / Weinaug-Katz surface tension (V060).
+//!
+//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+
+use crate::targets::Outputs;
+use fs_components::{ComponentSet, Database};
+use fs_thermo::RootChoice;
+use fs_transport::{PhaseState, TransportComponent, water_iapws};
+use serde::Deserialize;
+use serde_json::Value;
+
+fn parse<T: for<'de> Deserialize<'de>>(input: &Value) -> Result<T, String> {
+    serde_json::from_value(input.clone()).map_err(|e| format!("bad input: {e}"))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WaterInput {
+    /// (T K, density kg/m3) for R12-08 Eq. (10) with mu2 = 1.
+    #[serde(default)]
+    viscosity: Vec<[f64; 2]>,
+    /// T K for R1-76(2014).
+    #[serde(default)]
+    surface_tension: Vec<f64>,
+}
+
+/// `viscosity[i]` in uPa s and `surface_tension[i]` in mN/m, the units of the releases' tables.
+pub fn water(input: &Value) -> Result<Outputs, String> {
+    let inp: WaterInput = parse(input)?;
+    let mut out = Outputs::new();
+    for (i, &[t, rho]) in inp.viscosity.iter().enumerate() {
+        out.insert(format!("viscosity[{i}]"), water_iapws::viscosity_t_rho(t, rho) * 1e6);
+    }
+    for (i, &t) in inp.surface_tension.iter().enumerate() {
+        let s = water_iapws::surface_tension(t).map_err(|e| e.text())?;
+        out.insert(format!("surface_tension[{i}]"), s * 1e3);
+    }
+    Ok(out)
+}
+
+fn components(names: &[&str]) -> Result<Vec<TransportComponent>, String> {
+    let set = ComponentSet::from_names(Database::builtin(), names).map_err(|e| e.to_string())?;
+    Ok(set.iter().map(TransportComponent::from_compound).collect())
+}
+
+fn sigma(liquid: &PhaseState, vapour: &PhaseState) -> Result<f64, String> {
+    fs_transport::surface_tension::macleod_sugden(liquid, vapour)
+        .map(|v| v.value)
+        .map_err(|e| e.text())
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BinaryPoint {
+    /// Liquid and vapour mole fractions of the first compound; densities g/cm3 (the paper's table).
+    x1: f64,
+    y1: f64,
+    d_l: f64,
+    d_v: f64,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BinaryInput {
+    components: [String; 2],
+    points: Vec<BinaryPoint>,
+    /// Observed surface tensions, dyn/cm, for the average deviation `aad` over the points flagged in `in_aad`.
+    #[serde(default)]
+    observed: Vec<f64>,
+    #[serde(default)]
+    in_aad: Vec<bool>,
+}
+
+/// A phase at a table's density (g/cm3); T and P are not used by Weinaug-Katz.
+fn state<'a>(x: &'a [f64], comps: &'a [TransportComponent], d_g_cc: f64, m: f64) -> PhaseState<'a> {
+    PhaseState {
+        t: f64::NAN,
+        p: f64::NAN,
+        x,
+        components: comps,
+        density: d_g_cc * 1e3,
+        molar_mass: m,
+    }
+}
+
+/// Weinaug-Katz Eq. 6 on a binary at the paper's own phase compositions and densities, with the database parachors
+/// and molar masses: `sigma[i]` dyn/cm (= mN/m), and `aad` (dyn/cm) against `observed` over the flagged points.
+pub fn surface_tension_binary(input: &Value) -> Result<Outputs, String> {
+    let inp: BinaryInput = parse(input)?;
+    let comps = components(&[inp.components[0].as_str(), inp.components[1].as_str()])?;
+    let (m1, m2) = (comps[0].molar_mass, comps[1].molar_mass);
+    let mut out = Outputs::new();
+    let (mut sum, mut n) = (0.0, 0usize);
+    for (i, pt) in inp.points.iter().enumerate() {
+        let (xl, xv) = ([pt.x1, 1.0 - pt.x1], [pt.y1, 1.0 - pt.y1]);
+        let ml = pt.x1 * m1 + (1.0 - pt.x1) * m2;
+        let mv = pt.y1 * m1 + (1.0 - pt.y1) * m2;
+        let s = sigma(&state(&xl, &comps, pt.d_l, ml), &state(&xv, &comps, pt.d_v, mv))? * 1e3;
+        out.insert(format!("sigma[{i}]"), s);
+        if inp.in_aad.get(i).copied().unwrap_or(false)
+            && let Some(o) = inp.observed.get(i)
+        {
+            sum += (s - o).abs();
+            n += 1;
+        }
+    }
+    if n > 0 {
+        out.insert("aad".into(), sum / n as f64);
+    }
+    Ok(out)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PureInput {
+    component: String,
+    /// Temperatures, K.
+    t: Vec<f64>,
+}
+
+/// Macleod-Sugden on a pure compound at saturation (Peng-Robinson, database data): the reported densities, COSTALD
+/// liquid (D8) and EOS vapour, at the PR saturation pressure (D141 Q4). `sigma[i]` mN/m.
+pub fn surface_tension_pure(input: &Value) -> Result<Outputs, String> {
+    let inp: PureInput = parse(input)?;
+    let pkg = crate::water_dew::package(&[inp.component.as_str()])?;
+    let comps = components(&[inp.component.as_str()])?;
+    let m = comps[0].molar_mass;
+    let mut out = Outputs::new();
+    for (i, &t) in inp.t.iter().enumerate() {
+        let sat = fs_flash::pure_saturation(&pkg.eos, t, 0)
+            .map_err(|e| e.to_string())?
+            .ok_or_else(|| format!("{t} K: no saturation state"))?;
+        let props = |root| pkg.phase_props(t, sat.p, &[1.0], root).map_err(|e| e.to_string());
+        let (l, v) = (props(RootChoice::Liquid)?, props(RootChoice::Vapour)?);
+        let st = |vm: f64| PhaseState {
+            t,
+            p: sat.p,
+            x: &[1.0],
+            components: &comps,
+            density: m / vm,
+            molar_mass: m,
+        };
+        out.insert(
+            format!("sigma[{i}]"),
+            sigma(&st(l.molar_volume), &st(v.molar_volume))? * 1e3,
+        );
+    }
+    Ok(out)
+}

@@ -302,6 +302,11 @@ pub fn kesler_lee_cp(mw: f64, kw: f64, omega: f64) -> Option<CpIdealGas> {
 pub const KL_CP_T_MIN: f64 = 255.372_222_222_222_2;
 pub const KL_CP_T_MAX: f64 = 922.038_888_888_888_9;
 const KL76_CP: &str = "kesler-lee-1976-cp";
+/// Parachor of a pseudo-component, Pedersen et al. (2024) Eq. 10.85 (p. 305): [P] = 59.3 + 2.34 M, M in g/mol,
+/// (mN/m)^(1/4) cm3/mol (D145 Q2d).
+const PCS24_PARACHOR: &str = "pedersen-2024";
+const PCS24_PARACHOR_A: f64 = 59.3;
+const PCS24_PARACHOR_B: f64 = 2.34;
 
 // ---- Twu -------------------------------------------------------------------------------------------------------
 
@@ -623,7 +628,14 @@ pub fn characterise(
         costald_omega: None,
         z_ra: None,
         chung_kappa: None,
-        parachor: None,
+        // Pedersen et al. (2024) Eq. 10.85 (p. 305), the parachor of a C7+ component, M in g/mol (D145 Q2d). Not
+        // added to `estimated`, which lists the `estimateHypotheticals` properties only.
+        parachor: Some(Sourced {
+            value: PCS24_PARACHOR_A + PCS24_PARACHOR_B * mw,
+            source: PCS24_PARACHOR,
+            note: "Pedersen et al. (2024) Eq. 10.85: 59.3 + 2.34 M (M in g/mol)",
+            grade: Grade::Estimated,
+        }),
         cp_ig: kesler_lee_cp(mw, kw, omega).map(|cp| Sourced {
             value: cp,
             source: KL76_CP,

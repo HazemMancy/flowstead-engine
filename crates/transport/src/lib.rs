@@ -9,6 +9,8 @@
 //! the `NotBuilt` arms and add the inputs (T, P, composition, phase properties) their methods need.
 
 pub mod liquid_viscosity;
+pub mod surface_tension;
+pub mod water_iapws;
 
 /// Vapour viscosity method (D141 Q2). Default Chung 1988.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -88,6 +90,8 @@ pub struct TransportComponent {
     pub dipole: Option<f64>,
     /// Chung association factor kappa (D141 Q9).
     pub chung_kappa: Option<f64>,
+    /// Parachor, (mN/m)^(1/4) cm3/mol (D145).
+    pub parachor: Option<f64>,
 }
 
 impl TransportComponent {
@@ -101,6 +105,7 @@ impl TransportComponent {
             vc: c.vc.map(|v| v.value),
             dipole: c.dipole.map(|v| v.value),
             chung_kappa: c.chung_kappa.map(|v| v.value),
+            parachor: c.parachor.map(|v| v.value),
         }
     }
 }
@@ -194,17 +199,26 @@ pub fn thermal_conductivity(cfg: &TransportConfig, _kind: PhaseKind) -> Result<f
     }
 }
 
-/// Surface tension, N/m, of a liquid phase against the vapour. Not built (M5-4).
-pub fn surface_tension(cfg: &TransportConfig) -> Result<f64, NotBuilt> {
+/// Why a liquid with no vapour phase has no surface tension (D142 Q-B; D145 Q3c).
+pub const NO_VAPOUR: &str = "surface tension is reported against the vapour, and this stream has no vapour phase";
+
+/// Surface tension, N/m, of a hydrocarbon liquid phase against the vapour (task M5-4, D145). `vapour` is `None` when
+/// the stream has no vapour phase: refused with [`NO_VAPOUR`]. Water phases use [`water_iapws`] (12A.6).
+pub fn surface_tension(
+    cfg: &TransportConfig,
+    liquid: &PhaseState,
+    vapour: Option<&PhaseState>,
+) -> Result<Transported, TransportError> {
     match cfg.surface_tension {
-        SurfaceTension::MacleodSugden => Err(NotBuilt {
-            method: "surface tension (Macleod-Sugden, Weinaug-Katz mixing)",
-            task: "M5-4",
-        }),
+        SurfaceTension::MacleodSugden => match vapour {
+            Some(v) => surface_tension::macleod_sugden(liquid, v),
+            None => Err(TransportError::Refused(NO_VAPOUR.into())),
+        },
     }
 }
 
 #[cfg(test)]
+#[allow(clippy::float_cmp)]
 mod tests {
     use super::*;
 
@@ -227,6 +241,7 @@ mod tests {
             vc: Some(9.86e-5),
             dipole: None,
             chung_kappa: None,
+            parachor: Some(72.6),
         }]
     }
 
@@ -266,6 +281,46 @@ mod tests {
         for k in [PhaseKind::Vapour, PhaseKind::Liquid] {
             assert!(thermal_conductivity(&c, k).unwrap_err().text().contains("M5-3"));
         }
-        assert!(surface_tension(&c).unwrap_err().text().contains("M5-4"));
+        assert_eq!(surface_tension(&c, &st, None).unwrap_err().text(), NO_VAPOUR);
+    }
+
+    /// Pure methane against its own vapour: Macleod-Sugden with the database parachor 72.6, hand-computed.
+    #[test]
+    fn surface_tension_pure_methane() {
+        let comps = methane();
+        let m = 0.016_043;
+        let liq = PhaseState {
+            t: 120.0,
+            p: 1.9e5,
+            x: &[1.0],
+            components: &comps,
+            density: 410.0,
+            molar_mass: m,
+        };
+        let vap = PhaseState { density: 3.2, ..liq };
+        // Molar densities in mol/cm3 (mol/m3 x 1e-6); S in (mN/m)^(1/4).
+        let s = 72.6 * (410.0 - 3.2) / m * 1e-6;
+        let got = surface_tension(&TransportConfig::default(), &liq, Some(&vap)).unwrap();
+        let hand = s * s * s * s * 1e-3;
+        assert!((got.value - hand).abs() <= 1e-12 * hand);
+        assert!(got.warnings.is_empty());
+        // A component with no parachor is refused, named.
+        let mut none = comps.clone();
+        none[0].parachor = None;
+        let liq2 = PhaseState {
+            components: &none,
+            ..liq
+        };
+        let e = surface_tension(
+            &TransportConfig::default(),
+            &liq2,
+            Some(&PhaseState { density: 3.2, ..liq2 }),
+        )
+        .unwrap_err();
+        assert!(e.text().contains("methane has no parachor"), "{}", e.text());
+        // Equal phases: 0 with a warning.
+        let z = surface_tension(&TransportConfig::default(), &liq, Some(&liq)).unwrap();
+        assert_eq!(z.value, 0.0);
+        assert_eq!(z.warnings.len(), 1);
     }
 }

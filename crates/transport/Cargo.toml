@@ -12,6 +12,7 @@ authors.workspace = true
 fs-components.workspace = true
 fs-flash.workspace = true
 fs-numerics.workspace = true
+fs-thermo.workspace = true
 
 [lints]
 workspace = true
