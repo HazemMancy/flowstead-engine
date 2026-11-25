@@ -5003,3 +5003,28 @@ list. Warnings (sum <= 0) go to `SolveResult.messages` through M5-1's hook (D143
 
 **Hash.** f96a835051180bea (main d391a54) to 72abf5998fcd43f5: new cases only. A full output dump against main d391a54 shows
 every existing output unchanged and 197 new outputs, all from V052, V054 and V060. `tools/check-local.sh` passes.
+
+**Follow-up (2026-11-25, after #73): V060 (c) and a fix.** Rulings by the coordinator under the owner's delegation of
+2026-11-25.
+- **Source 19 supplied.** Stegemeier, G. L., Pennington, B. F., Brauer, E. B., Hough, E. W. Interfacial tension of the
+  methane-normal decane system. Soc. Pet. Eng. J., September 1962, pp. 257-260 (SPE 327), as the owner's copy prints
+  it. This corrects the candidate citation sent earlier ("SPE J. 2 (1962) 257-260, SPE-153-PA"); D140's source list is
+  not edited. Table 1 (p. 258) is smoothed data (the paper's label; the raw data are in a dissertation not supplied),
+  IFT at 100, 130, 160, 190 F against pressure, with no compositions, no densities and no stated uncertainty.
+  Transcribed to `validation/literature/stegemeier-1962/table1.csv` (79 values).
+- **V060 (c)**, report-only (no stated uncertainty, so no blocking limit, D141 Q8). The engine's own Peng-Robinson
+  flash of methane / n-decane at each (T, P) gives the phases; Weinaug-Katz runs on its two phases whatever their
+  labels, the lighter on the vapour side (validation-only), with the reported densities and the database parachors.
+  The comparison therefore includes the EOS phase-split and density error. Rules fixed before any result: the
+  critical rows and every point within 300 psia of the paper's critical pressure for its isotherm are excluded; points
+  where the flash gives one phase for every feed tried (CH4 0.5, 0.6, 0.7, 0.4, 0.8, 0.3, 0.9) are excluded (none
+  was). 52 points. AAD and bias (engine minus data), dyn/cm: 100 F 0.768 and -0.768 (17 points); 130 F 0.791 and
+  -0.791 (15); 160 F 0.873 and -0.873 (16); 190 F 0.133 and -0.133 (4). The engine is low everywhere: -7 to -16 % at
+  1500 psia, -50 to -90 % from 3000 psia up. Through the API, 45 of these 52 states have no `vapour` (the engine labels
+  the gas-like phase a liquid at high pressure), so `surfaceTension` there is `notApplicable`. Whether the API should
+  give the value between two non-aqueous phases with no vapour is a contract question for the owner (touches D133);
+  not built.
+- **Fix (a bug from #73's wiring).** The transport water path was taken by every `liquid2`; D91 also makes `liquid2`
+  the denser of two hydrocarbon liquids. Now, as D141 Q5 is written, only the free-water phase or the liquid above 0.5
+  water (D106) is aqueous; any other `liquid2` takes the hydrocarbon methods (Pedersen viscosity, M5-2). Regression
+  test `hydrocarbon_liquid2_is_not_water` (methane / n-decane, 100 F, 3000 psia).

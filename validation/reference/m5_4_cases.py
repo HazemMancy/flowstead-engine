@@ -106,9 +106,44 @@ def v060_pure():
             "input": {"component": name, "t": ts}, "checks": checks})
 
 
+# V060 (c), Stegemeier et al. 1962 (D145). Rules fixed before any engine result was seen: (1) the critical rows (0.0)
+# and every point within 300 psia of the paper's critical pressure for its isotherm are excluded as near-critical;
+# (2) points where the engine's PT flash gives one phase for every feed in FEEDS are excluded (listed in
+# SINGLE_PHASE after the first run, by the engine's phase count only).
+STEG_PC = {100: 5310, 130: 5260, 160: 5180, 190: 5072}
+FEEDS = [0.5, 0.6, 0.7, 0.4, 0.8, 0.3, 0.9]
+SINGLE_PHASE = []  # (t_F, p_psia)
+PSI = 6894.757293168361
+
+
+def v060_flash():
+    with open("validation/literature/stegemeier-1962/table1.csv") as f:
+        rows = [(int(r["t_F"]), int(r["p_psia"]), float(r["ift_dyn_cm"])) for r in csv.DictReader(f)]
+    keep = [(t, p, v) for t, p, v in rows if v > 0.0 and p <= STEG_PC[t] - 300 and (t, p) not in SINGLE_PHASE]
+    pts = [{"t": round((t - 32) / 1.8 + 273.15, 6), "p": p * PSI, "observed": v, "group": f"{t}F"}
+           for t, p, v in keep]
+    checks = [{"path": f"sigma[{i}]", "expected": v, "tol": {"rel": 0.2}, "tier": "accuracy", "blocking": False,
+               "source": "Stegemeier et al. 1962, Table 1 (p. 258), smoothed, %d F, %d psia" % (t, p),
+               "tolReason": "report-only (D145): the paper states no uncertainty; the engine's own flash gives the "
+               "compositions and densities, so the comparison includes the EOS phase-split and density error"}
+              for i, (t, p, v) in enumerate(keep)]
+    for g in sorted({f"{t}F" for t, _, _ in keep}):
+        for k in ("aad", "bias"):
+            checks.append({"path": f"{k}[{g}]", "expected": 0.0, "tol": {"abs": 0.1}, "tier": "accuracy",
+                           "blocking": False, "source": "Stegemeier et al. 1962, Table 1, isotherm " + g,
+                           "tolReason": "report-only (D145): no stated uncertainty, so no blocking limit (D141 Q8)"})
+    write("V060-surface-tension-stegemeier-methane-n-decane.json", {
+        "id": "V060", "part": "c, Stegemeier methane-n-decane", "title": "Surface tension of methane / n-decane "
+        "through the engine (Peng-Robinson flash, reported densities, Weinaug-Katz) against Stegemeier et al. 1962 "
+        "Table 1 (smoothed; report-only)", "milestone": 5, "target": "transport.surface_tension_flash",
+        "input": {"package": "Peng-Robinson (PR)", "components": ["Methane", "N-decane"], "feeds": FEEDS,
+                  "points": pts}, "checks": checks})
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     v052()
     v054()
     v060_binary()
     v060_pure()
+    v060_flash()

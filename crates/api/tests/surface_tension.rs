@@ -179,9 +179,11 @@ fn hydrocarbon_liquid2_is_not_water() {
     assert!(l2["composition"]["N-decane"].as_f64().unwrap() > 0.3, "{l2}");
     // No vapour phase: surface tension does not apply; never IAPWS water's 0.07 N/m.
     assert_eq!(l2["reasons"]["surfaceTension"]["code"], "notApplicable", "{l2}");
-    let visc = &l2["reasons"]["viscosity"];
-    let text = l2["properties"]
-        .get("viscosity")
-        .map_or(visc.to_string(), |v| v.to_string());
-    assert!(!text.contains("IAPWS"), "{text}");
+    // Viscosity by the hydrocarbon liquid method (Pedersen corresponding states, M5-2), not IAPWS R12-08.
+    let mu = l2["properties"]["viscosity"]
+        .as_f64()
+        .expect("liquid2 viscosity is a value");
+    let water = water_iapws::aqueous_liquid_viscosity(310.927_777_777_777_8, 3000.0 * 6_894.757_293_168_361).unwrap();
+    assert!((mu - water).abs() > 0.1 * water, "{mu} vs water {water}");
+    assert!(l2["reasons"].get("viscosity").is_none(), "{l2}");
 }

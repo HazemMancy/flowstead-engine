@@ -791,7 +791,9 @@ the observed values, and the AAD above 50 F against the paper's 0.05 dyn/cm (tar
 `transport.surface_tension_binary`). The paper's printed calculations are not reproducible (D145 Q1), so there is no
 1e-3 implementation check from it. (b) C1 to C10 and CO2 at saturation, Tr 0.5 to 0.95 (PR pressure, COSTALD liquid,
 EOS vapour) against CoolProp 8.0.0 (target `transport.surface_tension_pure`); blocking at the reference's stated
-uncertainty times 2 once read. One further measured binary: source needed (owner).
+uncertainty times 2 once read. (c) Stegemeier et al. 1962 methane / n-decane, Table 1 (smoothed), 52 points at 100 to
+190 F, through the engine's own flash (target `transport.surface_tension_flash`): report-only, the paper states no
+uncertainty; AAD and bias per isotherm (D145 follow-up).
 
 **V061. Transport consistency** (M5-1 to M5-4; the gas-viscosity part built, D143). Tier: identity, blocking. For random compositions as section 12 of
 THERMO-DESIGN: pure-component limit (1e-9 relative, with the 12.7 extrapolation); component-order invariance
