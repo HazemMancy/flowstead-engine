@@ -80,7 +80,9 @@ fn check(x: &[f64], comps: &[LiquidComponent]) -> Result<(), LiquidViscosityErro
         .iter()
         .any(|c| !(c.tc > 0.0 && c.pc > 0.0 && c.molar_mass > 0.0 && c.tc.is_finite() && c.pc.is_finite()))
     {
-        return Err(LiquidViscosityError::BadInput("critical constant or molar mass not positive"));
+        return Err(LiquidViscosityError::BadInput(
+            "critical constant or molar mass not positive",
+        ));
     }
     Ok(())
 }
@@ -139,12 +141,7 @@ pub fn jst_residual(rho_r: f64) -> f64 {
 /// Lohrenz-Bray-Clark liquid viscosity, Pa s ([LBC64] Eqs. 4 to 7, 11, 12, 14, 15). `density` is the phase molar
 /// density, mol/m3 (the reported phase density, D141 Q4). Critical volumes are the components' own (D141 Q9: no
 /// tuning; [LBC64] Eq. 13 for a C7+ fraction is not used).
-pub fn lbc(
-    t: f64,
-    x: &[f64],
-    comps: &[LiquidComponent],
-    density: f64,
-) -> Result<ViscosityValue, LiquidViscosityError> {
+pub fn lbc(t: f64, x: &[f64], comps: &[LiquidComponent], density: f64) -> Result<ViscosityValue, LiquidViscosityError> {
     check(x, comps)?;
     if !(t > 0.0 && density > 0.0 && t.is_finite() && density.is_finite()) {
         return Err(LiquidViscosityError::BadInput("temperature or density not positive"));
@@ -383,8 +380,7 @@ pub mod methane {
         let theta = (rho - RHO_C_G_CM3) / RHO_C_G_CM3;
         scale
             * (c[0] + c[3] / t).exp()
-            * ((rho.powf(0.1) * (c[1] + c[2] / t.powf(1.5))
-                + theta * rho.sqrt() * (c[4] + c[5] / t + c[6] / (t * t)))
+            * ((rho.powf(0.1) * (c[1] + c[2] / t.powf(1.5)) + theta * rho.sqrt() * (c[4] + c[5] / t + c[6] / (t * t)))
                 .exp()
                 - 1.0)
     }
@@ -510,4 +506,48 @@ pub fn pedersen_cs(
         value: eta * 1e-7,
         warnings,
     })
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Dispatch from `crate::viscosity` (the liquid arms).
+// ---------------------------------------------------------------------------------------------------------------
+
+/// The liquid viscosity of `state` by `method`.
+pub(crate) fn dispatch(
+    method: crate::LiquidViscosity,
+    state: &crate::PhaseState,
+) -> Result<crate::Transported, crate::TransportError> {
+    use crate::{LiquidViscosity, TransportError};
+    let comps: Vec<LiquidComponent> = state
+        .components
+        .iter()
+        .map(|c| LiquidComponent {
+            tc: c.tc,
+            pc: c.pc,
+            molar_mass: c.molar_mass,
+            vc: c.vc,
+        })
+        .collect();
+    let (name, r) = match method {
+        LiquidViscosity::PedersenCs => (
+            "liquid viscosity (Pedersen corresponding states)",
+            pedersen_cs(state.t, state.p, state.x, &comps),
+        ),
+        LiquidViscosity::Lbc => (
+            "liquid viscosity (Lohrenz-Bray-Clark)",
+            lbc(state.t, state.x, &comps, state.molar_density()),
+        ),
+    };
+    match r {
+        Ok(v) => Ok(crate::Transported {
+            value: v.value,
+            warnings: v.warnings,
+        }),
+        Err(LiquidViscosityError::MissingVc { index }) => Err(TransportError::MissingData {
+            method: name,
+            compound: state.components[index].name.clone(),
+            item: "critical volume",
+        }),
+        Err(e) => Err(TransportError::Refused(e.text())),
+    }
 }
