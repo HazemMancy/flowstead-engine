@@ -1,7 +1,7 @@
 //! Quantum-gas effective critical constants for hydrogen and helium (D75): Gunn, Chueh and Prausnitz, AIChE J. 12
 //! (1966) 937-941, Eqs. 2 to 5 and Table 1 (cited, not stored); HYSYS's "Modify Tc, Pc for H2, He".
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::float_cmp)]
 

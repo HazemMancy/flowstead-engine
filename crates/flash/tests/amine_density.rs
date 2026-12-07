@@ -2,7 +2,7 @@
 //! 70, doi 10.1007/s10765-021-02808-x, Tables 5 and 6 (CC BY 4.0, licence class A; owner's transcription in
 //! `validation/literature/amine-density/`). 293 to 423 K, 5 to 90 MPa, expanded uncertainty about 0.1 % (k = 2).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Validation data for COSTALD with the Chueh-Prausnitz 1969 correction (D65, D70, D72). The paper gives no
 //! critical constants, so MEA and DEA are still Q12 gaps and the density test waits (D76).

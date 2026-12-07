@@ -1,6 +1,6 @@
 //! Phase equilibrium.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Design: docs/ARCHITECTURE.md section 4.5, docs/THERMO-DESIGN.md sections 7 to 10. Built so far: stream properties of a
 //! flash result ([`stream`], task M3-7); the PT flash ([`pt`], M3-3) and its free-water mode ([`free_water`], M4-2); phase

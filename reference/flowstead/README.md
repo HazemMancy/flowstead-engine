@@ -1,6 +1,6 @@
 # Files taken from HazemMancy/Flowstead
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary: no licence is granted.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Copied on 2026-11-13 from `HazemMancy/Flowstead` at commit `425c1830df7b58c65cc7eaadf03f323720f2fccf`, with the
 owner's written permission as sole author (docs/DECISIONS.md D15). Their GPL headers were replaced by the header

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the milestone-2 case files validation/cases/m2/*.json (tasks M2-1 and M2-2).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root:  python3 -I validation/tools/make_cases_m2.py
 

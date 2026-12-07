@@ -1,7 +1,7 @@
 //! Water with Peng-Robinson (task M4-0 step 1, D90): the water alpha's vapour pressure against IAPWS-IF97 Region 4,
 //! the SW92 option's low-temperature warning, and the gas water content at V030's conditions.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::print_stdout)]
 

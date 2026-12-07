@@ -1,6 +1,6 @@
 //! Compound database for Flowstead Engine, with the source of every value.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Design: docs/ARCHITECTURE.md section 4.3; data rules: docs/DATA_SOURCES.md. The table is generated at build time
 //! from `data/compounds/*.toml`; the build refuses a value whose source is missing from `data/SOURCES.toml`, whose

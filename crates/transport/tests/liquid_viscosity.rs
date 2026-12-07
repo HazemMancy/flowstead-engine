@@ -1,7 +1,7 @@
 //! M5-2 (D144): implementation checks against the sources' printed values, and the V061 identities for the liquid
 //! methods. Printed values are cited by page and table; tolerances per D141 Q8 and D144.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use fs_transport::liquid_viscosity::{
     LiquidComponent, herning_zipperer, jst_residual, lbc, methane, pedersen_cs, stiel_thodos, xi,

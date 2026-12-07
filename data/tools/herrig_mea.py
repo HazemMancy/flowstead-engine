@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Herrig (2018) MEA equation of state: the ideal-gas constants a1, a2 from the stated reference state (D88).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Herrig, S. New Helmholtz-energy equations of state for pure fluids and CCS-relevant mixtures. Dissertation,
 Ruhr-Universitat Bochum, 2018 (hss-opus docId 6284). Residual part: the owner's transcription of Tables D.1, D.2

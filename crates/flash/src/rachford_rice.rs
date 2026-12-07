@@ -4,7 +4,7 @@
 //! negative flash", Fluid Phase Equilib. 53 (1989) 51-71 [WM89]; Leibovici, C.F., Neoschil, J., "A new look at
 //! the Rachford-Rice equation", Fluid Phase Equilib. 74 (1992) 303-308 [LN92].
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use crate::FlashError;
 

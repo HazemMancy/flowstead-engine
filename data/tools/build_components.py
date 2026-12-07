@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build data/components.csv from open-licence sources, and check it against HYSYS and NIST.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root:
 

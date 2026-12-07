@@ -2,7 +2,7 @@
 """Generate data/compounds/*.toml and data/SOURCES.toml from data/components.csv (task M1-5), plus the owner
 exceptions of DECISIONS D26, D27, D31 from the HYSYS batch-1 readout, and write docs/DATA_COVERAGE.md.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root, after data/tools/build_components.py:
 

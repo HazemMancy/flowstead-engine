@@ -1,7 +1,7 @@
 //! The k_ij correlations against the papers' own tables (D63 test data; owner's transcriptions of 2026-11-15 in
 //! `validation/literature/kij/`, the papers cited, not stored).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! - Gao, Daridon, Saint-Guirons, Xans, Montel, Fluid Phase Equilib. 74 (1992) 85-93, Table 1: Eq. 8,
 //!   1 - k_ij = [2 sqrt(Tci Tcj) / (Tci + Tcj)]^Zcij, against its "eq.8 kij" column, with the engine's own critical

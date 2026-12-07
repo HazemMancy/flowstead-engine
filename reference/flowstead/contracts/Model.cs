@@ -1,5 +1,5 @@
 // Flowstead engine — wire model. Mirrors android/core (app.flowstead.core.model) and shared/openapi.yaml.
-// Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary: no licence is granted (see the repository README).
+// Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 using System.Text.Json;
 using System.Text.Json.Serialization;

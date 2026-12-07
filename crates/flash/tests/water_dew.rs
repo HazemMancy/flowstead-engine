@@ -1,7 +1,7 @@
 //! Water dew point, frost point, water content and the envelope's three-phase check (task M4-3; THERMO-DESIGN 9
 //! "Water dew point" and 10; D95, D111).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::print_stdout)]
 

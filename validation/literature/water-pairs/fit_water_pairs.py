@@ -1,6 +1,6 @@
 """M4-7 (D130): fit the water-pair k_ij with the engine and test them out-of-sample, under the owner's rulings.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Standard library only. The engine evaluates every point (`cargo build --release -p fs-validation --bin
 eval-water-pairs`: database constants, PR1980 water alpha, its two-phase PT flash, bubble points); this script only

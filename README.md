@@ -2,6 +2,9 @@
 Developed by Hazem ElMancy
 Process-simulation engine for Flowstead, written from scratch in Rust from published science.
 
+Licensed under the Apache License, Version 2.0: see `LICENSE` and `NOTICE`. Third-party data keep their own licences:
+see `THIRD_PARTY_NOTICES.md` and `docs/DATA_SOURCES.md`.
+
 ## Where to start
 
 0. `docs/SESSION_START.md`: the prompt that starts a new session.

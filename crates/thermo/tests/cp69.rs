@@ -1,6 +1,6 @@
 //! Chueh and Prausnitz (1969) liquid compressibility (D65): the owner's ruled tests where the data are in hand.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::float_cmp)]
 

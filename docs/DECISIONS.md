@@ -5223,3 +5223,24 @@ refusals `AbovePressure`, `NoIf97State`); `liquid_viscosity::methane::density_ro
 **Hash.** 353d4ec3fc7bd2ab (main 428f059; 303 cases, 23053 numbers) to cd3e695b25cf05f8 (335 cases, 23450 numbers):
 new cases only. With the 32 new case files set aside, this branch reproduces 353d4ec3fc7bd2ab, so no existing output
 moved. 0 blocking failures. `tools/check-local.sh` passes on the final head.
+
+## D147. The repository is licensed under Apache-2.0 and made public (owner's ruling 2026-12-07; recorded by the M5 coordinator, [Opus])
+
+**Decision.** The owner, 2026-12-07: "Modify the github repo to be open source licence". Asked to choose, the owner
+picked "Apache-2.0 (Recommended)" for the licence, "Include them" for the HYSYS-derived values, and "Make it public
+now" for the repository. So:
+- `LICENSE` holds the Apache License 2.0 text (from apache.org); `NOTICE` names the copyright holder; `Cargo.toml`
+  `license = "Apache-2.0"`; every file header "All rights reserved. Proprietary." becomes "Licensed under the Apache
+  License, Version 2.0 (see LICENSE)." (130 files, including `reference/flowstead/` and the header written by
+  `validation/reference/if97_tables.py`).
+- Everything in the repository and its history is covered and published as it is, including the owner-supplied
+  HYSYS reference values (`validation/hysys/`, VALIDATION section 8) and the per-compound conventions read from HYSYS
+  (DATA_SOURCES section 7, D26, D27), and `validation/literature/iapws-if97/IF97-Rev.pdf`. The owner was told that
+  publishing HYSYS-derived values may conflict with the AspenTech licence terms (DATA_SOURCES section 6 item 5) and
+  chose to include them.
+- Third-party data keep their own licences (THIRD_PARTY_NOTICES, DATA_SOURCES); Apache-2.0 covers the owner's work.
+**Replaces.** D1's "Why" (the engine is proprietary). The clean-room rule of D1 and D17 stays in force: GPL or LGPL
+code still cannot be read, copied or translated, because it could not be relicensed under Apache-2.0. D110 (no
+simulator databanks as data sources) and the copyright rule for papers are unchanged.
+**Check.** `git grep "All rights reserved. Proprietary"` finds nothing; `tools/check-local.sh` passes; the
+determinism hash is unchanged (cd3e695b25cf05f8): only comments, docs and package metadata changed.

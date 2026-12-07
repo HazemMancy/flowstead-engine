@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deaton and Frost 1946 (US Bureau of Mines Monograph 8; US government work): the natural gases A to L.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Transcribed by [Opus] (D123 step 2) from the owner's screenshots, stored unedited in `raw/` (SHA-256 in README.md):
 - Table 1 p. 13, "Analyses of Gases Used in Obtaining Curves of Figures 1 and 2, in percent by Volume" (natural cases

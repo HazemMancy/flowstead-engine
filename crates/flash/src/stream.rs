@@ -1,6 +1,6 @@
 //! A flash result turned into stream properties (task M3-7; THERMO-DESIGN 4.1, 4.2; ARCHITECTURE 4.7).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Each phase of a [`PtFlash`] gets the full property set of the package ([`CubicPackage`]): its enthalpy basis,
 //! liquid density method and volume shift. The flash's own numbers (phase fractions, compositions, the root of

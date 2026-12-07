@@ -1,6 +1,6 @@
 //! Phase envelope tracing and critical points (THERMO-DESIGN 10, task M3-5).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Michelsen (1980): unknowns `X = (ln K_1 .. ln K_C, ln T, ln P)`, equations `F_i = ln K_i + ln phi_i(y) -
 //! ln phi_i(x)`, `F_(C+1) = sum (y_i - x_i)` with `x_i = z_i / (1 - beta + beta K_i)`, `y_i = K_i x_i`, and the

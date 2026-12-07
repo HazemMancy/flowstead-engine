@@ -2,7 +2,7 @@
 """Task M1-9: re-check 10 reference values of docs/VALIDATION.md (reference EOS via CoolProp 8.0.0) against the
 NIST Chemistry WebBook (SRD 69) directly.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root:  python3 -I validation/reference/nist_webbook_check.py [raw-dir]
 

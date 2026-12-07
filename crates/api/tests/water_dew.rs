@@ -1,7 +1,7 @@
 //! The water dew point and water content in the flowsheet contract (task M4-11; owner's rulings D112 item 6 and
 //! D113): `waterDew`, `waterContentBasis`, the `waterDew` block of a solved material stream.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
 

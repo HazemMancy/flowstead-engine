@@ -1,6 +1,6 @@
 //! The engine's own binary interaction parameters (DECISIONS D63; DATA_SOURCES section 3).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Sources, each checked by the owner against the paper (the PDFs are cited, never stored):
 //! - [CP67] Chueh, P.L., Prausnitz, J.M., AIChE J. 13(6) (1967) 1099-1107, Eq. 12, p. 1101:

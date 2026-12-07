@@ -1,6 +1,6 @@
 //! Thermal conductivity of vapour and hydrocarbon liquid by Chung et al. 1988 (task M5-3, D146).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Sources (values transcribed from the page images; THERMO-DESIGN 12A.4):
 //! - [C88] Chung, T.H., Ajlan, M., Lee, L.L., Starling, K.E. Ind. Eng. Chem. Res. 27 (1988) 671-679.

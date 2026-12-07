@@ -1,6 +1,6 @@
 //! Thermodynamic models for Flowstead Engine.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Design: docs/ARCHITECTURE.md section 4.4, docs/THERMO-DESIGN.md. Milestone 1 provides the ideal gas
 //! ([`ideal`], task M1-6); milestone 2 the cubic equations of state ([`cubic`], task M2-1 onwards).

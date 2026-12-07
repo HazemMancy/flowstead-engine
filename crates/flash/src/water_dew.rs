@@ -1,7 +1,7 @@
 //! Water dew point, frost point and saturated water content (THERMO-DESIGN 9 "Water dew point", D95; task M4-3,
 //! D111).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! One residual `f(T, P, z)` per basis, against the vapour of the current state: positive where no aqueous phase
 //! (or ice) can form, zero at the dew (frost) point, negative past it.

@@ -1,7 +1,7 @@
 //! Vapour-pressure equations (task M1-7). Water: IAPWS-IF97 Region 4, the saturation equation (29) and its
 //! explicit forms for p_s(T) (30) and T_s(p) (31) of the release IAPWS R7-97(2012), section 8.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! These equations give initial estimates and checks; phase equilibria always come from the equation of state
 //! (DATA_SOURCES section 3). Outside the validity range a value is still computed where the formula is defined,

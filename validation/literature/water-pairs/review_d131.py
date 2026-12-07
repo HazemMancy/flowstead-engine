@@ -1,6 +1,6 @@
 """D131: the owner's rulings on D130's open questions, applied with the engine.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Standard library only; uses `fit_water_pairs.py` (the engine binary `eval-water-pairs` must be built). Run from the
 repository root:

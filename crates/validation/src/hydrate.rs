@@ -1,6 +1,6 @@
 //! Validation targets of the hydrate model (task M4-4; THERMO-DESIGN 9 "Hydrate design", D97, D98).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! - `flash.hydrate_p` (V044, Deaton and Frost 1946): the formation pressure at each measured T against the measured
 //!   P, by water reference (liquid water at or above 0 C, ice below).

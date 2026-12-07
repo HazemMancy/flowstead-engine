@@ -2,7 +2,7 @@
 //! equation of Region 2, the backward equations T(p,h) and T(p,s)), the B23 and B2bc boundaries, and Region 4
 //! (the saturation equations of `fs_components`, task M1-7). Regions 3 and 5 are not built: states there are refused.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Source: IAPWS R7-97(2012), Revised Release on the IAPWS Industrial Formulation 1997 for the Thermodynamic
 //! Properties of Water and Steam (`validation/literature/iapws-if97/`, with its SHA-256 and terms). Equation and

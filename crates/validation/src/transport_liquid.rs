@@ -1,7 +1,7 @@
 //! Targets of the liquid-viscosity cases V057 (Lohrenz-Bray-Clark) and V058 (Pedersen corresponding states), task
 //! M5-2 (D144).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use crate::targets::Outputs;
 use fs_components::{Database, PedersenSet, pedersen_c7plus};

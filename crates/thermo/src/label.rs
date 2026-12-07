@@ -1,6 +1,6 @@
 //! Vapour or liquid label of a single phase, and where a property is reported (task M2-5).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! THERMO-DESIGN 4.5 and 4.1; ARCHITECTURE 7.2 (`Prop`). The phase identification parameter is Eq. 17 of
 //! Venkatarathnam, G., Oellrich, L.R., Fluid Phase Equilib. 301 (2011) 225-233 [VO11], with the cubic

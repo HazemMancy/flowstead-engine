@@ -1,6 +1,6 @@
 //! Task M2-5: vapour or liquid label (THERMO-DESIGN 4.5) and where a property is reported (4.1, `Prop`); D50.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,

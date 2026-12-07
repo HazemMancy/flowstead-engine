@@ -4,7 +4,7 @@
 //! (1982) 21-40; Michelsen and Mollerup, Thermodynamic Models: Fundamentals and Computational Aspects, 2nd ed.
 //! (2007), chapter 10; Crowe, C.M., Nishio, M., AIChE J. 21 (1975) 528-533 (dominant eigenvalue method).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use crate::FlashError;
 use crate::rachford_rice::{RachfordRice, RachfordRiceOptions, rachford_rice};

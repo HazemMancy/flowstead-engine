@@ -1,6 +1,6 @@
 //! Fugacity coefficients, residual properties and single-phase properties of the cubic (task M2-2).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! THERMO-DESIGN section 2 (closed-form ln phi), 3.6 (closed-form residual H, S, Cv, Cp for one mole) and 4
 //! (Cp, Cv, speed of sound, Joule-Thomson). The derivatives through the reduced Helmholtz function (3.1 to 3.5)

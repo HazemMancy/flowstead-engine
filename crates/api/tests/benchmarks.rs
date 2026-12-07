@@ -1,6 +1,6 @@
 //! Flowstead benchmarks 01, 02, 03 and 05 through `handle("solve", ...)` (task M3-7).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! The recorded values in `reference/flowstead/benchmarks/*/expected.json` come from the old DWSIM-based engine:
 //! black-box numbers that prove that engine's repeatability, not correctness (VALIDATION 1, D6). They are compared

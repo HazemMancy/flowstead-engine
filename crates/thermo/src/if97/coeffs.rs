@@ -2,7 +2,7 @@
 //! `validation/literature/iapws-if97/if97-tables.csv`, itself parsed from the text of the release
 //! IAPWS R7-97(2012) (`validation/literature/iapws-if97/IF97-Rev.pdf`). Do not edit by hand.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 /// Table 1: the B23 equation, Eqs. (5) and (6).
 pub const B23: [f64; 5] = [

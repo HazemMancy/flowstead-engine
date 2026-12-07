@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fixtures for data/tools/dq_checks.py (task DQ-2: "each check has a fixture that fails it").
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root (standard library only):
 

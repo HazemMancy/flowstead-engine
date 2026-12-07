@@ -1,6 +1,6 @@
 //! Hypothetical (pseudo-) components from normal boiling point, specific gravity and molar mass (task M1-10).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Correlations (DATA_SOURCES section 3, class A: published equations; written from the journal forms, never from
 //! a data book that reprints them, DATA_SOURCES 5.4):

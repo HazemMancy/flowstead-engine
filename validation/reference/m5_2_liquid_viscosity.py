@@ -2,7 +2,7 @@
 """Task M5-2 / D144: writes the liquid-viscosity cases V057 (Lohrenz-Bray-Clark) and V058 (Pedersen corresponding
 states) under validation/cases/m5/.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root:  python3 -I validation/reference/m5_2_liquid_viscosity.py
 

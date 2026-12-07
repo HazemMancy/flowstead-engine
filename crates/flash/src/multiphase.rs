@@ -5,7 +5,7 @@
 //! Chem. Eng. 18 (1994) 545-550 (the function Q); Michelsen and Mollerup, Thermodynamic Models: Fundamentals and
 //! Computational Aspects, 2nd ed. (2007), chapter 11.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Stability-driven phase addition. The two-phase result of [`crate::pt`] (or its single phase) is tested for an
 //! additional phase with the tangent plane of one of its phases, using the full trial list of THERMO-DESIGN 7.2

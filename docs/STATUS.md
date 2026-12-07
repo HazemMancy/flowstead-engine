@@ -475,6 +475,7 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-12-07): Apache-2.0 licence** (D147), branch `claude/apache-2-licence`, by the M5 coordinator. `LICENSE`, `NOTICE`, README, `Cargo.toml` and 130 file headers; the repository made public. Hash unchanged (cd3e695b25cf05f8). The critical-constants audit, planned as D147, takes the next free number.
 - **Done (2026-12-07): M5-3a** (D146), branch `claude/m5-3-thermal-conductivity-96283d`. Hash cd3e695b25cf05f8 (was 353d4ec3fc7bd2ab; new cases only, no existing output moved).
   - `crates/transport/src/thermal_conductivity.rs` (Chung, Pedersen CS, `methane_cp0`), `water_iapws.rs` (Huber 2012),
     `liquid_viscosity::methane::density_root`; `Conductivity` / `LiquidConductivity` default `Pending`; API

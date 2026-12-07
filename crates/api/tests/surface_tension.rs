@@ -1,7 +1,7 @@
 //! Surface tension and water transport through `api.solve` (task M5-4, D145): Macleod-Sugden / Weinaug-Katz for
 //! hydrocarbon liquids against the vapour; IAPWS R1-76(2014) and R12-08 for water (Steam Tables, aqueous liquid2).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
 

@@ -2,7 +2,7 @@
 //! the thermal conductivity (M5-3, D146: Chung, Pedersen corresponding states, IAPWS 2011 for water) are built; the
 //! hydrocarbon conductivity has no default until M5-3b (M5-3a: notImplemented unless chosen).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
 

@@ -1,7 +1,7 @@
 //! Derivatives of the cubic through the reduced residual Helmholtz function F(T, V, n) = A^r / (R T)
 //! (task M2-3; THERMO-DESIGN 3.1 to 3.5, after Michelsen and Mollerup).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! F = -n g - D f / T with g = ln(1 - B/V), f = ln((V + d1 B)/(V + d2 B)) / (R B (d1 - d2)), B = sum n_i b_i,
 //! D = sum sum n_i n_j a_ij(T). Everything the Newton flash, the state-function flashes and the envelope need

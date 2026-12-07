@@ -1,7 +1,7 @@
 //! `solve` with the property package "Steam Tables (IAPWS-IF97)" (task M4-6, D125; owner's rulings 2026-11-18):
 //! pure water by IAPWS-IF97 Regions 1, 2 and 4 (`fs_thermo::if97`).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! - Pure water only; any other compound makes the solve invalid.
 //! - States in Region 3 or 5 or outside IF97 are an object error naming the region; never a fallback.

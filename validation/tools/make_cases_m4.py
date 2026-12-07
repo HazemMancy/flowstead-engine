@@ -2,7 +2,7 @@
 """Validation case files for milestone 4 (task M4-0 step 1, D90): V042, the water content of methane, ethane, propane
 and n-butane in equilibrium with liquid water.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Input: validation/literature/water-content/water_content_data.csv (owner's transcription of Olds 1942, Reamer 1943,
 Kobayashi and Katz 1953, Reamer 1952; the excluded row left out). Checks against the owner session's own fit

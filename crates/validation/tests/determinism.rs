@@ -3,7 +3,7 @@
 //! macOS, Windows (the `test` job) and wasm32 under Node's WASI (the `wasm-test` job). The same run twice gives the
 //! same hash, and so does a run on a second thread (native only: wasm32-wasip1 has no threads).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 #![allow(clippy::unwrap_used, clippy::panic, clippy::print_stdout, reason = "test file")]
 
 use fs_validation::case;

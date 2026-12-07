@@ -1,6 +1,6 @@
 //! Flashes at a fixed vapour fraction: bubble point, dew point, quality (THERMO-DESIGN 8.4, task M3-4).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Unknowns `ln K_1 .. ln K_C` and `ln T` (pressure given) or `ln P` (temperature given); equations [M80]
 //! `F_i = ln K_i + ln phi_i^V(y) - ln phi_i^L(x)`, `F_(C+1) = sum (y_i - x_i)` with `x_i = z_i / (1 - beta +

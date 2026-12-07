@@ -2,7 +2,7 @@
 //! alpha, one k_ij(T) = k0 + k1 T + k2 / T in every phase), for the M4-7 fits (D130). The engine only evaluates;
 //! the fitting (least squares, out-of-sample statistics) is `validation/literature/water-pairs/fit_water_pairs.py`.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Data: `validation/literature/water-pairs/fit_points.csv`, built by `make_fit_points.py` from the M4-5 files (D129).
 //! Point kinds (water is component 0 of every binary):

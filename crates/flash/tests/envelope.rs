@@ -1,6 +1,6 @@
 //! Phase envelopes and critical points (task M3-5, THERMO-DESIGN 10; VALIDATION V026).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Every result is checked against something computed another way:
 //! - the critical point of the envelope against Heidemann-Khalil (`critical_points`), within 0.05 K and 0.5 kPa

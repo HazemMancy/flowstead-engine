@@ -1,6 +1,6 @@
 //! Liquid density methods and volume translation (task M2-4).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! THERMO-DESIGN 4.3 (volume translation) and 4.4 (liquid density method). Every constant below was checked
 //! against the paper in the owner's folder on 2026-11-14 (DECISIONS D49), with the table or equation number:

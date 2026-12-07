@@ -3,7 +3,7 @@
 //! Reference densities: `validation/reference/liquid_density_reference.py` (NIST WebBook fluid.cgi, and the
 //! reference equations of state through CoolProp 8.0.0; mixtures by CoolProp's multi-fluid model), run 2026-11-14.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,

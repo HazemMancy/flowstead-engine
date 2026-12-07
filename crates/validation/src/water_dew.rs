@@ -1,6 +1,6 @@
 //! Validation targets of the water dew point (task M4-3, D111; THERMO-DESIGN 9 "Water dew point", D95).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! - `flash.water_dew_round_trip` (V047): every V042 point is a gas (or hydrocarbon liquid) saturated with water.
 //!   (a) Identity: the water fraction of the water-poor phase of the two-phase PT flash at the point's T, P (as

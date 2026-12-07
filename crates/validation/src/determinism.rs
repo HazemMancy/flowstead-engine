@@ -1,7 +1,7 @@
 //! The determinism hash (ARCHITECTURE section 8, task M3-8): every validation case is run and every number it
 //! outputs is hashed by its bits, so one 64-bit value says whether a platform computes exactly what another does.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! FNV-1a, 64-bit, over, in case order: the case label and target, then each output's key and `f64::to_bits`
 //! (little-endian) in key order (outputs are a `BTreeMap`). A target that refuses its input hashes its message, a

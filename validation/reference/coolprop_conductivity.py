@@ -11,7 +11,7 @@ where CoolProp's model does not split the conductivity into parts (its dilute an
 the critical part is then unknown. Hydrogen sulfide has no conductivity model in CoolProp 8.0.0: its rows carry the density
 only (the engine refuses it, no dipole moment). The conductivity correlation of each fluid is named per row (CoolProp's BibTeX key).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root: python3 -I validation/reference/coolprop_conductivity.py
 Writes validation/reference/coolprop-8.0.0-conductivity.csv.
