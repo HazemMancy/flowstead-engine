@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Basis check on the owner's HYSYS readouts (batch 1 R1, batch 2 R7; DECISIONS D62; docs/VALIDATION.md 8.6).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 HYSYS's ideal-gas mass enthalpy is a polynomial that is zero at 0 K, and each compound carries an "Enthalpy Basis
 Offset" that moves it onto the heat-of-formation basis:

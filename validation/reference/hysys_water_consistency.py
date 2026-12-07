@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Where HYSYS's liquid-water enthalpy offset comes from (D107). Analysis only: the engine is not changed by it.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 An offline replica of the engine's HYSYS-parity water (Peng-Robinson with HYSYS's Tc 647.29901 K, Pc 22,120 kPa, the
 PR constants of fs-thermo, the V033 ideal-gas polynomial and offset, PR1980_HYSYS: A 1.0085677, B 0.82154 below

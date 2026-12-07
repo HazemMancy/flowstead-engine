@@ -2,7 +2,7 @@
 """Write docs/DECISIONS-INDEX.md: one line per D-number with its title and line in docs/DECISIONS.md, so a session
 reads DECISIONS.md by section, not whole (owner's ruling, D92).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root after adding a D-entry: python3 -I tools/decisions_index.py
 """

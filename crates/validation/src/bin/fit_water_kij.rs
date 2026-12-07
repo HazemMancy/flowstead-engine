@@ -1,7 +1,7 @@
 //! `fit-water-kij`: fits one water / hydrocarbon k_ij per pair with the engine (D90), prints the values and the
 //! deviations. Run: `cargo run --release -p fs-validation --bin fit-water-kij`.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use fs_validation::water_content::{deviations, fit, load, summary};
 use std::path::PathBuf;

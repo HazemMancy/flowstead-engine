@@ -1,6 +1,6 @@
 //! Flashes at a fixed vapour fraction (task M3-4, THERMO-DESIGN 8.4; VALIDATION V029).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
 

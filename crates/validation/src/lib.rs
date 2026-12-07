@@ -1,7 +1,7 @@
 //! The validation runner (task M1-8): loads `validation/cases/**/*.json`, runs each case's target, compares every
 //! check and writes `validation/REPORT.md`.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Design: docs/ARCHITECTURE.md section 4.10; case and report formats: docs/VALIDATION.md sections 3 and 4.
 //! The report contains no time stamp and no platform-dependent text, so it is identical on every machine and CI

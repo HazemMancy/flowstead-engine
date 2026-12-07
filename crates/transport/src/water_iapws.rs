@@ -1,7 +1,7 @@
 //! Water: IAPWS R1-76(2014) surface tension and IAPWS R12-08 viscosity (task M5-4, D145); the IAPWS 2011 thermal
 //! conductivity, industrial form (task M5-3, D146).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Sources (values transcribed from the page images of the owner's copies, D140 sources 16 and 18):
 //! - IAPWS R1-76(2014), Revised Release on Surface Tension of Ordinary Water Substance, p. 3: the equation and its

@@ -1,7 +1,7 @@
 //! Transport targets of task M5-4 (D145): IAPWS water viscosity and surface tension (V052, V054), and the
 //! Macleod-Sugden / Weinaug-Katz surface tension (V060).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use crate::targets::Outputs;
 use fs_components::{ComponentSet, Database};

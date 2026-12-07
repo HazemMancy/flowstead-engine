@@ -1,6 +1,6 @@
 //! Streams and units with a compound of the incomplete tier (owner's ruling B on D81): sulfolane has no ideal-gas Cp.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! A stream fixed by T and P (or by a vapour fraction) is reported with T, P, vapour fraction and density, and its
 //! enthalpy, entropy and heat capacity are reasons, never numbers. A stream fixed by H is refused. A unit that

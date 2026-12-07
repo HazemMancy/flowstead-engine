@@ -2,7 +2,7 @@
 """Validation case V046 (D106): pure water at 10 kPa against HYSYS (R14), liquid 25 to 46.00 C and vapour 46.01 to
 290 C.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Input: the owner's HYSYS export as received, validation/hysys/2026-11-18-R14/raw/pure_water_10kpa.csv (25 to 290 C in
 0.01 K steps, 26501 cases; pressure 10 kPa per the owner, not in the file; -32767 is HYSYS's empty value and is

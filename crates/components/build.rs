@@ -1,7 +1,7 @@
 //! Reads data/SOURCES.toml and data/compounds/*.toml, refuses any value without an allowed source
 //! (docs/DATA_SOURCES.md, DECISIONS D21, D25), and writes the compound table to $OUT_DIR/compounds.rs.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #[path = "build/datafile.rs"]
 mod datafile;

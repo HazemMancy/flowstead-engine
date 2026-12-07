@@ -1,6 +1,6 @@
 //! Stream properties of a flash result (task M3-7): identities of THERMO-DESIGN 4.1 and 4.2 on database fluids.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
 

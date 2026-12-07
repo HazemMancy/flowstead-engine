@@ -1,6 +1,6 @@
 //! The JSON contract and its entry point.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Design: docs/ARCHITECTURE.md sections 4.9, 5, 6. Built so far (task M3-7, D64): a minimal `solve` that
 //! calculates feed material streams specified by temperature and pressure (PT flash and stream properties) with

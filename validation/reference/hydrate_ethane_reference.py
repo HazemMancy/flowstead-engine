@@ -2,7 +2,7 @@
 """V044 ethane reference at Deaton and Frost's gas, 97.1 % ethane (CH4 0.8, C3H8 2.1; Table 1): owner's ruling on
 M4-4, D122 ("rerun the reference at 97.1 % ethane; the D98 tolerance stays").
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 The owner session's method (validation/literature/owner-tools/munck_check.py), unchanged except that the gas is a
 mixture: [MSR88] Eq. 9 with Tables 1, 3, 6, dmu0(ice) = dmu0(liq) (D98), ln(f_w/f_w0) = 0 (hydrocarbon solubility

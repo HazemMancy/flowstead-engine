@@ -1,6 +1,6 @@
 //! Quantities and unit conversions for Flowstead Engine.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Design: docs/ARCHITECTURE.md section 4.2. The table is the one of the Flowstead app
 //! (`android/core/.../units/Units.kt`, the owner's code, DECISIONS D15), so the engine and the app convert

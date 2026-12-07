@@ -1,7 +1,7 @@
 //! Thermal conductivity targets (task M5-3, D146): V059 pure fluids against CoolProp 8.0.0, V061 (conductivity part)
 //! identities of Chung's method.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use crate::targets::Outputs;
 use fs_components::{ComponentSet, Database};

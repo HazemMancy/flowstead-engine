@@ -1,7 +1,7 @@
 //! Gas viscosity targets (task M5-1, D143): V055 pure gases against CoolProp 8.0.0, V056 natural gases against
 //! Lee, Gonzalez and Eakin (1966) measured data, V061 (gas part) identities of Chung's method.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use crate::targets::Outputs;
 use fs_components::{ComponentSet, Database};

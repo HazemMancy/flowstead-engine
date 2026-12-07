@@ -1,7 +1,7 @@
 //! Hydrate formation, structures I and II (THERMO-DESIGN 9 "Hydrate design", owner's rulings D97, D98, D99; task
 //! M4-4).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Model H1: van der Waals and Platteeuw [VP59] with the parameter set of Munck, Skjold-Jorgensen and Rasmussen,
 //! Chem. Eng. Sci. 43 (1988) 2661 [MSR88], as one set (transcription: `validation/literature/hydrate/HYDRATE-NOTES.md`).

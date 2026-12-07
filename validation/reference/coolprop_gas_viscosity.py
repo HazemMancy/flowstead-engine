@@ -3,7 +3,7 @@
 (MIT; version pinned and checked), on the grid 250 to 500 K by 25 K x 0.1, 0.5, 1, 2, 5, 10, 20, 30 MPa, gas side
 only below Tc (P < 0.95 Psat). The viscosity correlation of each fluid is named per row (CoolProp's BibTeX key).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root: python3 -I validation/reference/coolprop_gas_viscosity.py
 Writes validation/reference/coolprop-8.0.0-gas-viscosity.csv.

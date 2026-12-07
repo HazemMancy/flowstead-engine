@@ -1,6 +1,6 @@
 //! Transport properties: viscosity, thermal conductivity, surface tension.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Design: docs/ARCHITECTURE.md section 4.6, docs/THERMO-DESIGN.md section 12A; rulings D141, scaffold D142.
 //! The method selection and the dispatch (M5-0b, D142); the methods: M5-1 vapour viscosity (D143), M5-2 liquid

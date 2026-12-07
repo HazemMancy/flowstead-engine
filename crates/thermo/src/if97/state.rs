@@ -1,7 +1,7 @@
 //! Pure-water states by IAPWS-IF97 (task M4-6, D125): fixed by (T, p), (p, vapour fraction), (T, vapour fraction),
 //! (p, h) or (p, s). Regions 1, 2 and 4 only; a state in Region 3 or 5 or outside IF97 is refused with the reason.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! The saturation line is Region 4 (Eqs. (30), (31)); the saturated liquid is Region 1 and the saturated vapour
 //! Region 2 at (T_s, p_s), so two-phase states exist from 273.15 K (611.213 Pa) to 623.15 K (16.529 MPa) only;

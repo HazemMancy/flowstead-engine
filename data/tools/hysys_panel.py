@@ -2,7 +2,7 @@
 """Write the fill-in sheet of HYSYS batch 2: requests R7, R8 and R10 in one sheet with no value asked twice
 (DECISIONS D37 item 4, D57, D58).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root, after data/tools/build_components.py:
 

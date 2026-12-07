@@ -1,7 +1,7 @@
 //! Chueh and Prausnitz (1969) Tables 3 and 4 (D65 test 2): the compressed-liquid volume ratio of Eqs. 5 and 6
 //! against the paper's experimental data, as transcribed by the owner from the paper (cited, not stored).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! The ratio, not the absolute volume, is tested (the saturated volume is a separate method). Critical constants:
 //! the paper's are not available to us, so the engine database's (Tc, Vc, acentric factor) are used.

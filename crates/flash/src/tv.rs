@@ -1,6 +1,6 @@
 //! TV and UV flashes, nested version (THERMO-DESIGN 8.7, task M3-10).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! TV: temperature and the overall molar volume are given; the pressure and the phase split are found by Brent in
 //! `ln P` on `ln v(T, P, z) - ln V_spec`, where `v` is the overall molar volume of the nested PT flash. It decreases

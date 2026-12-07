@@ -1,6 +1,6 @@
 //! PH and PS flashes, Stage A (THERMO-DESIGN 8.5, task M3-6).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Pressure and the overall molar enthalpy (or entropy) are given; the temperature and the phase split are found
 //! by a one-dimensional solve in T with a nested PT flash: `r(T) = h(T, P, z) - H_spec`, which increases with T.

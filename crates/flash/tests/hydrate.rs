@@ -1,6 +1,6 @@
 //! Hydrate formation, sI and sII (task M4-4; THERMO-DESIGN 9 "Hydrate design"; D97, D98, D99).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::print_stdout)]
 

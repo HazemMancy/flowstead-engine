@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Physics consistency checks and grades for the component data (DECISIONS D37 items 2 and 3; tasks DQ-2, DQ-3).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Pure functions, standard library only: no network, no CoolProp. data/tools/build_components.py applies them to
 every compound; data/tools/test_dq_checks.py holds, for each check, a fixture that passes and one that fails

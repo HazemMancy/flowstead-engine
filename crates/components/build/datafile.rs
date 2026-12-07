@@ -2,7 +2,7 @@
 // Shared by build.rs and tests/datafile.rs, so the refusal rules are tested on fixtures (STATUS M1-4).
 // Rules: docs/DATA_SOURCES.md; DECISIONS D21 (no paid sources), D25-D27, D31 (owner exceptions).
 //
-// Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+// Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use serde::Deserialize;
 use std::collections::BTreeMap;

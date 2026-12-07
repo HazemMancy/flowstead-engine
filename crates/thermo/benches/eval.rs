@@ -1,6 +1,6 @@
 //! Task M2-6: `eval` and `eval_with_derivs` of the cubic for 5, 12 and 30 components (Peng-Robinson).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Tracked, not gating, until milestone 7 sets limits (ARCHITECTURE section 10). Run:
 //! `cargo bench -p fs-thermo --bench eval`. Numbers are recorded in docs/STATUS.md with the machine they ran on.

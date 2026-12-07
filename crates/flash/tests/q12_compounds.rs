@@ -2,7 +2,7 @@
 //! Each one's PR saturation pressure from the database's Tc, Pc and acentric factor against its paper's own
 //! vapour-pressure equation (owner's transcription; the papers cited, not stored).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 

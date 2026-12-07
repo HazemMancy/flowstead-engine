@@ -1,7 +1,7 @@
 //! Surface tension of a hydrocarbon liquid against its equilibrium vapour: Macleod-Sugden with Weinaug-Katz mixing
 //! (task M5-4, D145).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Source: Weinaug and Katz, Ind. Eng. Chem. 35 (1943) 239-246, Eq. 6 (p. 244), the mixture form; its pure-component
 //! case is Eq. 1 (p. 239, Macleod 1923 as expanded by Sugden 1924). The same form is Pedersen et al. (2024)

@@ -2,7 +2,7 @@
 //! of PARAMS (`id,pair,k0,k1,k2`) whose pair matches. Writes `id,point,model` (empty model where the engine has no
 //! answer). POINTS: `pair,kind,T_K,P_Pa,x_w` (from `make_fit_points.py`). Used by `fit_water_pairs.py`.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use fs_validation::water_pairs::{Point, eos, model};
 use std::fmt::Write as _;

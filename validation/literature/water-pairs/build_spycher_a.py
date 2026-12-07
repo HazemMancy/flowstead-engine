@@ -1,7 +1,7 @@
 """Spycher, Pruess, Ennis-King 2003, Appendix A.1 (GCA 67, 3015-3031, pp. 3028-3030): the rows as read from the page
 images (M4-7, D130; owner's ruling: images only, never the text layer's alignment).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Writes `spycher2003_appendix_a.csv`. With the owner's PDF present (default `D:/flowstead/support/papers/
 spycher2003.pdf`, or argv[1]) it also checks that the numbers read equal, as a multiset, the numbers of the text layer

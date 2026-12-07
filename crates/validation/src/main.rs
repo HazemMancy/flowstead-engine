@@ -1,6 +1,6 @@
 //! `fs-validate`: runs validation/cases and writes validation/REPORT.md.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Usage: `fs-validate [--root DIR] [--check] [--write-hash] [--dump FILE]`. `--dump` writes every output, one
 //! line each, for comparing two builds (D130). Without `--check` the report is written. With

@@ -1,6 +1,6 @@
 //! The wire contract: serde types for the part of Flowstead's contract this build answers (ARCHITECTURE 6).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Written from `reference/flowstead/contracts/Model.cs` and `Results.cs` (the specification),
 //! `shared/openapi.yaml` and the recorded fixtures. camelCase properties, snake_case enum values, nulls omitted on

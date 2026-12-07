@@ -1,6 +1,6 @@
 // Flowstead engine contracts — compound and data tools (D104) and flowsheet tools (D105): compounds from structure,
 // VLE parameter regression, the optimiser and the reaction finder.
-// Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary: no licence is granted (see the repository README).
+// Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 namespace Flowstead.Engine.Contracts;
 

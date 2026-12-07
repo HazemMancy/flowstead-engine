@@ -1,6 +1,6 @@
 //! Cubic equations of state: Peng-Robinson (1976), Peng-Robinson 1978 and Soave-Redlich-Kwong (task M2-1).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! THERMO-DESIGN 1.1 to 1.6: parameters, alpha functions (Soave form; Peng-Robinson 1980 water alpha with its
 //! switch at Tr = 0.85, discontinuity kept), van der Waals one-fluid mixing with k_ij(T) = k0 + k1 T + k2 / T,

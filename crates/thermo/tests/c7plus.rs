@@ -2,7 +2,7 @@
 //! Petroleum Reservoir Fluids, 3rd ed., CRC Press, 2024, section 5.1.2 (Eqs. 5.1 to 5.9, Table 5.3) and the test
 //! fluid of Table 5.4 (`validation/fluids/pedersen-2024-table-5.4.csv`). The book is cited, not stored.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::float_cmp)]
 

@@ -2,7 +2,7 @@
 """Generate the flash case files of milestone 3: V021, V022 (pure saturation), V023, V025 (PT flash, exact) and
 V024 run 1 (the same flash as V023 against HYSYS, with HYSYS's own constants as inputs).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root:  python3 -I validation/reference/m3_flash_cases.py
 

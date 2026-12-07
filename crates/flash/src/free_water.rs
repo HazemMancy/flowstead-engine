@@ -1,7 +1,7 @@
 //! Free-water mode of the PT flash (docs/THERMO-DESIGN.md section 9, "Free-water mode"; owner's rulings F2, D93,
 //! and D99 ruling 1; task M4-2).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! The aqueous phase is pure water, and its fugacity is that of pure liquid water from the same EOS at T, P (the
 //! liquid root of pure water, `x_w = 1`). Water distributes between the vapour and the hydrocarbon liquid by the

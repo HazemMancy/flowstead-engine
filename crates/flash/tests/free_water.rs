@@ -1,6 +1,6 @@
 //! Free-water mode of the PT flash (task M4-2; THERMO-DESIGN 9 "Free-water mode"; D93, D99 ruling 1).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::print_stdout)]
 

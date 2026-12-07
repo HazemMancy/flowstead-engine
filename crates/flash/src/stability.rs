@@ -5,7 +5,7 @@
 //! chapters 9 and 10. Initial estimates: Wilson, G.M., "A modified Redlich-Kwong equation of state, application
 //! to general physical data calculations", AIChE 65th National Meeting, Cleveland, 1969.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use crate::FlashError;
 use fs_numerics::{DenseMatrix, math, trust_region_step};

@@ -1,7 +1,7 @@
 """Build fit_points.csv: every water-pair value (M4-5, D129; Spycher and Schatzberg, D130) as one engine-comparable
 point for the M4-7 fits (D130).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Standard library only. Reads the CSVs in this folder; writes `fit_points.csv` with
     pair,kind,T_K,P_Pa,x_w,value,set,role,flag,ref

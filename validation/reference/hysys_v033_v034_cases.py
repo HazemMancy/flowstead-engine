@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate validation/cases/m2/V033-*.json and V034-*.json from the owner's HYSYS batch-1 readout.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root:  python3 -I validation/reference/hysys_v033_v034_cases.py
 

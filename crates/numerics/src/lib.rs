@@ -1,6 +1,6 @@
 //! Deterministic numerics for Flowstead Engine.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Design: docs/ARCHITECTURE.md section 4.1; cubic equation: docs/THERMO-DESIGN.md section 1.5.
 //! Every transcendental function goes through [`math`] (pure-Rust `libm`), so native and wasm32 builds give the

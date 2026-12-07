@@ -1,6 +1,6 @@
 """M4-14 (D134): refit methanol / water on the water activity coefficient, under the owner's ruling.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Standard library only; the engine evaluates every point (`cargo build --release -p fs-validation --bin
 eval-water-pairs`). Run from the repository root:

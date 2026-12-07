@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validation case V045 (D104): HYSYS's water alpha switch, pure water at 20,000 kPa (R12, R12b, R12c).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Inputs: the owner's HYSYS readouts as received (validation/hysys/2026-11-16-R12-R13/raw/R12-R13-readout.csv, the
 R12-1 rows; validation/hysys/2026-11-18-R12b-R12c/raw/pure_water_R12b.csv and pure_water_R12c.csv), and HYSYS's

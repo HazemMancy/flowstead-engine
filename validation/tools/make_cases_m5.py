@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validation case files for milestone 5, gas viscosity (task M5-1, D143).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 V055: Chung (1988) on seven pure gases against CoolProp 8.0.0 (validation/reference/coolprop-8.0.0-gas-viscosity.csv),
 fed the reference density (D143 Q10). Blocking at the AAD of Chung et al. (1988) Table III for the compound inside

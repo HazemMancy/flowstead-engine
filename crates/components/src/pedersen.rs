@@ -1,6 +1,6 @@
 //! Pedersen C7+ property correlations (D69; an option, not a default).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Source: Pedersen, K.S., Christensen, P.L., Shaikh, J.A., Phase Behavior of Petroleum Reservoir Fluids, 3rd ed.,
 //! CRC Press, 2024, section 5.1.2, p. 128 to 129 (owner's screenshots of 2026-11-15; the book is cited, never

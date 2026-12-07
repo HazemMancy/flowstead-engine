@@ -1,7 +1,7 @@
 """D130: the water k_ij shipped in crates/thermo/src/kij.rs are exactly the adopted results of
 validation/literature/water-pairs/fit_water_pairs.py (fit_results.json), and nothing that failed is shipped.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 """
 
 import json

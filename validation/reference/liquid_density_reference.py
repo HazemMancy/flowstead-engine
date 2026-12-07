@@ -2,7 +2,7 @@
 """Tasks M2-4 / D51: reference liquid densities for the COSTALD, Rackett and volume-shift tests of
 crates/thermo/tests/density.rs.
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Run from the repository root:  python3 -I validation/reference/liquid_density_reference.py
 

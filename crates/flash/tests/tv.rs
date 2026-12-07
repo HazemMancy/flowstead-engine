@@ -1,7 +1,7 @@
 //! TV and UV flashes (task M3-10, THERMO-DESIGN 8.7): the round trips PT -> TV -> PT and PT -> UV -> PT of
 //! VALIDATION V041.
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
 

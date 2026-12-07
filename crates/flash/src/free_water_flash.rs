@@ -1,7 +1,7 @@
 //! Free-water mode of the vapour-fraction flashes, and the lever rule at a jump shared with the PH and PS flashes
 //! (task M4-10; owner's rulings D108 item 1 and D114).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Every flash here is an outer loop on the free-water PT flash ([`crate::flash_pt_water`] in free-water mode), in
 //! T at fixed P or in ln P at fixed T. Where pure liquid water cannot exist at (T, P) the free-water flash gives no

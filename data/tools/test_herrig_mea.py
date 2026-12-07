@@ -1,6 +1,6 @@
 """MEA's ideal-gas Cp from Herrig (2018): the c0 misprint of Table D.1 (owner's ruling, D88).
 
-Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 """
 import os
 import sys

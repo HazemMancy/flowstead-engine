@@ -1,6 +1,6 @@
 //! `waterHandling` in the flowsheet contract (owner's rulings on D103, recorded as D105); every flash, D114).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! null or "rigorous": the rigorous flash. "free_water": every flash of feed streams and valve outlets in free-water mode; the
 //! aqueous phase's composition gives water alone and its dissolved gas is the reason `freeWater`, never 0. Its

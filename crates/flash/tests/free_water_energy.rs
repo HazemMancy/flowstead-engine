@@ -1,6 +1,6 @@
 //! Free-water mode of the PH, PS and vapour-fraction flashes (task M4-10; D108 item 1, D114).
 //!
-//! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
+//! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 #![allow(
     clippy::unwrap_used,
