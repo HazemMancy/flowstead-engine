@@ -2,9 +2,6 @@
 
 Process-simulation engine for Flowstead, written from scratch in Rust from published science.
 
-Proprietary. Copyright (c) 2026 Hazem ElMancy. All rights reserved. No licence is granted to use, copy, modify or
-distribute this software.
-
 ## Where to start
 
 0. `docs/SESSION_START.md`: the prompt that starts a new session.
