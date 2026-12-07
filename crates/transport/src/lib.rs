@@ -28,22 +28,21 @@ pub enum LiquidViscosity {
     Lbc,
 }
 
-/// Why a hydrocarbon phase has no thermal conductivity unless a method is chosen (D146, M5-3a): the default method is
-/// decided in task M5-3b.
-pub const CONDUCTIVITY_PENDING: &str = "default method pending M5-3b (D146)";
+/// Why a hydrocarbon liquid has no thermal conductivity unless a method is chosen (D148 Q-D2): its default, Rice-Teja
+/// with a reference library, waits until that library is built, verified and passes its limits (task M5-3b stage 2).
+pub const CONDUCTIVITY_PENDING: &str = "liquid default method pending the Rice-Teja library (D148)";
 
-/// Vapour thermal conductivity method (D146, M5-3a): no default yet ([`CONDUCTIVITY_PENDING`]); Chung 1988 and
-/// Pedersen corresponding states (methane's lightest BWR root) are chosen explicitly.
+/// Vapour thermal conductivity method: Chung 1988 fed the engine's phase density is the default (D148 Q-D1);
+/// Pedersen corresponding states (methane's lightest BWR root, D146) is chosen explicitly.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Conductivity {
     #[default]
-    Pending,
     Chung,
     PedersenCs,
 }
 
-/// Hydrocarbon-liquid thermal conductivity method (D146 C13, M5-3a): no default yet ([`CONDUCTIVITY_PENDING`]); Chung
-/// 1988 and Pedersen corresponding states (methane's densest BWR root) are chosen explicitly.
+/// Hydrocarbon-liquid thermal conductivity method (D146 C13): no default yet ([`CONDUCTIVITY_PENDING`], D148 Q-D2);
+/// Chung 1988 and Pedersen corresponding states (methane's densest BWR root) are chosen explicitly.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LiquidConductivity {
     #[default]
@@ -218,8 +217,8 @@ pub fn viscosity(cfg: &TransportConfig, kind: PhaseKind, state: &PhaseState) -> 
 
 /// Thermal conductivity, W/(m K), of one vapour or hydrocarbon-liquid phase by the selected method (task M5-3,
 /// D146): Chung 1988 (fed the reported phase density, D146 Q6) or Pedersen corresponding states (methane's lightest
-/// BWR root for a vapour, its densest for a liquid; D146 step 2b Q3). No default yet (M5-3a): unchosen, it is
-/// [`TransportError::Pending`]. Water and aqueous phases use IAPWS 2011 (12A.6; D146), not this function.
+/// BWR root for a vapour, its densest for a liquid; D146 step 2b Q3). The vapour default is Chung (D148 Q-D1); the
+/// liquid has none yet: unchosen, it is [`TransportError::Pending`] (D148 Q-D2). Water and aqueous phases use IAPWS 2011 (12A.6; D146), not this function.
 pub fn thermal_conductivity(
     cfg: &TransportConfig,
     kind: PhaseKind,
@@ -228,7 +227,6 @@ pub fn thermal_conductivity(
     use liquid_viscosity::methane::Root;
     match kind {
         PhaseKind::Vapour => match cfg.thermal_conductivity {
-            Conductivity::Pending => Err(TransportError::Pending(CONDUCTIVITY_PENDING)),
             Conductivity::Chung => thermal_conductivity::chung_phase(state),
             Conductivity::PedersenCs => thermal_conductivity::pedersen_phase(state, Root::Lightest),
         },
@@ -328,7 +326,7 @@ mod tests {
         let c = TransportConfig::default();
         assert_eq!(c.vapour_viscosity, VapourViscosity::Chung);
         assert_eq!(c.liquid_viscosity, LiquidViscosity::PedersenCs);
-        assert_eq!(c.thermal_conductivity, Conductivity::Pending);
+        assert_eq!(c.thermal_conductivity, Conductivity::Chung);
         assert_eq!(c.liquid_thermal_conductivity, LiquidConductivity::Pending);
         assert_eq!(c.surface_tension, SurfaceTension::MacleodSugden);
     }
@@ -381,13 +379,15 @@ mod tests {
             let v = viscosity(&c, PhaseKind::Liquid, &st).unwrap().value;
             assert!(v > 0.0 && v.is_finite());
         }
-        // M5-3a (D146): no default; unchosen, both phases are pending.
+        // D148: the vapour default is Chung (refused here, below); the liquid has no default, so it is pending.
         let c = TransportConfig::default();
-        for k in [PhaseKind::Vapour, PhaseKind::Liquid] {
-            let e = thermal_conductivity(&c, k, &st).unwrap_err();
-            assert_eq!(e, TransportError::Pending(CONDUCTIVITY_PENDING));
-            assert_eq!(e.text(), "default method pending M5-3b (D146)");
-        }
+        let e = thermal_conductivity(&c, PhaseKind::Liquid, &st).unwrap_err();
+        assert_eq!(e, TransportError::Pending(CONDUCTIVITY_PENDING));
+        assert_eq!(e.text(), "liquid default method pending the Rice-Teja library (D148)");
+        assert_eq!(
+            thermal_conductivity(&c, PhaseKind::Vapour, &st).unwrap_err().text(),
+            "thermal conductivity (Chung): methane has no ideal-gas heat capacity"
+        );
         // Chosen: methane has no ideal-gas heat capacity in this test component, so each is refused, named.
         let c = TransportConfig {
             thermal_conductivity: Conductivity::Chung,

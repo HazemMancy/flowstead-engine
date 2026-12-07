@@ -780,7 +780,8 @@ fn transport_config(sel: Option<&contract::TransportSelection>) -> Result<fs_tra
             ));
         }
     }
-    // M5-3a (D146): no hydrocarbon default; unchosen it stays pending (notImplemented).
+    // D148: Chung is the vapour default (Q-D1); the hydrocarbon liquid has none, so unchosen it stays pending
+    // (notImplemented, Q-D2).
     match s.thermal_conductivity.as_deref() {
         None => cfg.thermal_conductivity = Conductivity::default(),
         Some("chung") => cfg.thermal_conductivity = Conductivity::Chung,
@@ -884,7 +885,7 @@ pub(crate) fn transport_reasons(
                 }
             }
             // M5-3 (D146): the chosen method on the vapour and the hydrocarbon liquids, W/(m K); warnings as the
-            // viscosity's. Unchosen: notImplemented, "default method pending M5-3b (D146)" (M5-3a).
+            // viscosity's. Vapour default Chung (D148); an unchosen liquid is notImplemented, named (D148 Q-D2).
             // Without a state (the Steam Tables package) it is filled from its own IF97 phase (steam.rs, D146).
             if let Some(st) = state {
                 match fs_transport::thermal_conductivity(cfg, kind, st) {

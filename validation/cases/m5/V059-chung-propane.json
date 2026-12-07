@@ -496,45 +496,45 @@
       "path": "aad_in",
       "expected": 0.0,
       "tol": {
-        "abs": 4.3
+        "abs": 5.6772
       },
       "tier": "accuracy",
-      "blocking": false,
-      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
-      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.3 % AAD for propane; D146 Q7 (owner's ruling 2026-12-07; rule fixed in this file before any result): blocking on the points inside Table V's T and P range whose CoolProp critical-enhancement part is below 1 % of its total (Table V's data are all outside the critical region; Chung models no enhancement); methane, whose CoolProp model does not separate the term, on every in-range point; a saturated-liquid point at or below 1 bar counts as 1 bar; report-only in M5-3a (D146): Chung and Pedersen CS are options, no hydrocarbon default yet; the blocking limits are set in M5-3b"
+      "blocking": true,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V and the reference's stated uncertainty",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: D148 Q-L1 RSS limit sqrt(4.3^2 + mean u_i^2 13.7407 over 27 points by region (D148 Q-L2 (a))) = 5.6772 %: AAD 4.3 % with Marsh et al. 2002 p. 932: 3 %, 5 % near critical and dilute gas; D146 Q7 (owner's ruling 2026-12-07; rule fixed in this file before any result): blocking on the points inside Table V's T and P range whose CoolProp critical-enhancement part is below 1 % of its total (Table V's data are all outside the critical region; Chung models no enhancement); methane, whose CoolProp model does not separate the term, on every in-range point; a saturated-liquid point at or below 1 bar counts as 1 bar; blocking (D148 Q-D1, Q-L3): Chung is the vapour default"
     },
     {
       "path": "aad_in_all",
       "expected": 0.0,
       "tol": {
-        "abs": 4.3
+        "abs": 5.581
       },
       "tier": "accuracy",
       "blocking": false,
-      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
-      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.3 % AAD for propane; report-only, every in-range point including the critical region"
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V and the reference's stated uncertainty",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: D148 Q-L1 RSS limit sqrt(4.3^2 + mean u_i^2 12.6571 over 35 points by region (D148 Q-L2 (a))) = 5.581 %: AAD 4.3 % with Marsh et al. 2002 p. 932: 3 %, 5 % near critical and dilute gas; report-only, every in-range point including the critical region"
     },
     {
       "path": "aad_out",
       "expected": 0.0,
       "tol": {
-        "abs": 4.3
+        "abs": 5.4305
       },
       "tier": "accuracy",
       "blocking": false,
-      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
-      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.3 % AAD for propane; report-only outside its range"
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V and the reference's stated uncertainty",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: D148 Q-L1 RSS limit sqrt(4.3^2 + mean u_i^2 11.0000 over 24 points by region (D148 Q-L2 (a))) = 5.4305 %: AAD 4.3 % with Marsh et al. 2002 p. 932: 3 %, 5 % near critical and dilute gas; report-only outside its range"
     },
     {
       "path": "aad_engine_density",
       "expected": 0.0,
       "tol": {
-        "abs": 4.3
+        "abs": 5.5202
       },
       "tier": "accuracy",
-      "blocking": false,
-      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
-      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.3 % AAD for propane; report-only: Chung fed the engine's density (Peng-Robinson vapour, COSTALD liquid)"
+      "blocking": true,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V and the reference's stated uncertainty",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: D148 Q-L1 RSS limit sqrt(4.3^2 + mean u_i^2 11.9831 over 59 points by region (D148 Q-L2 (a))) = 5.5202 %: AAD 4.3 % with Marsh et al. 2002 p. 932: 3 %, 5 % near critical and dilute gas; Chung fed the engine's density (Peng-Robinson vapour, COSTALD liquid), every point; blocking (D148 Q-D1, Q-L3): Chung is the vapour default"
     }
   ]
 }

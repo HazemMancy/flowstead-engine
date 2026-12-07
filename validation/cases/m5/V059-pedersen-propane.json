@@ -497,12 +497,12 @@
       "path": "aad_in",
       "expected": 0.0,
       "tol": {
-        "abs": 8.7
+        "abs": 9.3634
       },
       "tier": "accuracy",
-      "blocking": false,
+      "blocking": true,
       "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); Pedersen and Fredenslund (1987) p. 185: AAD 8.7 %, BIAS 0.5 % on the oil fractions of Baltatu (1984)",
-      "tolReason": "Pedersen and Fredenslund (1987) p. 185: AAD 8.7 %, BIAS 0.5 % on the oil fractions of Baltatu (1984); D146 C12b (coordinator under the owner's delegation of 2026-12-07; rule fixed in this file before any result): every point of the fluid, no range or critical filter (Pedersen and Fredenslund state no range); 8.7 % is pooled over oil fractions (Pedersen and Fredenslund 1987 p. 185, Sec. 5); no source states a pure-fluid AAD, so it is shown for scale only (D146 step 2b); report-only in M5-3a (D146): Chung and Pedersen CS are options, no hydrocarbon default yet; the blocking limits are set in M5-3b; the vapour is evaluated on methane's lightest BWR root (D146 step 2b Q3)"
+      "tolReason": "Pedersen and Fredenslund (1987) p. 185: AAD 8.7 %, BIAS 0.5 % on the oil fractions of Baltatu (1984); D148 Q-L1 RSS limit sqrt(8.7^2 + mean u_i^2 11.9831 over 59 points by region (D148 Q-L2 (a))) = 9.3634 %: AAD 8.7 % with Marsh et al. 2002 p. 932: 3 %, 5 % near critical and dilute gas; D146 C12b (coordinator under the owner's delegation of 2026-12-07; rule fixed in this file before any result): every point of the fluid, no range or critical filter (Pedersen and Fredenslund state no range); 8.7 % is pooled over oil fractions (Pedersen and Fredenslund 1987 p. 185, Sec. 5); no source states a pure-fluid AAD; D148 Q-L1 takes it as the published AAD term of the RSS limit; blocking (D148 Q-L3): an option the engine offers, guarded where it meets its limit; the vapour is evaluated on methane's lightest BWR root (D146 step 2b Q3)"
     }
   ]
 }

@@ -90,6 +90,10 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("transport.conductivity_jump", crate::conductivity::jump),
     ("transport.water_conductivity", crate::conductivity::water),
     ("transport.conductivity_mixture", crate::conductivity::mixture),
+    (
+        "transport.conductivity_mixture_printed",
+        crate::conductivity::mixture_printed,
+    ),
     ("transport.vapour_liquid_jump", crate::gas_viscosity::vapour_liquid_jump),
     (
         "transport.surface_tension_flash",

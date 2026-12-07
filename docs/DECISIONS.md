@@ -5244,3 +5244,130 @@ code still cannot be read, copied or translated, because it could not be relicen
 simulator databanks as data sources) and the copyright rule for papers are unchanged.
 **Check.** `git grep "All rights reserved. Proprietary"` finds nothing; `tools/check-local.sh` passes; the
 determinism hash is unchanged (cd3e695b25cf05f8): only comments, docs and package metadata changed.
+
+## D148. M5-3b stage 1: Chung is the vapour thermal-conductivity default; the hydrocarbon liquid stays pending the Rice-Teja library; NBSIR 85-3024 mixture cases; V059 limits by root-sum-square (task M5-3b; rulings by the coordinator under the owner's orders of 2026-12-07; built by [Opus])
+
+**Owner's orders** (2026-12-07, as quoted by the coordinator): "Errors are not acceptable" and "Do what is best for
+the sake of perfect engine".
+
+**Q-D1 (a), vapour default: Chung 1988, fed the engine's phase density.** `Conductivity::default()` is `Chung`;
+Pedersen CS stays an explicit option ("pedersenCs"). This replaces the owner's ruling (B) of D146, quoted: vapour default
+"Pedersen CS (Recommended)". (B) was set aside pending this evidence under "Do what is best for the sake of perfect
+engine". The evidence, AAD %:
+- V059 against CoolProp 8.0.0, Chung gases at the reference density: methane 3.18, ethane 2.47, propane 3.02,
+  n-butane 1.12, nitrogen 3.49, CO2 0.97. At the engine's PR density: 3.15, 3.11, 3.56, 2.09, 2.98, 4.69.
+  Pedersen CS gases pass their RSS limits but run higher.
+- NBSIR 85-3024 methane + ethane (counted points, below): Chung 2.05 / 1.85 / 2.94; CS 2.17 / 2.36 / 4.17.
+- RF85 at zero density: Chung 1.86 / 0.59 / 0.49; CS 6.36 / 4.64 / 5.22. CF79 (CO2 + methane): Chung 11.31,
+  CS 1.34. The cause is [C88]'s mixing rules with kij = 1 (D146).
+
+**Q-D2: no interim liquid default.** An unchosen hydrocarbon liquid is `notImplemented`, "liquid default method pending
+the Rice-Teja library (D148)", until that library is built, verified and passes its RSS limits (stage 2). Chung and
+Pedersen CS stay explicit options with their documented errors. Rice-Teja with the propane / n-dodecane pair (D146 R1)
+is not adopted.
+
+**Q-L1 (c): V059 limits by root-sum-square.** Limit = sqrt(method's published AAD^2 + reference correlation's stated
+uncertainty^2). The published AAD is [C88] Table V's per fluid for Chung; for Pedersen CS it is [PF87]'s pooled 8.7 %
+(p. 185). Note: this combines a published AAD with an expanded uncertainty (k = 2 where the paper states it). Every
+method and fluid is reported pass or fail, and no number was changed to make it pass. The stated uncertainties, each
+read on the page image:
+
+| fluid | reference, page | stated uncertainty |
+|---|---|---|
+| methane | Friend et al. 1989, p. 626 | about 2 %; 5 % near critical and saturation |
+| ethane | Friend et al. 1991, p. 333 | gas 200 K to Tc 3 %; compressed liquid 2 %; supercritical 4 % below 2 mol/L, 2 % above; 307 to 360 K at 5 to 8.5 mol/L 5 % |
+| propane | Marsh et al. 2002, p. 932 | 3 %; 5 % near critical and dilute gas |
+| n-butane | Perkins et al. 2002, p. 1263 | 3 %; 5 % near critical and dilute gas |
+| nitrogen | Lemmon and Jacobsen 2004, p. 62 | dilute gas 2 %; vapour above 150 K 2 %; below Tc 3 %; critical region 5 % |
+| CO2 | Huber et al. 2016, p. 013102-14, Fig. 19 | 2 % at 300 to 500 K, 0.1 to 30 MPa |
+| n-hexane | Assael et al. 2013, p. 013106-1 | < 6 % |
+| n-heptane | Assael et al. 2013, p. 023101-1 | < 4 % |
+| n-decane | Huber and Perkins 2005, p. 53 | 3 % saturated and dense liquid; 5 % vapour |
+| toluene | Assael et al. 2012, p. 023101-1 | < 3 % liquid |
+
+**Q-L2 (a):** where the paper states u by region (ethane, propane, n-butane), each point takes its own region's u, and the
+limit is sqrt(AAD^2 + mean(u_i^2)) over the points that the check averages. The region maps, with their pages, are
+written in `validation/tools/make_cases_m5.py` (`u_point`). The blocking set (inside [C88] Table V's range, with
+crit < 1 %) is written in each case before any result is read.
+
+**Q-L3 (a) with two additions: which checks block.**
+- Blocking:
+  - Chung `aad_in` on the 6 gases.
+  - Chung `aad_engine_density` on the 6 gases, because that is what users get from the default.
+  - Pedersen CS `aad_in` on the 6 gases, to guard an option the engine offers where it meets its limit.
+- Report-only, each with its RSS limit and pass/fail shown: the Chung and CS liquids. These are documented limits of
+  methods that are not the default; they are not known-failure entries.
+
+Limits (%) and results, AAD at the reference density unless marked:
+
+| fluid | Chung limit, aad_in | Chung aad_in | Chung, engine density | CS limit | CS aad_in |
+|---|---|---|---|---|---|
+| methane | 3.52 | 3.18 pass | 3.15 pass | 8.93 | 1.99 pass |
+| ethane | 5.51 | 2.47 pass | 3.11 pass (limit 5.38) | 9.32 | 3.39 pass |
+| propane | 5.68 | 3.02 pass | 3.56 pass (limit 5.52) | 9.36 | 3.53 pass |
+| n-butane | 5.73 | 1.12 pass | 2.09 pass (limit 5.47) | 9.42 | 4.53 pass |
+| nitrogen | 7.57 | 3.49 pass | 2.98 pass | 8.93 | 6.43 pass |
+| CO2 | 5.84 | 0.97 pass | 4.69 pass | 8.93 | 5.48 pass |
+| n-hexane | 7.76 | 2.97 pass | 10.02 fail | 10.57 | 12.15 fail |
+| n-heptane | 5.55 | 15.11 fail | 9.53 fail | 9.58 | 10.93 fail |
+| n-decane | 5.15 | 10.90 fail | 7.65 fail | 9.20 | 13.83 fail |
+| toluene | 9.09 | 10.81 fail | 7.23 pass | 9.20 | 12.09 fail |
+
+For the liquids, the engine-density column is the one that counts for a default: Chung fails hexane, heptane and
+decane there, so the liquid stays pending (Q-D2).
+
+**NBSIR 85-3024 cases (V059, report-only; target `transport.conductivity_mixture_printed`).** These are Roder and Friend,
+methane + ethane at 70/30, 50/50 and 35/65. There are 111 rows (39, 36, 36), each cited by table, report page and run.
+The selection rule and the CR < 1 % rule were written in `docs/M5-3B-HANDOFF.md` before any data value was read.
+- Both methods take the printed density. The Pedersen CS methane root is the densest one when the density is above
+  RHOC.
+- CR uses the report's own constants. CR3565 C(4) = -0.1753457E-03 was confirmed on a zoomed image.
+- 106 of the 111 printed densities are within 1 % of CoolProp HEOS. The 5 outliers are near critical.
+- The 35/65 composition is each source's own: the RF85 paper gives 0.34528 and the report 0.34588.
+
+| mixture | n (counted) | Chung all / counted (gas, dense) | Pedersen CS all / counted (gas, dense) |
+|---|---|---|---|
+| 70/30 | 39 (20) | 3.88 / 2.05 (2.18, 2.03) | 5.23 / 2.17 (4.41, 1.77) |
+| 50/50 | 36 (18) | 4.97 / 1.85 (1.62, 1.88) | 5.37 / 2.36 (3.65, 2.20) |
+| 35/65 | 36 (13) | 5.81 / 2.94 (none, 2.94) | 6.41 / 4.17 (none, 4.17) |
+
+**Set 1 rulings (for stage 2).**
+- Q-RT1 (a): Rice-Teja with a reference library. The two nearest same-family references bracket omega; testing is
+  leave-one-out. Each library member is verified to half a unit against its paper's tables, or against CoolProp where
+  the paper prints none.
+- Q-RT2: matching is at the same Tr and Pr, with the saturated-liquid floor.
+- Q-P1: propane's critical enhancement uses the Marsh et al. 2002 Table 5 empirical form.
+- Q-P2: propane's constants are taken as printed (369.82 K, 5.000 mol/L). Marsh prints no check values, so propane
+  is verified against CoolProp at CoolProp's constants.
+
+**Set 3 rulings (for stage 2, all (a)).**
+- **Rule R-L** (written before any library result): each liquid's family comes from the database `family` field. Its
+  pair is the library member with the nearest omega below and the one with the nearest omega above, in that family.
+  Testing is leave-one-out. This follows the paper's references "similar to the fluid of interest" (pp. 417-418).
+  - Library:
+    - paraffin: methane, ethane, propane, n-butane, n-hexane, n-heptane, n-octane, n-nonane, n-decane, n-dodecane;
+    - aromatic: benzene, toluene, ethylbenzene, o-, m- and p-xylene.
+  - Pairs:
+    - n-hexane: n-butane / n-heptane;
+    - n-heptane: n-hexane / n-octane;
+    - n-decane: n-nonane / n-dodecane;
+    - toluene: benzene / ethylbenzene;
+    - NBSIR mixtures: methane / ethane.
+  - Disclosure: CoolProp scoping (scoping only, not data) had favoured benzene / p-xylene for toluene (1.63 % against
+    3.18 %). The rule is applied mechanically all the same, as the coordinator ruled.
+- **(i)** An omega outside the family library is outOfRange, with no extrapolation and no silent fallback. The error
+  text names Chung and Pedersen CS as explicit alternatives.
+- **(ii)** Mixtures use the paper's own choice: the key components (the two largest mole fractions) are the references.
+  A component that is not a library member is represented by its family pair (eq 6). If any component cannot be
+  represented, the mixture is outOfRange. Mixing uses eqs 7-12 with psi = 1. NBSIR under Rice-Teja is report-only, since
+  it is gas-phase.
+- **(iii)** A pseudo-component's family comes from M5A's PNA characterisation. Until that exists, its family is "other",
+  which gives outOfRange. Heavier paraffin references (C13+) go on the M5 deferred list.
+- **(iv)** Each reference uses the EOS its conductivity correlation was fitted with. Propane uses Lemmon 2009 (R3).
+  For n-butane, use the EOS that Perkins 2002 names on the page: Buecker-Wagner only if that page names it.
+- **Papers:** in `D:\flowstead\support\papers\M5\` (outside the repository), supplied by the owner and the
+  coordinator: Assael 2012 (benzene), Thol 2012 (benzene EOS), Zhou 2012, Mylona 2014, Span-Wagner 2003 Part II,
+  Lemmon-Span 2006, Buecker-Wagner 2006.
+
+**Check.** `tools/check-local.sh` passes. Hash b2a8a70010b5de1c (was cd3e695b25cf05f8), moved by the 3 new cases only; no
+existing output moved. The vapour default was `Pending`, which no case reads.

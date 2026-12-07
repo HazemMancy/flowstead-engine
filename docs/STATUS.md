@@ -475,6 +475,20 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-12-07): M5-3b stage 1** (D148), branch `claude/m5-3b-conductivity-defaults-d29de3`. Hash
+  b2a8a70010b5de1c (was cd3e695b25cf05f8): it moved by the 3 new cases only; no existing output moved.
+  - Chung is the vapour conductivity default (`Conductivity::default()`). A hydrocarbon liquid is `notImplemented`
+    unless chosen: "liquid default method pending the Rice-Teja library (D148)".
+  - V059 limits are by RSS, sqrt(AAD^2 + u^2), with a per-point u by region for ethane, propane and n-butane.
+  - Blocking checks: Chung `aad_in` and `aad_engine_density`, and CS `aad_in`, on the 6 gases; all pass. The liquids
+    are report-only.
+  - The NBSIR 85-3024 methane + ethane cases are 111 rows in `V059-mixture-nbsir-*` (target
+    `transport.conductivity_mixture_printed`), report-only.
+  - Next: M5-3b stage 2, the Rice-Teja library (D148 set 1 and set 3 rulings, rule R-L), in this session.
+    - Papers are in `D:\flowstead\support\papers\M5\`.
+    - Span-Wagner exponents come from Part I.
+    - n-butane uses the EOS that Perkins 2002 names on the page.
+    - Isobutane is reference only.
 - **Done (2026-12-07): Apache-2.0 licence** (D147), branch `claude/apache-2-licence`, by the M5 coordinator. `LICENSE`, `NOTICE`, README, `Cargo.toml` and 130 file headers; the repository made public. Hash unchanged (cd3e695b25cf05f8). The critical-constants audit, planned as D147, takes the next free number.
 - **Done (2026-12-07): M5-3a** (D146), branch `claude/m5-3-thermal-conductivity-96283d`. Hash cd3e695b25cf05f8 (was 353d4ec3fc7bd2ab; new cases only, no existing output moved).
   - `crates/transport/src/thermal_conductivity.rs` (Chung, Pedersen CS, `methane_cp0`), `water_iapws.rs` (Huber 2012),
@@ -756,13 +770,13 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | M5-1 | [Opus] | **Done 2026-11-25 (D143; PRs #69, #72 shared changes; method PR below; hash 300cb0882449800b, new cases only).** Gas viscosity: Chung 1988 (default, kappa from its Table I), Lee-Gonzalez-Eakin Eqs. 6 to 9 (option); warnings to solver messages; V055, V056, V061 (gas part). Polar compounds refused until dipole moments are entered (data task after M5) |
 | M5-2 | [Opus] | **Done 2026-11-25 (D144).** Liquid viscosity: Pedersen corresponding states (PF87 as PCS24 reprints it, default) and Lohrenz-Bray-Clark (option), wired in `fs_transport::viscosity` and reported per liquid phase by the API; cases V057, V058 (new cases only). LBC on characterised fluids and below-saturation points wait for M5A |
 | M5-3a | [Opus] | **Done 2026-12-07 (D146; hash cd3e695b25cf05f8, new cases only).** Thermal conductivity: water and aqueous by IAPWS 2011 (Huber et al. 2012, industrial form, default); Chung 1988 and Pedersen CS (methane lightest BWR root for vapour, Setzmann-Wagner cp0 below 200 K) as explicit choices; no hydrocarbon default yet (`notImplemented`, "default method pending M5-3b (D146)"). V053 exact, pass 88/88; V059 report-only; V061 conductivity identities blocking |
-| M5-3b | [Opus] | Hydrocarbon conductivity defaults: Rice-Teja two-reference CS (owner ruling A; coordinator R1 to R7), NBSIR 85-3024 mixture cases, the R8 limits (reference-correlation uncertainties), then the vapour and liquid defaults (owner ruling B set aside until then). A fresh session; start from `docs/M5-3B-HANDOFF.md` |
+| M5-3b | [Opus] | **Stage 1 done 2026-12-07 (D148; hash b2a8a70010b5de1c, new cases only).** Chung is the vapour default (replaces ruling B); the hydrocarbon liquid is pending; NBSIR 85-3024 cases are report-only; the V059 RSS limits block Chung and CS on the 6 gases. **Stage 2 open:** the Rice-Teja reference library (rule R-L, leave-one-out), then the liquid default |
 | M5-4 | [Opus] | **Done 2026-11-25 (D145; PRs #70, #73, #75, #78).** Surface tension: Macleod-Sugden / Weinaug-Katz (parachors `data/transport/parachor.toml`), against the lighter coexisting non-aqueous phase; water by IAPWS R1-76(2014); water viscosity by IAPWS R12-08 (mu2 = 1, IF97 density); reason codes `notApplicable`, `outOfRange`. V052, V054 exact, pass; V060 (a) to (c) report-only (Stegemeier 1962 supplied). Deferred items in the M5 list |
 
 ### Milestone 5 deferred and open items
 
-- M5-3a (D146): hydrocarbon conductivity defaults, Rice-Teja, NBSIR 85-3024 cases and the V059 blocking limits go to
-  M5-3b. n-heptane Vc (database 445.5 against Ambrose-Tsonopoulos 428.2 cm3/mol) to D147. Polar beta in Chung Eq. 9
+- M5-3b (D148): the liquid conductivity default waits for the Rice-Teja library (stage 2). Heavier paraffin references
+  (C13+) are needed for pseudo-components (D148 (iii)). n-heptane Vc (database 445.5 against Ambrose-Tsonopoulos 428.2 cm3/mol) to D147. Polar beta in Chung Eq. 9
   with the dipole data task. No near-critical warning on Chung conductivity. The Pedersen CS critical enhancement
   (D146 C11; HMH75 165 to 190 K up to 33.7 %). The engine-wide NASA9 cp_ig extrapolation below 200 K (methane has the
   Setzmann-Wagner cp0 in CS only). Chung on CO2 + methane (CF79) 11.3 % from [C88]'s mixing rules with kij = 1. Water

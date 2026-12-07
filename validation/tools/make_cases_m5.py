@@ -21,6 +21,7 @@ Run from the repository root: python3 -I validation/tools/make_cases_m5.py
 """
 import csv
 import json
+import math
 import os
 import random
 
@@ -288,10 +289,77 @@ COND = {
     "n-decane": ("n-decane", "liquid", (253, 433), (1, 1), 4.19),
     "toluene": ("toluene", "liquid", (193, 373), (1, 1), 8.58),
 }
-# M5-3a (D146, the coordinator under the owner's order of 2026-12-07): no hydrocarbon default yet, so the Chung and
-# Pedersen comparisons are report-only; M5-3b sets the blocking gas and liquid limits.
-M53A_REPORT = ("report-only in M5-3a (D146): Chung and Pedersen CS are options, no hydrocarbon default yet; the "
-               "blocking limits are set in M5-3b")
+# D148 Q-L1 (c): limit = sqrt(published AAD^2 + the reference correlation's stated uncertainty^2), each term read on
+# the page image; a published AAD combined with an expanded uncertainty (k = 2 where stated). Q-D1 (a): Chung is the
+# vapour default, so its gas aad_in is blocking (Q-L3); everything else is report-only with its limit and pass/fail
+# shown (Q-D2: no liquid default; Pedersen CS an option).
+U_STATED = {
+    "methane": (2.0, "Friend et al. 1989 p. 626: about 2 %, 5 % near critical and saturation"),
+    "ethane": (None, "Friend et al. 1991 p. 333: gas 200 K to Tc 3 %, compressed liquid 2 %, supercritical 4 % "
+                         "below 2 mol/L and 2 % above, 307 to 360 K at 5 to 8.5 mol/L 5 %"),
+    "propane": (None, "Marsh et al. 2002 p. 932: 3 %, 5 % near critical and dilute gas"),
+    "n-butane": (None, "Perkins et al. 2002 p. 1263: 3 %, 5 % near critical and dilute gas"),
+    "nitrogen": (2.0, "Lemmon and Jacobsen 2004 p. 62: dilute gas 2 %, vapour above 150 K 2 %, below Tc 3 %, "
+                             "critical region 5 %"),
+    "carbon-dioxide": (2.0, "Huber et al. 2016 p. 013102-14 Fig. 19: 2 % at 300 to 500 K, 0.1 to 30 MPa"),
+    "n-hexane": (6.0, "Assael et al. 2013 p. 013106-1: < 6 %"),
+    "n-heptane": (4.0, "Assael et al. 2013 p. 023101-1: < 4 %"),
+    "n-decane": (3.0, "Huber and Perkins 2005 p. 53: 3 % saturated and dense liquid"),
+    "toluene": (3.0, "Assael et al. 2012 p. 023101-1: < 3 % liquid"),
+}
+# D148 Q-L2 (a): where the paper states u by region (None above), each point takes its own region's u and the limit is
+# sqrt(AAD^2 + mean(u_i^2)) over the points the check averages. Region maps, as read on the pages cited above:
+#   ethane (Friend et al. 1991 p. 333; Tc 305.322 K): below Tc, compressed liquid (above 7 mol/L) 2 %, gas 3 %; above
+#     Tc, 307 to 360 K at 5 to 8.5 mol/L 5 %, 305 to 307 K at 5 to 8.5 mol/L 10 %, else 4 % below 2 mol/L and 2 % above;
+#   propane (Marsh et al. 2002 p. 932) and n-butane (Perkins et al. 2002 p. 1263): dilute gas (0.1 MPa or less) 5 %,
+#     else 3 % (their near-critical points are outside the blocking sets, crit < 1 %).
+ETHANE_TC = 305.322
+
+
+def u_point(key, t, p, rho):
+    r = rho / 1e3
+    if key == "ethane":
+        if t < ETHANE_TC:
+            return 2.0 if r > 7.0 else 3.0
+        if 307.0 <= t <= 360.0 and 5.0 <= r <= 8.5:
+            return 5.0
+        if 305.0 <= t <= 307.0 and 5.0 <= r <= 8.5:
+            return 10.0
+        return 4.0 if r < 2.0 else 2.0
+    return 5.0 if p <= 1.0e5 else 3.0
+
+
+def rss(aad, key, pts):
+    """The D148 RSS limit over `pts` ([t, p, rho, ...] rows the check averages) and its reason text."""
+    u, cite = U_STATED[key]
+    if u is None:
+        us = [u_point(key, q[0], q[1], q[2]) for q in pts]
+        u2 = sum(x * x for x in us) / len(us)
+        term = f"mean u_i^2 {u2:.4f} over {len(us)} points by region (D148 Q-L2 (a))"
+    else:
+        u2 = u * u
+        term = f"{u}^2"
+    lim = round(math.sqrt(aad * aad + u2), 4)
+    return lim, f"D148 Q-L1 RSS limit sqrt({aad}^2 + {term}) = {lim} %: AAD {aad} % with {cite}"
+
+
+def chung_sets(inp):
+    """The point sets of V059 Chung's outputs (the rules of conductivity.rs, fixed before any result):
+    aad_in (in range, crit < 1 %), aad_in_all (in range), aad_out, aad_engine_density (every point)."""
+    s_in, s_all, s_out = [], [], []
+    for q in inp["points"]:
+        t, p, _rho, _lam, crit, sat = q
+        pb = 1.0 if (sat == 1.0 and p <= 1e5) else p * 1e-5
+        if inp["rangeK"][0] <= t <= inp["rangeK"][1] and inp["rangeBar"][0] <= pb <= inp["rangeBar"][1]:
+            s_all.append(q)
+            if crit < inp["criticalFractionMax"]:
+                s_in.append(q)
+        else:
+            s_out.append(q)
+    return s_in, s_all, s_out, inp["points"]
+
+
+M53A_REPORT = "report-only (D148): no default for this method and phase; the RSS limit is shown with its pass or fail"
 # The blocking rule, fixed before any result was looked at (D146 Q7, the owner's ruling of 2026-12-07).
 FILTER_RULE = (
     "D146 Q7 (owner's ruling 2026-12-07; rule fixed in this file before any result): blocking on the points inside "
@@ -320,16 +388,23 @@ def v059():
                             "an identity: the database has no dipole moments (a data task after M5); CoolProp 8.0.0 "
                             "has no conductivity model for H2S")]
         else:
-            band = f"{C88_V}: {aad} % AAD for {key}"
-            checks = [
-                acc("aad_in", aad, False, f"{COOLPROP_K}; limit {C88_V}",
-                    f"{band}; {FILTER_RULE}; {M53A_REPORT}"),
-                acc("aad_in_all", aad, False, f"{COOLPROP_K}; limit {C88_V}",
-                    band + "; report-only, every in-range point including the critical region"),
-                acc("aad_out", aad, False, f"{COOLPROP_K}; limit {C88_V}", band + "; report-only outside its range"),
-                acc("aad_engine_density", aad, False, f"{COOLPROP_K}; limit {C88_V}",
-                    band + "; report-only: Chung fed the engine's density (Peng-Robinson vapour, COSTALD liquid)"),
-            ]
+            gas = phase == "vapour"
+            status = ("blocking (D148 Q-D1, Q-L3): Chung is the vapour default" if gas else M53A_REPORT)
+            src = f"{COOLPROP_K}; limit {C88_V} and the reference's stated uncertainty"
+            s_in, s_all, s_out, s_eng = chung_sets(inp)
+            checks = []
+            for path, pset, block, why in [
+                ("aad_in", s_in, gas, f"{FILTER_RULE}; {status}"),
+                ("aad_in_all", s_all, False, "report-only, every in-range point including the critical region"),
+                ("aad_out", s_out, False, "report-only outside its range"),
+                ("aad_engine_density", s_eng, gas,
+                 "Chung fed the engine's density (Peng-Robinson vapour, COSTALD liquid), every point; "
+                 + (status if gas else M53A_REPORT)),
+            ]:
+                if not pset:
+                    continue
+                lim, band = rss(aad, key, pset)
+                checks.append(acc(path, lim, block, src, f"{C88_V}: {band}; {why}"))
         write(f"V059-chung-{key}.json", {
             "id": "V059", "part": key,
             "title": f"Chung thermal conductivity of {key} ({phase}) against CoolProp 8.0.0, fed the reference "
@@ -376,7 +451,7 @@ PF87_LIMIT = 8.7
 # D146 step 2b: 8.7 % is pooled over oil fractions only (PF87 p. 185 Sec. 5); no source gives a pure-liquid AAD, so it
 # is shown for scale, not taken as a pass/fail limit.
 PF87_POOLED = ("8.7 % is pooled over oil fractions (Pedersen and Fredenslund 1987 p. 185, Sec. 5); no source states a "
-               "pure-fluid AAD, so it is shown for scale only (D146 step 2b)")
+               "pure-fluid AAD; D148 Q-L1 takes it as the published AAD term of the RSS limit")
 CS_RULE = ("D146 C12b (coordinator under the owner's delegation of 2026-12-07; rule fixed in this file before any "
            "result): every point of the fluid, no range or critical filter (Pedersen and Fredenslund state no range)")
 
@@ -394,7 +469,11 @@ def v059_pedersen():
                         float(r["lambda_W_per_m_K"]), -1.0, 1.0 if r["state"] == "saturated" else 0.0])
         inp = {"compound": name, "phase": phase, "method": "pedersenCs", "rangeK": [0.0, 1.0e4],
                "rangeBar": [0.0, 1.0e5], "criticalFractionMax": 1.0, "points": pts}
-        reason = (f"{PF87}; {CS_RULE}; {PF87_POOLED}; {M53A_REPORT}"
+        lim, band = rss(PF87_LIMIT, key, pts)
+        gas = phase == "vapour"
+        status = ("blocking (D148 Q-L3): an option the engine offers, guarded where it meets its limit" if gas
+                  else M53A_REPORT)
+        reason = (f"{PF87}; {band}; {CS_RULE}; {PF87_POOLED}; {status}"
                   + ("; the vapour is evaluated on methane's lightest BWR root (D146 step 2b Q3)"
                      if phase == "vapour" else ""))
         write(f"V059-pedersen-{key}.json", {
@@ -402,7 +481,7 @@ def v059_pedersen():
             "title": f"Pedersen corresponding-states thermal conductivity of {key} ({phase}) against CoolProp 8.0.0, "
                      f"{len(pts)} points",
             "milestone": 5, "target": "transport.conductivity_pure", "input": inp,
-            "checks": [acc("aad_in", PF87_LIMIT, False, f"{COOLPROP_K}; {PF87}", reason)]})
+            "checks": [acc("aad_in", lim, gas, f"{COOLPROP_K}; {PF87}", reason)]})
         print(f"V059 Pedersen {key}: {len(pts)} points")
     # D146 C12a: HMH75 Table 3 (p. 415), saturated liquid methane: T K, density mol/L, conductivity mW/(m K).
     t3 = [(95, 27.789, 215), (100, 27.367, 206), (105, 26.934, 197), (110, 26.491, 189), (115, 26.035, 181),
@@ -618,6 +697,181 @@ def v059_mixtures():
     print("V059 mixtures: Roder-Friend Table II and Christensen-Fredenslund")
 
 
+# V059 mixtures with the measured points of NBSIR 85-3024 (Roder and Friend 1985, the report behind RF85; task M5-3b),
+# report-only. Selection rule written in docs/M5-3B-HANDOFF.md before any data value was read: per mixture and per
+# printed isotherm block, the first printed row of the lowest-pressure, the median (lower median) and the
+# highest-pressure replicate group (consecutive rows within 1 % of the group's first pressure). Per row the printed
+# P, T, density (the report's EOS) and experimental conductivity, read from the page images. Both methods take the
+# printed density; the Pedersen CS methane root is the densest above the mixture's RHOC. A point counts only if the
+# report's own critical term CR(rho, T) is below 1 % of the printed conductivity.
+NBSIR = "Roder and Friend, NBSIR 85-3024 (1985)"
+# Per mixture: table, x_CH4 (report p. 2, 15, 28), and the printed critical-term function (same pages):
+# TC K, RHOC mol/L, C1..C6, and the temperature at or above which CR is zero.
+NBSIR_MIX = {
+    "70-30": ("7030", 1, 0.68526, 239.779, 8.75, (0.2766677, -224.0, 0.1827450e-1, -0.5571235e-4, -0.2212507,
+                                                   0.2119179), 363.590),
+    "50-50": ("5050", 2, 0.50217, 262.919, 8.68, (0.2953032, -242.5, 0.3256997e-1, -0.9394503e-4, -0.2243679,
+                                                   0.2357194), 371.129),
+    "35-65": ("3565", 3, 0.34588, 278.910, 8.06, (0.6371161e-1, -272.9, 0.6649022e-1, -0.1753457e-3, -0.2242510,
+                                                   0.2417181), 382.509),
+}
+# (pdf page, run-point, P MPa, T K, density mol/L, experimental conductivity W/(m K)); report page = pdf page - 6.
+NBSIR_POINTS = {
+    "7030": [
+        (9, 92030, 1.734, 142.085, 22.6980, .16996),
+        (9, 92022, 28.027, 141.510, 23.8350, .19567),
+        (9, 92004, 64.291, 141.195, 24.9677, .21968),
+        (9, 93024, 2.550, 161.367, 21.3994, .14616),
+        (9, 93016, 27.328, 163.005, 22.6517, .17263),
+        (9, 93004, 61.106, 162.635, 23.8903, .20161),
+        (9, 94024, 3.790, 183.514, 19.6385, .12135),
+        (9, 94016, 27.563, 183.093, 21.5254, .15293),
+        (10, 94002, 64.806, 182.674, 23.1211, .18712),
+        (10, 91083, .360, 194.862, .2334, .01654),
+        (10, 91081, .360, 193.359, .2356, .01619),
+        (10, 91088, .365, 195.766, .2354, .01681),
+        (10, 91079, .372, 205.073, .2275, .01768),
+        (10, 95017, 14.662, 204.301, 19.0968, .11707),
+        (10, 95002, 62.469, 204.501, 22.0771, .16775),
+        (10, 91072, .418, 215.953, .2421, .01925),
+        (10, 91068, .824, 215.431, .4991, .01993),
+        (10, 91064, 1.190, 215.124, .7530, .02012),
+        (11, 91055, .387, 224.833, .2137, .01951),
+        (11, 96024, 6.484, 223.032, 15.2335, .08483),
+        (11, 96003, 60.675, 224.001, 21.1306, .15480),
+        (11, 91040, .820, 235.317, .4449, .02173),
+        (11, 91031, 1.624, 234.789, .9449, .02316),
+        (11, 91023, 2.445, 234.844, 1.5447, .02484),
+        (11, 91019, .975, 245.324, .5085, .02299),
+        (12, 97037, 12.898, 243.633, 14.8749, .08342),
+        (12, 97002, 67.094, 243.238, 20.5924, .14728),
+        (12, 89174, .912, 255.040, .4524, .02381),
+        (13, 89089, 8.826, 253.503, 10.0880, .06437),
+        (14, 89004, 68.250, 256.361, 20.0973, .14295),
+        (14, 88155, .312, 274.741, .1384, .02591),
+        (15, 88080, 11.249, 275.952, 9.0144, .05835),
+        (16, 88004, 67.302, 275.359, 19.2620, .13360),
+        (16, 87157, .453, 297.424, .1858, .02933),
+        (17, 87084, 13.563, 297.466, 8.5776, .05740),
+        (18, 87005, 67.047, 297.599, 18.3511, .12450),
+        (18, 90152, 1.426, 325.562, .5447, .03376),
+        (19, 90080, 17.708, 324.732, 8.8848, .06101),
+        (20, 90003, 67.350, 326.812, 17.2469, .11613),
+    ],
+    "5050": [
+        (22, 103032, 3.642, 153.894, 21.4375, .17034),
+        (22, 103020, 21.514, 153.575, 22.1256, .18783),
+        (22, 103004, 50.660, 153.341, 22.9106, .21037),
+        (22, 104028, 3.636, 177.772, 19.9524, .14318),
+        (22, 104015, 31.047, 178.082, 21.2691, .17203),
+        (22, 104003, 58.653, 177.687, 22.1185, .19730),
+        (22, 105033, 3.705, 203.231, 18.0939, .11664),
+        (23, 105020, 23.401, 202.973, 19.6583, .14234),
+        (23, 105004, 58.950, 203.016, 21.1392, .17482),
+        (23, 102104, .254, 232.026, .1348, .01848),
+        (23, 106024, 16.611, 233.165, 17.2892, .11013),
+        (23, 106003, 61.301, 232.911, 20.0672, .15690),
+        (24, 102091, .321, 242.989, .1630, .01986),
+        (24, 102081, .993, 241.998, .5391, .02055),
+        (24, 102068, 1.729, 240.787, 1.0277, .02205),
+        (24, 102037, .329, 251.829, .1608, .02049),
+        (24, 102031, 1.469, 251.301, .7933, .02215),
+        (24, 102024, 2.427, 251.623, 1.4498, .02446),
+        (24, 102064, .295, 261.833, .1381, .02185),
+        (24, 102055, 1.648, 261.413, .8538, .02358),
+        (24, 102043, 3.518, 261.367, 2.2144, .02861),
+        (25, 108030, .322, 267.357, .1477, .02248),
+        (25, 107043, 7.778, 263.387, 10.9456, .07225),
+        (26, 107004, 61.067, 267.083, 18.7492, .13724),
+        (26, 98258, .425, 272.605, .1921, .02308),
+        (27, 98187, 7.157, 269.250, 7.9473, .06483),
+        (29, 98004, 46.980, 270.657, 17.8108, .12295),
+        (29, 101144, .498, 291.209, .2103, .02584),
+        (29, 101076, 9.736, 291.123, 7.9471, .05703),
+        (30, 101004, 46.778, 291.556, 16.8874, .11055),
+        (30, 99137, .478, 312.807, .1870, .02870),
+        (31, 99072, 11.794, 312.113, 7.6009, .05627),
+        (32, 99004, 53.788, 311.432, 16.5744, .11409),
+        (32, 100132, .398, 331.692, .1461, .03149),
+        (33, 100065, 14.092, 329.651, 7.8025, .05733),
+        (33, 100004, 55.082, 331.815, 15.8569, .10963),
+    ],
+    "3565": [
+        (35, 112024, 1.702, 152.600, 20.8237, .18162),
+        (35, 112016, 17.555, 152.874, 21.2967, .19512),
+        (35, 112004, 34.664, 152.020, 21.7781, .20498),
+        (35, 112044, 2.099, 178.109, 19.4955, .15570),
+        (35, 112036, 14.971, 177.702, 20.0711, .16771),
+        (35, 112028, 27.825, 177.355, 20.5373, .17913),
+        (35, 112064, 2.732, 203.239, 18.0208, .12854),
+        (35, 112056, 15.733, 203.554, 18.8257, .14455),
+        (35, 112048, 28.764, 203.755, 19.4211, .15806),
+        (36, 113008, .363, 230.414, .1981, .01685),
+        (36, 112080, 10.747, 228.362, 17.0702, .11808),
+        (36, 112068, 31.498, 228.171, 18.4586, .14108),
+        (36, 113020, .346, 240.134, .1797, .01781),
+        (36, 113016, .818, 240.420, .4494, .01871),
+        (36, 113012, 1.236, 240.207, .7199, .01934),
+        (36, 113037, .306, 251.131, .1506, .01895),
+        (36, 112109, 7.729, 253.982, 14.6408, .09306),
+        (37, 112089, 29.693, 253.981, 17.1637, .12312),
+        (37, 113057, .356, 261.090, .1690, .02009),
+        (37, 113049, 1.321, 260.913, .6855, .02143),
+        (37, 113041, 2.301, 260.634, 1.3464, .02383),
+        (37, 113082, .283, 270.566, .1284, .02089),
+        (37, 113074, 1.484, 270.684, .7429, .02272),
+        (37, 113060, 3.211, 270.502, 1.9652, .02778),
+        (37, 113120, .312, 279.782, .1369, .02222),
+        (38, 112159, 6.958, 277.330, 10.3687, .07943),
+        (38, 112117, 25.362, 279.750, 15.4801, .10288),
+        (38, 109142, .319, 286.362, .1366, .02305),
+        (39, 109068, 6.935, 282.101, 8.7209, .07137),
+        (40, 109003, 30.275, 285.931, 15.6526, .10539),
+        (40, 110128, .228, 306.610, .0903, .02617),
+        (41, 110066, 8.681, 304.671, 7.0111, .05603),
+        (41, 110004, 28.217, 305.583, 14.4187, .09325),
+        (42, 111112, .391, 326.922, .1458, .02891),
+        (42, 111060, 9.888, 325.670, 6.1641, .05169),
+        (43, 111004, 26.953, 326.052, 13.1315, .08639),
+    ],
+}
+
+
+
+def nbsir_cr(t, rho, tc, rhoc, c, t_zero):
+    """The report's critical term, W/(m K)."""
+    if t >= t_zero:
+        return 0.0
+    tt = max(t, tc)
+    ampl = c[0] / (tt + c[1]) + c[2] + c[3] * tt
+    x1 = (c[4] if rho < rhoc else c[5]) * (rho - rhoc)
+    return ampl * math.exp(-x1 * x1)
+
+
+def v059_nbsir():
+    outs = ["chung.aad", "chung.bias", "chung_counted.aad", "chung_counted.bias", "pedersen.aad", "pedersen.bias",
+            "pedersen_counted.aad", "pedersen_counted.bias", "chung_counted_gas.aad", "chung_counted_dense.aad",
+            "pedersen_counted_gas.aad", "pedersen_counted_dense.aad"]
+    for key, (tag, table, x, tc, rhoc, c, t_zero) in NBSIR_MIX.items():
+        pts, cite = [], []
+        for pg, run, p, t, rho, lam in NBSIR_POINTS[tag]:
+            counted = 1.0 if nbsir_cr(t, rho, tc, rhoc, c, t_zero) < 0.01 * lam else 0.0
+            pts.append([t, p * 1e6, rho * 1e3, lam, counted])
+            cite.append(f"Table {table}, p. {pg - 6}, run {run}")
+        n_in = int(sum(q[4] for q in pts))
+        src = f"{NBSIR} Table {table}"
+        write(f"V059-mixture-nbsir-{key}.json", {
+            "id": "V059", "part": f"methane-ethane {key}, NBSIR 85-3024",
+            "title": f"Chung and Pedersen CS against the measured conductivity of methane-ethane {key} (NBSIR 85-3024 "
+                     f"Table {table}), {len(pts)} points ({n_in} counted), printed density, report-only",
+            "milestone": 5, "target": "transport.conductivity_mixture_printed",
+            "input": {"compounds": ["Methane", "Ethane"], "x": [x, 1.0 - x], "rhoc": rhoc * 1e3, "points": pts,
+                      "cite": cite},
+            "checks": [acc(o, 5.0, False, src, "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % "
+                           "rule written in docs/M5-3B-HANDOFF.md before any data value was read") for o in outs]})
+    print("V059 mixtures: NBSIR 85-3024")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     v055()
@@ -630,6 +884,7 @@ def main():
     v061_pedersen()
     v053()
     v059_mixtures()
+    v059_nbsir()
 
 
 if __name__ == "__main__":
