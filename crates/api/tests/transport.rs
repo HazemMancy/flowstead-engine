@@ -1,6 +1,6 @@
 //! The transport keys of the contract (D141 Q1, Q13; D142). Vapour (M5-1, D143) and liquid (M5-2, D144) viscosity and
 //! the thermal conductivity (M5-3, D146: Chung, Pedersen corresponding states, IAPWS 2011 for water) are built; the
-//! hydrocarbon conductivity has no default until M5-3b (M5-3a: notImplemented unless chosen).
+//! vapour conductivity defaults to Chung (D148); the hydrocarbon liquid is notImplemented unless chosen (D148 Q-D2).
 //!
 //! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
@@ -66,12 +66,14 @@ fn keys_present_with_reasons_and_default_methods() {
     // M5-2 (D144): Pedersen CS is built; the liquid carries a value, Pa s, and no reason.
     let l = liquid_viscosity(&r);
     assert!(l > 0.0 && l.is_finite(), "{l}");
-    // M5-3a (D146): no hydrocarbon default yet; unchosen, both phases are notImplemented, named.
-    for phase in ["vapour", "liquid1"] {
-        let k = reason(&r, phase, "thermalConductivity");
-        assert_eq!(k["code"], "notImplemented", "{phase}");
-        assert_eq!(k["text"], "default method pending M5-3b (D146)", "{phase}");
-    }
+    // D148: the vapour default is Chung, a value near the chosen one below; the liquid is notImplemented, named.
+    let kv = r["objects"]["feed"]["phases"]["vapour"]["properties"]["thermalConductivity"]
+        .as_f64()
+        .unwrap();
+    assert!((0.01..0.06).contains(&kv), "{kv}");
+    let k = reason(&r, "liquid1", "thermalConductivity");
+    assert_eq!(k["code"], "notImplemented");
+    assert_eq!(k["text"], "liquid default method pending the Rice-Teja library (D148)");
     // Chosen: Chung on both phases, W/(m K); methane-rich vapour near 0.03, n-hexane-rich liquid near 0.12 (CoolProp
     // 8.0.0: methane 0.034 at 300 K, 1 MPa; n-hexane liquid 0.12 at 300 K).
     let r = solve(&flowsheet(Some(

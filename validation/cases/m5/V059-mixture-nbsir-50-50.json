@@ -1,0 +1,444 @@
+{
+  "id": "V059",
+  "part": "methane-ethane 50-50, NBSIR 85-3024",
+  "title": "Chung and Pedersen CS against the measured conductivity of methane-ethane 50-50 (NBSIR 85-3024 Table 2), 36 points (18 counted), printed density, report-only",
+  "milestone": 5,
+  "target": "transport.conductivity_mixture_printed",
+  "input": {
+    "compounds": [
+      "Methane",
+      "Ethane"
+    ],
+    "x": [
+      0.50217,
+      0.49783
+    ],
+    "rhoc": 8680.0,
+    "points": [
+      [
+        153.894,
+        3642000.0,
+        21437.5,
+        0.17034,
+        1.0
+      ],
+      [
+        153.575,
+        21514000.0,
+        22125.6,
+        0.18783,
+        1.0
+      ],
+      [
+        153.341,
+        50660000.0,
+        22910.6,
+        0.21037,
+        1.0
+      ],
+      [
+        177.772,
+        3636000.0,
+        19952.4,
+        0.14318,
+        1.0
+      ],
+      [
+        178.082,
+        31047000.0,
+        21269.100000000002,
+        0.17203,
+        1.0
+      ],
+      [
+        177.687,
+        58653000.0,
+        22118.5,
+        0.1973,
+        1.0
+      ],
+      [
+        203.231,
+        3705000.0,
+        18093.9,
+        0.11664,
+        1.0
+      ],
+      [
+        202.973,
+        23401000.0,
+        19658.3,
+        0.14234,
+        1.0
+      ],
+      [
+        203.016,
+        58950000.0,
+        21139.199999999997,
+        0.17482,
+        1.0
+      ],
+      [
+        232.026,
+        254000.0,
+        134.8,
+        0.01848,
+        0.0
+      ],
+      [
+        233.165,
+        16611000.0,
+        17289.2,
+        0.11013,
+        1.0
+      ],
+      [
+        232.911,
+        61301000.0,
+        20067.2,
+        0.1569,
+        1.0
+      ],
+      [
+        242.989,
+        321000.0,
+        163.0,
+        0.01986,
+        0.0
+      ],
+      [
+        241.998,
+        993000.0,
+        539.1,
+        0.02055,
+        0.0
+      ],
+      [
+        240.787,
+        1729000.0,
+        1027.7,
+        0.02205,
+        0.0
+      ],
+      [
+        251.829,
+        329000.0,
+        160.8,
+        0.02049,
+        0.0
+      ],
+      [
+        251.301,
+        1469000.0,
+        793.3,
+        0.02215,
+        0.0
+      ],
+      [
+        251.623,
+        2427000.0,
+        1449.8,
+        0.02446,
+        0.0
+      ],
+      [
+        261.833,
+        295000.0,
+        138.1,
+        0.02185,
+        0.0
+      ],
+      [
+        261.413,
+        1648000.0,
+        853.8,
+        0.02358,
+        0.0
+      ],
+      [
+        261.367,
+        3518000.0,
+        2214.4,
+        0.02861,
+        0.0
+      ],
+      [
+        267.357,
+        322000.0,
+        147.7,
+        0.02248,
+        0.0
+      ],
+      [
+        263.387,
+        7778000.0,
+        10945.6,
+        0.07225,
+        0.0
+      ],
+      [
+        267.083,
+        61067000.0,
+        18749.199999999997,
+        0.13724,
+        1.0
+      ],
+      [
+        272.605,
+        425000.0,
+        192.1,
+        0.02308,
+        0.0
+      ],
+      [
+        269.25,
+        7157000.0,
+        7947.3,
+        0.06483,
+        0.0
+      ],
+      [
+        270.657,
+        46980000.0,
+        17810.8,
+        0.12295,
+        1.0
+      ],
+      [
+        291.209,
+        498000.0,
+        210.29999999999998,
+        0.02584,
+        0.0
+      ],
+      [
+        291.123,
+        9736000.0,
+        7947.099999999999,
+        0.05703,
+        0.0
+      ],
+      [
+        291.556,
+        46778000.0,
+        16887.399999999998,
+        0.11055,
+        1.0
+      ],
+      [
+        312.807,
+        478000.0,
+        187.0,
+        0.0287,
+        1.0
+      ],
+      [
+        312.113,
+        11794000.0,
+        7600.900000000001,
+        0.05627,
+        0.0
+      ],
+      [
+        311.432,
+        53788000.0,
+        16574.4,
+        0.11409,
+        1.0
+      ],
+      [
+        331.692,
+        398000.0,
+        146.1,
+        0.03149,
+        1.0
+      ],
+      [
+        329.651,
+        14092000.0,
+        7802.5,
+        0.05733,
+        0.0
+      ],
+      [
+        331.815,
+        55082000.0,
+        15856.9,
+        0.10963,
+        1.0
+      ]
+    ],
+    "cite": [
+      "Table 2, p. 16, run 103032",
+      "Table 2, p. 16, run 103020",
+      "Table 2, p. 16, run 103004",
+      "Table 2, p. 16, run 104028",
+      "Table 2, p. 16, run 104015",
+      "Table 2, p. 16, run 104003",
+      "Table 2, p. 16, run 105033",
+      "Table 2, p. 17, run 105020",
+      "Table 2, p. 17, run 105004",
+      "Table 2, p. 17, run 102104",
+      "Table 2, p. 17, run 106024",
+      "Table 2, p. 17, run 106003",
+      "Table 2, p. 18, run 102091",
+      "Table 2, p. 18, run 102081",
+      "Table 2, p. 18, run 102068",
+      "Table 2, p. 18, run 102037",
+      "Table 2, p. 18, run 102031",
+      "Table 2, p. 18, run 102024",
+      "Table 2, p. 18, run 102064",
+      "Table 2, p. 18, run 102055",
+      "Table 2, p. 18, run 102043",
+      "Table 2, p. 19, run 108030",
+      "Table 2, p. 19, run 107043",
+      "Table 2, p. 20, run 107004",
+      "Table 2, p. 20, run 98258",
+      "Table 2, p. 21, run 98187",
+      "Table 2, p. 23, run 98004",
+      "Table 2, p. 23, run 101144",
+      "Table 2, p. 23, run 101076",
+      "Table 2, p. 24, run 101004",
+      "Table 2, p. 24, run 99137",
+      "Table 2, p. 25, run 99072",
+      "Table 2, p. 26, run 99004",
+      "Table 2, p. 26, run 100132",
+      "Table 2, p. 27, run 100065",
+      "Table 2, p. 27, run 100004"
+    ]
+  },
+  "checks": [
+    {
+      "path": "chung.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    },
+    {
+      "path": "chung.bias",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    },
+    {
+      "path": "chung_counted.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    },
+    {
+      "path": "chung_counted.bias",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    },
+    {
+      "path": "pedersen.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    },
+    {
+      "path": "pedersen.bias",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    },
+    {
+      "path": "pedersen_counted.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    },
+    {
+      "path": "pedersen_counted.bias",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    },
+    {
+      "path": "chung_counted_gas.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    },
+    {
+      "path": "chung_counted_dense.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    },
+    {
+      "path": "pedersen_counted_gas.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    },
+    {
+      "path": "pedersen_counted_dense.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "report-only (M5-3b); 5 % shown for scale; selection and the CR < 1 % rule written in docs/M5-3B-HANDOFF.md before any data value was read"
+    }
+  ]
+}

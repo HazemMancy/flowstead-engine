@@ -79,8 +79,8 @@ Liquids (V059, Pedersen CS, all 15 points): n-hexane 12.15, n-heptane 10.93, n-d
     -0.2212507E+00, 0.2119179E+00; zero for T >= 363.590.
   - CR5050 (p. 15): TC 262.919, RHOC 8.68; C = 0.2953032E+00, -0.2425000E+03, 0.3256997E-01, -0.9394503E-04,
     -0.2243679E+00, 0.2357194E+00; zero for T >= 371.129.
-  - CR3565 (p. 28): TC 278.910, RHOC 8.06; C = 0.6371161E-01, -0.2729000E+03, 0.6649022E-01, **-0.17534?7E-03
-    (one digit unconfirmed: re-read on a zoomed image)**, -0.2242510E+00, 0.2417181E+00; zero for T >= 382.509.
+  - CR3565 (p. 28): TC 278.910, RHOC 8.06; C = 0.6371161E-01, -0.2729000E+03, 0.6649022E-01, -0.1753457E-03
+    (confirmed on a zoomed image, M5-3b), -0.2242510E+00, 0.2417181E+00; zero for T >= 382.509.
 - **Selection rule (written before any data value was read; the coordinator ruled the cases report-only):**
   1. Per mixture and per printed isotherm block ("Adjusted thermal conductivity at a nominal temperature of T K"), the
      first printed row of the lowest-pressure replicate group, the highest-pressure group, and the group at the median

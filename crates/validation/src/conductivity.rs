@@ -541,3 +541,75 @@ pub fn mixture(input: &Value) -> Result<Outputs, String> {
     }
     Ok(out)
 }
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct MixturePrintedInput {
+    compounds: Vec<String>,
+    x: Vec<f64>,
+    /// The source's critical molar density of the mixture, mol/m3: the Pedersen CS methane root is the densest above
+    /// it and the lightest at or below it (M5-3b NBSIR rule 3).
+    rhoc: f64,
+    /// [T K, P Pa, printed molar density mol/m3, measured conductivity W/(m K), counted (1) or set aside (0) by the
+    /// case's written enhancement rule].
+    points: Vec<[f64; 5]>,
+    /// One citation per point: table, report page and run-point.
+    cite: Vec<String>,
+}
+
+/// V059 mixtures with the source's printed density (M5-3b, report-only): Chung and Pedersen corresponding states fed
+/// the printed density, against the measured conductivity: AAD and bias, %, over every point and over the counted
+/// points.
+pub fn mixture_printed(input: &Value) -> Result<Outputs, String> {
+    use fs_transport::liquid_viscosity::methane::Root;
+    let inp: MixturePrintedInput = parse(input)?;
+    if inp.cite.len() != inp.points.len() {
+        return Err("one citation per point".into());
+    }
+    let names: Vec<&str> = inp.compounds.iter().map(String::as_str).collect();
+    let comps = components(&names)?;
+    let m: f64 = inp.x.iter().zip(&comps).map(|(x, c)| x * c.molar_mass).sum();
+    let (mut c_all, mut c_in, mut p_all, mut p_in) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    // Counted points split at RHOC: [Chung gas, Chung dense, Pedersen gas, Pedersen dense].
+    let mut split: [Vec<f64>; 4] = Default::default();
+    for &[t, p, rho, lambda, counted] in &inp.points {
+        let st = PhaseState {
+            t,
+            p,
+            x: &inp.x,
+            components: &comps,
+            density: rho * m,
+            molar_mass: m,
+        };
+        let root = if rho > inp.rhoc { Root::Densest } else { Root::Lightest };
+        let c = 100.0 * (tcond::chung_phase(&st).map_err(|e| e.text())?.value / lambda - 1.0);
+        let s = 100.0 * (tcond::pedersen_phase(&st, root).map_err(|e| e.text())?.value / lambda - 1.0);
+        c_all.push(c);
+        p_all.push(s);
+        #[allow(clippy::float_cmp, reason = "counted is a 0 / 1 flag from the case file")]
+        if counted == 1.0 {
+            c_in.push(c);
+            p_in.push(s);
+            let dense = usize::from(rho > inp.rhoc);
+            split[dense].push(c);
+            split[2 + dense].push(s);
+        }
+    }
+    let mut out = Outputs::new();
+    for (k, d) in [
+        ("chung", &c_all),
+        ("chung_counted", &c_in),
+        ("pedersen", &p_all),
+        ("pedersen_counted", &p_in),
+        ("chung_counted_gas", &split[0]),
+        ("chung_counted_dense", &split[1]),
+        ("pedersen_counted_gas", &split[2]),
+        ("pedersen_counted_dense", &split[3]),
+    ] {
+        let (aad, bias, n) = stats(d);
+        out.insert(format!("{k}.aad"), aad);
+        out.insert(format!("{k}.bias"), bias);
+        out.insert(format!("{k}.n"), n);
+    }
+    Ok(out)
+}
