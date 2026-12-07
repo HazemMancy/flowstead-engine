@@ -1,0 +1,388 @@
+{
+  "id": "V059",
+  "part": "n-butane",
+  "title": "Chung thermal conductivity of n-butane (vapour) against CoolProp 8.0.0, fed the reference density, 40 points",
+  "milestone": 5,
+  "target": "transport.conductivity_pure",
+  "input": {
+    "compound": "N-butane",
+    "phase": "vapour",
+    "rangeK": [
+      277,
+      444
+    ],
+    "rangeBar": [
+      1,
+      345
+    ],
+    "criticalFractionMax": 0.01,
+    "points": [
+      [
+        275.0,
+        100000.0,
+        45.52823882,
+        0.01435845619,
+        0.00016354379599914354,
+        0.0
+      ],
+      [
+        300.0,
+        100000.0,
+        41.28878486,
+        0.01674713811,
+        8.293786615222462e-05,
+        0.0
+      ],
+      [
+        325.0,
+        100000.0,
+        37.84122132,
+        0.01933247074,
+        4.623164882131356e-05,
+        0.0
+      ],
+      [
+        350.0,
+        100000.0,
+        34.96328241,
+        0.02211521748,
+        2.7634879437776163e-05,
+        0.0
+      ],
+      [
+        350.0,
+        500000.0,
+        189.2758452,
+        0.0223914554,
+        0.0010133940529832644,
+        0.0
+      ],
+      [
+        375.0,
+        100000.0,
+        32.51461135,
+        0.02509596641,
+        1.7410748642295462e-05,
+        0.0
+      ],
+      [
+        375.0,
+        500000.0,
+        172.7415729,
+        0.02540650633,
+        0.0005778178116786355,
+        0.0
+      ],
+      [
+        375.0,
+        1000000.0,
+        379.7216451,
+        0.02606622419,
+        0.003413581637732396,
+        0.0
+      ],
+      [
+        400.0,
+        100000.0,
+        30.40036861,
+        0.02827516669,
+        1.1416089582741909e-05,
+        0.0
+      ],
+      [
+        400.0,
+        500000.0,
+        159.4027894,
+        0.02862092793,
+        0.0003545016183547617,
+        0.0
+      ],
+      [
+        400.0,
+        1000000.0,
+        341.8057808,
+        0.02923046968,
+        0.0018622175269815918,
+        0.0
+      ],
+      [
+        400.0,
+        2000000.0,
+        837.1114283,
+        0.03165924786,
+        0.015964952614638643,
+        0.0
+      ],
+      [
+        425.0,
+        100000.0,
+        28.55326947,
+        0.03165316472,
+        7.714871765909162e-06,
+        0.0
+      ],
+      [
+        425.0,
+        500000.0,
+        148.2906106,
+        0.03203311746,
+        0.0002287243440214326,
+        0.0
+      ],
+      [
+        425.0,
+        1000000.0,
+        312.8636157,
+        0.03262631046,
+        0.0011175937302105841,
+        0.0
+      ],
+      [
+        425.0,
+        2000000.0,
+        717.3837173,
+        0.03444293602,
+        0.007207237334699203,
+        0.0
+      ],
+      [
+        450.0,
+        100000.0,
+        26.92377399,
+        0.0352302313,
+        5.330859973661315e-06,
+        0.0
+      ],
+      [
+        450.0,
+        500000.0,
+        138.8220834,
+        0.03564265455,
+        0.0001528616727285819,
+        0.0
+      ],
+      [
+        450.0,
+        1000000.0,
+        289.578668,
+        0.03623548413,
+        0.0007119457815837936,
+        0.0
+      ],
+      [
+        450.0,
+        2000000.0,
+        640.185332,
+        0.03778590022,
+        0.003973936109123616,
+        0.0
+      ],
+      [
+        450.0,
+        5000000.0,
+        3120.932884,
+        0.05586446348,
+        0.1096015356558831,
+        0.0
+      ],
+      [
+        450.0,
+        10000000.0,
+        6568.00935,
+        0.07191658878,
+        0.016633813273032722,
+        0.0
+      ],
+      [
+        450.0,
+        20000000.0,
+        7672.162576,
+        0.08247971519,
+        0.005899538824535071,
+        0.0
+      ],
+      [
+        450.0,
+        30000000.0,
+        8232.179895,
+        0.09005255015,
+        0.003373018386420454,
+        0.0
+      ],
+      [
+        475.0,
+        100000.0,
+        25.47436342,
+        0.03900658115,
+        3.7400344710805295e-06,
+        0.0
+      ],
+      [
+        475.0,
+        500000.0,
+        130.6177756,
+        0.03944954741,
+        0.00010463207686772293,
+        0.0
+      ],
+      [
+        475.0,
+        1000000.0,
+        270.201271,
+        0.04005041866,
+        0.00047128759852019974,
+        0.0
+      ],
+      [
+        475.0,
+        2000000.0,
+        583.4700002,
+        0.04146171936,
+        0.0024108751757756335,
+        0.0
+      ],
+      [
+        475.0,
+        5000000.0,
+        2070.126976,
+        0.04975903098,
+        0.03603455181272905,
+        0.0
+      ],
+      [
+        475.0,
+        10000000.0,
+        5615.495803,
+        0.06847131542,
+        0.02754662267593982,
+        0.0
+      ],
+      [
+        475.0,
+        20000000.0,
+        7174.694548,
+        0.08016827163,
+        0.00787901005543981,
+        0.0
+      ],
+      [
+        475.0,
+        30000000.0,
+        7843.270168,
+        0.08790410043,
+        0.004286431783691935,
+        0.0
+      ],
+      [
+        500.0,
+        100000.0,
+        24.17596596,
+        0.0429823867,
+        2.645851711161493e-06,
+        0.0
+      ],
+      [
+        500.0,
+        500000.0,
+        123.4158814,
+        0.04345396422,
+        7.265385648168143e-05,
+        0.0
+      ],
+      [
+        500.0,
+        1000000.0,
+        253.6903888,
+        0.04406753767,
+        0.0003194188099504948,
+        0.0
+      ],
+      [
+        500.0,
+        2000000.0,
+        538.9072319,
+        0.04540173006,
+        0.001542319489091293,
+        0.0
+      ],
+      [
+        500.0,
+        5000000.0,
+        1705.125326,
+        0.0511431059,
+        0.017466597168475838,
+        0.0
+      ],
+      [
+        500.0,
+        10000000.0,
+        4608.874446,
+        0.06591395832,
+        0.0352799180518097,
+        0.0
+      ],
+      [
+        500.0,
+        20000000.0,
+        6669.035677,
+        0.07868377416,
+        0.010013033012345273,
+        0.0
+      ],
+      [
+        500.0,
+        30000000.0,
+        7456.290172,
+        0.08655657532,
+        0.005212130905504499,
+        0.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "aad_in",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.12
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.12 % AAD for n-butane; D146 Q7 (owner's ruling 2026-12-07; rule fixed in this file before any result): blocking on the points inside Table V's T and P range whose CoolProp critical-enhancement part is below 1 % of its total (Table V's data are all outside the critical region; Chung models no enhancement); methane, whose CoolProp model does not separate the term, on every in-range point; a saturated-liquid point at or below 1 bar counts as 1 bar; report-only in M5-3a (D146): Chung and Pedersen CS are options, no hydrocarbon default yet; the blocking limits are set in M5-3b"
+    },
+    {
+      "path": "aad_in_all",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.12
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.12 % AAD for n-butane; report-only, every in-range point including the critical region"
+    },
+    {
+      "path": "aad_out",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.12
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.12 % AAD for n-butane; report-only outside its range"
+    },
+    {
+      "path": "aad_engine_density",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.12
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.12 % AAD for n-butane; report-only: Chung fed the engine's density (Peng-Robinson vapour, COSTALD liquid)"
+    }
+  ]
+}

@@ -5078,3 +5078,148 @@ equals the validation path's Weinaug-Katz on the same phases to 4.7e-15 relative
 passes through g/mol); two identity checks, blocking (52 points; difference <= 1e-12).
 Hash 1bc74d6d36cdb88d (main 750879f) to 353d4ec3fc7bd2ab: a full dump against 750879f shows no existing output moved
 and 2 new outputs (V060 (c) `api_points`, `api_max_rel_diff`); no other case asks the API for a no-vapour state.
+
+## D146. M5-3a: thermal conductivity, water by IAPWS 2011 (Huber et al. 2012, default); Chung 1988 and Pedersen corresponding states as explicit options, the hydrocarbon default pending M5-3b; cases V053, V059, V061 (task M5-3; rulings: the owner's on Q1 to Q9 and A to C, the coordinator's under the owner's delegation of 2026-12-07 on the rest; built by [Opus])
+
+**Rulings Q1 to Q9.** The owner approved the coordinator's recommendations, which were (a) on every question, on
+2026-12-07, in the owner's words "Yes, send all". This is the owner's own ruling on the recommendation table, not a
+delegated ruling.
+- **Q1.** [C88] Eq. 9 as printed: beta = 0.7862 - 0.7109 omega + 1.3168 omega^2; Z = 2 + 10.5 Tr^2.
+- **Q2.** beta from the mixture omega for every phase; the polar beta goes with the dipole data task.
+- **Q3.** Cv of the mixture = sum x_i (cp_ig,i - R), R in SI. A missing cp_ig is `missingData`; outside its range the
+  value is computed and warned; a `cp_ig_strict` compound outside its range is `outOfRange` (D86).
+- **Q4.** cal/(cm s K) to W/(m K) by 418.4 (the thermochemical calorie).
+- **Q5.** Warnings at Tr < 0.4 and rho_r > 2.5 ([C88] p. 673), T outside 80 to 973 K and P above 124.7 MPa ([C88]
+  Table V). No near-critical warning; that note is on the deferred list.
+- **Q6.** Chung on vapour and liquid with the reported phase density; the refusals of M5-1.
+- **Q7.** V059 against CoolProp 8.0.0: blocking at [C88] Table V's AAD inside its range on the points whose CoolProp
+  critical part is below 1 % of its total; methane on every in-range point (its CoolProp model does not separate the
+  term); CO2 at 300.65 K added; a saturated liquid at or below 1 bar counts as 1 bar. The rule is in the case file,
+  written before any result.
+- **Q8.** Roder and Friend 1985 requested from the owner; report-only (supplied 2026-12-07, below).
+- **Q9.** Identities: pure limit 1e-9, order 1e-12, dilute limit 1e-6, positive and finite.
+
+**Q10 (the V059 failures).** The owner, 2026-12-07: "Do the best. It may not a, b, or even c. You have to think of it.
+It is a thermodynamics engine. Errors are not acceptable." The coordinator rules under that delegation. Nothing is
+recorded as a known failure. Three steps, each reported:
+1. Methane at 0.1 MPa, 250 to 500 K, against CoolProp (Friend 1989): total -1.3 to -3.5 %. Chung's dilute viscosity
+   -0.3 to -0.8 %; the database cp_ig within 0.2 % of CoolProp's (no data error); Psi moves <= 0.15 %; [C88] Eq. 9's
+   own share -0.3 % (250 K) to -2.8 % (500 K), the dominant part. [C84] Table III gives methane 1.29 % AAD, max 1.88 %.
+2. Pedersen corresponding states built (rulings C1 to C15 below) and tested (results below); an option.
+3. n-heptane Vc not changed here (to D147, below).
+
+**Rulings C1 to C15 (Pedersen CS conductivity)**, the coordinator under the owner's delegation of 2026-12-07:
+- **C1 to C4, misprints** (evidence from the page images): GT(9) = 5.311764e-2 ([HMH75] Table 4; [PCS24] Table 10.16
+  prints 1e2, which gives about 7e6 mW/(m K) at 300 K); k7/T^2 ([HMH75] Eq. 5, [PF87] Eq. 18; [PCS24] Eq. 10.72
+  prints T_2); F1 Delta-lambda' ([PF87] Eq. 17; [PCS24] Eq. 10.73 prints F1'' lambda'); f(rho_r) = 1 + 0.053432 rho_r
+  - 0.030182 rho_r^2 - 0.029725 rho_r^3 ([PCS24] Eq. 10.66; [PF87] Eq. 12 prints 1.0053432 rho_r, which gives f(0) = 0).
+- **C5.** alpha by [PCS24] Eq. 10.67 for every component and the reference, mixed by Eq. 10.68 (square root). The
+  [PF87] Tham-Gubbins (1970) alternative was not used (not in hand).
+- **C6.** The reference state with alpha ([PF87] p. 185), as M5-2's viscosity.
+- **C7.** rho_r by [PCS24] Eq. 10.27 for alpha and lambda_int,mix; methane's own rho(T0, P0)/rho_c for lambda_int,o.
+- **C8.** eta* = the zero-density limit of the corresponding-states viscosity: [HMH75] eta0(T0) for the reference; for
+  the mixture (Tc,mix/Tc0)^-1/6 (Pc,mix/Pc0)^2/3 (Mmix/M0)^1/2 eta0,CH4(T Tc0/Tc,mix), Mmix of Eq. 10.23.
+- **C9.** Cp^id from the database cp_ig with Q3's rules; [PCS24] Eq. 10.65 in coherent SI.
+- **C10, C14.** The translational molar-mass ratio by [PCS24] Eq. 10.64 applied to the mixture and to the reference.
+  As printed (1/16) Eq. 10.64 gives M/2 for a pure fluid; read with 1/8 it gives M. Eq. 10.64 is homogeneous, so the
+  ratio Mx/Mo is identical under both readings and exact in the pure limit; no misprint is assumed. Unit test: the
+  model on a component with the reference's own constants equals the methane reference to 1e-12.
+- **C11.** The critical enhancement is not built; on the deferred list (near Tc of each fluid; HMH75 Table 3 rows
+  165 to 190 K).
+- **C12.** (a) [HMH75] Table 3, blocking at [HMH75]'s own stated uncertainty, 5 % (p. 415), from 95 to 160 K; the
+  near-critical rows 165 to 190 K at its 20 % (critical region), report-only; the limit is HMH75's stated uncertainty,
+  not a choice of ours. (b) V059 liquids against CoolProp at [PF87] p. 185's 8.7 % AAD, all 15 points per liquid;
+  superseded in step 2b: [PF87] p. 185 Sec. 5 gives 8.7 % for "the oil fractions" only, pooled, and neither [PF87]
+  nor [PCS24] gives any per-fluid or pure-liquid AAD. Pedersen CS liquid (an option) is therefore documented with
+  its measured per-fluid errors (V059, all 15 points: n-hexane 12.15, n-heptane 10.93, n-decane 13.83, toluene
+  12.09 %), with no pass/fail limit taken from [PF87] (coordinator, 2026-12-07).
+  (c) [PF87] Table 3 not used (needs Pedersen 1984/85 characterisation and Tham-Gubbins). (d) V061 identities and
+  the conductivity jump.
+- **C13.** Contract: `thermalConductivity` (vapour) and `liquidThermalConductivity`, each "chung" | "pedersenCs"
+  (the vapour "pedersenCs" added with ruling B), mirroring the viscosity keys; unset, pending (M5-3a, below).
+- **C15.** The molar mass of lambda_int,mix is the number average sum x_i M_i: Cp is molar, sum x_i cp_i, so the
+  per-mass heat capacity needs the number-average molar mass.
+- **Christensen and Fredenslund 1979** (CO2 + CH4, [PCS24] Table 10.17): report-only, marked possibly in-sample (the
+  Pedersen group's own pre-1987 data).
+
+**Water (IAPWS 2011).** The owner supplied Huber et al. 2012 (J. Phys. Chem. Ref. Data 41, 033102), the published
+paper of the IAPWS 2011 formulation, 2026-12-07; it replaces source 17 (R15-11). Its section 5 (p. 19) is the
+industrial-use clause: Eq. (24) with lambda2I of Eq. (25), cp, cv and (d rho/d p)_T from IF97, the viscosity from the
+R12-08 industrial form, zeta at T_R from Eq. (26) with Table 11; range Eq. (28); section 5.4 (p. 20): zeta and cp
+capped at 1e13, lambda2 = 0 in Region 5. Nothing permits dropping the enhancement, so lambda2I is built. Region 3 and 5
+are refused (the engine's IF97 has neither, D125). Misprint: p. 13 cites Eq. (6) for lambda1 (it is Eq. (5)).
+- **W1 (a).** Table 8's lambda-bar1 at 647.35 K, 322 kg/m3 is a misprint; V053 checks it against Table 14's 4.96819532
+  (noted beside the p. 13 misprint).
+- **W2 (a).** Table 14's lambda and lambda-bar2 (Region 3 given-inputs checks only) are checked at half a unit plus the
+  first-order bound of the inputs' own rounding (cp, cv, (d rho/d p)_T, mu at their printed digits): 1.328e-6 at 222
+  kg/m3 and 3.161e-6 at 322 kg/m3, derived by finite-difference partials; formula and numbers in the case.
+- **Aqueous rule.** The free-water phase and the liquid above 0.5 water (D91, D106) get IAPWS 2011 as pure water at the
+  phase's T and P (dissolved components neglected, D141 Q5); the Steam Tables package fills both of its phases from its
+  own IF97 state.
+
+**Step 2b** (the coordinator under the owner's delegation of 2026-12-07; no tuning):
+- **Q3, phase-consistent root.** Pedersen CS takes methane's lightest mechanically stable BWR root for a vapour and the
+  densest for a liquid (`methane::density_root`); `methane::density` (M5-2's viscosity) is unchanged and no viscosity
+  output moved. On the V059 gases the CS AAD went from 46 to 139 % (densest root) to 2.0 to 6.4 %.
+- **Q4, methane cp_ig below the database range.** Setzmann and Wagner 1991 (J. Phys. Chem. Ref. Data 20, 1061) Eq. 5.2
+  with Table 33 (p. 1091), R_m = 8.31451 J/(mol K) (p. 1064), valid 60 to 3000 K (p. 1086). Table 27 (Eq. 3.8, p. 1086)
+  agrees with Table 33 to the printed digits. The paper prints no ideal-gas cp values; against CoolProp 8.0.0's methane
+  cp0 (test reference only) 60 to 500 K: within 1.7e-10. Used below the database's 200 K; the step there is -2.2e-4.
+  The engine-wide NASA9 extrapolation below 200 K is a deferred item.
+- **Diagnosis** (V059 against CoolProp 8.0.0; AAD %):
+  - Chung, the paper's inputs: [C88] and [C84] list no constants (they cite Reid et al. 1977), so none can be run.
+  - n-heptane Chung: with Ambrose and Tsonopoulos 1995 (Table 2, p. 538: 540.2 K, 2.74 MPa, 0.234 g/cm3, so Vc 428.2
+    against the database's 445.5 cm3/mol) 17.67 to 5.07 over all 15 points; a data error, to D147. It does not clear
+    [C88]'s 3.85 alone.
+  - n-decane Chung: with AT95 (p. 540: Vc 624.1) 13.48 to 22.03; not data. [C88]'s 4.19 is at 1 bar only.
+  - toluene Chung 10.81 against [C88]'s own 8.58.
+  - [PF87] has no per-fluid table and [PCS24] no worked example of [PF87]'s model; below methane's triple point
+    [PF87] Eq. 18 (p. 185) is the only prescription ([PCS24] p. 302 repeats it); built.
+  - **[PF87]'s 8.7 % is pooled over oil fractions only** (p. 185, Sec. 5, "The results obtained for the oil fractions
+    are presented"); neither [PF87] nor [PCS24] gives a pure-liquid AAD. C12(b) is superseded: Pedersen CS for liquids
+    is documented with its measured per-fluid errors, with no pass/fail limit taken from [PF87] (coordinator).
+  - CO2 + methane (CF79): Chung 11.31 with its pure endpoints within 1 to 5 % at the same states; the cause is
+    [C88]'s mixing rules with kij = 1.
+
+**Owner's rulings after step 2b** (2026-12-07, the owner choosing the coordinator's recommended option on each, quoted):
+(A) liquid conductivity "Two-reference CS (Recommended)"; (B) vapour default "Pedersen CS (Recommended)"; (C)
+NBSIR 85-3024 "Will attach it".
+
+**Split, M5-3a and M5-3b** (the coordinator under the owner's order of 2026-12-07, "Do what is best for the sake of
+perfect engine"). M5-3a (this entry's build) merges the finished, verified work: water and aqueous by Huber 2012
+(default), Chung and Pedersen CS (explicit choices), the API wiring and the cases. **No hydrocarbon default yet**:
+an unchosen vapour or hydrocarbon-liquid conductivity is `notImplemented`, "default method pending M5-3b (D146)".
+Ruling (B) is set aside until M5-3b decides the defaults on the NBSIR 85-3024 mixture data and the reference-correlation
+uncertainty limits (R8). The V059 Chung and Pedersen CS comparisons are report-only; M5-3b sets the blocking gas and
+liquid limits. No known-failure entries. M5-3b (a fresh session) builds Rice-Teja under the coordinator's rulings R1 to
+R7 (references propane and n-dodecane, both reference equations of state built, psi_ij = 1, toluene out-of-sample;
+the method paper is Teja and Rice, Chem. Eng. Sci. 36 (1981) 417, not 1982), the NBSIR cases and R8. Its starting notes:
+`docs/M5-3B-HANDOFF.md`.
+
+**Built (M5-3a).** `fs-transport`: `thermal_conductivity.rs` (Chung [C88] Eqs. 9, 12, 13 on M5-1's core; Pedersen CS
+with the HMH75 / PF87 methane reference, `methane_cp0` (Setzmann-Wagner), `pedersen_cs_parts`, `pedersen_phase`);
+`water_iapws.rs` (Huber 2012 industrial form: lambda0, lambda1, lambda2I with zeta from IF97, the R12-08 viscosity;
+refusals `AbovePressure`, `NoIf97State`); `liquid_viscosity::methane::density_root`; `Conductivity` and
+`LiquidConductivity` each `Pending` (default), `Chung`, `PedersenCs`; `TransportError::Pending`. `fs-api`:
+`thermalConductivity` / `liquidThermalConductivity` ("chung" | "pedersenCs"); aqueous and Steam Tables conductivity;
+`Pending` is `notImplemented`.
+
+**Tests.**
+- V053 (Huber 2012 Tables 7, 8, 12, 13, 14; 88 checks, exact, blocking): pass.
+- V059 report-only. Chung against [C88] Table V's per-fluid AAD (blocking set of Q7): methane 3.18 (2.90), ethane 2.47
+  (4.23), propane 3.02 (4.30), n-butane 1.12 (4.12), N2 3.49 (7.30), CO2 0.97 (5.49), n-hexane 2.97 (4.92), n-heptane
+  15.11 (3.85), n-decane 10.90 (4.19), toluene 10.81 (8.58). Pedersen CS, all points: methane 1.99, ethane 3.39, propane
+  3.53, n-butane 4.53, N2 6.43, CO2 5.48; n-hexane 12.15, n-heptane 10.93, n-decane 13.83, toluene 12.09.
+- V059 methane reference against [HMH75] Table 3: 95 to 160 K max 0.27 % (blocking at HMH75's 5 %, pass); 165 to 190 K
+  max 33.7 % (report-only, the critical term is not built, C11).
+- V059 mixtures, report-only: Roder and Friend 1985 Table II zero-density lambda0 (interim until NBSIR 85-3024): Chung
+  1.86 / 0.59 / 0.49 %, CS 6.36 / 4.64 / 5.22 % (70-30 / 50-50 / 35-65); CF79: Chung 11.31 %, CS 1.34 %.
+- V061 (blocking identities): Chung pure limit 0, order 2.0e-15; CS pure limit 0, order 9.2e-14, CS on methane equals
+  the reference to 7.5e-14. The vapour / liquid jump (report-only, Chung vapour against CS liquid): methane 15.5 / 20.2 %,
+  propane 10.9 / 21.9 %, methane-propane 7.9 / 13.6 % (mean / max).
+- Unit and API tests: the Setzmann-Wagner cp0 against CoolProp; the pending default and its text; each explicit method;
+  water through the Steam Tables and the aqueous phase.
+
+**Hash.** 353d4ec3fc7bd2ab (main 428f059; 303 cases, 23053 numbers) to cd3e695b25cf05f8 (335 cases, 23450 numbers):
+new cases only. With the 32 new case files set aside, this branch reproduces 353d4ec3fc7bd2ab, so no existing output
+moved. 0 blocking failures. `tools/check-local.sh` passes on the final head.

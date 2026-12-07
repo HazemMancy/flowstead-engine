@@ -1,0 +1,100 @@
+{
+  "id": "V061",
+  "part": "conductivity vapour / liquid jump, methane",
+  "title": "Chung (vapour default) against Pedersen CS (liquid default) conductivity at the same state near the critical point of methane: the jump at a label change, report-only",
+  "milestone": 5,
+  "target": "transport.conductivity_jump",
+  "input": {
+    "compounds": [
+      "Methane"
+    ],
+    "x": [
+      1.0
+    ],
+    "states": [
+      [
+        185.0,
+        4000000.0
+      ],
+      [
+        185.0,
+        4600000.0
+      ],
+      [
+        185.0,
+        5500000.0
+      ],
+      [
+        190.0,
+        4000000.0
+      ],
+      [
+        190.0,
+        4600000.0
+      ],
+      [
+        190.0,
+        5500000.0
+      ],
+      [
+        195.0,
+        4000000.0
+      ],
+      [
+        195.0,
+        4600000.0
+      ],
+      [
+        195.0,
+        5500000.0
+      ],
+      [
+        200.0,
+        4000000.0
+      ],
+      [
+        200.0,
+        4600000.0
+      ],
+      [
+        200.0,
+        5500000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "jump_mean_abs",
+      "expected": 0.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "D146 step 2: V061 reports the conductivity jump between Chung vapour and Pedersen liquid",
+      "tolReason": "report-only: no tolerance is ruled; 10 % shown for scale"
+    },
+    {
+      "path": "jump_max_abs",
+      "expected": 0.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "D146 step 2: V061 reports the conductivity jump between Chung vapour and Pedersen liquid",
+      "tolReason": "report-only: no tolerance is ruled; 10 % shown for scale"
+    },
+    {
+      "path": "n",
+      "expected": 12.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D146 step 2: V061 reports the conductivity jump between Chung vapour and Pedersen liquid",
+      "tolReason": "a count"
+    }
+  ]
+}

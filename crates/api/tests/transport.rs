@@ -1,5 +1,6 @@
-//! The transport keys of the contract (D141 Q1, Q13; D142). Vapour (M5-1, D143) and liquid (M5-2, D144) viscosity are
-//! built; every other key carries a reason until its task.
+//! The transport keys of the contract (D141 Q1, Q13; D142). Vapour (M5-1, D143) and liquid (M5-2, D144) viscosity and
+//! the thermal conductivity (M5-3, D146: Chung, Pedersen corresponding states, IAPWS 2011 for water) are built; the
+//! hydrocarbon conductivity has no default until M5-3b (M5-3a: notImplemented unless chosen).
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 
@@ -65,18 +66,23 @@ fn keys_present_with_reasons_and_default_methods() {
     // M5-2 (D144): Pedersen CS is built; the liquid carries a value, Pa s, and no reason.
     let l = liquid_viscosity(&r);
     assert!(l > 0.0 && l.is_finite(), "{l}");
-    assert!(
-        reason(&r, "vapour", "thermalConductivity")["text"]
-            .as_str()
-            .unwrap()
-            .contains("Chung")
-    );
-    assert!(
-        reason(&r, "liquid1", "thermalConductivity")["text"]
-            .as_str()
-            .unwrap()
-            .contains("Chung")
-    );
+    // M5-3a (D146): no hydrocarbon default yet; unchosen, both phases are notImplemented, named.
+    for phase in ["vapour", "liquid1"] {
+        let k = reason(&r, phase, "thermalConductivity");
+        assert_eq!(k["code"], "notImplemented", "{phase}");
+        assert_eq!(k["text"], "default method pending M5-3b (D146)", "{phase}");
+    }
+    // Chosen: Chung on both phases, W/(m K); methane-rich vapour near 0.03, n-hexane-rich liquid near 0.12 (CoolProp
+    // 8.0.0: methane 0.034 at 300 K, 1 MPa; n-hexane liquid 0.12 at 300 K).
+    let r = solve(&flowsheet(Some(
+        json!({ "thermalConductivity": "chung", "liquidThermalConductivity": "chung" }),
+    )));
+    for (phase, lo, hi) in [("vapour", 0.01, 0.06), ("liquid1", 0.06, 0.2)] {
+        let p = &r["objects"]["feed"]["phases"][phase];
+        assert!(p["reasons"].get("thermalConductivity").is_none(), "{phase}");
+        let k = p["properties"]["thermalConductivity"].as_f64().unwrap();
+        assert!((lo..hi).contains(&k), "{phase}: {k}");
+    }
     // Built by M5-4 (D145): a value against the vapour; tests in surface_tension.rs.
     assert!(
         r["objects"]["feed"]["phases"]["liquid1"]["properties"]["surfaceTension"]
@@ -100,6 +106,22 @@ fn selected_methods_are_named() {
     let lbc = liquid_viscosity(&r);
     let pedersen = liquid_viscosity(&solve(&flowsheet(None)));
     assert!(lbc > 0.0 && lbc.is_finite() && lbc != pedersen, "{lbc} {pedersen}");
+    // D146 C13: each phase's conductivity by Pedersen corresponding states when selected, different from Chung's.
+    let k = |r: &Value, phase: &str| {
+        r["objects"]["feed"]["phases"][phase]["properties"]["thermalConductivity"]
+            .as_f64()
+            .unwrap()
+    };
+    let cs = solve(&flowsheet(Some(
+        json!({ "thermalConductivity": "pedersenCs", "liquidThermalConductivity": "pedersenCs" }),
+    )));
+    let chung = solve(&flowsheet(Some(
+        json!({ "thermalConductivity": "chung", "liquidThermalConductivity": "chung" }),
+    )));
+    for (phase, lo, hi) in [("vapour", 0.01, 0.06), ("liquid1", 0.05, 0.2)] {
+        let (a, b) = (k(&cs, phase), k(&chung, phase));
+        assert!(a > lo && a < hi && (a / b - 1.0).abs() > 1e-6, "{phase}: {a} {b}");
+    }
 }
 
 #[test]
@@ -108,6 +130,7 @@ fn unknown_method_is_an_error() {
         ("vapourViscosity", "pedersenCs"),
         ("liquidViscosity", "chung"),
         ("thermalConductivity", "lbc"),
+        ("liquidThermalConductivity", "lbc"),
         ("surfaceTension", "parachor"),
     ] {
         let doc = fs_api::handle("solve", &flowsheet(Some(json!({ k: v }))).to_string());
@@ -169,9 +192,65 @@ fn chung_refuses_polar_compound_without_dipole() {
         }],
         "connections": []
     });
+    let mut fs = fs;
+    fs["transport"] = json!({ "thermalConductivity": "chung" });
     let r = solve(&fs);
     let v = reason(&r, "vapour", "viscosity");
     assert_eq!(v["code"], "missingData");
     let t = v["text"].as_str().unwrap();
     assert!(t.contains("Water") && t.contains("dipole moment"), "{t}");
+    // M5-3 (D146 Q6): the conductivity is refused the same way.
+    let k = reason(&r, "vapour", "thermalConductivity");
+    assert_eq!(k["code"], "missingData");
+    assert_eq!(k["text"], "thermal conductivity (Chung): Water has no dipole moment");
+}
+
+fn stream(pkg: &str, comps: &[&str], z: &[f64], t: f64, p: f64) -> Value {
+    let composition: serde_json::Map<String, Value> =
+        comps.iter().zip(z).map(|(c, x)| ((*c).to_string(), json!(x))).collect();
+    json!({
+        "propertyPackage": pkg,
+        "compounds": comps,
+        "objects": [{
+            "id": "s", "type": "material_stream",
+            "specs": { "temperature": { "si": t }, "pressure": { "si": p }, "molarFlow": { "si": 1.0 } },
+            "composition": composition
+        }],
+        "connections": []
+    })
+}
+
+/// D146: water by IAPWS 2011 (Huber et al. 2012), industrial form: the Steam Tables liquid and vapour from their own
+/// IF97 phase, and the aqueous liquid2 of a mixture as pure water at its T and P.
+#[test]
+fn water_conductivity() {
+    use fs_transport::water_iapws as w;
+    let r = solve(&stream("IAPWS-IF97", &["Water"], &[1.0], 298.15, 1e5));
+    let l = &r["objects"]["s"]["phases"]["liquid2"];
+    let k = l["properties"]["thermalConductivity"]
+        .as_f64()
+        .expect("liquid2 conductivity");
+    let want = w::conductivity_checked(&fs_thermo::if97::region1(298.15, 1e5)).unwrap();
+    assert_eq!(k, want);
+    assert!((0.60..0.62).contains(&k), "{k}");
+    let r = solve(&stream("IAPWS-IF97", &["Water"], &[1.0], 450.0, 1e5));
+    let v = r["objects"]["s"]["phases"]["vapour"]["properties"]["thermalConductivity"]
+        .as_f64()
+        .expect("vapour conductivity");
+    assert!((0.02..0.04).contains(&v), "{v}");
+    let r = solve(&stream(
+        "Peng-Robinson (PR)",
+        &["Methane", "N-decane", "Water"],
+        &[0.4, 0.3, 0.3],
+        320.0,
+        2e6,
+    ));
+    let l2 = &r["objects"]["s"]["phases"]["liquid2"];
+    assert_eq!(
+        l2["properties"]["thermalConductivity"]
+            .as_f64()
+            .expect("aqueous conductivity"),
+        w::aqueous_liquid_conductivity(320.0, 2e6).unwrap(),
+        "{l2}"
+    );
 }

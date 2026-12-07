@@ -1,4 +1,5 @@
-//! Water: IAPWS R1-76(2014) surface tension and IAPWS R12-08 viscosity (task M5-4, D145).
+//! Water: IAPWS R1-76(2014) surface tension and IAPWS R12-08 viscosity (task M5-4, D145); the IAPWS 2011 thermal
+//! conductivity, industrial form (task M5-3, D146).
 //!
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
@@ -33,6 +34,10 @@ pub enum WaterRefusal {
     PureWaterIsVapour { t: f64, p: f64 },
     /// Not a finite positive input.
     InvalidInput { what: &'static str, value: f64 },
+    /// Pressure above the release's bound (D146).
+    AbovePressure { release: &'static str, p: f64, bound: f64 },
+    /// No IF97 state for a release other than R12-08 (IF97's own refusal text; D146).
+    NoIf97State { release: &'static str, why: String },
 }
 
 impl WaterRefusal {
@@ -54,6 +59,10 @@ impl WaterRefusal {
                 "IAPWS R12-08 for an aqueous liquid: pure water at {t} K, {p} Pa is vapour (IF97 Region 2), so no liquid                  density; refused (D145 Q4c)"
             ),
             WaterRefusal::InvalidInput { what, value } => format!("{what} = {value} is not a finite positive value"),
+            WaterRefusal::AbovePressure { release, p, bound } => {
+                format!("IAPWS {release}: p = {p} Pa is above the release's range (p <= {bound} Pa)")
+            }
+            WaterRefusal::NoIf97State { release, why } => format!("IAPWS {release}: no IF97 state: {why}"),
         }
     }
 }
@@ -214,6 +223,289 @@ pub fn aqueous_liquid_viscosity(t: f64, p: f64) -> Result<f64, WaterRefusal> {
                 return viscosity_checked(t, 1000.0);
             }
             Err(WaterRefusal::Density(e.to_string()))
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// IAPWS 2011 thermal conductivity, industrial form (task M5-3, D146).
+// ---------------------------------------------------------------------------------------------------------------
+//
+// Source: [H12] Huber, M.L., Perkins, R.A., Friend, D.G., Sengers, J.V., Assael, M.J., Metaxa, I.N., Miyagawa, K.,
+// Hellmann, R., Vogel, E. J. Phys. Chem. Ref. Data 41 (2012) 033102, the published paper of the IAPWS 2011
+// formulation (IAPWS R15-11's content; the owner's copy, supplied 2026-12-07). Values transcribed from the page images:
+// reference constants Eq. (1) (p. 4); Eq. (2) (p. 4); Eq. (4) with Table 2 (p. 7); Eq. (5) with Table 4 (pp. 8-9);
+// Eqs. (7) to (19) with Table 5 (pp. 8-10); section 5 (p. 19), recommendation for industrial use: Eqs. (24) to (27)
+// with Table 11, range Eq. (28); section 5.4 (p. 20): zeta and cp from IF97 set to 1e13 when negative or above 1e13,
+// lambda2 = 0 in IF97 Region 5. [H12] p. 13 cites Eq. (6) for lambda1; it is Eq. (5) (a misprint, D146).
+// The engine's IF97 has Regions 1 and 2 only (Region 3 and 5 refused by IF97, D125).
+
+/// [H12] Eq. (1): T* K, rho* kg/m3, p* MPa; lambda* = 1 mW/(m K).
+const K_T_STAR: f64 = 647.096;
+const K_RHO_STAR: f64 = 322.0;
+const K_P_STAR_MPA: f64 = 22.064;
+/// [H12] Table 2 (p. 7): L0 to L4 of Eq. (4).
+const L0: [f64; 5] = [2.443221e-3, 1.323095e-2, 6.770357e-3, -3.454586e-3, 4.096266e-4];
+/// [H12] Table 4 (p. 9): L_ij of Eq. (5), i = 0 to 4 (rows), j = 0 to 5.
+const L1: [[f64; 6]; 5] = [
+    [
+        1.60397357,
+        -0.646013523,
+        0.111443906,
+        0.102997357,
+        -0.0504123634,
+        0.00609859258,
+    ],
+    [
+        2.33771842,
+        -2.78843778,
+        1.53616167,
+        -0.463045512,
+        0.0832827019,
+        -0.00719201245,
+    ],
+    [
+        2.19650529,
+        -4.54580785,
+        3.55777244,
+        -1.40944978,
+        0.275418278,
+        -0.0205938816,
+    ],
+    [-1.21051378, 1.60812989, -0.621178141, 0.0716373224, 0.0, 0.0],
+    [-2.7203370, 4.57586331, -3.18369245, 1.1168348, -0.19268305, 0.012913842],
+];
+/// [H12] Table 5 (p. 10): Lambda, 1/qD (nm), nu, gamma, xi0 (nm), Gamma0, T_R.
+const LAMBDA: f64 = 177.8514;
+const QD_INV_NM: f64 = 0.40;
+const NU: f64 = 0.630;
+const GAMMA_C: f64 = 1.239;
+const XI0_NM: f64 = 0.13;
+const GAMMA0: f64 = 0.06;
+const T_R: f64 = 1.5;
+/// [H12] Eq. (12): specific gas constant of IAPWS-95, J/(kg K).
+const R_SPEC: f64 = 461.51805;
+/// [H12] Table 11 (p. 19): A_ij of Eq. (26), i = 0 to 5 (rows), j = 0 to 4 (columns).
+const A_I: [[f64; 5]; 6] = [
+    [
+        6.53786807199516,
+        6.52717759281799,
+        5.35500529896124,
+        1.55225959906681,
+        1.11999926419994,
+    ],
+    [
+        -5.61149954923348,
+        -6.30816983387575,
+        -3.96415689925446,
+        0.464621290821181,
+        0.595748562571649,
+    ],
+    [
+        3.39624167361325,
+        8.08379285492595,
+        8.91990208918795,
+        8.93237374861479,
+        9.88952565078920,
+    ],
+    [
+        -2.27492629730878,
+        -9.82240510197603,
+        -12.0338729505790,
+        -11.0321960061126,
+        -10.3255051147040,
+    ],
+    [
+        10.2631854662709,
+        12.1358413791395,
+        9.19494865194302,
+        6.16780999933360,
+        4.66861294457414,
+    ],
+    [
+        1.97815050331519,
+        -5.54349664571295,
+        -2.16866274479712,
+        -0.965458722086812,
+        -0.503243546373828,
+    ],
+];
+/// [H12] Eq. (27): upper bounds of the reduced density for j = 0 to 3.
+const J_BOUNDS: [f64; 4] = [0.310559006, 0.776397516, 1.242236025, 1.863354037];
+/// How a conductivity refusal names its release.
+const COND_REL: &str = "R15-11 (Huber et al. 2012, Eq. (28))";
+/// [H12] section 5.4: the cap on zeta and the reduced cp.
+const CAP: f64 = 1e13;
+
+/// [H12] Eq. (4): the dimensionless dilute-gas conductivity at reduced temperature `tb`.
+pub fn cond_lambda0(tb: f64) -> f64 {
+    let mut s = 0.0;
+    let mut tk = 1.0;
+    for l in L0 {
+        s += l / tk;
+        tk *= tb;
+    }
+    tb.sqrt() / s
+}
+
+/// [H12] Eq. (5): the residual factor at reduced temperature and density.
+pub fn cond_lambda1(tb: f64, rb: f64) -> f64 {
+    let a = 1.0 / tb - 1.0;
+    let b = rb - 1.0;
+    let mut s = 0.0;
+    let mut ai = 1.0;
+    for row in L1 {
+        let mut inner = 0.0;
+        let mut bj = 1.0;
+        for l in row {
+            inner += l * bj;
+            bj *= b;
+        }
+        s += ai * inner;
+        ai *= a;
+    }
+    math::exp(rb * s)
+}
+
+/// [H12] Eq. (26) with Eq. (27): zeta at the reference temperature for industrial use.
+pub fn zeta_industrial(rb: f64) -> f64 {
+    let j = J_BOUNDS.iter().position(|&b| rb <= b).unwrap_or(4);
+    let mut s = 0.0;
+    let mut ri = 1.0;
+    for row in A_I {
+        s += row[j] * ri;
+        ri *= rb;
+    }
+    1.0 / s
+}
+
+/// The thermodynamic inputs of the critical enhancement at (T, rho), from IF97 (industrial use): cp and cv J/(kg K),
+/// (d rho / d p)_T kg/(m3 Pa), and the viscosity Pa s.
+#[derive(Debug, Clone, Copy)]
+pub struct CondInputs {
+    pub cp: f64,
+    pub cv: f64,
+    pub drho_dp: f64,
+    pub mu: f64,
+}
+
+/// The parts of the industrial conductivity: lambda0, lambda1, lambda2 (dimensionless), xi (nm), Z, and lambda W/(m K).
+#[derive(Debug, Clone, Copy)]
+pub struct CondParts {
+    pub lambda0: f64,
+    pub lambda1: f64,
+    pub lambda2: f64,
+    pub xi_nm: f64,
+    pub z: f64,
+    /// (d rho / d p)_T at rho and T_R, kg/(m3 MPa), [H12] Tables 12 to 14's row.
+    pub drho_dp_tr: f64,
+    pub value: f64,
+}
+
+/// [H12] Eq. (24): lambda = lambda0 lambda1 + lambda2I at T (K) and rho (kg/m3) with the IF97 inputs `inp`; lambda2I
+/// by Eq. (25) with zeta at T_R from Eq. (26). No range check (see [`conductivity_checked`]).
+pub fn conductivity_parts(t: f64, rho: f64, inp: &CondInputs) -> CondParts {
+    let tb = t / K_T_STAR;
+    let rb = rho / K_RHO_STAR;
+    let lambda0 = cond_lambda0(tb);
+    let lambda1 = cond_lambda1(tb, rb);
+    // Eq. (19), reduced: zeta = (d rhob / d pb)_Tb = (p*/rho*) (d rho / d p)_T, capped (section 5.4).
+    let cap = |v: f64| if !(0.0..=CAP).contains(&v) { CAP } else { v };
+    let zeta = cap(inp.drho_dp * K_P_STAR_MPA * 1e6 / K_RHO_STAR);
+    let zeta_r = zeta_industrial(rb);
+    let cpb = cap(inp.cp / R_SPEC);
+    let kappa_inv = inp.cv / inp.cp;
+    let mub = inp.mu / 1e-6;
+    // Eq. (18), set to 0 when negative (section 3.3).
+    let dchi = (rb * (zeta - zeta_r * T_R / tb)).max(0.0);
+    // Eq. (16), nm; Eq. (9).
+    let xi_nm = XI0_NM * math::pow(dchi / GAMMA0, NU / GAMMA_C);
+    let y = xi_nm / QD_INV_NM;
+    // Eq. (10), with Eq. (15).
+    let z = if y < 1.2e-7 {
+        0.0
+    } else {
+        let omega = (1.0 - kappa_inv) * math::atan(y) + kappa_inv * y;
+        let omega0 = 1.0 - math::exp(-1.0 / (1.0 / y + y * y / (3.0 * rb * rb)));
+        2.0 / (std::f64::consts::PI * y) * (omega - omega0)
+    };
+    // Eq. (25).
+    let lambda2 = LAMBDA * rb * cpb * tb / mub * z;
+    CondParts {
+        lambda0,
+        lambda1,
+        lambda2,
+        xi_nm,
+        z,
+        drho_dp_tr: zeta_r * K_RHO_STAR / K_P_STAR_MPA,
+        value: (lambda0 * lambda1 + lambda2) * 1e-3,
+    }
+}
+
+/// Industrial conductivity, W/(m K), of water at an IF97 state of Region 1 or 2 ([H12] section 5): the density, cp,
+/// cv and (d rho / d p)_T = (cp / cv) / w^2 from the IF97 phase, the viscosity by R12-08 with mu2 = 1 (the industrial
+/// viscosity, [`viscosity_checked`], which refuses the Eq. (13) near-critical region). Refused outside [H12] Eq. (28)
+/// (273.15 to 1073.15 K at p <= 100 MPa; the 1073.15 to 1173.15 K part is IF97 Region 5, not in the engine).
+pub fn conductivity_checked(props: &fs_thermo::if97::Props) -> Result<f64, WaterRefusal> {
+    const REL: &str = COND_REL;
+    let (t, p) = (props.t, props.p);
+    if !(t.is_finite() && t > 0.0) {
+        return Err(WaterRefusal::InvalidInput {
+            what: "temperature",
+            value: t,
+        });
+    }
+    if t < 273.15 {
+        return Err(WaterRefusal::BelowRange {
+            release: REL,
+            t,
+            bound: 273.15,
+        });
+    }
+    if t > 1073.15 {
+        return Err(WaterRefusal::AboveRange {
+            release: REL,
+            t,
+            bound: 1073.15,
+        });
+    }
+    if p > 100.0e6 {
+        return Err(WaterRefusal::AbovePressure {
+            release: REL,
+            p,
+            bound: 100.0e6,
+        });
+    }
+    let rho = props.density();
+    let mu = viscosity_checked(t, rho)?;
+    let inp = CondInputs {
+        cp: props.cp,
+        cv: props.cv,
+        drho_dp: props.cp / props.cv / (props.w * props.w),
+        mu,
+    };
+    Ok(conductivity_parts(t, rho, &inp).value)
+}
+
+/// Conductivity, W/(m K), of the aqueous liquid of a mixture: pure water at the phase's T and P with the IF97 liquid
+/// (Region 1), as [`aqueous_liquid_viscosity`].
+pub fn aqueous_liquid_conductivity(t: f64, p: f64) -> Result<f64, WaterRefusal> {
+    use fs_thermo::if97;
+    match if97::region_of(t, p) {
+        Ok(if97::Region::One) => conductivity_checked(&if97::region1(t, p)),
+        Ok(_) => Err(WaterRefusal::PureWaterIsVapour { t, p }),
+        Err(e) => {
+            if t.is_finite() && t > 0.0 && t < 273.15 {
+                return Err(WaterRefusal::BelowRange {
+                    release: COND_REL,
+                    t,
+                    bound: 273.15,
+                });
+            }
+            Err(WaterRefusal::NoIf97State {
+                release: COND_REL,
+                why: e.to_string(),
+            })
         }
     }
 }

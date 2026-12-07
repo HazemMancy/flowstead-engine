@@ -3,14 +3,13 @@
 //! Copyright (c) 2026 Hazem ElMancy. All rights reserved. Proprietary.
 //!
 //! Design: docs/ARCHITECTURE.md section 4.6, docs/THERMO-DESIGN.md section 12A; rulings D141, scaffold D142.
-//! Scaffolding only (task M5-0b): the method selection and the dispatch exist; no method is built, so every
-//! dispatch returns [`NotBuilt`] naming the method and the task that builds it. No equation or constant is here.
-//! M5-1 (vapour viscosity), M5-2 (liquid viscosity), M5-3 (conductivity) and M5-4 (surface tension, water) replace
-//! the `NotBuilt` arms and add the inputs (T, P, composition, phase properties) their methods need.
+//! The method selection and the dispatch (M5-0b, D142); the methods: M5-1 vapour viscosity (D143), M5-2 liquid
+//! viscosity (D144), M5-3 thermal conductivity (D146), M5-4 surface tension and water (D145).
 
 pub mod gas_viscosity;
 pub mod liquid_viscosity;
 pub mod surface_tension;
+pub mod thermal_conductivity;
 pub mod water_iapws;
 
 /// Vapour viscosity method (D141 Q2). Default Chung 1988.
@@ -29,11 +28,28 @@ pub enum LiquidViscosity {
     Lbc,
 }
 
-/// Thermal conductivity method (D141 Q12: Chung only).
+/// Why a hydrocarbon phase has no thermal conductivity unless a method is chosen (D146, M5-3a): the default method is
+/// decided in task M5-3b.
+pub const CONDUCTIVITY_PENDING: &str = "default method pending M5-3b (D146)";
+
+/// Vapour thermal conductivity method (D146, M5-3a): no default yet ([`CONDUCTIVITY_PENDING`]); Chung 1988 and
+/// Pedersen corresponding states (methane's lightest BWR root) are chosen explicitly.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Conductivity {
     #[default]
+    Pending,
     Chung,
+    PedersenCs,
+}
+
+/// Hydrocarbon-liquid thermal conductivity method (D146 C13, M5-3a): no default yet ([`CONDUCTIVITY_PENDING`]); Chung
+/// 1988 and Pedersen corresponding states (methane's densest BWR root) are chosen explicitly.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum LiquidConductivity {
+    #[default]
+    Pending,
+    Chung,
+    PedersenCs,
 }
 
 /// Surface tension method (D141): Macleod-Sugden with Weinaug-Katz mixing.
@@ -50,6 +66,7 @@ pub struct TransportConfig {
     pub vapour_viscosity: VapourViscosity,
     pub liquid_viscosity: LiquidViscosity,
     pub thermal_conductivity: Conductivity,
+    pub liquid_thermal_conductivity: LiquidConductivity,
     pub surface_tension: SurfaceTension,
 }
 
@@ -97,6 +114,9 @@ pub struct TransportComponent {
     pub chung_kappa: Option<f64>,
     /// Parachor, (mN/m)^(1/4) cm3/mol (D145).
     pub parachor: Option<f64>,
+    /// Ideal-gas heat capacity (Chung conductivity, D146 Q3) and whether it is refused outside its range (D86).
+    pub cp_ig: Option<fs_components::CpIdealGas>,
+    pub cp_ig_strict: bool,
 }
 
 impl TransportComponent {
@@ -114,6 +134,8 @@ impl TransportComponent {
             dipole: c.dipole.map(|v| v.value),
             chung_kappa: c.chung_kappa.map(|v| v.value),
             parachor: c.parachor.map(|v| v.value),
+            cp_ig: c.cp_ig.map(|v| v.value),
+            cp_ig_strict: c.cp_ig_strict,
         }
     }
 }
@@ -151,6 +173,8 @@ pub struct Transported {
 #[derive(Debug, Clone, PartialEq)]
 pub enum TransportError {
     NotBuilt(NotBuilt),
+    /// No default method is decided yet and none was chosen (the text says which task decides it).
+    Pending(&'static str),
     /// A compound lacks a datum the method needs (never a silent zero, 12A.1).
     MissingData {
         method: &'static str,
@@ -166,6 +190,7 @@ impl TransportError {
     pub fn text(&self) -> String {
         match self {
             Self::NotBuilt(nb) => nb.text(),
+            Self::Pending(t) => (*t).to_string(),
             Self::MissingData { method, compound, item } => format!("{method}: {compound} has no {item}"),
             Self::Refused(t) => t.clone(),
         }
@@ -191,13 +216,27 @@ pub fn viscosity(cfg: &TransportConfig, kind: PhaseKind, state: &PhaseState) -> 
     }
 }
 
-/// Thermal conductivity, W/(m K), of one phase by the selected method. Not built (M5-3).
-pub fn thermal_conductivity(cfg: &TransportConfig, _kind: PhaseKind) -> Result<f64, NotBuilt> {
-    match cfg.thermal_conductivity {
-        Conductivity::Chung => Err(NotBuilt {
-            method: "thermal conductivity (Chung)",
-            task: "M5-3",
-        }),
+/// Thermal conductivity, W/(m K), of one vapour or hydrocarbon-liquid phase by the selected method (task M5-3,
+/// D146): Chung 1988 (fed the reported phase density, D146 Q6) or Pedersen corresponding states (methane's lightest
+/// BWR root for a vapour, its densest for a liquid; D146 step 2b Q3). No default yet (M5-3a): unchosen, it is
+/// [`TransportError::Pending`]. Water and aqueous phases use IAPWS 2011 (12A.6; D146), not this function.
+pub fn thermal_conductivity(
+    cfg: &TransportConfig,
+    kind: PhaseKind,
+    state: &PhaseState,
+) -> Result<Transported, TransportError> {
+    use liquid_viscosity::methane::Root;
+    match kind {
+        PhaseKind::Vapour => match cfg.thermal_conductivity {
+            Conductivity::Pending => Err(TransportError::Pending(CONDUCTIVITY_PENDING)),
+            Conductivity::Chung => thermal_conductivity::chung_phase(state),
+            Conductivity::PedersenCs => thermal_conductivity::pedersen_phase(state, Root::Lightest),
+        },
+        PhaseKind::Liquid => match cfg.liquid_thermal_conductivity {
+            LiquidConductivity::Pending => Err(TransportError::Pending(CONDUCTIVITY_PENDING)),
+            LiquidConductivity::PedersenCs => thermal_conductivity::pedersen_phase(state, Root::Densest),
+            LiquidConductivity::Chung => thermal_conductivity::chung_phase(state),
+        },
     }
 }
 
@@ -289,7 +328,8 @@ mod tests {
         let c = TransportConfig::default();
         assert_eq!(c.vapour_viscosity, VapourViscosity::Chung);
         assert_eq!(c.liquid_viscosity, LiquidViscosity::PedersenCs);
-        assert_eq!(c.thermal_conductivity, Conductivity::Chung);
+        assert_eq!(c.thermal_conductivity, Conductivity::Pending);
+        assert_eq!(c.liquid_thermal_conductivity, LiquidConductivity::Pending);
         assert_eq!(c.surface_tension, SurfaceTension::MacleodSugden);
     }
 
@@ -307,6 +347,8 @@ mod tests {
             dipole: None,
             chung_kappa: None,
             parachor: Some(72.6),
+            cp_ig: None,
+            cp_ig_strict: false,
         }]
     }
 
@@ -339,9 +381,37 @@ mod tests {
             let v = viscosity(&c, PhaseKind::Liquid, &st).unwrap().value;
             assert!(v > 0.0 && v.is_finite());
         }
+        // M5-3a (D146): no default; unchosen, both phases are pending.
         let c = TransportConfig::default();
         for k in [PhaseKind::Vapour, PhaseKind::Liquid] {
-            assert!(thermal_conductivity(&c, k).unwrap_err().text().contains("M5-3"));
+            let e = thermal_conductivity(&c, k, &st).unwrap_err();
+            assert_eq!(e, TransportError::Pending(CONDUCTIVITY_PENDING));
+            assert_eq!(e.text(), "default method pending M5-3b (D146)");
+        }
+        // Chosen: methane has no ideal-gas heat capacity in this test component, so each is refused, named.
+        let c = TransportConfig {
+            thermal_conductivity: Conductivity::Chung,
+            liquid_thermal_conductivity: LiquidConductivity::Chung,
+            ..Default::default()
+        };
+        for k in [PhaseKind::Vapour, PhaseKind::Liquid] {
+            let e = thermal_conductivity(&c, k, &st).unwrap_err();
+            assert_eq!(
+                e.text(),
+                "thermal conductivity (Chung): methane has no ideal-gas heat capacity"
+            );
+        }
+        let c = TransportConfig {
+            thermal_conductivity: Conductivity::PedersenCs,
+            liquid_thermal_conductivity: LiquidConductivity::PedersenCs,
+            ..Default::default()
+        };
+        for k in [PhaseKind::Vapour, PhaseKind::Liquid] {
+            let e = thermal_conductivity(&c, k, &st).unwrap_err();
+            assert_eq!(
+                e.text(),
+                "thermal conductivity (Pedersen corresponding states): methane has no ideal-gas heat capacity"
+            );
         }
         assert_eq!(surface_tension(&c, &st, None).unwrap_err().text(), NO_VAPOUR);
     }

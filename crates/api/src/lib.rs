@@ -759,7 +759,7 @@ const NO_FLOW: &str = "the stream has no molarFlow or massFlow specification";
 
 /// The `transport` object to the engine's method selection (D142). An unknown value is an error naming the choices.
 fn transport_config(sel: Option<&contract::TransportSelection>) -> Result<fs_transport::TransportConfig, String> {
-    use fs_transport::{Conductivity, LiquidViscosity, SurfaceTension, VapourViscosity};
+    use fs_transport::{Conductivity, LiquidConductivity, LiquidViscosity, SurfaceTension, VapourViscosity};
     let mut cfg = fs_transport::TransportConfig::default();
     let Some(s) = sel else { return Ok(cfg) };
     match s.vapour_viscosity.as_deref() {
@@ -780,9 +780,26 @@ fn transport_config(sel: Option<&contract::TransportSelection>) -> Result<fs_tra
             ));
         }
     }
+    // M5-3a (D146): no hydrocarbon default; unchosen it stays pending (notImplemented).
     match s.thermal_conductivity.as_deref() {
-        None | Some("chung") => cfg.thermal_conductivity = Conductivity::Chung,
-        Some(o) => return Err(format!("transport thermalConductivity '{o}' is not available (chung)")),
+        None => cfg.thermal_conductivity = Conductivity::default(),
+        Some("chung") => cfg.thermal_conductivity = Conductivity::Chung,
+        Some("pedersenCs") => cfg.thermal_conductivity = Conductivity::PedersenCs,
+        Some(o) => {
+            return Err(format!(
+                "transport thermalConductivity '{o}' is not available (chung, pedersenCs)"
+            ));
+        }
+    }
+    match s.liquid_thermal_conductivity.as_deref() {
+        None => cfg.liquid_thermal_conductivity = LiquidConductivity::default(),
+        Some("chung") => cfg.liquid_thermal_conductivity = LiquidConductivity::Chung,
+        Some("pedersenCs") => cfg.liquid_thermal_conductivity = LiquidConductivity::PedersenCs,
+        Some(o) => {
+            return Err(format!(
+                "transport liquidThermalConductivity '{o}' is not available (chung, pedersenCs)"
+            ));
+        }
     }
     match s.surface_tension.as_deref() {
         None | Some("macleodSugden") => cfg.surface_tension = SurfaceTension::MacleodSugden,
@@ -812,7 +829,7 @@ const SINGLE_PHASE: &str = "a single-phase property; ask the phase, not the over
 pub(crate) fn transport_error_reason(e: &fs_transport::TransportError) -> Reason {
     use fs_transport::TransportError as E;
     let code = match e {
-        E::NotBuilt(_) => ReasonCode::NotImplemented,
+        E::NotBuilt(_) | E::Pending(_) => ReasonCode::NotImplemented,
         E::MissingData { .. } => ReasonCode::MissingData,
         E::Refused(_) => ReasonCode::OutOfRange,
     };
@@ -831,22 +848,6 @@ pub(crate) fn transport_reasons(
     warnings: &mut Vec<String>,
 ) {
     use fs_transport::PhaseKind;
-    // A computed value is not wired to the contract until a method is built (M5-1 to M5-4 replace this).
-    let not_built = |r: Result<f64, fs_transport::NotBuilt>| match r {
-        Err(nb) => reason(ReasonCode::NotImplemented, &nb.text()),
-        Ok(_) => reason(
-            ReasonCode::NotImplemented,
-            "transport value computed but not yet reported",
-        ),
-    };
-    let water = |what: &str, release: &str, task: &str| {
-        reason(
-            ReasonCode::NotImplemented,
-            &format!(
-                "aqueous {what} (IAPWS {release}, dissolved components neglected): not built; arrives with task {task}"
-            ),
-        )
-    };
     match ph {
         TransportPhase::Overall => {
             for k in ["viscosity", "thermalConductivity", "surfaceTension"] {
@@ -882,10 +883,20 @@ pub(crate) fn transport_reasons(
                     );
                 }
             }
-            reasons.insert(
-                "thermalConductivity".into(),
-                not_built(fs_transport::thermal_conductivity(cfg, kind)),
-            );
+            // M5-3 (D146): the chosen method on the vapour and the hydrocarbon liquids, W/(m K); warnings as the
+            // viscosity's. Unchosen: notImplemented, "default method pending M5-3b (D146)" (M5-3a).
+            // Without a state (the Steam Tables package) it is filled from its own IF97 phase (steam.rs, D146).
+            if let Some(st) = state {
+                match fs_transport::thermal_conductivity(cfg, kind, st) {
+                    Ok(v) => {
+                        properties.insert("thermalConductivity".into(), v.value);
+                        warnings.extend(v.warnings.into_iter().map(|w| format!("thermalConductivity: {w}")));
+                    }
+                    Err(e) => {
+                        reasons.insert("thermalConductivity".into(), transport_error_reason(&e));
+                    }
+                }
+            }
             reasons.insert(
                 "surfaceTension".into(),
                 if kind == PhaseKind::Vapour {
@@ -902,13 +913,10 @@ pub(crate) fn transport_reasons(
         TransportPhase::Aqueous => {
             // Viscosity and surface tension of pure water at the phase's T and P (M5-4, D145); the Steam Tables pass no
             // state and fill both from their own IF97 phase (steam.rs).
+            // Thermal conductivity by IAPWS 2011 (M5-3, D146) likewise.
             if let Some(st) = state {
                 aqueous_transport(properties, reasons, st.t, st.p);
             }
-            reasons.insert(
-                "thermalConductivity".into(),
-                water("thermal conductivity", "R15-11", "M5-3"),
-            );
         }
     }
 }
@@ -934,7 +942,7 @@ fn put_transport(
         }
         Err(e) => {
             let code = match &e {
-                E::NotBuilt(_) => ReasonCode::NotImplemented,
+                E::NotBuilt(_) | E::Pending(_) => ReasonCode::NotImplemented,
                 E::MissingData { .. } => ReasonCode::MissingData,
                 E::Refused(t)
                     if [
@@ -989,6 +997,14 @@ fn aqueous_transport(properties: &mut BTreeMap<String, f64>, reasons: &mut BTree
         NOTE,
     );
     put_water(properties, reasons, "surfaceTension", w::surface_tension(t), NOTE);
+    // IAPWS 2011 thermal conductivity, industrial form, of pure water with the IF97 liquid (D146).
+    put_water(
+        properties,
+        reasons,
+        "thermalConductivity",
+        w::aqueous_liquid_conductivity(t, p),
+        NOTE,
+    );
 }
 
 /// Map stream properties to the contract's keys, SI: K, Pa, mol/s, kg/s, m3/s, J/kg, J/(kg K), kg/m3, kg/kmol.

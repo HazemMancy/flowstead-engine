@@ -475,6 +475,13 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-12-07): M5-3a** (D146), branch `claude/m5-3-thermal-conductivity-96283d`. Hash cd3e695b25cf05f8 (was 353d4ec3fc7bd2ab; new cases only, no existing output moved).
+  - `crates/transport/src/thermal_conductivity.rs` (Chung, Pedersen CS, `methane_cp0`), `water_iapws.rs` (Huber 2012),
+    `liquid_viscosity::methane::density_root`; `Conductivity` / `LiquidConductivity` default `Pending`; API
+    `thermalConductivity`, `liquidThermalConductivity` ("chung" | "pedersenCs"), aqueous and Steam Tables conductivity.
+  - Cases V053 (blocking, pass), V059 (report-only), V061 conductivity part; CoolProp 8.0.0 reference
+    `validation/reference/coolprop_conductivity.py` and its csv; `validation/tools/make_cases_m5.py`.
+  - Next: M5-3b, a fresh session, from `docs/M5-3B-HANDOFF.md`.
 - **Done (2026-11-25): M5-1 V056 follow-up** (D143), branch `claude/m5-1-v056-papers`: Langelandsvik 2007 (124
   points) and Schley 2004 (448) in V056; Chung blocking at 9.19 % (observed 2.94 / 2.17 %), LGE blocking at 2.69 % in
   its domain (Schley H at 320 K, 1.19 %). Hash 1bc74d6d36cdb88d, new cases only.
@@ -747,11 +754,19 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | M5-0b | [Sonnet] | **Done 2026-11-21 (D142).** Mechanical, first (D141 Q11): `TransportConfig`, `TransportData` fields (`chung_kappa`, `parachor`), dispatch in `fs-transport`, API wiring of `viscosity`, `thermalConductivity`, `surfaceTension` and the method-selection object (D141 Q1); no method code |
 | M5-1 | [Opus] | **Done 2026-11-25 (D143; PRs #69, #72 shared changes; method PR below; hash 300cb0882449800b, new cases only).** Gas viscosity: Chung 1988 (default, kappa from its Table I), Lee-Gonzalez-Eakin Eqs. 6 to 9 (option); warnings to solver messages; V055, V056, V061 (gas part). Polar compounds refused until dipole moments are entered (data task after M5) |
 | M5-2 | [Opus] | **Done 2026-11-25 (D144).** Liquid viscosity: Pedersen corresponding states (PF87 as PCS24 reprints it, default) and Lohrenz-Bray-Clark (option), wired in `fs_transport::viscosity` and reported per liquid phase by the API; cases V057, V058 (new cases only). LBC on characterised fluids and below-saturation points wait for M5A |
-| M5-3 | [Opus] | Thermal conductivity: Chung; water by IAPWS 2011. After M5-1 (shared Chung core); sources 1, 2, 17 (D140) |
+| M5-3a | [Opus] | **Done 2026-12-07 (D146; hash cd3e695b25cf05f8, new cases only).** Thermal conductivity: water and aqueous by IAPWS 2011 (Huber et al. 2012, industrial form, default); Chung 1988 and Pedersen CS (methane lightest BWR root for vapour, Setzmann-Wagner cp0 below 200 K) as explicit choices; no hydrocarbon default yet (`notImplemented`, "default method pending M5-3b (D146)"). V053 exact, pass 88/88; V059 report-only; V061 conductivity identities blocking |
+| M5-3b | [Opus] | Hydrocarbon conductivity defaults: Rice-Teja two-reference CS (owner ruling A; coordinator R1 to R7), NBSIR 85-3024 mixture cases, the R8 limits (reference-correlation uncertainties), then the vapour and liquid defaults (owner ruling B set aside until then). A fresh session; start from `docs/M5-3B-HANDOFF.md` |
 | M5-4 | [Opus] | **Done 2026-11-25 (D145; PRs #70, #73, #75, #78).** Surface tension: Macleod-Sugden / Weinaug-Katz (parachors `data/transport/parachor.toml`), against the lighter coexisting non-aqueous phase; water by IAPWS R1-76(2014); water viscosity by IAPWS R12-08 (mu2 = 1, IF97 density); reason codes `notApplicable`, `outOfRange`. V052, V054 exact, pass; V060 (a) to (c) report-only (Stegemeier 1962 supplied). Deferred items in the M5 list |
 
 ### Milestone 5 deferred and open items
 
+- M5-3a (D146): hydrocarbon conductivity defaults, Rice-Teja, NBSIR 85-3024 cases and the V059 blocking limits go to
+  M5-3b. n-heptane Vc (database 445.5 against Ambrose-Tsonopoulos 428.2 cm3/mol) to D147. Polar beta in Chung Eq. 9
+  with the dipole data task. No near-critical warning on Chung conductivity. The Pedersen CS critical enhancement
+  (D146 C11; HMH75 165 to 190 K up to 33.7 %). The engine-wide NASA9 cp_ig extrapolation below 200 K (methane has the
+  Setzmann-Wagner cp0 in CS only). Chung on CO2 + methane (CF79) 11.3 % from [C88]'s mixing rules with kij = 1. Water
+  conductivity Region 3 and 5 refused (no IF97 Region 3/5, D125). THERMO-DESIGN 12A still names R15-11 (replaced by
+  Huber 2012, D146).
 - Closed (2026-11-25): default liquid method. The owner kept Chung (vapour) and Pedersen CS (liquid), "Keep Chung + Pedersen" (D144); the Pedersen CS pure-liquid bias of +17 to +51 % at high pressure is a known method limit.
 - M5-2 (D144): LBC on characterised fluids and points below saturation with M5A.
 - M5-4 (D145): Macleod-Sugden 19 to 49 % low at Tr 0.95 (method limit, near-critical). Macleod-Sugden near-critical

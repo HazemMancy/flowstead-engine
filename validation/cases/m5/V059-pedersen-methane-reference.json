@@ -1,0 +1,147 @@
+{
+  "id": "V059",
+  "part": "methane reference, Pedersen CS",
+  "title": "The methane conductivity reference of the Pedersen model against Hanley, McCarty and Haynes 1975 Table 3 (saturated liquid, 95 to 190 K) at the table's densities",
+  "milestone": 5,
+  "target": "transport.conductivity_methane_reference",
+  "input": {
+    "tCriticalFrom": 165.0,
+    "points": [
+      [
+        95.0,
+        27.789,
+        215.0
+      ],
+      [
+        100.0,
+        27.367,
+        206.0
+      ],
+      [
+        105.0,
+        26.934,
+        197.0
+      ],
+      [
+        110.0,
+        26.491,
+        189.0
+      ],
+      [
+        115.0,
+        26.035,
+        181.0
+      ],
+      [
+        120.0,
+        25.566,
+        173.0
+      ],
+      [
+        125.0,
+        25.081,
+        165.0
+      ],
+      [
+        130.0,
+        24.578,
+        158.0
+      ],
+      [
+        135.0,
+        24.055,
+        150.0
+      ],
+      [
+        140.0,
+        23.508,
+        143.0
+      ],
+      [
+        145.0,
+        22.932,
+        136.0
+      ],
+      [
+        150.0,
+        22.322,
+        129.0
+      ],
+      [
+        155.0,
+        21.672,
+        122.0
+      ],
+      [
+        160.0,
+        20.971,
+        115.0
+      ],
+      [
+        165.0,
+        20.206,
+        108.0
+      ],
+      [
+        170.0,
+        19.356,
+        101.0
+      ],
+      [
+        175.0,
+        18.386,
+        94.0
+      ],
+      [
+        180.0,
+        17.226,
+        88.0
+      ],
+      [
+        185.0,
+        15.69,
+        84.0
+      ],
+      [
+        190.0,
+        12.485,
+        89.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "max_abs_pct",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Hanley, McCarty and Haynes (1975) Table 3 (p. 415)",
+      "tolReason": "D146 C12a: the stated uncertainty of Hanley, McCarty and Haynes (1975) p. 415, 5 %; blocking from 95 to 160 K (rule fixed before results)"
+    },
+    {
+      "path": "max_abs_pct_near_critical",
+      "expected": 0.0,
+      "tol": {
+        "abs": 20.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Hanley, McCarty and Haynes (1975) Table 3 (p. 415)",
+      "tolReason": "D146 C12a, C11: the stated uncertainty of Hanley, McCarty and Haynes (1975) p. 415 in the critical region, 20 %; report-only from 165 to 190 K: the table includes the critical enhancement, which is not built"
+    },
+    {
+      "path": "n",
+      "expected": 14.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Hanley, McCarty and Haynes (1975) Table 3 (p. 415)",
+      "tolReason": "a count"
+    }
+  ]
+}

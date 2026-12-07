@@ -1,0 +1,119 @@
+{
+  "id": "V059",
+  "part": "methane-ethane 50-50, Roder and Friend 1985",
+  "title": "Chung and Pedersen CS against the zero-density conductivity of methane-ethane 50-50 (Roder and Friend 1985 Table II), 9 isotherms, report-only",
+  "milestone": 5,
+  "target": "transport.conductivity_mixture",
+  "input": {
+    "compounds": [
+      "Methane",
+      "Ethane"
+    ],
+    "x": [
+      0.50217,
+      0.49783
+    ],
+    "points": [
+      [
+        231.565,
+        0.0,
+        0.01805,
+        1.0
+      ],
+      [
+        240.324,
+        0.0,
+        0.01939,
+        1.0
+      ],
+      [
+        250.199,
+        0.0,
+        0.02002,
+        1.0
+      ],
+      [
+        260.262,
+        0.0,
+        0.02143,
+        1.0
+      ],
+      [
+        265.141,
+        0.0,
+        0.02211,
+        1.0
+      ],
+      [
+        269.302,
+        0.0,
+        0.02243,
+        1.0
+      ],
+      [
+        290.455,
+        0.0,
+        0.02517,
+        1.0
+      ],
+      [
+        310.922,
+        0.0,
+        0.02803,
+        1.0
+      ],
+      [
+        330.306,
+        0.0,
+        0.03091,
+        1.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "chung.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend (1985) Int. J. Thermophys. 6, 607-617, Table II (p. 612)",
+      "tolReason": "report-only (D146); 5 % shown for scale; rule written before results (D146): zero-density extrapolations; the paper's critical enhancement does not enter at zero density, so no point is set aside"
+    },
+    {
+      "path": "chung.bias",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend (1985) Int. J. Thermophys. 6, 607-617, Table II (p. 612)",
+      "tolReason": "report-only (D146); 5 % shown for scale; rule written before results (D146): zero-density extrapolations; the paper's critical enhancement does not enter at zero density, so no point is set aside"
+    },
+    {
+      "path": "pedersen.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend (1985) Int. J. Thermophys. 6, 607-617, Table II (p. 612)",
+      "tolReason": "report-only (D146); 5 % shown for scale; rule written before results (D146): zero-density extrapolations; the paper's critical enhancement does not enter at zero density, so no point is set aside"
+    },
+    {
+      "path": "pedersen.bias",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Roder and Friend (1985) Int. J. Thermophys. 6, 607-617, Table II (p. 612)",
+      "tolReason": "report-only (D146); 5 % shown for scale; rule written before results (D146): zero-density extrapolations; the paper's critical enhancement does not enter at zero density, so no point is set aside"
+    }
+  ]
+}
