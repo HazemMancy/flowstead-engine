@@ -1,0 +1,43 @@
+{
+  "id": "V059",
+  "part": "hydrogen-sulfide",
+  "title": "Chung thermal conductivity of hydrogen-sulfide (vapour) against CoolProp 8.0.0, fed the reference density, 1 points",
+  "milestone": 5,
+  "target": "transport.conductivity_pure",
+  "input": {
+    "compound": "Hydrogen sulfide",
+    "phase": "vapour",
+    "rangeK": [
+      0,
+      0
+    ],
+    "rangeBar": [
+      0,
+      0
+    ],
+    "criticalFractionMax": 0.01,
+    "points": [
+      [
+        250.0,
+        100000.0,
+        48.75747905,
+        0.0,
+        -1.0,
+        0.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "refused",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D143 Q3, D146 Q6: a polar compound without a dipole moment is refused",
+      "tolReason": "an identity: the database has no dipole moments (a data task after M5); CoolProp 8.0.0 has no conductivity model for H2S"
+    }
+  ]
+}

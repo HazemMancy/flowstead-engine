@@ -8,6 +8,7 @@
 //! can compare it with the committed file.
 
 pub mod case;
+pub mod conductivity;
 pub mod determinism;
 pub mod gas_viscosity;
 pub mod hydrate;

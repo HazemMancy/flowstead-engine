@@ -18,7 +18,7 @@ use fs_components::Family;
 use fs_numerics::math::{cbrt, exp, exp_m1, pow, sin};
 
 /// One debye in C m (1e-21 / c).
-const DEBYE: f64 = 1e-21 / 299_792_458.0;
+pub(crate) const DEBYE: f64 = 1e-21 / 299_792_458.0;
 
 /// Neufeld et al. collision integral, [C88] p. 672 Eq. 2 (constants as printed there and in [C84] p. 9 Eq. 2).
 pub fn omega_v(t_star: f64) -> f64 {
@@ -229,18 +229,22 @@ fn hydrogen_bonding(c: &TransportComponent) -> bool {
 
 const CHUNG: &str = "vapour viscosity (Chung)";
 
-/// Chung 1988 on one phase (D143): present components only; Vc and (for a polar compound) the dipole moment are
-/// required; kappa 0 with a warning for a hydrogen-bonding compound outside Table I; range warnings Q7.
-pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
+/// The present components of a phase as Chung inputs (D143 Q3 to Q5), shared with the conductivity (M5-3, D146 Q6):
+/// mole fractions and Chung data of the components with x > 0, their indices in `st.components`, and the kappa
+/// warnings. Vc and (for a polar compound) the dipole moment are required, refused as `MissingData` under `method`.
+pub(crate) type ChungInputs = (Vec<f64>, Vec<ChungComponent>, Vec<usize>, Vec<String>);
+
+pub(crate) fn chung_inputs(st: &PhaseState, method: &'static str) -> Result<ChungInputs, TransportError> {
     let mut warnings = Vec::new();
     let mut x = Vec::new();
     let mut comps = Vec::new();
-    for (c, &xi) in st.components.iter().zip(st.x) {
+    let mut idx = Vec::new();
+    for (i, (c, &xi)) in st.components.iter().zip(st.x).enumerate() {
         if xi <= 0.0 {
             continue;
         }
         let missing = |item| TransportError::MissingData {
-            method: CHUNG,
+            method,
             compound: c.name.clone(),
             item,
         };
@@ -263,6 +267,7 @@ pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
             }
         };
         x.push(xi);
+        idx.push(i);
         comps.push(ChungComponent {
             tc: c.tc,
             vc,
@@ -272,6 +277,13 @@ pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
             kappa,
         });
     }
+    Ok((x, comps, idx, warnings))
+}
+
+/// Chung 1988 on one phase (D143): present components only; Vc and (for a polar compound) the dipole moment are
+/// required; kappa 0 with a warning for a hydrogen-bonding compound outside Table I; range warnings Q7.
+pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
+    let (x, comps, _, mut warnings) = chung_inputs(st, CHUNG)?;
     let p = chung_mix(&x, &comps);
     let rho = st.molar_density();
     let tr = st.t / p.tc;
@@ -431,6 +443,8 @@ mod tests {
             dipole,
             chung_kappa: None,
             parachor: None,
+            cp_ig: None,
+            cp_ig_strict: false,
         }
     }
 

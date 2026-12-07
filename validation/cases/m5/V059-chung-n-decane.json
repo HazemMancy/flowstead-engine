@@ -1,0 +1,188 @@
+{
+  "id": "V059",
+  "part": "n-decane",
+  "title": "Chung thermal conductivity of n-decane (liquid) against CoolProp 8.0.0, fed the reference density, 15 points",
+  "milestone": 5,
+  "target": "transport.conductivity_pure",
+  "input": {
+    "compound": "n-decane",
+    "phase": "liquid",
+    "rangeK": [
+      253,
+      433
+    ],
+    "rangeBar": [
+      1,
+      1
+    ],
+    "criticalFractionMax": 0.01,
+    "points": [
+      [
+        280.0,
+        46.63811532958243,
+        5204.896304,
+        0.1342157318,
+        0.0,
+        1.0
+      ],
+      [
+        280.0,
+        10000000.0,
+        5253.909315,
+        0.1377673403,
+        0.0,
+        0.0
+      ],
+      [
+        280.0,
+        50000000.0,
+        5415.373733,
+        0.1503240006,
+        0.0,
+        0.0
+      ],
+      [
+        300.0,
+        207.0884981850959,
+        5095.567402,
+        0.1289577857,
+        0.0,
+        1.0
+      ],
+      [
+        300.0,
+        10000000.0,
+        5150.364176,
+        0.1328044221,
+        0.0,
+        0.0
+      ],
+      [
+        300.0,
+        50000000.0,
+        5326.931373,
+        0.1462255518,
+        0.0,
+        0.0
+      ],
+      [
+        340.0,
+        2170.3855918240583,
+        4876.074529,
+        0.1188385777,
+        0.0002091730783142821,
+        1.0
+      ],
+      [
+        340.0,
+        10000000.0,
+        4945.098263,
+        0.1233115655,
+        0.00011804528432493221,
+        0.0
+      ],
+      [
+        340.0,
+        50000000.0,
+        5156.058161,
+        0.1384558205,
+        0.0,
+        0.0
+      ],
+      [
+        380.0,
+        12494.654056205143,
+        4651.243485,
+        0.1093133033,
+        0.0005991109551439198,
+        1.0
+      ],
+      [
+        380.0,
+        10000000.0,
+        4739.490123,
+        0.1144887029,
+        0.0003916406732213926,
+        0.0
+      ],
+      [
+        380.0,
+        50000000.0,
+        4991.602201,
+        0.1313280695,
+        0.0,
+        0.0
+      ],
+      [
+        400.0,
+        25513.50292171991,
+        4535.096756,
+        0.1048083009,
+        0.000920081000950565,
+        1.0
+      ],
+      [
+        400.0,
+        10000000.0,
+        4635.622302,
+        0.1103659847,
+        0.0006011662597887373,
+        0.0
+      ],
+      [
+        400.0,
+        50000000.0,
+        4911.368563,
+        0.1280404306,
+        7.427363489357087e-05,
+        0.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "aad_in",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.19
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.19 % AAD for n-decane; D146 Q7 (owner's ruling 2026-12-07; rule fixed in this file before any result): blocking on the points inside Table V's T and P range whose CoolProp critical-enhancement part is below 1 % of its total (Table V's data are all outside the critical region; Chung models no enhancement); methane, whose CoolProp model does not separate the term, on every in-range point; a saturated-liquid point at or below 1 bar counts as 1 bar; report-only in M5-3a (D146): Chung and Pedersen CS are options, no hydrocarbon default yet; the blocking limits are set in M5-3b"
+    },
+    {
+      "path": "aad_in_all",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.19
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.19 % AAD for n-decane; report-only, every in-range point including the critical region"
+    },
+    {
+      "path": "aad_out",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.19
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.19 % AAD for n-decane; report-only outside its range"
+    },
+    {
+      "path": "aad_engine_density",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.19
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.19 % AAD for n-decane; report-only: Chung fed the engine's density (Peng-Robinson vapour, COSTALD liquid)"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "id": "V059",
+  "part": "n-hexane, Pedersen CS",
+  "title": "Pedersen corresponding-states thermal conductivity of n-hexane (liquid) against CoolProp 8.0.0, 15 points",
+  "milestone": 5,
+  "target": "transport.conductivity_pure",
+  "input": {
+    "compound": "n-hexane",
+    "phase": "liquid",
+    "method": "pedersenCs",
+    "rangeK": [
+      0.0,
+      10000.0
+    ],
+    "rangeBar": [
+      0.0,
+      100000.0
+    ],
+    "criticalFractionMax": 1.0,
+    "points": [
+      [
+        280.0,
+        8623.132011329737,
+        7787.079869,
+        0.1256890687,
+        -1.0,
+        1.0
+      ],
+      [
+        280.0,
+        10000000.0,
+        7891.767375,
+        0.1301280793,
+        -1.0,
+        0.0
+      ],
+      [
+        280.0,
+        50000000.0,
+        8217.384527,
+        0.1452879345,
+        -1.0,
+        0.0
+      ],
+      [
+        300.0,
+        21837.41822880051,
+        7578.484543,
+        0.1193902557,
+        -1.0,
+        1.0
+      ],
+      [
+        300.0,
+        10000000.0,
+        7699.568662,
+        0.1241259548,
+        -1.0,
+        0.0
+      ],
+      [
+        300.0,
+        50000000.0,
+        8062.26169,
+        0.1399893796,
+        -1.0,
+        0.0
+      ],
+      [
+        340.0,
+        95521.75532254919,
+        7139.082553,
+        0.1081591607,
+        -1.0,
+        1.0
+      ],
+      [
+        340.0,
+        10000000.0,
+        7304.572893,
+        0.1135755159,
+        -1.0,
+        0.0
+      ],
+      [
+        340.0,
+        50000000.0,
+        7756.750057,
+        0.1308464623,
+        -1.0,
+        0.0
+      ],
+      [
+        380.0,
+        292661.6954367752,
+        6654.077685,
+        0.09854270151,
+        -1.0,
+        1.0
+      ],
+      [
+        380.0,
+        10000000.0,
+        6888.656375,
+        0.1047557656,
+        -1.0,
+        0.0
+      ],
+      [
+        380.0,
+        50000000.0,
+        7456.764465,
+        0.1234933676,
+        -1.0,
+        0.0
+      ],
+      [
+        400.0,
+        466276.62748434785,
+        6385.149828,
+        0.09424951333,
+        -1.0,
+        1.0
+      ],
+      [
+        400.0,
+        10000000.0,
+        6669.7104,
+        0.100921917,
+        -1.0,
+        0.0
+      ],
+      [
+        400.0,
+        50000000.0,
+        7308.725184,
+        0.1204133347,
+        -1.0,
+        0.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "aad_in",
+      "expected": 0.0,
+      "tol": {
+        "abs": 8.7
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); Pedersen and Fredenslund (1987) p. 185: AAD 8.7 %, BIAS 0.5 % on the oil fractions of Baltatu (1984)",
+      "tolReason": "Pedersen and Fredenslund (1987) p. 185: AAD 8.7 %, BIAS 0.5 % on the oil fractions of Baltatu (1984); D146 C12b (coordinator under the owner's delegation of 2026-12-07; rule fixed in this file before any result): every point of the fluid, no range or critical filter (Pedersen and Fredenslund state no range); 8.7 % is pooled over oil fractions (Pedersen and Fredenslund 1987 p. 185, Sec. 5); no source states a pure-fluid AAD, so it is shown for scale only (D146 step 2b); report-only in M5-3a (D146): Chung and Pedersen CS are options, no hydrocarbon default yet; the blocking limits are set in M5-3b"
+    }
+  ]
+}

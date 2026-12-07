@@ -750,9 +750,11 @@ Table 4 (p. 8), the 11 states at the given T and density, Eq. (10) with mu2 = 1 
 tolerance half a unit of the 6th decimal (5e-7 uPa s). Table 5 (critical enhancement) needs IAPWS-95: not tested.
 `validation/cases/m5/V052-*.json`, target `transport.water`.
 
-**V053. IAPWS 2011 water thermal conductivity, verification table** (M5-3). Tier: exact, blocking. IAPWS R15-11's
-verification tables (numbers on receipt), the states outside IF97 Region 3; Region 3 states refused (D125).
-Proposed tolerance half a unit of the last printed digit.
+**V053. IAPWS 2011 water thermal conductivity, verification tables** (M5-3a, **built, D146**). Tier: exact,
+blocking. Huber et al. 2012 (J. Phys. Chem. Ref. Data 41, 033102, the published IAPWS 2011 paper; replaces R15-11)
+Tables 7, 8, 12, 13 and 14 (industrial form, section 5); 88 checks at half a unit of the last printed digit, Table 14's
+Region 3 rows as given-inputs checks with the inputs' rounding bound (D146 W2); Table 8's misprinted lambda-bar1 checked
+against Table 14 (D146 W1). Region 3 and 5 states through the engine refused (D125). Pass, 88/88.
 
 **V054. IAPWS 2014 water surface tension** (M5-4, built, D145). Tier: exact, blocking. IAPWS R1-76(2014) Table 1
 column 4 (the equation's values, pp. 4-5), 0.01 to 370 C, 75 points; tolerance 0.005 mN/m. Target `transport.water`.
@@ -783,8 +785,13 @@ V057 pure liquids against CoolProp 8.0.0, report-only (bands: [P84] Table 2). (c
 viscosities of the Tables 10.4 to 10.6 fluids, single-phase points, report-only (Westvik 1997 out-of-sample; the
 others possibly in-sample). No printed numerical example of the mixture model exists in the sources in hand.
 
-**V059. Chung thermal conductivity** (M5-3). The V055 gases and the V057 pure liquids against reference values.
-Proposed: report-only until [C88]'s stated deviation is read; then blocking at that deviation.
+**V059. Thermal conductivity, Chung and Pedersen CS** (M5-3a, **built, D146**; report-only until M5-3b). The V055
+gases and the V057 pure liquids against CoolProp 8.0.0 (`validation/reference/coolprop_conductivity.py`), Chung per
+fluid against [C88] Table V's AAD (the D146 Q7 point set) and Pedersen CS on all points, both report-only (D146 split;
+M5-3b sets the blocking gas and liquid limits). The Pedersen methane reference against [HMH75] Table 3: 95 to 160 K
+blocking at HMH75's 5 % (pass), 165 to 190 K report-only (no critical term). Mixtures, report-only: Roder and Friend
+1985 Table II zero-density values; Christensen and Fredenslund 1979 CO2 + methane (possibly in-sample for CS). NBSIR
+85-3024 mixture tables: M5-3b.
 
 **V060. Macleod-Sugden / Weinaug-Katz surface tension** (M5-4, built, D145). Report-only. (a) Weinaug-Katz 1943
 Table I (`validation/literature/weinaug-katz-1943/`), at the paper's own compositions and densities, 47 points against
@@ -796,7 +803,8 @@ uncertainty times 2 once read. (c) Stegemeier et al. 1962 methane / n-decane, Ta
 190 F, through the engine's own flash (target `transport.surface_tension_flash`): report-only, the paper states no
 uncertainty; AAD and bias per isotherm (D145 follow-up).
 
-**V061. Transport consistency** (M5-1 to M5-4; the gas-viscosity part built, D143). Tier: identity, blocking. For random compositions as section 12 of
+**V061. Transport consistency** (M5-1 to M5-4; the gas-viscosity part built, D143; the conductivity part built, D146:
+Chung and Pedersen CS identities blocking, the vapour / liquid conductivity jump report-only). Tier: identity, blocking. For random compositions as section 12 of
 THERMO-DESIGN: pure-component limit (1e-9 relative, with the 12.7 extrapolation); component-order invariance
 (1e-12); dilute-gas limit of Chung equal to [C84] at 1 Pa (1e-6); LBC and Pedersen CS gas and liquid values meet
 at a mixture critical point (1e-6 relative); Pedersen CS on methane equals the methane reference correlation

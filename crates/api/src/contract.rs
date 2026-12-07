@@ -112,9 +112,12 @@ pub struct TransportSelection {
     /// "pedersenCs" (default) | "lbc".
     #[serde(default)]
     pub liquid_viscosity: Option<String>,
-    /// "chung" (default).
+    /// Vapour thermal conductivity: "chung" (default).
     #[serde(default)]
     pub thermal_conductivity: Option<String>,
+    /// Hydrocarbon-liquid thermal conductivity (D146 C13): "chung" | "pedersenCs".
+    #[serde(default)]
+    pub liquid_thermal_conductivity: Option<String>,
     /// "macleodSugden" (default; Weinaug-Katz mixing included).
     #[serde(default)]
     pub surface_tension: Option<String>,

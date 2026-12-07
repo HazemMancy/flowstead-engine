@@ -1,0 +1,188 @@
+{
+  "id": "V059",
+  "part": "n-hexane",
+  "title": "Chung thermal conductivity of n-hexane (liquid) against CoolProp 8.0.0, fed the reference density, 15 points",
+  "milestone": 5,
+  "target": "transport.conductivity_pure",
+  "input": {
+    "compound": "n-hexane",
+    "phase": "liquid",
+    "rangeK": [
+      273,
+      633
+    ],
+    "rangeBar": [
+      1,
+      500
+    ],
+    "criticalFractionMax": 0.01,
+    "points": [
+      [
+        280.0,
+        8623.132011329737,
+        7787.079869,
+        0.1256890687,
+        7.268745627200276e-05,
+        1.0
+      ],
+      [
+        280.0,
+        10000000.0,
+        7891.767375,
+        0.1301280793,
+        0.0,
+        0.0
+      ],
+      [
+        280.0,
+        50000000.0,
+        8217.384527,
+        0.1452879345,
+        0.0,
+        0.0
+      ],
+      [
+        300.0,
+        21837.41822880051,
+        7578.484543,
+        0.1193902557,
+        0.0003302478408210663,
+        1.0
+      ],
+      [
+        300.0,
+        10000000.0,
+        7699.568662,
+        0.1241259548,
+        0.00014402029292587566,
+        0.0
+      ],
+      [
+        300.0,
+        50000000.0,
+        8062.26169,
+        0.1399893796,
+        0.0,
+        0.0
+      ],
+      [
+        340.0,
+        95521.75532254919,
+        7139.082553,
+        0.1081591607,
+        0.0010962331089908318,
+        1.0
+      ],
+      [
+        340.0,
+        10000000.0,
+        7304.572893,
+        0.1135755159,
+        0.0006870860159570713,
+        0.0
+      ],
+      [
+        340.0,
+        50000000.0,
+        7756.750057,
+        0.1308464623,
+        0.0,
+        0.0
+      ],
+      [
+        380.0,
+        292661.6954367752,
+        6654.077685,
+        0.09854270151,
+        0.0027331678599522495,
+        1.0
+      ],
+      [
+        380.0,
+        10000000.0,
+        6888.656375,
+        0.1047557656,
+        0.0016432299674777997,
+        0.0
+      ],
+      [
+        380.0,
+        50000000.0,
+        7456.764465,
+        0.1234933676,
+        0.0002832769916301157,
+        0.0
+      ],
+      [
+        400.0,
+        466276.62748434785,
+        6385.149828,
+        0.09424951333,
+        0.004191389403962666,
+        1.0
+      ],
+      [
+        400.0,
+        10000000.0,
+        6669.7104,
+        0.100921917,
+        0.0023807068973927636,
+        0.0
+      ],
+      [
+        400.0,
+        50000000.0,
+        7308.725184,
+        0.1204133347,
+        0.00048407035022509016,
+        0.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "aad_in",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.92
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.92 % AAD for n-hexane; D146 Q7 (owner's ruling 2026-12-07; rule fixed in this file before any result): blocking on the points inside Table V's T and P range whose CoolProp critical-enhancement part is below 1 % of its total (Table V's data are all outside the critical region; Chung models no enhancement); methane, whose CoolProp model does not separate the term, on every in-range point; a saturated-liquid point at or below 1 bar counts as 1 bar; report-only in M5-3a (D146): Chung and Pedersen CS are options, no hydrocarbon default yet; the blocking limits are set in M5-3b"
+    },
+    {
+      "path": "aad_in_all",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.92
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.92 % AAD for n-hexane; report-only, every in-range point including the critical region"
+    },
+    {
+      "path": "aad_out",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.92
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.92 % AAD for n-hexane; report-only outside its range"
+    },
+    {
+      "path": "aad_engine_density",
+      "expected": 0.0,
+      "tol": {
+        "abs": 4.92
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 4.92 % AAD for n-hexane; report-only: Chung fed the engine's density (Peng-Robinson vapour, COSTALD liquid)"
+    }
+  ]
+}

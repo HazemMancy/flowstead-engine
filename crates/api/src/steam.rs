@@ -447,6 +447,14 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
             fs_transport::water_iapws::viscosity_checked(st.t, p.density()),
             "",
         );
+        // IAPWS 2011 thermal conductivity, industrial form, with this phase's IF97 state (task M5-3, D146).
+        crate::put_water(
+            &mut pr.properties,
+            &mut pr.reasons,
+            "thermalConductivity",
+            fs_transport::water_iapws::conductivity_checked(p),
+            "",
+        );
         if !vapour {
             crate::put_water(
                 &mut pr.properties,

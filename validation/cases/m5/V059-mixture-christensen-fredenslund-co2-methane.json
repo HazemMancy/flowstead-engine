@@ -1,0 +1,101 @@
+{
+  "id": "V059",
+  "part": "CO2-methane, Christensen and Fredenslund 1979",
+  "title": "Chung and Pedersen CS against measured conductivity of 49.39 % CO2 + 50.61 % methane gas (PCS24 Table 10.17), 6 points, report-only",
+  "milestone": 5,
+  "target": "transport.conductivity_mixture",
+  "input": {
+    "compounds": [
+      "Carbon dioxide",
+      "Methane"
+    ],
+    "x": [
+      0.4939,
+      0.5061
+    ],
+    "points": [
+      [
+        267.12,
+        1791000.0,
+        0.02445,
+        1.0
+      ],
+      [
+        246.77,
+        1112000.0,
+        0.02177,
+        1.0
+      ],
+      [
+        266.93,
+        1214000.0,
+        0.02339,
+        1.0
+      ],
+      [
+        228.32,
+        264000.0,
+        0.01914,
+        1.0
+      ],
+      [
+        246.75,
+        286000.0,
+        0.020649999999999998,
+        1.0
+      ],
+      [
+        253.94,
+        295000.0,
+        0.02168,
+        1.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "chung.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Christensen and Fredenslund (1979) J. Chem. Eng. Data 24, 281-283, as PCS24 Table 10.17 (p. 302); possibly in-sample for Pedersen CS",
+      "tolReason": "report-only (D146); 5 % shown for scale; rule written before results (D146): gas at 2.6 to 18 bar, far from the critical region; no point set aside"
+    },
+    {
+      "path": "chung.bias",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Christensen and Fredenslund (1979) J. Chem. Eng. Data 24, 281-283, as PCS24 Table 10.17 (p. 302); possibly in-sample for Pedersen CS",
+      "tolReason": "report-only (D146); 5 % shown for scale; rule written before results (D146): gas at 2.6 to 18 bar, far from the critical region; no point set aside"
+    },
+    {
+      "path": "pedersen.aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Christensen and Fredenslund (1979) J. Chem. Eng. Data 24, 281-283, as PCS24 Table 10.17 (p. 302); possibly in-sample for Pedersen CS",
+      "tolReason": "report-only (D146); 5 % shown for scale; rule written before results (D146): gas at 2.6 to 18 bar, far from the critical region; no point set aside"
+    },
+    {
+      "path": "pedersen.bias",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Christensen and Fredenslund (1979) J. Chem. Eng. Data 24, 281-283, as PCS24 Table 10.17 (p. 302); possibly in-sample for Pedersen CS",
+      "tolReason": "report-only (D146); 5 % shown for scale; rule written before results (D146): gas at 2.6 to 18 bar, far from the critical region; no point set aside"
+    }
+  ]
+}

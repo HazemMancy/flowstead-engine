@@ -1,0 +1,1064 @@
+{
+  "id": "V053",
+  "title": "IAPWS 2011 water thermal conductivity (Huber et al. 2012), industrial form with IF97, against the paper's verification Tables 7, 8, 12, 13 and 14",
+  "milestone": 5,
+  "target": "transport.water_conductivity",
+  "input": {
+    "background": [
+      [
+        298.15,
+        0.0
+      ],
+      [
+        298.15,
+        998.0
+      ],
+      [
+        298.15,
+        1200.0
+      ],
+      [
+        873.15,
+        0.0
+      ],
+      [
+        647.35,
+        1.0
+      ],
+      [
+        647.35,
+        122.0
+      ],
+      [
+        647.35,
+        222.0
+      ],
+      [
+        647.35,
+        272.0
+      ],
+      [
+        647.35,
+        322.0
+      ],
+      [
+        647.35,
+        372.0
+      ],
+      [
+        647.35,
+        422.0
+      ],
+      [
+        647.35,
+        750.0
+      ]
+    ],
+    "if97": [
+      [
+        20.0,
+        620.0
+      ],
+      [
+        50.0,
+        620.0
+      ],
+      [
+        0.3,
+        650.0
+      ],
+      [
+        50.0,
+        800.0
+      ]
+    ],
+    "given": [
+      [
+        647.35,
+        222.0,
+        101.054488,
+        4.37466458,
+        177.778595,
+        31.2204749
+      ],
+      [
+        647.35,
+        322.0,
+        3120.90124,
+        4.52163449,
+        6926.51138,
+        39.3455495
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "background[0].lambda",
+      "expected": 18.4341883,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 7 (p. 13): Eq. (2), lambda2 = 0",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[1].lambda",
+      "expected": 607.712868,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 7 (p. 13): Eq. (2), lambda2 = 0",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[2].lambda",
+      "expected": 799.038144,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 7 (p. 13): Eq. (2), lambda2 = 0",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[3].lambda",
+      "expected": 79.1034659,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 7 (p. 13): Eq. (2), lambda2 = 0",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[4].lambda1",
+      "expected": 1.0068497,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[4].lambda0",
+      "expected": 51.5764797,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[5].lambda1",
+      "expected": 2.1445173,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[5].lambda0",
+      "expected": 51.5764797,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[6].lambda1",
+      "expected": 3.4840736,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[6].lambda0",
+      "expected": 51.5764797,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[7].lambda1",
+      "expected": 4.2233708,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[7].lambda0",
+      "expected": 51.5764797,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[8].lambda1",
+      "expected": 4.96819532,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20); Table 8 (p. 13) prints 4.9681951, a misprint (D146 W1); the paper also cites Eq. (6) for lambda1 on p. 13, a misprint for Eq. (5)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[8].lambda0",
+      "expected": 51.5764797,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[9].lambda1",
+      "expected": 5.696125,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[9].lambda0",
+      "expected": 51.5764797,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[10].lambda1",
+      "expected": 6.3973429,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[10].lambda0",
+      "expected": 51.5764797,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[11].lambda1",
+      "expected": 11.5870532,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "background[11].lambda0",
+      "expected": 51.5764797,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 8 (p. 13): lambda0 at 647.35 K and lambda1 (lambda2 needs IAPWS-95, not in this engine)",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].lambda",
+      "expected": 481.485195,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].lambda0",
+      "expected": 48.4911627,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].lambda1",
+      "expected": 9.66869008,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].lambda2",
+      "expected": 12.6391714,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].rho",
+      "expected": 613.227777,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].drho_dp",
+      "expected": 5.2093782,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].drho_dp_tr",
+      "expected": 0.935037951,
+      "tol": {
+        "abs": 5e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].xi",
+      "expected": 0.377694973,
+      "tol": {
+        "abs": 5e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].cp",
+      "expected": 7.63433705,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].cv",
+      "expected": 3.03793441,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].z",
+      "expected": 0.166942638,
+      "tol": {
+        "abs": 5e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].mu",
+      "expected": 70.9051068,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[0].checked_equal",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D146",
+      "tolReason": "the engine path gives the same value"
+    },
+    {
+      "path": "if97[1].lambda",
+      "expected": 545.03894,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].lambda0",
+      "expected": 48.4911627,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].lambda1",
+      "expected": 11.1212177,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].lambda2",
+      "expected": 5.75816285,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].rho",
+      "expected": 699.226043,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].drho_dp",
+      "expected": 1.84869007,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].drho_dp_tr",
+      "expected": 0.639306277,
+      "tol": {
+        "abs": 5e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].xi",
+      "expected": 0.189692422,
+      "tol": {
+        "abs": 5e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].cp",
+      "expected": 5.32047725,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].cv",
+      "expected": 2.91692653,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].z",
+      "expected": 0.113592223,
+      "tol": {
+        "abs": 5e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].mu",
+      "expected": 84.1527945,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 12 (p. 19): industrial form, Region 1",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[1].checked_equal",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D146",
+      "tolReason": "the engine path gives the same value"
+    },
+    {
+      "path": "if97[2].lambda",
+      "expected": 52.2311024,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].lambda0",
+      "expected": 51.8787461,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].lambda1",
+      "expected": 1.00678943,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].lambda2",
+      "expected": 0.000129246457,
+      "tol": {
+        "abs": 5e-13
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].rho",
+      "expected": 1.00452141,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].drho_dp",
+      "expected": 3.36351419,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].drho_dp_tr",
+      "expected": 2.23819386,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].xi",
+      "expected": 0.00104305448,
+      "tol": {
+        "abs": 5e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].cp",
+      "expected": 2.07010035,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].cv",
+      "expected": 1.59675313,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].z",
+      "expected": 0.00121437275,
+      "tol": {
+        "abs": 5e-12
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].mu",
+      "expected": 23.4877453,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[2].checked_equal",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D146",
+      "tolReason": "the engine path gives the same value"
+    },
+    {
+      "path": "if97[3].lambda",
+      "expected": 177.709914,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].lambda0",
+      "expected": 69.8329394,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].lambda1",
+      "expected": 2.44965343,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].lambda2",
+      "expected": 6.64341394,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].rho",
+      "expected": 218.030012,
+      "tol": {
+        "abs": 5e-07
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].drho_dp",
+      "expected": 6.61484493,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].drho_dp_tr",
+      "expected": 3.1218253,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].xi",
+      "expected": 0.193491903,
+      "tol": {
+        "abs": 5e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].cp",
+      "expected": 5.90718707,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].cv",
+      "expected": 2.52343426,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].z",
+      "expected": 0.137263826,
+      "tol": {
+        "abs": 5e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].mu",
+      "expected": 39.3727534,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 13 (p. 20): industrial form, Region 2",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "if97[3].checked_equal",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D146",
+      "tolReason": "the engine path gives the same value"
+    },
+    {
+      "path": "given[0].lambda",
+      "expected": 366.879411,
+      "tol": {
+        "abs": 1.8280000000000001e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit plus the first-order input-rounding bound B = 1.328e-06 mW/(m K) of the printed Region 3 inputs (D146 W2)"
+    },
+    {
+      "path": "given[0].lambda0",
+      "expected": 51.5764797,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "given[0].lambda1",
+      "expected": 3.48407362,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "given[0].lambda2",
+      "expected": 187.183159,
+      "tol": {
+        "abs": 1.8280000000000001e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit plus the first-order input-rounding bound B = 1.328e-06 mW/(m K) of the printed Region 3 inputs (D146 W2)"
+    },
+    {
+      "path": "given[0].drho_dp_tr",
+      "expected": 3.11832789,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "given[0].xi",
+      "expected": 1.58223683,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "given[0].z",
+      "expected": 0.217577777,
+      "tol": {
+        "abs": 5e-10
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "given[0].mu_r12",
+      "expected": 31.2204749,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "given[1].lambda",
+      "expected": 1241.82415,
+      "tol": {
+        "abs": 8.161e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit plus the first-order input-rounding bound B = 3.161e-06 mW/(m K) of the printed Region 3 inputs (D146 W2)"
+    },
+    {
+      "path": "given[1].lambda0",
+      "expected": 51.5764797,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "given[1].lambda1",
+      "expected": 4.96819532,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "given[1].lambda2",
+      "expected": 985.582122,
+      "tol": {
+        "abs": 3.6609999999999998e-06
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit plus the first-order input-rounding bound B = 3.161e-06 mW/(m K) of the printed Region 3 inputs (D146 W2)"
+    },
+    {
+      "path": "given[1].drho_dp_tr",
+      "expected": 2.75192511,
+      "tol": {
+        "abs": 5e-09
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "given[1].xi",
+      "expected": 12.4722016,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "given[1].z",
+      "expected": 0.0322306729,
+      "tol": {
+        "abs": 5e-11
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    },
+    {
+      "path": "given[1].mu_r12",
+      "expected": 39.3455495,
+      "tol": {
+        "abs": 5e-08
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Huber, Perkins, Friend, Sengers, Assael, Metaxa, Miyagawa, Hellmann and Vogel (2012) Table 14 (p. 20): industrial form, Region 3, fed the table's rho, cp, cv, (d rho/d p)_T, mu",
+      "tolReason": "half a unit of the last printed digit (D146, as V052)"
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "id": "V059",
+  "part": "toluene",
+  "title": "Chung thermal conductivity of toluene (liquid) against CoolProp 8.0.0, fed the reference density, 15 points",
+  "milestone": 5,
+  "target": "transport.conductivity_pure",
+  "input": {
+    "compound": "toluene",
+    "phase": "liquid",
+    "rangeK": [
+      193,
+      373
+    ],
+    "rangeBar": [
+      1,
+      1
+    ],
+    "criticalFractionMax": 0.01,
+    "points": [
+      [
+        280.0,
+        1382.883626616615,
+        9540.154042,
+        0.1353237845,
+        0.0,
+        1.0
+      ],
+      [
+        280.0,
+        10000000.0,
+        9614.666932,
+        0.1383129755,
+        0.0,
+        0.0
+      ],
+      [
+        280.0,
+        50000000.0,
+        9868.868253,
+        0.1487801363,
+        0.0,
+        0.0
+      ],
+      [
+        300.0,
+        4177.446690011759,
+        9338.506492,
+        0.1298011833,
+        0.0,
+        1.0
+      ],
+      [
+        300.0,
+        10000000.0,
+        9421.992945,
+        0.1331195014,
+        0.0,
+        0.0
+      ],
+      [
+        300.0,
+        50000000.0,
+        9701.311677,
+        0.1446287199,
+        0.0,
+        0.0
+      ],
+      [
+        340.0,
+        24170.423273131302,
+        8927.532677,
+        0.1187701476,
+        0.00043547798184263603,
+        1.0
+      ],
+      [
+        340.0,
+        10000000.0,
+        9033.511704,
+        0.1227409493,
+        0.00025297211938705446,
+        0.0
+      ],
+      [
+        340.0,
+        50000000.0,
+        9371.829519,
+        0.1362351248,
+        0.0,
+        0.0
+      ],
+      [
+        380.0,
+        90987.98417886317,
+        8497.85042,
+        0.1081865969,
+        0.0012940024320147556,
+        1.0
+      ],
+      [
+        380.0,
+        10000000.0,
+        8634.977615,
+        0.1128319024,
+        0.0009155239325292099,
+        0.0
+      ],
+      [
+        380.0,
+        50000000.0,
+        9047.41204,
+        0.1281475657,
+        0.0,
+        0.0
+      ],
+      [
+        400.0,
+        157314.15880653707,
+        8272.191718,
+        0.1032131761,
+        0.001981273145803329,
+        1.0
+      ],
+      [
+        400.0,
+        10000000.0,
+        8429.583739,
+        0.108192868,
+        0.001406052180814728,
+        0.0
+      ],
+      [
+        400.0,
+        50000000.0,
+        8886.444375,
+        0.1243890462,
+        0.0003287666805021293,
+        0.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "aad_in",
+      "expected": 0.0,
+      "tol": {
+        "abs": 8.58
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 8.58 % AAD for toluene; D146 Q7 (owner's ruling 2026-12-07; rule fixed in this file before any result): blocking on the points inside Table V's T and P range whose CoolProp critical-enhancement part is below 1 % of its total (Table V's data are all outside the critical region; Chung models no enhancement); methane, whose CoolProp model does not separate the term, on every in-range point; a saturated-liquid point at or below 1 bar counts as 1 bar; report-only in M5-3a (D146): Chung and Pedersen CS are options, no hydrocarbon default yet; the blocking limits are set in M5-3b"
+    },
+    {
+      "path": "aad_in_all",
+      "expected": 0.0,
+      "tol": {
+        "abs": 8.58
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 8.58 % AAD for toluene; report-only, every in-range point including the critical region"
+    },
+    {
+      "path": "aad_out",
+      "expected": 0.0,
+      "tol": {
+        "abs": 8.58
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 8.58 % AAD for toluene; report-only outside its range"
+    },
+    {
+      "path": "aad_engine_density",
+      "expected": 0.0,
+      "tol": {
+        "abs": 8.58
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); limit Chung, Ajlan, Lee and Starling (1988) Table V",
+      "tolReason": "Chung, Ajlan, Lee and Starling (1988) Table V: 8.58 % AAD for toluene; report-only: Chung fed the engine's density (Peng-Robinson vapour, COSTALD liquid)"
+    }
+  ]
+}

@@ -313,8 +313,22 @@ pub mod methane {
     const RHO_SCAN_MAX: f64 = 40.0;
     const SCAN_STEPS: usize = 1600;
 
+    /// Which mechanically stable BWR root to take where there are several.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum Root {
+        /// The lowest-density root: a vapour phase (D146 step 2b, Q3; conductivity only).
+        Lightest,
+        /// The densest root: a liquid phase (D144 Q5).
+        Densest,
+    }
+
     /// Methane density, mol/L, at `t` K and `p_atm`: the densest mechanically stable root of the BWR (D144 Q5: a liquid phase takes the densest root).
     pub fn density(t: f64, p_atm: f64) -> Result<f64, LiquidViscosityError> {
+        density_root(t, p_atm, Root::Densest)
+    }
+
+    /// Methane density, mol/L, at `t` K and `p_atm` on the chosen mechanically stable root of the BWR.
+    pub fn density_root(t: f64, p_atm: f64, root: Root) -> Result<f64, LiquidViscosityError> {
         let err = LiquidViscosityError::NoReferenceDensity { t0: t, p0_atm: p_atm };
         if !(t > 0.0 && p_atm > 0.0 && t.is_finite() && p_atm.is_finite()) {
             return Err(err);
@@ -330,6 +344,9 @@ pub mod methane {
             // A rising crossing: P passes P0 from below (dP/drho > 0, mechanically stable).
             if flo < 0.0 && fhi >= 0.0 {
                 bracket = Some((lo, hi));
+                if root == Root::Lightest {
+                    break;
+                }
             }
             lo = hi;
             flo = fhi;
@@ -400,7 +417,7 @@ pub mod methane {
         A + B * d * d
     }
 
-    fn excess(c: &[f64; 7], scale: f64, rho: f64, t: f64) -> f64 {
+    pub(crate) fn excess(c: &[f64; 7], scale: f64, rho: f64, t: f64) -> f64 {
         let theta = (rho - RHO_C_G_CM3) / RHO_C_G_CM3;
         let arg = math::pow(rho, 0.1) * (c[1] + c[2] / math::pow(t, 1.5))
             + theta * rho.sqrt() * (c[4] + c[5] / t + c[6] / (t * t));
