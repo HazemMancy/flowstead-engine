@@ -130,8 +130,9 @@ fn selected_methods_are_named() {
 
 #[test]
 fn rice_teja_liquid_when_chosen() {
-    // D148: Rice-Teja over the reference library, chosen by name (it is also the default). Methane-n-hexane takes each
-    // key component's own reference; methane-n-butane needs n-butane's, not built yet, and is refused with a reason.
+    // D148: Rice-Teja over the reference library, chosen by name (it is also the default). Methane-n-hexane and
+    // methane-n-butane take each key component's own reference; a liquid near its critical point (n-hexane rich at
+    // 480 K) is above every reference's Tr 0.9 and is refused with a reason.
     let r = solve(&flowsheet(Some(json!({ "liquidThermalConductivity": "riceTeja" }))));
     let k = r["objects"]["feed"]["phases"]["liquid1"]["properties"]["thermalConductivity"]
         .as_f64()
@@ -142,8 +143,20 @@ fn rice_teja_liquid_when_chosen() {
     fs["objects"][0]["specs"]["pressure"] = json!({ "si": 2.0e6 });
     fs["objects"][0]["composition"] = json!({ "Methane": 0.2, "N-butane": 0.8 });
     let r = solve(&fs);
+    let k = r["objects"]["feed"]["phases"]["liquid1"]["properties"]["thermalConductivity"]
+        .as_f64()
+        .unwrap();
+    assert!(k > 0.06 && k < 0.14, "{k}");
+    let mut fs = flowsheet(Some(json!({ "liquidThermalConductivity": "riceTeja" })));
+    fs["objects"][0]["specs"]["temperature"] = json!({ "si": 480.0 });
+    fs["objects"][0]["specs"]["pressure"] = json!({ "si": 3.0e6 });
+    fs["objects"][0]["composition"] = json!({ "Methane": 0.1, "N-hexane": 0.9 });
+    let r = solve(&fs);
     let why = reason(&r, "liquid1", "thermalConductivity").to_string();
-    assert!(why.contains("Rice-Teja") && why.contains("n-butane"), "{why}");
+    assert!(
+        why.contains("Rice-Teja") && why.contains("reduced temperature"),
+        "{why}"
+    );
 }
 
 #[test]

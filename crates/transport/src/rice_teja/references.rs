@@ -254,16 +254,41 @@ pub(crate) fn dodecane(t: f64, rho: f64) -> f64 {
         )
 }
 
-/// Propane, Marsh, Perkins and Ramires 2002: the Table 5 form chosen in D148 Q-P1 (dilute and residual of that form,
-/// background only under Q-RT6); Tc 369.82 K, rho_c 5.000 mol/L (p. 936); density from Lemmon et al. 2009.
+/// Propane, Marsh, Perkins and Ramires 2002: eq 5 with Table 4 and eq 7 with the Table 6 background (p. 937), the
+/// simplified-crossover form the paper recommends (p. 939), background only under Q-RT6 (D148 Q-RT15, amending Q-P1);
+/// Tc 369.82 K, rho_c 5.000 mol/L (p. 936); density from Lemmon et al. 2009.
 pub(crate) fn propane(t: f64, rho: f64) -> f64 {
-    let tr = t / 369.82;
-    poly(tr, &[-1.24778e-3, 8.16371e-3, 1.99374e-2])
+    propane_at(t, rho, 369.82, 369.82, 5000.0)
+}
+
+/// `propane` at given constants (K for the dilute and the residual terms, mol/m3), so the test can meet CoolProp at its
+/// own.
+pub(crate) fn propane_at(t: f64, rho: f64, tc_dilute: f64, tc: f64, rhoc: f64) -> f64 {
+    poly(t / tc_dilute, &[-1.24778e-3, 8.16371e-3, 1.99374e-2])
+        + residual(
+            t / tc,
+            rho / rhoc,
+            &[-3.69500e-2, 1.48658e-1, -1.19986e-1, 4.12431e-2, -4.86905e-3],
+            &[4.82798e-2, -1.35636e-1, 1.17588e-1, -4.36911e-2, 6.16079e-3],
+        )
+}
+
+/// n-butane, Perkins et al. 2002: eq 5 with Table 4 (p. 1267) and eq 7 with the Table 6 background (p. 1268), the
+/// simplified-crossover form the paper recommends (p. 1270), background only under Q-RT6 (D148 Q-RT14); Tc 425.12 K
+/// and rho_c 3.920 mol/L as printed (p. 1267); density from Younglove and Ely 1987, the EOS Perkins used (p. 1265).
+pub(crate) fn butane(t: f64, rho: f64) -> f64 {
+    butane_at(t, rho, 425.12, 3920.0)
+}
+
+/// `butane` at given critical constants (K, mol/m3), so the test can meet CoolProp at its own.
+pub(crate) fn butane_at(t: f64, rho: f64, tc: f64, rhoc: f64) -> f64 {
+    let tr = t / tc;
+    poly(tr, &[1.62676e-3, 9.75703e-4, 2.89887e-2])
         + residual(
             tr,
-            rho / 5000.0,
-            &[-3.51152e-2, 1.70890e-1, -1.47688e-1, 5.19283e-2, -6.18662e-3],
-            &[4.69195e-2, -1.48616e-1, 1.32457e-1, -4.85636e-2, 6.60414e-3],
+            rho / rhoc,
+            &[-3.04337e-2, 1.65820e-1, -1.48144e-1, 5.25500e-2, -6.29367e-3],
+            &[4.18357e-2, -1.47163e-1, 1.33542e-1, -4.85489e-2, 6.44307e-3],
         )
 }
 
@@ -412,7 +437,7 @@ pub(crate) fn ethane(t: f64, rho: f64) -> f64 {
 
 const MPA: f64 = 1e6;
 
-/// The library built so far (D148 rule R-L). n-butane waits for Younglove-Ely 1987 (Q-RT5). Ranges: lowest
+/// The library (D148 rule R-L). Ranges: lowest
 /// temperature (the triple point the papers give) and the lower of the correlation's and the EOS's pressure limits.
 pub(crate) const LIBRARY: &[Reference] = &[
     // Friend 1989: Tt Table 1 (p. 590); conductivity to 100 MPa (abstract, p. 583).
@@ -442,6 +467,15 @@ pub(crate) const LIBRARY: &[Reference] = &[
         t_min: 85.525,
         p_max: 70.0 * MPA,
     },
+    // Younglove-Ely 1987 App. C (p. 582): Tt 134.86 K, 70 MPa; Perkins et al. 2002: 135 K to 600 K, to 70 MPa (title).
+    Reference {
+        name: "n-butane",
+        cas: "106-97-8",
+        eos: &eos::BUTANE,
+        conductivity: butane,
+        t_min: 135.0,
+        p_max: 70.0 * MPA,
+    },
     // Assael et al. 2013: Tt 177.83 K (p. 013106-3); Span-Wagner 2003: data to 100 MPa only (Part II p. 47).
     Reference {
         name: "n-hexane",
@@ -460,7 +494,7 @@ pub(crate) const LIBRARY: &[Reference] = &[
         t_min: 182.6,
         p_max: 100.0 * MPA,
     },
-    // Huber-Perkins 2005: the octane EOS to 100 MPa (p. 47). Tt: no paper in hand prints it (D148 Q-RT11, pending).
+    // Huber-Perkins 2005: the octane EOS to 100 MPa (p. 47), no lower limit stated; the lower limit is D148 Q-RT11's.
     Reference {
         name: "n-octane",
         cas: "111-65-9",
@@ -554,9 +588,9 @@ pub(crate) const LIBRARY: &[Reference] = &[
 
 /// Library members the rulings name that are not built yet: (name, CAS, why). A pair that needs one is refused rather
 /// than skipped, so no fluid silently takes another pair (D148 Q-RT5).
-pub(crate) const PENDING: &[(&str, &str, &str)] =
-    &[("n-butane", "106-97-8", "Younglove-Ely 1987 EOS awaited, D148 Q-RT5")];
+pub(crate) const PENDING: &[(&str, &str, &str)] = &[];
 
-/// n-octane's lowest temperature, pending Q-RT11 (recommendation: the triple point CoolProp 8.0.0 gives, the
-/// database's own source for n-octane).
-pub(crate) const OCTANE_T_MIN: f64 = 216.37;
+/// n-octane's lowest temperature, K (D148 Q-RT11): a data-range limit, not the triple point, which no paper in hand
+/// prints. Span and Wagner 2003 Part II p. 72: the octane EOS rests on saturated-liquid densities from 245 K (its other
+/// data start at 258 K); Huber and Perkins 2005 state no lower limit for the conductivity correlation.
+pub(crate) const OCTANE_T_MIN: f64 = 245.0;

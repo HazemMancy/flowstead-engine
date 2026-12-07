@@ -5,7 +5,10 @@
 //!
 //! Only the residual part is needed: Rice-Teja maps each reference to a temperature and pressure and takes its liquid
 //! density (D148 rule R-L). Term forms: polynomial `n d^d t^t`, exponential `n d^d t^t exp(-d^l)` and Gaussian
-//! `n d^d t^t exp(-eta (d - eps)^2 - beta (t - gamma)^2)`, with `d = rho/rho_c` and `t = T_c/T`.
+//! `n d^d t^t exp(-eta (d - eps)^2 - beta (t - gamma)^2)`, with `d = rho/rho_c` and `t = T_c/T`. The MBWR form of
+//! Younglove and Ely 1987 (eq 1, p. 578) is kept as printed, `G T^e rho^n` with or without `exp(-(rho/rho_c)^2)` in
+//! their units (MPa, mol/dm3), and integrated in closed form: `A_r = int_0^rho (P - rho R T)/rho'^2 drho'`, so a plain
+//! term gives `d^(n-1) t^(1-e)` and an exponential one the lower incomplete gamma function `gamma((n-1)/2, d^2)`.
 
 use fs_numerics::math;
 
@@ -32,6 +35,18 @@ pub(crate) enum Term {
         gamma: f64,
         eps: f64,
     },
+    /// MBWR `g T^e rho^n` (Younglove-Ely units).
+    MbwrPoly {
+        g: f64,
+        n: f64,
+        e: f64,
+    },
+    /// MBWR `g T^e rho^n exp(-(rho/rho_c)^2)`, `n` odd (Younglove-Ely units).
+    MbwrExp {
+        g: f64,
+        n: f64,
+        e: f64,
+    },
 }
 
 impl Term {
@@ -51,6 +66,38 @@ impl Term {
             gamma,
             eps,
         }
+    }
+    pub(crate) const fn mp(g: f64, n: f64, e: f64) -> Self {
+        Self::MbwrPoly { g, n, e }
+    }
+    pub(crate) const fn mx(g: f64, n: f64, e: f64) -> Self {
+        Self::MbwrExp { g, n, e }
+    }
+}
+
+/// Lower incomplete gamma function `int_0^x v^(k-1) exp(-v) dv` for a whole `k >= 1`: the series below x = 1 (no
+/// cancellation near zero density), the closed form `(k-1)! (1 - exp(-x) sum_{m<k} x^m/m!)` above.
+fn lower_gamma(k: u32, x: f64) -> f64 {
+    if x < 1.0 {
+        let mut s = 0.0;
+        let mut term = math::pow(x, f64::from(k)); // x^(k+m) (-1)^m / m!
+        for m in 0..40u32 {
+            s += term / f64::from(k + m);
+            term *= -x / f64::from(m + 1);
+        }
+        s
+    } else {
+        let mut sum = 0.0;
+        let mut term = 1.0;
+        let mut fact = 1.0;
+        for m in 0..k {
+            sum += term;
+            term *= x / f64::from(m + 1);
+            if m + 1 < k {
+                fact *= f64::from(m + 1);
+            }
+        }
+        fact * (1.0 - math::exp(-x) * sum)
     }
 }
 
@@ -137,9 +184,46 @@ impl Helmholtz {
                     r.a_tt += v * (h * h + hd);
                     r.a_dt += v * g * h;
                 }
+                Term::MbwrPoly { g, n, e } => {
+                    // g T^e rho^(n-1)/((n-1) R T) = c d^(n-1) t^(1-e).
+                    let (rhoc, rr) = self.mbwr_units();
+                    let (di, ti) = (n - 1.0, 1.0 - e);
+                    let c = g * math::pow(self.tc, e - 1.0) * math::pow(rhoc, di) / (rr * di);
+                    let v = c * math::pow(d, di) * math::pow(t, ti);
+                    r.a += v;
+                    r.a_d += v * di / d;
+                    r.a_dd += v * di * (di - 1.0) / (d * d);
+                    r.a_t += v * ti / t;
+                    r.a_tt += v * ti * (ti - 1.0) / (t * t);
+                    r.a_dt += v * di * ti / (d * t);
+                }
+                Term::MbwrExp { g, n, e } => {
+                    // int_0^rho g T^e rho'^(n-2) exp(-(rho'/rho_c)^2) drho' / (R T) = c t^(1-e) gamma(k, d^2)
+                    // with k = (n-1)/2 and c = g Tc^(e-1) rho_c^(n-1)/(2 R).
+                    let (rhoc, rr) = self.mbwr_units();
+                    let k2 = n - 1.0;
+                    let ti = 1.0 - e;
+                    let c = g * math::pow(self.tc, e - 1.0) * math::pow(rhoc, k2) / (2.0 * rr) * math::pow(t, ti);
+                    let ex = math::exp(-d * d);
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let v = c * lower_gamma((k2 / 2.0).round() as u32, d * d);
+                    let vd = c * 2.0 * math::pow(d, k2 - 1.0) * ex;
+                    let vdd = c * (2.0 * (k2 - 1.0) * math::pow(d, k2 - 2.0) - 4.0 * math::pow(d, k2)) * ex;
+                    r.a += v;
+                    r.a_d += vd;
+                    r.a_dd += vdd;
+                    r.a_t += v * ti / t;
+                    r.a_tt += v * ti * (ti - 1.0) / (t * t);
+                    r.a_dt += vd * ti / t;
+                }
             }
         }
         r
+    }
+
+    /// rho_c in mol/dm3 and R in MPa dm3/(mol K), the units of the MBWR coefficients.
+    fn mbwr_units(&self) -> (f64, f64) {
+        (self.rhoc / 1000.0, self.r / 1000.0)
     }
 
     fn reduced(&self, temperature: f64, rho: f64) -> (f64, f64, Residual) {

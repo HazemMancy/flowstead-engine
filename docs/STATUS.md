@@ -475,19 +475,16 @@ Update it at the end of every session.
 
 ## Handoff
 
-- **Done, not merged (2026-12-07): M5-3b stage 2** (D148 stage 2), branch `claude/m5-3b-rice-teja-library`.
-  Hash 8d135507443483fa (was b2a8a70010b5de1c): it moved by the 6 new cases only; no existing output moved.
-  - `crates/transport/src/rice_teja/`: Helmholtz EOS (`helmholtz.rs`, `eos_data.rs`), the 15 references
-    (`references.rs`), Rice-Teja (`mod.rs`); each reference verified to half a unit against its paper (D148 table).
+- **Done (2026-12-07): M5-3b stage 2** (D148 stage 2), branch `claude/m5-3b-rice-teja-library`, PR #83.
+  Hash 4cf000ba80774651 (was b2a8a70010b5de1c): it moved by the 7 new cases only; no existing output moved.
+  - `crates/transport/src/rice_teja/`: Helmholtz EOS (`helmholtz.rs`, `eos_data.rs`; n-butane's Younglove-Ely MBWR
+    integrated in closed form), the 16 references (`references.rs`), Rice-Teja (`mod.rs`); each reference verified to
+    half a unit against its paper, or CoolProp where the paper prints none (D148 table).
   - Rice-Teja is the hydrocarbon-liquid default (`LiquidConductivity::RiceTeja`, contract "riceTeja"); it refuses with
     its reason (`outOfRange`), no fallback. A pure library member uses its own reference (Q-RT13); validation is
     leave-one-out (`rice_teja_leave_one_out`).
-  - Cases `V059-riceteja-*` (target `transport.conductivity_rice_teja`), blocking: n-heptane, n-decane, toluene at
-    their RSS limits; NBSIR 85-3024 at 6.0 %. All pass.
-  - **Merge held** by the coordinator until n-butane (Younglove-Ely 1987) is in, or the coordinator says to merge
-    without it. Then: build n-butane (EOS and Perkins 2002), move it from `PENDING` to `LIBRARY`, add the n-hexane
-    case to `v059_rice_teja` in `make_cases_m5.py`, rerun, and check that only new cases move the hash.
-  - Open: n-octane's lowest temperature (Q-RT11: Span-Wagner Part II prints no Tt; `OCTANE_T_MIN` pending).
+  - Cases `V059-riceteja-*` (target `transport.conductivity_rice_teja`), blocking: n-hexane, n-heptane, n-decane,
+    toluene at their RSS limits; NBSIR 85-3024 at 6.0 %. All pass.
   - Session notes: `m5-3b-stage2-progress.md` in the coordinator's shared notes folder (scratch prototype, crossover
     checks, the mole-average Pcm numbers).
 - **Done (2026-12-07): M5-3b stage 1** (D148), branch `claude/m5-3b-conductivity-defaults-d29de3`. Hash
@@ -785,13 +782,12 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | M5-1 | [Opus] | **Done 2026-11-25 (D143; PRs #69, #72 shared changes; method PR below; hash 300cb0882449800b, new cases only).** Gas viscosity: Chung 1988 (default, kappa from its Table I), Lee-Gonzalez-Eakin Eqs. 6 to 9 (option); warnings to solver messages; V055, V056, V061 (gas part). Polar compounds refused until dipole moments are entered (data task after M5) |
 | M5-2 | [Opus] | **Done 2026-11-25 (D144).** Liquid viscosity: Pedersen corresponding states (PF87 as PCS24 reprints it, default) and Lohrenz-Bray-Clark (option), wired in `fs_transport::viscosity` and reported per liquid phase by the API; cases V057, V058 (new cases only). LBC on characterised fluids and below-saturation points wait for M5A |
 | M5-3a | [Opus] | **Done 2026-12-07 (D146; hash cd3e695b25cf05f8, new cases only).** Thermal conductivity: water and aqueous by IAPWS 2011 (Huber et al. 2012, industrial form, default); Chung 1988 and Pedersen CS (methane lightest BWR root for vapour, Setzmann-Wagner cp0 below 200 K) as explicit choices; no hydrocarbon default yet (`notImplemented`, "default method pending M5-3b (D146)"). V053 exact, pass 88/88; V059 report-only; V061 conductivity identities blocking |
-| M5-3b | [Opus] | **Stage 1 done 2026-12-07 (D148; hash b2a8a70010b5de1c, new cases only).** Chung is the vapour default (replaces ruling B); NBSIR 85-3024 cases are report-only; the V059 RSS limits block Chung and CS on the 6 gases. **Stage 2 built 2026-12-07, merge held for n-butane (D148 stage 2; hash 8d135507443483fa, new cases only):** the Rice-Teja reference library (15 of 16 members; rule R-L, leave-one-out validation) is the hydrocarbon-liquid default; `V059-riceteja-*` blocking, all pass |
+| M5-3b | [Opus] | **Stage 1 done 2026-12-07 (D148; hash b2a8a70010b5de1c, new cases only).** Chung is the vapour default (replaces ruling B); NBSIR 85-3024 cases are report-only; the V059 RSS limits block Chung and CS on the 6 gases. **Stage 2 done 2026-12-07 (D148 stage 2; hash 4cf000ba80774651, new cases only):** the Rice-Teja reference library (16 members; rule R-L, leave-one-out validation) is the hydrocarbon-liquid default; `V059-riceteja-*` blocking, all pass |
 | M5-4 | [Opus] | **Done 2026-11-25 (D145; PRs #70, #73, #75, #78).** Surface tension: Macleod-Sugden / Weinaug-Katz (parachors `data/transport/parachor.toml`), against the lighter coexisting non-aqueous phase; water by IAPWS R1-76(2014); water viscosity by IAPWS R12-08 (mu2 = 1, IF97 density); reason codes `notApplicable`, `outOfRange`. V052, V054 exact, pass; V060 (a) to (c) report-only (Stegemeier 1962 supplied). Deferred items in the M5 list |
 
 ### Milestone 5 deferred and open items
 
-- M5-3b (D148 stage 2): n-butane reference (Younglove-Ely 1987, awaited) and the n-hexane case; n-octane's lowest
-  temperature (Q-RT11). Liquid critical enhancement with the Rust Olchowy-Sengers crossover and the Span-Wagner
+- M5-3b (D148 stage 2): liquid critical enhancement with the Rust Olchowy-Sengers crossover and the Span-Wagner
   fluids' cp0 (Jaeschke-Schley), together (Q-RT6, Q-RT12). Heavier paraffin references
   (C13+) are needed for pseudo-components (D148 (iii)). n-heptane Vc (database 445.5 against Ambrose-Tsonopoulos 428.2 cm3/mol) to D147. Polar beta in Chung Eq. 9
   with the dipole data task. No near-critical warning on Chung conductivity. The Pedersen CS critical enhancement

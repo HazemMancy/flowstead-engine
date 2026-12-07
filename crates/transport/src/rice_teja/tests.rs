@@ -76,6 +76,122 @@ fn thol_and_zhou_against_coolprop() {
     }
 }
 
+#[test]
+fn younglove_ely_butane_appendix_i() {
+    let e = &eos::BUTANE;
+    // App. I single-phase rows (pp. 762, 789, 793): (p MPa, T K, kg/m3, half unit); liquid above rho_c, else vapour.
+    // At 160 K and 300 K on 10 MPa the EOS gives 716.952 and 585.850, 0.002 past half a unit (all 32 G re-read on
+    // p. 798); the mol/dm3 column, 12.33 and 10.08, agrees. Those two rows carry 0.055, accepted by the coordinator (D148).
+    for (p, t, kg, h) in [
+        (0.01, 140.0, 730.4, 0.05),
+        (0.01, 240.0, 0.2931, 5e-5),
+        (0.01, 400.0, 0.1750, 5e-5),
+        (0.01, 560.0, 0.1249, 5e-5),
+        (9.0, 400.0, 462.9, 0.05),
+        (9.0, 500.0, 240.5, 0.05),
+        (9.0, 600.0, 132.0, 0.05),
+        (10.0, 160.0, 716.9, 0.055),
+        (10.0, 200.0, 680.6, 0.05),
+        (10.0, 250.0, 634.5, 0.05),
+        (10.0, 300.0, 585.8, 0.055),
+        (10.0, 350.0, 531.8, 0.05),
+        (10.0, 400.0, 467.7, 0.05),
+        (10.0, 440.0, 402.2, 0.05),
+        (10.0, 500.0, 269.0, 0.05),
+        (10.0, 555.0, 183.3, 0.05),
+        (60.0, 300.0, 634.8, 0.05),
+        (60.0, 500.0, 501.5, 0.05),
+        (70.0, 200.0, 712.6, 0.05),
+        (70.0, 300.0, 641.8, 0.05),
+        (70.0, 400.0, 576.6, 0.05),
+        (70.0, 500.0, 516.1, 0.05),
+    ] {
+        let guess = molar(e, kg);
+        let rho = if guess > e.rhoc {
+            e.liquid_density(t, p * 1e6, guess)
+        } else {
+            e.vapour_density(t, p * 1e6, Some(guess))
+        };
+        close(rho.expect("root") * e.molar_mass, kg, h, "YE kg/m3");
+    }
+    // The closed-form integral against a quadrature of (P - rho R T)/rho^2 (scipy, 1e-15) at 300 K and 9 mol/L.
+    let r = e.residual(9000.0 / e.rhoc, e.tc / 300.0);
+    close(r.a, -3.515_829_120_488_546, 1e-12, "YE a_r");
+    // Derivatives against central differences.
+    let (d, t, h) = (1.7, 1.3, 1e-5);
+    let f = |d: f64, t: f64| e.residual(d, t);
+    close(r_d(&f, d, t, h), f(d, t).a_d, 1e-7, "a_d");
+    close(
+        (f(d + h, t).a_d - f(d - h, t).a_d) / (2.0 * h),
+        f(d, t).a_dd,
+        1e-6,
+        "a_dd",
+    );
+    close((f(d, t + h).a - f(d, t - h).a) / (2.0 * h), f(d, t).a_t, 1e-7, "a_t");
+    close(
+        (f(d, t + h).a_d - f(d, t - h).a_d) / (2.0 * h),
+        f(d, t).a_dt,
+        1e-6,
+        "a_dt",
+    );
+    close(
+        (f(d, t + h).a_t - f(d, t - h).a_t) / (2.0 * h),
+        f(d, t).a_tt,
+        1e-6,
+        "a_tt",
+    );
+    // Saturation (p. 760). The table comes from the paper's ancillary equations, not the MBWR (p. 578), so only the
+    // rows where the two agree to half a unit are kept; at 380 K they differ by 0.1 % in pressure.
+    for (t, p, l, v) in [(355.0, 1.054, 497.3, 26.26), (360.0, 1.172, 489.4, 29.38)] {
+        let s = e.saturation(t).expect("sat");
+        close(s.p / 1e6, p, 0.0005, "YE p_sat");
+        close(s.rho_liquid * e.molar_mass, l, 0.05, "YE liquid");
+        close(s.rho_vapour * e.molar_mass, v, 0.005, "YE vapour");
+    }
+}
+
+#[test]
+fn perkins_butane_against_coolprop() {
+    // Perkins et al. 2002 prints no check values. CoolProp 8.0.0 carries the same Table 6 background at its own
+    // constants (Tc 425.16 K, rho_c 227.8 kg/m3 at M 58.1222 g/mol); dilute + residual, W/(m K), at (T K, mol/L).
+    for (t, rho, l) in [
+        (150.0, 12.5, 0.174_847_621_481_991_26),
+        (250.0, 10.9, 0.130_817_224_277_348_18),
+        (380.0, 8.0, 0.077_921_746_985_364_68),
+        (400.0, 1.0, 0.031_918_043_970_191_74),
+    ] {
+        close(
+            r::butane_at(t, rho * 1000.0, 425.16, 227.8 / 0.058_122_2),
+            l,
+            1e-12,
+            "Perkins background",
+        );
+    }
+}
+
+#[test]
+fn marsh_propane_against_coolprop() {
+    // Marsh et al. 2002 prints no check values. CoolProp 8.0.0 carries the same Table 6 background at its own
+    // constants (dilute Tc 369.85 K, residual Tc 369.82 K, rho_c 220.3 kg/m3 at M 44.09562 g/mol); W/(m K).
+    for (t, rho, l) in [
+        (100.0, 16.0, 0.194_300_918_742_100_26),
+        (250.0, 12.6, 0.117_029_284_651_351_01),
+        (330.0, 9.8, 0.078_230_961_241_695_6),
+        (360.0, 2.0, 0.031_898_901_840_918_88),
+    ] {
+        close(
+            r::propane_at(t, rho * 1000.0, 369.85, 369.82, 220.3 / 0.044_095_62),
+            l,
+            1e-12,
+            "Marsh background",
+        );
+    }
+}
+
+fn r_d(f: &impl Fn(f64, f64) -> super::helmholtz::Residual, d: f64, t: f64, h: f64) -> f64 {
+    (f(d + h, t).a - f(d - h, t).a) / (2.0 * h)
+}
+
 /// Friend's Table A3 rows: (T K, p MPa, rho mol/L, lambda mW/(m K)); density from (T, p), then the background.
 fn friend_rows(e: &Helmholtz, f: fn(f64, f64) -> f64, rows: &[(f64, f64, f64, f64)]) {
     for &(t, p, rho, lam) in rows {

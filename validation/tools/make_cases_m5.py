@@ -875,7 +875,7 @@ def v059_nbsir():
 TR81 = "Teja and Rice (1981) Table 1 (p. 419): 6.0 % overall (D148 Q-RT8)"
 RT_BLOCK = "blocking (D148 stage 2): Rice-Teja is the hydrocarbon-liquid default"
 # Counts from the scratch prototype run (D148 tables), fixed here: answered and refused counted points.
-RT_COUNTS = {"n-heptane": (15, 0), "n-decane": (15, 0), "toluene": (12, 3),
+RT_COUNTS = {"n-hexane": (15, 0), "n-heptane": (15, 0), "n-decane": (15, 0), "toluene": (12, 3),
              "70-30": (11, 9), "50-50": (9, 9), "35-65": (11, 2)}
 
 
@@ -891,8 +891,7 @@ RT_RULE = ("D148 Rice-Teja: leave-one-out (a pure fluid takes its rule R-L pair,
 
 def v059_rice_teja():
     rows = list(csv.DictReader(open(REF_K, encoding="utf-8")))
-    # n-hexane's pair needs n-butane (Younglove-Ely 1987, awaited, D148 Q-RT5): its case is written once that is built.
-    for key in ["n-heptane", "n-decane", "toluene"]:
+    for key in ["n-hexane", "n-heptane", "n-decane", "toluene"]:
         name = COND[key][0]
         pts, kept = [], []
         for r in rows:
