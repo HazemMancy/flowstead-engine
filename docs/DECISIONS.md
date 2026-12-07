@@ -5245,7 +5245,7 @@ simulator databanks as data sources) and the copyright rule for papers are uncha
 **Check.** `git grep "All rights reserved. Proprietary"` finds nothing; `tools/check-local.sh` passes; the
 determinism hash is unchanged (cd3e695b25cf05f8): only comments, docs and package metadata changed.
 
-## D148. M5-3b stage 1: Chung is the vapour thermal-conductivity default; the hydrocarbon liquid stays pending the Rice-Teja library; NBSIR 85-3024 mixture cases; V059 limits by root-sum-square (task M5-3b; rulings by the coordinator under the owner's orders of 2026-12-07; built by [Opus])
+## D148. M5-3b: Chung is the vapour thermal-conductivity default (stage 1); Rice-Teja over a 16-member reference library is the hydrocarbon-liquid default (stage 2); NBSIR 85-3024 mixture cases; V059 limits by root-sum-square (task M5-3b; rulings by the coordinator under the owner's orders of 2026-12-07; built by [Opus])
 
 **Owner's orders** (2026-12-07, as quoted by the coordinator): "Errors are not acceptable" and "Do what is best for
 the sake of perfect engine".
@@ -5371,3 +5371,89 @@ The selection rule and the CR < 1 % rule were written in `docs/M5-3B-HANDOFF.md`
 
 **Check.** `tools/check-local.sh` passes. Hash b2a8a70010b5de1c (was cd3e695b25cf05f8), moved by the 3 new cases only; no
 existing output moved. The vapour default was `Pending`, which no case reads.
+
+**Stage 2 (2026-12-07): the Rice-Teja reference library is built and is the hydrocarbon-liquid default.** Rulings by
+the coordinator under the owner's delegation of 2026-12-07, recorded as the coordinator's; they implement the owner's
+ruling A (two-reference corresponding states for liquids). Code: `crates/transport/src/rice_teja/`.
+
+*The library*, each reference with its own EOS (R-L (iv)), verified to half a unit against its paper's printed values,
+or CoolProp 8.0.0 HEOS where the paper prints none:
+
+| member | EOS | conductivity | verification |
+|---|---|---|---|
+| methane | Friend et al. 1989, 32-term (Tables 1-4, pp. 590-593) | same paper, Tables 8-10 and eq 16 (pp. 596-597) | Table A3 (pp. 632-637): rho, eta, lambda, 278 of 278 single-phase rows, with delta_sigma* = 1 (Q-RT9) |
+| ethane | Friend et al. 1991 (Table 1 p. 281) | same paper, Tables 8-10 (pp. 291-292), eqs 18a-20 | Table A3: 385 of 385 rows |
+| propane | Lemmon et al. 2009, Table 5 (p. 3154) | Marsh et al. 2002, background | CoolProp at CoolProp's constants (Q-P2) |
+| n-hexane, n-heptane | Span-Wagner 2003 | Assael et al. 2013, with the paper's empirical enhancement (Q-RT6) | Span-Wagner Table III; the papers' check rows |
+| n-octane | Span-Wagner 2003 | Huber-Perkins 2005 | 300 K sample point (printed truncated) |
+| n-nonane, n-decane | Lemmon-Span 2006 | Huber-Perkins 2005 | Lemmon-Span Table 10; 300 K sample points |
+| n-dodecane | Lemmon-Huber 2004 | Huber et al. 2004 | 300 K, 138.29 |
+| benzene | Thol et al. 2012 | Assael et al. 2012, background only | CoolProp; 570 K check row |
+| toluene | Lemmon-Span 2006 | Assael et al. 2012 | dilute rows exact; liquid rows 0.008-0.010 low, the size of the crossover (no eta printed) |
+| ethylbenzene | Zhou et al. 2012 | Mylona et al. 2014 | CoolProp; 300 K, 60 MPa: 143.0 (Table 21, p. 043104-18) |
+| o-, m-, p-xylene | Zhou et al. 2012 (Table 5 pp. 023103-6/-7, Table 6 p. -7) | Mylona et al. 2014 (eqs 12, 14, 16; Tables 3, 8, 13) | CoolProp to 1e-14; check densities to 0.005 kg/m3; Tables 6, 11, 16: 149.8, 166.4, 153.3. o-xylene dilute: eq 12 gives 13.675 against Table 6's 13.68, inside the paper's own 0.05 % fit statement but not to half a unit; kept as reported, nothing adjusted |
+| n-butane | Younglove-Ely 1987 (Q-RT5 (a)) | Perkins et al. 2002 | **pending: paper awaited**; a pair that needs it is refused, never silently replaced |
+
+*Rulings.*
+- Q-RT5 (a): n-butane uses Younglove-Ely 1987 (JPCRD 16, 577), not Buecker-Wagner.
+- Q-RT6 (a), revised: n-hexane and n-heptane take their paper's empirical enhancement. Benzene is background only:
+  the empirical form leaves its 570 K check row 0.0026 high, unexplained (the cause is likely C1's 2-figure print,
+  unproven); no coefficient is tuned. Every other reference is background only; the worst omission is 0.30 %, reported
+  and not added to any limit. Every reference refuses above Tr 0.9. The Olchowy-Sengers crossovers are verified, not
+  used in operation; liquid critical enhancement and the crossover are deferred. Not option (c) (Pedersen viscosity).
+- Q-RT7 (a): engine database Tc, Pc, Vc, omega and M for the target and the references alike. The critical-constants
+  audit (D149) will move these outputs.
+- Q-RT8 (a): the method's AAD is 6.0 % (Teja and Rice 1981 Table 1, p. 419); each fluid's margin is reported beside
+  its limit.
+- Q-RT9 (a): methane eq 16's printed delta_sigma* = 11 is a misprint; the engine uses 1, set by the paper's own
+  Table A3 (278 of 278 rows pass with 1, 213 fail with 11, by up to 74 mW/(m K); every liquid row implies 1.000;
+  rho_sigma_v/rho_c tends to 1 at Tc, so 1 is continuous). A misprint correction, not a fit; recorded in
+  DATA_SOURCES section 3 beside the methane entry. Ethane passes as printed.
+- Q-RT10 (a): Pcm = Zcm R Tcm/Vcm with Zcm = sum x Zc,i (database Zc). Chosen on principle, the one-fluid form the
+  paper names, not on the NBSIR scores: (a) and the mole-averaged Pc were within 0.3 %, and the NBSIR points stay an
+  honest test, not a tuning set. The engine has one mixing rule (no switch); the other rule's numbers are in the
+  session notes only.
+- Q-RT11 (b): n-octane's lowest temperature from Span-Wagner 2003 Part II. That paper prints no octane triple point
+  (p. 72; Table I p. 44): reported to the coordinator; `OCTANE_T_MIN` (216.37 K) stays pending that ruling.
+- Q-RT12 (c), amending the crossover ruling: the crossovers are checked in the scratch prototype only (no Rust code,
+  Jaeschke-Schley not fetched); the Rust crossover, with the n-hexane, n-heptane and n-octane cp0, joins the deferred
+  critical-enhancement item. Checks, against each paper's printed point with its printed viscosity, mW/(m K):
+  benzene 570 K 37.7626 (37.763); o-xylene 635 K, 270 kg/m3, 96.41 (96.4); m-xylene 616 K, 220 kg/m3, 82.76 (82.8);
+  p-xylene 620 K, 287 kg/m3, 107.75 (107.7); ethylbenzene 617 K, 316 kg/m3, 140.22 (140.2); methane and ethane within
+  their Table A3 rows.
+- Q-RT13 (a): in operation a pure library member uses its own reference background at its own Tr and Pr, the mixture
+  rule's pure limit; validation stays leave-one-out (`rice_teja_leave_one_out`, used by the V059 cases only). Tests:
+  a pure member equals its correlation's background to 1e-12; n-heptane with a trace of n-octane falls to pure
+  n-heptane in proportion to the trace down to 1e-6, no step.
+- Defaults: the hydrocarbon-liquid default is Rice-Teja (`LiquidConductivity::default()`, contract "riceTeja"),
+  refusing with its reason (`outOfRange`), no fallback; Chung and Pedersen CS stay explicit options. The three pure
+  V059 Rice-Teja `aad` checks block at their RSS limits sqrt(6.0^2 + u^2); the NBSIR liquid blocks at a flat 6.0 %
+  per mixture, the stricter limit since the measurements' uncertainty is not added. Merge gate: only former Pending
+  errors may move; the merge waits for n-butane or the coordinator's instruction.
+
+*Results* (target `transport.conductivity_rice_teja`, cases `V059-riceteja-*`; leave-one-out, from T, P and x only;
+counted points as the Chung cases; refusals counted, not left out):
+
+| case | n | refused | AAD % | max % | bias % | limit % | margin | Chung at engine density | CS |
+|---|---|---|---|---|---|---|---|---|---|
+| n-heptane (pair n-hexane / n-octane) | 15 | 0 | 1.87 | 2.93 | -1.87 | 7.21 | 5.34 | 9.53 | 10.93 |
+| n-decane (n-nonane / n-dodecane) | 15 | 0 | 2.25 | 2.88 | +2.25 | 6.71 | 4.46 | 7.65 | 13.83 |
+| toluene (benzene / ethylbenzene) | 12 | 3 | 3.10 | 3.98 | +3.10 | 6.71 | 3.61 | 7.23 | 12.09 |
+| NBSIR 70/30 | 11 | 9 | 0.78 | 1.99 | +0.75 | 6.0 | 5.22 | | |
+| NBSIR 50/50 | 9 | 9 | 0.65 | 1.47 | +0.34 | 6.0 | 5.35 | | |
+| NBSIR 35/65 | 11 | 2 | 0.62 | 0.96 | -0.32 | 6.0 | 5.38 | | |
+
+Toluene's 3 refusals are at 280 K, where benzene would be below its triple point; the NBSIR refusals are above
+Tr 0.9. n-hexane's pair needs n-butane: its case is written when n-butane is built. A wider leave-one-out sweep
+against each member's own correlation (Tr 0.50 to 0.85; saturation, 10 and 50 MPa), AAD / max %: ethane 3.16 / 6.19,
+n-heptane 1.75 / 3.16, n-octane 3.07 / 7.02, n-nonane 1.76 / 4.89, n-decane 3.15 / 5.51, toluene 3.60 / 4.83,
+ethylbenzene 2.12 / 6.52, o-xylene 1.93 / 5.32, p-xylene 2.19 / 3.36; methane, n-dodecane, benzene and m-xylene have
+no member on one side (each is its own reference in operation, Q-RT13).
+
+*Corrections and disclosures.* In the stage-2 messages the NBSIR points "19 / 18 / 23 gas-phase" were the points not
+counted (CR >= 1 %), not gas. The CoolProp scoping disclosure (set 3) stands.
+
+*Deferred* (M5 list): n-butane (Younglove-Ely, awaited); n-octane's lowest temperature (Q-RT11); liquid critical
+enhancement with the Rust crossover and the Span-Wagner fluids' cp0; C13+ paraffin references (D148 (iii)).
+
+**Check (stage 2).** `tools/check-local.sh` passes. Hash 8d135507443483fa (was b2a8a70010b5de1c), moved by the 6 new cases only (344 cases, 23552 numbers); a dump of every output before and after the default change is identical outside the new cases: no existing output moved, no former Pending error read by any case.

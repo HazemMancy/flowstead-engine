@@ -1,6 +1,6 @@
 //! The transport keys of the contract (D141 Q1, Q13; D142). Vapour (M5-1, D143) and liquid (M5-2, D144) viscosity and
 //! the thermal conductivity (M5-3, D146: Chung, Pedersen corresponding states, IAPWS 2011 for water) are built; the
-//! vapour conductivity defaults to Chung (D148); the hydrocarbon liquid is notImplemented unless chosen (D148 Q-D2).
+//! vapour conductivity defaults to Chung (D148) and the hydrocarbon liquid to Rice-Teja (D148 stage 2).
 //!
 //! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
@@ -66,14 +66,16 @@ fn keys_present_with_reasons_and_default_methods() {
     // M5-2 (D144): Pedersen CS is built; the liquid carries a value, Pa s, and no reason.
     let l = liquid_viscosity(&r);
     assert!(l > 0.0 && l.is_finite(), "{l}");
-    // D148: the vapour default is Chung, a value near the chosen one below; the liquid is notImplemented, named.
+    // D148: the vapour default is Chung, a value near the chosen one below; the liquid default is Rice-Teja, a value
+    // near the n-hexane-rich liquid's 0.12 W/(m K) (CoolProp 8.0.0, n-hexane liquid at 300 K).
     let kv = r["objects"]["feed"]["phases"]["vapour"]["properties"]["thermalConductivity"]
         .as_f64()
         .unwrap();
     assert!((0.01..0.06).contains(&kv), "{kv}");
-    let k = reason(&r, "liquid1", "thermalConductivity");
-    assert_eq!(k["code"], "notImplemented");
-    assert_eq!(k["text"], "liquid default method pending the Rice-Teja library (D148)");
+    let p = &r["objects"]["feed"]["phases"]["liquid1"];
+    assert!(p["reasons"].get("thermalConductivity").is_none(), "{p}");
+    let kl = p["properties"]["thermalConductivity"].as_f64().unwrap();
+    assert!((0.08..0.16).contains(&kl), "{kl}");
     // Chosen: Chung on both phases, W/(m K); methane-rich vapour near 0.03, n-hexane-rich liquid near 0.12 (CoolProp
     // 8.0.0: methane 0.034 at 300 K, 1 MPa; n-hexane liquid 0.12 at 300 K).
     let r = solve(&flowsheet(Some(
@@ -124,6 +126,24 @@ fn selected_methods_are_named() {
         let (a, b) = (k(&cs, phase), k(&chung, phase));
         assert!(a > lo && a < hi && (a / b - 1.0).abs() > 1e-6, "{phase}: {a} {b}");
     }
+}
+
+#[test]
+fn rice_teja_liquid_when_chosen() {
+    // D148: Rice-Teja over the reference library, chosen by name (it is also the default). Methane-n-hexane takes each
+    // key component's own reference; methane-n-butane needs n-butane's, not built yet, and is refused with a reason.
+    let r = solve(&flowsheet(Some(json!({ "liquidThermalConductivity": "riceTeja" }))));
+    let k = r["objects"]["feed"]["phases"]["liquid1"]["properties"]["thermalConductivity"]
+        .as_f64()
+        .unwrap();
+    assert!(k > 0.08 && k < 0.16, "{k}");
+    let mut fs = flowsheet(Some(json!({ "liquidThermalConductivity": "riceTeja" })));
+    fs["compounds"] = json!(["Methane", "N-butane"]);
+    fs["objects"][0]["specs"]["pressure"] = json!({ "si": 2.0e6 });
+    fs["objects"][0]["composition"] = json!({ "Methane": 0.2, "N-butane": 0.8 });
+    let r = solve(&fs);
+    let why = reason(&r, "liquid1", "thermalConductivity").to_string();
+    assert!(why.contains("Rice-Teja") && why.contains("n-butane"), "{why}");
 }
 
 #[test]

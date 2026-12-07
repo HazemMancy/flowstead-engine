@@ -115,7 +115,7 @@ pub struct TransportSelection {
     /// Vapour thermal conductivity: "chung" (default).
     #[serde(default)]
     pub thermal_conductivity: Option<String>,
-    /// Hydrocarbon-liquid thermal conductivity (D146 C13): "chung" | "pedersenCs".
+    /// Hydrocarbon-liquid thermal conductivity (D146 C13; D148): "riceTeja" (default) | "chung" | "pedersenCs".
     #[serde(default)]
     pub liquid_thermal_conductivity: Option<String>,
     /// "macleodSugden" (default; Weinaug-Katz mixing included).

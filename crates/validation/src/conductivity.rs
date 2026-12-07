@@ -613,3 +613,58 @@ pub fn mixture_printed(input: &Value) -> Result<Outputs, String> {
     }
     Ok(out)
 }
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RiceTejaInput {
+    compounds: Vec<String>,
+    x: Vec<f64>,
+    /// [T K, P Pa, reference or measured conductivity W/(m K), counted (1) or not (0)].
+    points: Vec<[f64; 4]>,
+    /// One citation per point, where the source is a table of measurements.
+    #[serde(default)]
+    cite: Vec<String>,
+}
+
+/// V059 Rice-Teja (M5-3b stage 2, D148): the liquid method over the reference library from T, P and composition, on
+/// the leave-one-out path (Q-RT13: a pure fluid takes its pair, never its own reference). AAD, bias and largest deviation, %, over the counted
+/// points the method answers, and the count it refuses.
+pub fn rice_teja(input: &Value) -> Result<Outputs, String> {
+    let inp: RiceTejaInput = parse(input)?;
+    if !inp.cite.is_empty() && inp.cite.len() != inp.points.len() {
+        return Err("one citation per point".into());
+    }
+    let names: Vec<&str> = inp.compounds.iter().map(String::as_str).collect();
+    let comps = components(&names)?;
+    let m: f64 = inp.x.iter().zip(&comps).map(|(x, c)| x * c.molar_mass).sum();
+    let (mut dev, mut refused) = (Vec::new(), 0.0);
+    for &[t, p, lambda, counted] in &inp.points {
+        #[allow(clippy::float_cmp, reason = "counted is a 0 / 1 flag from the case file")]
+        if counted != 1.0 {
+            continue;
+        }
+        // Rice-Teja takes no density; the phase density is not read.
+        let st = PhaseState {
+            t,
+            p,
+            x: &inp.x,
+            components: &comps,
+            density: 0.0,
+            molar_mass: m,
+        };
+        match fs_transport::rice_teja::rice_teja_leave_one_out(&st) {
+            Ok(v) => dev.push(100.0 * (v.value / lambda - 1.0)),
+            Err(TransportError::Refused(_)) => refused += 1.0,
+            Err(e) => return Err(e.text()),
+        }
+    }
+    let (aad, bias, n) = stats(&dev);
+    let max = dev.iter().fold(0.0_f64, |a, d| a.max(d.abs()));
+    Ok(Outputs::from([
+        ("aad".to_string(), aad),
+        ("bias".to_string(), bias),
+        ("max".to_string(), max),
+        ("n".to_string(), n),
+        ("n_refused".to_string(), refused),
+    ]))
+}

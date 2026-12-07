@@ -1,0 +1,142 @@
+{
+  "id": "V059",
+  "part": "toluene, Rice-Teja",
+  "title": "Rice-Teja thermal conductivity of toluene (liquid, leave-one-out) against CoolProp 8.0.0, 15 points",
+  "milestone": 5,
+  "target": "transport.conductivity_rice_teja",
+  "input": {
+    "compounds": [
+      "toluene"
+    ],
+    "x": [
+      1.0
+    ],
+    "points": [
+      [
+        280.0,
+        1382.883626616615,
+        0.1353237845,
+        1.0
+      ],
+      [
+        280.0,
+        10000000.0,
+        0.1383129755,
+        1.0
+      ],
+      [
+        280.0,
+        50000000.0,
+        0.1487801363,
+        1.0
+      ],
+      [
+        300.0,
+        4177.446690011759,
+        0.1298011833,
+        1.0
+      ],
+      [
+        300.0,
+        10000000.0,
+        0.1331195014,
+        1.0
+      ],
+      [
+        300.0,
+        50000000.0,
+        0.1446287199,
+        1.0
+      ],
+      [
+        340.0,
+        24170.423273131302,
+        0.1187701476,
+        1.0
+      ],
+      [
+        340.0,
+        10000000.0,
+        0.1227409493,
+        1.0
+      ],
+      [
+        340.0,
+        50000000.0,
+        0.1362351248,
+        1.0
+      ],
+      [
+        380.0,
+        90987.98417886317,
+        0.1081865969,
+        1.0
+      ],
+      [
+        380.0,
+        10000000.0,
+        0.1128319024,
+        1.0
+      ],
+      [
+        380.0,
+        50000000.0,
+        0.1281475657,
+        1.0
+      ],
+      [
+        400.0,
+        157314.15880653707,
+        0.1032131761,
+        1.0
+      ],
+      [
+        400.0,
+        10000000.0,
+        0.108192868,
+        1.0
+      ],
+      [
+        400.0,
+        50000000.0,
+        0.1243890462,
+        1.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 6.7082
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total); Teja and Rice (1981) Table 1 (p. 419): 6.0 % overall (D148 Q-RT8)",
+      "tolReason": "D148 Q-L1 RSS limit sqrt(6.0^2 + 3.0^2) = 6.7082 %: AAD 6.0 % with Assael et al. 2012 p. 023101-1: < 3 % liquid; D148 Rice-Teja: leave-one-out (a pure fluid takes its rule R-L pair, never itself), from T, P and composition only; counted points are those whose CoolProp critical-enhancement part is below 1 % of its total (or not separated); a refusal is counted in n_refused, not in the AAD; blocking (D148 stage 2): Rice-Teja is the hydrocarbon-liquid default"
+    },
+    {
+      "path": "n",
+      "expected": 12.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total)",
+      "tolReason": "a count: counted points Rice-Teja answers"
+    },
+    {
+      "path": "n_refused",
+      "expected": 3.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row (critical enhancement included in its total)",
+      "tolReason": "a count: counted points Rice-Teja refuses, each with its reason (D148: reported, not left out)"
+    }
+  ]
+}

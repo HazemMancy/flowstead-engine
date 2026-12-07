@@ -872,6 +872,68 @@ def v059_nbsir():
     print("V059 mixtures: NBSIR 85-3024")
 
 
+TR81 = "Teja and Rice (1981) Table 1 (p. 419): 6.0 % overall (D148 Q-RT8)"
+RT_BLOCK = "blocking (D148 stage 2): Rice-Teja is the hydrocarbon-liquid default"
+# Counts from the scratch prototype run (D148 tables), fixed here: answered and refused counted points.
+RT_COUNTS = {"n-heptane": (15, 0), "n-decane": (15, 0), "toluene": (12, 3),
+             "70-30": (11, 9), "50-50": (9, 9), "35-65": (11, 2)}
+
+
+def rt_counts(key, src):
+    n, refused = RT_COUNTS[key]
+    return [ident("n", n, src, "a count: counted points Rice-Teja answers"),
+            ident("n_refused", refused, src, "a count: counted points Rice-Teja refuses, each with its reason "
+                  "(D148: reported, not left out)")]
+RT_RULE = ("D148 Rice-Teja: leave-one-out (a pure fluid takes its rule R-L pair, never itself), from T, P and "
+           "composition only; counted points are those whose CoolProp critical-enhancement part is below 1 % of its "
+           "total (or not separated); a refusal is counted in n_refused, not in the AAD")
+
+
+def v059_rice_teja():
+    rows = list(csv.DictReader(open(REF_K, encoding="utf-8")))
+    # n-hexane's pair needs n-butane (Younglove-Ely 1987, awaited, D148 Q-RT5): its case is written once that is built.
+    for key in ["n-heptane", "n-decane", "toluene"]:
+        name = COND[key][0]
+        pts, kept = [], []
+        for r in rows:
+            if r["compound"] != key:
+                continue
+            lam = float(r["lambda_W_per_m_K"])
+            frac = float(r["lambda_critical"]) / lam if r["separated"] == "1" else -1.0
+            counted = 1.0 if frac < 0.01 else 0.0
+            pts.append([float(r["t_K"]), float(r["p_Pa"]), lam, counted])
+            if counted:
+                kept.append([float(r["t_K"]), float(r["p_Pa"]), float(r["rho_mol_per_m3"])])
+        lim, band = rss(6.0, key, kept)
+        write(f"V059-riceteja-{key}.json", {
+            "id": "V059", "part": f"{key}, Rice-Teja",
+            "title": f"Rice-Teja thermal conductivity of {key} (liquid, leave-one-out) against CoolProp 8.0.0, "
+                     f"{len(pts)} points",
+            "milestone": 5, "target": "transport.conductivity_rice_teja",
+            "input": {"compounds": [name], "x": [1.0], "points": pts},
+            "checks": [acc("aad", lim, True, f"{COOLPROP_K}; {TR81}", f"{band}; {RT_RULE}; {RT_BLOCK}")]
+            + rt_counts(key, COOLPROP_K)})
+        print(f"V059 Rice-Teja {key}: {len(pts)} points")
+    for key, (tag, table, x, tc, rhoc, c, t_zero) in NBSIR_MIX.items():
+        pts, cite = [], []
+        for pg, run, p, t, rho, lam in NBSIR_POINTS[tag]:
+            counted = 1.0 if nbsir_cr(t, rho, tc, rhoc, c, t_zero) < 0.01 * lam else 0.0
+            pts.append([t, p * 1e6, lam, counted])
+            cite.append(f"Table {table}, p. {pg - 6}, run {run}")
+        write(f"V059-riceteja-nbsir-{key}.json", {
+            "id": "V059", "part": f"methane-ethane {key}, NBSIR 85-3024, Rice-Teja",
+            "title": f"Rice-Teja against the measured conductivity of methane-ethane {key} (NBSIR 85-3024 Table "
+                     f"{table}), counted points, methane and ethane (Friend) references",
+            "milestone": 5, "target": "transport.conductivity_rice_teja",
+            "input": {"compounds": ["Methane", "Ethane"], "x": [x, 1.0 - x], "points": pts, "cite": cite},
+            "checks": [acc("aad", 6.0, True, f"{NBSIR} Table {table}; {TR81}",
+                           f"{RT_BLOCK}; a flat 6.0 % per mixture (D148): the measurements' uncertainty is not added, "
+                           "the stricter limit; counted points by the CR < 1 % rule of the Chung and Pedersen CS "
+                           "cases; above Tr 0.9 Rice-Teja refuses (n_refused)")]
+            + rt_counts(key, f"{NBSIR} Table {table}")})
+    print("V059 Rice-Teja: NBSIR 85-3024")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     v055()
@@ -885,6 +947,7 @@ def main():
     v053()
     v059_mixtures()
     v059_nbsir()
+    v059_rice_teja()
 
 
 if __name__ == "__main__":
