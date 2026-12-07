@@ -780,8 +780,7 @@ fn transport_config(sel: Option<&contract::TransportSelection>) -> Result<fs_tra
             ));
         }
     }
-    // D148: Chung is the vapour default (Q-D1); the hydrocarbon liquid has none, so unchosen it stays pending
-    // (notImplemented, Q-D2).
+    // D148: Chung is the vapour default (Q-D1) and Rice-Teja the hydrocarbon-liquid default (stage 2).
     match s.thermal_conductivity.as_deref() {
         None => cfg.thermal_conductivity = Conductivity::default(),
         Some("chung") => cfg.thermal_conductivity = Conductivity::Chung,
@@ -796,9 +795,10 @@ fn transport_config(sel: Option<&contract::TransportSelection>) -> Result<fs_tra
         None => cfg.liquid_thermal_conductivity = LiquidConductivity::default(),
         Some("chung") => cfg.liquid_thermal_conductivity = LiquidConductivity::Chung,
         Some("pedersenCs") => cfg.liquid_thermal_conductivity = LiquidConductivity::PedersenCs,
+        Some("riceTeja") => cfg.liquid_thermal_conductivity = LiquidConductivity::RiceTeja,
         Some(o) => {
             return Err(format!(
-                "transport liquidThermalConductivity '{o}' is not available (chung, pedersenCs)"
+                "transport liquidThermalConductivity '{o}' is not available (chung, pedersenCs, riceTeja)"
             ));
         }
     }
@@ -885,7 +885,7 @@ pub(crate) fn transport_reasons(
                 }
             }
             // M5-3 (D146): the chosen method on the vapour and the hydrocarbon liquids, W/(m K); warnings as the
-            // viscosity's. Vapour default Chung (D148); an unchosen liquid is notImplemented, named (D148 Q-D2).
+            // viscosity's. Vapour default Chung, liquid default Rice-Teja (D148); a Rice-Teja refusal is outOfRange.
             // Without a state (the Steam Tables package) it is filled from its own IF97 phase (steam.rs, D146).
             if let Some(st) = state {
                 match fs_transport::thermal_conductivity(cfg, kind, st) {

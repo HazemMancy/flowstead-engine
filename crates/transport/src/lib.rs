@@ -8,6 +8,7 @@
 
 pub mod gas_viscosity;
 pub mod liquid_viscosity;
+pub mod rice_teja;
 pub mod surface_tension;
 pub mod thermal_conductivity;
 pub mod water_iapws;
@@ -28,10 +29,6 @@ pub enum LiquidViscosity {
     Lbc,
 }
 
-/// Why a hydrocarbon liquid has no thermal conductivity unless a method is chosen (D148 Q-D2): its default, Rice-Teja
-/// with a reference library, waits until that library is built, verified and passes its limits (task M5-3b stage 2).
-pub const CONDUCTIVITY_PENDING: &str = "liquid default method pending the Rice-Teja library (D148)";
-
 /// Vapour thermal conductivity method: Chung 1988 fed the engine's phase density is the default (D148 Q-D1);
 /// Pedersen corresponding states (methane's lightest BWR root, D146) is chosen explicitly.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -41,12 +38,13 @@ pub enum Conductivity {
     PedersenCs,
 }
 
-/// Hydrocarbon-liquid thermal conductivity method (D146 C13): no default yet ([`CONDUCTIVITY_PENDING`], D148 Q-D2);
-/// Chung 1988 and Pedersen corresponding states (methane's densest BWR root) are chosen explicitly.
+/// Hydrocarbon-liquid thermal conductivity method (D146 C13): the default is Rice-Teja 1981 over the D148 reference
+/// library, which refuses with its reason and has no fallback (D148 stage 2); Chung 1988 and Pedersen corresponding
+/// states (methane's densest BWR root) are chosen explicitly.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LiquidConductivity {
     #[default]
-    Pending,
+    RiceTeja,
     Chung,
     PedersenCs,
 }
@@ -217,8 +215,8 @@ pub fn viscosity(cfg: &TransportConfig, kind: PhaseKind, state: &PhaseState) -> 
 
 /// Thermal conductivity, W/(m K), of one vapour or hydrocarbon-liquid phase by the selected method (task M5-3,
 /// D146): Chung 1988 (fed the reported phase density, D146 Q6) or Pedersen corresponding states (methane's lightest
-/// BWR root for a vapour, its densest for a liquid; D146 step 2b Q3). The vapour default is Chung (D148 Q-D1); the
-/// liquid has none yet: unchosen, it is [`TransportError::Pending`] (D148 Q-D2). Water and aqueous phases use IAPWS 2011 (12A.6; D146), not this function.
+/// BWR root for a vapour, its densest for a liquid; D146 step 2b Q3), or, for a liquid, Rice-Teja (D148 stage 2). The
+/// vapour default is Chung (D148 Q-D1), the liquid default Rice-Teja (D148 stage 2). Water and aqueous phases use IAPWS 2011 (12A.6; D146), not this function.
 pub fn thermal_conductivity(
     cfg: &TransportConfig,
     kind: PhaseKind,
@@ -231,9 +229,9 @@ pub fn thermal_conductivity(
             Conductivity::PedersenCs => thermal_conductivity::pedersen_phase(state, Root::Lightest),
         },
         PhaseKind::Liquid => match cfg.liquid_thermal_conductivity {
-            LiquidConductivity::Pending => Err(TransportError::Pending(CONDUCTIVITY_PENDING)),
             LiquidConductivity::PedersenCs => thermal_conductivity::pedersen_phase(state, Root::Densest),
             LiquidConductivity::Chung => thermal_conductivity::chung_phase(state),
+            LiquidConductivity::RiceTeja => rice_teja::rice_teja_phase(state),
         },
     }
 }
@@ -327,7 +325,7 @@ mod tests {
         assert_eq!(c.vapour_viscosity, VapourViscosity::Chung);
         assert_eq!(c.liquid_viscosity, LiquidViscosity::PedersenCs);
         assert_eq!(c.thermal_conductivity, Conductivity::Chung);
-        assert_eq!(c.liquid_thermal_conductivity, LiquidConductivity::Pending);
+        assert_eq!(c.liquid_thermal_conductivity, LiquidConductivity::RiceTeja);
         assert_eq!(c.surface_tension, SurfaceTension::MacleodSugden);
     }
 
@@ -379,11 +377,16 @@ mod tests {
             let v = viscosity(&c, PhaseKind::Liquid, &st).unwrap().value;
             assert!(v > 0.0 && v.is_finite());
         }
-        // D148: the vapour default is Chung (refused here, below); the liquid has no default, so it is pending.
+        // D148: the vapour default is Chung (refused here, below); the liquid default Rice-Teja refuses methane at
+        // 300 K (reduced temperature above 0.9), naming the alternatives.
         let c = TransportConfig::default();
         let e = thermal_conductivity(&c, PhaseKind::Liquid, &st).unwrap_err();
-        assert_eq!(e, TransportError::Pending(CONDUCTIVITY_PENDING));
-        assert_eq!(e.text(), "liquid default method pending the Rice-Teja library (D148)");
+        assert!(matches!(e, TransportError::Refused(_)), "{e:?}");
+        assert!(
+            e.text().starts_with("Rice-Teja (D148): reduced temperature"),
+            "{}",
+            e.text()
+        );
         assert_eq!(
             thermal_conductivity(&c, PhaseKind::Vapour, &st).unwrap_err().text(),
             "thermal conductivity (Chung): methane has no ideal-gas heat capacity"

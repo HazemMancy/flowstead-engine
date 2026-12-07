@@ -1,0 +1,308 @@
+{
+  "id": "V059",
+  "part": "methane-ethane 50-50, NBSIR 85-3024, Rice-Teja",
+  "title": "Rice-Teja against the measured conductivity of methane-ethane 50-50 (NBSIR 85-3024 Table 2), counted points, methane and ethane (Friend) references",
+  "milestone": 5,
+  "target": "transport.conductivity_rice_teja",
+  "input": {
+    "compounds": [
+      "Methane",
+      "Ethane"
+    ],
+    "x": [
+      0.50217,
+      0.49783
+    ],
+    "points": [
+      [
+        153.894,
+        3642000.0,
+        0.17034,
+        1.0
+      ],
+      [
+        153.575,
+        21514000.0,
+        0.18783,
+        1.0
+      ],
+      [
+        153.341,
+        50660000.0,
+        0.21037,
+        1.0
+      ],
+      [
+        177.772,
+        3636000.0,
+        0.14318,
+        1.0
+      ],
+      [
+        178.082,
+        31047000.0,
+        0.17203,
+        1.0
+      ],
+      [
+        177.687,
+        58653000.0,
+        0.1973,
+        1.0
+      ],
+      [
+        203.231,
+        3705000.0,
+        0.11664,
+        1.0
+      ],
+      [
+        202.973,
+        23401000.0,
+        0.14234,
+        1.0
+      ],
+      [
+        203.016,
+        58950000.0,
+        0.17482,
+        1.0
+      ],
+      [
+        232.026,
+        254000.0,
+        0.01848,
+        0.0
+      ],
+      [
+        233.165,
+        16611000.0,
+        0.11013,
+        1.0
+      ],
+      [
+        232.911,
+        61301000.0,
+        0.1569,
+        1.0
+      ],
+      [
+        242.989,
+        321000.0,
+        0.01986,
+        0.0
+      ],
+      [
+        241.998,
+        993000.0,
+        0.02055,
+        0.0
+      ],
+      [
+        240.787,
+        1729000.0,
+        0.02205,
+        0.0
+      ],
+      [
+        251.829,
+        329000.0,
+        0.02049,
+        0.0
+      ],
+      [
+        251.301,
+        1469000.0,
+        0.02215,
+        0.0
+      ],
+      [
+        251.623,
+        2427000.0,
+        0.02446,
+        0.0
+      ],
+      [
+        261.833,
+        295000.0,
+        0.02185,
+        0.0
+      ],
+      [
+        261.413,
+        1648000.0,
+        0.02358,
+        0.0
+      ],
+      [
+        261.367,
+        3518000.0,
+        0.02861,
+        0.0
+      ],
+      [
+        267.357,
+        322000.0,
+        0.02248,
+        0.0
+      ],
+      [
+        263.387,
+        7778000.0,
+        0.07225,
+        0.0
+      ],
+      [
+        267.083,
+        61067000.0,
+        0.13724,
+        1.0
+      ],
+      [
+        272.605,
+        425000.0,
+        0.02308,
+        0.0
+      ],
+      [
+        269.25,
+        7157000.0,
+        0.06483,
+        0.0
+      ],
+      [
+        270.657,
+        46980000.0,
+        0.12295,
+        1.0
+      ],
+      [
+        291.209,
+        498000.0,
+        0.02584,
+        0.0
+      ],
+      [
+        291.123,
+        9736000.0,
+        0.05703,
+        0.0
+      ],
+      [
+        291.556,
+        46778000.0,
+        0.11055,
+        1.0
+      ],
+      [
+        312.807,
+        478000.0,
+        0.0287,
+        1.0
+      ],
+      [
+        312.113,
+        11794000.0,
+        0.05627,
+        0.0
+      ],
+      [
+        311.432,
+        53788000.0,
+        0.11409,
+        1.0
+      ],
+      [
+        331.692,
+        398000.0,
+        0.03149,
+        1.0
+      ],
+      [
+        329.651,
+        14092000.0,
+        0.05733,
+        0.0
+      ],
+      [
+        331.815,
+        55082000.0,
+        0.10963,
+        1.0
+      ]
+    ],
+    "cite": [
+      "Table 2, p. 16, run 103032",
+      "Table 2, p. 16, run 103020",
+      "Table 2, p. 16, run 103004",
+      "Table 2, p. 16, run 104028",
+      "Table 2, p. 16, run 104015",
+      "Table 2, p. 16, run 104003",
+      "Table 2, p. 16, run 105033",
+      "Table 2, p. 17, run 105020",
+      "Table 2, p. 17, run 105004",
+      "Table 2, p. 17, run 102104",
+      "Table 2, p. 17, run 106024",
+      "Table 2, p. 17, run 106003",
+      "Table 2, p. 18, run 102091",
+      "Table 2, p. 18, run 102081",
+      "Table 2, p. 18, run 102068",
+      "Table 2, p. 18, run 102037",
+      "Table 2, p. 18, run 102031",
+      "Table 2, p. 18, run 102024",
+      "Table 2, p. 18, run 102064",
+      "Table 2, p. 18, run 102055",
+      "Table 2, p. 18, run 102043",
+      "Table 2, p. 19, run 108030",
+      "Table 2, p. 19, run 107043",
+      "Table 2, p. 20, run 107004",
+      "Table 2, p. 20, run 98258",
+      "Table 2, p. 21, run 98187",
+      "Table 2, p. 23, run 98004",
+      "Table 2, p. 23, run 101144",
+      "Table 2, p. 23, run 101076",
+      "Table 2, p. 24, run 101004",
+      "Table 2, p. 24, run 99137",
+      "Table 2, p. 25, run 99072",
+      "Table 2, p. 26, run 99004",
+      "Table 2, p. 26, run 100132",
+      "Table 2, p. 27, run 100065",
+      "Table 2, p. 27, run 100004"
+    ]
+  },
+  "checks": [
+    {
+      "path": "aad",
+      "expected": 0.0,
+      "tol": {
+        "abs": 6.0
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2; Teja and Rice (1981) Table 1 (p. 419): 6.0 % overall (D148 Q-RT8)",
+      "tolReason": "blocking (D148 stage 2): Rice-Teja is the hydrocarbon-liquid default; a flat 6.0 % per mixture (D148): the measurements' uncertainty is not added, the stricter limit; counted points by the CR < 1 % rule of the Chung and Pedersen CS cases; above Tr 0.9 Rice-Teja refuses (n_refused)"
+    },
+    {
+      "path": "n",
+      "expected": 9.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "a count: counted points Rice-Teja answers"
+    },
+    {
+      "path": "n_refused",
+      "expected": 9.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Roder and Friend, NBSIR 85-3024 (1985) Table 2",
+      "tolReason": "a count: counted points Rice-Teja refuses, each with its reason (D148: reported, not left out)"
+    }
+  ]
+}
