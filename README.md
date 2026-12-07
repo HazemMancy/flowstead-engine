@@ -1,5 +1,5 @@
 # Flowstead Engine
-
+Developed by Hazem ElMancy
 Process-simulation engine for Flowstead, written from scratch in Rust from published science.
 
 ## Where to start
