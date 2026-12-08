@@ -274,6 +274,20 @@ for the milestone 3 and 4 cases; hydrate temperatures.
   hydrate formation temperature (HYSYS's hydrate formation utility) and the hydrate type HYSYS reports (sI or sII),
   with the model HYSYS uses (state it).
 
+### R17. One published assay through HYSYS's Oil Manager (drafted 2026-12-08, D150 Q-A19; open, run when M5A-4 needs it)
+
+- **Who runs it:** the M5 coordinator, on the owner's local HYSYS (owner's approval). No `.hsc` file is committed;
+  only the numbers read, in `validation/hysys/<date>-R17/`.
+- **Why:** report-only comparison of the engine's assay characterisation (M5A-1, M5A-2) with HYSYS's. **Test
+  reference only (D25); never a data source (D110).**
+- **Input:** Riazi (2005) Table 3.14 (gas oil, ASTM D86 0 to 100 %, p. 110), or one crude of Riazi Table 4.3
+  (pp. 157-159), exactly as the M5A-4 case file transcribes it; the bulk SG the case states. Peng-Robinson.
+- **Settings:** HYSYS defaults for curve conversion and property correlations, each named as HYSYS shows it; then
+  the same with the cut count of the engine case (cut temperatures stated in the case).
+- **Read:** the converted TBP (0 to 100 %), each cut's NBP, MW, SG (60 F), Tc, Pc, acentric factor, and the bulk
+  MW and Watson K; full precision.
+- **Use:** report-only, engine - HYSYS per property, beside the published data where the data exist.
+
 ## Received
 
 | Date | What | Recorded in |

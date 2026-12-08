@@ -811,11 +811,18 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 
 | Task | Tag | What |
 |---|---|---|
-| M5A-0 | [Opus] | Design session: assay input (TBP, ASTM D86, D1160, D2887 SimDist; bulk SG / API, molar mass, sulfur, viscosity), curve interconversion (API Technical Data Book / Riazi-Daubert methods, with sources), extrapolation of the ends, cutting into pseudo-components (by cut points or count), each cut's Tb, SG, MW and critical constants (existing M1-10 correlations), light-ends blending with pure compounds, C7+ plus-fraction split (Pedersen Eqs. 5.10 to 5.12, Table 5.4), blending of assays, validation cases |
-| M5A-1 | [Opus] | Distillation-curve interconversion and end extrapolation |
-| M5A-2 | [Opus] | Cutting into pseudo-components; property assignment; light ends; bulk-property matching (SG, MW) |
-| M5A-3 | [Opus] | Plus-fraction characterisation (Pedersen) for gas-condensate and black-oil compositional analyses |
-| M5A-4 | [Opus] | Validation: published assays from papers or books (no proprietary crude-assay libraries are redistributed; users enter their own assays); envelope and flash checks on the characterised fluids |
+| M5A-0 | [Opus] | **Done 2026-12-08 (D150; docs only, hash unchanged).** Design `docs/M5A-DESIGN.md`: assay route (D86 / D2887 / D1160 to TBP by Daubert 1994 and Maxwell-Bonnell; monotone working curve, Riazi Eq. 3.35 ends; cuts; one Watson K to bulk SG; Riazi-Daubert API-form MW; D48 critical constants; PNA reported) and compositional route (Pedersen Eqs. 5.10-5.12, lumping, mixing); k_ij and enthalpy-basis rules for pseudo-components; cases V062 to V070. Q-A1 to Q-A21 ruled by the coordinator (D150) |
+| M5A-1 | [Opus] | Distillation-curve interconversion and end extrapolation (M5A-DESIGN 3.1-3.3; V062, V063; constants witnessed by Riazi 2005 alone graded single source and flagged, D150 Q-A2) |
+| M5A-2 | [Opus] | Cutting into pseudo-components; property assignment; PNA; light ends (Riazi Table 2.1 densities, after D149 merges); bulk SG matched, bulk MW only compared; k_ij and enthalpy-basis rules (M5A-DESIGN 3.4-3.7; V064, V069) |
+| M5A-2b | [Sonnet] | Mechanical: the `assay` contract fields and API wiring (D150 Q-A1) |
+| M5A-3 | [Opus] | Plus-fraction characterisation (Pedersen) for gas-condensate and black-oil compositional analyses; lumping; mixing; `characterizeFluid` (M5A-DESIGN 4, 5; V065-V067). Independent of M5A-1 |
+| M5A-4 | [Opus] | Validation: published assays from papers or books (no proprietary crude-assay libraries are redistributed; users enter their own assays); envelope and flash checks on the characterised fluids | (V068, V070; HYSYS R17 report-only)
+| M5A-5 | [Opus] | Stream TBP / D86 curves (`PetroleumPropertiesRequest`, D150 Q-A20) |
+
+Handoff (M5A-0, 2026-12-08): next is M5A-1 ([Opus]), from `docs/M5A-DESIGN.md` sections 3.1-3.3 and 7 (V062, V063).
+Transcribe Riazi Tables 3.2-3.11 from page images (book pp. 102-106) with page cites; rule V063's band from the
+leave-one-out run before running it. Waiting on the owner: API TDB 6th+ Procedures 3A1.1, 3A3.1, 3A3.2, 3A2.1,
+5A1.13 and Maxwell-Bonnell 1957 (D150 Q-A2). M5A-3 may run beside M5A-1.
 
 ## Milestone 6: unit operations, solver, contract
 
