@@ -5474,3 +5474,59 @@ counted (CR >= 1 %), not gas. The CoolProp scoping disclosure (set 3) stands.
 enhancement with the Rust crossover and the Span-Wagner fluids' cp0; C13+ paraffin references (D148 (iii)).
 
 **Check (stage 2).** `tools/check-local.sh` passes. Hash 4cf000ba80774651 (was b2a8a70010b5de1c), moved by the 7 new cases only (345 cases, 23557 numbers); dumps of every output before and after the default change, Q-RT11 and n-butane are identical outside the new cases: no existing output moved, no former Pending error read by any case.
+
+## D150. M5A-0: petroleum assay characterisation design; Q-A1 to Q-A21 ruled (task M5A-0; 2026-12-08; designed by [Opus]; rulings by the M5 coordinator under the owner's delegation of 2026-12-07)
+
+**Design.** `docs/M5A-DESIGN.md`: two routes to one output. The assay route (TBP, D86, D1160, D2887; bulk SG / API;
+optional SG and MW curves; light ends) converts to TBP, builds a working curve, cuts it and gives each cut Tb, SG
+and MW, then the M1-10 correlations (D43, D48). The compositional route splits a C(n)+ by Pedersen et al. (2024)
+Eqs. 5.10-5.12, 5.20-5.22 and lumps by Eqs. 5.29-5.31, with the built `pedersen_c7plus` and C7+ shift (D69). Both
+push `Origin::Hypothetical` compounds. Sources: Riazi, ASTM MNL50 (2005), sections 3.2.2, 3.2.3, 3.5.1, 4.5-4.6,
+Table 4.3 (pp. 101-127, 157-187); Pedersen et al. (2024) section 5.1.3-5.5 (pp. 130-147); all read from page
+images. The 1966 API Technical Data Book in the folder is not a witness (graphical Edmister methods, replaced in
+the 5th edition). Planned cases V062 to V070 (published data only). Tasks M5A-1 to M5A-4 refined, M5A-2b
+[Sonnet] (contract wiring) and M5A-5 (stream distillation curves) added.
+
+**Rulings (the coordinator's, 2026-12-08, under the owner's delegation of 2026-12-07, "Do what is best for the sake
+of perfect engine"):** (a) on Q-A1 to Q-A15, Q-A17, Q-A18, Q-A20, Q-A21; Q-A16 (c); Q-A19 (a) amended.
+- Q-A1: Flowstead's `AssayRequest` / `AssayResult` (D15), missing items added as optional fields (null = default,
+  D16); `characterizeFluid` for the compositional route.
+- Q-A2: build from Riazi (2005) now; every constant witnessed by it alone is graded single source and flagged
+  (D48 item 3) until the second witness arrives. The coordinator has asked the owner for the API Technical Data
+  Book 6th edition or later, Procedures 3A1.1, 3A3.1, 3A3.2, 3A2.1, 5A1.13, and Maxwell and Bonnell (1957). Riazi
+  p. 107 prints the same Maxwell-Bonnell F for 367-478 K and above 478 K: flagged as a probable misprint.
+- Q-A3: D86 to TBP by Daubert (1994) (Riazi Eqs. 3.20-3.22, Table 3.7), Riazi-Daubert (1986) Eq. 3.14 as the
+  option. Why, despite Riazi's Example 3.3 (2.2 C against 3.8 C): monotone by construction, the current API
+  method, and one example is not a test set. V063 compares both out of sample, report-only.
+- Q-A4: D2887 to TBP by Daubert direct (Eqs. 3.23-3.25); via D86 as the option.
+- Q-A5: D1160 by Eq. 3.34 at 10 mmHg and Maxwell-Bonnell Eqs. 3.29-3.31, F from the curve's own Watson K when SG
+  is known (one more round, Riazi p. 107), else F = 0.
+- Q-A6: no D86 cracking correction by default; an input flag says whether the data are corrected; the correction
+  (1966 TDB Table 3-0.2 note 2) is an option once a second witness is found.
+- Q-A7: monotone cubic (Fritsch-Carlson) inside the data; Riazi Eq. 3.35 at the ends, end point 100 % (closed
+  curve) or 99 % (open-ended). The ends are a fit: adopted only after V063 passes out of sample, with the
+  consistency test that the working curve reproduces every given point exactly.
+- Q-A8: cut Tb is the volume-average temperature of the cut. Q-A9: one Watson K solved to match bulk SG.
+- Q-A10: cut MW by the Riazi-Daubert API form (Riazi Eq. 2.51); a bulk MW is compared and warned, never matched,
+  not even as an option. Q-A11: Tc, Pc, omega, Vc by the D48 defaults.
+- Q-A12: light-end standard liquid densities from Riazi Table 2.1 (SG at 60 F, p. 38), entered under `data/` after
+  D149 merges.
+- Q-A13: Pedersen split only, C_max 80; no gamma model. Q-A14: equal-weight lumping with the user's group count;
+  no count, no lumping; Leibovici deferred. Q-A15: mixed blending by default ([PCS24] Eqs. 5.41-5.43; composite
+  TBP on mass basis for assays), weave as an option.
+- Q-A16 (c): pseudo-components keep the family "other", so Rice-Teja refuses them (D148 (iii)); PNA (Riazi Eqs.
+  3.75-3.82) is computed and reported. The paraffin-family option is re-opened only if the owner supplies
+  narrow-fraction conductivity data and it passes on them.
+- Q-A17: pseudo-components get hf_ig_298 = 0 and s_ig_298 = 0 by convention (`convention-pseudo-zero`, estimated);
+  reactions with them are refused; a test requires a separation's energy balance to be identical on the formation
+  and the 298.15 K ideal-gas bases.
+- Q-A18: pseudo-components count as hydrocarbons for k_ij (zero, Chueh-Prausnitz option); Nishiumi with CO2, N2,
+  H2S by carbon number: the SCN, or for assay cuts the Tb-equivalent n-paraffin carbon number, labelled an
+  extrapolation in its method id and graded estimated.
+- Q-A19 (a), amended: HYSYS_REQUESTS R17 (one published assay through the Oil Manager, report-only), run by the
+  coordinator on the owner's local HYSYS (owner's approval; test reference only, D25) when M5A-4 needs it. No
+  `.hsc` committed.
+- Q-A20: stream TBP / D86 curves (`PetroleumPropertiesRequest`) are task M5A-5, after M5A-4.
+- Q-A21: sulfur and viscosity are accepted, echoed and used only for report-only checks; no tuning.
+
+**Check.** Docs only; `tools/check-local.sh` passes; hash unchanged (4cf000ba80774651).
