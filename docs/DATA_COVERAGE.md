@@ -29,7 +29,7 @@ Run of the data: 2026-11-15T03:49:45+00:00. 55 of 62 compounds are in the engine
 | N-pentane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
 | Neopentane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
 | N-hexane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| N-heptane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
+| N-heptane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | CoolProp | ambrose-tsonopoulos-1995 | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
 | N-octane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
 | N-nonane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
 | N-decane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
@@ -38,7 +38,7 @@ Run of the data: 2026-11-15T03:49:45+00:00. 55 of 62 compounds are in the engine
 | N-tridecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
 | N-tetradecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
 | N-hexadecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
-| N-eicosane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
+| N-eicosane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | at95-vc-extrapolation-d149 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
 | Ethylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
 | Propylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
 | 1-butene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
@@ -54,8 +54,8 @@ Run of the data: 2026-11-15T03:49:45+00:00. 55 of 62 compounds are in the engine
 | o-Xylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
 | m-Xylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
 | p-Xylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
-| Methanol | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | - | - | - | C88 | NASA (nasa9) | - |
-| Ethanol | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | - | - | - | C88 | NASA (nasa9) | - |
+| Methanol | ciaaw-2024 | gude-teja-1995 | gude-teja-1995 | CoolProp | gude-teja-1995 | CoolProp | - | NASA | NASA | owner | owner | - | - | - | - | C88 | NASA (nasa9) | - |
+| Ethanol | ciaaw-2024 | gude-teja-1995 | gude-teja-1995 | CoolProp | gude-teja-1995 | CoolProp | - | NASA | NASA | owner | owner | - | - | - | - | C88 | NASA (nasa9) | - |
 | Monoethanolamine | ciaaw-2024 | herrig-2018 | herrig-2018 | herrig-2018 | herrig-2018 | - | - | - | - | owner | owner | - | - | - | - | - | herrig-2018 (sum) | - |
 | Methyl diethanolamine | ciaaw-2024 | vonniederhausern-wilson-giles-2006 | vonniederhausern-wilson-giles-2006 | vonniederhausern-wilson-giles-2006 | - | - | - | - | - | owner | owner | - | - | - | - | - | - | - |
 | Carbon disulfide | ciaaw-2024 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | - | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |

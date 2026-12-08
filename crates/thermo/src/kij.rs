@@ -182,9 +182,10 @@ const D130: &[(&str, f64, f64, &str, &str, &str)] = &[
         "the same table, 280 and 340 F",
         "",
     ),
+    // D149: refitted on the IUPAC critical constants (Gude and Teja 1995) by D130's procedure; was -0.0729.
     (
         "Methanol",
-        -0.0729,
+        -0.0780,
         0.0,
         "Kurihara et al. 1995, Table 2 (bubble P)",
         "Kurihara et al. 1993, Table II (bubble T, y)",
@@ -231,12 +232,13 @@ const D131: &[BelowStandardRow] = &[
         "the same table above 373 K: 16.75 % against 56.55 % for 0.5",
         "; k = 0.40734 - 36.5317 / T (T in K)",
     ),
+    // D149: refitted on the IUPAC critical constants (Gude and Teja 1995) by D130's procedure; was -0.0988.
     (
         "Ethanol",
-        [-0.0988, 0.0, 0.0],
+        [-0.1041, 0.0, 0.0],
         "fitted; below the D130 standard; on the CPA list",
         "Kurihara et al. 1995, Table 3 (bubble P)",
-        "Kurihara et al. 1993, Table II: bubble T 0.62 K, y 0.026 (limit 0.02)",
+        "Kurihara et al. 1993, Table II: bubble T 0.67 K, y 0.027 (limit 0.02)",
         "",
     ),
     (

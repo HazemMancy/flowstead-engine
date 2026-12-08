@@ -13,32 +13,32 @@ grade = "verified"
 note = "computed from the formula C2H6O with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C2H5OH: Hf:TRC(6/87) w5030. Chao,1986."
 
 [tc]
-value = 514.7092848812961
+value = 514.0
 unit = "K"
-source = "coolprop"
+source = "gude-teja-1995"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid Ethanol (EOS Schroeder-JPCRD-2014)"
+note = "D149: Table 1 p.1027, uncertainty +/-0.2 K, read from the page image. Replaces the Schroeder et al. (2014) equation's 514.71 K, 3.5 u off"
 
 [pc]
-value = 6267914.582702095
+value = 6137000.0
 unit = "Pa"
-source = "coolprop"
+source = "gude-teja-1995"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid Ethanol (EOS Schroeder-JPCRD-2014)"
+note = "D149: Table 1 p.1027, uncertainty +/-0.02 MPa; replaces 6.2679 MPa, 6.5 u off"
 
 [omega]
-value = 0.644
+value = 0.644991
 unit = "-"
 source = "coolprop"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid Ethanol (EOS Schroeder-JPCRD-2014)"
+note = "D149: omega by its definition with the IUPAC Tc and pc (Gude and Teja 1995) and p_sat(0.7 Tc) from CoolProp 8.0.0 Ethanol (EOS Schroeder-JPCRD-2014) (data/tools/d149_constants.py)"
 
 [vc]
-value = 0.00016861454832662947
+value = 0.000168
 unit = "m3/mol"
-source = "coolprop"
+source = "gude-teja-1995"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid Ethanol (EOS Schroeder-JPCRD-2014)"
+note = "D149: Table 1 p.1027, 168 cm3/mol (rho_c 0.275 +/-0.002 g/cm3); replaced with Tc and pc as one set (168.6, 0.5 u off)"
 
 [tb]
 value = 351.57040446751455

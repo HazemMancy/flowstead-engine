@@ -269,7 +269,7 @@ fn water_placeholders_d130() {
     }
     assert!(e(1).source.label().contains("no accepted water-side data"));
     assert!(e(2).source.label().contains("failed the out-of-sample or trend test"));
-    assert_eq!(e(3).k, -0.0988);
+    assert_eq!(e(3).k, -0.1041);
     assert!(
         e(3).source
             .label()
@@ -290,11 +290,11 @@ fn water_placeholders_d130() {
         Some("fitted; below the D130 standard; on the CPA list")
     );
     assert_eq!(fs_thermo::water_below_standard_reason(&set_vec[4]), None);
-    // D134: methanol keeps its D130 value with the owner's CPA-list label.
+    // D134: methanol keeps its D130 fit with the owner's CPA-list label; D149 refitted it on the new constants.
     let m = ComponentSet::from_names(Database::builtin(), &["Water", "Methanol"]).unwrap();
     let tm = database_kij(&m, HydrocarbonKij::default()).unwrap();
     let em = tm.entries.iter().find(|e| e.i == 0 && e.j == 1).unwrap();
-    assert_eq!(em.k, -0.0729);
+    assert_eq!(em.k, -0.0780);
     assert_eq!(
         em.source.label(),
         "fitted to bubble P, tested on bubble T and y (D130); water activity coefficient 4-7 % high (D134); on the \

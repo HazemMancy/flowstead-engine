@@ -13,32 +13,32 @@ grade = "verified"
 note = "computed from the formula CH4O with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species CH3OH: Hf:TRC(6/87) w5030. Chen,1977."
 
 [tc]
-value = 513.3795127230579
+value = 512.5
 unit = "K"
-source = "coolprop"
+source = "gude-teja-1995"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
+note = "D149: Table 1 p.1027, uncertainty +/-0.2 K, read from the page image. Replaces the de Reuck (1993) equation's 513.38 K, 4.4 u off; that equation's p_sat at 512.5 K is 8.090 MPa"
 
 [pc]
-value = 8215853.274947686
+value = 8084000.0
 unit = "Pa"
-source = "coolprop"
+source = "gude-teja-1995"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
+note = "D149: Table 1 p.1027, uncertainty +/-0.02 MPa; replaces 8.2159 MPa, 6.6 u off"
 
 [omega]
-value = 0.5649374879079412
+value = 0.564625
 unit = "-"
 source = "coolprop"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
+note = "D149: omega by its definition with the IUPAC Tc and pc (Gude and Teja 1995) and p_sat(0.7 Tc) from CoolProp 8.0.0 Methanol (EOS deReuck-BOOK-1993) (data/tools/d149_constants.py)"
 
 [vc]
-value = 0.00011382823432701817
+value = 0.000117
 unit = "m3/mol"
-source = "coolprop"
+source = "gude-teja-1995"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid Methanol (EOS deReuck-BOOK-1993)"
+note = "D149: Table 1 p.1027, 117 cm3/mol (rho_c 0.273 +/-0.002 g/cm3); replaces 113.8 cm3/mol, 3.7 u off"
 
 [tb]
 value = 337.6323215629612

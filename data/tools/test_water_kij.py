@@ -34,9 +34,19 @@ def d131():
         return json.load(f)
 
 
+def d149():
+    """D149: the pairs refitted after the critical-constants change (refit_d149.py, the "after" record)."""
+    with open(os.path.join(ROOT, "validation", "literature", "water-pairs", "d149_results.json"), encoding="utf-8") as f:
+        return json.load(f)["after"]
+
+
 def results():
+    """D130's fit record, with the D149 refits (same procedure, new constants) in place of their D130 values."""
     with open(os.path.join(ROOT, "validation", "literature", "water-pairs", "fit_results.json"), encoding="utf-8") as f:
-        return json.load(f)["pairs"]
+        res = json.load(f)["pairs"]
+    for p, r in d149()["fits"].items():
+        res[p]["k"] = r["k"]
+    return res
 
 
 class WaterKij(unittest.TestCase):
@@ -64,9 +74,19 @@ class WaterKij(unittest.TestCase):
             k = r131["rule2"][p]["chosen"]["k"]
             for a, b in zip(below[p], k):
                 self.assertAlmostEqual(a, b, places=6, msg=p)
+        refit = d149()
         for p in rule3:
-            for a, b in zip(below[p], r131["rule3"][p]["k"]):
+            # D149: ethanol's rule-3 constant is its D130-procedure refit on the new constants (coordinator's ruling);
+            # rule 3 still holds: it beats k = 0 on every measure.
+            k = refit["fits"][p]["k"] if p in refit["fits"] else r131["rule3"][p]["k"]
+            for a, b in zip(below[p], k):
                 self.assertAlmostEqual(a, b, places=6, msg=p)
+            if p in refit["fits"]:
+                k0 = refit["checks"][f"ethanol_d131_k{0.0}"]
+                kf = refit["checks"][f"ethanol_d131_k{k[0]}"]
+                for side in ("fit", "oos"):
+                    for kind, st in kf[side].items():
+                        self.assertLess(st["aad"], k0[side][kind]["aad"], f"{p} {side} {kind}")
 
 
 if __name__ == "__main__":
