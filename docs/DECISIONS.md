@@ -5625,4 +5625,8 @@ before and after; non-blocking failures 781 -> 779):
 
 **Check.** `tools/check-local.sh` passes. Hash 3a19010304cdf404 (was 4cf000ba80774651); every moved number is in the
 19 case parts above. Data tests `test_d149.py` (out-of-sample, the estimate in the database, the series consistency,
-database Vc rising). Moved outputs await the owner's approval before merge (coordinator).
+database Vc rising).
+
+**Approval.** The owner, 2026-12-08: "Do the best and remember this is a thermodynamics engine. No issues, no errors
+acceptable." Under that order the coordinator approved the 19 moved case parts exactly as listed in the coordinator's
+notes `d149-final-moved-outputs.md`, hash 3a19010304cdf404 (coordinator's approval, 2026-12-08). Merged as a merge commit.

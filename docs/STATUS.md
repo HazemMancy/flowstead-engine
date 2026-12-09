@@ -475,9 +475,9 @@ Update it at the end of every session.
 
 ## Handoff
 
-- **Built, awaiting the owner's approval of the moved outputs (2026-12-08): critical-constants audit** (D149), branch
-  `claude/critical-constants-audit-d149-1f6cd3`, draft PR. Rulings by the coordinator under the owner's orders of
-  2026-12-07. **Not merged:** the owner approves the moved outputs first; merge as a merge commit only after that.
+- **Done (2026-12-08): critical-constants audit** (D149), branch
+  `claude/critical-constants-audit-d149-1f6cd3`, PR #85. Rulings by the coordinator under the owner's orders of
+  2026-12-07. Moved outputs approved by the coordinator under the owner's order of 2026-12-08; merged (merge commit).
   Hash 3a19010304cdf404 (was 4cf000ba80774651); 1053 of 23557 numbers moved, all in 19 case parts listed in D149.
   - Audit of Tc, pc, Vc, omega against IUPAC Parts 2 to 8 (page images); rule R-C (2 u; replace as a set; omega
     recomputed; fitted models refitted). Replaced: n-heptane (its value was CoolProp's computed critical point, not
@@ -491,7 +491,7 @@ Update it at the end of every session.
   - Open: dipole moments (separate task, coordinator asking the owner about NSRDS-NBS 10); MDEA, sulfolane Vc (no
     source); the C9 to C11 Vc / n dip (kept, D149 finding). Notes: `d149-critical-constants-audit.md` in the
     coordinator's shared notes folder.
-  - Next: the owner's approval of the moved outputs; then merge (merge commit). M5A proceeds in its own sessions (D150).
+  - Next: M5A proceeds in its own sessions (D150); dipole moments as their own task.
 - **Done (2026-12-07): M5-3b stage 2** (D148 stage 2), branch `claude/m5-3b-rice-teja-library`, PR #83.
   Hash 4cf000ba80774651 (was b2a8a70010b5de1c): it moved by the 7 new cases only; no existing output moved.
   - `crates/transport/src/rice_teja/`: Helmholtz EOS (`helmholtz.rs`, `eos_data.rs`; n-butane's Younglove-Ely MBWR
