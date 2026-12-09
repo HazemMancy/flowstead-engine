@@ -810,6 +810,21 @@ THERMO-DESIGN: pure-component limit (1e-9 relative, with the 12.7 extrapolation)
 at a mixture critical point (1e-6 relative); Pedersen CS on methane equals the methane reference correlation
 (1e-12); surface tension tends to zero as the two phases' densities meet; every value positive and finite.
 
+**V062. Distillation-curve interconversion** (M5A-1, built, D151). Tier exact, blocking at 0.10 C (Q-C8: the book
+truncates as often as it rounds; worst 0.09 C). Riazi (2005)'s own calculated columns: Table 3.8 (D86 to TBP, both
+methods), Table 3.10 (D2887 to TBP, Daubert direct and Riazi-Daubert via D86), Example 3.4 D86(50) = 166.3 C (the
+Table 3.5 misprint, Q-C1), Table 3.12 (D2887 to D86, both methods), Table 3.13 (D1160 to TBP at 10 and 760 mmHg),
+Eq. 3.35 at the printed parameters of Table 3.14 sets A-D (target `assay.interconvert`, `assay.riazi_curve`).
+V062b, report-only: the same tables' measured columns (API data the methods were fitted on, not out of sample) and
+the Eq. 3.36 regression at the printed integer To.
+
+**V063. Working curve and end extrapolation** (M5A-1, built, D151). Blocking: the working curve reproduces every
+point of eleven published curves (Tables 3.6, 3.8, 3.10, 3.12, 3.13, 3.14) to 1e-9 K and never falls on a 0.01 %
+grid, as given and with the Eq. 3.35 ends option; the six degenerate leave-one-out fits are refused. Report-only:
+the leave-one-out deviations of the ends option (worst 58.5 K low, 45.1 K high: the reason the ends are not adopted
+by default, Q-C11), Table 3.14 fits on 10/30/50, 30/50/70 and 30-70 % (not blind, Q-C12), and Daubert 1994 against
+Riazi-Daubert 1986 on Tables 3.6 and 3.8 (Q-A3).
+
 **Stored test fluid (D69).** Pedersen et al. (2024) Table 5.4, North Sea gas condensate:
 `validation/fluids/pedersen-2024-table-5.4.csv` (mol %; M and density at 15 C for C7 to C20+; sum 100.000, tested).
 Used now by `crates/thermo/tests/c7plus.rs`, where every check is an identity, not a reference value. Pedersen Eqs.

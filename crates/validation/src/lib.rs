@@ -7,6 +7,7 @@
 //! The report contains no time stamp and no platform-dependent text, so it is identical on every machine and CI
 //! can compare it with the committed file.
 
+pub mod assay;
 pub mod case;
 pub mod conductivity;
 pub mod determinism;

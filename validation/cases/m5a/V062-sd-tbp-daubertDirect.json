@@ -1,0 +1,90 @@
+{
+  "id": "V062",
+  "part": "D2887 to TBP, Daubert 1994 direct, Eqs. 3.23-3.25",
+  "title": "D2887 to TBP for the fraction of Riazi Example 3.4 by Daubert 1994 direct, Eqs. 3.23-3.25: the book's calculated column",
+  "milestone": 5,
+  "target": "assay.interconvert",
+  "input": {
+    "kind": "d2887",
+    "pointsC": [
+      [
+        10.0,
+        151.7
+      ],
+      [
+        30.0,
+        162.2
+      ],
+      [
+        50.0,
+        168.9
+      ],
+      [
+        70.0,
+        173.3
+      ],
+      [
+        90.0,
+        181.7
+      ]
+    ],
+    "d2887Method": "daubertDirect"
+  },
+  "checks": [
+    {
+      "path": "t_c(10 %)",
+      "expected": 164.3,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 106 Table 3.10, Daubert 1994 direct, Eqs. 3.23-3.25 column",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(30 %)",
+      "expected": 166.9,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 106 Table 3.10, Daubert 1994 direct, Eqs. 3.23-3.25 column",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(50 %)",
+      "expected": 168.9,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 106 Table 3.10, Daubert 1994 direct, Eqs. 3.23-3.25 column",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(70 %)",
+      "expected": 170.9,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 106 Table 3.10, Daubert 1994 direct, Eqs. 3.23-3.25 column",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(90 %)",
+      "expected": 176.7,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 106 Table 3.10, Daubert 1994 direct, Eqs. 3.23-3.25 column",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    }
+  ]
+}

@@ -226,3 +226,11 @@ licence = "published values, cited (DATA_SOURCES section 5); the paper is not st
 obtained = "data/transport/parachor.toml and validation/literature/weinaug-katz-1943/, transcribed from the page images of the owner's copy, 2026-11-25 (task M5-4, D145)"
 accessed = "2026-11-25"
 url = "https://doi.org/10.1021/ie50398a028"
+
+[sources.riazi-2005]
+citation = "Riazi, M. R. Characterization and Properties of Petroleum Fractions, ASTM Manual MNL50, ASTM International (2005): section 3.2.2, Tables 3.2-3.5, 3.7, 3.9, 3.11 and Eqs. 3.13-3.38 (pp. 101-110)"
+kind = "book"
+licence_class = "A"
+licence = "published correlation constants, cited (DATA_SOURCES section 5); the owner's copy, not stored"
+obtained = "data/petroleum/riazi-2005-table-3.*.csv and validation/literature/riazi-2005/, transcribed from the page images of the owner's copy, 2026-12-08 (task M5A-1, D151)"
+accessed = "2026-12-08"

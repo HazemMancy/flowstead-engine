@@ -829,12 +829,17 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | Task | Tag | What |
 |---|---|---|
 | M5A-0 | [Opus] | **Done 2026-12-08 (D150; docs only, hash unchanged).** Design `docs/M5A-DESIGN.md`: assay route (D86 / D2887 / D1160 to TBP by Daubert 1994 and Maxwell-Bonnell; monotone working curve, Riazi Eq. 3.35 ends; cuts; one Watson K to bulk SG; Riazi-Daubert API-form MW; D48 critical constants; PNA reported) and compositional route (Pedersen Eqs. 5.10-5.12, lumping, mixing); k_ij and enthalpy-basis rules for pseudo-components; cases V062 to V070. Q-A1 to Q-A21 ruled by the coordinator (D150) |
-| M5A-1 | [Opus] | Distillation-curve interconversion and end extrapolation (M5A-DESIGN 3.1-3.3; V062, V063; constants witnessed by Riazi 2005 alone graded single source and flagged, D150 Q-A2) |
+| M5A-1 | [Opus] | **Done 2026-12-09 (D151; new cases only).** `fs_components::assay`: input normalisation, D86 / D2887 / D1160 to TBP (Daubert 1994 defaults, Riazi-Daubert options, Edmister-Okamoto + Maxwell-Bonnell with Kw), monotone working curve; Riazi Tables 3.2-3.11 transcribed (`data/petroleum/`). V062 passes (0.10 C); V063 consistency passes. Eq. 3.35 ends failed out of sample (up to 58 K): not adopted by default, explicit option only (Q-C11, amends Q-A7). Misprints found: Table 3.5 50 % a, Eq. 3.34 10 %, Maxwell-Bonnell F > 478 K (1966 TDB p. 5-17 is the second witness) |
 | M5A-2 | [Opus] | Cutting into pseudo-components; property assignment; PNA; light ends (Riazi Table 2.1 densities, after D149 merges); bulk SG matched, bulk MW only compared; k_ij and enthalpy-basis rules (M5A-DESIGN 3.4-3.7; V064, V069) |
 | M5A-2b | [Sonnet] | Mechanical: the `assay` contract fields and API wiring (D150 Q-A1) |
 | M5A-3 | [Opus] | Plus-fraction characterisation (Pedersen) for gas-condensate and black-oil compositional analyses; lumping; mixing; `characterizeFluid` (M5A-DESIGN 4, 5; V065-V067). Independent of M5A-1 |
 | M5A-4 | [Opus] | Validation: published assays from papers or books (no proprietary crude-assay libraries are redistributed; users enter their own assays); envelope and flash checks on the characterised fluids | (V068, V070; HYSYS R17 report-only)
 | M5A-5 | [Opus] | Stream TBP / D86 curves (`PetroleumPropertiesRequest`, D150 Q-A20) |
+
+Handoff (M5A-1, 2026-12-09): next is M5A-2 ([Opus]). Use `assay::working_tbp` and refuse cutting when
+`WorkingCurve::missing_ends` is not empty (D151 Q-C11). Open item to design first: open-ended crude assays
+(residue lump by mass / volume balance, Riazi 2.4.2 and Table 4.3; D151 Q-C11 survey). Still waiting on the owner for
+API TDB 6th+ (3A1.1, 3A3.1, 3A3.2, 3A2.1) and the 1986 / 1994 originals: the Riazi-only flags stay until then.
 
 Handoff (M5A-0, 2026-12-08): next is M5A-1 ([Opus]), from `docs/M5A-DESIGN.md` sections 3.1-3.3 and 7 (V062, V063).
 Transcribe Riazi Tables 3.2-3.11 from page images (book pp. 102-106) with page cites; rule V063's band from the

@@ -1,0 +1,105 @@
+{
+  "id": "V062",
+  "part": "D86 to TBP, Riazi-Daubert 1986, Eq. 3.14",
+  "title": "D86 to TBP for the kerosene of Riazi Example 3.3 by Riazi-Daubert 1986, Eq. 3.14: the book's calculated column",
+  "milestone": 5,
+  "target": "assay.interconvert",
+  "input": {
+    "kind": "d86",
+    "pointsC": [
+      [
+        0.0,
+        165.6
+      ],
+      [
+        10.0,
+        176.7
+      ],
+      [
+        30.0,
+        193.3
+      ],
+      [
+        50.0,
+        206.7
+      ],
+      [
+        70.0,
+        222.8
+      ],
+      [
+        90.0,
+        242.8
+      ]
+    ],
+    "d86Method": "riaziDaubert1986"
+  },
+  "checks": [
+    {
+      "path": "t_c(0 %)",
+      "expected": 134.1,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, Riazi-Daubert 1986, Eq. 3.14 column",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(10 %)",
+      "expected": 160.6,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, Riazi-Daubert 1986, Eq. 3.14 column",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(30 %)",
+      "expected": 188.2,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, Riazi-Daubert 1986, Eq. 3.14 column",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(50 %)",
+      "expected": 208.9,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, Riazi-Daubert 1986, Eq. 3.14 column",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(70 %)",
+      "expected": 230.2,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, Riazi-Daubert 1986, Eq. 3.14 column",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(90 %)",
+      "expected": 254.7,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, Riazi-Daubert 1986, Eq. 3.14 column",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "V062",
+  "part": "b, D86 to TBP, Daubert 1994, Eqs. 3.20-3.22, measured",
+  "title": "D86 to TBP for the Riazi Example 3.3 kerosene by Daubert 1994, Eqs. 3.20-3.22 against the measured TBP (report-only: API data bank the methods were fitted on)",
+  "milestone": 5,
+  "target": "assay.interconvert",
+  "input": {
+    "kind": "d86",
+    "pointsC": [
+      [
+        0.0,
+        165.6
+      ],
+      [
+        10.0,
+        176.7
+      ],
+      [
+        30.0,
+        193.3
+      ],
+      [
+        50.0,
+        206.7
+      ],
+      [
+        70.0,
+        222.8
+      ],
+      [
+        90.0,
+        242.8
+      ]
+    ],
+    "d86Method": "daubert1994"
+  },
+  "checks": [
+    {
+      "path": "t_c(0 %)",
+      "expected": 146.1,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, TBP exp",
+      "tolReason": "report-only (V062b); 5 C is the order of the methods' published AAD (Riazi pp. 102-104)"
+    },
+    {
+      "path": "t_c(10 %)",
+      "expected": 160.6,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, TBP exp",
+      "tolReason": "report-only (V062b); 5 C is the order of the methods' published AAD (Riazi pp. 102-104)"
+    },
+    {
+      "path": "t_c(30 %)",
+      "expected": 188.3,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, TBP exp",
+      "tolReason": "report-only (V062b); 5 C is the order of the methods' published AAD (Riazi pp. 102-104)"
+    },
+    {
+      "path": "t_c(50 %)",
+      "expected": 209.4,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, TBP exp",
+      "tolReason": "report-only (V062b); 5 C is the order of the methods' published AAD (Riazi pp. 102-104)"
+    },
+    {
+      "path": "t_c(70 %)",
+      "expected": 230.6,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, TBP exp",
+      "tolReason": "report-only (V062b); 5 C is the order of the methods' published AAD (Riazi pp. 102-104)"
+    },
+    {
+      "path": "t_c(90 %)",
+      "expected": 255.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, TBP exp",
+      "tolReason": "report-only (V062b); 5 C is the order of the methods' published AAD (Riazi pp. 102-104)"
+    }
+  ]
+}

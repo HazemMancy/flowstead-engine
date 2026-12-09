@@ -5630,3 +5630,67 @@ database Vc rising).
 **Approval.** The owner, 2026-12-08: "Do the best and remember this is a thermodynamics engine. No issues, no errors
 acceptable." Under that order the coordinator approved the 19 moved case parts exactly as listed in the coordinator's
 notes `d149-final-moved-outputs.md`, hash 3a19010304cdf404 (coordinator's approval, 2026-12-08). Merged as a merge commit.
+
+## D151. M5A-1: distillation-curve interconversion and the working curve; Q-C1 to Q-C12 ruled; Eq. 3.35 ends not adopted by default (task M5A-1; 2026-12-09; built by [Opus]; rulings by the M5 coordinator under the owner's delegation)
+
+**Built.** `fs_components::assay` (docs/M5A-DESIGN.md 3.1-3.3): input normalisation (`normalise`), conversion to
+TBP (`to_tbp`), the working curve (`curve::WorkingCurve`). D86 to TBP by Daubert 1994 (Riazi 2005 Eqs. 3.20-3.22,
+default) or Riazi-Daubert 1986 (Eq. 3.14); D2887 to TBP by Daubert direct (Eqs. 3.23-3.25, default), or via D86
+(Daubert Eqs. 3.26-3.28, or Riazi-Daubert Eqs. 3.18-3.19 then 3.14); D1160 by Edmister-Okamoto (Eq. 3.34) and
+Maxwell-Bonnell (Eqs. 3.29-3.30), with the Watson-K correction when SG is given (Q-A5). A curve at other percents
+is sampled by the monotone cubic at the method's percents inside the data, never extrapolated by the conversion.
+Working curve: Fritsch-Carlson monotone cubic through the given points. Constants transcribed from the page images
+to `data/petroleum/riazi-2005-table-3.{2,3,4,5,7,9,11}-*.csv` (test `assay_transcriptions`); worked examples to
+`validation/literature/riazi-2005/`. Grades: converted points are estimated; every constant rests on Riazi alone
+and carries the D150 Q-A2 flag, except Maxwell-Bonnell (below).
+
+**Rulings (the coordinator's, 2026-12-08/09, under the owner's delegations of 2026-12-07, "Do what is best for the
+sake of perfect engine", and 2026-12-08, "Do the best ... No issues, no errors acceptable"):** (a) on every question.
+- Q-C1: Riazi Table 3.5, 50 % row, a printed 1.8445 is a misprint for 18.445: only 18.445 reproduces the book's
+  Example 3.4 (D86(50) = 166.3 C, p. 105) and Table 3.12 (96.0 C, p. 107); 1.8445 gives -229 C. Flagged.
+- Q-C2: second witness for Maxwell-Bonnell found: API Technical Data Book, 1966 edition, Procedure 5A1.13, p. 5-17
+  (Eqs. 5A1.13-2 to -4, degR). It agrees term for term with Eq. 3.29 and its K-correction after conversion, gives
+  the 200-400 F form (Riazi's 367-478 K -3.2985 + 0.009 Tb exactly) and f = 1 above 400 F: Riazi p. 107's repeated
+  form for > 478 K is the misprint. Riazi's Q(P) agrees with the 1966 log p* polynomial within 2 % in P (about
+  0.3 K). D48 flag closed for the agreeing ranges. The witnesses disagree below 760 mmHg for Tb <= 478 K (1966:
+  f = 1 at every subatmospheric pressure): the K-correction is refused there, the reason naming the
+  disagreement; without SG, F = 0 (both).
+- Q-C3: one Watson K for a D1160 curve, `(1.8 T50)^(1/3) / SG` from the first-round (F = 0) atmospheric TBP
+  50 % point, then one more round.
+- Q-C4: Eq. 3.34 is printed TBP(10) = D1160(30) - F2; Table 3.13 disproves it (142.5 C needs TBP(30) - F2; the
+  printed form gives 146.6). The cascade form is used; the D1160 0 % point (printed D1160(10) - F3, untestable) is
+  refused.
+- Q-C5: Table 3.9 segment 7 is printed 10-0 while Eq. 3.25 uses it for TBP(5 %): the D2887 5 % and 0 % TBP points
+  are not produced.
+- Q-C6: outside a method's printed range: refused (`OutOfRange`), naming the limit and the table. D86(50) 250-315 C
+  is accepted with a warning: Riazi p. 104 recommends Daubert's method up to 315 C (600 F), as the API does.
+- Q-C7: Eq. 3.35 fit: To maximises R^2 of Eq. 3.36 (Riazi p. 109; reproduces the printed To of Table 3.14 sets A,
+  B, C), coarse scan plus golden section on (0.5 T1, T1); refused when the best To is at the lower bound (degenerate
+  fit); fit points 0 < x < 1; B fixed at 1.5 only on the request's residue flag.
+- Q-C8: V062 band 0.10 C: the book truncates as often as it rounds (Table 3.8 Daubert 50 %: 210.69 printed 210.6;
+  Riazi-Daubert 10 %: 160.59 printed 160.6); worst case 0.09 C.
+- Q-C9: the D86 cracking flag is echoed; a warning when points above 475 F are declared uncorrected.
+- Q-C10: Eq. 3.35 ends take the distribution's own shape beyond the outermost given point, shifted by a constant
+  to meet it (continuous); the knot form (fitted T(0), T(99 %) as cubic knots) is dropped: 2-3 times worse out of
+  sample.
+- Q-C11 (amends D150 Q-A7): the extrapolated ends failed out of sample (V063 leave-one-out on ten published curves:
+  worst 58.5 K at the low end and 45.1 K at the high end, means about 18 K; 6 of 20 fits degenerate, To running to
+  about 0.05 T1 with B 6 to 46), so they are **not adopted by default**. The working curve spans the given points
+  (`Ends::AsGiven`); an assay without its 0 % or end point is refused for cutting, naming the missing end
+  (`WorkingCurve::missing_ends`, used by M5A-2). Eq. 3.35 ends only on explicit request (`Ends::Riazi`), graded
+  estimated, with a warning quoting V063's error, refused when the fit degenerates.
+  Open item for M5A-2: open-ended crude assays (residue). Riazi ch. 4 survey: (1) a residue lump with no
+  extrapolation: its yield is 100 % minus the last TBP point, its SG from the bulk SG by volume balance over the cuts,
+  its MW from the bulk MW by mole balance when given, its Tb from M and SG (Riazi 2.4.2, p. 58); Riazi Table 4.3
+  (pp. 157-159) assays report residue yield and SG, so V069 can test it; (2) the distribution model from bulk
+  properties (Riazi 4.5.4.6, Eq. 4.56, p. 181): a fit of the Eq. 3.35 family, would need its own out-of-sample test;
+  (3) the general crude-property approach (Riazi 4.8, p. 189). To be designed in M5A-2; nothing built here.
+- Q-C12: V063 blocking parts are the consistency checks (the working curve reproduces every point of the eleven
+  published curves to 1e-9 K and never falls, as given and with the ends option) and the refusal of the six
+  degenerate fits; report-only: the leave-one-out deviations (60 K label), Table 3.14 out of sample, and Daubert
+  1994 against Riazi-Daubert 1986. Table 3.14 is report-only because it is not blind: the M5A-1 session's prototype
+  printed its predictions while choosing the end shape (disclosed to the coordinator).
+
+**Cases.** V062 (21 files): the book's calculated columns of Tables 3.8, 3.10, 3.12, 3.13, Example 3.4's D86(50),
+and Eq. 3.35 at the printed parameters of Table 3.14 sets A-D, blocking at 0.10 C; V062b (measured columns and the
+Eq. 3.36 regression at the printed integer To) report-only. V063 (7 files) as Q-C12.

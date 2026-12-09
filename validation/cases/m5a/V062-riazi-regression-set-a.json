@@ -1,0 +1,80 @@
+{
+  "id": "V062",
+  "part": "b, Eq. 3.36 regression, data set A",
+  "title": "Riazi Eq. 3.36 regression on Example 3.7 data set A at the printed (integer) To: A and B against the printed values (report-only: To is printed rounded)",
+  "milestone": 5,
+  "target": "assay.riazi_regression",
+  "input": {
+    "pointsK": [
+      [
+        5.0,
+        531.5
+      ],
+      [
+        10.0,
+        534.8
+      ],
+      [
+        20.0,
+        539.8
+      ],
+      [
+        30.0,
+        543.2
+      ],
+      [
+        40.0,
+        548.2
+      ],
+      [
+        50.0,
+        552.6
+      ],
+      [
+        60.0,
+        557.0
+      ],
+      [
+        70.0,
+        562.6
+      ],
+      [
+        80.0,
+        570.4
+      ],
+      [
+        90.0,
+        580.4
+      ],
+      [
+        95.0,
+        589.8
+      ]
+    ],
+    "toK": 526.0
+  },
+  "checks": [
+    {
+      "path": "a",
+      "expected": 0.01634,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "exact",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, set A A",
+      "tolReason": "report-only (1 % band): To printed as an integer moves A in the third digit"
+    },
+    {
+      "path": "b",
+      "expected": 1.67171,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "exact",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, set A B",
+      "tolReason": "report-only (1 % band): To printed as an integer moves B in the third digit"
+    }
+  ]
+}

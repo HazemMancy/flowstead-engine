@@ -1,0 +1,90 @@
+{
+  "id": "V062",
+  "part": "b, D2887 to TBP, Daubert 1994 direct, Eqs. 3.23-3.25, measured",
+  "title": "D2887 to TBP for the Riazi Example 3.4 fraction by Daubert 1994 direct, Eqs. 3.23-3.25 against the measured TBP (report-only)",
+  "milestone": 5,
+  "target": "assay.interconvert",
+  "input": {
+    "kind": "d2887",
+    "pointsC": [
+      [
+        10.0,
+        151.7
+      ],
+      [
+        30.0,
+        162.2
+      ],
+      [
+        50.0,
+        168.9
+      ],
+      [
+        70.0,
+        173.3
+      ],
+      [
+        90.0,
+        181.7
+      ]
+    ],
+    "d2887Method": "daubertDirect"
+  },
+  "checks": [
+    {
+      "path": "t_c(10 %)",
+      "expected": 161.1,
+      "tol": {
+        "abs": 7.5
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 106 Table 3.10, TBP exp",
+      "tolReason": "report-only (V062b); 7.5 C is the API-TDB AAD of Daubert's SD method (Riazi p. 104)"
+    },
+    {
+      "path": "t_c(30 %)",
+      "expected": 163.3,
+      "tol": {
+        "abs": 7.5
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 106 Table 3.10, TBP exp",
+      "tolReason": "report-only (V062b); 7.5 C is the API-TDB AAD of Daubert's SD method (Riazi p. 104)"
+    },
+    {
+      "path": "t_c(50 %)",
+      "expected": 166.7,
+      "tol": {
+        "abs": 7.5
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 106 Table 3.10, TBP exp",
+      "tolReason": "report-only (V062b); 7.5 C is the API-TDB AAD of Daubert's SD method (Riazi p. 104)"
+    },
+    {
+      "path": "t_c(70 %)",
+      "expected": 169.4,
+      "tol": {
+        "abs": 7.5
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 106 Table 3.10, TBP exp",
+      "tolReason": "report-only (V062b); 7.5 C is the API-TDB AAD of Daubert's SD method (Riazi p. 104)"
+    },
+    {
+      "path": "t_c(90 %)",
+      "expected": 173.9,
+      "tol": {
+        "abs": 7.5
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 106 Table 3.10, TBP exp",
+      "tolReason": "report-only (V062b); 7.5 C is the API-TDB AAD of Daubert's SD method (Riazi p. 104)"
+    }
+  ]
+}

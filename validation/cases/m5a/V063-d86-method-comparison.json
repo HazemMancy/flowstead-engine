@@ -1,0 +1,189 @@
+{
+  "id": "V063",
+  "part": "D86 to TBP, Daubert 1994 against Riazi-Daubert 1986",
+  "title": "D86 to TBP by both methods against measured TBP on the two published D86 / TBP pairs (report-only, Q-A3)",
+  "milestone": 5,
+  "target": "assay.d86_method_comparison",
+  "input": {
+    "samples": [
+      {
+        "name": "Table 3.6",
+        "d86C": [
+          [
+            0.0,
+            35.0
+          ],
+          [
+            10.0,
+            79.4
+          ],
+          [
+            30.0,
+            145.6
+          ],
+          [
+            50.0,
+            201.7
+          ],
+          [
+            70.0,
+            235.6
+          ],
+          [
+            90.0,
+            270.6
+          ]
+        ],
+        "tbpC": [
+          [
+            0.0,
+            10.0
+          ],
+          [
+            10.0,
+            71.1
+          ],
+          [
+            30.0,
+            143.3
+          ],
+          [
+            50.0,
+            204.4
+          ],
+          [
+            70.0,
+            250.6
+          ],
+          [
+            90.0,
+            291.7
+          ]
+        ]
+      },
+      {
+        "name": "Table 3.8",
+        "d86C": [
+          [
+            0.0,
+            165.6
+          ],
+          [
+            10.0,
+            176.7
+          ],
+          [
+            30.0,
+            193.3
+          ],
+          [
+            50.0,
+            206.7
+          ],
+          [
+            70.0,
+            222.8
+          ],
+          [
+            90.0,
+            242.8
+          ]
+        ],
+        "tbpC": [
+          [
+            0.0,
+            146.1
+          ],
+          [
+            10.0,
+            160.6
+          ],
+          [
+            30.0,
+            188.3
+          ],
+          [
+            50.0,
+            209.4
+          ],
+          [
+            70.0,
+            230.6
+          ],
+          [
+            90.0,
+            255.0
+          ]
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "aad_c(Table 3.8, Daubert 1994)",
+      "expected": 3.8,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, overall AAD",
+      "tolReason": "D150 Q-A3: report-only comparison of the two D86 methods; the book's own AAD, one printed digit"
+    },
+    {
+      "path": "aad_c(Table 3.8, Riazi-Daubert 1986)",
+      "expected": 2.2,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 105 Table 3.8, overall AAD",
+      "tolReason": "D150 Q-A3: report-only comparison of the two D86 methods; the book's own AAD, one printed digit"
+    },
+    {
+      "path": "aad_c(Table 3.6, Daubert 1994)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 103 Table 3.6, TBP measured",
+      "tolReason": "D150 Q-A3: report-only comparison of the two D86 methods; 5 C label"
+    },
+    {
+      "path": "aad_c(Table 3.6, Riazi-Daubert 1986)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 103 Table 3.6, TBP measured",
+      "tolReason": "D150 Q-A3: report-only comparison of the two D86 methods; 5 C label"
+    },
+    {
+      "path": "aad_c(all, Daubert 1994)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 Tables 3.6, 3.8",
+      "tolReason": "D150 Q-A3: report-only comparison of the two D86 methods; 5 C label"
+    },
+    {
+      "path": "aad_c(all, Riazi-Daubert 1986)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 Tables 3.6, 3.8",
+      "tolReason": "D150 Q-A3: report-only comparison of the two D86 methods; 5 C label"
+    }
+  ]
+}

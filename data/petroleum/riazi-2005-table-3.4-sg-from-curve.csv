@@ -1,0 +1,4 @@
+curve,t10_min_c,t10_max_c,t50_min_c,t50_max_c,sg_min,sg_max,a,b,c,data_points,aad_pct,where
+ASTM D86,35,295,60,365,0.70,1.00,0.08342,0.10731,0.26288,120,2.2,Riazi (2005) ASTM MNL50 p. 103 Table 3.4
+TBP,10,295,55,320,0.67,0.97,0.10431,0.12550,0.20862,83,2.6,Riazi (2005) ASTM MNL50 p. 103 Table 3.4
+EFV,79,350,105,365,0.74,0.91,0.09138,-0.0153,0.36844,57,57,Riazi (2005) ASTM MNL50 p. 103 Table 3.4 (AAD printed 57: evidently a slip; not used)

@@ -1,0 +1,6 @@
+vol_pct,d1160_10mmhg_c,tbp_10mmhg_eq_3.34_c,tbp_760_eq_3.29_c,tbp_760_eq_3.32_c,where
+10,150,142.5,280.1,280.7,Riazi (2005) ASTM MNL50 p. 110 Table 3.13
+30,205,200.9,349.9,349.0,Riazi (2005) ASTM MNL50 p. 110 Table 3.13
+50,250,250,407.2,406.5,Riazi (2005) ASTM MNL50 p. 110 Table 3.13
+70,290,290,453.1,453.3,Riazi (2005) ASTM MNL50 p. 110 Table 3.13
+90,350,350,520.4,523.5,Riazi (2005) ASTM MNL50 p. 110 Table 3.13 (last column footnote printed b; it is Eq. 3.32, footnote c)

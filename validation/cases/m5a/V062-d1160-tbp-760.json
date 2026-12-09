@@ -1,0 +1,90 @@
+{
+  "id": "V062",
+  "part": "D1160 to TBP at 760 mmHg, Eqs. 3.34 and 3.29",
+  "title": "D1160 at 10 mmHg to TBP at 760 mmHg for Riazi Example 3.6 (no SG: F = 0, as the example)",
+  "milestone": 5,
+  "target": "assay.interconvert",
+  "input": {
+    "kind": "d1160",
+    "pointsC": [
+      [
+        10.0,
+        150.0
+      ],
+      [
+        30.0,
+        205.0
+      ],
+      [
+        50.0,
+        250.0
+      ],
+      [
+        70.0,
+        290.0
+      ],
+      [
+        90.0,
+        350.0
+      ]
+    ],
+    "pressureMmhg": 10.0
+  },
+  "checks": [
+    {
+      "path": "t_c(10 %)",
+      "expected": 280.1,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.13, TBP at 760 mmHg (Eq. 3.29)",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(30 %)",
+      "expected": 349.9,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.13, TBP at 760 mmHg (Eq. 3.29)",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(50 %)",
+      "expected": 407.2,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.13, TBP at 760 mmHg (Eq. 3.29)",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(70 %)",
+      "expected": 453.1,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.13, TBP at 760 mmHg (Eq. 3.29)",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(90 %)",
+      "expected": 520.4,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.13, TBP at 760 mmHg (Eq. 3.29)",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    }
+  ]
+}
