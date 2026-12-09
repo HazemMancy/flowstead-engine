@@ -1,0 +1,47 @@
+{
+  "id": "V062",
+  "part": "D2887 to D86 at 50 %, Riazi-Daubert, Example 3.4",
+  "title": "Riazi Example 3.4 text: D86(50) from SD(50) by Eq. 3.18 with Table 3.5 (the 50 % constant a = 18.445, D151 Q-B1)",
+  "milestone": 5,
+  "target": "assay.interconvert",
+  "input": {
+    "kind": "d2887",
+    "pointsC": [
+      [
+        10.0,
+        151.7
+      ],
+      [
+        30.0,
+        162.2
+      ],
+      [
+        50.0,
+        168.9
+      ],
+      [
+        70.0,
+        173.3
+      ],
+      [
+        90.0,
+        181.7
+      ]
+    ],
+    "d2887Method": "viaD86RiaziDaubert",
+    "stage": "d86"
+  },
+  "checks": [
+    {
+      "path": "t_c(50 %)",
+      "expected": 166.3,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 105, Example 3.4 solution text",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    }
+  ]
+}

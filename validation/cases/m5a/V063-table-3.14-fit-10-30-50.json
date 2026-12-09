@@ -1,0 +1,147 @@
+{
+  "id": "V063",
+  "part": "Table 3.14, fit on 10/30/50 %",
+  "title": "Riazi Example 3.7 gas oil: Eq. 3.35 ends option fitted on 10/30/50 %, held-out points predicted (report-only: not blind, D151 Q-C12)",
+  "milestone": 5,
+  "target": "assay.end_extrapolation",
+  "input": {
+    "pointsK": [
+      [
+        10.0,
+        534.8
+      ],
+      [
+        30.0,
+        543.2
+      ],
+      [
+        50.0,
+        552.6
+      ]
+    ],
+    "predict": [
+      0.0,
+      5.0,
+      20.0,
+      40.0,
+      60.0,
+      70.0,
+      80.0,
+      90.0,
+      95.0,
+      100.0
+    ]
+  },
+  "checks": [
+    {
+      "path": "t_k(0 %)",
+      "expected": 520.4,
+      "tol": {
+        "abs": 35.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, Temp. exp",
+      "tolReason": "D151 Q-C12: report-only; Table 3.14 was seen while choosing the end shape, so it is not blind; 35 K is a label"
+    },
+    {
+      "path": "t_k(5 %)",
+      "expected": 531.5,
+      "tol": {
+        "abs": 35.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, Temp. exp",
+      "tolReason": "D151 Q-C12: report-only; Table 3.14 was seen while choosing the end shape, so it is not blind; 35 K is a label"
+    },
+    {
+      "path": "t_k(20 %)",
+      "expected": 539.8,
+      "tol": {
+        "abs": 35.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, Temp. exp",
+      "tolReason": "D151 Q-C12: report-only; Table 3.14 was seen while choosing the end shape, so it is not blind; 35 K is a label"
+    },
+    {
+      "path": "t_k(40 %)",
+      "expected": 548.2,
+      "tol": {
+        "abs": 35.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, Temp. exp",
+      "tolReason": "D151 Q-C12: report-only; Table 3.14 was seen while choosing the end shape, so it is not blind; 35 K is a label"
+    },
+    {
+      "path": "t_k(60 %)",
+      "expected": 557.0,
+      "tol": {
+        "abs": 35.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, Temp. exp",
+      "tolReason": "D151 Q-C12: report-only; Table 3.14 was seen while choosing the end shape, so it is not blind; 35 K is a label"
+    },
+    {
+      "path": "t_k(70 %)",
+      "expected": 562.6,
+      "tol": {
+        "abs": 35.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, Temp. exp",
+      "tolReason": "D151 Q-C12: report-only; Table 3.14 was seen while choosing the end shape, so it is not blind; 35 K is a label"
+    },
+    {
+      "path": "t_k(80 %)",
+      "expected": 570.4,
+      "tol": {
+        "abs": 35.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, Temp. exp",
+      "tolReason": "D151 Q-C12: report-only; Table 3.14 was seen while choosing the end shape, so it is not blind; 35 K is a label"
+    },
+    {
+      "path": "t_k(90 %)",
+      "expected": 580.4,
+      "tol": {
+        "abs": 35.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, Temp. exp",
+      "tolReason": "D151 Q-C12: report-only; Table 3.14 was seen while choosing the end shape, so it is not blind; 35 K is a label"
+    },
+    {
+      "path": "t_k(95 %)",
+      "expected": 589.8,
+      "tol": {
+        "abs": 35.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, Temp. exp",
+      "tolReason": "D151 Q-C12: report-only; Table 3.14 was seen while choosing the end shape, so it is not blind; 35 K is a label"
+    },
+    {
+      "path": "t_k(100 %)",
+      "expected": 600.4,
+      "tol": {
+        "abs": 35.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.14, Temp. exp",
+      "tolReason": "D151 Q-C12: report-only; Table 3.14 was seen while choosing the end shape, so it is not blind; 35 K is a label"
+    }
+  ]
+}

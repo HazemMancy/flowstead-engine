@@ -1,0 +1,8 @@
+pct,a_printed,a_used,b,c,sd_min_c,sd_max_c,where
+0,5.1764,5.1764,0.7445,0.2879,-20,200,Riazi (2005) ASTM MNL50 p. 103 Table 3.5
+10,3.7452,3.7452,0.7944,0.2671,25,230,Riazi (2005) ASTM MNL50 p. 103 Table 3.5
+30,4.2749,4.2749,0.7719,0.3450,35,255,Riazi (2005) ASTM MNL50 p. 103 Table 3.5
+50,1.8445,18.445,0.5425,0.7132,55,285,Riazi (2005) ASTM MNL50 p. 103 Table 3.5; a printed 1.8445 gives -229 C; 18.445 reproduces Example 3.4 (p. 105 text: 166.3 C) and Table 3.12 (p. 107: 96.0 C); D151 Q-B1
+70,1.0751,1.0751,0.9867,0.0486,65,305,Riazi (2005) ASTM MNL50 p. 103 Table 3.5
+90,1.0849,1.0849,0.9834,0.0354,80,345,Riazi (2005) ASTM MNL50 p. 103 Table 3.5
+100,1.7991,1.7991,0.9007,0.0625,95,405,Riazi (2005) ASTM MNL50 p. 103 Table 3.5

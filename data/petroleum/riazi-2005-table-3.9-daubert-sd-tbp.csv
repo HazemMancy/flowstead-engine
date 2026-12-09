@@ -1,0 +1,8 @@
+i,from_pct,to_pct,c,d,max_w_c,where
+1,100,95,0.03849,1.9733,15,Riazi (2005) ASTM MNL50 p. 105 Table 3.9
+2,95,90,0.90427,0.8723,20,Riazi (2005) ASTM MNL50 p. 105 Table 3.9
+3,90,70,0.37475,1.2938,40,Riazi (2005) ASTM MNL50 p. 105 Table 3.9
+4,70,50,0.25088,1.3975,40,Riazi (2005) ASTM MNL50 p. 105 Table 3.9
+5,50,30,0.08055,1.6988,40,Riazi (2005) ASTM MNL50 p. 105 Table 3.9
+6,30,10,0.02175,2.0253,40,Riazi (2005) ASTM MNL50 p. 105 Table 3.9
+7,10,0,0.20312,1.4296,20,Riazi (2005) ASTM MNL50 p. 105 Table 3.9; printed range 10-0 but Eq. 3.25 uses V7 for TBP(5 %): not used (D151 Q-B5)

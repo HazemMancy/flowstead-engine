@@ -1,0 +1,178 @@
+{
+  "id": "V063",
+  "part": "consistency, Eq. 3.35 ends (option)",
+  "title": "Working curve with the Eq. 3.35 ends option (shifted to meet the outermost point) reproduces every given point exactly and never falls",
+  "milestone": 5,
+  "target": "assay.working_curve_identity",
+  "input": {
+    "curves": [
+      {
+        "name": "T3.8 D86",
+        "pointsK": [
+          [
+            0.0,
+            438.75
+          ],
+          [
+            10.0,
+            449.85
+          ],
+          [
+            30.0,
+            466.45
+          ],
+          [
+            50.0,
+            479.85
+          ],
+          [
+            70.0,
+            495.95
+          ],
+          [
+            90.0,
+            515.95
+          ]
+        ]
+      },
+      {
+        "name": "T3.8 TBP",
+        "pointsK": [
+          [
+            0.0,
+            419.25
+          ],
+          [
+            10.0,
+            433.75
+          ],
+          [
+            30.0,
+            461.45
+          ],
+          [
+            50.0,
+            482.55
+          ],
+          [
+            70.0,
+            503.75
+          ],
+          [
+            90.0,
+            528.15
+          ]
+        ]
+      },
+      {
+        "name": "T3.13 D1160 10 mmHg",
+        "pointsK": [
+          [
+            10.0,
+            423.15
+          ],
+          [
+            30.0,
+            478.15
+          ],
+          [
+            50.0,
+            523.15
+          ],
+          [
+            70.0,
+            563.15
+          ],
+          [
+            90.0,
+            623.15
+          ]
+        ]
+      },
+      {
+        "name": "T3.14 D86 10/30/50",
+        "pointsK": [
+          [
+            10.0,
+            534.8
+          ],
+          [
+            30.0,
+            543.2
+          ],
+          [
+            50.0,
+            552.6
+          ]
+        ]
+      },
+      {
+        "name": "T3.14 D86 30/50/70",
+        "pointsK": [
+          [
+            30.0,
+            543.2
+          ],
+          [
+            50.0,
+            552.6
+          ],
+          [
+            70.0,
+            562.6
+          ]
+        ]
+      },
+      {
+        "name": "T3.14 D86 30-70",
+        "pointsK": [
+          [
+            30.0,
+            543.2
+          ],
+          [
+            40.0,
+            548.2
+          ],
+          [
+            50.0,
+            552.6
+          ],
+          [
+            60.0,
+            557.0
+          ],
+          [
+            70.0,
+            562.6
+          ]
+        ]
+      }
+    ],
+    "ends": "riazi"
+  },
+  "checks": [
+    {
+      "path": "max_abs_dev_at_points_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 Tables 3.6, 3.8, 3.10, 3.12, 3.13, 3.14 (pp. 103-110)",
+      "tolReason": "D150 Q-A7 consistency test with the ends option"
+    },
+    {
+      "path": "non_rising_steps",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 Tables 3.6, 3.8, 3.10, 3.12, 3.13, 3.14 (pp. 103-110)",
+      "tolReason": "Eq. 3.35 rises; the shift keeps it continuous with the cubic"
+    }
+  ]
+}

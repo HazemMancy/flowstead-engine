@@ -246,6 +246,7 @@ impl Compound {
     }
 }
 
+pub mod assay;
 mod cp;
 mod hypo;
 mod pedersen;

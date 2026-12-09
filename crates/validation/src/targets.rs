@@ -100,6 +100,13 @@ const RUNNABLE: &[(&str, Runner)] = &[
         "transport.surface_tension_flash",
         crate::transport::surface_tension_flash,
     ),
+    ("assay.interconvert", crate::assay::interconvert),
+    ("assay.riazi_curve", crate::assay::riazi_curve),
+    ("assay.riazi_regression", crate::assay::riazi_regression),
+    ("assay.working_curve_identity", crate::assay::working_curve_identity),
+    ("assay.end_extrapolation", crate::assay::end_extrapolation),
+    ("assay.end_leave_one_out", crate::assay::end_leave_one_out),
+    ("assay.d86_method_comparison", crate::assay::d86_method_comparison),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).

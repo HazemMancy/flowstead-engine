@@ -1,0 +1,90 @@
+{
+  "id": "V062",
+  "part": "D1160 to TBP at 10 mmHg, Eq. 3.34",
+  "title": "D1160 at 10 mmHg to TBP at 10 mmHg for Riazi Example 3.6 (Eq. 3.34, cascade form)",
+  "milestone": 5,
+  "target": "assay.interconvert",
+  "input": {
+    "kind": "d1160",
+    "pointsC": [
+      [
+        10.0,
+        150.0
+      ],
+      [
+        30.0,
+        205.0
+      ],
+      [
+        50.0,
+        250.0
+      ],
+      [
+        70.0,
+        290.0
+      ],
+      [
+        90.0,
+        350.0
+      ]
+    ],
+    "stage": "tbp10mmhg"
+  },
+  "checks": [
+    {
+      "path": "t_c(10 %)",
+      "expected": 142.5,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.13, TBP at 10 mmHg",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(30 %)",
+      "expected": 200.9,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.13, TBP at 10 mmHg",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(50 %)",
+      "expected": 250.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.13, TBP at 10 mmHg",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(70 %)",
+      "expected": 290.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.13, TBP at 10 mmHg",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    },
+    {
+      "path": "t_c(90 %)",
+      "expected": 350.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 p. 110 Table 3.13, TBP at 10 mmHg",
+      "tolReason": "D151 Q-B8: one unit of the printed last digit (the book truncates as often as it rounds); worst seen 0.09"
+    }
+  ]
+}
