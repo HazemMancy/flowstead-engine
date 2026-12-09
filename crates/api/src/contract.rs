@@ -317,3 +317,134 @@ pub struct EngineError {
     pub code: String,
     pub message: String,
 }
+
+/// A hypothetical (pseudo) component (Flowstead `Model.cs` `Hypothetical`): SI, K, Pa; molecular weight kg/kmol; SG
+/// at 60 F / 60 F. Structure fields (`smiles`, `jobackGroups`) are not declared yet.
+#[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Hypothetical {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub normal_boiling_point: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub molecular_weight: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub specific_gravity: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub critical_temperature: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub critical_pressure: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acentric_factor: Option<f64>,
+}
+
+/// One point of a distillation curve (Flowstead `Petroleum.cs` `AssayPoint`): percent 0-100, value in SI.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssayPoint {
+    pub percent: f64,
+    pub value: f64,
+}
+
+/// One cut of an assay (Flowstead `Petroleum.cs` `AssayCut`): boiling range K (null for a bulk plus fraction), NBP
+/// K, SG, molecular weight kg/kmol, fraction on the curve's basis, mole fraction.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssayCut {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_temperature: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end_temperature: Option<f64>,
+    pub normal_boiling_point: f64,
+    pub specific_gravity: f64,
+    pub molecular_weight: f64,
+    pub fraction: f64,
+    pub mole_fraction: f64,
+}
+
+/// Engine addition to `AssayResult` (D150 Q-A1 (a)): what each pseudo-component is and how each property was
+/// obtained. Carbon numbers for the compositional route (`characterizeFluid`); density at 15 C kg/m3.
+#[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PseudoComponentInfo {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_carbon_number: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_carbon_number: Option<u32>,
+    /// Mole-mean carbon number (the k_ij selector, D152 Q-B6).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carbon_number: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub density_15c: Option<f64>,
+    /// Property name to method id.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub methods: BTreeMap<String, String>,
+}
+
+/// The result of `assay` and `characterizeFluid` (Flowstead `Petroleum.cs` `AssayResult`, D150 Q-A1; owned by
+/// M5A-3, D152 Q-B9): pseudo-components as hypotheticals, the whole sample's composition in mole fractions, the cuts
+/// and TBP of an assay (empty for a compositional fluid), bulk SG, molecular weight (kg/kmol) and Watson K of the
+/// pseudo-components, warnings. `pseudoComponents` and `methods` are engine additions (optional on read).
+#[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssayResult {
+    #[serde(default)]
+    pub hypotheticals: Vec<Hypothetical>,
+    #[serde(default)]
+    pub composition: BTreeMap<String, f64>,
+    #[serde(default)]
+    pub cuts: Vec<AssayCut>,
+    #[serde(default)]
+    pub tbp: Vec<AssayPoint>,
+    pub specific_gravity: f64,
+    pub molecular_weight: f64,
+    pub watson_k: f64,
+    #[serde(default)]
+    pub warnings: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pseudo_components: Vec<PseudoComponentInfo>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub methods: Vec<String>,
+}
+
+#[cfg(test)]
+mod assay_result_tests {
+    use super::*;
+
+    /// camelCase on the wire, optional engine additions omitted when empty, Flowstead's fields always present.
+    #[test]
+    fn assay_result_wire_shape() {
+        let r = AssayResult {
+            hypotheticals: vec![Hypothetical {
+                name: "C7".into(),
+                molecular_weight: Some(95.0),
+                ..Default::default()
+            }],
+            composition: BTreeMap::from([("C7".to_string(), 1.0)]),
+            specific_gravity: 0.727,
+            molecular_weight: 95.0,
+            watson_k: 11.6,
+            ..Default::default()
+        };
+        let v = serde_json::to_value(&r).unwrap_or_default();
+        for k in [
+            "hypotheticals",
+            "composition",
+            "cuts",
+            "tbp",
+            "specificGravity",
+            "molecularWeight",
+            "watsonK",
+            "warnings",
+        ] {
+            assert!(v.get(k).is_some(), "{k}");
+        }
+        assert!(v.get("pseudoComponents").is_none() && v.get("methods").is_none());
+        assert_eq!(v["hypotheticals"][0]["molecularWeight"], 95.0);
+        assert!(v["hypotheticals"][0].get("criticalTemperature").is_none());
+        let back: AssayResult = serde_json::from_value(v).unwrap_or_default();
+        assert_eq!(back, r);
+    }
+}

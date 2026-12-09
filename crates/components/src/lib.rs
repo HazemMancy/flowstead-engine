@@ -210,6 +210,10 @@ pub struct Compound {
     /// extrapolated with a note (owner's ruling on a provisional range, D86).
     pub cp_ig_strict: bool,
     pub vapour_pressure: Option<Sourced<VapourPressure>>,
+    /// Carbon number of a pseudo-component, for the k_ij rules that select by carbon number (D150 Q-A18, D152 Q-B7):
+    /// the single carbon number of a Pedersen fraction, the mole-mean carbon number of a lump, the Tb-equivalent
+    /// n-paraffin carbon number of an assay cut. `None` for database compounds and plain hypotheticals.
+    pub carbon_number: Option<Sourced<f64>>,
 }
 
 /// Whether a compound has every property an energy calculation needs (owner's ruling, D81).

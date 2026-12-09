@@ -1000,7 +1000,7 @@ pub fn render(l: &Loaded) -> String {
         let aliases: Vec<String> = d.aliases.iter().map(|a| format!("{a:?}")).collect();
         let _ = writeln!(
             s,
-            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        costald_vstar: {}, costald_omega: {}, z_ra: {}, chung_kappa: {}, parachor: {},\n        cp_ig: {}, cp_ig_strict: {}, vapour_pressure: {} }},",
+            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        costald_vstar: {}, costald_omega: {}, z_ra: {}, chung_kappa: {}, parachor: {},\n        cp_ig: {}, cp_ig_strict: {}, vapour_pressure: {}, carbon_number: None }},",
             d.name,
             aliases.join(", "),
             d.cas,
