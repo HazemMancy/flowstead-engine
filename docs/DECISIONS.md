@@ -5530,3 +5530,103 @@ of perfect engine"):** (a) on Q-A1 to Q-A15, Q-A17, Q-A18, Q-A20, Q-A21; Q-A16 (
 - Q-A21: sulfur and viscosity are accepted, echoed and used only for report-only checks; no tuning.
 
 **Check.** Docs only; `tools/check-local.sh` passes; hash unchanged (4cf000ba80774651).
+## D149. Critical-constants audit against the IUPAC review series; rule R-C; n-heptane, methanol, ethanol replaced; water-methanol and water-ethanol k_ij refitted; n-eicosane Vc estimated (task D149; rulings by the coordinator under the owner's orders of 2026-12-07; built by [Opus])
+
+**Audit.** Every compound's Tc, pc, Vc (rho_c) and omega compared with Table 1 of the IUPAC series "Vapor-liquid
+critical properties of elements and compounds" (J. Chem. Eng. Data), read from the page images (never the text
+layer): Part 2 Ambrose and Tsonopoulos 1995 p. 532 (n-alkanes); Part 3 Tsonopoulos and Ambrose 1995 p. 548
+(aromatics); Part 4 Gude and Teja 1995 p. 1027 (alkanols); Part 5 Daubert 1996 p. 366 (branched, cyclo); Part 6
+Tsonopoulos and Ambrose 1996 p. 646 (unsaturated); Part 7 Kudchadker et al. 2001 p. 458 (glycols); Part 8
+Tsonopoulos and Ambrose 2001 p. 481 (thiols). Omega cross-checked on Ambrose and Walton 1989 Table 1 (n-alkane vapour
+pressures). Not covered by any paper in hand (keep their sources): H2, He, N2, O2, Ar, CO, CO2, H2S, SO2, COS, NH3,
+H2O, N2O, R134a, CS2, sulfolane, MEA, DEA, MDEA. The owner's earlier transcriptions (`critical-constants.csv`,
+`ambrose-walton-1989-table1.csv`) were rechecked against the images: all agree. u below is the paper's stated +-;
+for Vc it follows from rho_c's.
+
+**Findings.**
+- n-heptane: the database held CoolProp 8.0.0's Tcrit, pcrit, rhocrit for the Span-Wagner short equation, the
+  equation's *computed* critical point (541.226 K, 2.7738 MPa, 445.5 cm3/mol), not its adopted reducing point
+  (540.13 K, 431.9 cm3/mol): 3.4 u (Tc) and 3.2 u (Vc) from IUPAC (540.2 K, 2.74 MPa, 428 cm3/mol). It was also
+  inconsistent with its own omega 0.349. Every other CoolProp compound's values equal its equation's reducing point.
+- methanol (de Reuck 1993: 513.38 K, 8.2159 MPa, 113.8 cm3/mol) and ethanol (Schroeder et al. 2014: 514.71 K,
+  6.2679 MPa) are 3.5 to 6.6 u from Gude and Teja (512.5 +-0.2 K, 8.084 +-0.02 MPa, 117; 514.0 +-0.2 K, 6.137 +-0.02
+  MPa, 168). Each equation's own vapour pressure at the IUPAC Tc meets the IUPAC pc (methanol 8.090 MPa, 0.07 %;
+  ethanol 6.19, 0.8 %; n-heptane 2.735, 0.18 %): the IUPAC point lies on the equation's curve.
+- Within 1 to 2 u, kept (Q2): n-hexane Tc 1.1 u, pc 1.0 u; cyclopentane pc 1.8 u, Vc 1.0 u; cyclohexane Tc 1.0 u, Vc
+  1.0 u; benzene pc 1.9 u; toluene pc 1.8 u; ethylbenzene pc 1.3 u, Vc 1.7 u; p-xylene pc 1.0 u, Vc 1.3 u;
+  propylene Tc 1.7 u, pc 1.5 u; isobutene Tc 1.9 u, pc 1.6 u; n-decane, n-undecane Vc 1.0 u. All others within 1 u.
+- n-alkane Vc / n dips at C9 to C11 (database 61.38, 60.98, 60.01 against C8 61.55; AT95 61.67, 62.40, 62.64):
+  CoolProp reducing densities within 1 u of AT95, kept under R-C (coordinator: data is not changed to pass a test).
+  The database Vc itself rises at every step C8 to C20 (tested).
+- Omega: database n-alkane omega against Ambrose and Walton's vapour pressures with the database Tc, pc: C1 to C12
+  within 0.0009, except n-heptane +0.0025 (the inconsistent set) and n-undecane -0.0021.
+- Propylene glycol: D86 stands. Dipole moments: none in the papers in hand; a separate task (coordinator, Q3).
+
+**Rule R-C (coordinator, Q1).** (1) A reference equation's adopted critical point is kept within 2 u of the IUPAC
+value (the IUPAC u are "allocated", not statistical, AT95 p. 532). (2) Tc, pc and Vc are replaced together by the
+IUPAC set when any is more than 2 u off, or when the database value is an equation's computed rather than adopted
+critical point; omega is then recomputed by its definition with the reference equation's p_sat at 0.7 Tc and the new
+Tc, pc (`data/tools/d149_constants.py`). (3) Compounds without a reference equation: IUPAC first (as D76). (4)
+Standing owner's rulings stay (D86). (5) A model fitted on the constants is refitted by its own procedure; models
+that must agree with a reference equation's own constants take them from that equation (Rice-Teja reference
+evaluations, the Pedersen methane reference), not from the database.
+
+**Changes** (all through `data/tools/generate_compounds.py`, rows in `data/literature/critical-overrides.csv`):
+| Compound | Tc K | pc MPa | Vc cm3/mol | omega |
+|---|---|---|---|---|
+| n-heptane (AT95 p. 532) | 541.226 -> 540.2 | 2.7738 -> 2.74 | 445.5 -> 428 | 0.349 -> 0.349458 |
+| methanol (GT95 p. 1027) | 513.38 -> 512.5 | 8.2159 -> 8.084 | 113.8 -> 117 | 0.564937 -> 0.564625 |
+| ethanol (GT95 p. 1027) | 514.71 -> 514.0 | 6.2679 -> 6.137 | 168.6 -> 168 | 0.644 -> 0.644991 |
+| n-eicosane | | | (none) -> 1330, estimated | |
+n-eicosane Vc (Q4, coordinator): AT95 recommends none above C18. Quadratic in n fitted to AT95's C8 to C16 Vc,
+evaluated at 20 (source `at95-vc-extrapolation-d149`, grade estimated). Out-of-sample: C17 +0.40 %, C18 -0.70 %.
+Consistency (`data/tools/test_d149.py`): on AT95's C8 to C18 plus the C20 estimate, Vc and Vc / n both rise. MDEA and
+sulfolane stay without Vc (no source in hand).
+
+**Refits (rule 5; `validation/literature/water-pairs/refit_d149.py`, `d149_results.json`).** D130's procedure, data,
+objective and held-out sets unchanged; the "before" run on the old constants reproduces D130, D131 and D134 exactly.
+| Pair | k_ij before -> after | Fit set | Out-of-sample | Verdict |
+|---|---|---|---|---|
+| water-methanol | -0.0729 -> -0.0780 | bubble P 1.72 -> 1.43 % | bubble T 0.297 -> 0.242 K, y 0.0107 -> 0.0099 | pass (D130 standard); D134 label stays |
+| water-ethanol | -0.0988 -> -0.1041 | bubble P 2.09 -> 2.12 % | bubble T 0.622 -> 0.671 K, y 0.0264 -> 0.0272 | below standard, CPA list (D131 rule 3 holds: beats k = 0 on every measure) |
+| water-n-heptane | 0.4537 unchanged | 15.63 % | leave-one-out 18.58 -> 18.59 % | pass; trend band unchanged |
+- Methanol D134 gamma_w (x_m <= 0.35, Kurihara 1993): 0.0323 -> 0.0316 (the old k on the new constants: 0.0388, and
+  bubble T 0.514 K; the refit was needed).
+- Ethanol (coordinator's ruling): on the new constants the old -0.0988 scores better on every held-out measure
+  (fit P 2.02 %, bubble T 0.541 K, y 0.0254) than the refit -0.1041 (2.12 %, 0.671 K, 0.0272): adopting -0.1041
+  costs 0.13 K in bubble T. -0.1041 is adopted because choosing between values by their held-out scores would make
+  the held-out set part of the fit; the procedure fixes the value, held-out data only tests it (methanol was adopted
+  the same way). No other model was fitted on these constants (COSTALD V* and Chung kappa are tabulated; D90 covers
+  C1 to C4).
+
+**Moved outputs** (`fs-validate --dump` before and after; 1053 of 23557 numbers in 19 case parts; 0 blocking failures
+before and after; non-blocking failures 781 -> 779):
+| Case | Measure | Before -> after |
+|---|---|---|
+| V059 n-heptane, Chung conductivity | AAD in range (max) % | 15.11 (20.52) -> 3.45 (5.34); out of range 22.78 -> 8.19 |
+| V059 n-heptane, Rice-Teja | AAD (max) % | 1.87 (2.93) -> 0.77 (1.63) |
+| V059 n-hexane, Rice-Teja | AAD (max) % | 1.96 (4.53) -> 1.71 (6.32) |
+| V059 n-heptane, Pedersen CS conductivity | AAD (max) % | 10.93 (15.80) -> 11.72 (16.62) |
+| V057 n-heptane, LBC viscosity (report-only) | AAD (bias) % | 20.85 (+3.36) -> 25.32 (-25.32) |
+| V058 n-heptane, Pedersen CS viscosity | AAD % | 25.25 -> 23.95 |
+| V060 n-heptane, surface tension | AAD (bias) % | 7.67 (-5.95) -> 8.20 (-7.75) |
+| V051 Ng and Robinson methanol-inhibited hydrate T, 10 parts | dT AAD K | all 10 better by 0.002 to 0.043 (e.g. CO2 20 wt % 6.688 -> 6.645) |
+| V056 Chung gas-mixture viscosity, 3 data sets | AAD % | changes <= 0.002 |
+| V038 run 2 (ethanol, methanol, n-heptane), V019 | residual properties, identities | about 1e-6 relative; identity noise |
+- LBC (Q1b, coordinator): accepted. LBC's reduced density rho Vc enters to the fourth power; its old near-zero bias on
+  n-heptane came from the wrong Vc, not from the method.
+- Pedersen CS conductivity reads Tc and pc only; the "15 % CS error" in the task brief was Chung's (V059).
+- The ethanol k_ij and the n-eicosane Vc move no validation output (no case covers them).
+- Unit test `crates/flash/tests/cp69_tables.rs` (Chueh-Prausnitz 1969 Table 4, n-heptane): the engine follows the
+  paper's own deviations within 0.11 % (was 0.35 %); 423.16 K, 5000 bar moves +0.93 -> +1.17 % (paper +1.20 %), so
+  the rows above the owner's 1 % go from 1 to 2, both rows the paper itself has above 1 %. The pinned count is 2.
+- `data/tools/test_water_kij.py` reads the D149 refits (`d149_results.json`) in place of D130's values for the
+  refitted pairs and checks ethanol's rule 3 on the new constants.
+
+**Check.** `tools/check-local.sh` passes. Hash 3a19010304cdf404 (was 4cf000ba80774651); every moved number is in the
+19 case parts above. Data tests `test_d149.py` (out-of-sample, the estimate in the database, the series consistency,
+database Vc rising).
+
+**Approval.** The owner, 2026-12-08: "Do the best and remember this is a thermodynamics engine. No issues, no errors
+acceptable." Under that order the coordinator approved the 19 moved case parts exactly as listed in the coordinator's
+notes `d149-final-moved-outputs.md`, hash 3a19010304cdf404 (coordinator's approval, 2026-12-08). Merged as a merge commit.

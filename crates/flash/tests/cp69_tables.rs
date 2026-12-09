@@ -215,8 +215,11 @@ fn table_4_n_heptane() {
         "n-heptane",
         0.004,
     );
+    // D149: with the IUPAC n-heptane constants (Ambrose and Tsonopoulos 1995) the engine follows the paper's own
+    // deviations within 0.11 % (0.35 % with the old CoolProp computed critical point); 423.16 K, 5000 bar now gives
+    // +1.17 % against the paper's own +1.20 %, so the paper's two rows above 1 % are both outside.
     assert_eq!(
-        over, 1,
-        "rows outside the owner's 1 % criterion (473.16 K, 5000 bar: the paper's own +2.1 % against -0.5 %)"
+        over, 2,
+        "rows outside the owner's 1 % criterion (423.16 and 473.16 K, 5000 bar: the paper's own +1.2 and +2.6 %)"
     );
 }

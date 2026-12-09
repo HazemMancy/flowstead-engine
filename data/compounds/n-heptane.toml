@@ -13,32 +13,32 @@ grade = "verified"
 note = "computed from the formula C7H16 with the IUPAC abridged standard atomic weights (CIAAW 2024); formula from NASA Glenn thermo.inp (2f79a64), species C7H16,n-heptane: TRC(10/85) tuv1460. TRC(10/84) ptuv1010."
 
 [tc]
-value = 541.2259150893126
+value = 540.2
 unit = "K"
-source = "coolprop"
+source = "ambrose-tsonopoulos-1995"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid n-Heptane (EOS Span-IJT-2003B)"
+note = "D149: Table 1 p.532, uncertainty +/-0.3 K, read from the page image. Replaces CoolProp 8.0.0's Tcrit 541.226 K, the computed critical point of the Span-Wagner short equation (its reducing Tc is 540.13 K), 3.4 u off"
 
 [pc]
-value = 2773824.280294774
+value = 2740000.0
 unit = "Pa"
-source = "coolprop"
+source = "ambrose-tsonopoulos-1995"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid n-Heptane (EOS Span-IJT-2003B)"
+note = "D149: Table 1 p.532, uncertainty +/-0.03 MPa; replaced with Tc and Vc as one set (CoolProp's computed 2.7738 MPa)"
 
 [omega]
-value = 0.349
+value = 0.349458
 unit = "-"
 source = "coolprop"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid n-Heptane (EOS Span-IJT-2003B)"
+note = "D149: omega by its definition with the IUPAC Tc and pc (Ambrose and Tsonopoulos 1995) and p_sat(0.7 Tc) from CoolProp 8.0.0 n-Heptane (EOS Span-IJT-2003B) (data/tools/d149_constants.py); Ambrose and Walton (1989) Table 1 gives 0.3499 with the same Tc and pc"
 
 [vc]
-value = 0.0004455374474205716
+value = 0.000428
 unit = "m3/mol"
-source = "coolprop"
+source = "ambrose-tsonopoulos-1995"
 grade = "single source"
-note = "CoolProp 8.0.0, fluid n-Heptane (EOS Span-IJT-2003B)"
+note = "D149: Table 1 p.532, 428 cm3/mol (rho_c 0.234 +/-0.003 g/cm3); replaces CoolProp's computed 445.5 cm3/mol, 3.2 u off"
 
 [tb]
 value = 371.5332767482496

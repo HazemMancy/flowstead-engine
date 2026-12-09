@@ -475,6 +475,23 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-12-08): critical-constants audit** (D149), branch
+  `claude/critical-constants-audit-d149-1f6cd3`, PR #85. Rulings by the coordinator under the owner's orders of
+  2026-12-07. Moved outputs approved by the coordinator under the owner's order of 2026-12-08; merged (merge commit).
+  Hash 3a19010304cdf404 (was 4cf000ba80774651); 1053 of 23557 numbers moved, all in 19 case parts listed in D149.
+  - Audit of Tc, pc, Vc, omega against IUPAC Parts 2 to 8 (page images); rule R-C (2 u; replace as a set; omega
+    recomputed; fitted models refitted). Replaced: n-heptane (its value was CoolProp's computed critical point, not
+    the EOS's adopted one), methanol, ethanol. n-eicosane Vc estimated (1330 cm3/mol). Rows in
+    `data/literature/critical-overrides.csv`; `data/tools/d149_constants.py`, `test_d149.py`.
+  - Water k_ij refitted by D130's procedure (`validation/literature/water-pairs/refit_d149.py`, `d149_results.json`):
+    methanol -0.0729 -> -0.0780 (passes; V051 better in all 10 parts), ethanol -0.0988 -> -0.1041 (coordinator: the
+    procedure fixes the value), n-heptane unchanged.
+  - Moved: Chung n-heptane conductivity 15.1 -> 3.5 % (the M5-3b Vc item, closed); Rice-Teja n-heptane 1.87 -> 0.77 %;
+    LBC n-heptane 20.9 -> 25.3 % (accepted, report-only); others in D149.
+  - Open: dipole moments (separate task, coordinator asking the owner about NSRDS-NBS 10); MDEA, sulfolane Vc (no
+    source); the C9 to C11 Vc / n dip (kept, D149 finding). Notes: `d149-critical-constants-audit.md` in the
+    coordinator's shared notes folder.
+  - Next: M5A proceeds in its own sessions (D150); dipole moments as their own task.
 - **Done (2026-12-07): M5-3b stage 2** (D148 stage 2), branch `claude/m5-3b-rice-teja-library`, PR #83.
   Hash 4cf000ba80774651 (was b2a8a70010b5de1c): it moved by the 7 new cases only; no existing output moved.
   - `crates/transport/src/rice_teja/`: Helmholtz EOS (`helmholtz.rs`, `eos_data.rs`; n-butane's Younglove-Ely MBWR
@@ -789,7 +806,7 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 
 - M5-3b (D148 stage 2): liquid critical enhancement with the Rust Olchowy-Sengers crossover and the Span-Wagner
   fluids' cp0 (Jaeschke-Schley), together (Q-RT6, Q-RT12). Heavier paraffin references
-  (C13+) are needed for pseudo-components (D148 (iii)). n-heptane Vc (database 445.5 against Ambrose-Tsonopoulos 428.2 cm3/mol) to D147. Polar beta in Chung Eq. 9
+  (C13+) are needed for pseudo-components (D148 (iii)). n-heptane Vc: replaced by Ambrose-Tsonopoulos 1995's 428 (D149). Polar beta in Chung Eq. 9
   with the dipole data task. No near-critical warning on Chung conductivity. The Pedersen CS critical enhancement
   (D146 C11; HMH75 165 to 190 K up to 33.7 %). The engine-wide NASA9 cp_ig extrapolation below 200 K (methane has the
   Setzmann-Wagner cp0 in CS only). Chung on CO2 + methane (CF79) 11.3 % from [C88]'s mixing rules with kij = 1. Water
@@ -802,8 +819,8 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
   density difference to the 4th power; report-only, no change). V060 (c) stays report-only: Stegemeier 1962 states no
   uncertainty. R12-08 critical enhancement (Table 5) needs IAPWS-95 (milestone 8). Compounds without a parachor
   (He, Ar, O2, CO, SO2, NH3, N2O, COS, CS2) refuse the surface tension.
-- M5-1 (D143): Chung near-critical propane 3.3 % vs CoolProp (V055 known failure). Dipole moments and the Vc of 18
-  compounds (a data task after M5): until then Chung refuses phases with water, H2S, alcohols, glycols, amines and
+- M5-1 (D143): Chung near-critical propane 3.3 % vs CoolProp (V055 known failure). Dipole moments (a separate data task, D149 Q3) and the Vc of MDEA and sulfolane
+  (no source; D149): until then Chung refuses phases with water, H2S, alcohols, glycols, amines and
   the other polar compounds. V056: Langelandsvik 2007 and Schley 2004 added (D143 follow-up): Chung 2.94 / 2.17 %, LGE in its domain 1.19 %. Poling et al. chapter 9
   examples as a 1e-3 check, if supplied (D143 Q2). The Chung / Pedersen jump is reported in V061 (D143): propane up to 37 % near its critical point.
 

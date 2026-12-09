@@ -1161,11 +1161,11 @@ a later, separate package. SW92's phase-dependent k_ij (option B) is rejected as
     - n-nonane 0.4567 (298 K only), n-undecane 0.4491, n-dodecane 0.4438, n-tridecane 0.4400 (298-313 K only);
     - cyclohexane 0.53295 - 9.53479 / T;
     - benzene 0.2856, toluene 0.2788, ethylbenzene 0.2930, o-xylene 0.2847, p-xylene 0.3033;
-    - N2 0.4659, H2S 0.1647, methanol -0.0729.
+    - N2 0.4659, H2S 0.1647, methanol -0.0780 (D149 refit on the IUPAC critical constants; D130 fitted -0.0729).
   - Below the D130 standard, by the owner's D131 rules (`KijSource::WaterBelowStandard`):
     - "tested; below the 2x standard (D130)": CO2 0.11942 + 2.45014e-4 T, n-decane 0.4604, m-xylene
       0.40734 - 36.5317 / T. Each meets the absolute limit and beats the earlier value on the same out-of-sample set.
-    - "fitted; below the D130 standard; on the CPA list": ethanol -0.0988, MEA -0.1036, MDEA -0.2054, with a
+    - "fitted; below the D130 standard; on the CPA list": ethanol -0.1041 (D149 refit; D130 fitted -0.0988), MEA -0.1036, MDEA -0.2054, with a
       warning on every result with water.
   - Other hydrocarbons: 0.5 (SW92 p. 236) as a placeholder, `KijSource::WaterPlaceholder`, either "no accepted
     water-side data" or "the fit failed the out-of-sample or trend test" (n-pentane, n-octane).

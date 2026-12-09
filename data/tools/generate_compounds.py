@@ -329,6 +329,13 @@ def sources_toml(manifest):
     for sid, cit in PAPERS.items():
         entries.append((sid, cit, "journal", "A", "published values, cited (DATA_SOURCES section 5); the paper is not stored",
                         "data/literature/, transcribed by the owner from the paper, 2026-11-15", "2026-11-15", ""))
+    # D149 (critical-constants audit, 2026-12-08): IUPAC Part 4, and the n-eicosane Vc estimate from Part 2's series.
+    entries.append(("gude-teja-1995", "Gude, M., Teja, A. S. Vapor-liquid critical properties of elements and compounds. 4. Aliphatic alkanols. J. Chem. Eng. Data 40 (1995) 1025-1036, Table 1 (p. 1027)",
+                    "journal", "A", "published values, cited (DATA_SOURCES section 5); the paper is not stored",
+                    "data/literature/critical-overrides.csv, transcribed from the page image (task D149), 2026-12-08", "2026-12-08", "https://doi.org/10.1021/je00021a001"))
+    entries.append(("at95-vc-extrapolation-d149", "Estimate: quadratic in the carbon number fitted to the Vc of n-octane to n-hexadecane in Ambrose, D., Tsonopoulos, C., J. Chem. Eng. Data 40 (1995) 531-546, Table 1 (p. 532), evaluated at n = 20 (data/tools/d149_constants.py; out-of-sample n-C17 +0.40 %, n-C18 -0.70 %)",
+                    "journal", "A", "derived by the engine from published values, cited (DATA_SOURCES section 5)",
+                    "data/tools/d149_constants.py (task D149), 2026-12-08", "2026-12-08", ""))
     entries.append(("ciaaw-2024", "IUPAC Commission on Isotopic Abundances and Atomic Weights (CIAAW): Abridged Standard Atomic Weights 2024, based on Prohaska, T. et al., Standard atomic weights of the elements 2021 (IUPAC Technical Report), Pure Appl. Chem. 94 (2022) 573-600, with the 2024 revisions; molar masses computed from the formula",
                     "dataset", "A", "published values, free to use with citation", "data/atomic_weights/ciaaw-abridged-2024.csv, read from https://www.ciaaw.org/abridged-atomic-weights.htm", "2026-11-15", "https://www.ciaaw.org"))
     # Transport-property sources of task M5-4 (D145), as that task wrote them.
