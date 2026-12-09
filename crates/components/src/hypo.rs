@@ -644,6 +644,7 @@ pub fn characterise(
         }),
         cp_ig_strict: false,
         vapour_pressure: None,
+        carbon_number: None,
     };
     if compound.cp_ig.is_some() {
         est.push(Estimated {
