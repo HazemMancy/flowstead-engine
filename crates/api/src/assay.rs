@@ -7,8 +7,8 @@ use crate::contract::{AssayCut, AssayPoint, AssayRequest, AssayResult, Hypotheti
 use fs_components::assay::bulk::WATSON_K_MEABP;
 use fs_components::assay::curve::Ends;
 use fs_components::assay::cut::{
-    CutBy, CutRequest, CutResult, LightEndsInput, M_MW_CURVE, M_SG_CURVE, M_SG_ONE_KW, M_START_AT_LE, cut_curve,
-    start_at_light_ends,
+    CUT_COUNT_DEFAULT, CutBy, CutRequest, CutResult, LightEndsInput, M_MW_CURVE, M_SG_CURVE, M_SG_ONE_KW,
+    M_START_AT_LE, cut_curve, start_at_light_ends,
 };
 use fs_components::assay::{
     Basis, ConvertOptions, CurveInput, CurveKind, D86Method, D2887Method, TbpPoints, normalise, working_tbp,
@@ -24,6 +24,14 @@ fn basis(s: Option<&str>, what: &str) -> Result<Option<Basis>, String> {
         Some("mole") => Some(Basis::Mole),
         Some(o) => return Err(format!("assay: {what} '{o}' (volume, mass, mole)")),
     })
+}
+
+fn basis_name(b: Basis) -> &'static str {
+    match b {
+        Basis::Volume => "volume",
+        Basis::Mass => "mass",
+        Basis::Mole => "mole",
+    }
 }
 
 fn options(req: &AssayRequest) -> Result<(ConvertOptions, Ends, Characterisation), String> {
@@ -94,7 +102,7 @@ pub(crate) fn run(req: &AssayRequest) -> Result<AssayResult, String> {
     };
     let mut points: Vec<(f64, f64)> = req.points.iter().map(|p| (p.percent, p.value)).collect();
     let mut start_warning = None;
-    if req.start_at_light_ends {
+    if req.start_at_light_ends == Some(true) {
         if kind != CurveKind::Tbp {
             return Err(
                 "assay: startAtLightEnds applies to a TBP curve only (the light ends' boiling points are true \
@@ -115,9 +123,14 @@ pub(crate) fn run(req: &AssayRequest) -> Result<AssayResult, String> {
         (None, Some(api)) => return Err(format!("assay: residueApiGravity {api} is not valid")),
         (None, None) => None,
     };
+    // Flowstead's contract default "volume" counts for TBP only: ignored for the other curves (D155 Q-F2).
+    let mut given_basis = basis(req.basis.as_deref(), "basis")?;
+    if kind != CurveKind::Tbp && given_basis == Some(Basis::Volume) {
+        given_basis = None;
+    }
     let input = CurveInput {
         kind: Some(kind),
-        basis: basis(req.basis.as_deref(), "basis")?,
+        basis: given_basis,
         points,
         sg: req.bulk_specific_gravity,
         api: req.bulk_api_gravity,
@@ -132,7 +145,13 @@ pub(crate) fn run(req: &AssayRequest) -> Result<AssayResult, String> {
         tbp.warnings.insert(0, w);
         tbp.flags.push(M_START_AT_LE);
     }
+    let mut cuts_ignored = false;
     let cuts = match (req.cuts, req.cut_temperatures.is_empty()) {
+        // Flowstead's contract default, sent with every request (D155 Q-F1).
+        (Some(CUT_COUNT_DEFAULT), false) => {
+            cuts_ignored = true;
+            CutBy::Temperatures(req.cut_temperatures.clone())
+        }
         (Some(_), false) => return Err("assay: give cuts or cutTemperatures, not both".into()),
         (Some(k), true) => CutBy::Count(k),
         (None, true) => CutBy::default(),
@@ -155,13 +174,26 @@ pub(crate) fn run(req: &AssayRequest) -> Result<AssayResult, String> {
         return Err("assay: name is empty".into());
     }
     let r = cut_curve(&curve, tbp.basis, &cut_req).map_err(|e| format!("assay: {e}"))?;
-    Ok(result(&tbp, &r))
+    let mut out = result(&tbp, &r, req.light_ends.keys());
+    if cuts_ignored {
+        out.warnings.push("cuts ignored: cutTemperatures given".into());
+    }
+    if kind != CurveKind::Tbp {
+        // The basis the curve was read on and the converted TBP's (D2887 mass percent gives a volume TBP).
+        out.methods.push(format!(
+            "percent basis: curve {}, TBP and cuts {}",
+            basis_name(n.basis),
+            basis_name(tbp.basis)
+        ));
+    }
+    Ok(out)
 }
 
-fn result(tbp: &TbpPoints, r: &CutResult) -> AssayResult {
+/// `light_end_names`: the request's names, in the order the light ends were resolved (D155 Q-F6).
+fn result<'a>(tbp: &TbpPoints, r: &CutResult, light_end_names: impl Iterator<Item = &'a String>) -> AssayResult {
     let mut composition = BTreeMap::new();
-    for l in &r.light_ends {
-        composition.insert(l.compound.name.to_string(), l.mole_fraction);
+    for (name, l) in light_end_names.zip(&r.light_ends) {
+        composition.insert(name.clone(), l.mole_fraction);
     }
     let mut hypotheticals = Vec::new();
     let mut cuts = Vec::new();
@@ -192,24 +224,18 @@ fn result(tbp: &TbpPoints, r: &CutResult) -> AssayResult {
             fraction,
             mole_fraction: c.mole_fraction,
         });
-        let mut methods: BTreeMap<String, String> = c
+        let methods: BTreeMap<String, String> = c
             .methods
             .iter()
             .map(|(k, v)| ((*k).to_string(), (*v).to_string()))
             .collect();
-        if let Some(p) = c.pna {
-            for (k, v) in [
-                ("paraffinsVolumeFraction", p.paraffins),
-                ("naphthenesVolumeFraction", p.naphthenes),
-                ("aromaticsVolumeFraction", p.aromatics),
-            ] {
-                methods.insert(k.to_string(), format!("{v:.4}"));
-            }
-        }
         pseudo.push(PseudoComponentInfo {
             name: c.name.clone(),
             carbon_number: c.carbon_number,
             methods,
+            paraffins_volume_fraction: c.pna.map(|p| p.paraffins),
+            naphthenes_volume_fraction: c.pna.map(|p| p.naphthenes),
+            aromatics_volume_fraction: c.pna.map(|p| p.aromatics),
             ..Default::default()
         });
     }
