@@ -1,0 +1,759 @@
+{
+  "id": "V069",
+  "part": "published crude assays",
+  "title": "Riazi (2005) Table 4.3: six of the seven crude assays cut at the table's own boundaries (Pennington excluded: no yield is printed for 300-340 F while the printed yields (light ends, C5-200, 200-300, 340-470, 470-650, 650+) already sum to 100.0 %: no rising curve passes through these points). Light ends beside the curve; Brent, Kuwait, Fereidoon start at the heaviest light end (D154 Q-E2 (a)); Kuwait's VEFV 1000 F+ residuum is not used as a TBP point (its residue is 680 F+); Arabian Light and Hondo are closed at 1500 F (Arabian Light's 1.52 % above 1500 F has no data; Hondo's light ends, 0.62 vol %, are in its whole-crude SG). No assay prints both light ends and an IBP temperature, so the Q-E2 rule has no published comparison here. Identities and the table's own sums blocking; every comparison report-only (D154 Q-E4 (a)).",
+  "milestone": 5,
+  "target": "assay.crude_table_4_3",
+  "input": {
+    "crudes": [
+      {
+        "name": "Brent Blend",
+        "endsK": [
+          423.15,
+          503.15,
+          623.15,
+          648.15,
+          823.15
+        ],
+        "yields": [
+          23.8,
+          13.9,
+          22.2,
+          3.8,
+          20.7
+        ],
+        "residue": [
+          12.2,
+          0.9876
+        ],
+        "bulkSg": 0.8423579710144928,
+        "wholeSg": 0.8333333333333333,
+        "cutsK": [
+          368.15,
+          423.15,
+          448.15,
+          503.15,
+          623.15,
+          648.15
+        ],
+        "ranges": [
+          {
+            "label": "IBP-95 C",
+            "t0K": null,
+            "t1K": 368.15,
+            "sg": 0.6924,
+            "watsonK": null
+          },
+          {
+            "label": "95-175 C",
+            "t0K": 368.15,
+            "t1K": 448.15,
+            "sg": 0.7693,
+            "watsonK": null
+          },
+          {
+            "label": "IBP-150 C",
+            "t0K": null,
+            "t1K": 423.15,
+            "sg": 0.7279,
+            "watsonK": null
+          },
+          {
+            "label": "150-230 C",
+            "t0K": 423.15,
+            "t1K": 503.15,
+            "sg": 0.8001,
+            "watsonK": null
+          },
+          {
+            "label": "230-350 C",
+            "t0K": 503.15,
+            "t1K": 623.15,
+            "sg": 0.8461,
+            "watsonK": null
+          },
+          {
+            "label": "350-375 C",
+            "t0K": 623.15,
+            "t1K": 648.15,
+            "sg": 0.8795,
+            "watsonK": null
+          },
+          {
+            "label": "375-550 C",
+            "t0K": 648.15,
+            "t1K": 823.15,
+            "sg": 0.9059,
+            "watsonK": null
+          },
+          {
+            "label": "350+ C",
+            "t0K": 623.15,
+            "t1K": null,
+            "sg": 0.9285,
+            "watsonK": null
+          }
+        ],
+        "sumChecks": [
+          {
+            "label": "350+ = 350-375 + 375-550 + 550+, vol",
+            "parts": [
+              3.8,
+              20.7,
+              12.2
+            ],
+            "total": 36.7
+          },
+          {
+            "label": "350+ = 350-375 + 375-550 + 550+, wt",
+            "parts": [
+              4.0,
+              22.5,
+              14.4
+            ],
+            "total": 40.9
+          }
+        ],
+        "printedTotal": 96.6,
+        "startLightEnd": "n-pentane"
+      },
+      {
+        "name": "Arabian Light",
+        "endsK": [
+          448.15,
+          568.15,
+          616.4833333333333,
+          838.15,
+          1088.7055555555555
+        ],
+        "yields": [
+          22.73,
+          22.72,
+          8.32,
+          29.74,
+          14.97
+        ],
+        "residue": null,
+        "bulkSg": 0.8581,
+        "wholeSg": null,
+        "cutsK": [
+          448.15,
+          568.15,
+          616.4833333333333,
+          678.15,
+          743.15,
+          838.15
+        ],
+        "ranges": [
+          {
+            "label": "347-563 F",
+            "t0K": 448.15,
+            "t1K": 568.15,
+            "sg": 0.8131,
+            "watsonK": null
+          },
+          {
+            "label": "563-650 F",
+            "t0K": 568.15,
+            "t1K": 616.4833333333333,
+            "sg": 0.8599,
+            "watsonK": null
+          },
+          {
+            "label": "650-1049 F",
+            "t0K": 616.4833333333333,
+            "t1K": 838.15,
+            "sg": 0.9231,
+            "watsonK": null
+          },
+          {
+            "label": "650-1500 F",
+            "t0K": 616.4833333333333,
+            "t1K": 1088.7055555555555,
+            "sg": 0.9561,
+            "watsonK": null
+          },
+          {
+            "label": "761-1500 F",
+            "t0K": 678.15,
+            "t1K": 1088.7055555555555,
+            "sg": 0.9714,
+            "watsonK": null
+          },
+          {
+            "label": "878-1500 F",
+            "t0K": 743.15,
+            "t1K": 1088.7055555555555,
+            "sg": 0.9889,
+            "watsonK": null
+          },
+          {
+            "label": "1049-1500 F",
+            "t0K": 838.15,
+            "t1K": 1088.7055555555555,
+            "sg": 1.0217,
+            "watsonK": null
+          }
+        ],
+        "sumChecks": [
+          {
+            "label": "650-1500 = 650-1049 + 1049-1500",
+            "parts": [
+              29.74,
+              14.97
+            ],
+            "total": 44.71
+          }
+        ],
+        "printedTotal": 98.48,
+        "startK": 293.15
+      },
+      {
+        "name": "Kuwait Export",
+        "endsK": [
+          333.15,
+          349.81666666666666,
+          427.59444444444443,
+          544.2611111111111,
+          633.15
+        ],
+        "yields": [
+          3.8,
+          2.26,
+          11.91,
+          18.43,
+          14.89
+        ],
+        "residue": [
+          45.870000000000005,
+          0.9753680833152643
+        ],
+        "bulkSg": 0.87396258190225,
+        "wholeSg": 0.8686310620012277,
+        "cutsK": [
+          333.15,
+          349.81666666666666,
+          427.59444444444443,
+          544.2611111111111
+        ],
+        "ranges": [
+          {
+            "label": "over point-140 F",
+            "t0K": null,
+            "t1K": 333.15,
+            "sg": 0.6396925858951176,
+            "watsonK": null
+          },
+          {
+            "label": "140-170 F",
+            "t0K": 333.15,
+            "t1K": 349.81666666666666,
+            "sg": 0.6734888148500714,
+            "watsonK": null
+          },
+          {
+            "label": "170-310 F",
+            "t0K": 349.81666666666666,
+            "t1K": 427.59444444444443,
+            "sg": 0.7308884297520661,
+            "watsonK": null
+          },
+          {
+            "label": "310-520 F",
+            "t0K": 427.59444444444443,
+            "t1K": 544.2611111111111,
+            "sg": 0.7976324689966178,
+            "watsonK": null
+          },
+          {
+            "label": "520-680 F",
+            "t0K": 544.2611111111111,
+            "t1K": 633.15,
+            "sg": 0.8607055961070559,
+            "watsonK": null
+          }
+        ],
+        "sumChecks": [],
+        "printedTotal": 100.19000000000001,
+        "startLightEnd": "n-butane"
+      },
+      {
+        "name": "Fereidoon",
+        "endsK": [
+          366.4833333333333,
+          433.15,
+          544.2611111111111,
+          616.4833333333333
+        ],
+        "yields": [
+          9.9,
+          10.5,
+          17.7,
+          10.8
+        ],
+        "residue": [
+          48.8,
+          0.9751895244658856
+        ],
+        "bulkSg": 0.8749485709860815,
+        "wholeSg": 0.8691646191646191,
+        "cutsK": [
+          366.4833333333333,
+          433.15,
+          544.2611111111111
+        ],
+        "ranges": [
+          {
+            "label": "C5-200 F",
+            "t0K": null,
+            "t1K": 366.4833333333333,
+            "sg": 0.6609061186361513,
+            "watsonK": 12.72
+          },
+          {
+            "label": "200-320 F",
+            "t0K": 366.4833333333333,
+            "t1K": 433.15,
+            "sg": 0.7463080168776371,
+            "watsonK": 12.02
+          },
+          {
+            "label": "320-520 F",
+            "t0K": 433.15,
+            "t1K": 544.2611111111111,
+            "sg": 0.8048919226393628,
+            "watsonK": 11.84
+          },
+          {
+            "label": "520-650 F",
+            "t0K": 544.2611111111111,
+            "t1K": 616.4833333333333,
+            "sg": 0.8580958156458459,
+            "watsonK": 11.74
+          }
+        ],
+        "sumChecks": [],
+        "printedTotal": 104.05,
+        "startLightEnd": "n-pentane"
+      },
+      {
+        "name": "Hondo Monterey",
+        "endsK": [
+          448.15,
+          568.15,
+          616.4833333333333,
+          838.15,
+          1088.7055555555555
+        ],
+        "yields": [
+          15.12,
+          14.99,
+          6.16,
+          25.02,
+          38.68
+        ],
+        "residue": null,
+        "bulkSg": 0.9377,
+        "wholeSg": null,
+        "cutsK": [
+          448.15,
+          568.15,
+          616.4833333333333,
+          678.15,
+          743.15,
+          838.15
+        ],
+        "ranges": [
+          {
+            "label": "347-563 F",
+            "t0K": 448.15,
+            "t1K": 568.15,
+            "sg": 0.8494,
+            "watsonK": null
+          },
+          {
+            "label": "563-650 F",
+            "t0K": 568.15,
+            "t1K": 616.4833333333333,
+            "sg": 0.8911,
+            "watsonK": null
+          },
+          {
+            "label": "650-1049 F",
+            "t0K": 616.4833333333333,
+            "t1K": 838.15,
+            "sg": 0.9453,
+            "watsonK": null
+          },
+          {
+            "label": "650-1500 F",
+            "t0K": 616.4833333333333,
+            "t1K": 1088.7055555555555,
+            "sg": 1.0082,
+            "watsonK": null
+          },
+          {
+            "label": "761-1500 F",
+            "t0K": 678.15,
+            "t1K": 1088.7055555555555,
+            "sg": 1.0198,
+            "watsonK": null
+          },
+          {
+            "label": "878-1500 F",
+            "t0K": 743.15,
+            "t1K": 1088.7055555555555,
+            "sg": 1.0317,
+            "watsonK": null
+          },
+          {
+            "label": "1049-1500 F",
+            "t0K": 838.15,
+            "t1K": 1088.7055555555555,
+            "sg": 1.0489,
+            "watsonK": null
+          }
+        ],
+        "sumChecks": [
+          {
+            "label": "650-1500 = 650-1049 + 1049-1500",
+            "parts": [
+              25.02,
+              38.68
+            ],
+            "total": 63.7
+          }
+        ],
+        "printedTotal": 100.59,
+        "startK": 293.15
+      },
+      {
+        "name": "Boscan",
+        "endsK": [
+          366.4833333333333,
+          422.0388888888889,
+          449.8166666666666,
+          477.59444444444443,
+          533.15,
+          560.9277777777777,
+          616.4833333333333
+        ],
+        "yields": [
+          0.55,
+          1.32,
+          0.88,
+          1.28,
+          3.96,
+          2.66,
+          6.46
+        ],
+        "residue": [
+          82.9,
+          1.028343023255814
+        ],
+        "bulkSg": 0.9992937853107345,
+        "wholeSg": null,
+        "cutsK": [
+          366.4833333333333,
+          422.0388888888889,
+          449.8166666666666,
+          477.59444444444443,
+          533.15,
+          560.9277777777777
+        ],
+        "ranges": [
+          {
+            "label": "400-500 F",
+            "t0K": 477.59444444444443,
+            "t1K": 533.15,
+            "sg": 0.8549848942598187,
+            "watsonK": null
+          },
+          {
+            "label": "500-550 F",
+            "t0K": 533.15,
+            "t1K": 560.9277777777777,
+            "sg": 0.8837122158381214,
+            "watsonK": null
+          },
+          {
+            "label": "550-650 F",
+            "t0K": 560.9277777777777,
+            "t1K": 616.4833333333333,
+            "sg": 0.9010443199184921,
+            "watsonK": null
+          }
+        ],
+        "sumChecks": [],
+        "printedTotal": 100.01,
+        "startK": 300.92777777777775
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "sum_dev(Brent Blend, 350+ = 350-375 + 375-550 + 550+, vol)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.2
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3: the table's own sum, within its printed rounding (D154 Q-E4 (a))"
+    },
+    {
+      "path": "sum_dev(Brent Blend, 350+ = 350-375 + 375-550 + 550+, wt)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.2
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3: the table's own sum, within its printed rounding (D154 Q-E4 (a))"
+    },
+    {
+      "path": "fraction_sum_dev(Brent Blend)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "normalisation (round-off only)"
+    },
+    {
+      "path": "bulk_sg_dev(Brent Blend)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D150 Q-A9: one Watson K solved to the bulk SG of what the curve covers"
+    },
+    {
+      "path": "sum_dev(Arabian Light, 650-1500 = 650-1049 + 1049-1500)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.015
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3: the table's own sum, within its printed rounding (D154 Q-E4 (a))"
+    },
+    {
+      "path": "fraction_sum_dev(Arabian Light)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "normalisation (round-off only)"
+    },
+    {
+      "path": "bulk_sg_dev(Arabian Light)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D150 Q-A9: one Watson K solved to the bulk SG of what the curve covers"
+    },
+    {
+      "path": "kw_equal_tb_minus_curve_k(Arabian Light, 650-1500 F)",
+      "expected": 20.0,
+      "tol": {
+        "abs": 34.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D154 Q-E1 (a): the residue Tb rule (cuts' Watson K at the range's printed SG) against the range's volume-average Tb on the measured curve, out of sample; the warning's -14 to +54 K band; report-only"
+    },
+    {
+      "path": "kw_equal_tb_minus_curve_k(Arabian Light, 761-1500 F)",
+      "expected": 20.0,
+      "tol": {
+        "abs": 34.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D154 Q-E1 (a): the residue Tb rule (cuts' Watson K at the range's printed SG) against the range's volume-average Tb on the measured curve, out of sample; the warning's -14 to +54 K band; report-only"
+    },
+    {
+      "path": "kw_equal_tb_minus_curve_k(Arabian Light, 878-1500 F)",
+      "expected": 20.0,
+      "tol": {
+        "abs": 34.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D154 Q-E1 (a): the residue Tb rule (cuts' Watson K at the range's printed SG) against the range's volume-average Tb on the measured curve, out of sample; the warning's -14 to +54 K band; report-only"
+    },
+    {
+      "path": "kw_equal_tb_minus_curve_k(Arabian Light, 1049-1500 F)",
+      "expected": 20.0,
+      "tol": {
+        "abs": 34.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D154 Q-E1 (a): the residue Tb rule (cuts' Watson K at the range's printed SG) against the range's volume-average Tb on the measured curve, out of sample; the warning's -14 to +54 K band; report-only"
+    },
+    {
+      "path": "fraction_sum_dev(Kuwait Export)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "normalisation (round-off only)"
+    },
+    {
+      "path": "bulk_sg_dev(Kuwait Export)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D150 Q-A9: one Watson K solved to the bulk SG of what the curve covers"
+    },
+    {
+      "path": "fraction_sum_dev(Fereidoon)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "normalisation (round-off only)"
+    },
+    {
+      "path": "bulk_sg_dev(Fereidoon)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D150 Q-A9: one Watson K solved to the bulk SG of what the curve covers"
+    },
+    {
+      "path": "sum_dev(Hondo Monterey, 650-1500 = 650-1049 + 1049-1500)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.015
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3: the table's own sum, within its printed rounding (D154 Q-E4 (a))"
+    },
+    {
+      "path": "fraction_sum_dev(Hondo Monterey)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "normalisation (round-off only)"
+    },
+    {
+      "path": "bulk_sg_dev(Hondo Monterey)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D150 Q-A9: one Watson K solved to the bulk SG of what the curve covers"
+    },
+    {
+      "path": "kw_equal_tb_minus_curve_k(Hondo Monterey, 650-1500 F)",
+      "expected": 20.0,
+      "tol": {
+        "abs": 34.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D154 Q-E1 (a): the residue Tb rule (cuts' Watson K at the range's printed SG) against the range's volume-average Tb on the measured curve, out of sample; the warning's -14 to +54 K band; report-only"
+    },
+    {
+      "path": "kw_equal_tb_minus_curve_k(Hondo Monterey, 761-1500 F)",
+      "expected": 20.0,
+      "tol": {
+        "abs": 34.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D154 Q-E1 (a): the residue Tb rule (cuts' Watson K at the range's printed SG) against the range's volume-average Tb on the measured curve, out of sample; the warning's -14 to +54 K band; report-only"
+    },
+    {
+      "path": "kw_equal_tb_minus_curve_k(Hondo Monterey, 878-1500 F)",
+      "expected": 20.0,
+      "tol": {
+        "abs": 34.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D154 Q-E1 (a): the residue Tb rule (cuts' Watson K at the range's printed SG) against the range's volume-average Tb on the measured curve, out of sample; the warning's -14 to +54 K band; report-only"
+    },
+    {
+      "path": "kw_equal_tb_minus_curve_k(Hondo Monterey, 1049-1500 F)",
+      "expected": 20.0,
+      "tol": {
+        "abs": 34.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D154 Q-E1 (a): the residue Tb rule (cuts' Watson K at the range's printed SG) against the range's volume-average Tb on the measured curve, out of sample; the warning's -14 to +54 K band; report-only"
+    },
+    {
+      "path": "fraction_sum_dev(Boscan)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "normalisation (round-off only)"
+    },
+    {
+      "path": "bulk_sg_dev(Boscan)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Riazi (2005) ASTM MNL50 pp. 157-159 Table 4.3",
+      "tolReason": "D150 Q-A9: one Watson K solved to the bulk SG of what the curve covers"
+    }
+  ]
+}

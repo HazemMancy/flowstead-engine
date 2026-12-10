@@ -825,6 +825,13 @@ the leave-one-out deviations of the ends option (worst 58.5 K low, 45.1 K high: 
 by default, Q-C11), Table 3.14 fits on 10/30/50, 30/50/70 and 30-70 % (not blind, Q-C12), and Daubert 1994 against
 Riazi-Daubert 1986 on Tables 3.6 and 3.8 (Q-A3).
 
+**V064. Cutting identities** (M5A-2, built, D154). Tier identity, blocking. Synthetic TBP curves (crude, kerosene,
+residue; volume, mass and mole bases; light ends in and beside the curve), cut into 2, 5, 10, 25 and 50 pseudo-
+components: fractions sum to 1 on every basis (1e-12); the cuts and light ends reproduce the bulk SG (Q-A9, 1e-12);
+equal TBP widths (1e-8 K); every cut Tb inside its range (Q-A8); N cuts asked, N given; the first cut starts at the
+light ends' share (3.6); VABP the same for every N (the cut Tb are volume averages). MeABP's change with N is an
+output without a check.
+
 **V065. Pedersen plus-fraction split** (M5A-3, built, D152). Tier: consistency, blocking. The Table 5.4 condensate
 split from C20+ to C80 with SRK (`characterisation.fluid`) against [PCS24] Table 5.8 (pp. 139-140): mol %, M,
 density, Tc, Pc, omega, C7 to C80. Tolerance one unit of the last printed digit (D152 Q-B2: the book's own table is
@@ -840,6 +847,30 @@ the group in which its cumulative weight starts (Q-B3).
 5.12 (p. 145). Identities (`characterisation.blend_identities`): the weave equals the two characterised fluids
 scaled; a fluid mixed with itself equals the fluid; the SCN moles of a mix are conserved; mixed and weaved blends
 have the same molar mass. Table 5.12 is a weave; the book prints no mixed example (Eqs. 5.41-5.43).
+
+**V069. Published crude assays** (M5A-2, built, D154). [R05] Table 4.3 (pp. 157-159), transcribed to
+`validation/literature/riazi-2005/riazi-2005-table-4.3-crude-assays.csv`. Six of seven crudes; Pennington is
+excluded: its printed yields sum to 100.0 % with no yield for 300-340 F, so no rising curve passes through them.
+Each crude's TBP is rebuilt from the cumulative volume yields of its non-overlapping ranges, started at the
+printed first temperature (Arabian Light, Hondo 68 F; Boscan 82 F) or at the heaviest light end (Brent, Kuwait,
+Fereidoon; D154 Q-E2 (a)), and cut at the table's own boundaries. Open crudes end in a residue lump at its printed
+SG (D154 Q-E1 (a)); Kuwait's residue is 680 F+ (gas oil plus the VEFV 1000 F+ residuum, SG by volume): the VEFV cut
+point is an EFV temperature and never enters the TBP curve. Arabian Light and Hondo close at 1500 F.
+- Blocking: fractions sum to 1 and the bulk SG is reproduced (1e-12); the table's own overlapping sums (Brent
+  350 C+, by volume and by mass; Arabian Light and Hondo 650-1500 F) within the printed rounding.
+- Report-only, with a check: the residue Tb rule (the cuts' Watson K at a range's printed SG) against the range's
+  volume-average Tb on the measured curve, for the ranges closed at 1500 F: Arabian Light +19.0 to +45.2 K, Hondo
+  -3.3 to +12.7 K, inside the warning's -14 to +54 K band.
+- Report-only, outputs without a check (hash-carried): each range's one-Kw SG against the printed SG (Brent
+  -1.9 to +2.6 %, Arabian Light -1.5 to +0.2 %, Hondo -0.7 to +0.4 %, Boscan -1.2 to -0.4 %; the first cut of a
+  curve started at a light end is worst: Kuwait +6.1 %, Fereidoon +6.3 %); the one Kw against Fereidoon's printed
+  Kw per range (-0.66 to +0.32: Kw falls from 12.72 to 11.74 across the cuts, one Kw cannot follow it); the closure
+  of the printed yields (Brent -3.4 % without its light ends, which are printed by mass only; Fereidoon +4.05 %,
+  a data inconsistency); the curve's bulk SG against the whole crude's (+0.6 to +1.1 %: the light ends are in the
+  whole crude, and no light-end composition is printed); the residue Tb (894 to 910 K); the one Kw solved for the
+  cuts (11.40 to 12.06) and the bulk Kw by MeABP (11.09 to 11.60: MeABP lies below the volume-average Tb of a
+  wide-boiling crude).
+- No assay prints both light ends and an IBP temperature, so the Q-E2 start rule has no published comparison here.
 
 **Stored test fluid (D69).** Pedersen et al. (2024) Table 5.4, North Sea gas condensate:
 `validation/fluids/pedersen-2024-table-5.4.csv` (mol %; M and density at 15 C for C7 to C20+; sum 100.000, tested).

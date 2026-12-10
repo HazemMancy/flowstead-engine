@@ -8,6 +8,7 @@
 //! can compare it with the committed file.
 
 pub mod assay;
+pub mod assay_cut;
 pub mod case;
 pub mod characterisation;
 pub mod conductivity;

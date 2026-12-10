@@ -7,6 +7,7 @@
 
 pub mod bulk;
 pub mod curve;
+pub mod cut;
 pub mod interconvert;
 
 use crate::Grade;
@@ -151,6 +152,10 @@ pub enum AssayError {
     EndFit {
         reason: &'static str,
     },
+    /// Cutting or cut characterisation failed (M5A-2), with the reason.
+    Cutting {
+        reason: String,
+    },
 }
 
 impl fmt::Display for AssayError {
@@ -177,6 +182,7 @@ impl fmt::Display for AssayError {
             } => write!(f, "{method}: {what} = {value:.1} is outside {min} to {max}"),
             Self::Refused { what, reason } => write!(f, "{what} refused: {reason}"),
             Self::EndFit { reason } => write!(f, "end extrapolation (Riazi Eq. 3.35): {reason}"),
+            Self::Cutting { reason } => write!(f, "cutting: {reason}"),
         }
     }
 }

@@ -176,7 +176,7 @@ impl std::error::Error for HypotheticalError {}
 const RD87: &str = "riazi-daubert-1987";
 /// Molar mass (and a boiling point found from it) with the Riazi-Daubert method: the API form of the correlation,
 /// as reprinted in Riazi (2005), Eq. 2.51, p. 55; not the constants of the 1987 paper (D53, D54).
-const RD_MW_API: &str = "riazi-daubert-api-form-riazi-2005-eq-2.51";
+pub const RD_MW_API: &str = "riazi-daubert-api-form-riazi-2005-eq-2.51";
 const RD80: &str = "riazi-daubert-1980";
 const KL76: &str = "kesler-lee-1976";
 const LK75: &str = "lee-kesler-1975";
@@ -205,6 +205,12 @@ fn rd87_pc(tb: f64, sg: f64) -> f64 {
 }
 fn rd87_mw(tb: f64, sg: f64) -> f64 {
     rd87(RD87_MW, tb, sg)
+}
+
+/// Molar mass, kg/kmol, from Tb (K) and SG by the Riazi-Daubert API form ([R05] Eq. 2.51, p. 55; stated for M 70 to
+/// 700, Tb 300 to 850 K): the assay-cut MW of D150 Q-A10. Method id [`RD_MW_API`].
+pub fn riazi_daubert_api_mw(tb: f64, sg: f64) -> f64 {
+    rd87_mw(tb, sg)
 }
 
 /// Vc in m3/kmol: vc [ft3/lb-mol] = 7.0434e-7 Tb^2.3829 SG^-1.683 (Tb in degR) (Riazi and Daubert 1980; Whitson

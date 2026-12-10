@@ -5786,3 +5786,136 @@ acceptable", 2026-12-08):
   two-part mixture by hand.
 
 **Open.** None.
+
+## D154. M5A-2: cutting, cut properties, light ends, the residue lump and the `assay` API; Q-E1 to Q-E9 ruled (task M5A-2; 2026-12-09; built by [Opus]; rulings by the M5 coordinator under the owner's delegation of 2026-12-08)
+
+**Built.** `fs_components::assay::cut` (docs/M5A-DESIGN.md 3.4-3.7) and the `assay` API method (`AssayResult`,
+`Compound.carbon_number` from M5A-3's shared types, D152 Q-B7, Q-B9).
+- Cutting: by count (equal TBP widths) or by cut temperatures, on the volume, mass or mole basis of the curve.
+  Cut integrals by Gauss-Legendre quadrature on each piece of the monotone cubic (exact for its polynomial parts;
+  design 3.3's 0.1 % grid would only add a grid error). Light ends in the curve start the first cut at their share
+  (3.6, a fixed point); a curve whose first point is above 0 % but at or below that share is accepted, below it
+  refused (D151 Q-C11).
+- Cut properties: Tb the volume average over the cut (Q-A8); one Watson K solved so that cuts, residue and light
+  ends reproduce the bulk SG by volume (Q-A9), found by a scan of Kw in [5, 25] in steps of 0.01 that collects every
+  sign change, then Brent: no root or several roots are refused (the mole basis can have two, e.g. 12.80 and 12.90);
+  MW by [R05] Eq. 2.51 (Q-A10: a given bulk MW is compared and warned, never matched); critical constants and omega
+  by the D48 defaults (Q-A11). Light-end SG from [R05] Table 2.1 (pp. 38-40, `data/petroleum/riazi-2005-table-2.1-
+  light-ends-sg.csv`, hand-transcribed with a transcription test, as M5A-1's tables).
+- k_ij and enthalpy basis: M5A-3's pseudo-component rules (Q-A17, Q-A18); only the Tb-equivalent carbon number is
+  new here (Q-E6, Q-E8).
+
+**Rulings (the coordinator's, 2026-12-09, under the owner's delegation of 2026-12-08, "Do the best ... No issues,
+no errors acceptable").**
+- Q-E1 (a): an open-ended curve (last point below 100 %, not extrapolated) ends in a residue lump, no
+  extrapolation. Fraction 100 minus the last point on the curve's basis; SG given (`residueSpecificGravity` or
+  `residueApiGravity`, required: with one Kw, two unknowns and one equation otherwise); the cuts' Kw solved with the
+  residue in the bulk-SG balance. Tb from a given residue MW (Eq. 2.51 inverted, `tb_from_api_mw`), else Kw-equal:
+  Tb = (Kw SG)^3 / 1.8, graded estimated, with the warning "residue Tb uncertain by about -14 to +54 K; supply
+  residue MW" (the band: Riazi Table 4.3, Arabian Light and Hondo ranges closed at 1500 F, Kw-equal Tb minus the
+  measured curve's volume-average Tb). Refused unless the last point's T < Tb_res <= 1500 K. A bulk MW stays
+  compare-only. Name `RES[assay]<Tb in C>*`. Rejected: (b) residue MW required: every Table 4.3 residue would be
+  refused (none prints an MW); (c) bulk-MW mole balance: it amplifies the bulk-MW error by 1 / x_res, 4.7 to 22
+  times on Arabian Light (650 to 1049 F+; a 2 % bulk-MW error gives 9 to 44 % in the residue MW), and would match the
+  bulk MW against Q-A10; (d) Riazi 4.5.4.6 Methods A, B (Eq. 4.56 from bulk properties): a fit of the family V063
+  rejected out of sample, with no test data.
+- Q-E2 (a): opt-in `startAtLightEnds` (TBP curves, light ends beside the curve): the curve's 0 % is the database
+  normal boiling point of the heaviest light end given, graded estimated, warned. Refused when the light ends are in
+  the curve, when the curve already has its 0 % point, or when that Tb is not below the first point. Wherever a
+  published assay prints both light ends and an IBP, report the comparison: Table 4.3 has none (no crude prints an
+  IBP temperature); none found elsewhere in hand.
+- Q-E3: decided by independent evidence (method selection, disclosed): D48 against Twu 1984 on the heaviest
+  compounds with IUPAC critical constants and [R05] Table 2.1 Tb, SG (n-C16 to n-C22, Ambrose and Tsonopoulos 1995
+  Table 1 p. 532; naphthalene, 1-methylnaphthalene, diphenylmethane, Tsonopoulos and Ambrose 1995 Table 1 p. 548);
+  pinned in `crates/components/tests/assay_residue_method.rs`:
+  | set | method | Tc AAD / max K | Pc AAD / max % | omega AAD / max |
+  |---|---|---|---|---|
+  | all 10 | D48 (Kesler-Lee) | 9.28 / 14.34 | 7.04 / 13.14 | 0.0377 / 0.0572 |
+  | all 10 | Twu 1984 | 5.18 / 17.58 | 4.96 / 16.56 | 0.0240 / 0.0383 |
+  | n-C16-C22 | D48 | 8.48 / 10.97 | 6.56 / 10.21 | 0.0422 / 0.0572 |
+  | n-C16-C22 | Twu | 1.74 / 3.30 | 3.19 / 5.16 | 0.0188 / 0.0291 |
+  | 3 aromatics | D48 | 11.12 / 14.34 | 8.17 / 13.14 | 0.0270 / 0.0339 |
+  | 3 aromatics | Twu | 13.21 / 17.58 | 9.10 / 16.56 | 0.0360 / 0.0383 |
+  Twu's n-alkane win is not independent (its n-paraffin reference was fitted to n-alkane critical data); on the
+  aromatics D48 is slightly better; the set reaches Tb 642 K only (residues 800-1000 K have no measured critical
+  constants). Neither clearly better: (a), D48 for the residue as for the cuts, with a warning above each
+  correlation's stated range ([R05] Table 2.16, p. 83, in M: Kesler-Lee Tc, Pc 70-700; Riazi-Daubert Tc, Pc 70-300,
+  Vc 70-350; Twu 70-700; Lee-Kesler omega 70-300) and Eq. 2.51's (M 70-700, Tb 300-850 K), on both sides.
+- Q-E4 (a): V069 per crude, cumulative volume yields at the range boundaries, cut at the table's boundaries;
+  identities and the table's own sums blocking, comparisons report-only (VALIDATION.md V069).
+- Data notes (ruled with Q-E4): Table 4.3 has 7 crudes (Brent, Pennington, Arabian Light, Kuwait Export,
+  Fereidoon, Hondo Monterey, Boscan; the design said 6). Kuwait's residuum is printed "Range (VEFV) 1000+ F", a
+  vacuum EFV cut point: **excluded** from the TBP curve (not converted: no EFV-to-TBP method for a residue cut point
+  is in hand); Kuwait's residue lump is 680 F+ (gas oil 680-1000 F plus the residuum, SG by volume). Pennington is
+  excluded: its printed yields sum to 100.0 % with no yield for 300-340 F. Brent's light ends are printed by mass
+  only and its non-overlapping ranges sum to 96.6 vol %; Fereidoon's printed yields sum to 104.05 vol % (reported).
+- Q-E5 (a), amended by Q-E9 (below): PNA by [R05] Eqs. 3.77-3.78 (SG, m; I by Eq. 2.115, n by Eq. 2.114, m by
+  Eq. 3.50), the route of Example 3.16. Recorded: Example 3.16 (p. 126) says M = 84.3 "from Eq. (2.51)"; 84.3 is
+  Eq. 2.50 (84.29), Eq. 2.51 gives 76.6, a slip in the example. [R05] p. 125's Eqs. 3.81-3.82 (M > 200) take m and
+  CH, not SG. The jump the ruled switch at M = 300 would make (Tb from Eq. 2.51 at M 300; xP, xA): SG 0.82 -0.09,
+  +0.15; 0.85 +0.33, -0.30; 0.88 +0.58, -0.55; 0.90 +0.66, -0.62; 0.93 +0.75, -0.73; xN -0.07, -0.02, -0.03,
+  -0.03, -0.02 (the heavy side clipped from SG 0.88). Superseded by Q-E9: no switch is built.
+- Q-E6 (a), with Q-E8: the Tb-equivalent n-paraffin carbon number by [R05] Eq. 2.49 (p. 55; Table 2.6 n-alkane
+  constants, C5-C40), N = (M_P - 2.016) / 14.027, not rounded, method `tb-equivalent-carbon-number-extrapolated`
+  (Q-A18). Eq. 2.49 diverges at 1070 K (N 40.5 at 800 K, 62.5 at 900 K, 113 at 1000 K, 460 at 1069 K).
+  Q-E8 (a): Eq. 2.49 only inside Table 2.6's range; above n-C40's Tb (Eq. 2.42, 796.8 K)
+  the carbon number is 40, method `tb-equivalent-carbon-number-capped-c40`, grade estimated, warning
+  `carbon-number-capped-c40`. Reason: M5A-3's k_ij of a pseudo-component with CO2, N2, H2S is 1 - m(Vc ratio,
+  Delta omega) (Nishiumi 1988, `kij.rs`); the carbon number only marks the compound an alkane pseudo-component and
+  labels the source, so the cap changes the label, never the value, and the k_ij never silently becomes 0. Tests:
+  `carbon_number_capped_at_c40`; `crates/thermo/tests/assay_kij_c40.rs`: cuts above n-C40 get, with CO2, N2 and
+  H2S, exactly 1 - m(Vc ratio, Delta omega) (Nishiumi 1988 alkane group, labelled extrapolated C40), no pair
+  not covered, and the same k_ij when relabelled C62. The compound's carbon number is rounded by the shared
+  `fluid::pseudo_conventions` (D152; Q-E6's "not rounded" stays true of `Cut.carbon_number`).
+- Q-E7 (not (a)): SG and MW curves are designed inputs (3.5, Q-A9) and measured data: per cut, the average over the
+  cut, interpolated between the given points, never extrapolated; cuts outside the curve's range fall back to the
+  Kw route with a warning. Sub-choices, the coordinator's, all (a):
+  - Q-E10: the `gravity` and `molecularWeights` percents are on the TBP curve's own basis; values linear between
+    the given points (`sg_curve`, `mw_curve` in `CutRequest`; at least two points, percents rising inside 0-100).
+  - Q-E11: averages consistent in mass and moles: volume basis SG = int s / dx, M = int s / int s/m; mass basis
+    SG = dx / int 1/s, M = dx / int 1/m; mole basis M = int m / dx, SG = int m / int m/s (a property without a
+    covering curve is the cut's own constant and cancels). Methods `sg-curve-cut-average-d154-q-e7`,
+    `mw-curve-cut-average-d154-q-e7` (MW grade single-source). Test `cut_averages_conserve_mass_volume_and_moles`:
+    on each basis the cuts' volume, mass and moles equal the curve's analytic integrals to 1e-12.
+  - Q-E12: the Watson K is solved over the cuts the SG curve does not cover, with the covered cuts fixed, so the bulk
+    SG is still reproduced. Guard: a Kw outside the span of [R05] Table 2.1's hydrocarbons from C5 (naphthalene
+    9.34 to n-docosane 13.15, pp. 38-40) is refused as unphysical, naming the cause ("the bulk SG is inconsistent
+    with the SG curve"); an uncovered cut whose Kw SG lies outside Eq. 2.51's API 14.4-93 (p. 55) is warned
+    (`kw-cut-sg-outside-range`). When the curve covers every cut no Kw is solved (`watson_k` None), the bulk SG is
+    compared only (warning `bulk-sg-compared`) and not required; the API reports the cuts' own Kw averaged by volume
+    (`CutResult::reported_watson_k`); a Kw-equal residue then has no Kw and is refused unless its MW is given.
+    Tests `full_coverage_compares_bulk_sg`, `inconsistent_bulk_sg_is_refused`, `residue_without_kw_needs_its_mw`.
+  - Q-E13: a cut not covered entirely by a curve takes the Kw route (SG) or Eq. 2.51 (MW), warned
+    (`sg-curve-not-covering`, `mw-curve-not-covering`). Test `partial_coverage_solves_kw_over_the_rest`.
+- Q-E9 (a), reopening and amending Q-E5: PNA only for M <= 200 (`PNA_M_MAX`), by Eqs. 3.77-3.78 as Q-E5; above, no
+  PNA (method `none-above-m-200-d154-q-e9`, warning `pna-not-reported` naming Table III). Measured accuracy on
+  Riazi and Daubert (1980) Table II (p. 291, 42 fractions, M 102-227; mole fractions): AAD xP 0.076, xN 0.131, xA
+  0.094 on all 42; on the 40 the engine covers (M by Eq. 2.51 <= 200) 0.075, 0.130, 0.086, max 0.28, 0.43, 0.28
+  (pinned, `assay_pna_rd80.rs`; data `validation/literature/riazi-daubert-1980/`). Table III (p. 292, 12 heavy
+  fractions with Tb, M 233-523): Eqs. 3.81-3.82 give xP AAD 0.34 against the 0.06 [R05] claims (p. 125); as printed
+  they put xP above 1 for every aromatic-rich fraction, as if the m coefficient (0.074855) were about ten times too
+  large: a suspected misprint, unproven, no correction made. Eqs. 3.77-3.78 failed [R05]'s "safe up to 300" on
+  Table III's seven fractions with M <= 300 (xA AAD 0.43). Open item: Riazi and Daubert 1986 (the PNA original,
+  design item 6) would settle it; the coordinator asks the owner.
+- Round 3, accepted: item 9, the cut integrals by 5-point Gauss-Legendre (exact to degree 9) on 8 sub-intervals of
+  each piece between the curve's knots, tested against analytic integrals (T^3 exact, cube root within 1e-14,
+  `integrals_match_analytic_ones`); item 10, light ends covering a curve head with no 0 % point (measured data,
+  refused if they do not reach the first point); item 11, Table 2.1 by hand, with a second independent pass from
+  freshly rendered page images (pp. 38, 40): all ten SG agree.
+
+**Bulk Watson K (coordinator, 2026-12-10).** The bulk Kw in `AssayResult` has one definition on both routes:
+Kw = (1.8 MeABP)^(1/3) / SG ([R05] Eq. 2.13, p. 35; MeABP by Eq. 3.5, p. 101), over the cuts, with their SG
+(`assay::bulk::bulk_watson_k`, M5A-3's shared function, method `riazi-2005-eq-2.13-meabp-eq-3.5`; V069's bulk Kw
+bit-identical to this task's own version before the switch). The Kw solved for the cuts (Q-A9) stays internal as
+`CutResult::cut_watson_k`. On V069 the two differ by 0.33 to 0.50. Found while doing it: the cuts' CABP was
+computed on degrees Rankine; corrected to Eq. 3.4 (p. 101, the cube root of degrees Fahrenheit, checked on the page
+image).
+
+**Rebase.** Onto main ed8947c (PR #87, M5A-3's shared types, D152 Q-B7, Q-B9; PR #89, M5A-3): the pseudo-component
+conventions by `fluid::pseudo_conventions`; the bulk Kw by `assay::bulk`. Sources (generator): the riazi-2005 entry
+extended with this task's pages; riazi-daubert-1980 and tsonopoulos-ambrose-1995 added. Merged after M5A-3 by the
+coordinator's ruling (b): before it, assay cuts would have had the not-covered 0 with CO2, N2, H2S on main.
+
+**Cases.** V064 (identities, blocking) and V069 (Table 4.3; identities and sums blocking, comparisons
+report-only), VALIDATION.md. `validation/tools/make_cases_m5a2.py` writes both; V069 reads the transcription
+`validation/literature/riazi-2005/riazi-2005-table-4.3-crude-assays.csv`.

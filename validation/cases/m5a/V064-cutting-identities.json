@@ -1,0 +1,439 @@
+{
+  "id": "V064",
+  "part": "cutting identities",
+  "title": "Cutting the working TBP curve: fractions sum to 1 on every basis, bulk SG reproduced, equal TBP widths, Tb inside each cut, light ends at the foot, VABP independent of N (synthetic curves; volume, mass, mole bases; light ends in and beside the curve)",
+  "milestone": 5,
+  "target": "assay.cutting_identity",
+  "input": {
+    "curves": [
+      {
+        "name": "crude-vol",
+        "pointsK": [
+          [
+            0,
+            300.0
+          ],
+          [
+            10,
+            360.0
+          ],
+          [
+            30,
+            450.0
+          ],
+          [
+            50,
+            540.0
+          ],
+          [
+            70,
+            640.0
+          ],
+          [
+            90,
+            760.0
+          ],
+          [
+            100,
+            850.0
+          ]
+        ],
+        "basis": "volume",
+        "bulkSg": 0.85
+      },
+      {
+        "name": "kerosene-vol",
+        "pointsK": [
+          [
+            0,
+            420.0
+          ],
+          [
+            10,
+            440.0
+          ],
+          [
+            30,
+            465.0
+          ],
+          [
+            50,
+            485.0
+          ],
+          [
+            70,
+            505.0
+          ],
+          [
+            90,
+            530.0
+          ],
+          [
+            100,
+            545.0
+          ]
+        ],
+        "basis": "volume",
+        "bulkSg": 0.8
+      },
+      {
+        "name": "residue-vol",
+        "pointsK": [
+          [
+            0,
+            620.0
+          ],
+          [
+            5,
+            650.0
+          ],
+          [
+            20,
+            700.0
+          ],
+          [
+            50,
+            780.0
+          ],
+          [
+            80,
+            860.0
+          ],
+          [
+            95,
+            930.0
+          ],
+          [
+            100,
+            980.0
+          ]
+        ],
+        "basis": "volume",
+        "bulkSg": 0.97
+      },
+      {
+        "name": "crude-mass",
+        "pointsK": [
+          [
+            0,
+            300.0
+          ],
+          [
+            10,
+            360.0
+          ],
+          [
+            30,
+            450.0
+          ],
+          [
+            50,
+            540.0
+          ],
+          [
+            70,
+            640.0
+          ],
+          [
+            90,
+            760.0
+          ],
+          [
+            100,
+            850.0
+          ]
+        ],
+        "basis": "mass",
+        "bulkSg": 0.85
+      },
+      {
+        "name": "crude-mole",
+        "pointsK": [
+          [
+            0,
+            300.0
+          ],
+          [
+            10,
+            360.0
+          ],
+          [
+            30,
+            450.0
+          ],
+          [
+            50,
+            540.0
+          ],
+          [
+            70,
+            640.0
+          ],
+          [
+            90,
+            760.0
+          ],
+          [
+            100,
+            850.0
+          ]
+        ],
+        "basis": "mole",
+        "bulkSg": 0.85
+      },
+      {
+        "name": "crude-le-in-curve-mass",
+        "pointsK": [
+          [
+            0,
+            300.0
+          ],
+          [
+            10,
+            360.0
+          ],
+          [
+            30,
+            450.0
+          ],
+          [
+            50,
+            540.0
+          ],
+          [
+            70,
+            640.0
+          ],
+          [
+            90,
+            760.0
+          ],
+          [
+            100,
+            850.0
+          ]
+        ],
+        "basis": "volume",
+        "bulkSg": 0.85,
+        "lightEnds": {
+          "items": [
+            [
+              "propane",
+              0.01
+            ],
+            [
+              "isobutane",
+              0.01
+            ],
+            [
+              "n-butane",
+              0.02
+            ],
+            [
+              "n-pentane",
+              0.03
+            ]
+          ],
+          "basis": "mass",
+          "inCurve": true
+        }
+      },
+      {
+        "name": "crude-le-in-curve-mole",
+        "pointsK": [
+          [
+            0,
+            300.0
+          ],
+          [
+            10,
+            360.0
+          ],
+          [
+            30,
+            450.0
+          ],
+          [
+            50,
+            540.0
+          ],
+          [
+            70,
+            640.0
+          ],
+          [
+            90,
+            760.0
+          ],
+          [
+            100,
+            850.0
+          ]
+        ],
+        "basis": "mass",
+        "bulkSg": 0.85,
+        "lightEnds": {
+          "items": [
+            [
+              "methane",
+              0.02
+            ],
+            [
+              "ethane",
+              0.03
+            ],
+            [
+              "CO2",
+              0.01
+            ],
+            [
+              "H2S",
+              0.005
+            ],
+            [
+              "N2",
+              0.005
+            ]
+          ],
+          "basis": "mole",
+          "inCurve": true
+        }
+      },
+      {
+        "name": "crude-le-beside-mole",
+        "pointsK": [
+          [
+            0,
+            300.0
+          ],
+          [
+            10,
+            360.0
+          ],
+          [
+            30,
+            450.0
+          ],
+          [
+            50,
+            540.0
+          ],
+          [
+            70,
+            640.0
+          ],
+          [
+            90,
+            760.0
+          ],
+          [
+            100,
+            850.0
+          ]
+        ],
+        "basis": "volume",
+        "bulkSg": 0.85,
+        "lightEnds": {
+          "items": [
+            [
+              "methane",
+              0.1
+            ],
+            [
+              "propane",
+              0.05
+            ]
+          ],
+          "basis": "mole",
+          "inCurve": false
+        }
+      }
+    ],
+    "counts": [
+      2,
+      5,
+      10,
+      25,
+      50
+    ]
+  },
+  "checks": [
+    {
+      "path": "max_fraction_sum_dev",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "M5A-DESIGN 3.4-3.7 (D150 Q-A8, Q-A9; D154); synthetic curves",
+      "tolReason": "normalisation (round-off only)"
+    },
+    {
+      "path": "max_bulk_sg_dev",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "M5A-DESIGN 3.4-3.7 (D150 Q-A8, Q-A9; D154); synthetic curves",
+      "tolReason": "D150 Q-A9: one Watson K solved to bulk SG (Brent, 1e-15 rel)"
+    },
+    {
+      "path": "max_width_dev_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "M5A-DESIGN 3.4-3.7 (D150 Q-A8, Q-A9; D154); synthetic curves",
+      "tolReason": "equal TBP temperature widths (3.4); percents by Brent 1e-12"
+    },
+    {
+      "path": "tb_outside_cut",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "M5A-DESIGN 3.4-3.7 (D150 Q-A8, Q-A9; D154); synthetic curves",
+      "tolReason": "a volume average lies inside the range (Q-A8)"
+    },
+    {
+      "path": "max_cut_count_dev",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "M5A-DESIGN 3.4-3.7 (D150 Q-A8, Q-A9; D154); synthetic curves",
+      "tolReason": "N cuts asked, N given"
+    },
+    {
+      "path": "max_light_end_foot_dev",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-11
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "M5A-DESIGN 3.4-3.7 (D150 Q-A8, Q-A9; D154); synthetic curves",
+      "tolReason": "3.6: the first cut starts at the light ends' share (fixed point 1e-13)"
+    },
+    {
+      "path": "max_vabp_spread_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "M5A-DESIGN 3.4-3.7 (D150 Q-A8, Q-A9; D154); synthetic curves",
+      "tolReason": "the cut Tb are volume averages, so VABP is the curve's mean for every N"
+    }
+  ]
+}

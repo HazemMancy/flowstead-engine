@@ -382,6 +382,15 @@ impl WorkingCurve {
         })
     }
 
+    /// The percents where the curve's pieces join (the given points and the start and end), rising: the integrals of
+    /// M5A-2 split there so each piece is a single smooth function.
+    pub fn knots(&self) -> Vec<f64> {
+        let mut k = vec![self.start];
+        k.extend(self.cubic.x.iter().copied().filter(|&x| x > self.start && x < self.end));
+        k.push(self.end);
+        k
+    }
+
     /// Lowest percent of the curve.
     pub fn start(&self) -> f64 {
         self.start
