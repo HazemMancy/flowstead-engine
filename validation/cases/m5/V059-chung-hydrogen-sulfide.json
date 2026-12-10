@@ -36,8 +36,8 @@
       },
       "tier": "identity",
       "blocking": true,
-      "source": "D143 Q3, D146 Q6: a polar compound without a dipole moment is refused",
-      "tolReason": "an identity: the database has no dipole moments (a data task after M5); CoolProp 8.0.0 has no conductivity model for H2S"
+      "source": "D153 Q-D12: Chung conductivity of a phase with a polar component is refused (Chung's polar beta not in the engine, Q-D7)",
+      "tolReason": "an identity: refused; CoolProp 8.0.0 has no conductivity model for H2S"
     }
   ]
 }

@@ -417,8 +417,8 @@
       },
       "tier": "identity",
       "blocking": true,
-      "source": "D143 Q3: a polar compound without a dipole moment is refused",
-      "tolReason": "an identity: the database has no dipole moments (a data task after M5)"
+      "source": "D153 Q-D6: Chung's dense-fluid term is singular for H2S (mu_r 0.666, G2 through zero at Y = 0.244)",
+      "tolReason": "an identity: refused, 'Chung dense-fluid term singular for this mu_r' (the dipole is in the database since D153)"
     }
   ]
 }

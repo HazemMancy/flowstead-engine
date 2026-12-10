@@ -6,7 +6,9 @@ Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0
 V055: Chung (1988) on seven pure gases against CoolProp 8.0.0 (validation/reference/coolprop-8.0.0-gas-viscosity.csv),
 fed the reference density (D143 Q10). Blocking at the AAD of Chung et al. (1988) Table III for the compound inside
 that table's T and P range; report-only outside it and with the engine's own density. Propane in range is a known
-failure (D143); hydrogen sulfide is refused (no dipole moment, D143 Q3).
+failure (D143); hydrogen sulfide is refused: with its NSRDS-NBS 10 dipole, Chung's dense-fluid term is singular (D153).
+V055 (D153): methane with water, ammonia or sulfur dioxide at compositions on either side of Chung's dense-term pole
+are refused; methane with 10 % water is computed.
 
 V056: Chung and Lee-Gonzalez-Eakin on the measured viscosities of four natural gases of Lee, Gonzalez and Eakin (1966)
 Tables 1 to 5 (validation/literature/gas-viscosity/), fed the measured density; report-only (D143 Q11). Pentanes,
@@ -81,8 +83,10 @@ def v055():
         inp = {"compound": name, "method": "chung", "rangeK": list(rk or (0, 0)), "rangeBar": list(rb or (0, 0)),
                "points": pts}
         if aad is None:
-            checks = [ident("refused", 1, "D143 Q3: a polar compound without a dipole moment is refused",
-                            "an identity: the database has no dipole moments (a data task after M5)")]
+            checks = [ident("refused", 1, "D153 Q-D6: Chung's dense-fluid term is singular for H2S (mu_r 0.666, G2 "
+                            "through zero at Y = 0.244)",
+                            "an identity: refused, 'Chung dense-fluid term singular for this mu_r' (the dipole is in "
+                            "the database since D153)")]
         else:
             n_in = sum(1 for t, p, _, _ in pts if rk[0] <= t <= rk[1] and rb[0] <= p * 1e-5 <= rb[1])
             band = f"{C88}: {aad} % AAD for {key}"
@@ -101,6 +105,31 @@ def v055():
                      f"{len(pts)} points",
             "milestone": 5, "target": "transport.gas_viscosity_pure", "input": inp, "checks": checks})
         print(f"V055 {key}: {len(pts)} points")
+    # D153 Q-D6: methane + polar compound across Chung's dense-term pole (G2's denominator changes sign at x = 0.286
+    # water, 0.289 ammonia, 0.44 SO2): one composition on the root side, one on the pole-proximity side, refused at a
+    # gas state (350 K, 1 bar) and a dense state (400 K, 5000 mol/m3); 10 % water computed.
+    R = 8.314462618
+    states = [[350.0, 1e5 / (R * 350.0)], [400.0, 5000.0]]
+    for other, x, side in [("Water", 0.27, "root"), ("Water", 0.29, "pole"), ("Ammonia", 0.27, "root"),
+                           ("Ammonia", 0.295, "pole"), ("Sulfur dioxide", 0.42, "root"),
+                           ("Sulfur dioxide", 0.443, "pole"), ("Water", 0.10, "control")]:
+        part = f"methane-{other.lower().replace(' ', '-')}-{x:g}"
+        n = len(states)
+        if side == "control":
+            checks = [ident("refused", 0, "D153 Q-D6: away from the pole Chung is computed", "an identity: a count"),
+                      ident("computed", n, "D153 Q-D6: away from the pole Chung is computed", "an identity: a count")]
+        else:
+            why = ("G2 <= 0 on 0 < Y <= 5/12 (the root scan)" if side == "root"
+                   else "pole proximity r < 0.7 (G2 positive but near its pole)")
+            checks = [ident("refused", n, f"D153 Q-D6: {why}", "an identity: every state refused, at fluid level"),
+                      ident("computed", 0, f"D153 Q-D6: {why}", "an identity: a count")]
+        write(f"V055-chung-{part}.json", {
+            "id": "V055", "part": part,
+            "title": f"Chung gas viscosity of methane with {x:g} {other.lower()}: Chung's dense-term singularity guard "
+                     f"(D153), {n} states",
+            "milestone": 5, "target": "transport.gas_viscosity_mixture_refusal",
+            "input": {"compounds": ["Methane", other], "composition": [1.0 - x, x], "states": states},
+            "checks": checks})
 
 
 def v056():
@@ -271,7 +300,7 @@ def v061():
 
 # V059 (task M5-3, D146 Q7): Chung thermal conductivity against CoolProp 8.0.0
 # (validation/reference/coolprop-8.0.0-conductivity.csv), fed the reference density. Database name, phase; C88 Table V:
-# T range K, P range bar, AAD %. Hydrogen sulfide is not in Table V and is refused (no dipole moment).
+# T range K, P range bar, AAD %. Hydrogen sulfide is not in Table V and is refused: a polar component (D153 Q-D12).
 REF_K = os.path.join(ROOT, "validation", "reference", "coolprop-8.0.0-conductivity.csv")
 C88_V = "Chung, Ajlan, Lee and Starling (1988) Table V"
 COOLPROP_K = ("CoolProp 8.0.0 (pinned; validation/reference/coolprop_conductivity.py), conductivity correlation per row "
@@ -384,9 +413,9 @@ def v059():
                "criticalFractionMax": 0.01, "points": pts}
         if aad is None:
             inp["points"] = pts[:1]
-            checks = [ident("refused", 1, "D143 Q3, D146 Q6: a polar compound without a dipole moment is refused",
-                            "an identity: the database has no dipole moments (a data task after M5); CoolProp 8.0.0 "
-                            "has no conductivity model for H2S")]
+            checks = [ident("refused", 1, "D153 Q-D12: Chung conductivity of a phase with a polar component is refused "
+                            "(Chung's polar beta not in the engine, Q-D7)",
+                            "an identity: refused; CoolProp 8.0.0 has no conductivity model for H2S")]
         else:
             gas = phase == "vapour"
             status = ("blocking (D148 Q-D1, Q-L3): Chung is the vapour default" if gas else M53A_REPORT)

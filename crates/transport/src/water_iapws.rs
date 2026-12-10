@@ -32,6 +32,8 @@ pub enum WaterRefusal {
     Density(String),
     /// An aqueous liquid at a (T, P) where pure water is vapour (D145 Q4c).
     PureWaterIsVapour { t: f64, p: f64 },
+    /// A pure-water vapour phase of a cubic package at a (T, P) where IF97 has liquid (D153 Q-D13).
+    PureWaterIsLiquid { release: &'static str, t: f64, p: f64 },
     /// Not a finite positive input.
     InvalidInput { what: &'static str, value: f64 },
     /// Pressure above the release's bound (D146).
@@ -57,6 +59,9 @@ impl WaterRefusal {
             WaterRefusal::Density(why) => format!("IAPWS R12-08: no IF97 density at this state: {why}"),
             WaterRefusal::PureWaterIsVapour { t, p } => format!(
                 "IAPWS R12-08 for an aqueous liquid: pure water at {t} K, {p} Pa is vapour (IF97 Region 2), so no liquid                  density; refused (D145 Q4c)"
+            ),
+            WaterRefusal::PureWaterIsLiquid { release, t, p } => format!(
+                "IAPWS {release} for a pure-water vapour: pure water at {t} K, {p} Pa is liquid (IF97 Region 1), so no                  vapour density; refused (D153 Q-D13)"
             ),
             WaterRefusal::InvalidInput { what, value } => format!("{what} = {value} is not a finite positive value"),
             WaterRefusal::AbovePressure { release, p, bound } => {
@@ -510,6 +515,32 @@ pub fn aqueous_liquid_conductivity(t: f64, p: f64) -> Result<f64, WaterRefusal> 
     }
 }
 
+/// IF97 Region 2 state of a pure-water vapour phase at (T, P) (D153 Q-D13, THERMO-DESIGN 12A.6): the stable IF97
+/// vapour, as the Steam Tables package's own vapour; refused where IF97 has liquid or no state.
+fn pure_water_vapour(release: &'static str, t: f64, p: f64) -> Result<fs_thermo::if97::Props, WaterRefusal> {
+    use fs_thermo::if97;
+    match if97::region_of(t, p) {
+        Ok(if97::Region::One) => Err(WaterRefusal::PureWaterIsLiquid { release, t, p }),
+        Ok(_) => Ok(if97::region2(t, p)),
+        Err(e) => Err(WaterRefusal::NoIf97State {
+            release,
+            why: e.to_string(),
+        }),
+    }
+}
+
+/// Viscosity, Pa s, of a phase of pure water (x_water = 1) labelled vapour by a cubic package: R12-08 at the IF97
+/// vapour density at the phase's T and P (D153 Q-D13), equal to the Steam Tables package's vapour.
+pub fn pure_water_vapour_viscosity(t: f64, p: f64) -> Result<f64, WaterRefusal> {
+    let s = pure_water_vapour("R12-08", t, p)?;
+    viscosity_checked(t, s.density())
+}
+
+/// Conductivity, W/(m K), of a pure-water vapour phase of a cubic package, as [`pure_water_vapour_viscosity`].
+pub fn pure_water_vapour_conductivity(t: f64, p: f64) -> Result<f64, WaterRefusal> {
+    conductivity_checked(&pure_water_vapour(COND_REL, t, p)?)
+}
+
 #[cfg(test)]
 #[allow(clippy::float_cmp)]
 mod tests {
@@ -634,6 +665,26 @@ mod tests {
             surface_tension(TC + 0.01),
             Err(WaterRefusal::AboveRange { .. })
         ));
+    }
+
+    /// D153 Q-D13: a pure-water vapour takes the IF97 Region 2 density at its T and P; refused where IF97 has liquid.
+    #[test]
+    fn pure_water_vapour_path() {
+        let s = fs_thermo::if97::region2(450.0, 1e5);
+        assert_eq!(
+            pure_water_vapour_viscosity(450.0, 1e5).unwrap(),
+            viscosity_t_rho(450.0, s.density())
+        );
+        assert_eq!(
+            pure_water_vapour_conductivity(450.0, 1e5).unwrap(),
+            conductivity_checked(&s).unwrap()
+        );
+        for r in [
+            pure_water_vapour_viscosity(300.0, 1e5),
+            pure_water_vapour_conductivity(300.0, 1e5),
+        ] {
+            assert!(matches!(r, Err(WaterRefusal::PureWaterIsLiquid { .. })), "{r:?}");
+        }
     }
 
     /// The aqueous path uses the IF97 Region 1 density: at 298.15 K, 0.1 MPa it is 997.05 kg/m3, so the value

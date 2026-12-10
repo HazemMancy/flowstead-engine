@@ -96,6 +96,13 @@ source = "hankinson-thomson-1979"
 grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
+[dipole]
+value = 0.0
+unit = "debye"
+source = "nsrds-nbs-10"
+grade = "single source"
+note = "NSRDS-NBS 10 (1967) p. 27, section 7 table, row 26 (C4H6, 1,3-Butadiene); accuracy class S: zero by molecular symmetry"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259

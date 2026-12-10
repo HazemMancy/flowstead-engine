@@ -103,6 +103,13 @@ source = "hankinson-thomson-1979"
 grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
 
+[dipole]
+value = 0.112
+unit = "debye"
+source = "nsrds-nbs-10"
+grade = "single source"
+note = "NSRDS-NBS 10 (1967) p. 15, section 7 table, row 19 (CO, Carbon monoxide); accuracy class A: +-1 % (+-0.01 D below 1 D)"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259

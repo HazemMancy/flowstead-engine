@@ -82,6 +82,13 @@ source = "hankinson-thomson-1979"
 grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
+[dipole]
+value = 0.0
+unit = "debye"
+source = "nsrds-nbs-10"
+grade = "single source"
+note = "NSRDS-NBS 10 (1967) p. 30, section 7 table, row 17 (C5H12, 2,2-Dimethylpropane); accuracy class S: zero by molecular symmetry"
+
 [cp_ig]
 form = "sum"
 r = 8.314472

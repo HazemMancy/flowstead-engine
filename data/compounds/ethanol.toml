@@ -82,6 +82,13 @@ source = "chung-1988"
 grade = "single source"
 note = "Chung et al. (1988) p. 672 Table I"
 
+[dipole]
+value = 1.69
+unit = "debye"
+source = "nsrds-nbs-10"
+grade = "single source"
+note = "NSRDS-NBS 10 (1967) p. 22, section 7 table, row 15 (C2H6O, Ethanol); accuracy class Bi: +-2 % (+-0.02 D below 1 D); i: possible conformers"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259
