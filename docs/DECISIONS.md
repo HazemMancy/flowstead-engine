@@ -6135,4 +6135,82 @@ the owner's delegation of 2026-12-08: all (a), with the conditions recorded agai
 `crates/api/tests/assay_contract.rs`, `crates/validation/tests/characterised_fluids.rs`. `tools/check-local.sh`
 passes; hash unchanged (611a4d3c2cf344db).
 
-**PR 2, validation:** to follow in this entry (V068, V070, the blend part of V064, the Q-A17 assay test, R17).
+**PR 2, validation.** Rulings Q-H1 to Q-H5, the **coordinator's**, under the owner's delegation of 2026-12-08
+(questions in the M5A-4 PR 2 findings note). Recorded as they are ruled, before the runs they govern.
+
+- Q-H2, the coordinator's (second ruling, 2026-12-10; replaces the first, which compared saturation pressures at
+  fixed T: ill-conditioned on near-vertical dew lines). Registered before measuring: at 10 pressures evenly spaced
+  from 1 MPa to 0.9 x the lower of the two lines' highest pressure at T <= (lumped cricondentherm - 10 K), the
+  crossing temperatures of each line are compared, |T_lumped - T_unlumped| in K, branch by branch in tracing order;
+  a pressure where the two lines cross a different number of times does not count and is reported. The band is
+  the measured maximum x 1.5 in K, ruled by the coordinator after the maxima are sent; the P ratio at fixed T and
+  the critical points stay report-only. Table 5.4 is run only after the band is ruled. (First measurement on the
+  P metric, report-only: max |P ratio - 1| 0.77 to 1.41 at the window edges.)
+- Q-H1 (a), on proof that the open envelope is the EOS and not the tracer: the Table 5.4 dew line (all four fluids,
+  SRK and PR, C80 and three groups) rises to the 1 GPa p_max with T nearly flat (SRK C80: 672 K at 8.8 MPa, 368 K
+  at 99 MPa, 306 K at 988 MPa) and stops only there (304.6 K at 1.63 GPa). At the traced dew points nearest 10, 100
+  and 1000 MPa the stability test finds the feed stable 0.05 K above and unstable 0.05 K below; an independent P-VF
+  flash from Wilson agrees within 1e-9 K at 10 and 100 MPa (near 1 GPa it starts from the traced crossing, so the
+  stability bracket is the independent check there). These are blocking checks; `complete`, the critical point and
+  the cricondenbar are report-only for Table 5.4; the critical-point identity stays blocking on Hondo. The Table 5.4
+  envelope is in R17b, report-only.
+- Q-H4, mine: V068 ran in 41 min; now 3.6 min in release. Cut: Heidemann-Khalil on the C80 fluids (388 s each; an
+  open line has no critical point to compare it with); kept: every fluid, every state, every envelope point's
+  saturation identity, the stability stride of 5, the dew-line checks on all four fluids.
+- Q-H5: Table III's light-set statistics (M 78-214, 85 fractions; [R05] p. 125 the same) include row 42 (M 214),
+  so the reproduction applies the same set. Rows 42, 84, 85, 34 and 79 re-read from the page images: clean. The
+  printed A max 14.0 equals row 34's 14.01 (ours 23.94 at row 42), and Eq. 13's printed P max 12.1 equals row 72's
+  12.07 (ours 12.46 at row 79): the paper's maxima leave out a few rows. A max is a known failure, non-blocking,
+  with this evidence; the averages reproduce within 0.05 vol %. G10's wording stands: "reproduction of the paper's
+  own statistics on its fitting bank (consistency), not out-of-sample validation". PNA above M 200 stays refused.
+- Example 3.16 m: tolerance one unit of the last printed digit (1e-3): the book carries m from the rounded n.
+- Q-H5, P max, recorded as the coordinator asked: the Eq. 13-14 row of Table III prints P max 12.1, which is row
+  72's 12.07; ours is 12.46 at row 79. Report-only; the same pattern as A max (the paper's maxima leave out rows).
+- Q-H3, the coordinator's (2026-12-10), on the cause of 8.2e6 Pa s and -327 W/(m K) for Hondo's heavy liquid at
+  300 K: the methane reference state of Pedersen corresponding states lies far below the reference equations
+  (viscosity T0 = 23.7 K; conductivity T0 = 10.8 K at 3.42 rho_c). Bounds measured over all 388 cases with the
+  refusals switched off; no existing output moves (full dump diff empty):
+  - viscosity refused below T0 = 61.37 K, the lowest validated (V058 (b), n-decane 280 K 50 MPa, T0 61.3717 K):
+    an evidence bound, not a source limit. Warned below 65 K, which is PCS24 p. 285's switch to Lindeloff's
+    heavy-oil correlation (Eqs. 10.33-10.37, a weighted average between 65 and 75 K), not a validity limit; D144
+    Q3 recorded it as a warning bound.
+  - conductivity refused below T0 = 42.58 K, the lowest validated (V059, n-decane 280 K 50 MPa, T0 42.5869 K):
+    evidence bound (the coordinator's (x), at the value measured with the refusal switched off; 45.75 K was the
+    first refused point, not the lowest). Warned below methane's triple point, 90.6941 K (Setzmann and Wagner 1991, J. Phys. Chem. Ref.
+    Data 20, p. 1064, read from the page image), and above about 2.7 rho_c (HMH75 p. 414). V059's validated points
+    at 2.74 to 3.12 rho_c are the evidence that the method holds past that approximate limit.
+  - every transport value must be finite and positive, or it is `notFinite` (new `TransportError::NotFinite`).
+  - V068 counts every transport case as computed, warned or refused with its reason (blocking counts).
+  The heavy-oil extension (Lindeloff et al. 2004) is a high-priority follow-up (STATUS).
+- Q-H2, the SRK-oil finding (reported 2026-12-10): the lumping is as the book specifies (V066 reproduces Table 5.9,
+  Eqs. 5.29-5.31). The deviation is the k_ij: D63's Chueh-Prausnitz n = 1 hydrocarbon k_ij on Pedersen
+  pseudo-components, where Pedersen's model has hydrocarbon-hydrocarbon k_ij = 0 (PCS24 p. 138, Fig. 5.7). With
+  those k_ij zero on both fluids the oil SRK lines match in shape (mismatched crossings 9 of 10 -> 1 of 10) and the
+  V067 gas and Table 5.4 envelopes close (Table 5.4 cricondenbar 43.7 to 47.3 MPa; open to 1 GPa under D63). PCS24
+  chapter 5 has no lumped-against-unlumped envelope example; p. 143 says lumped results match only if each group's
+  members split alike, "seldom the case". The coordinator recommends hydrocarbon k_ij = 0 for characterizeFluid
+  fluids (both routes; assay pseudo-components keep D63); it moves outputs, so the owner decides. The band waits
+  for that ruling.
+- Envelope tracer fault found and fixed (Q-H2 follow-up, the coordinator's request): with k_ij = 0 the Table 5.4
+  envelopes stopped ("the step fell below 1e-10") at 171.48 K, 1.2 MPa (SRK, three groups). Past the critical
+  point the incipient phase was dense (Z 0.042) under the vapour label; 0.1 % lower in P it gains three roots and
+  the label jumps to Z 0.48, so the residuals jump and the corrector fails. Now a phase with three roots takes the
+  root nearest its Z at the last converged point on the same side of the critical point (labels decide across the
+  crossing; without that, V026's critical point moved 1.6e-4 K). All four Table 5.4 envelopes close with k_ij = 0;
+  the 388-case dump is unchanged. Blocking check `kij0.complete` on the Table 5.4 identity cases. Unit test
+  `crates/flash/tests/envelope_root_branch.rs` (the SRK three-group fluid with k_ij zero): the line passes the old
+  stop on the dense roots and closes; it fails without the fix. Accepted by the coordinator with the same-side rule.
+- R17: pending, coordinator (HYSYS stalls when a k_ij is written through COM); PR 2 is not held for it (D25).
+- k_ij for Pedersen-characterised fluids, option (a). Owner, 2026-12-10: "Yes go ahead", on the coordinator's
+  recommendation (the coordinator's): `characterizeFluid` fluids and flowsheet hypotheticals derived from one take
+  PCS24's whole set (p. 138): zero between all hydrocarbons, and Table 4.2 (p. 107) for N2, CO2, H2S; assay cuts and
+  ordinary mixtures keep D63; user overrides win. PR78 takes the PR block and water pairs keep the engine's
+  (coordinator). Misprints (coordinator): CO2-C7+ = 0.1000, not Table 4.2's 0.0100 (in-book witnesses: Tables 7.12
+  p. 210, 7.16 p. 213, 9.16 p. 264, 9.23 p. 273; Table 7.16 reprints the SRK block with only this digit different);
+  PR N2-CO2 = -0.0170, not +0.0170 (Table 7.12's PR block; the SRK value negative in both tables; the engine's -0.016
+  from Nishiumi, Arai and Takeuchi 1988, group 12); H2S-C7+ = 0, the book's choice. The moved-output list is ruled by
+  the coordinator under the owner's delegation 2026-12-10 ("Do the best whenever it comes"). Not built: paused by the
+  owner after PR 2 (STATUS handoff).
+- V064 blend part (`fluids.blend`, Arabian Light and Hondo Monterey of Riazi Table 4.3): a blend of one is the
+  assay bit for bit, a blend with itself within 4.4e-16, the two on each basis conserve volume, moles, SG and MW at
+  round-off.

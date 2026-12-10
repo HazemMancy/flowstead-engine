@@ -1,0 +1,256 @@
+{
+  "id": "V068",
+  "part": "identities, Hondo Monterey assay, PR",
+  "title": "The Hondo Monterey crude (Riazi 2005 Table 4.3) through assay and a flowsheet (PR): round trips, envelope, critical point, and the Q-A17 basis identity on assay cuts",
+  "milestone": 5,
+  "target": "fluids.identities",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "Hondo Monterey",
+        "curveType": "tbp",
+        "basis": "volume",
+        "points": [
+          {
+            "percent": 0.0,
+            "value": 293.15
+          },
+          {
+            "percent": 15.124537361208363,
+            "value": 448.15
+          },
+          {
+            "percent": 30.119035710713213,
+            "value": 568.15
+          },
+          {
+            "percent": 36.28088426527958,
+            "value": 616.4833333333333
+          },
+          {
+            "percent": 61.308392517755316,
+            "value": 838.15
+          },
+          {
+            "percent": 100.0,
+            "value": 1088.7055555555555
+          }
+        ],
+        "bulkSpecificGravity": 0.9377,
+        "cuts": 10
+      }
+    },
+    "package": "pr",
+    "states": [
+      [
+        300.0,
+        101325.0
+      ],
+      [
+        450.0,
+        101325.0
+      ],
+      [
+        600.0,
+        1000000.0
+      ],
+      [
+        700.0,
+        200000.0
+      ],
+      [
+        500.0,
+        5000000.0
+      ],
+      [
+        650.0,
+        101325.0
+      ]
+    ],
+    "envelope": true,
+    "stabilityStride": 5,
+    "basisHeater": [
+      350.0,
+      650.0,
+      200000.0
+    ]
+  },
+  "checks": [
+    {
+      "path": "max_ph_dt",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "PT -> PH round trip: T within 1e-8 K"
+    },
+    {
+      "path": "max_ps_dt",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "PT -> PS round trip: T within 1e-8 K"
+    },
+    {
+      "path": "max_ph_dbeta",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-10
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "PT -> PH round trip: phase fractions within 1e-10"
+    },
+    {
+      "path": "max_ps_dbeta",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-10
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "PT -> PS round trip: phase fractions within 1e-10"
+    },
+    {
+      "path": "complete",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "the envelope comes back to p_min"
+    },
+    {
+      "path": "max_incipient_tm",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "each envelope point is a saturation point: tm of the incipient phase within 1e-9"
+    },
+    {
+      "path": "min_stability_tm",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-10
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "stable side: no trial below -1e-10 at the envelope points (a value above 0 passes too)"
+    },
+    {
+      "path": "d_critical.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.05
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "the envelope's critical point against Heidemann-Khalil, the V026 tolerance (0.05 K)"
+    },
+    {
+      "path": "d_critical.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 5000.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "the envelope's critical point against Heidemann-Khalil, the V026 tolerance (5 kPa)"
+    },
+    {
+      "path": "basis_d_duty",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D150 Q-A17 on assay cuts (D156)",
+      "tolReason": "a heater's duty is the same on the formation and IdealGas298 bases (pseudo hf = s0 = 0), J/mol"
+    },
+    {
+      "path": "basis_d_split",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D150 Q-A17 on assay cuts (D156)",
+      "tolReason": "the outlet's phase split does not depend on the enthalpy basis"
+    },
+    {
+      "path": "cricondentherm.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "cricondenbar.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "critical.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "critical.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "heater_duty",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    }
+  ]
+}

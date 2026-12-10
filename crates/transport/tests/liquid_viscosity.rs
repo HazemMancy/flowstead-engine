@@ -243,6 +243,9 @@ fn range_warnings() {
         molar_mass: 0.6,
         vc: None,
     }];
-    let w = pedersen_cs(300.0, 1e5, &[1.0], &heavy).unwrap().warnings;
+    // D156 Q-H3: T0 below 61.37 K (the lowest validated, V058 (b)) is refused; 61.37 to 65 K warns.
+    let e = pedersen_cs(300.0, 1e5, &[1.0], &heavy).unwrap_err();
+    assert!(e.text().contains("61.37 K"), "{}", e.text());
+    let w = pedersen_cs(545.0, 1e5, &[1.0], &heavy).unwrap().warnings;
     assert!(w.iter().any(|s| s.contains("65 K")), "{w:?}");
 }

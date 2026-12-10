@@ -274,19 +274,42 @@ for the milestone 3 and 4 cases; hydrate temperatures.
   hydrate formation temperature (HYSYS's hydrate formation utility) and the hydrate type HYSYS reports (sI or sII),
   with the model HYSYS uses (state it).
 
-### R17. One published assay through HYSYS's Oil Manager (drafted 2026-12-08, D150 Q-A19; open, run when M5A-4 needs it)
+### R17. Characterised fluids against HYSYS (drafted 2026-12-08, D150 Q-A19; R17a and R17b written 2026-12-10, D156 Q-G11; **pending, coordinator**)
 
-- **Who runs it:** the M5 coordinator, on the owner's local HYSYS (owner's approval). No `.hsc` file is committed;
-  only the numbers read, in `validation/hysys/<date>-R17/`.
-- **Why:** report-only comparison of the engine's assay characterisation (M5A-1, M5A-2) with HYSYS's. **Test
-  reference only (D25); never a data source (D110).**
-- **Input:** Riazi (2005) Table 3.14 (gas oil, ASTM D86 0 to 100 %, p. 110), or one crude of Riazi Table 4.3
-  (pp. 157-159), exactly as the M5A-4 case file transcribes it; the bulk SG the case states. Peng-Robinson.
-- **Settings:** HYSYS defaults for curve conversion and property correlations, each named as HYSYS shows it; then
-  the same with the cut count of the engine case (cut temperatures stated in the case).
-- **Read:** the converted TBP (0 to 100 %), each cut's NBP, MW, SG (60 F), Tc, Pc, acentric factor, and the bulk
-  MW and Watson K; full precision.
-- **Use:** report-only, engine - HYSYS per property, beside the published data where the data exist.
+- **Who runs it:** the M5 coordinator, on the owner's local HYSYS (owner's approval). No `.hsc` file or other owner
+  file is committed; only the numbers read, in `validation/hysys/<date>-R17/`.
+- **Status (2026-12-10):** pending, coordinator. The R17b case was built through HYSYS COM (components, the three
+  hypotheticals read back exactly, composition); HYSYS stalls when a k_ij is written. PR 2 of M5A-4 is not held
+  for it (report-only, D25); the numbers come later as a report-only commit.
+- **Why:** report-only comparison of the engine's characterised fluids (M5A-1, M5A-2, M5A-4) with HYSYS's. **Test
+  reference only (D25); never a data source (D110).** Nothing is fitted to the answers.
+
+**R17a. Hondo Monterey crude through the Oil Manager.**
+
+- **Input:** Riazi (2005) Table 4.3, Hondo Monterey, as `validation/cases/m5a/V069-table-4.3-crude-assays.json`
+  carries it and the V068 Hondo case requests it: a TBP curve, volume basis, in percent distilled against K: 0 %
+  293.15, 15.1245 % 448.15, 30.1190 % 568.15, 36.2809 % 616.483, 61.3084 % 838.15, 100 % 1088.706; bulk SG
+  (60 F) 0.9377. Peng-Robinson.
+- **Settings:** HYSYS defaults for curve fitting and the property correlations, each named as HYSYS shows it. Two
+  runs: HYSYS's default cutting; then 10 cuts of equal TBP temperature width (the engine's `cuts: 10`).
+- **Read (full precision):** each cut's NBP, MW, SG (60 F), Tc, Pc, acentric factor and liquid volume %; the bulk MW
+  and Watson K; then, with the 10-cut oil installed in a stream: the phase envelope (cricondentherm, cricondenbar,
+  critical point), and at 300 K and 1 atm, 350 K and 2 bar, 650 K and 2 bar the vapour fraction, the number of
+  phases, and each phase's density, viscosity and thermal conductivity with the methods HYSYS uses (state them).
+
+**R17b. The Table 5.4 gas condensate as three hypotheticals (Peng-Robinson).**
+
+- **Input:** `validation/hysys/R17-inputs/r17b-table-5.4-pr-3-groups.json`: the mole fractions of the ten library
+  compounds and of the three groups C7-C11, C12-C18, C19-C80; each group's MW, SG, NBP, Tc, Pc, acentric factor and
+  Vc; all 78 nonzero k_ij (set every pair, overriding HYSYS's library values, so the two models are the same). The
+  engine values from `characterizeFluid` (Pedersen et al. 2024 Table 5.4, split to C80, 3 equal-weight groups).
+- **Settings:** HYSYS hypotheticals with exactly those constants (nothing estimated by HYSYS except the ideal-gas
+  heat capacity, stated); Peng-Robinson.
+- **Read:** the phase envelope (HYSYS's envelope utility, default pressure limit, and if it allows, up to 1000 MPa):
+  every point as HYSYS lists it, the cricondentherm, cricondenbar and critical point if HYSYS finds them, and
+  whether the dew line closes or stays open at high pressure (the engine's stays open to 1 GPa: D156 Q-H1). Then
+  the dew temperature at 10, 100 and 1000 MPa if HYSYS gives one.
+- **Use:** report-only, engine - HYSYS; the open dew line is recorded as HYSYS shows it (D156 Q-H1 (a)).
 
 ## Received
 

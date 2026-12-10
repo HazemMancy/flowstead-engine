@@ -1,0 +1,326 @@
+{
+  "id": "V068",
+  "part": "transport, hondo-assay-pr",
+  "title": "Transport properties of the characterised fluid (hondo-assay-pr) through api.solve with every method: computed and refused counts by property, phase and method, refusal reasons",
+  "milestone": 5,
+  "target": "fluids.transport",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "Hondo Monterey",
+        "curveType": "tbp",
+        "basis": "volume",
+        "points": [
+          {
+            "percent": 0.0,
+            "value": 293.15
+          },
+          {
+            "percent": 15.124537361208363,
+            "value": 448.15
+          },
+          {
+            "percent": 30.119035710713213,
+            "value": 568.15
+          },
+          {
+            "percent": 36.28088426527958,
+            "value": 616.4833333333333
+          },
+          {
+            "percent": 61.308392517755316,
+            "value": 838.15
+          },
+          {
+            "percent": 100.0,
+            "value": 1088.7055555555555
+          }
+        ],
+        "bulkSpecificGravity": 0.9377,
+        "cuts": 10
+      }
+    },
+    "package": "pr",
+    "states": [
+      [
+        300.0,
+        101325.0
+      ],
+      [
+        450.0,
+        101325.0
+      ],
+      [
+        600.0,
+        1000000.0
+      ],
+      [
+        700.0,
+        200000.0
+      ],
+      [
+        500.0,
+        5000000.0
+      ],
+      [
+        650.0,
+        101325.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "non_positive",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G6 (a)",
+      "tolReason": "every computed value finite and positive"
+    },
+    {
+      "path": "computed[surfaceTension.liquid.macleodSugden]",
+      "expected": 5.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "computed[thermalConductivity.liquid.chung]",
+      "expected": 7.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "computed[thermalConductivity.liquid.pedersenCs]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "computed[thermalConductivity.vapour.chung]",
+      "expected": 4.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "computed[thermalConductivity.vapour.pedersenCs]",
+      "expected": 4.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "computed[viscosity.liquid.lbc]",
+      "expected": 7.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "computed[viscosity.liquid.pedersenCs]",
+      "expected": 3.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "computed[viscosity.vapour.chung]",
+      "expected": 4.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "computed[viscosity.vapour.leeGonzalezEakin]",
+      "expected": 4.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "n_states",
+      "expected": 6.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "reason[surfaceTension.liquid.macleodSugden.notApplicable]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "reason[thermalConductivity.liquid.pedersenCs.outOfRange]",
+      "expected": 5.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "reason[thermalConductivity.liquid.riceTeja.outOfRange]",
+      "expected": 7.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "reason[viscosity.liquid.pedersenCs.outOfRange]",
+      "expected": 4.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "refused[surfaceTension.liquid.macleodSugden]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "refused[thermalConductivity.liquid.pedersenCs]",
+      "expected": 5.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "refused[thermalConductivity.liquid.riceTeja]",
+      "expected": 7.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "refused[viscosity.liquid.pedersenCs]",
+      "expected": 4.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "warned[thermalConductivity.liquid.chung]",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "warned[thermalConductivity.liquid.pedersenCs]",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "warned[viscosity.liquid.lbc]",
+      "expected": 5.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    },
+    {
+      "path": "warned[viscosity.vapour.leeGonzalezEakin]",
+      "expected": 4.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H3",
+      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+    }
+  ]
+}

@@ -1,0 +1,443 @@
+{
+ "_about": "R17b input (docs/HYSYS_REQUESTS.md): the engine's Peng-Robinson characterisation of Pedersen et al. 2024 Table 5.4 lumped into 3 groups (characterizeFluid, the V068 case request), as the engine computes it on 2026-12-10. Units SI: K, Pa, kg/kmol, m3/mol; SG 15 C/1000 kg/m3. k_ij are temperature-independent; pairs not listed are 0.",
+ "propertyPackage": "Peng-Robinson",
+ "composition_mole_fraction": {
+  "C12-C18": 0.01858,
+  "C19-C80": 0.009729999999999999,
+  "C7-C11": 0.03869,
+  "Carbon dioxide": 0.024900000000000002,
+  "Ethane": 0.0746,
+  "Isobutane": 0.0059,
+  "Isopentane": 0.005,
+  "Methane": 0.7643000000000001,
+  "N-butane": 0.0121,
+  "N-hexane": 0.0079,
+  "N-pentane": 0.0059,
+  "Nitrogen": 0.0012,
+  "Propane": 0.031200000000000002
+ },
+ "hypotheticals": [
+  {
+   "name": "C7-C11",
+   "molecularWeight": 114.99870767640216,
+   "specificGravity": 0.7576152055040327,
+   "normalBoilingPoint": 404.0291777609883,
+   "criticalTemperature": 573.8515207833955,
+   "criticalPressure": 2569783.9437760664,
+   "acentricFactor": 0.4096157533355482,
+   "criticalVolume": 0.00046168884322589886
+  },
+  {
+   "name": "C12-C18",
+   "molecularWeight": 200.26049515608182,
+   "specificGravity": 0.8124169552430205,
+   "normalBoilingPoint": 538.0441892094227,
+   "criticalTemperature": 692.6289636621357,
+   "criticalPressure": 1785238.4417636709,
+   "acentricFactor": 0.6789323180968351,
+   "criticalVolume": 0.0008187195645438457
+  },
+  {
+   "name": "C19-C80",
+   "molecularWeight": 360.7410071942445,
+   "specificGravity": 0.8695161835870252,
+   "normalBoilingPoint": 701.0772614308913,
+   "criticalTemperature": 877.8607885393922,
+   "criticalPressure": 1379411.0045732816,
+   "acentricFactor": 1.0571723846819019,
+   "criticalVolume": 0.0014195058791373397
+  }
+ ],
+ "kij": [
+  {
+   "i": "C12-C18",
+   "j": "C19-C80",
+   "k": 0.004192
+  },
+  {
+   "i": "C12-C18",
+   "j": "C7-C11",
+   "k": 0.00454
+  },
+  {
+   "i": "C12-C18",
+   "j": "Carbon dioxide",
+   "k": 0.096993
+  },
+  {
+   "i": "C12-C18",
+   "j": "Ethane",
+   "k": 0.039962
+  },
+  {
+   "i": "C12-C18",
+   "j": "Isobutane",
+   "k": 0.01827
+  },
+  {
+   "i": "C12-C18",
+   "j": "Isopentane",
+   "k": 0.013328
+  },
+  {
+   "i": "C12-C18",
+   "j": "Methane",
+   "k": 0.05914
+  },
+  {
+   "i": "C12-C18",
+   "j": "N-butane",
+   "k": 0.018615
+  },
+  {
+   "i": "C12-C18",
+   "j": "N-hexane",
+   "k": 0.008722
+  },
+  {
+   "i": "C12-C18",
+   "j": "N-pentane",
+   "k": 0.012829
+  },
+  {
+   "i": "C12-C18",
+   "j": "Nitrogen",
+   "k": 0.238671
+  },
+  {
+   "i": "C12-C18",
+   "j": "Propane",
+   "k": 0.02697
+  },
+  {
+   "i": "C19-C80",
+   "j": "C7-C11",
+   "k": 0.017269
+  },
+  {
+   "i": "C19-C80",
+   "j": "Carbon dioxide",
+   "k": 0.082311
+  },
+  {
+   "i": "C19-C80",
+   "j": "Ethane",
+   "k": 0.067847
+  },
+  {
+   "i": "C19-C80",
+   "j": "Isobutane",
+   "k": 0.039108
+  },
+  {
+   "i": "C19-C80",
+   "j": "Isopentane",
+   "k": 0.031872
+  },
+  {
+   "i": "C19-C80",
+   "j": "Methane",
+   "k": 0.091244
+  },
+  {
+   "i": "C19-C80",
+   "j": "N-butane",
+   "k": 0.039598
+  },
+  {
+   "i": "C19-C80",
+   "j": "N-hexane",
+   "k": 0.024635
+  },
+  {
+   "i": "C19-C80",
+   "j": "N-pentane",
+   "k": 0.031116
+  },
+  {
+   "i": "C19-C80",
+   "j": "Nitrogen",
+   "k": 0.400602
+  },
+  {
+   "i": "C19-C80",
+   "j": "Propane",
+   "k": 0.051069
+  },
+  {
+   "i": "C7-C11",
+   "j": "Carbon dioxide",
+   "k": 0.105718
+  },
+  {
+   "i": "C7-C11",
+   "j": "Ethane",
+   "k": 0.018165
+  },
+  {
+   "i": "C7-C11",
+   "j": "Isobutane",
+   "k": 0.004701
+  },
+  {
+   "i": "C7-C11",
+   "j": "Isopentane",
+   "k": 0.002356
+  },
+  {
+   "i": "C7-C11",
+   "j": "Methane",
+   "k": 0.032202
+  },
+  {
+   "i": "C7-C11",
+   "j": "N-butane",
+   "k": 0.004879
+  },
+  {
+   "i": "C7-C11",
+   "j": "N-hexane",
+   "k": 0.000687
+  },
+  {
+   "i": "C7-C11",
+   "j": "N-pentane",
+   "k": 0.002146
+  },
+  {
+   "i": "C7-C11",
+   "j": "Nitrogen",
+   "k": 0.14244
+  },
+  {
+   "i": "C7-C11",
+   "j": "Propane",
+   "k": 0.009642
+  },
+  {
+   "i": "Carbon dioxide",
+   "j": "Ethane",
+   "k": 0.113436
+  },
+  {
+   "i": "Carbon dioxide",
+   "j": "Isobutane",
+   "k": 0.110701
+  },
+  {
+   "i": "Carbon dioxide",
+   "j": "Isopentane",
+   "k": 0.109529
+  },
+  {
+   "i": "Carbon dioxide",
+   "j": "Methane",
+   "k": 0.11459
+  },
+  {
+   "i": "Carbon dioxide",
+   "j": "N-butane",
+   "k": 0.11077
+  },
+  {
+   "i": "Carbon dioxide",
+   "j": "N-hexane",
+   "k": 0.107968
+  },
+  {
+   "i": "Carbon dioxide",
+   "j": "N-pentane",
+   "k": 0.109387
+  },
+  {
+   "i": "Carbon dioxide",
+   "j": "Nitrogen",
+   "k": -0.016
+  },
+  {
+   "i": "Carbon dioxide",
+   "j": "Propane",
+   "k": 0.112113
+  },
+  {
+   "i": "Ethane",
+   "j": "Isobutane",
+   "k": 0.004487
+  },
+  {
+   "i": "Ethane",
+   "j": "Isopentane",
+   "k": 0.007561
+  },
+  {
+   "i": "Ethane",
+   "j": "Methane",
+   "k": 0.002121
+  },
+  {
+   "i": "Ethane",
+   "j": "N-butane",
+   "k": 0.004316
+  },
+  {
+   "i": "Ethane",
+   "j": "N-hexane",
+   "k": 0.01189
+  },
+  {
+   "i": "Ethane",
+   "j": "N-pentane",
+   "k": 0.007948
+  },
+  {
+   "i": "Ethane",
+   "j": "Nitrogen",
+   "k": 0.057308
+  },
+  {
+   "i": "Ethane",
+   "j": "Propane",
+   "k": 0.001384
+  },
+  {
+   "i": "Isobutane",
+   "j": "Isopentane",
+   "k": 0.000404
+  },
+  {
+   "i": "Isobutane",
+   "j": "Methane",
+   "k": 0.012681
+  },
+  {
+   "i": "Isobutane",
+   "j": "N-butane",
+   "k": 2e-06
+  },
+  {
+   "i": "Isobutane",
+   "j": "N-hexane",
+   "k": 0.001801
+  },
+  {
+   "i": "Isobutane",
+   "j": "N-pentane",
+   "k": 0.000499
+  },
+  {
+   "i": "Isobutane",
+   "j": "Nitrogen",
+   "k": 0.087471
+  },
+  {
+   "i": "Isobutane",
+   "j": "Propane",
+   "k": 0.000893
+  },
+  {
+   "i": "Isopentane",
+   "j": "Methane",
+   "k": 0.017516
+  },
+  {
+   "i": "Isopentane",
+   "j": "N-butane",
+   "k": 0.000458
+  },
+  {
+   "i": "Isopentane",
+   "j": "N-hexane",
+   "k": 0.0005
+  },
+  {
+   "i": "Isopentane",
+   "j": "N-pentane",
+   "k": 5e-06
+  },
+  {
+   "i": "Isopentane",
+   "j": "Nitrogen",
+   "k": 0.100401
+  },
+  {
+   "i": "Isopentane",
+   "j": "Propane",
+   "k": 0.002496
+  },
+  {
+   "i": "Methane",
+   "j": "N-butane",
+   "k": 0.012395
+  },
+  {
+   "i": "Methane",
+   "j": "N-hexane",
+   "k": 0.023757
+  },
+  {
+   "i": "Methane",
+   "j": "N-pentane",
+   "k": 0.018095
+  },
+  {
+   "i": "Methane",
+   "j": "Nitrogen",
+   "k": 0.044583
+  },
+  {
+   "i": "Methane",
+   "j": "Propane",
+   "k": 0.006902
+  },
+  {
+   "i": "N-butane",
+   "j": "N-hexane",
+   "k": 0.001913
+  },
+  {
+   "i": "N-butane",
+   "j": "N-pentane",
+   "k": 0.000558
+  },
+  {
+   "i": "N-butane",
+   "j": "Nitrogen",
+   "k": 0.08671
+  },
+  {
+   "i": "N-butane",
+   "j": "Propane",
+   "k": 0.000817
+  },
+  {
+   "i": "N-hexane",
+   "j": "N-pentane",
+   "k": 0.000405
+  },
+  {
+   "i": "N-hexane",
+   "j": "Nitrogen",
+   "k": 0.117614
+  },
+  {
+   "i": "N-hexane",
+   "j": "Propane",
+   "k": 0.005214
+  },
+  {
+   "i": "N-pentane",
+   "j": "Nitrogen",
+   "k": 0.101967
+  },
+  {
+   "i": "N-pentane",
+   "j": "Propane",
+   "k": 0.002722
+  },
+  {
+   "i": "Nitrogen",
+   "j": "Propane",
+   "k": 0.071906
+  }
+ ]
+}

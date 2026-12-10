@@ -180,6 +180,8 @@ pub enum TransportError {
     },
     /// The state is outside what the method can evaluate at all (not a range warning).
     Refused(String),
+    /// The method returned a value that is not finite and positive (D156 Q-H3): never reported as a number.
+    NotFinite(String),
 }
 
 impl TransportError {
@@ -189,7 +191,7 @@ impl TransportError {
             Self::NotBuilt(nb) => nb.text(),
             Self::Pending(t) => (*t).to_string(),
             Self::MissingData { method, compound, item } => format!("{method}: {compound} has no {item}"),
-            Self::Refused(t) => t.clone(),
+            Self::Refused(t) | Self::NotFinite(t) => t.clone(),
         }
     }
 }
@@ -202,6 +204,28 @@ impl From<NotBuilt> for TransportError {
 
 /// Viscosity, Pa s, of one phase by the selected method. M5-1 owns the vapour arms, M5-2 the liquid arms.
 pub fn viscosity(cfg: &TransportConfig, kind: PhaseKind, state: &PhaseState) -> Result<Transported, TransportError> {
+    positive("viscosity", viscosity_raw(cfg, kind, state))
+}
+
+/// A computed transport value must be finite and positive, or it is not reported (D156 Q-H3).
+fn positive(what: &str, r: Result<Transported, TransportError>) -> Result<Transported, TransportError> {
+    guarded(what, r, false)
+}
+
+/// The non-finite guard (D156 Q-H3): a value that is not finite, or not positive (zero allowed with `zero_ok`: surface
+/// tension of equal phases is 0 with a warning), is `NotFinite`.
+fn guarded(what: &str, r: Result<Transported, TransportError>, zero_ok: bool) -> Result<Transported, TransportError> {
+    match r {
+        Ok(v) if zero_ok && v.value.to_bits() == 0.0_f64.to_bits() => Ok(v),
+        Ok(v) if !(v.value.is_finite() && v.value > 0.0) => Err(TransportError::NotFinite(format!(
+            "{what}: the method gave {:e}, not a finite positive value",
+            v.value
+        ))),
+        r => r,
+    }
+}
+
+fn viscosity_raw(cfg: &TransportConfig, kind: PhaseKind, state: &PhaseState) -> Result<Transported, TransportError> {
     match kind {
         // M5-1 (D143).
         PhaseKind::Vapour => match cfg.vapour_viscosity {
@@ -222,6 +246,10 @@ pub fn thermal_conductivity(
     kind: PhaseKind,
     state: &PhaseState,
 ) -> Result<Transported, TransportError> {
+    positive("thermal conductivity", conductivity_raw(cfg, kind, state))
+}
+
+fn conductivity_raw(cfg: &TransportConfig, kind: PhaseKind, state: &PhaseState) -> Result<Transported, TransportError> {
     use liquid_viscosity::methane::Root;
     match kind {
         PhaseKind::Vapour => match cfg.thermal_conductivity {
@@ -308,7 +336,7 @@ pub fn surface_tension(
 ) -> Result<Transported, TransportError> {
     match cfg.surface_tension {
         SurfaceTension::MacleodSugden => match vapour {
-            Some(v) => surface_tension::macleod_sugden(liquid, v),
+            Some(v) => guarded("surface tension", surface_tension::macleod_sugden(liquid, v), true),
             None => Err(TransportError::Refused(NO_VAPOUR.into())),
         },
     }

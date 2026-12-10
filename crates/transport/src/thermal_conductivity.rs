@@ -290,6 +290,15 @@ pub mod methane_cp0 {
     }
 }
 
+/// Methane's triple-point temperature, K: Setzmann and Wagner (1991), J. Phys. Chem. Ref. Data 20, 1061, p. 1064
+/// ("Physical constants for methane"). Below it Pedersen CS conductivity warns: the reference fluid is not a fluid
+/// there (D156 Q-H3).
+pub const METHANE_T_TRIPLE: f64 = 90.6941;
+/// The lowest reference temperature the engine validates against measured data: V059, n-decane liquid at 280 K and
+/// 50 MPa, T0 = 42.5869 K. Below it refused (D156 Q-H3, the coordinator's ruling): an evidence bound, not a source
+/// limit.
+pub const PEDERSEN_T0_VALIDATED_MIN: f64 = 42.58;
+
 const PEDERSEN: &str = "thermal conductivity (Pedersen corresponding states)";
 const ATM: f64 = 101_325.0;
 /// [HMH75] p. 414: the conductivity equation is fitted from 99 to 725 K, to 100 MPa, densities to about 2.7 rho_c.
@@ -453,6 +462,15 @@ pub fn pedersen_phase(
         }
         Err(e) => return Err(TransportError::Refused(format!("{PEDERSEN}: {}", e.text()))),
     };
+    // D156 Q-H3 (the coordinator's ruling): refused below the lowest validated reference temperature (an evidence
+    // bound); warned below methane's triple point (`pedersen_phase` below). A heavy crude liquid at 300 K maps to
+    // T0 = 10.8 K, where the reference equation gave -327 W/(m K).
+    if parts.t0 < PEDERSEN_T0_VALIDATED_MIN {
+        return Err(TransportError::Refused(format!(
+            "{PEDERSEN}: methane reference temperature {:.2} K is below {PEDERSEN_T0_VALIDATED_MIN} K, the lowest              validated (V059), and below methane's triple point; the heavy-oil extension that would apply is not              built (D156)",
+            parts.t0
+        )));
+    }
     if parts.t0 < methane_cp0::T_MIN || parts.t0 > ch4_hi {
         let (lo, hi) = if parts.t0 < methane_cp0::T_MIN {
             (methane_cp0::T_MIN, methane_cp0::T_MAX)
@@ -474,10 +492,15 @@ pub fn pedersen_phase(
         ));
     }
     let rho_r0 = parts.rho0 / crate::liquid_viscosity::methane::RHO_C_G_CM3;
+    if parts.t0 < METHANE_T_TRIPLE {
+        warnings.push(format!(
+            "Pedersen: methane reference temperature {:.2} K is below methane's triple point, {METHANE_T_TRIPLE} K              (Setzmann and Wagner 1991, p. 1064); validated here by V059 only (D156)",
+            parts.t0
+        ));
+    }
     if rho_r0 > HMH75_RHO_R_MAX {
         warnings.push(format!(
-            "Pedersen: methane reference density {rho_r0:.3} rho_c is above about 2.7 rho_c (Hanley, McCarty and \
-             Haynes 1975, p. 414)"
+            "Pedersen: methane reference density {rho_r0:.3} rho_c is above about 2.7 rho_c (Hanley, McCarty and              Haynes 1975, p. 414)"
         ));
     }
     Ok(Transported {

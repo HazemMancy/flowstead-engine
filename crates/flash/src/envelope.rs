@@ -114,6 +114,14 @@ struct Line<'a> {
     beta: f64,
     /// Lightest component present.
     r: usize,
+    /// Z of the `x` and `y` phases at the last converged point, and at the last evaluation (D156 Q-H2): where a
+    /// phase has three roots the one nearer the reference is taken, so the line keeps to its branch. Labels
+    /// alone jump to the other root at the edge of a three-phase region (a dense incipient phase labelled vapour
+    /// past the critical point) and the corrector fails there.
+    /// The reference holds only on its own side of the critical point (`swap`): across it the roles change and
+    /// each phase's Z passes through the other's, so the labels decide there.
+    z_ref: std::cell::Cell<Option<(f64, f64, bool)>>,
+    z_last: std::cell::Cell<(f64, f64, bool)>,
 }
 
 /// Residuals, Jacobian, normalised compositions.
@@ -142,8 +150,26 @@ impl Line<'_> {
         } else {
             (RootChoice::Liquid, RootChoice::Vapour)
         };
-        let (el, dl) = self.model.eval_with_derivs(t, p, &xn, rx)?;
-        let (ev, dv) = self.model.eval_with_derivs(t, p, &yn, ry)?;
+        let other = |c: RootChoice| match c {
+            RootChoice::Vapour => RootChoice::Liquid,
+            _ => RootChoice::Vapour,
+        };
+        let pick = |comp: &[f64], c: RootChoice, z_ref: Option<f64>| -> Result<_, FlashError> {
+            let (e, d) = self.model.eval_with_derivs(t, p, comp, c)?;
+            if let Some(zr) = z_ref
+                && e.n_roots == 3
+            {
+                let (e2, d2) = self.model.eval_with_derivs(t, p, comp, other(c))?;
+                if (e2.z - zr).abs() < (e.z - zr).abs() {
+                    return Ok((e2, d2));
+                }
+            }
+            Ok((e, d))
+        };
+        let zr = self.z_ref.get().filter(|v| v.2 == swap);
+        let (el, dl) = pick(&xn, rx, zr.map(|v| v.0))?;
+        let (ev, dv) = pick(&yn, ry, zr.map(|v| v.1))?;
+        self.z_last.set((el.z, ev.z, swap));
         let mut f = vec![0.0; n + 2];
         let mut jac = DenseMatrix::zeros(n + 2);
         for i in 0..n {
@@ -284,7 +310,14 @@ pub fn phase_envelope(
         .copied()
         .min_by(|&a, &b| model.critical(a).tc.total_cmp(&model.critical(b).tc))
         .unwrap_or(0);
-    let line = Line { model, z: &z, beta, r };
+    let line = Line {
+        model,
+        z: &z,
+        beta,
+        r,
+        z_ref: std::cell::Cell::new(None),
+        z_last: std::cell::Cell::new((0.0, 0.0, false)),
+    };
     let mut notes = Vec::new();
 
     // Step 1: the first point at p_min, from the Wilson estimate, ln P specified.
@@ -303,6 +336,7 @@ pub fn phase_envelope(
             iterations: wide.max_newton,
         });
     };
+    line.z_ref.set(Some(line.z_last.get()));
     let mut pts: Vec<Converged> = vec![Converged {
         xv,
         ds,
@@ -379,6 +413,7 @@ pub fn phase_envelope(
             };
             match line.correct(pred, spec, s1, o) {
                 Some((xv, ds, x, y, it)) => {
+                    line.z_ref.set(Some(line.z_last.get()));
                     break Converged {
                         xv,
                         ds,

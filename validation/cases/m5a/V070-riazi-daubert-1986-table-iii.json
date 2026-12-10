@@ -1,0 +1,1008 @@
+{
+  "id": "V070",
+  "part": "Table I against Table III",
+  "title": "Riazi and Daubert (1986) Eqs. 15, 16, 10 (the engine's [R05] Eqs. 3.77-3.78) on the paper's Table I light fractions, against its Table III statistics",
+  "milestone": 5,
+  "target": "pna.table_iii",
+  "input": {
+    "rows": [
+      {
+        "no": 1,
+        "m": 78.0,
+        "tbF": 130.0,
+        "s": 0.658,
+        "mParam": -8.24,
+        "p": 82.0,
+        "n": 15.5,
+        "a": 2.5
+      },
+      {
+        "no": 2,
+        "m": 79.0,
+        "tbF": 127.4,
+        "s": 0.662,
+        "mParam": -8.22,
+        "p": 89.0,
+        "n": 9.0,
+        "a": 2.0
+      },
+      {
+        "no": 3,
+        "m": 80.0,
+        "tbF": 130.1,
+        "s": 0.657,
+        "mParam": -8.48,
+        "p": 92.7,
+        "n": 6.0,
+        "a": 1.3
+      },
+      {
+        "no": 4,
+        "m": 81.0,
+        "tbF": 136.4,
+        "s": 0.67,
+        "mParam": -8.11,
+        "p": 82.0,
+        "n": 16.0,
+        "a": 2.0
+      },
+      {
+        "no": 5,
+        "m": 82.0,
+        "tbF": 145.4,
+        "s": 0.6715,
+        "mParam": -8.12,
+        "p": 77.5,
+        "n": 19.5,
+        "a": 3.0
+      },
+      {
+        "no": 6,
+        "m": 82.0,
+        "tbF": 136.4,
+        "s": 0.6647,
+        "mParam": -8.4,
+        "p": 89.5,
+        "n": 9.1,
+        "a": 1.4
+      },
+      {
+        "no": 7,
+        "m": 83.0,
+        "tbF": 143.6,
+        "s": 0.675,
+        "mParam": -8.1,
+        "p": 84.0,
+        "n": 13.0,
+        "a": 3.0
+      },
+      {
+        "no": 8,
+        "m": 88.0,
+        "tbF": 174.2,
+        "s": 0.6935,
+        "mParam": -7.74,
+        "p": 68.0,
+        "n": 30.0,
+        "a": 2.0
+      },
+      {
+        "no": 9,
+        "m": 92.0,
+        "tbF": 195.8,
+        "s": 0.7025,
+        "mParam": -7.63,
+        "p": 71.5,
+        "n": 17.0,
+        "a": 11.5
+      },
+      {
+        "no": 10,
+        "m": 93.0,
+        "tbF": 199.4,
+        "s": 0.711,
+        "mParam": -7.32,
+        "p": 80.0,
+        "n": 15.0,
+        "a": 5.0
+      },
+      {
+        "no": 11,
+        "m": 93.0,
+        "tbF": 197.6,
+        "s": 0.6963,
+        "mParam": -7.97,
+        "p": 78.6,
+        "n": 16.0,
+        "a": 5.4
+      },
+      {
+        "no": 12,
+        "m": 94.0,
+        "tbF": 201.2,
+        "s": 0.709,
+        "mParam": -7.49,
+        "p": 65.0,
+        "n": 25.5,
+        "a": 9.5
+      },
+      {
+        "no": 13,
+        "m": 94.0,
+        "tbF": 201.2,
+        "s": 0.708,
+        "mParam": -7.53,
+        "p": 63.7,
+        "n": 32.8,
+        "a": 3.5
+      },
+      {
+        "no": 14,
+        "m": 96.0,
+        "tbF": 206.6,
+        "s": 0.713,
+        "mParam": -7.44,
+        "p": 71.0,
+        "n": 18.0,
+        "a": 11.0
+      },
+      {
+        "no": 15,
+        "m": 97.0,
+        "tbF": 212.0,
+        "s": 0.716,
+        "mParam": -7.36,
+        "p": 63.5,
+        "n": 26.0,
+        "a": 10.5
+      },
+      {
+        "no": 16,
+        "m": 100.0,
+        "tbF": 228.0,
+        "s": 0.714,
+        "mParam": -7.64,
+        "p": 68.5,
+        "n": 23.0,
+        "a": 8.5
+      },
+      {
+        "no": 17,
+        "m": 101.0,
+        "tbF": 230.0,
+        "s": 0.727,
+        "mParam": -7.07,
+        "p": 56.5,
+        "n": 32.5,
+        "a": 11.0
+      },
+      {
+        "no": 18,
+        "m": 102.0,
+        "tbF": 236.3,
+        "s": 0.7235,
+        "mParam": -7.3,
+        "p": 67.5,
+        "n": 16.0,
+        "a": 16.5
+      },
+      {
+        "no": 19,
+        "m": 102.0,
+        "tbF": 230.0,
+        "s": 0.723,
+        "mParam": -7.34,
+        "p": 60.0,
+        "n": 35.0,
+        "a": 5.0
+      },
+      {
+        "no": 20,
+        "m": 103.0,
+        "tbF": 237.2,
+        "s": 0.7205,
+        "mParam": -7.52,
+        "p": 66.0,
+        "n": 24.0,
+        "a": 10.0
+      },
+      {
+        "no": 21,
+        "m": 104.0,
+        "tbF": 237.2,
+        "s": 0.73,
+        "mParam": -7.1,
+        "p": 59.5,
+        "n": 27.5,
+        "a": 13.0
+      },
+      {
+        "no": 22,
+        "m": 106.0,
+        "tbF": 249.8,
+        "s": 0.727,
+        "mParam": -7.36,
+        "p": 63.5,
+        "n": 25.5,
+        "a": 11.0
+      },
+      {
+        "no": 23,
+        "m": 107.0,
+        "tbF": 233.6,
+        "s": 0.739,
+        "mParam": -6.83,
+        "p": 64.0,
+        "n": 16.5,
+        "a": 19.5
+      },
+      {
+        "no": 24,
+        "m": 108.0,
+        "tbF": 242.6,
+        "s": 0.7348,
+        "mParam": -7.1,
+        "p": 66.9,
+        "n": 21.1,
+        "a": 12.0
+      },
+      {
+        "no": 25,
+        "m": 114.0,
+        "tbF": 271.4,
+        "s": 0.7463,
+        "mParam": -6.75,
+        "p": 66.4,
+        "n": 19.6,
+        "a": 14.0
+      },
+      {
+        "no": 26,
+        "m": 115.0,
+        "tbF": 255.2,
+        "s": 0.747,
+        "mParam": -6.81,
+        "p": 51.9,
+        "n": 41.7,
+        "a": 6.4
+      },
+      {
+        "no": 27,
+        "m": 120.9,
+        "tbF": 260.0,
+        "s": 0.7395,
+        "mParam": -7.55,
+        "p": 61.9,
+        "n": 30.6,
+        "a": 7.5
+      },
+      {
+        "no": 28,
+        "m": 122.0,
+        "tbF": 327.2,
+        "s": 0.8679,
+        "mParam": 1.62,
+        "p": 22.0,
+        "n": 21.0,
+        "a": 57.0
+      },
+      {
+        "no": 29,
+        "m": 131.0,
+        "tbF": 282.0,
+        "s": 0.7774,
+        "mParam": -5.56,
+        "p": 39.7,
+        "n": 39.6,
+        "a": 20.7
+      },
+      {
+        "no": 30,
+        "m": 142.4,
+        "tbF": 322.0,
+        "s": 0.7624,
+        "mParam": -7.12,
+        "p": 59.3,
+        "n": 30.8,
+        "a": 9.9
+      },
+      {
+        "no": 31,
+        "m": 154.0,
+        "tbF": 475.3,
+        "s": 0.9709,
+        "mParam": 12.89,
+        "p": 3.3,
+        "n": 3.3,
+        "a": 93.4
+      },
+      {
+        "no": 32,
+        "m": 155.0,
+        "tbF": 434.3,
+        "s": 0.9606,
+        "mParam": 12.1,
+        "p": 10.4,
+        "n": 5.0,
+        "a": 84.6
+      },
+      {
+        "no": 33,
+        "m": 156.0,
+        "tbF": 509.0,
+        "s": 0.9802,
+        "mParam": 13.85,
+        "p": 4.6,
+        "n": 4.0,
+        "a": 91.4
+      },
+      {
+        "no": 34,
+        "m": 156.0,
+        "tbF": 473.2,
+        "s": 0.9693,
+        "mParam": 12.88,
+        "p": 3.8,
+        "n": 2.0,
+        "a": 94.2
+      },
+      {
+        "no": 35,
+        "m": 156.0,
+        "tbF": 497.3,
+        "s": 0.9807,
+        "mParam": 14.05,
+        "p": 3.9,
+        "n": 3.0,
+        "a": 93.1
+      },
+      {
+        "no": 36,
+        "m": 158.0,
+        "tbF": 472.3,
+        "s": 0.9733,
+        "mParam": 13.57,
+        "p": 5.3,
+        "n": 4.0,
+        "a": 90.7
+      },
+      {
+        "no": 37,
+        "m": 161.0,
+        "tbF": 474.3,
+        "s": 0.9732,
+        "mParam": 13.79,
+        "p": 3.0,
+        "n": 4.0,
+        "a": 93.0
+      },
+      {
+        "no": 38,
+        "m": 167.0,
+        "tbF": 472.3,
+        "s": 0.9553,
+        "mParam": 11.95,
+        "p": 5.8,
+        "n": 6.0,
+        "a": 88.2
+      },
+      {
+        "no": 39,
+        "m": 171.0,
+        "tbF": 456.0,
+        "s": 0.936,
+        "mParam": 9.86,
+        "p": 3.0,
+        "n": 12.3,
+        "a": 84.7
+      },
+      {
+        "no": 40,
+        "m": 186.0,
+        "tbF": 509.0,
+        "s": 0.9652,
+        "mParam": 14.3,
+        "p": 4.7,
+        "n": 9.6,
+        "a": 85.7
+      },
+      {
+        "no": 41,
+        "m": 187.0,
+        "tbF": 504.0,
+        "s": 0.9715,
+        "mParam": 15.37,
+        "p": 2.2,
+        "n": 15.1,
+        "a": 82.7
+      },
+      {
+        "no": 42,
+        "m": 214.0,
+        "tbF": 535.0,
+        "s": 0.8475,
+        "mParam": -0.75,
+        "p": 38.8,
+        "n": 41.5,
+        "a": 19.7
+      },
+      {
+        "no": 43,
+        "m": 82.0,
+        "tbF": 143.6,
+        "s": 0.663,
+        "mParam": -8.43,
+        "p": 87.5,
+        "n": 11.0,
+        "a": 1.5
+      },
+      {
+        "no": 44,
+        "m": 92.0,
+        "tbF": 194.0,
+        "s": 0.694,
+        "mParam": -8.0,
+        "p": 80.0,
+        "n": 15.0,
+        "a": 5.0
+      },
+      {
+        "no": 45,
+        "m": 95.0,
+        "tbF": 206.6,
+        "s": 0.7,
+        "mParam": -7.95,
+        "p": 77.5,
+        "n": 15.5,
+        "a": 7.0
+      },
+      {
+        "no": 46,
+        "m": 97.0,
+        "tbF": 219.2,
+        "s": 0.706,
+        "mParam": -7.81,
+        "p": 76.5,
+        "n": 15.5,
+        "a": 8.0
+      },
+      {
+        "no": 47,
+        "m": 100.0,
+        "tbF": 228.2,
+        "s": 0.711,
+        "mParam": -7.78,
+        "p": 75.5,
+        "n": 16.0,
+        "a": 8.5
+      },
+      {
+        "no": 48,
+        "m": 101.0,
+        "tbF": 212.0,
+        "s": 0.728,
+        "mParam": -7.07,
+        "p": 56.5,
+        "n": 31.5,
+        "a": 12.0
+      },
+      {
+        "no": 49,
+        "m": 101.0,
+        "tbF": 213.8,
+        "s": 0.7195,
+        "mParam": -7.49,
+        "p": 67.0,
+        "n": 29.0,
+        "a": 4.0
+      },
+      {
+        "no": 50,
+        "m": 102.0,
+        "tbF": 219.0,
+        "s": 0.721,
+        "mParam": -7.47,
+        "p": 72.0,
+        "n": 19.0,
+        "a": 9.0
+      },
+      {
+        "no": 51,
+        "m": 104.0,
+        "tbF": 224.6,
+        "s": 0.726,
+        "mParam": -7.34,
+        "p": 64.5,
+        "n": 28.5,
+        "a": 7.0
+      },
+      {
+        "no": 52,
+        "m": 106.0,
+        "tbF": 233.6,
+        "s": 0.744,
+        "mParam": -6.49,
+        "p": 48.0,
+        "n": 40.0,
+        "a": 12.0
+      },
+      {
+        "no": 53,
+        "m": 107.0,
+        "tbF": 235.4,
+        "s": 0.738,
+        "mParam": -6.88,
+        "p": 63.0,
+        "n": 22.0,
+        "a": 15.0
+      },
+      {
+        "no": 54,
+        "m": 107.0,
+        "tbF": 239.0,
+        "s": 0.742,
+        "mParam": -6.65,
+        "p": 52.5,
+        "n": 33.0,
+        "a": 14.5
+      },
+      {
+        "no": 55,
+        "m": 108.8,
+        "tbF": 240.8,
+        "s": 0.7355,
+        "mParam": -7.07,
+        "p": 61.5,
+        "n": 28.0,
+        "a": 10.5
+      },
+      {
+        "no": 56,
+        "m": 109.0,
+        "tbF": 240.8,
+        "s": 0.748,
+        "mParam": -6.43,
+        "p": 47.5,
+        "n": 40.0,
+        "a": 12.5
+      },
+      {
+        "no": 57,
+        "m": 110.0,
+        "tbF": 242.6,
+        "s": 0.736,
+        "mParam": -7.16,
+        "p": 68.5,
+        "n": 19.5,
+        "a": 12.0
+      },
+      {
+        "no": 58,
+        "m": 114.0,
+        "tbF": 260.0,
+        "s": 0.7525,
+        "mParam": -6.41,
+        "p": 51.0,
+        "n": 32.5,
+        "a": 16.5
+      },
+      {
+        "no": 59,
+        "m": 114.0,
+        "tbF": 260.6,
+        "s": 0.755,
+        "mParam": -6.26,
+        "p": 45.5,
+        "n": 40.5,
+        "a": 14.0
+      },
+      {
+        "no": 60,
+        "m": 115.0,
+        "tbF": 266.0,
+        "s": 0.747,
+        "mParam": -6.78,
+        "p": 56.5,
+        "n": 30.5,
+        "a": 13.0
+      },
+      {
+        "no": 61,
+        "m": 115.0,
+        "tbF": 262.4,
+        "s": 0.743,
+        "mParam": -7.03,
+        "p": 68.5,
+        "n": 19.0,
+        "a": 12.5
+      },
+      {
+        "no": 62,
+        "m": 117.0,
+        "tbF": 271.4,
+        "s": 0.75,
+        "mParam": -6.7,
+        "p": 56.0,
+        "n": 30.0,
+        "a": 14.0
+      },
+      {
+        "no": 63,
+        "m": 118.0,
+        "tbF": 273.2,
+        "s": 0.755,
+        "mParam": -6.45,
+        "p": 62.0,
+        "n": 20.0,
+        "a": 18.0
+      },
+      {
+        "no": 64,
+        "m": 126.0,
+        "tbF": 296.6,
+        "s": 0.7555,
+        "mParam": -6.8,
+        "p": 60.5,
+        "n": 13.5,
+        "a": 26.0
+      },
+      {
+        "no": 66,
+        "m": 126.0,
+        "tbF": 307.4,
+        "s": 0.7666,
+        "mParam": -6.04,
+        "p": 63.7,
+        "n": 17.4,
+        "a": 18.9
+      },
+      {
+        "no": 67,
+        "m": 127.0,
+        "tbF": 296.6,
+        "s": 0.772,
+        "mParam": -5.74,
+        "p": 51.0,
+        "n": 31.0,
+        "a": 18.0
+      },
+      {
+        "no": 68,
+        "m": 127.0,
+        "tbF": 298.4,
+        "s": 0.7725,
+        "mParam": -5.7,
+        "p": 42.0,
+        "n": 39.0,
+        "a": 19.0
+      },
+      {
+        "no": 69,
+        "m": 127.0,
+        "tbF": 296.6,
+        "s": 0.7675,
+        "mParam": -6.05,
+        "p": 50.0,
+        "n": 27.0,
+        "a": 23.0
+      },
+      {
+        "no": 70,
+        "m": 129.0,
+        "tbF": 305.6,
+        "s": 0.774,
+        "mParam": -5.68,
+        "p": 49.0,
+        "n": 31.5,
+        "a": 19.5
+      },
+      {
+        "no": 71,
+        "m": 130.0,
+        "tbF": 307.4,
+        "s": 0.7755,
+        "mParam": -5.61,
+        "p": 42.0,
+        "n": 40.0,
+        "a": 18.0
+      },
+      {
+        "no": 72,
+        "m": 130.0,
+        "tbF": 311.9,
+        "s": 0.7667,
+        "mParam": -6.22,
+        "p": 65.6,
+        "n": 17.1,
+        "a": 17.3
+      },
+      {
+        "no": 73,
+        "m": 130.0,
+        "tbF": 307.4,
+        "s": 0.771,
+        "mParam": -5.93,
+        "p": 50.0,
+        "n": 29.0,
+        "a": 21.0
+      },
+      {
+        "no": 74,
+        "m": 133.0,
+        "tbF": 317.3,
+        "s": 0.769,
+        "mParam": -6.19,
+        "p": 60.0,
+        "n": 15.0,
+        "a": 25.0
+      },
+      {
+        "no": 75,
+        "m": 133.0,
+        "tbF": 316.4,
+        "s": 0.776,
+        "mParam": -5.69,
+        "p": 47.5,
+        "n": 32.0,
+        "a": 20.5
+      },
+      {
+        "no": 76,
+        "m": 133.0,
+        "tbF": 318.2,
+        "s": 0.7785,
+        "mParam": -5.51,
+        "p": 40.5,
+        "n": 41.0,
+        "a": 18.5
+      },
+      {
+        "no": 77,
+        "m": 137.0,
+        "tbF": 329.0,
+        "s": 0.78,
+        "mParam": -5.55,
+        "p": 45.5,
+        "n": 35.0,
+        "a": 19.5
+      },
+      {
+        "no": 78,
+        "m": 153.0,
+        "tbF": 384.8,
+        "s": 0.7896,
+        "mParam": -5.34,
+        "p": 53.8,
+        "n": 18.1,
+        "a": 28.1
+      },
+      {
+        "no": 79,
+        "m": 154.0,
+        "tbF": 374.0,
+        "s": 0.789,
+        "mParam": -5.43,
+        "p": 60.0,
+        "n": 21.0,
+        "a": 19.0
+      },
+      {
+        "no": 80,
+        "m": 157.0,
+        "tbF": 384.8,
+        "s": 0.7955,
+        "mParam": -4.97,
+        "p": 43.5,
+        "n": 38.5,
+        "a": 18.0
+      },
+      {
+        "no": 81,
+        "m": 160.0,
+        "tbF": 392.0,
+        "s": 0.797,
+        "mParam": -4.93,
+        "p": 42.5,
+        "n": 39.5,
+        "a": 18.0
+      },
+      {
+        "no": 82,
+        "m": 161.0,
+        "tbF": 384.8,
+        "s": 0.803,
+        "mParam": -4.42,
+        "p": 37.5,
+        "n": 44.0,
+        "a": 18.5
+      },
+      {
+        "no": 83,
+        "m": 165.0,
+        "tbF": 404.6,
+        "s": 0.8,
+        "mParam": -4.81,
+        "p": 42.0,
+        "n": 40.5,
+        "a": 17.5
+      },
+      {
+        "no": 84,
+        "m": 166.0,
+        "tbF": 404.6,
+        "s": 0.806,
+        "mParam": -4.28,
+        "p": 36.5,
+        "n": 45.5,
+        "a": 18.0
+      },
+      {
+        "no": 85,
+        "m": 170.0,
+        "tbF": 417.0,
+        "s": 0.8025,
+        "mParam": -4.72,
+        "p": 42.0,
+        "n": 41.0,
+        "a": 17.0
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "eq15.p.av",
+      "expected": 5.3,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table III (p. 1013), row 'eq 15, 16, 10'",
+      "tolReason": "to the printed digit (0.05 vol %) plus one fraction's share of an average: Table III counts 85 rows, the print has 84 (no. 65 absent), so an average may move by up to max / 85 = 0.25; reproduction of the paper's own statistics on its fitting bank (consistency), not out-of-sample validation (D156 Q-G10)"
+    },
+    {
+      "path": "eq15.p.max",
+      "expected": 16.3,
+      "tol": {
+        "abs": 0.05
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table III (p. 1013), row 'eq 15, 16, 10'",
+      "tolReason": "to the printed digit; reproduction of the paper's own statistics on its fitting bank (consistency), not out-of-sample validation (D156 Q-G10)"
+    },
+    {
+      "path": "eq15.n.av",
+      "expected": 8.6,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table III (p. 1013), row 'eq 15, 16, 10'",
+      "tolReason": "to the printed digit (0.05 vol %) plus one fraction's share of an average: Table III counts 85 rows, the print has 84 (no. 65 absent), so an average may move by up to max / 85 = 0.25; reproduction of the paper's own statistics on its fitting bank (consistency), not out-of-sample validation (D156 Q-G10)"
+    },
+    {
+      "path": "eq15.n.max",
+      "expected": 20.7,
+      "tol": {
+        "abs": 0.05
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table III (p. 1013), row 'eq 15, 16, 10'",
+      "tolReason": "to the printed digit; reproduction of the paper's own statistics on its fitting bank (consistency), not out-of-sample validation (D156 Q-G10)"
+    },
+    {
+      "path": "eq15.a.av",
+      "expected": 5.5,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table III (p. 1013), row 'eq 15, 16, 10'",
+      "tolReason": "to the printed digit (0.05 vol %) plus one fraction's share of an average: Table III counts 85 rows, the print has 84 (no. 65 absent), so an average may move by up to max / 85 = 0.25; reproduction of the paper's own statistics on its fitting bank (consistency), not out-of-sample validation (D156 Q-G10)"
+    },
+    {
+      "path": "eq15.a.max",
+      "expected": 14.0,
+      "tol": {
+        "abs": 0.05
+      },
+      "tier": "exact",
+      "blocking": false,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table III (p. 1013), row 'eq 15, 16, 10'",
+      "tolReason": "to the printed digit; reproduction of the paper's own statistics on its fitting bank (consistency), not out-of-sample validation (D156 Q-G10). Not reproduced: no. 42 (M 214, above the light range) gives 23.9, and without it the largest is 14.2 (no. 84); recorded in D156",
+      "status": "known-failure"
+    },
+    {
+      "path": "n_rows",
+      "expected": 84.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table I",
+      "tolReason": "the rows as printed"
+    },
+    {
+      "path": "pipeline.p.av",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table I",
+      "tolReason": "report-only (D156 Q-G10): the engine's pipeline, m from Tb and SG ([R05] Eq. 2.115); no band"
+    },
+    {
+      "path": "pipeline.p.max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table I",
+      "tolReason": "report-only (D156 Q-G10): the engine's pipeline, m from Tb and SG ([R05] Eq. 2.115); no band"
+    },
+    {
+      "path": "pipeline.n.av",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table I",
+      "tolReason": "report-only (D156 Q-G10): the engine's pipeline, m from Tb and SG ([R05] Eq. 2.115); no band"
+    },
+    {
+      "path": "pipeline.n.max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table I",
+      "tolReason": "report-only (D156 Q-G10): the engine's pipeline, m from Tb and SG ([R05] Eq. 2.115); no band"
+    },
+    {
+      "path": "pipeline.a.av",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table I",
+      "tolReason": "report-only (D156 Q-G10): the engine's pipeline, m from Tb and SG ([R05] Eq. 2.115); no band"
+    },
+    {
+      "path": "pipeline.a.max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table I",
+      "tolReason": "report-only (D156 Q-G10): the engine's pipeline, m from Tb and SG ([R05] Eq. 2.115); no band"
+    },
+    {
+      "path": "pipeline.count",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "Riazi and Daubert (1986), Ind. Eng. Chem. Process Des. Dev. 25, 1009-1015, Table I",
+      "tolReason": "report-only: fractions with M <= 200; no band"
+    }
+  ]
+}

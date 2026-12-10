@@ -850,6 +850,29 @@ the group in which its cumulative weight starts (Q-B3).
 scaled; a fluid mixed with itself equals the fluid; the SCN moles of a mix are conserved; mixed and weaved blends
 have the same molar mass. Table 5.12 is a weave; the book prints no mixed example (Eqs. 5.41-5.43).
 
+**V068. Characterised fluids in use** (M5A-4, built, D156). The gas condensate of [PCS24] Table 5.4 through
+`characterizeFluid` (SRK and PR, C80 and three groups) and the Hondo Monterey crude of [R05] Table 4.3 through
+`assay` (PR), each as flowsheet hypotheticals. Blocking identities (`fluids.identities`): PT -> PH -> PS round
+trips (T within 1e-8 K, phase fractions 1e-10); every envelope point a saturation point (incipient tm 1e-9) with
+no negative trial on the stable side; Hondo's envelope critical point against Heidemann-Khalil (V026 tolerance);
+the Q-A17 basis identity on assay cuts (duty and split identical on the formation and IdealGas298 bases). Table 5.4's
+dew line stays open to 1 GPa under the engine's k_ij (D156 Q-H1): at 10, 100 and 1000 MPa the stability test
+brackets the dew point within 0.05 K and an independent P-VF flash agrees within 1e-6 K (blocking); with hydrocarbon
+k_ij zero the envelope closes (blocking). Transport (`fluids.transport`): every property, phase and method counted
+as computed, warned or refused with its reason (blocking counts, D156 Q-H3); no value non-finite or non-positive.
+Lumped against unlumped (`fluids.lumping`, the V067 fluids): report-only until the band is ruled (D156 Q-H2).
+
+**V070. PNA, Riazi and Daubert 1986** (M5A-4, built, D156). Table I's 84 light fractions transcribed from the page
+images (`validation/literature/riazi-daubert-1986/`). Eqs. 15-16 reproduce Table III's averages within 0.05 vol %
+(blocking; consistency on the paper's own fitting bank, not out-of-sample validation, D156 Q-G10); maxima to the
+printed digit except A max (known failure: the paper's maxima leave out rows, D156 Q-H5). [R05] Example 3.16
+through the engine's PNA route (exact to the printed digits). The 1980 bank: report-only. PNA above M 200 stays
+refused.
+
+**V064, blend part** (M5A-4, D156). `fluids.blend` on Arabian Light and Hondo Monterey ([R05] Table 4.3): a blend
+of one is the assay; a blend with itself is the assay within 1e-12; the two on the volume, mass and mole bases
+conserve fractions (1e-13), bulk SG and MW (round-off) with cuts rising inside their slices.
+
 **V069. Published crude assays** (M5A-2, built, D154). [R05] Table 4.3 (pp. 157-159), transcribed to
 `validation/literature/riazi-2005/riazi-2005-table-4.3-crude-assays.csv`. Six of seven crudes; Pennington is
 excluded: its printed yields sum to 100.0 % with no yield for 300-340 F, so no rising curve passes through them.

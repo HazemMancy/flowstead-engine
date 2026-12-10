@@ -816,6 +816,13 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 
 ### Milestone 5 deferred and open items
 
+- **High priority (D156 Q-H3):** heavy-oil Pedersen corresponding states, the Lindeloff et al. (2004) correlation,
+  J. Can. Pet. Technol. 43, 47-53, as PCS24 sect. 10.1.2 prints it (pp. 284-285, Eqs. 10.33-10.37; below T0 = 65 K,
+  blended to 75 K). Not in `D:lowstead\support\papers` (the coordinator asks the owner). Until it is built,
+  Pedersen CS viscosity is refused below T0 = 61.37 K and conductivity below 42.58 K (the lowest validated), so
+  heavy crudes such as Hondo at ambient conditions get no Pedersen CS liquid viscosity or conductivity. No
+  heavy-oil conductivity counterpart found in PCS24 chapter 10. (Pedersen-Fredenslund 1987 is the methane
+  viscosity Eq. 10.29, already built.)
 - M5-3b (D148 stage 2): liquid critical enhancement with the Rust Olchowy-Sengers crossover and the Span-Wagner
   fluids' cp0 (Jaeschke-Schley), together (Q-RT6, Q-RT12). Heavier paraffin references
   (C13+) are needed for pseudo-components (D148 (iii)). n-heptane Vc: replaced by Ambrose-Tsonopoulos 1995's 428 (D149). Polar beta in Chung Eq. 9
@@ -845,8 +852,28 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | M5A-2 | [Opus] | **Done 2026-12-10 (D154; new cases only).** `fs_components::assay::cut` and the `assay` API (M5A-2b folded in): cutting by count or temperatures on any basis (exact quadrature), Tb volume average, one Watson K to bulk SG, Eq. 2.51 MW, D48 constants, SG / MW curves (Q-E7), light ends (Table 2.1 SG, two passes agree), residue lump for open crudes (Q-E1, Kw-equal Tb warned -14 to +54 K), start at the heaviest light end (Q-E2, opt-in), carbon number capped at C40 (Q-E8), PNA only to M 200 (Q-E9: Eqs. 3.81-3.82 fail Riazi-Daubert 1980 Table III, suspected misprint). V064 passes; V069 (Riazi Table 4.3, six crudes) identities and sums pass, comparisons report-only |
 | M5A-2b | [Sonnet] | **Done 2026-12-10 (D155; hash unchanged).** `assay` accepts Flowstead's always-sent defaults (`cuts: 10` with `cutTemperatures`, `basis: "volume"` on D2887), refuses unknown fields, reports PNA as numbers, keeps requested light-end names; null = default tests |
 | M5A-3 | [Opus] | **Built (D152).** Plus-fraction split (Pedersen, Table 2.3 M to C45), equal-weight lumping, mixing and weaving (`fs_components::plus_fraction`, `fluid`); characterised-fluid package with the C7+ shift and pseudo-component k_ij (`fs_thermo::characterised`); `characterizeFluid` (SRK, PR, PR78; bulk Watson K on the MeABP); V065, V066, V067 pass. Shared types (`Compound.carbon_number`, `AssayResult`) merged first (#87) |
-| M5A-4 | [Opus] | Validation: published assays from papers or books (no proprietary crude-assay libraries are redistributed; users enter their own assays); envelope and flash checks on the characterised fluids | (V068, V070; HYSYS R17 report-only)
+| M5A-4 | [Opus] | **PR 1 merged 2026-12-10 (D156; #92, bd6a159, hash unchanged):** flowsheet hypotheticals, Pedersen volume shift, assay blending, bulk sulfur and viscosity. **PR 2 (D156):** V068 (characterised fluids through PT/PH/PS, envelope, transport counts; 3.6 min), V070 (Riazi-Daubert 1986 Table III reproduced, A max known failure), V064 blend part; Q-H3 transport refusals at the cause (no output moves); envelope tracer root-continuity fix (nothing moves). Open: the owner's k_ij ruling, then the Q-H2 band and Table 5.4 lumped run; HYSYS R17 pending, coordinator |
 | M5A-5 | [Opus] | Stream TBP / D86 curves (`PetroleumPropertiesRequest`, D150 Q-A20) |
+
+Handoff (M5A-4 PR 2, 2026-12-10): D156. Paused by the owner after PR 2 (coordinator, 2026-12-10). Next, on a new
+branch ([Opus]): **k_ij (a)**, approved by the owner 2026-12-10 ("Yes go ahead"); the moved-output list is ruled by the
+coordinator under the owner's delegation 2026-12-10 ("Do the best whenever it comes"). Scope: Pedersen-characterised
+fluids (`characterizeFluid`, and flowsheet hypotheticals derived from one, i.e. with `eosSet`) take PCS24's whole set
+(p. 138): zero between all hydrocarbons, defined light ones included, and Table 4.2 (p. 107) for N2, CO2 and H2S;
+PR78 takes the PR block; water pairs keep the engine's; assay cuts and ordinary mixtures keep D63; user overrides win.
+Misprint rulings (coordinator, to record in D156): CO2-C7+ = 0.1000, not Table 4.2's 0.0100 (witnesses Tables 7.12,
+7.16, 9.16, 9.23); PR N2-CO2 = -0.0170, not +0.0170 (witnesses Table 7.12's PR block, the SRK sign in both tables, the
+engine's -0.016 of Nishiumi et al. 1988 group 12); H2S-C7+ = 0 as the book's choice. Transcription (page image, 220
+dpi) to commit with it: the M5A-4 scratch `pcs24-table-4.2.csv` (redo from p. 107 if lost). Send the coordinator, and
+do not merge before the ruling: (1) the dump-diff file and a table of every moved case (old, new, cause); (2) proof
+every moved case is a characterised fluid or derived from one (assay cuts, ordinary mixtures unmoved); (3) consistency:
+H, S, Cp against numerical derivatives, no isotherm crossing, Table 4.2 read back from the engine; (4) the Q-H2 band
+re-measured on the new k_ij, max |dT| metric (band 1.5 x max, K). Then make the Table 5.4 critical-point and
+cricondenbar checks blocking and run Table 5.4 lumped against unlumped. R17a/R17b pending, coordinator (report-only
+commit later). Follow-ups: heavy-oil Pedersen CS (above); the `phaseEnvelope` API (Q-G4); three-phase envelopes (the
+Table 5.4 envelopes meet a three-phase region at 146-173 K); COSTALD has no characteristic volume for hypotheticals
+(EOS liquid density used); serde_json `float_roundtrip` (would move 801 numbers); Hondo splits into two liquids at
+300 K, 1 atm (report-only).
 
 Handoff (M5A-2b, 2026-12-10): D155. Open: D152 Q-B8 also assigned flowsheet hypotheticals and
 `volumeShift: "pedersen"` to M5A-2b; not built (not in the task brief), needs a task. Bulk sulfur and viscosity: M5A-4.

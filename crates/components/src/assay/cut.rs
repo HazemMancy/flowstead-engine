@@ -1436,8 +1436,8 @@ pub(crate) fn cut_warnings(cuts: &[Cut], methods: Characterisation, warnings: &m
             warnings.push(Warning {
                 code: "pna-not-reported",
                 message: format!(
-                    "{}: no PNA above M 200 (M {:.0}): no route in hand passes Riazi and Daubert (1980) Table III \
-                     (D154 Q-E9)",
+                    "{}: no PNA above M 200 (M {:.0}): the heavy-fraction set of Riazi and Daubert (1986) is not \
+                     built, and no route in hand passes Riazi and Daubert (1980) Table III (D154 Q-E9, D156)",
                     c.name, c.molar_mass
                 ),
             });
