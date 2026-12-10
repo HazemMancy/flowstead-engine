@@ -6093,3 +6093,46 @@ above, with the same before and after values, and nothing else.
   conductivity) when built and validated.
 - H2S conductivity: no reference in hand (CoolProp 8.0.0 has none); validate when one is.
 - Hydrogen and the non-polar omega window [-0.364, -0.038] (G2 <= 0 at y <= 0.65): separate task.
+
+## D156. M5A-4: characterised fluids in use, assay blending, flowsheet hypotheticals, Pedersen volume shift, bulk sulfur and viscosity; Q-G1 to Q-G13 ruled (task M5A-4; 2026-12-10; built by [Opus]; rulings by the M5 coordinator under the owner's delegation of 2026-12-08)
+
+Questions and findings: the M5A-4 design pass (Q-G1 to Q-G13). Every ruling below is the **coordinator's**, under
+the owner's delegation of 2026-12-08: all (a), with the conditions recorded against each.
+
+**PR 1, contract and engine.**
+
+- Q-G1 (a), condition: a hypothetical missing any property the package needs is refused with the property named,
+  never defaulted. `Flowsheet.hypotheticals[]` takes Flowstead's NBP, MW, SG, Tc, Pc and omega plus
+  `criticalVolume` (m3/mol), `carbonNumber`, `density15C` and `eosSet`; all eight are required. Each name must also
+  be in `compounds`, appear once, and not be a database name. Every flowsheet hypothetical gets the pseudo
+  conventions (hf = s0 = 0, D150 Q-A17). `assay` and `characterizeFluid` emit the new fields. Round trip (the
+  condition's test): assay result or characterised fluid -> `Flowsheet.hypotheticals` -> solve gives bit-identical
+  component properties, k_ij, shift parameters and a bit-identical PT flash, in memory. Through JSON text the
+  round trip holds to 1e-14, not bit for bit: serde_json's default float parser is off by about one ulp; its
+  exact `float_roundtrip` feature moves 801 of 24,696 validation numbers at round-off and is left as a follow-up.
+- Q-G2 (a): `eosSet` must match the package (SRK "srk", PR "pr", PR78 "pr78"), or `solve` is invalid and names it.
+- Q-G3 (a), condition: "pedersen" (Eq. 5.6 constant for hypotheticals, Eq. 4.46 / 4.49 for database compounds)
+  and "pedersenT" (Eq. 5.9) are offered on cubic packages, with an `info` note that the default COSTALD liquid
+  density is not shifted. "pedersenT" is adopted because both consistency tests pass
+  (`characterised_fluids.rs`): S, v and Cp from the shifted EOS agree with central differences of G and H
+  (1e-6) at 260-580 K and 0.5-50 MPa, both roots, SRK and PR, lumped and unlumped; and the liquid volume rises with
+  T on 250-600 K at 0.1-100 MPa, so no isotherm crosses (smallest dv/dT found +2.7e-4 per K, C7 at 250 K and
+  100 MPa).
+- Q-G4 (a), condition: the `phaseEnvelope` API is on the follow-up list; not proposed by this task.
+- Q-G7 (a), condition: weave defaults to off. Mixed blending as Q-G7 (a): each part cut at the blend's
+  boundaries, pieces assigned to slices by midpoint, slice SG volume-additive and MW mole-additive, Tb volume
+  average; above the lowest open end one residue lump with Tb by the volume-mean Kw (warned). A blend of one part is
+  that assay renamed.
+- Q-G8 (a): `blend: [{assay, fraction}]`, `blendBasis` (volume default, mass, mole), `blendMode` ("mix" default,
+  "weave"). Fractions sum to 1 within 1e-9. Nested blends, inner viscosities and inner cut counts other than
+  Flowstead's 10 are refused; outer curve fields with a blend are refused.
+- Q-G9 (a): `bulkSulfurWeightPercent` echoed as `properties.sulfurWeightPercent` (mass-weighted over a blend);
+  `kinematicViscosities` (1 or 2 points) echoed as `kinematicViscosity40C` / `100C` and checked against a PR
+  flash of the sample at T and 101.325 kPa, Pedersen CS over COSTALD; warnings `bulk-viscosity-compared` always and
+  `bulk-viscosity-mismatch` above 30 %. No tuning.
+
+**Check (PR 1).** `crates/api/src/hypo_tests.rs`, `crates/api/tests/assay_blend.rs`,
+`crates/api/tests/assay_contract.rs`, `crates/validation/tests/characterised_fluids.rs`. `tools/check-local.sh`
+passes; hash unchanged (611a4d3c2cf344db).
+
+**PR 2, validation:** to follow in this entry (V068, V070, the blend part of V064, the Q-A17 assay test, R17).

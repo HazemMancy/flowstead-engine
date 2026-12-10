@@ -5,6 +5,7 @@
 //!
 //! Units: K, Pa, percent 0-100. Cutting and property assignment are M5A-2.
 
+pub mod blend;
 pub mod bulk;
 pub mod curve;
 pub mod cut;

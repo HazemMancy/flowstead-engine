@@ -110,7 +110,14 @@ fn every_field() -> Value {
         "residueSpecificGravity": 0.95,
         "residueApiGravity": 17.0,
         "residueMolecularWeight": 600.0,
-        "startAtLightEnds": true
+        "startAtLightEnds": true,
+        "blend": [{"assay": {"name": "y", "points": points(&[(0.0, 400.0), (100.0, 600.0)]), "gravity": [],
+            "molecularWeights": [], "cutTemperatures": [], "lightEnds": {}, "lightEndsInCurve": false},
+            "fraction": 1.0}],
+        "blendBasis": "mass",
+        "blendMode": "weave",
+        "bulkSulfurWeightPercent": 1.5,
+        "kinematicViscosities": [{"temperature": 313.15, "value": 2.0e-6}]
     })
 }
 
@@ -208,6 +215,8 @@ fn null_is_the_default_for_every_optional_field() {
         ("cuts", json!(10)),
         ("lightEndsBasis", json!("volume")),
         ("startAtLightEnds", json!(false)),
+        ("blend", json!([])),
+        ("kinematicViscosities", json!([])),
         ("methods", json!({})),
         (
             "methods",
@@ -235,7 +244,12 @@ fn null_is_the_default_for_every_optional_field() {
         "residueSpecificGravity",
         "residueApiGravity",
         "residueMolecularWeight",
+        "bulkSulfurWeightPercent",
     ] {
+        if key == "bulkSulfurWeightPercent" {
+            assert_eq!(ok(&without(base.clone(), key)), reference, "{key} omitted");
+            continue;
+        }
         assert_eq!(ok(&with(base.clone(), key, Value::Null)), reference, "{key} null");
         assert_eq!(ok(&without(base.clone(), key)), reference, "{key} omitted");
     }

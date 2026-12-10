@@ -101,3 +101,87 @@ fn pr78_jump_band_refused() {
         }
     }
 }
+
+/// The V065-V067 input fluids lumped in 3 groups (the V066 lumping), with the given coefficient set.
+fn lumped(eos: &str) -> Vec<(String, CharacterisedFluid)> {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../validation/cases/m5a/");
+    [
+        "V065-pedersen-split-table-5.8.json",
+        "V067-pedersen-gas-table-5.12.json",
+        "V067-pedersen-oil-table-5.12.json",
+    ]
+    .iter()
+    .map(|f| {
+        let text = std::fs::read_to_string(format!("{dir}{f}")).unwrap();
+        let case: Value = serde_json::from_str(&text).unwrap();
+        let mut input = case["input"].clone();
+        input["eos"] = eos.into();
+        input["groups"] = 3.into();
+        ((*f).to_string(), fluid_of_input(&input).unwrap())
+    })
+    .collect()
+}
+
+/// D156 Q-G3, the coordinator's conditions for `volumeShift: "pedersenT"` (Pedersen Eq. 5.9, linear in T), on the
+/// V065-V067 fluids lumped in 3 groups, SRK and PR sets, the whole fluid and each pseudo-component alone:
+/// (1) S, v and Cp of the shifted package equal -dG/dT, dG/dP and dH/dT by central differences (1e-6 relative) on
+/// T 260-580 K, P 0.5-50 MPa, liquid and vapour roots; (2) no isotherm crossing on T 250-600 K (10 K steps),
+/// P 0.1-100 MPa: the liquid-root volume rises with T at every pressure. An exploratory scan of the unlumped
+/// fluids (C7-C80, every SCN alone) found the smallest rise +2.7e-4 per K (C7, 250 K, 100 MPa).
+#[test]
+fn pedersen_t_shift_consistent_and_no_isotherm_crossing() {
+    use fs_thermo::characterised::{C7PlusShift, characterised_package};
+    use fs_thermo::cubic::RootChoice;
+    for eos in ["srk", "pr"] {
+        for (case, f) in lumped(eos) {
+            let fam = fs_thermo::characterised::family_of(&f);
+            let pkg = characterised_package(
+                &f,
+                fam,
+                C7PlusShift::TemperatureDependent,
+                fs_thermo::HydrocarbonKij::default(),
+                fs_thermo::ideal::Basis::default(),
+            )
+            .unwrap();
+            let n = f.set.len();
+            let mut comps: Vec<(String, Vec<f64>)> = vec![("fluid".into(), f.z.clone())];
+            for i in f.n_defined..n {
+                let mut x = vec![0.0; n];
+                x[i] = 1.0;
+                assert!(pkg.volume_shift.c_i(300.0, i) != pkg.volume_shift.c_i(400.0, i));
+                comps.push((f.set.get(i).unwrap().name.to_string(), x));
+            }
+            for (name, x) in &comps {
+                for t in [260.0, 350.0, 450.0, 580.0] {
+                    for p in [5e5, 5e6, 5e7] {
+                        for root in [RootChoice::Liquid, RootChoice::Vapour] {
+                            let at = |t: f64, p: f64| pkg.phase_props(t, p, x, root).unwrap();
+                            let a = at(t, p);
+                            let (ht, hp) = (1e-3, 10.0);
+                            let (tp, tm, pp, pm) = (at(t + ht, p), at(t - ht, p), at(t, p + hp), at(t, p - hp));
+                            let rel = |u: f64, v: f64, what: &str| {
+                                assert!(
+                                    (u - v).abs() <= 1e-6 * v.abs().max(1e-30),
+                                    "{case} {eos} {name} {t} K {p} Pa {root:?} {what}: {u} {v}"
+                                )
+                            };
+                            rel(-(tp.g - tm.g) / (2.0 * ht), a.s, "S");
+                            rel((pp.g - pm.g) / (2.0 * hp), a.molar_volume, "v");
+                            rel((tp.h - tm.h) / (2.0 * ht), a.cp, "Cp");
+                        }
+                    }
+                }
+                for p in [1e5, 1e6, 5e6, 2e7, 5e7, 1e8] {
+                    let v = |t: f64| pkg.phase_props(t, p, x, RootChoice::Liquid).unwrap().molar_volume;
+                    let mut last = v(250.0);
+                    for k in 1..=35 {
+                        let t = 250.0 + 10.0 * f64::from(k);
+                        let next = v(t);
+                        assert!(next > last, "{case} {eos} {name}: isotherms cross near {t} K, {p} Pa");
+                        last = next;
+                    }
+                }
+            }
+        }
+    }
+}

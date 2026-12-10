@@ -67,6 +67,10 @@ pub struct Flowsheet {
     pub property_package: Option<String>,
     #[serde(default)]
     pub compounds: Vec<String>,
+    /// Pseudo-components (Flowstead `Model.cs`; D152 Q-B8, D156 Q-G1): each name also listed in `compounds`. Every
+    /// property is required, never estimated here; an `assay` or `characterizeFluid` result gives them all.
+    #[serde(default)]
+    pub hypotheticals: Vec<Hypothetical>,
     #[serde(default = "one_atm")]
     pub atmospheric_pressure_pa: f64,
     #[serde(default)]
@@ -76,7 +80,9 @@ pub struct Flowsheet {
     /// null: the engine's default (COSTALD); "costald"; "eos".
     #[serde(default)]
     pub liquid_density: Option<String>,
-    /// null: the engine's default (none); "none".
+    /// null: the engine's default (none); "none"; "pedersen" (Pedersen et al. 2024 Eq. 5.6 for the hypotheticals,
+    /// Eq. 4.46 / 4.49 for the database compounds) or "pedersenT" (Eq. 5.9, linear in T, for the hypotheticals)
+    /// (D156 Q-G3).
     #[serde(default)]
     pub volume_shift: Option<String>,
     #[serde(default)]
@@ -336,6 +342,21 @@ pub struct Hypothetical {
     pub critical_pressure: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acentric_factor: Option<f64>,
+    /// Engine addition (D156 Q-G1): critical volume, m3/mol (the engine's own unit, so a result's value comes back
+    /// bit for bit).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub critical_volume: Option<f64>,
+    /// Engine addition (D156 Q-G1): the carbon number that selects the hydrocarbon k_ij (D152 Q-B6, D154).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub carbon_number: Option<f64>,
+    /// Engine addition (D156 Q-G3): density at 15 C, kg/m3, for the Pedersen C7+ volume shift; null: 1000 SG
+    /// (D152 Q-B12).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub density_15c: Option<f64>,
+    /// Engine addition (D156 Q-G2): the Pedersen coefficient set the critical constants belong to ("srk", "pr",
+    /// "pr78"); null for constants that are not EOS-specific (assay cuts). A flowsheet must use that package.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub eos_set: Option<String>,
 }
 
 /// One point of a distillation curve (Flowstead `Petroleum.cs` `AssayPoint`): percent 0-100, value in SI.
@@ -415,6 +436,13 @@ pub struct AssayResult {
     pub pseudo_components: Vec<PseudoComponentInfo>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub methods: Vec<String>,
+    /// Engine addition (D156 Q-G9): echoed bulk properties under Flowstead's `PetroleumKeys` names
+    /// (`sulfurWeightPercent`, `kinematicViscosity40C`, `kinematicViscosity100C`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub properties: BTreeMap<String, f64>,
+    /// Engine addition (D156 Q-G9): one check per measured kinematic viscosity.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub viscosity_checks: Vec<ViscosityCheck>,
 }
 
 /// One measured single-carbon-number fraction, or the plus fraction, of a `characterizeFluid` request: amount on
@@ -612,4 +640,66 @@ pub struct AssayRequest {
     /// heaviest light end given beside it (`lightEndsInCurve` false). Null is off (D16).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_at_light_ends: Option<bool>,
+    /// Engine addition (D156 Q-G8): the assays of a blend, each with its fraction. The outer request gives the
+    /// name, cuts and methods of the blend; each inner assay its own curve, bulk properties and light ends.
+    #[serde(default, deserialize_with = "null_is_empty", skip_serializing_if = "Vec::is_empty")]
+    pub blend: Vec<AssayBlendPart>,
+    /// Basis of the blend fractions: "volume" (null), "mass", "mole" (D156 Q-G8).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blend_basis: Option<String>,
+    /// "mix" (null: one set of pseudo-components) or "weave" (each assay keeps its own) (D156 Q-G7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blend_mode: Option<String>,
+    /// Engine addition (D150 Q-A21, D156 Q-G9): bulk sulfur, weight percent; echoed, never used.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bulk_sulfur_weight_percent: Option<f64>,
+    /// Engine addition (D150 Q-A21, D156 Q-G9): measured kinematic viscosities of the whole sample, m2/s, at one or
+    /// two temperatures; echoed and compared with the engine (report only, never tuned).
+    #[serde(default, deserialize_with = "null_is_empty", skip_serializing_if = "Vec::is_empty")]
+    pub kinematic_viscosities: Vec<KinematicViscosityPoint>,
+}
+
+/// A list field where null means empty (D16).
+fn null_is_empty<'de, D, T>(d: D) -> Result<Vec<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Ok(Option::<Vec<T>>::deserialize(d)?.unwrap_or_default())
+}
+
+/// One assay of a blend (D156 Q-G8): fraction on the blend's basis.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AssayBlendPart {
+    pub assay: AssayRequest,
+    pub fraction: f64,
+}
+
+/// A measured kinematic viscosity: temperature K, value m2/s (D156 Q-G9).
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct KinematicViscosityPoint {
+    pub temperature: f64,
+    pub value: f64,
+}
+
+/// The engine's check of a measured kinematic viscosity (D156 Q-G9, report only): the liquid of a PT flash of the
+/// whole sample at the temperature and 101.325 kPa (Peng-Robinson, no volume shift), Pedersen corresponding-states
+/// viscosity over the COSTALD density. `engine` and `relativeDifference` null with `reason` when not computed.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ViscosityCheck {
+    pub temperature: f64,
+    pub measured: f64,
+    #[serde(default)]
+    pub engine: Option<f64>,
+    /// (engine - measured) / measured.
+    #[serde(default)]
+    pub relative_difference: Option<f64>,
+    /// Liquid mole fraction of the sample at the state (1 when it is all liquid).
+    #[serde(default)]
+    pub liquid_fraction: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
 }
