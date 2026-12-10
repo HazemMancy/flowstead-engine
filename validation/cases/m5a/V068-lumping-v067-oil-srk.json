@@ -1,0 +1,399 @@
+{
+  "id": "V068",
+  "part": "lumping band measurement, V067 oil, SRK",
+  "title": "The V067 oil lumped into three against unlumped (SRK): saturation pressures at fixed T, cricondentherm, cricondenbar, critical point",
+  "milestone": 5,
+  "target": "fluids.lumping",
+  "input": {
+    "unlumped": {
+      "characterizeFluid": {
+        "propertyPackage": "srk",
+        "fluids": [
+          {
+            "name": "oil",
+            "defined": [
+              {
+                "compound": "nitrogen",
+                "amount": 0.39
+              },
+              {
+                "compound": "carbon dioxide",
+                "amount": 0.3
+              },
+              {
+                "compound": "methane",
+                "amount": 40.2
+              },
+              {
+                "compound": "ethane",
+                "amount": 7.61
+              },
+              {
+                "compound": "propane",
+                "amount": 7.95
+              },
+              {
+                "compound": "isobutane",
+                "amount": 1.19
+              },
+              {
+                "compound": "n-butane",
+                "amount": 4.08
+              },
+              {
+                "compound": "isopentane",
+                "amount": 1.39
+              },
+              {
+                "compound": "n-pentane",
+                "amount": 2.15
+              },
+              {
+                "compound": "n-hexane",
+                "amount": 2.79
+              }
+            ],
+            "carbonNumbers": [
+              {
+                "carbonNumber": 7,
+                "amount": 4.28,
+                "molecularWeight": 95.0,
+                "density15c": 729.0
+              },
+              {
+                "carbonNumber": 8,
+                "amount": 4.31,
+                "molecularWeight": 106.0,
+                "density15c": 749.0
+              },
+              {
+                "carbonNumber": 9,
+                "amount": 3.08,
+                "molecularWeight": 121.0,
+                "density15c": 770.0
+              },
+              {
+                "carbonNumber": 10,
+                "amount": 2.47,
+                "molecularWeight": 135.0,
+                "density15c": 786.0
+              },
+              {
+                "carbonNumber": 11,
+                "amount": 1.91,
+                "molecularWeight": 148.0,
+                "density15c": 792.0
+              },
+              {
+                "carbonNumber": 12,
+                "amount": 1.69,
+                "molecularWeight": 161.0,
+                "density15c": 804.0
+              },
+              {
+                "carbonNumber": 13,
+                "amount": 1.59,
+                "molecularWeight": 175.0,
+                "density15c": 819.0
+              },
+              {
+                "carbonNumber": 14,
+                "amount": 1.22,
+                "molecularWeight": 196.0,
+                "density15c": 833.0
+              },
+              {
+                "carbonNumber": 15,
+                "amount": 1.25,
+                "molecularWeight": 206.0,
+                "density15c": 836.0
+              },
+              {
+                "carbonNumber": 16,
+                "amount": 1.0,
+                "molecularWeight": 224.0,
+                "density15c": 843.0
+              },
+              {
+                "carbonNumber": 17,
+                "amount": 0.99,
+                "molecularWeight": 236.0,
+                "density15c": 840.0
+              },
+              {
+                "carbonNumber": 18,
+                "amount": 0.92,
+                "molecularWeight": 245.0,
+                "density15c": 846.0
+              },
+              {
+                "carbonNumber": 19,
+                "amount": 0.6,
+                "molecularWeight": 265.0,
+                "density15c": 857.0
+              }
+            ],
+            "plus": {
+              "carbonNumber": 20,
+              "amount": 6.64,
+              "molecularWeight": 453.0,
+              "density15c": 918.0
+            }
+          }
+        ]
+      }
+    },
+    "lumped": {
+      "characterizeFluid": {
+        "propertyPackage": "srk",
+        "fluids": [
+          {
+            "name": "oil",
+            "defined": [
+              {
+                "compound": "nitrogen",
+                "amount": 0.39
+              },
+              {
+                "compound": "carbon dioxide",
+                "amount": 0.3
+              },
+              {
+                "compound": "methane",
+                "amount": 40.2
+              },
+              {
+                "compound": "ethane",
+                "amount": 7.61
+              },
+              {
+                "compound": "propane",
+                "amount": 7.95
+              },
+              {
+                "compound": "isobutane",
+                "amount": 1.19
+              },
+              {
+                "compound": "n-butane",
+                "amount": 4.08
+              },
+              {
+                "compound": "isopentane",
+                "amount": 1.39
+              },
+              {
+                "compound": "n-pentane",
+                "amount": 2.15
+              },
+              {
+                "compound": "n-hexane",
+                "amount": 2.79
+              }
+            ],
+            "carbonNumbers": [
+              {
+                "carbonNumber": 7,
+                "amount": 4.28,
+                "molecularWeight": 95.0,
+                "density15c": 729.0
+              },
+              {
+                "carbonNumber": 8,
+                "amount": 4.31,
+                "molecularWeight": 106.0,
+                "density15c": 749.0
+              },
+              {
+                "carbonNumber": 9,
+                "amount": 3.08,
+                "molecularWeight": 121.0,
+                "density15c": 770.0
+              },
+              {
+                "carbonNumber": 10,
+                "amount": 2.47,
+                "molecularWeight": 135.0,
+                "density15c": 786.0
+              },
+              {
+                "carbonNumber": 11,
+                "amount": 1.91,
+                "molecularWeight": 148.0,
+                "density15c": 792.0
+              },
+              {
+                "carbonNumber": 12,
+                "amount": 1.69,
+                "molecularWeight": 161.0,
+                "density15c": 804.0
+              },
+              {
+                "carbonNumber": 13,
+                "amount": 1.59,
+                "molecularWeight": 175.0,
+                "density15c": 819.0
+              },
+              {
+                "carbonNumber": 14,
+                "amount": 1.22,
+                "molecularWeight": 196.0,
+                "density15c": 833.0
+              },
+              {
+                "carbonNumber": 15,
+                "amount": 1.25,
+                "molecularWeight": 206.0,
+                "density15c": 836.0
+              },
+              {
+                "carbonNumber": 16,
+                "amount": 1.0,
+                "molecularWeight": 224.0,
+                "density15c": 843.0
+              },
+              {
+                "carbonNumber": 17,
+                "amount": 0.99,
+                "molecularWeight": 236.0,
+                "density15c": 840.0
+              },
+              {
+                "carbonNumber": 18,
+                "amount": 0.92,
+                "molecularWeight": 245.0,
+                "density15c": 846.0
+              },
+              {
+                "carbonNumber": 19,
+                "amount": 0.6,
+                "molecularWeight": 265.0,
+                "density15c": 857.0
+              }
+            ],
+            "plus": {
+              "carbonNumber": 20,
+              "amount": 6.64,
+              "molecularWeight": 453.0,
+              "density15c": 918.0
+            }
+          }
+        ],
+        "groups": 3
+      }
+    },
+    "package": "srk"
+  },
+  "checks": [
+    {
+      "path": "max_dt",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "n_compared_t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "n_mismatch_t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "max_rel_dp",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "n_compared",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "n_mismatch",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "d_cricondentherm",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "d_critical.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "rel_d_critical.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "rel_d_cricondenbar",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    }
+  ]
+}

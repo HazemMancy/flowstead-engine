@@ -1,0 +1,113 @@
+{
+  "id": "V070",
+  "part": "[R05] Example 3.16",
+  "title": "[R05] section 3.5.1 worked example (Example 3.16): Tb 50.5 C, SG 0.646, M 84.3 through the engine's PNA route",
+  "milestone": 5,
+  "target": "pna.example_3_16",
+  "input": {
+    "tb": 323.65,
+    "sg": 0.646,
+    "m": 84.3
+  },
+  "checks": [
+    {
+      "path": "i",
+      "expected": 0.2216,
+      "tol": {
+        "abs": 5e-05
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "[R05] Example 3.16, p. 126",
+      "tolReason": "the printed digits of the worked example (D156 Q-G10)"
+    },
+    {
+      "path": "n",
+      "expected": 1.3616,
+      "tol": {
+        "abs": 5e-05
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "[R05] Example 3.16, p. 126",
+      "tolReason": "the printed digits of the worked example (D156 Q-G10)"
+    },
+    {
+      "path": "m",
+      "expected": -9.562,
+      "tol": {
+        "abs": 0.001
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "[R05] Example 3.16, p. 126",
+      "tolReason": "the printed digits of the worked example (D156 Q-G10); m = M (n - 1.475) is carried from the rounded n, so one unit of the last printed digit (the engine gives -9.5627 from the unrounded n)"
+    },
+    {
+      "path": "xp_raw",
+      "expected": 0.96,
+      "tol": {
+        "abs": 0.005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "[R05] Example 3.16, p. 126",
+      "tolReason": "the printed digits of the worked example (D156 Q-G10)"
+    },
+    {
+      "path": "xn_raw",
+      "expected": 0.083,
+      "tol": {
+        "abs": 0.0005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "[R05] Example 3.16, p. 126",
+      "tolReason": "the printed digits of the worked example (D156 Q-G10)"
+    },
+    {
+      "path": "xa_raw",
+      "expected": -0.043,
+      "tol": {
+        "abs": 0.0005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "[R05] Example 3.16, p. 126",
+      "tolReason": "the printed digits of the worked example (D156 Q-G10) (printed -4.3 %)"
+    },
+    {
+      "path": "xp",
+      "expected": 0.92,
+      "tol": {
+        "abs": 0.005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "[R05] Example 3.16, p. 126",
+      "tolReason": "the printed digits of the worked example (D156 Q-G10)"
+    },
+    {
+      "path": "xn",
+      "expected": 0.08,
+      "tol": {
+        "abs": 0.005
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "[R05] Example 3.16, p. 126",
+      "tolReason": "the printed digits of the worked example (D156 Q-G10)"
+    },
+    {
+      "path": "xa",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "[R05] Example 3.16, p. 126",
+      "tolReason": "the printed digits of the worked example (D156 Q-G10)"
+    }
+  ]
+}

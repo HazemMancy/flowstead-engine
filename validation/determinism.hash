@@ -1,3 +1,3 @@
-# FNV-1a 64-bit of the bits of every validation output (388 cases, 24696 numbers); ARCHITECTURE 8, D87.
+# FNV-1a 64-bit of the bits of every validation output (404 cases, 25154 numbers); ARCHITECTURE 8, D87.
 # Written by `cargo run -p fs-validation -- --write-hash`; checked by crates/validation/tests/determinism.rs.
-611a4d3c2cf344db
+2f156e37efc4b995

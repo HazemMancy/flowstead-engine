@@ -1,0 +1,246 @@
+{
+  "id": "V068",
+  "part": "lumping band measurement, V067 gas, PR",
+  "title": "The V067 gas lumped into three against unlumped (PR): saturation pressures at fixed T, cricondentherm, cricondenbar, critical point",
+  "milestone": 5,
+  "target": "fluids.lumping",
+  "input": {
+    "unlumped": {
+      "characterizeFluid": {
+        "propertyPackage": "pr",
+        "fluids": [
+          {
+            "name": "gas",
+            "defined": [
+              {
+                "compound": "nitrogen",
+                "amount": 0.96
+              },
+              {
+                "compound": "carbon dioxide",
+                "amount": 0.77
+              },
+              {
+                "compound": "methane",
+                "amount": 83.57
+              },
+              {
+                "compound": "ethane",
+                "amount": 6.16
+              },
+              {
+                "compound": "propane",
+                "amount": 3.07
+              },
+              {
+                "compound": "isobutane",
+                "amount": 0.44
+              },
+              {
+                "compound": "n-butane",
+                "amount": 1.12
+              },
+              {
+                "compound": "isopentane",
+                "amount": 0.35
+              },
+              {
+                "compound": "n-pentane",
+                "amount": 0.5
+              },
+              {
+                "compound": "n-hexane",
+                "amount": 0.48
+              }
+            ],
+            "carbonNumbers": [
+              {
+                "carbonNumber": 7,
+                "amount": 0.67,
+                "molecularWeight": 95.0,
+                "density15c": 724.0
+              },
+              {
+                "carbonNumber": 8,
+                "amount": 0.6,
+                "molecularWeight": 103.0,
+                "density15c": 748.0
+              },
+              {
+                "carbonNumber": 9,
+                "amount": 0.38,
+                "molecularWeight": 116.0,
+                "density15c": 765.0
+              }
+            ],
+            "plus": {
+              "carbonNumber": 10,
+              "amount": 0.93,
+              "molecularWeight": 165.0,
+              "density15c": 811.0
+            }
+          }
+        ]
+      }
+    },
+    "lumped": {
+      "characterizeFluid": {
+        "propertyPackage": "pr",
+        "fluids": [
+          {
+            "name": "gas",
+            "defined": [
+              {
+                "compound": "nitrogen",
+                "amount": 0.96
+              },
+              {
+                "compound": "carbon dioxide",
+                "amount": 0.77
+              },
+              {
+                "compound": "methane",
+                "amount": 83.57
+              },
+              {
+                "compound": "ethane",
+                "amount": 6.16
+              },
+              {
+                "compound": "propane",
+                "amount": 3.07
+              },
+              {
+                "compound": "isobutane",
+                "amount": 0.44
+              },
+              {
+                "compound": "n-butane",
+                "amount": 1.12
+              },
+              {
+                "compound": "isopentane",
+                "amount": 0.35
+              },
+              {
+                "compound": "n-pentane",
+                "amount": 0.5
+              },
+              {
+                "compound": "n-hexane",
+                "amount": 0.48
+              }
+            ],
+            "carbonNumbers": [
+              {
+                "carbonNumber": 7,
+                "amount": 0.67,
+                "molecularWeight": 95.0,
+                "density15c": 724.0
+              },
+              {
+                "carbonNumber": 8,
+                "amount": 0.6,
+                "molecularWeight": 103.0,
+                "density15c": 748.0
+              },
+              {
+                "carbonNumber": 9,
+                "amount": 0.38,
+                "molecularWeight": 116.0,
+                "density15c": 765.0
+              }
+            ],
+            "plus": {
+              "carbonNumber": 10,
+              "amount": 0.93,
+              "molecularWeight": 165.0,
+              "density15c": 811.0
+            }
+          }
+        ],
+        "groups": 3
+      }
+    },
+    "package": "pr"
+  },
+  "checks": [
+    {
+      "path": "max_dt",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "n_compared_t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "n_mismatch_t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "max_rel_dp",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "n_compared",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "n_mismatch",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "d_cricondentherm",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    }
+  ]
+}

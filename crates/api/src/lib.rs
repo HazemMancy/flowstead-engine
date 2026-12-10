@@ -1022,6 +1022,7 @@ pub(crate) fn transport_error_reason(e: &fs_transport::TransportError) -> Reason
         E::NotBuilt(_) | E::Pending(_) => ReasonCode::NotImplemented,
         E::MissingData { .. } => ReasonCode::MissingData,
         E::Refused(_) => ReasonCode::OutOfRange,
+        E::NotFinite(_) => ReasonCode::NotFinite,
     };
     reason(code, &e.text())
 }
@@ -1171,6 +1172,7 @@ fn put_transport(
                     NOT_APPLICABLE
                 }
                 E::Refused(_) => OUT_OF_RANGE,
+                E::NotFinite(_) => ReasonCode::NotFinite,
             };
             pr.properties.remove(key);
             pr.reasons.insert(key.into(), reason(code, &e.text()));

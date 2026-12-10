@@ -52,6 +52,9 @@ pub enum LiquidViscosityError {
     MissingVc { index: usize },
     /// The methane equation of state has no root at the reference state.
     NoReferenceDensity { t0: f64, p0_atm: f64 },
+    /// The methane reference temperature is below [`PEDERSEN_T0_VALIDATED_MIN`], in the heavy-oil range of [PCS24]
+    /// sect. 10.1.2, whose correlation is not built (D156 Q-H3).
+    ReferenceBelowRange { t0: f64 },
 }
 
 impl LiquidViscosityError {
@@ -64,6 +67,11 @@ impl LiquidViscosityError {
             Self::NoReferenceDensity { t0, p0_atm } => format!(
                 "liquid viscosity (Pedersen corresponding states): no methane reference density at \
                  T0 = {t0:.3} K, P0 = {p0_atm:.4} atm"
+            ),
+            Self::ReferenceBelowRange { t0 } => format!(
+                "liquid viscosity (Pedersen corresponding states): methane reference temperature {t0:.1} K is below \
+                 {PEDERSEN_T0_VALIDATED_MIN} K, the lowest validated (V058); the heavy-oil correlation of Pedersen \
+                 et al. 2024 sect. 10.1.2 that applies there is not built (D156)"
             ),
         }
     }
@@ -455,8 +463,14 @@ pub mod methane {
 // Pedersen corresponding states.
 // ---------------------------------------------------------------------------------------------------------------
 
-/// Reference temperature below which [PCS24] sect. 10.1.2 replaces the corresponding-states model for heavy oils.
+/// Reference temperature below which [PCS24] sect. 10.1.2 (p. 285, step 6) replaces the corresponding-states model
+/// by its heavy-oil correlation (Eqs. 10.33, 10.36; a weighted average of the two between 65 and 75 K). Not built:
+/// below it a warning (D144 Q3).
 pub const PEDERSEN_T0_MIN: f64 = 65.0;
+/// The lowest reference temperature the engine validates against measured data: V058 (b), n-decane at 280 K and
+/// 50 MPa, T0 = 61.3717 K. Below it refused (D156 Q-H3, the coordinator's ruling): an evidence bound, not a source
+/// limit. A heavy crude liquid at 300 K (T0 = 23.7 K) gave 8.2e6 Pa s.
+pub const PEDERSEN_T0_VALIDATED_MIN: f64 = 61.37;
 /// [HMH75] p. 414: the viscosity equation is fitted between 95 and 423 K, for pressures to 54 MPa.
 pub const PEDERSEN_T0_MAX: f64 = 423.0;
 pub const PEDERSEN_P0_MAX_PA: f64 = 54.0e6;
@@ -493,7 +507,8 @@ pub fn pedersen_alpha(rho_r: f64, m_g_mol: f64) -> f64 {
 /// Pedersen corresponding-states viscosity, Pa s, of a phase at `t` K and `p` Pa ([PCS24] sect. 10.1.1, calculation
 /// scheme p. 282, with the [PF87] methane viscosity Eq. 10.29). [PF87] as [PCS24] reprints it, checked against
 /// [PF87] (D144). No phase density enters: the density is methane's at the corresponding state (D144 Q4).
-/// The heavy-oil extension of [PCS24] sect. 10.1.2 is not built; below T0 = 65 K a warning (D144 Q3).
+/// The heavy-oil extension of [PCS24] sect. 10.1.2 is not built: below T0 = 65 K a warning (D144 Q3), below the
+/// lowest validated T0 (61.37 K, V058) refused (D156 Q-H3).
 pub fn pedersen_cs(
     t: f64,
     p: f64,
@@ -520,6 +535,9 @@ pub fn pedersen_cs(
     // Step 5: reference state, Eq. 10.13.
     let t0 = t * methane::TC * a_o / (tc_mix * a_mix);
     let p0 = p_atm * methane::PC_ATM * a_o / (pc_mix * a_mix);
+    if t0 < PEDERSEN_T0_VALIDATED_MIN {
+        return Err(LiquidViscosityError::ReferenceBelowRange { t0 });
+    }
     let rho0 = methane::density(t0, p0)?;
     let rho0_g = rho0 * methane::M * 1e-3;
     let eta_o = methane::viscosity_pf87(rho0_g, t0);
@@ -532,8 +550,7 @@ pub fn pedersen_cs(
     let mut warnings = Vec::new();
     if t0 < PEDERSEN_T0_MIN {
         warnings.push(format!(
-            "liquid viscosity (Pedersen corresponding states): methane reference temperature {t0:.1} K below \
-             {PEDERSEN_T0_MIN} K (heavy-oil range of Pedersen et al. 2024, sect. 10.1.2)"
+            "liquid viscosity (Pedersen corresponding states): methane reference temperature {t0:.1} K below              {PEDERSEN_T0_MIN} K, where Pedersen et al. 2024 p. 285 switches to its heavy-oil correlation (not              built); validated here by V058 (b) only (D156)"
         ));
     }
     if t0 > PEDERSEN_T0_MAX || p0 * ATM > PEDERSEN_P0_MAX_PA {

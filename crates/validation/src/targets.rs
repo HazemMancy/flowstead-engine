@@ -118,6 +118,13 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("assay.d86_method_comparison", crate::assay::d86_method_comparison),
     ("assay.cutting_identity", crate::assay_cut::cutting_identity),
     ("assay.crude_table_4_3", crate::assay_cut::crude_table_4_3),
+    ("fluids.identities", crate::fluids_in_use::identities),
+    ("fluids.lumping", crate::fluids_in_use::lumping),
+    ("fluids.transport", crate::fluids_in_use::transport),
+    ("fluids.blend", crate::fluids_in_use::blend),
+    ("pna.table_iii", crate::pna86::table_iii),
+    ("pna.example_3_16", crate::pna86::example_3_16),
+    ("pna.rd80", crate::pna86::rd80),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).

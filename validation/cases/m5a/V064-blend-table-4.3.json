@@ -1,0 +1,332 @@
+{
+  "id": "V064",
+  "part": "blend identities",
+  "title": "Assay blending on two closed crudes of Riazi (2005) Table 4.3 (Arabian Light, Hondo Monterey): a blend of one, a blend with itself, and the two blended on the volume, mass and mole bases",
+  "milestone": 5,
+  "target": "fluids.blend",
+  "input": {
+    "a": {
+      "name": "Arabian Light",
+      "curveType": "tbp",
+      "basis": "volume",
+      "points": [
+        {
+          "percent": 0.0,
+          "value": 293.15
+        },
+        {
+          "percent": 23.080828594638504,
+          "value": 448.15
+        },
+        {
+          "percent": 46.151502843216896,
+          "value": 568.15
+        },
+        {
+          "percent": 54.599918765231514,
+          "value": 616.4833333333333
+        },
+        {
+          "percent": 84.79894394800975,
+          "value": 838.15
+        },
+        {
+          "percent": 100.0,
+          "value": 1088.7055555555555
+        }
+      ],
+      "bulkSpecificGravity": 0.8581
+    },
+    "b": {
+      "name": "Hondo Monterey",
+      "curveType": "tbp",
+      "basis": "volume",
+      "points": [
+        {
+          "percent": 0.0,
+          "value": 293.15
+        },
+        {
+          "percent": 15.124537361208363,
+          "value": 448.15
+        },
+        {
+          "percent": 30.119035710713213,
+          "value": 568.15
+        },
+        {
+          "percent": 36.28088426527958,
+          "value": 616.4833333333333
+        },
+        {
+          "percent": 61.308392517755316,
+          "value": 838.15
+        },
+        {
+          "percent": 100.0,
+          "value": 1088.7055555555555
+        }
+      ],
+      "bulkSpecificGravity": 0.9377
+    },
+    "cuts": 10,
+    "fractions": [
+      [
+        "volume",
+        0.6
+      ],
+      [
+        "mass",
+        0.35
+      ],
+      [
+        "mole",
+        0.5
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "one.max_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "a blend of one assay at fraction 1 is that assay, bit for bit"
+    },
+    {
+      "path": "self.volume.max_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "an assay blended half and half with itself is the assay within round-off"
+    },
+    {
+      "path": "self.mass.max_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "an assay blended half and half with itself is the assay within round-off"
+    },
+    {
+      "path": "self.mole.max_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "an assay blended half and half with itself is the assay within round-off"
+    },
+    {
+      "path": "pair.volume.vol_sum_dev",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-13
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "the cuts' volume fractions sum to 1 (round-off)"
+    },
+    {
+      "path": "pair.volume.mole_sum_dev",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-13
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "the cuts' mole fractions sum to 1 (round-off)"
+    },
+    {
+      "path": "pair.volume.sg_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "bulk SG is the mass-over-volume blend of the two assays' (round-off)"
+    },
+    {
+      "path": "pair.volume.mw_self_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "bulk MW is the mole average of its own cuts"
+    },
+    {
+      "path": "pair.volume.tb_order",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "cut NBPs rise and lie inside their slices"
+    },
+    {
+      "path": "pair.volume.mw_alone_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "report-only: a cut's MW depends on where it is cut; no band"
+    },
+    {
+      "path": "pair.mass.vol_sum_dev",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-13
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "the cuts' volume fractions sum to 1 (round-off)"
+    },
+    {
+      "path": "pair.mass.mole_sum_dev",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-13
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "the cuts' mole fractions sum to 1 (round-off)"
+    },
+    {
+      "path": "pair.mass.sg_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "bulk SG is the mass-over-volume blend of the two assays' (round-off)"
+    },
+    {
+      "path": "pair.mass.mw_self_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "bulk MW is the mole average of its own cuts"
+    },
+    {
+      "path": "pair.mass.tb_order",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "cut NBPs rise and lie inside their slices"
+    },
+    {
+      "path": "pair.mass.mw_alone_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "report-only: a cut's MW depends on where it is cut; no band"
+    },
+    {
+      "path": "pair.mole.vol_sum_dev",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-13
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "the cuts' volume fractions sum to 1 (round-off)"
+    },
+    {
+      "path": "pair.mole.mole_sum_dev",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-13
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "the cuts' mole fractions sum to 1 (round-off)"
+    },
+    {
+      "path": "pair.mole.sg_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0001
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "bulk SG is the mass-over-volume blend of the two assays' (on the mole basis the masses follow each assay's MW, which depends on its cutting: 1e-4)"
+    },
+    {
+      "path": "pair.mole.mw_self_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "bulk MW is the mole average of its own cuts"
+    },
+    {
+      "path": "pair.mole.tb_order",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "cut NBPs rise and lie inside their slices"
+    },
+    {
+      "path": "pair.mole.mw_alone_rel",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G7, Q-G8 (blending), on Riazi (2005) Table 4.3 (V069)",
+      "tolReason": "report-only: a cut's MW depends on where it is cut; no band"
+    }
+  ]
+}

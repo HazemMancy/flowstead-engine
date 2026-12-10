@@ -1,0 +1,474 @@
+{
+  "id": "V068",
+  "part": "identities, Table 5.4 condensate, SRK, unlumped",
+  "title": "The gas condensate of Pedersen, Christensen and Shaikh (2024) Table 5.4 through characterizeFluid and a flowsheet (SRK, unlumped): PT -> PH -> PS round trips, the phase envelope as saturation points, the critical point",
+  "milestone": 5,
+  "target": "fluids.identities",
+  "input": {
+    "fluid": {
+      "characterizeFluid": {
+        "propertyPackage": "srk",
+        "fluids": [
+          {
+            "name": "table-5.4",
+            "defined": [
+              {
+                "compound": "nitrogen",
+                "amount": 0.12
+              },
+              {
+                "compound": "carbon dioxide",
+                "amount": 2.49
+              },
+              {
+                "compound": "methane",
+                "amount": 76.43
+              },
+              {
+                "compound": "ethane",
+                "amount": 7.46
+              },
+              {
+                "compound": "propane",
+                "amount": 3.12
+              },
+              {
+                "compound": "isobutane",
+                "amount": 0.59
+              },
+              {
+                "compound": "n-butane",
+                "amount": 1.21
+              },
+              {
+                "compound": "isopentane",
+                "amount": 0.5
+              },
+              {
+                "compound": "n-pentane",
+                "amount": 0.59
+              },
+              {
+                "compound": "n-hexane",
+                "amount": 0.79
+              }
+            ],
+            "carbonNumbers": [
+              {
+                "carbonNumber": 7,
+                "amount": 0.95,
+                "molecularWeight": 95.0,
+                "density15c": 726.0
+              },
+              {
+                "carbonNumber": 8,
+                "amount": 1.08,
+                "molecularWeight": 106.0,
+                "density15c": 747.0
+              },
+              {
+                "carbonNumber": 9,
+                "amount": 0.78,
+                "molecularWeight": 116.0,
+                "density15c": 769.0
+              },
+              {
+                "carbonNumber": 10,
+                "amount": 0.592,
+                "molecularWeight": 133.0,
+                "density15c": 781.0
+              },
+              {
+                "carbonNumber": 11,
+                "amount": 0.467,
+                "molecularWeight": 152.0,
+                "density15c": 778.0
+              },
+              {
+                "carbonNumber": 12,
+                "amount": 0.345,
+                "molecularWeight": 164.0,
+                "density15c": 785.0
+              },
+              {
+                "carbonNumber": 13,
+                "amount": 0.375,
+                "molecularWeight": 179.0,
+                "density15c": 802.0
+              },
+              {
+                "carbonNumber": 14,
+                "amount": 0.304,
+                "molecularWeight": 193.0,
+                "density15c": 815.0
+              },
+              {
+                "carbonNumber": 15,
+                "amount": 0.237,
+                "molecularWeight": 209.0,
+                "density15c": 817.0
+              },
+              {
+                "carbonNumber": 16,
+                "amount": 0.208,
+                "molecularWeight": 218.0,
+                "density15c": 824.0
+              },
+              {
+                "carbonNumber": 17,
+                "amount": 0.22,
+                "molecularWeight": 239.0,
+                "density15c": 825.0
+              },
+              {
+                "carbonNumber": 18,
+                "amount": 0.169,
+                "molecularWeight": 250.0,
+                "density15c": 831.0
+              },
+              {
+                "carbonNumber": 19,
+                "amount": 0.14,
+                "molecularWeight": 264.0,
+                "density15c": 841.0
+              }
+            ],
+            "plus": {
+              "carbonNumber": 20,
+              "amount": 0.833,
+              "molecularWeight": 377.0,
+              "density15c": 873.0
+            }
+          }
+        ]
+      }
+    },
+    "package": "srk",
+    "states": [
+      [
+        250.0,
+        5000000.0
+      ],
+      [
+        300.0,
+        10000000.0
+      ],
+      [
+        330.0,
+        20000000.0
+      ],
+      [
+        380.0,
+        30000000.0
+      ],
+      [
+        300.0,
+        40000000.0
+      ],
+      [
+        420.0,
+        5000000.0
+      ],
+      [
+        280.0,
+        100000.0
+      ],
+      [
+        350.0,
+        25000000.0
+      ]
+    ],
+    "envelope": true,
+    "stabilityStride": 5,
+    "criticalPoints": false,
+    "hydrocarbonKijZero": true
+  },
+  "checks": [
+    {
+      "path": "max_ph_dt",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "PT -> PH round trip: T within 1e-8 K"
+    },
+    {
+      "path": "max_ps_dt",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-08
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "PT -> PS round trip: T within 1e-8 K"
+    },
+    {
+      "path": "max_ph_dbeta",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-10
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "PT -> PH round trip: phase fractions within 1e-10"
+    },
+    {
+      "path": "max_ps_dbeta",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-10
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "PT -> PS round trip: phase fractions within 1e-10"
+    },
+    {
+      "path": "max_incipient_tm",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "each envelope point is a saturation point: tm of the incipient phase within 1e-9"
+    },
+    {
+      "path": "min_stability_tm",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-10
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "stable side: no trial below -1e-10 at the envelope points (a value above 0 passes too)"
+    },
+    {
+      "path": "dew[10].stable_hi",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "open dew line: the feed is stable 0.05 K above the traced dew point (stability test)"
+    },
+    {
+      "path": "dew[10].stable_lo",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "open dew line: the feed is unstable 0.05 K below the traced dew point (stability test)"
+    },
+    {
+      "path": "dew[10].dt_flash",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "open dew line: an independent P-VF flash finds the dew point within 1e-6 K of the trace"
+    },
+    {
+      "path": "dew[100].stable_hi",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "open dew line: the feed is stable 0.05 K above the traced dew point (stability test)"
+    },
+    {
+      "path": "dew[100].stable_lo",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "open dew line: the feed is unstable 0.05 K below the traced dew point (stability test)"
+    },
+    {
+      "path": "dew[100].dt_flash",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "open dew line: an independent P-VF flash finds the dew point within 1e-6 K of the trace"
+    },
+    {
+      "path": "dew[1000].stable_hi",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "open dew line: the feed is stable 0.05 K above the traced dew point (stability test)"
+    },
+    {
+      "path": "dew[1000].stable_lo",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "open dew line: the feed is unstable 0.05 K below the traced dew point (stability test)"
+    },
+    {
+      "path": "dew[1000].dt_flash",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "open dew line: an independent P-VF flash finds the dew point within 1e-6 K of the trace"
+    },
+    {
+      "path": "complete",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "ends_at_p_max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "low_end.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "low_end.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "dew[10].t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "dew[100].t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "dew[1000].t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "dew[1000].p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-H1 (a)",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "kij0.complete",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H2",
+      "tolReason": "with hydrocarbon k_ij zero the envelope closes: the tracer keeps each phase on its own root branch where a third root appears (the corrector failed there before the fix)"
+    },
+    {
+      "path": "kij0.cricondenbar.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-H2",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    },
+    {
+      "path": "kij0.cricondentherm.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-H2",
+      "tolReason": "report-only (D156 Q-G5, Q-G6); no band"
+    }
+  ]
+}
