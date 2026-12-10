@@ -1,0 +1,422 @@
+{
+  "id": "V066",
+  "title": "Equal-weight lumping of the characterised Table 5.4 fluid into three C7+ groups against Table 5.9: mol %, weight %, Tc, Pc, omega (Eqs. 5.29-5.31; weight % of the defined compounds with the engine's molar masses)",
+  "milestone": 5,
+  "target": "characterisation.fluid",
+  "input": {
+    "fluids": [
+      {
+        "name": "table-5.4",
+        "defined": [
+          [
+            "Nitrogen",
+            0.12
+          ],
+          [
+            "Carbon dioxide",
+            2.49
+          ],
+          [
+            "Methane",
+            76.43
+          ],
+          [
+            "Ethane",
+            7.46
+          ],
+          [
+            "Propane",
+            3.12
+          ],
+          [
+            "Isobutane",
+            0.59
+          ],
+          [
+            "N-butane",
+            1.21
+          ],
+          [
+            "Isopentane",
+            0.5
+          ],
+          [
+            "N-pentane",
+            0.59
+          ],
+          [
+            "N-hexane",
+            0.79
+          ]
+        ],
+        "scns": [
+          {
+            "n": 7,
+            "amount": 0.95,
+            "molarMass": 95.0,
+            "rho15": 0.726
+          },
+          {
+            "n": 8,
+            "amount": 1.08,
+            "molarMass": 106.0,
+            "rho15": 0.747
+          },
+          {
+            "n": 9,
+            "amount": 0.78,
+            "molarMass": 116.0,
+            "rho15": 0.769
+          },
+          {
+            "n": 10,
+            "amount": 0.592,
+            "molarMass": 133.0,
+            "rho15": 0.781
+          },
+          {
+            "n": 11,
+            "amount": 0.467,
+            "molarMass": 152.0,
+            "rho15": 0.778
+          },
+          {
+            "n": 12,
+            "amount": 0.345,
+            "molarMass": 164.0,
+            "rho15": 0.785
+          },
+          {
+            "n": 13,
+            "amount": 0.375,
+            "molarMass": 179.0,
+            "rho15": 0.802
+          },
+          {
+            "n": 14,
+            "amount": 0.304,
+            "molarMass": 193.0,
+            "rho15": 0.815
+          },
+          {
+            "n": 15,
+            "amount": 0.237,
+            "molarMass": 209.0,
+            "rho15": 0.817
+          },
+          {
+            "n": 16,
+            "amount": 0.208,
+            "molarMass": 218.0,
+            "rho15": 0.824
+          },
+          {
+            "n": 17,
+            "amount": 0.22,
+            "molarMass": 239.0,
+            "rho15": 0.825
+          },
+          {
+            "n": 18,
+            "amount": 0.169,
+            "molarMass": 250.0,
+            "rho15": 0.831
+          },
+          {
+            "n": 19,
+            "amount": 0.14,
+            "molarMass": 264.0,
+            "rho15": 0.841
+          }
+        ],
+        "plus": {
+          "n": 20,
+          "amount": 0.833,
+          "molarMass": 377.0,
+          "rho15": 0.873
+        }
+      }
+    ],
+    "cMax": 80,
+    "molarMass": "table-2.3-then-eq-5.22",
+    "eos": "srk",
+    "groups": 3
+  },
+  "checks": [
+    {
+      "path": "Nitrogen.weightPercent",
+      "expected": 0.11,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "Carbon dioxide.weightPercent",
+      "expected": 3.51,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "Methane.weightPercent",
+      "expected": 39.3,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "Ethane.weightPercent",
+      "expected": 7.19,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "Propane.weightPercent",
+      "expected": 4.41,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "Isobutane.weightPercent",
+      "expected": 1.1,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "N-butane.weightPercent",
+      "expected": 2.25,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "Isopentane.weightPercent",
+      "expected": 1.16,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "N-pentane.weightPercent",
+      "expected": 1.36,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "N-hexane.weightPercent",
+      "expected": 2.18,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C7-C11.weightPercent",
+      "expected": 14.26,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C7-C11.molPercent",
+      "expected": 3.87,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C7-C11.tcK",
+      "expected": 568.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C7-C11.pcBar",
+      "expected": 26.8,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C7-C11.omega",
+      "expected": 0.53,
+      "tol": {
+        "abs": 0.001
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C12-C18.weightPercent",
+      "expected": 11.92,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C12-C18.molPercent",
+      "expected": 1.86,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C12-C18.tcK",
+      "expected": 668.9,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C12-C18.pcBar",
+      "expected": 17.4,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C12-C18.omega",
+      "expected": 0.762,
+      "tol": {
+        "abs": 0.001
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C19-C80.weightPercent",
+      "expected": 11.25,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C19-C80.molPercent",
+      "expected": 0.97,
+      "tol": {
+        "abs": 0.01
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C19-C80.tcK",
+      "expected": 817.3,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C19-C80.pcBar",
+      "expected": 13.5,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    },
+    {
+      "path": "C19-C80.omega",
+      "expected": 1.108,
+      "tol": {
+        "abs": 0.001
+      },
+      "tier": "exact",
+      "blocking": true,
+      "source": "Pedersen, Christensen and Shaikh (2024) Table 5.9, p. 141",
+      "tolReason": "one unit of the last printed digit (D152 Q-B2): the book rounds its own computed values, not always exactly"
+    }
+  ]
+}

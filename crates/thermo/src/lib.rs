@@ -5,6 +5,7 @@
 //! Design: docs/ARCHITECTURE.md section 4.4, docs/THERMO-DESIGN.md. Milestone 1 provides the ideal gas
 //! ([`ideal`], task M1-6); milestone 2 the cubic equations of state ([`cubic`], task M2-1 onwards).
 
+pub mod characterised;
 pub mod cubic;
 pub mod density;
 pub mod helmholtz;

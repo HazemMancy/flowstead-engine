@@ -252,11 +252,15 @@ impl Compound {
 
 pub mod assay;
 mod cp;
+pub mod fluid;
 mod hypo;
 mod pedersen;
+pub mod plus_fraction;
 mod vp;
 
-pub use pedersen::{PedersenError, PedersenProps, PedersenSet, pedersen_c7plus};
+pub use pedersen::{
+    PR78_SWITCH, PedersenError, PedersenProps, PedersenSet, m_pr76, m_pr78, omega_pr78_backsolved, pedersen_c7plus,
+};
 
 pub use hypo::{
     Characterisation, Characterised, Estimated, HypotheticalError, HypotheticalProperties, HypotheticalSpec,
@@ -366,6 +370,15 @@ pub struct ComponentSet {
 }
 
 impl ComponentSet {
+    /// A set with no compounds yet, to be filled with [`ComponentSet::push_hypothetical`] (a fluid of
+    /// pseudo-components only, M5A-3).
+    pub(crate) fn empty() -> Self {
+        Self {
+            compounds: Vec::new(),
+            requested: Vec::new(),
+        }
+    }
+
     /// Append a hypothetical compound (from [`characterise`]). Its name must not match a compound already in the
     /// set by any of its names.
     pub fn push_hypothetical(&mut self, c: Compound) -> Result<(), ComponentError> {

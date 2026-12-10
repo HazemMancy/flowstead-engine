@@ -1,0 +1,16 @@
+# Pedersen, Christensen, Shaikh (2024), Table 5.11, p. 144 (gas condensate); transcribed from the page images (never the OCR layer), 2026-12-08 (M5A-3, D152). Printed values as printed; misprints kept and flagged in 'note'.
+component,mol_percent,molar_mass_g_per_mol,density_g_per_cm3_15C
+N2,0.96,,
+CO2,0.77,,
+C1,83.57,,
+C2,6.16,,
+C3,3.07,,
+iC4,0.44,,
+nC4,1.12,,
+iC5,0.35,,
+nC5,0.50,,
+C6,0.48,,
+C7,0.67,95,0.724
+C8,0.60,103,0.748
+C9,0.38,116,0.765
+C10+,0.93,165,0.811

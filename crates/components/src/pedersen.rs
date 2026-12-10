@@ -109,6 +109,51 @@ pub fn pedersen_c7plus(set: PedersenSet, molar_mass: f64, rho15: f64) -> Result<
     Ok(PedersenProps { tc, pc, m, omega })
 }
 
+/// Acentric factor above which PR78 takes [PCS24] Eq. 4.42 (p. 108); the engine's `fs_thermo::PR78_OMEGA_SWITCH`.
+pub const PR78_SWITCH: f64 = 0.49;
+
+/// PR76 m(omega), [PCS24] Eq. 4.40 (the form Eq. 5.5 inverts).
+pub fn m_pr76(w: f64) -> f64 {
+    0.37464 + 1.54226 * w - 0.26992 * w * w
+}
+
+/// PR78 m(omega): Eq. 4.40 up to 0.49, Eq. 4.42 above ([PCS24] p. 108), as `fs_thermo::EosFamily::m`.
+pub fn m_pr78(w: f64) -> f64 {
+    if w > PR78_SWITCH {
+        0.379_642 + 1.485_03 * w - 0.164_423 * w * w + 0.016_666 * w * w * w
+    } else {
+        m_pr76(w)
+    }
+}
+
+/// D152 Q-B10 (a): the acentric factor that gives, through the PR78 m(omega), the same m as `omega_pr76` gives
+/// through the PR76 m(omega) (the m of Eq. 5.3 for a single SCN). Equal to `omega_pr76` up to 0.49. `None` in the
+/// band where no acentric factor reaches that m: PR78 jumps by 0.00425 at 0.49, so m between m_pr76(0.49) and
+/// m_pr78(0.49+) has no PR78 omega (PR76 omega about 0.490 to 0.494).
+pub fn omega_pr78_backsolved(omega_pr76: f64) -> Option<f64> {
+    if !omega_pr76.is_finite() {
+        return None;
+    }
+    if omega_pr76 <= PR78_SWITCH {
+        return Some(omega_pr76);
+    }
+    let m = m_pr76(omega_pr76);
+    let hi_branch = |w: f64| 0.379_642 + 1.485_03 * w - 0.164_423 * w * w + 0.016_666 * w * w * w - m;
+    if hi_branch(PR78_SWITCH) > 0.0 {
+        return None;
+    }
+    // m_pr76 never exceeds its maximum 2.578 (omega 2.857); Eq. 4.42 rises monotonically on [0.49, 3] to 3.805.
+    let w = fs_numerics::brent(
+        |w| Ok::<f64, core::convert::Infallible>(hi_branch(w)),
+        PR78_SWITCH,
+        3.0,
+        fs_numerics::RootTol::x(0.0, 1e-15),
+        200,
+    )
+    .ok()?;
+    Some(w.x)
+}
+
 /// The smaller root of m0 + m1 w + m2 w^2 = m (the branch through w = 0), in the cancellation-free form.
 fn omega_from_m([m0, m1, m2]: [f64; 3], m: f64) -> Option<f64> {
     let dm = m - m0;
@@ -142,5 +187,23 @@ mod tests {
         assert!(pedersen_c7plus(PedersenSet::Srk, 0.0, 726.0).is_err());
         assert!(pedersen_c7plus(PedersenSet::Srk, 95.0, f64::NAN).is_err());
         assert_eq!(omega_from_m([0.37464, 1.54226, -0.26992], 9.0), None);
+    }
+
+    /// D152 Q-B10: below 0.49 the omega is kept; above, m_pr78 of the back-solved omega is m_pr76 of the PR omega;
+    /// in the band of the PR78 jump at 0.49 there is no answer.
+    #[test]
+    fn pr78_backsolve() {
+        assert_eq!(omega_pr78_backsolved(0.3), Some(0.3));
+        assert_eq!(omega_pr78_backsolved(PR78_SWITCH), Some(PR78_SWITCH));
+        for w in [0.5, 0.6, 0.8, 1.0, 1.3, 1.6, 2.0, 2.8] {
+            let b = omega_pr78_backsolved(w).unwrap();
+            assert!(b > PR78_SWITCH);
+            assert!((m_pr78(b) - m_pr76(w)).abs() < 1e-14 * m_pr76(w), "{w}");
+        }
+        // m_pr78 jumps by 0.00425 at 0.49: PR omega 0.491 (m 1.0665) is inside it, 0.495 (m 1.0697) is not.
+        assert!(m_pr78(PR78_SWITCH + 1e-12) - m_pr76(PR78_SWITCH) > 0.0042);
+        assert_eq!(omega_pr78_backsolved(0.491), None);
+        assert!(omega_pr78_backsolved(0.495).is_some());
+        assert_eq!(omega_pr78_backsolved(f64::NAN), None);
     }
 }
