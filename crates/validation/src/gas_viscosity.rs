@@ -54,7 +54,8 @@ struct PureInput {
 }
 
 /// V055: the method fed the reference density (D143 Q10), AAD inside and outside C88 Table III's range; and, report
-/// only, the method fed the engine's Peng-Robinson density. A refusal (missing data) is the output `refused` = 1.
+/// only, the method fed the engine's Peng-Robinson density. A refusal (missing data, or Chung's dense-term singularity,
+/// D153 Q-D6) is the output `refused` = 1.
 pub fn pure(input: &Value) -> Result<Outputs, String> {
     let inp: PureInput = parse(input)?;
     let comps = components(&[inp.compound.as_str()])?;
@@ -73,7 +74,9 @@ pub fn pure(input: &Value) -> Result<Outputs, String> {
         };
         let v = match method(&inp.method, &st)? {
             Ok(v) => v.value,
-            Err(TransportError::MissingData { .. }) => return Ok(Outputs::from([("refused".to_string(), 1.0)])),
+            Err(TransportError::MissingData { .. } | TransportError::Refused(_)) => {
+                return Ok(Outputs::from([("refused".to_string(), 1.0)]));
+            }
             Err(e) => return Err(e.text()),
         };
         let dev = 100.0 * (v / eta - 1.0);
@@ -194,6 +197,49 @@ struct IdentityInput {
     compositions: Vec<Vec<f64>>,
     /// [T K, molar density mol/m3] states.
     states: Vec<[f64; 2]>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MixtureInput {
+    compounds: Vec<String>,
+    /// Mole fractions, in the order of `compounds`.
+    composition: Vec<f64>,
+    /// [T K, molar density mol/m3] states.
+    states: Vec<[f64; 2]>,
+}
+
+/// D153 Q-D6: Chung's vapour viscosity of one mixture composition at the given states, through the engine's phase
+/// function (with its singularity guard). Outputs `n`, `refused` (states refused, with any reason) and `computed`.
+pub fn mixture_refusal(input: &Value) -> Result<Outputs, String> {
+    let inp: MixtureInput = parse(input)?;
+    let names: Vec<&str> = inp.compounds.iter().map(String::as_str).collect();
+    let comps = components(&names)?;
+    if inp.composition.len() != comps.len() {
+        return Err("input: composition and compounds differ in length".into());
+    }
+    let m: f64 = comps.iter().zip(&inp.composition).map(|(c, x)| c.molar_mass * x).sum();
+    let (mut refused, mut computed) = (0.0, 0.0);
+    for &[t, rho] in &inp.states {
+        let st = PhaseState {
+            t,
+            p: rho * 8.314_462_618 * t,
+            x: &inp.composition,
+            components: &comps,
+            density: rho * m,
+            molar_mass: m,
+        };
+        match gas_viscosity::chung_phase(&st) {
+            Ok(v) if v.value.is_finite() && v.value > 0.0 => computed += 1.0,
+            Ok(v) => return Err(format!("computed a non-positive viscosity {:e}", v.value)),
+            Err(_) => refused += 1.0,
+        }
+    }
+    Ok(Outputs::from([
+        ("n".to_string(), inp.states.len() as f64),
+        ("refused".to_string(), refused),
+        ("computed".to_string(), computed),
+    ]))
 }
 
 fn chung_components(c: &[TransportComponent]) -> Vec<ChungComponent> {

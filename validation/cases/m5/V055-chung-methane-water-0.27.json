@@ -1,0 +1,51 @@
+{
+  "id": "V055",
+  "part": "methane-water-0.27",
+  "title": "Chung gas viscosity of methane with 0.27 water: Chung's dense-term singularity guard (D153), 2 states",
+  "milestone": 5,
+  "target": "transport.gas_viscosity_mixture_refusal",
+  "input": {
+    "compounds": [
+      "Methane",
+      "Water"
+    ],
+    "composition": [
+      0.73,
+      0.27
+    ],
+    "states": [
+      [
+        350.0,
+        34.363530012840776
+      ],
+      [
+        400.0,
+        5000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "refused",
+      "expected": 2.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D153 Q-D6: G2 <= 0 on 0 < Y <= 5/12 (the root scan)",
+      "tolReason": "an identity: every state refused, at fluid level"
+    },
+    {
+      "path": "computed",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D153 Q-D6: G2 <= 0 on 0 < Y <= 5/12 (the root scan)",
+      "tolReason": "an identity: a count"
+    }
+  ]
+}

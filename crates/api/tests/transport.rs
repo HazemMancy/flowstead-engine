@@ -214,30 +214,67 @@ fn lge_warns_outside_its_range() {
     );
 }
 
-/// D143 Q3: a polar compound without a dipole moment is refused with `missingData`, naming it.
+/// D143 Q3: a polar compound without a dipole moment is refused with `missingData`, naming it. R134a is one: NSRDS-NBS
+/// 10 has no row for it (D153).
 #[test]
 fn chung_refuses_polar_compound_without_dipole() {
-    let fs = json!({
-        "propertyPackage": "Peng-Robinson (PR)",
-        "compounds": ["Methane", "Water"],
-        "objects": [{
-            "id": "feed", "type": "material_stream",
-            "specs": { "temperature": { "si": 400.0 }, "pressure": { "si": 1.0e5 }, "molarFlow": { "si": 1.0 } },
-            "composition": { "Methane": 0.9, "Water": 0.1 }
-        }],
-        "connections": []
-    });
-    let mut fs = fs;
+    let mut fs = methane_and("R134a", 0.1);
     fs["transport"] = json!({ "thermalConductivity": "chung" });
     let r = solve(&fs);
     let v = reason(&r, "vapour", "viscosity");
     assert_eq!(v["code"], "missingData");
     let t = v["text"].as_str().unwrap();
-    assert!(t.contains("Water") && t.contains("dipole moment"), "{t}");
-    // M5-3 (D146 Q6): the conductivity is refused the same way.
+    assert!(t.contains("R134a") && t.contains("dipole moment"), "{t}");
+    // D153 Q-D12: the conductivity of a phase with a polar component is refused, dipole or not.
     let k = reason(&r, "vapour", "thermalConductivity");
-    assert_eq!(k["code"], "missingData");
-    assert_eq!(k["text"], "thermal conductivity (Chung): Water has no dipole moment");
+    assert_eq!(k["code"], "outOfRange");
+    assert_eq!(
+        k["text"],
+        "thermal conductivity (Chung): R134a is polar: Chung's polar beta not in the engine (D153 Q-D7)"
+    );
+}
+
+/// D153 Q-D6: methane with 29 mol % water lies on Chung's dense-term pole: the viscosity is refused (`outOfRange`,
+/// naming the singularity); 10 mol % water is computed. The conductivity is refused for any polar component (Q-D12).
+#[test]
+fn chung_refuses_singular_polar_mixture() {
+    let mut fs = methane_and("Water", 0.29);
+    fs["transport"] = json!({ "thermalConductivity": "chung" });
+    let r = solve(&fs);
+    let v = reason(&r, "vapour", "viscosity");
+    assert_eq!(v["code"], "outOfRange");
+    let t = v["text"].as_str().unwrap();
+    assert!(t.contains("Chung dense-fluid term singular for this mu_r"), "{t}");
+    let k = reason(&r, "vapour", "thermalConductivity");
+    assert_eq!(k["code"], "outOfRange");
+    assert!(
+        k["text"]
+            .as_str()
+            .unwrap()
+            .contains("Chung's polar beta not in the engine"),
+        "{k}"
+    );
+    let ok = solve(&methane_and("Water", 0.1));
+    let v10 = &ok["objects"]["feed"]["phases"]["vapour"]["properties"]["viscosity"];
+    assert!(
+        v10.is_f64(),
+        "10 % water: {}",
+        ok["objects"]["feed"]["phases"]["vapour"]
+    );
+}
+
+/// A methane stream with mole fraction `x` of `other` at 400 K and 1 bar (vapour).
+fn methane_and(other: &str, x: f64) -> Value {
+    json!({
+        "propertyPackage": "Peng-Robinson (PR)",
+        "compounds": ["Methane", other],
+        "objects": [{
+            "id": "feed", "type": "material_stream",
+            "specs": { "temperature": { "si": 400.0 }, "pressure": { "si": 1.0e5 }, "molarFlow": { "si": 1.0 } },
+            "composition": { "Methane": 1.0 - x, other: x }
+        }],
+        "connections": []
+    })
 }
 
 fn stream(pkg: &str, comps: &[&str], z: &[f64], t: f64, p: f64) -> Value {
@@ -288,4 +325,38 @@ fn water_conductivity() {
         w::aqueous_liquid_conductivity(320.0, 2e6).unwrap(),
         "{l2}"
     );
+}
+
+/// D153 Q-D13: a pure-water vapour (x_water = 1) under a cubic package takes IAPWS R12-08 and IAPWS 2011 at the IF97
+/// density at its T and P, so it equals the Steam Tables package's vapour to round-off; no Chung warning.
+#[test]
+fn pure_water_vapour_is_iapws() {
+    for (t, p) in [(400.0, 1e5), (450.0, 1e5), (600.0, 1e6), (800.0, 5e6)] {
+        let pr = solve(&stream("Peng-Robinson (PR)", &["Water"], &[1.0], t, p));
+        let st = solve(&stream("IAPWS-IF97", &["Water"], &[1.0], t, p));
+        let (a, b) = (
+            &pr["objects"]["s"]["phases"]["vapour"],
+            &st["objects"]["s"]["phases"]["vapour"],
+        );
+        for k in ["viscosity", "thermalConductivity"] {
+            let (x, y) = (
+                a["properties"][k].as_f64().expect(k),
+                b["properties"][k].as_f64().expect(k),
+            );
+            assert!((x / y - 1.0).abs() < 1e-12, "{t} K {p} Pa {k}: PR {x} Steam Tables {y}");
+        }
+        let msgs = serde_json::to_string(&pr["messages"]).unwrap();
+        assert!(!msgs.contains("Chung"), "{msgs}");
+    }
+    // Water with methane is not pure: the gas method (THERMO-DESIGN 12A.6); its conductivity is refused (D153 Q-D12).
+    let r = solve(&stream(
+        "Peng-Robinson (PR)",
+        &["Methane", "Water"],
+        &[0.9, 0.1],
+        450.0,
+        1e5,
+    ));
+    let v = &r["objects"]["s"]["phases"]["vapour"];
+    assert!(v["properties"]["viscosity"].is_f64());
+    assert_eq!(v["reasons"]["thermalConductivity"]["code"], "outOfRange");
 }

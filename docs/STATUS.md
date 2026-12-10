@@ -475,6 +475,18 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-12-10): dipole moments** (D153), branch `claude/dipole-moments-d153-266bb5`, PR #88. Rulings by the
+  coordinator under the owner's delegation of 2026-12-08; moved outputs approved (owner 2026-12-10, coordinator);
+  merged (merge commit). Hash 611a4d3c2cf344db (was 1fa0032bf2423544); 69 of 24675 numbers moved in 12 case parts, 21 new.
+  - NSRDS-NBS 10 (1967) dipoles for 27 compounds (9 polar, 9 small hydrocarbon, 9 class S zeros), page images only,
+    `data/transport/nsrds-nbs10-dipoles.csv` via the generator.
+  - Chung's dense-fluid term G2 is singular for some mu_r (H2S; methane + 29 % water, ammonia; + 44 % SO2): fluid-level
+    root scan to y = 5/12, pole proximity r < 0.7 refused, point check kept; r < 0.9 warned (pure water, hydrogen).
+    Helium newly refused (r 0.060, AAD 1117 %). Water, alcohols, ammonia viscosity now computed (AAD 4 to 14 %).
+  - Chung conductivity refused for any polar component (polar beta, Q-D7 open; water +31 to +36 %). A pure-water
+    phase (x_water = 1) takes IAPWS in every package (12A.6): a cubic package's vapour now equals the Steam Tables'.
+  - Open: polar-mixture viscosity reference; Q-D7 polar beta (lifts the conductivity refusal); H2S conductivity reference; hydrogen / non-polar
+    omega window (separate task). Notes: `d153-dipole-questions.md` in the coordinator's shared notes folder.
 - **Done (2026-12-08): critical-constants audit** (D149), branch
   `claude/critical-constants-audit-d149-1f6cd3`, PR #85. Rulings by the coordinator under the owner's orders of
   2026-12-07. Moved outputs approved by the coordinator under the owner's order of 2026-12-08; merged (merge commit).

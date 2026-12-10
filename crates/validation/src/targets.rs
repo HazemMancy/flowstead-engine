@@ -82,6 +82,10 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("transport.gas_viscosity_pure", crate::gas_viscosity::pure),
     ("transport.gas_viscosity_data", crate::gas_viscosity::data),
     ("transport.gas_viscosity_identities", crate::gas_viscosity::identities),
+    (
+        "transport.gas_viscosity_mixture_refusal",
+        crate::gas_viscosity::mixture_refusal,
+    ),
     ("transport.conductivity_pure", crate::conductivity::pure),
     ("transport.conductivity_identities", crate::conductivity::identities),
     (

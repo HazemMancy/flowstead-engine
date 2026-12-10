@@ -6,63 +6,63 @@ D27, D31). "-": no allowed source had it; the reason is in `data/components.csv`
 
 Run of the data: 2026-11-15T03:49:45+00:00. 55 of 62 compounds are in the engine's database; 7 lack a required constant (molar mass, Tc, Pc or acentric factor) and are listed below.
 
-| Compound | molar_mass | tc | pc | omega | vc | tb | tm | hf_ig_298 | s_ig_298 | hf_ig_298_hysys | s_ig_datum_hysys | std_liquid_density | costald_vstar | costald_omega | z_ra | chung_kappa | cp_ig | vapour_pressure |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Hydrogen | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | - | - | - | - | NASA (nasa9) | - |
-| Helium | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | - | - | - | - | NASA (nasa9) | - |
-| Nitrogen | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Oxygen | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Argon | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | - | - | - | - | NASA (nasa9) | - |
-| Carbon monoxide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Carbon dioxide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | - | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Hydrogen sulfide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Sulfur dioxide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Carbonyl sulfide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Ammonia | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Water | ciaaw-2024 | IAPWS | IAPWS | IAPWS | IAPWS | IAPWS | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | C88 | NASA (nasa9) | IF97 (Region 4) |
-| Methane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Ethane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Propane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Isobutane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| N-butane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Isopentane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| N-pentane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Neopentane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
-| N-hexane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| N-heptane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | CoolProp | ambrose-tsonopoulos-1995 | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| N-octane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| N-nonane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
-| N-decane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
-| N-undecane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
-| N-dodecane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
-| N-tridecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
-| N-tetradecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
-| N-hexadecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
-| N-eicosane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | at95-vc-extrapolation-d149 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
-| Ethylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Propylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| 1-butene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Isobutene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| 1,3-butadiene | ciaaw-2024 | tsonopoulos-ambrose-1996 | tsonopoulos-ambrose-1996 | scott-et-al-1945 | tsonopoulos-ambrose-1996 | scott-et-al-1945 | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Cyclopentane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Methylcyclopentane | ciaaw-2024 | daubert-1996 | daubert-1996 | willingham-et-al-1945 | daubert-1996 | willingham-et-al-1945 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
-| Cyclohexane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Methylcyclohexane | ciaaw-2024 | daubert-1996 | daubert-1996 | willingham-et-al-1945 | daubert-1996 | willingham-et-al-1945 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
-| Benzene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Toluene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| Ethylbenzene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| o-Xylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
-| m-Xylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
-| p-Xylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | CoolProp (sum) | - |
-| Methanol | ciaaw-2024 | gude-teja-1995 | gude-teja-1995 | CoolProp | gude-teja-1995 | CoolProp | - | NASA | NASA | owner | owner | - | - | - | - | C88 | NASA (nasa9) | - |
-| Ethanol | ciaaw-2024 | gude-teja-1995 | gude-teja-1995 | CoolProp | gude-teja-1995 | CoolProp | - | NASA | NASA | owner | owner | - | - | - | - | C88 | NASA (nasa9) | - |
-| Monoethanolamine | ciaaw-2024 | herrig-2018 | herrig-2018 | herrig-2018 | herrig-2018 | - | - | - | - | owner | owner | - | - | - | - | - | herrig-2018 (sum) | - |
-| Methyl diethanolamine | ciaaw-2024 | vonniederhausern-wilson-giles-2006 | vonniederhausern-wilson-giles-2006 | vonniederhausern-wilson-giles-2006 | - | - | - | - | - | owner | owner | - | - | - | - | - | - | - |
-| Carbon disulfide | ciaaw-2024 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | - | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
-| R134a | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | - | - | - | - | CoolProp (sum) | - |
-| Propylene glycol | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | - | - | - | - | CoolProp (sum) | - |
-| Sulfolane | ciaaw-2024 | steele-chirico-knipmeyer-nguyen-1997 | steele-chirico-knipmeyer-nguyen-1997 | steele-chirico-knipmeyer-nguyen-1997 | - | - | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - |
-| Nitrous oxide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NASA (nasa9) | - |
+| Compound | molar_mass | tc | pc | omega | vc | tb | tm | hf_ig_298 | s_ig_298 | hf_ig_298_hysys | s_ig_datum_hysys | std_liquid_density | costald_vstar | costald_omega | z_ra | chung_kappa | dipole | cp_ig | vapour_pressure |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Hydrogen | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | - | - | - | - | - | NASA (nasa9) | - |
+| Helium | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | - | - | - | - | - | NASA (nasa9) | - |
+| Nitrogen | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | - | - | NASA (nasa9) | - |
+| Oxygen | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | - | - | NASA (nasa9) | - |
+| Argon | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | - | - | - | - | - | NASA (nasa9) | - |
+| Carbon monoxide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Carbon dioxide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | - | CoolProp | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Hydrogen sulfide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Sulfur dioxide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Carbonyl sulfide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Ammonia | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Water | ciaaw-2024 | IAPWS | IAPWS | IAPWS | IAPWS | IAPWS | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | C88 | NBS10 | NASA (nasa9) | IF97 (Region 4) |
+| Methane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Ethane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Propane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Isobutane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| N-butane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | - | NASA (nasa9) | - |
+| Isopentane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| N-pentane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | - | NASA (nasa9) | - |
+| Neopentane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | CoolProp (sum) | - |
+| N-hexane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | - | NASA (nasa9) | - |
+| N-heptane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | CoolProp | ambrose-tsonopoulos-1995 | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | - | NASA (nasa9) | - |
+| N-octane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | - | NASA (nasa9) | - |
+| N-nonane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | CoolProp (sum) | - |
+| N-decane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | CoolProp (sum) | - |
+| N-undecane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | CoolProp (sum) | - |
+| N-dodecane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | CoolProp (sum) | - |
+| N-tridecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - | - |
+| N-tetradecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - | - |
+| N-hexadecane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - | - |
+| N-eicosane | ciaaw-2024 | ambrose-tsonopoulos-1995 | ambrose-tsonopoulos-1995 | ambrose-walton-1989 | at95-vc-extrapolation-d149 | ambrose-walton-1989 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - | - |
+| Ethylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | owner | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Propylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| 1-butene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Isobutene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| 1,3-butadiene | ciaaw-2024 | tsonopoulos-ambrose-1996 | tsonopoulos-ambrose-1996 | scott-et-al-1945 | tsonopoulos-ambrose-1996 | scott-et-al-1945 | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Cyclopentane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | - | NASA (nasa9) | - |
+| Methylcyclopentane | ciaaw-2024 | daubert-1996 | daubert-1996 | willingham-et-al-1945 | daubert-1996 | willingham-et-al-1945 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - | - |
+| Cyclohexane | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | - | NASA (nasa9) | - |
+| Methylcyclohexane | ciaaw-2024 | daubert-1996 | daubert-1996 | willingham-et-al-1945 | daubert-1996 | willingham-et-al-1945 | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - | - |
+| Benzene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Toluene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| Ethylbenzene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| o-Xylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | CoolProp (sum) | - |
+| m-Xylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | CoolProp (sum) | - |
+| p-Xylene | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | CoolProp (sum) | - |
+| Methanol | ciaaw-2024 | gude-teja-1995 | gude-teja-1995 | CoolProp | gude-teja-1995 | CoolProp | - | NASA | NASA | owner | owner | - | - | - | - | C88 | NBS10 | NASA (nasa9) | - |
+| Ethanol | ciaaw-2024 | gude-teja-1995 | gude-teja-1995 | CoolProp | gude-teja-1995 | CoolProp | - | NASA | NASA | owner | owner | - | - | - | - | C88 | NBS10 | NASA (nasa9) | - |
+| Monoethanolamine | ciaaw-2024 | herrig-2018 | herrig-2018 | herrig-2018 | herrig-2018 | - | - | - | - | owner | owner | - | - | - | - | - | - | herrig-2018 (sum) | - |
+| Methyl diethanolamine | ciaaw-2024 | vonniederhausern-wilson-giles-2006 | vonniederhausern-wilson-giles-2006 | vonniederhausern-wilson-giles-2006 | - | - | - | - | - | owner | owner | - | - | - | - | - | - | - | - |
+| Carbon disulfide | ciaaw-2024 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | seshadri-viswanath-kuloor-1968 | - | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
+| R134a | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | - | - | - | - | - | CoolProp (sum) | - |
+| Propylene glycol | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | - | - | owner | owner | - | - | - | - | - | - | CoolProp (sum) | - |
+| Sulfolane | ciaaw-2024 | steele-chirico-knipmeyer-nguyen-1997 | steele-chirico-knipmeyer-nguyen-1997 | steele-chirico-knipmeyer-nguyen-1997 | - | - | - | - | - | owner | owner | - | HT79 | HT79 | HT79 | - | - | - | - |
+| Nitrous oxide | ciaaw-2024 | CoolProp | CoolProp | CoolProp | CoolProp | CoolProp | - | NASA | NASA | owner | owner | - | HT79 | HT79 | HT79 | - | NBS10 | NASA (nasa9) | - |
 
 ## Not in the database: missing required constants
 

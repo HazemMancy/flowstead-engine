@@ -5944,3 +5944,152 @@ task's brief did not carry; open.
 
 **Check.** `crates/api/tests/assay_contract.rs` (round trip, null = default for every optional field of both
 requests, effects and refusals). `tools/check-local.sh` passes; hash unchanged (1fa0032bf2423544).
+
+## D153. Dipole moments from NSRDS-NBS 10 (1967); Chung's dense-fluid singularity guarded (fluid-level refusal, pole proximity, point check); helium refused; Chung conductivity refused for polar components; pure-water vapour by IAPWS (task D153; rulings by the coordinator under the owner's delegation of 2026-12-08; built by [Opus])
+
+**Source.** Nelson, Lide and Maryott, *Selected Values of Electric Dipole Moments for Molecules in the Gas Phase*,
+NSRDS-NBS 10 (1967), US Government work (licence class A; the report is cited, not stored). Every value read from
+the page images (170 dpi), never the OCR layer. Transcription `data/transport/nsrds-nbs10-dipoles.csv` (compound,
+CAS, debye, accuracy class, printed page, row), read by `data/tools/generate_compounds.py`, which writes the
+`[dipole]` blocks (unit debye) and the source entry `nsrds-nbs-10`. Accuracy classes (p. 2): A +-1 % (0.01 D below
+1 D), B +-2 %, C +-5 %, S zero by symmetry, i conformer ambiguity.
+
+**Rulings (the coordinator's, 2026-12-09, under the owner's delegation of 2026-12-08: "Do the best and remember this
+is a thermodynamics engine. No issues, no errors acceptable.").**
+- Q-D1 (a): 0 with class S stored for the 9 symmetric compounds (methane, ethane, ethylene, CO2, CS2, benzene,
+  1,3-butadiene, neopentane, p-xylene); empty where the report has no row (H2, He, Ar, N2, O2, m-xylene, the
+  cycloalkanes, C9+ n-alkanes).
+- Q-D2 (a): the 9 class A to C values of engine non-polar hydrocarbons entered (propane 0.084, propylene 0.366,
+  1-butene 0.34, isobutene 0.50, isobutane 0.132, isopentane 0.13, toluene 0.36, ethylbenzene 0.59, o-xylene 0.62 D).
+  `polar()` stays family-based.
+- Q-D3 (a): bounds and Q values (n-butane to n-octane, methylcyclohexane) left empty (mu = 0).
+- Q-D4 (a): grade "single source", class, page and row in the note.
+- Q-D5 (a): CSV plus generator route. Q-D8 (a): no harness change (it reads the stored dipole).
+- The 9 engine-polar values: water 1.85 A, methanol 1.70 A, ethanol 1.69 Bi, ammonia 1.47 A, H2S 0.97 A, SO2 1.63 A,
+  N2O 0.167 A, CO 0.112 A, COS 0.712 A. MEA, MDEA, propylene glycol, R134a, sulfolane are not in the report: they
+  stay empty and refused (`missingData`, D143 Q3).
+- Q-D6, rules (i) to (iii), adopted; Q-D10 (a) with the r < 0.9 warning. See below.
+- Helium newly refused: accepted. Hydrogen (42 % AAD against CoolProp) and the non-polar omega window: not D153; the
+  coordinator proposes a separate task.
+- Q-D7 (Chung's polar beta for the conductivity, [C84] Table III): a separate decision, open; it is what lifts the
+  Q-D12 refusal.
+- Q-D11 (a), then replaced by Q-D12 (a): V059 H2S was first to be retired as computed; with Q-D12 it stays, refused.
+- Q-D12 (a): Chung conductivity of a phase with any polar component at x > 0 is refused (below).
+- Q-D13 (a): a pure-water phase in any package takes IAPWS (below).
+- Flag 1 (accepted): the conductivity guard is the point-level check only (below).
+- Flag 2 (accepted): the r < 0.9 warning on pure hydrogen is true and stays until the H2 / He follow-up task. Pure
+  water does not reach Chung at all after Q-D13 (the check of this flag found that it did; Q-D13).
+
+**Finding: Chung's dense-fluid term is singular for some reduced dipoles.** [C88] Eq. 10's G2 = N(y)/N(0), with
+N(0) = A1 A4 + A2 + A3 independent of y (y = rho Vc / 6). With mu_r^4 in Table II's A_i, G2 goes through zero or
+through a pole for a narrow band of mu_r (kappa = 0: 0.48-0.54 at omega 0, 0.66-0.68 at omega 0.1, 0.78-0.79 at
+omega 0.25). H2S (mu_r 0.666, omega 0.1005) is inside it: G2 <= 0 from y = 0.244, so Chung gives negative and
+infinite viscosities on its liquid and near-critical states (an independent Python re-implementation agrees: AAD
+349 % against CoolProp, 16 of 45 grid points with G2 <= 0, against 5.7 % with mu = 0). In mixtures with methane
+([C88] Eqs. 14-27) N(0) changes sign at x = 0.286 water, 0.289 ammonia, 0.44 SO2. For the other polar fluids the
+dipole is right and needed (CoolProp density fed, T 0.6-1.6 Tc, 1-300 bar; AAD mu = 0 -> NSRDS mu): water 104 ->
+13.6 %, methanol 344 -> 8.2 %, ethanol 129 -> 8.5 %, ammonia 27.6 -> 3.8 %.
+
+**The guard (`crates/transport/src/gas_viscosity.rs`, `viscosity_singularity`).**
+- (i) Fluid-level root scan: G2 positive and finite at every y on 0 < y <= max(5/12, y of the state), 1000 steps.
+  5/12 is [C88] p. 673's reduced-density limit rho Vc = 2.5 (the existing warning bound). Inside Chung's range the
+  verdict depends on the fluid or composition only, not on the state asked for.
+  The scan samples the end point itself, and refines every sampled local minimum of G2 by golden section over
+  its two neighbouring steps, so a negative stretch narrower than a step is caught (coordinator's review, 2026-12-10):
+  at the methane + water band edge G2 falls monotonically in y (checked on a 400 000-point grid for x_water 0.24 to
+  0.26) and first goes negative at y = 5/12 itself, so the negative stretch is [y_root, 5/12], which holds the
+  sampled end point however narrow it is. Unit test `narrow_negative_stretch_refused` bisects to the composition
+  whose stretch is under 1e-7 wide (a step is 4.2e-4), checks it is refused and the one just beside it is computed.
+- (ii) Pole proximity r = |N(0)| / (|A1 A4| + |A2| + |A3|) < 0.7 -> refused. 0.7 is a guard value, not a fit: it
+  sits between the healthy fluids (r = 1.000 for every pure fluid in the database except water 0.751, AAD 13.6 %,
+  and hydrogen 0.723) and the singular ones (H2S 0.664, helium 0.060, AAD 1117 %).
+- (iii) Point check kept: G2 <= 0 or non-finite at the state -> refused.
+- Reason text (`outOfRange`): "Chung dense-fluid term singular for this mu_r (mu_r = .., r = ..)".
+- Q-D10 (a): a composition with 0.7 <= r < 0.9 is computed with the warning "near Chung's dense-term singularity
+  (r = ..)". Pure water (0.751) and pure hydrogen (0.723) carry it. [C88] p. 672 itself excludes "highly polar
+  mixtures" from its mixing rules. Why not (b), refusing every mixture with a kappa = 0 polar component: it would
+  refuse every wet or sour natural gas.
+- Refused bands with methane (r < 0.7 or a root): x = 0.249-0.297 water, 0.256-0.300 ammonia, 0.406-0.447 SO2,
+  0.927-1 H2S. None for methanol, ethanol, COS.
+- Why not a universal y_max: the densest states the engine can be asked for reach y = 0.573 (saturated liquid at the
+  triple point, 1-butene) and 0.607 (n-dodecane at 124.7 MPa); a y_max of 0.6 or 0.65 refuses hydrogen, whose first
+  G2 root (y = 0.576) lies beyond its own densest state (0.558).
+
+| fluid | mu_r | r | own max y | first root y | min G2 to 5/12 | verdict |
+|---|---|---|---|---|---|---|
+| water | 1.277 | 0.751 | 0.546 | none | 1.001 | computed, warned |
+| methanol | 0.912 | 1.000 | 0.565 | none | 0.337 | computed |
+| ethanol | 0.755 | 1.000 | 0.564 | none | 0.295 | computed |
+| ammonia | 1.122 | 1.000 | 0.551 | none | 1.000 | computed |
+| sulfur dioxide | 0.927 | 1.000 | 0.554 | none | 0.721 | computed |
+| nitrous oxide | 0.126 | 1.000 | 0.497 | none | 0.642 | computed |
+| carbon monoxide | 0.133 | 1.000 | 0.479 | none | 0.727 | computed |
+| carbonyl sulfide | 0.413 | 1.000 | 0.533 | none | 0.701 | computed |
+| hydrogen sulfide | 0.666 | 0.664 | 0.509 | 0.244 | -0.773 | refused |
+| hydrogen | 0 | 0.723 | 0.558 | 0.576 | 1.001 | computed, warned |
+| helium | 0 | 0.060 | 0.647 | none | 1.003 | refused (new) |
+
+**Conductivity (`thermal_conductivity.rs`).** Q-D12 (a): a phase with any polar component (`polar()`, D143 Q3) at
+x > 0 is refused (`outOfRange`): "<name> is polar: Chung's polar beta not in the engine (D153 Q-D7)". Chung's dilute
+conductivity takes beta from omega, the non-polar form; [C88] p. 672 gives polar beta in [C84]. Evidence, the
+engine's Chung with the NSRDS-NBS 10 dipoles (PR vapour, 1 bar) against CoolProp 8.0.0: water +35.8 % (400 K),
++35.0 % (450 K), +31.2 % (600 K); ethanol -17.1 % (400 K); ammonia +13.9 % (300 K); methanol -2.7 % (400 K). This
+keeps the outcome before D153 (every polar compound refused, then for want of a dipole): wet-gas and sour-gas
+conductivity stays refused, as it was. The hydrocarbon dipoles (Q-D2) are not polar() and are computed.
+Flag 1: the guard of rules (i) and (ii) is not applied to the conductivity; only the point check (iii) (H2 <= 0 or
+non-finite -> refused). r is not a usable measure for Table IV's H2 (pure water 0.225, ammonia 0.177, while H2 >= 1),
+and H2 has no pole or root on y <= 5/12 for the polar fluids and their methane mixtures (min H2 over y <= 0.5: H2S
+0.62, SO2 0.94, methanol 0.088); methanol's H2 root, between y = 0.5 and 0.6, is caught by (iii). With Q-D12 the
+polar fluids do not reach H2 at all; (iii) stays as the second line.
+
+**Pure-water vapour (`water_iapws.rs`, `crates/api/src/lib.rs`).** Q-D13 (a), THERMO-DESIGN 12A.6 as designed: a
+phase of pure water, defined exactly as x_water = 1 (water the only component at x > 0), takes IAPWS R12-08 viscosity
+and IAPWS 2011 conductivity at the IF97 density at its T and P, in every package. The Steam Tables package and the
+aqueous liquid (liquid2) already did; the vapour of a cubic package went to Chung (refused before D153 for want of a
+dipole; computed with it, viscosity +4.6 to +11.7 %, conductivity +31 to +36 % against IAPWS). Now its vapour takes
+the IF97 Region 2 state, equal to the Steam Tables vapour to round-off (test `pure_water_vapour_is_iapws`, 1e-12);
+where IF97 has liquid at that T and P (a cubic package's vapour between its own and IF97's saturation line) it is
+refused, naming it (`PureWaterIsLiquid`). Water in a mixture is not pure: the gas method (12A.6).
+
+**Cases.** V055 H2S stays `refused = 1`; only the reason text changes (D153 Q-D6). New V055 parts
+`methane-water-0.27/0.29`, `methane-ammonia-0.27/0.295`, `methane-sulfur-dioxide-0.42/0.443` (target
+`transport.gas_viscosity_mixture_refusal`, refused at 350 K 1 bar and 400 K 5000 mol/m3; one root-side and one
+pole-side composition each) and `methane-water-0.1` (computed). V059 H2S stays `refused = 1`, reason text Q-D12. Tests:
+`singular_dense_term_refused`, `mixture_pole_band`, `pole_proximity_nonpolar`, `polar_refused`,
+`h2s_conductivity_refused`, `pure_water_vapour_path` (transport); `chung_refuses_singular_polar_mixture`,
+`chung_refuses_polar_compound_without_dipole`, `pure_water_vapour_is_iapws` (API).
+
+**Moved outputs** (`fs-validate --dump` on main 92399a0 and on this branch; re-checked on e9c7dbc): 69 of 23759 existing numbers in 12 case
+parts, all non-blocking; 0 blocking failures before and after; non-blocking failures 787 -> 787; 7 new case parts
+(21 numbers).
+| Case | Measure | Before -> after |
+|---|---|---|
+| V059 toluene, Chung conductivity (0.36 D) | AAD engine density; AAD in range (max) % | 7.234 -> 7.216; 10.814 (12.448) -> 10.781 (12.410) |
+| V059 propane, Chung conductivity (0.084 D) | AAD in range % | 3.01995 -> 3.01990 (6e-5 rel) |
+| V055 propane, Chung viscosity (0.084 D) | AAD in range % | 3.30689 -> 3.30692 (4e-5 rel) |
+| V056 Chung natural gases (Langelandsvik, Lee, Schley) | AAD % | <= 3.5e-7 rel |
+| V061 Chung identities and vapour / liquid jumps | identities; jump means | round-off (1e-15 order); jumps <= 1.1e-5 rel |
+| V055 methane + water 0.27, 0.29; + ammonia 0.27, 0.295; + SO2 0.42, 0.443 (new) | refused | 2 of 2 states each |
+| V055 methane + water 0.10 (new) | computed | 2 of 2 states |
+| V055 H2S, V059 H2S | refused | 1 -> 1 (reason text only) |
+Outside the cases (API, no case covers them): helium Chung viscosity computed -> refused (r 0.060); water,
+methanol, ethanol, ammonia, SO2, N2O, CO, COS Chung viscosity refused (no dipole) -> computed; a cubic package's
+pure-water vapour viscosity and conductivity refused (no dipole) -> IAPWS (equal to the Steam Tables); methane with
+water, ammonia or SO2 Chung viscosity refused (no dipole) -> computed outside the refused bands, refused (singular)
+inside; polar-component Chung conductivity refused -> refused (reason: polar beta, was: no dipole), R134a's
+included (`missingData` -> `outOfRange`).
+
+**Approval.** The owner, 2026-12-10: "Check again if all is perfect, go ahead with merge." The coordinator approves
+the moved list above (notes `d153-final-moved-outputs.md`), under the owner's delegation of 2026-12-08.
+
+**Check.** `tools/check-local.sh` passes. Rebased on main e9c7dbc (D155, hash 1fa0032bf2423544): hash
+1fa0032bf2423544 -> 611a4d3c2cf344db (388 cases, 24696 numbers). The dump diff against e9c7dbc moves exactly the parts
+above, with the same before and after values, and nothing else.
+
+**Open.**
+- Validate Chung on a polar-gas mixture viscosity reference (methane-water, methane-ammonia) when one is in hand;
+  until then the r < 0.9 warning stays.
+- Q-D7, Chung's polar beta for the conductivity: lifts the Q-D12 refusal (wet-gas, sour-gas and polar-compound
+  conductivity) when built and validated.
+- H2S conductivity: no reference in hand (CoolProp 8.0.0 has none); validate when one is.
+- Hydrogen and the non-polar omega window [-0.364, -0.038] (G2 <= 0 at y <= 0.65): separate task.

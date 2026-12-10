@@ -223,6 +223,12 @@ HT79_SKIP = ["Hydrogen", "Helium"]
 # Chung association factor kappa (D141 Q9: the published table only; D143): Chung et al. (1988) Table I, transcribed
 # from the page image (the same values as Chung et al. 1984, Table I).
 CHUNG_KAPPA_CSV = os.path.join(DATA, "transport", "chung-1988-table1-kappa.csv")
+# Gas-phase dipole moments (D153): Nelson, Lide and Maryott, NSRDS-NBS 10 (1967), section 7 table, transcribed from
+# the page images. Values in debye with the report's accuracy class; class S is zero by symmetry. Compounds the report
+# lacks, or gives only as a bound or a questionable (Q) value, have no dipole (D153 Q-D1 to Q-D3).
+NSRDS_DIPOLE_CSV = os.path.join(DATA, "transport", "nsrds-nbs10-dipoles.csv")
+NSRDS_CLASS = {"A": "+-1 % (+-0.01 D below 1 D)", "B": "+-2 % (+-0.02 D below 1 D)", "C": "+-5 % (+-0.05 D below 1 D)",
+               "D": "+-10 % (+-0.10 D below 1 D)", "S": "zero by molecular symmetry"}
 # Water: the paper fits V* and the acentric factor together for COSTALD (p. 658); Table 6 prints the SRK value.
 HT79_WATER = (43.5669e-3, -0.65445)
 
@@ -299,6 +305,18 @@ def chung_kappa_table():
             for r in csv.DictReader(open(CHUNG_KAPPA_CSV, encoding="utf-8"))}
 
 
+def nsrds_dipole_table():
+    """CAS -> (debye, note). The class letter is followed by i where the report flags conformers (p. 2)."""
+    out = {}
+    for r in csv.DictReader(open(NSRDS_DIPOLE_CSV, encoding="utf-8")):
+        cls = r["class"]
+        acc = NSRDS_CLASS[cls[0]] + ("; i: possible conformers" if cls.endswith("i") else "")
+        note = (f"NSRDS-NBS 10 (1967) p. {r['page']}, section 7 table, row {r['row']} ({r['formula']}, {r['nsrds_name']}); "
+                f"accuracy class {cls}: {acc}")
+        out[r["cas"]] = (float(r["debye"]), note)
+    return out
+
+
 def sources_toml(manifest):
     s = manifest["sources"]
     nasa, cp = s["nasa"], s["coolprop"]
@@ -319,6 +337,9 @@ def sources_toml(manifest):
         ("chung-1988", "Chung, T. H., Ajlan, M., Lee, L. L., Starling, K. E. Generalized multiparameter correlation for nonpolar and polar fluid transport properties. Ind. Eng. Chem. Res. 27 (1988) 671-679, Table I (association factor kappa)",
          "journal", "A", "published values, cited (DATA_SOURCES section 5: correlations and their parameters from the journal article)",
          "data/transport/chung-1988-table1-kappa.csv, transcribed from the page image (M5-1, D143), 2026-11-25", "2026-11-25", ""),
+        ("nsrds-nbs-10", "Nelson, R. D., Lide, D. R., Maryott, A. A. Selected Values of Electric Dipole Moments for Molecules in the Gas Phase. NSRDS-NBS 10, National Bureau of Standards (1967), section 7 (table of selected dipole moments)",
+         "release", "A", "US Government work, public domain in the US; values cited (the report is not stored)",
+         "data/transport/nsrds-nbs10-dipoles.csv, transcribed from the page images (D153), 2026-12-09", "2026-12-09", ""),
         ("owner-hysys-v15-batch1", "HYSYS V15 readout, batch 1: Aspen HYSYS V15 (41.0.0.842) values read by the owner, 2026-11-13 (validation/hysys/2026-11-13-batch1)",
          "owner-readout", "owner-exception", "owner-approved exception, DECISIONS D26, D27, D31; only the pairs the build whitelists",
          "validation/hysys/2026-11-13-batch1/raw/batch1-filled.csv", "2026-11-13", ""),
@@ -424,10 +445,11 @@ def main():
     written, gaps = [], []
     r7, batch2_names = r7_values(), []
     props = [p[0] for p in REQUIRED + OPTIONAL] + ["hf_ig_298_hysys", "s_ig_datum_hysys", "std_liquid_density", "costald_vstar",
-                                                     "costald_omega", "z_ra", "chung_kappa", "cp_ig", "vapour_pressure"]
+                                                     "costald_omega", "z_ra", "chung_kappa", "dipole", "cp_ig", "vapour_pressure"]
     coverage = {}
     lit = literature()
     kappa = chung_kappa_table()
+    dipoles = nsrds_dipole_table()
     nist_tb = nist_tb_agreements()
     weights = ciaaw()
     mw_changes = []
@@ -542,6 +564,12 @@ def main():
             cov["chung_kappa"] = "chung-1988"
         else:
             cov["chung_kappa"] = "-"
+        dip = dipoles.get(row["cas"])
+        if dip:
+            lines += value_table("dipole", dip[0], "debye", "nsrds-nbs-10", dip[1], SINGLE)
+            cov["dipole"] = "nsrds-nbs-10"
+        else:
+            cov["dipole"] = "-"
         if row["cp_form"]:
             lines += cp_table(row)
             cov["cp_ig"] = f"{source_id(row['cp_coefficients_source'])} ({row['cp_form']})"
@@ -561,7 +589,10 @@ def main():
         written.append(name)
         coverage[name] = cov
 
-    short = {"nasa-glenn-thermo-inp": "NASA", "coolprop": "CoolProp", "iapws-95": "IAPWS", "iapws-if97": "IF97", "wikidata": "Wikidata", "hankinson-thomson-1979": "HT79", "chung-1988": "C88", "owner": "owner", "-": "-"}
+    unused = sorted(set(dipoles) - {r["cas"] for r in rows if coverage.get(r["name"])})
+    if unused:
+        raise SystemExit(f"{NSRDS_DIPOLE_CSV}: CAS not in the database: {unused}")
+    short = {"nasa-glenn-thermo-inp": "NASA", "coolprop": "CoolProp", "iapws-95": "IAPWS", "iapws-if97": "IF97", "wikidata": "Wikidata", "hankinson-thomson-1979": "HT79", "chung-1988": "C88", "nsrds-nbs-10": "NBS10", "owner": "owner", "-": "-"}
     doc = ["# Data coverage", "",
            "Generated by `data/tools/generate_compounds.py`; do not edit. Which properties each compound of the first",
            "database has, and from which source (docs/DATA_SOURCES.md sections 4 and 8; owner exceptions: DECISIONS D26,",

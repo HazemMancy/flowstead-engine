@@ -836,6 +836,9 @@ pub(crate) enum TransportPhase {
     Liquid,
     /// The aqueous liquid (liquid2): pure-water IAPWS value, dissolved components neglected (D141 Q5).
     Aqueous,
+    /// A vapour of pure water, x_water = 1 (the only component at x > 0): IAPWS R12-08 and IAPWS 2011 at the IF97
+    /// vapour density at its T and P, as the Steam Tables package (D153 Q-D13, THERMO-DESIGN 12A.6).
+    WaterVapour,
 }
 
 const SINGLE_PHASE: &str = "a single-phase property; ask the phase, not the overall stream";
@@ -924,6 +927,32 @@ pub(crate) fn transport_reasons(
                     // Replaced by the value when the stream has a vapour phase (M5-4: `put_transport`).
                     reason(NOT_APPLICABLE, fs_transport::NO_VAPOUR)
                 },
+            );
+        }
+        TransportPhase::WaterVapour => {
+            if let Some(st) = state {
+                use fs_transport::water_iapws as w;
+                put_water(
+                    properties,
+                    reasons,
+                    "viscosity",
+                    w::pure_water_vapour_viscosity(st.t, st.p),
+                    "",
+                );
+                put_water(
+                    properties,
+                    reasons,
+                    "thermalConductivity",
+                    w::pure_water_vapour_conductivity(st.t, st.p),
+                    "",
+                );
+            }
+            reasons.insert(
+                "surfaceTension".into(),
+                reason(
+                    ReasonCode::SinglePhaseProperty,
+                    "surface tension is reported for a liquid phase against the vapour",
+                ),
             );
         }
         TransportPhase::Aqueous => {
@@ -1217,6 +1246,13 @@ fn stream_result(
             &mut pr.reasons,
             &model.transport,
             match key.as_str() {
+                // D153 Q-D13: pure water is x_water = 1, i.e. water is the only component at x > 0.
+                "vapour"
+                    if water_fraction(&ph.x).to_bits() == 1.0_f64.to_bits()
+                        && ph.x.iter().enumerate().all(|(i, &x)| x == 0.0 || water.contains(&i)) =>
+                {
+                    TransportPhase::WaterVapour
+                }
                 "vapour" => TransportPhase::Vapour,
                 _ if is_water(k) => TransportPhase::Aqueous,
                 _ => TransportPhase::Liquid,

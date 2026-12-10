@@ -96,6 +96,13 @@ source = "hankinson-thomson-1979"
 grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659"
 
+[dipole]
+value = 0.13
+unit = "debye"
+source = "nsrds-nbs-10"
+grade = "single source"
+note = "NSRDS-NBS 10 (1967) p. 30, section 7 table, row 16 (C5H12, 2-Methylbutane); accuracy class C: +-5 % (+-0.05 D below 1 D)"
+
 [cp_ig]
 form = "nasa9"
 r = 8.314510000170259

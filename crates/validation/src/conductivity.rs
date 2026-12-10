@@ -99,7 +99,9 @@ pub fn pure(input: &Value) -> Result<Outputs, String> {
         };
         let v = match eval(&st) {
             Ok(v) => v.value,
-            Err(TransportError::MissingData { .. }) => return Ok(Outputs::from([("refused".to_string(), 1.0)])),
+            Err(TransportError::MissingData { .. } | TransportError::Refused(_)) => {
+                return Ok(Outputs::from([("refused".to_string(), 1.0)]));
+            }
             Err(e) => return Err(e.text()),
         };
         let dev = 100.0 * (v / lambda - 1.0);

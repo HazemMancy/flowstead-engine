@@ -134,22 +134,40 @@ pub fn chung_dilute_poise(p: &ChungParams, t: f64) -> f64 {
     4.0785e-5 * (p.m * t).sqrt() / (pow(p.vc, 2.0 / 3.0) * omega_v(t_star)) * fc // Eq. 6
 }
 
-/// Dense-fluid viscosity, poise, [C88] Eqs. 10 and 11, at molar density `rho` in mol/cm3.
-pub fn chung_poise(p: &ChungParams, t: f64, rho: f64) -> f64 {
-    let t_star = 1.2593 * t / p.tc;
+/// [C88] Eq. 11 (viscosity, Table II) or Eq. 13 (conductivity, Table IV): coefficient i = r0 + r1 omega + r2 mu_r^4 +
+/// r3 kappa.
+pub(crate) fn coefficients<const N: usize>(table: &[[f64; 4]; N], p: &ChungParams) -> [f64; N] {
     let mr4 = {
         let m = p.mu_r();
         (m * m) * (m * m)
     };
-    let a: Vec<f64> = TABLE_II
-        .iter()
-        .map(|r| r[0] + r[1] * p.omega + r[2] * mr4 + r[3] * p.kappa)
-        .collect(); // Eq. 11
-    let y = rho * p.vc / 6.0;
+    let mut c = [0.0; N];
+    for (ci, r) in c.iter_mut().zip(table) {
+        *ci = r[0] + r[1] * p.omega + r[2] * mr4 + r[3] * p.kappa;
+    }
+    c
+}
+
+/// The dense-fluid ratio of [C88]: G2 of Eq. 10 (with the A of Eq. 11) or H2 of Eq. 12 (with the B of Eq. 13), at
+/// Y = rho Vc / 6. G2 = N(Y) / N(0), N(0) = c1 c4 + c2 + c3 (1-based as printed).
+pub(crate) fn dense_ratio(c: &[f64], y: f64) -> f64 {
     let g1 = (1.0 - 0.5 * y) / ((1.0 - y) * (1.0 - y) * (1.0 - y));
-    // (1 - exp(-A4 Y)) / Y, written with expm1 so that it tends to A4 as Y -> 0 without cancellation.
-    let first = if y == 0.0 { a[3] } else { -exp_m1(-a[3] * y) / y };
-    let g2 = (a[0] * first + a[1] * g1 * exp(a[4] * y) + a[2] * g1) / (a[0] * a[3] + a[1] + a[2]);
+    // (1 - exp(-c4 Y)) / Y, written with expm1 so that it tends to c4 as Y -> 0 without cancellation.
+    let first = if y == 0.0 { c[3] } else { -exp_m1(-c[3] * y) / y };
+    (c[0] * first + c[1] * g1 * exp(c[4] * y) + c[2] * g1) / (c[0] * c[3] + c[1] + c[2])
+}
+
+/// Dense-fluid viscosity, poise, [C88] Eqs. 10 and 11, at molar density `rho` in mol/cm3.
+pub fn chung_poise(p: &ChungParams, t: f64, rho: f64) -> f64 {
+    chung_poise_g2(p, t, rho).0
+}
+
+/// [`chung_poise`] and its G2.
+fn chung_poise_g2(p: &ChungParams, t: f64, rho: f64) -> (f64, f64) {
+    let t_star = 1.2593 * t / p.tc;
+    let a = coefficients(&TABLE_II, p); // Eq. 11
+    let y = rho * p.vc / 6.0;
+    let g2 = dense_ratio(&a, y);
     let eta0 = chung_dilute_poise(p, t);
     let eta_k = eta0 * (1.0 / g2 + a[5] * y);
     let eta_p = 36.344e-6 * (p.m * p.tc).sqrt() / pow(p.vc, 2.0 / 3.0)
@@ -158,7 +176,91 @@ pub fn chung_poise(p: &ChungParams, t: f64, rho: f64) -> f64 {
         * y
         * g2
         * exp(a[7] + a[8] / t_star + a[9] / (t_star * t_star));
-    eta_k + eta_p
+    (eta_k + eta_p, g2)
+}
+
+/// [C88] p. 673: the correlation's reduced-density limit rho Vc = 2.5, as Y = rho Vc / 6 (D153 Q-D6 (i)).
+pub(crate) const Y_C88: f64 = 2.5 / 6.0;
+/// Pole proximity r = |N(0)| / (|A1 A4| + |A2| + |A3|) below which G2 is refused (D153 Q-D6 (ii)). A guard value,
+/// not a fit: healthy pure fluids have r = 1 except water 0.751 and hydrogen 0.723; helium 0.060 (D153).
+const R_REFUSE: f64 = 0.7;
+/// Below this r a computed value is warned as near the singularity (D153 Q-D10 (a)).
+const R_WARN: f64 = 0.9;
+/// Sampling steps of the root scan over 0 < Y <= Y_scan (D153 Q-D6 (i)).
+const SCAN_STEPS: usize = 1000;
+
+/// The pole proximity r of a dense-fluid ratio's coefficients (1 when the three terms of N(0) share a sign).
+pub(crate) fn pole_proximity(c: &[f64]) -> f64 {
+    let n0 = c[0] * c[3] + c[1] + c[2];
+    n0.abs() / ((c[0] * c[3]).abs() + c[1].abs() + c[2].abs())
+}
+
+/// D153 Q-D6: Chung's dense-fluid viscosity term for this fluid or composition, checked at fluid level before a state
+/// is evaluated. Refused (`Err`, the text) when the pole proximity r < 0.7 or G2 is not positive and finite anywhere on
+/// 0 < Y <= max(Y_C88, Y of the state); otherwise `Ok(r)`.
+pub(crate) fn viscosity_singularity(p: &ChungParams, y_state: f64) -> Result<f64, String> {
+    let a = coefficients(&TABLE_II, p);
+    let r = pole_proximity(&a);
+    let text = || {
+        format!(
+            "{CHUNG}: Chung dense-fluid term singular for this mu_r (mu_r = {:.3}, r = {r:.3})",
+            p.mu_r()
+        )
+    };
+    if r.is_nan() || r < R_REFUSE {
+        return Err(text());
+    }
+    if !scan_positive(&a, Y_C88.max(y_state)) || !g2_positive(dense_ratio(&a, y_state)) {
+        return Err(text());
+    }
+    Ok(r)
+}
+
+/// D153 Q-D6 (i): G2 positive and finite on 0 < Y <= `y_scan`. Sampled at `SCAN_STEPS` points, the end point Y_scan
+/// itself included, so a negative stretch that reaches Y_scan (the band-edge case: G2 of the methane + water band falls
+/// monotonically in Y and first crosses zero at Y_scan) is caught however narrow it is; and every sampled local
+/// minimum is refined by golden section over its two neighbouring steps, so an interior dip narrower than a step whose
+/// minimum the grid brackets is caught too.
+fn scan_positive(a: &[f64], y_scan: f64) -> bool {
+    let positive = g2_positive;
+    let y = |i: usize| y_scan * i as f64 / SCAN_STEPS as f64;
+    let g: Vec<f64> = (0..=SCAN_STEPS).map(|i| dense_ratio(a, y(i))).collect();
+    if !g.iter().all(|&v| positive(v)) {
+        return false;
+    }
+    (1..SCAN_STEPS)
+        .filter(|&i| g[i] <= g[i - 1] && g[i] <= g[i + 1])
+        .all(|i| positive(golden_min(a, y(i - 1), y(i + 1))))
+}
+
+/// G2 positive and finite.
+fn g2_positive(g: f64) -> bool {
+    g.is_finite() && g > 0.0
+}
+
+/// The minimum of G2 on [lo, hi] by golden-section search (G2 unimodal there; 80 steps shrink the bracket by 0.618^80,
+/// below round-off).
+fn golden_min(a: &[f64], mut lo: f64, mut hi: f64) -> f64 {
+    let k = 0.5 * (5.0_f64.sqrt() - 1.0);
+    let mut x1 = hi - k * (hi - lo);
+    let mut x2 = lo + k * (hi - lo);
+    let (mut f1, mut f2) = (dense_ratio(a, x1), dense_ratio(a, x2));
+    for _ in 0..80 {
+        if f1 <= f2 {
+            hi = x2;
+            x2 = x1;
+            f2 = f1;
+            x1 = hi - k * (hi - lo);
+            f1 = dense_ratio(a, x1);
+        } else {
+            lo = x1;
+            x1 = x2;
+            f1 = f2;
+            x2 = lo + k * (hi - lo);
+            f2 = dense_ratio(a, x2);
+        }
+    }
+    f1.min(f2)
 }
 
 /// Chung viscosity, Pa s, of a phase at T (K) and molar density (mol/m3).
@@ -207,7 +309,7 @@ const CARBON_DIOXIDE: &str = "124-38-9";
 const HELIUM: &str = "7440-59-7";
 
 /// Polar for Chung (D143 Q3): needs a dipole moment. Pseudo-components (petroleum fractions) are non-polar.
-fn polar(c: &TransportComponent) -> bool {
+pub(crate) fn polar(c: &TransportComponent) -> bool {
     if c.hypothetical {
         return false;
     }
@@ -310,8 +412,21 @@ pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
             st.p * 1e-6
         ));
     }
+    // D153 Q-D6: the fluid-level singularity guard, then the point-level check (G2 and eta positive and finite).
+    let r = viscosity_singularity(&p, rho * 1e-6 * p.vc / 6.0).map_err(TransportError::Refused)?;
+    if r < R_WARN {
+        warnings.push(format!(
+            "Chung: near Chung's dense-term singularity (r = {r:.3} < {R_WARN})"
+        ));
+    }
+    let (poise, g2) = chung_poise_g2(&p, st.t, rho * 1e-6);
+    if !(g2.is_finite() && g2 > 0.0 && poise.is_finite() && poise > 0.0) {
+        return Err(TransportError::Refused(format!(
+            "{CHUNG}: Chung dense-fluid term not positive at this state (G2 = {g2:.4e})"
+        )));
+    }
     Ok(Transported {
-        value: 0.1 * chung_poise(&p, st.t, rho * 1e-6),
+        value: 0.1 * poise,
         warnings,
     })
 }
@@ -499,5 +614,130 @@ mod tests {
         let r = lge_phase(&state(&[0.97, 0.01, 0.02], &[c1, n2, h2s])).unwrap();
         assert_eq!(r.warnings.len(), 1, "{:?}", r.warnings);
         assert!(r.warnings[0].contains("H2S at 2.00 mol %"));
+    }
+
+    /// A database-like fluid for the D153 guard tests: Tc K, Vc m3/mol, omega, M kg/mol, dipole debye, kappa.
+    fn fluid(name: &str, family: Family, c: (f64, f64, f64, f64, f64, Option<f64>)) -> TransportComponent {
+        let (tc_k, vc, omega, m, mu, kappa) = c;
+        TransportComponent {
+            tc: tc_k,
+            omega,
+            molar_mass: m,
+            chung_kappa: kappa,
+            ..tc(name, "0", family, Some(vc), Some(mu * DEBYE))
+        }
+    }
+    const H2S: (f64, f64, f64, f64, f64, Option<f64>) = (373.1009, 98.154e-6, 0.1005, 0.034076, 0.97, None);
+    const WATER: (f64, f64, f64, f64, f64, Option<f64>) =
+        (647.096, 55.948e-6, 0.344292, 0.018015, 1.85, Some(0.075908));
+    const METHANE: (f64, f64, f64, f64, f64, Option<f64>) = (190.564, 98.63e-6, 0.01142, 0.016043, 0.0, None);
+
+    /// D153 Q-D6: H2S (mu_r 0.666, G2 through zero at Y = 0.244) is refused at fluid level, even in a dilute gas;
+    /// water, with its dipole and kappa, is computed; the reason text names the singularity.
+    #[test]
+    fn singular_dense_term_refused() {
+        let h2s = fluid("Hydrogen sulfide", Family::AcidGas, H2S);
+        let e = chung_phase(&state(&[1.0], std::slice::from_ref(&h2s))).unwrap_err();
+        let TransportError::Refused(text) = &e else {
+            panic!("{e:?}")
+        };
+        assert!(
+            text.starts_with("vapour viscosity (Chung): Chung dense-fluid term singular for this mu_r"),
+            "{text}"
+        );
+        let water = fluid("Water", Family::Water, WATER);
+        // Water's r is 0.751: computed, with the Q-D10 warning.
+        let r = chung_phase(&state(&[1.0], std::slice::from_ref(&water))).unwrap();
+        assert!(
+            r.value > 0.0 && r.warnings.iter().any(|w| w.contains("(r = 0.751 < 0.9)")),
+            "{:?}",
+            r.warnings
+        );
+        // Helium-like (omega -0.384, non-polar): r = 0.06.
+        let he = fluid(
+            "Helium",
+            Family::Inert,
+            (5.1953, 57.521e-6, -0.3835, 0.004003, 0.0, None),
+        );
+        assert!(chung_phase(&state(&[1.0], std::slice::from_ref(&he))).is_err());
+    }
+
+    /// D153 Q-D6, Q-D10: methane + water crosses the G2 pole near x = 0.286. Both sides are refused (the root side by
+    /// the scan, the other by r < 0.7), the shoulder is warned (r < 0.9), and away from it nothing is said.
+    #[test]
+    fn mixture_pole_band() {
+        let c = [
+            fluid("Methane", Family::Paraffin, METHANE),
+            fluid("Water", Family::Water, WATER),
+        ];
+        let run = |xw: f64| chung_phase(&state(&[1.0 - xw, xw], &c));
+        assert!(run(0.27).is_err());
+        assert!(run(0.29).is_err());
+        let near = (2900..3200).map(|i| f64::from(i) * 1e-4).find_map(|x| {
+            run(x)
+                .ok()
+                .filter(|r| r.warnings.iter().any(|w| w.contains("singularity")))
+        });
+        assert!(near.is_some(), "no warned composition next to the band");
+        let far = run(0.5).unwrap();
+        assert!(
+            far.warnings.iter().all(|w| !w.contains("singularity")),
+            "{:?}",
+            far.warnings
+        );
+        assert!(run(0.05).unwrap().warnings.iter().all(|w| !w.contains("singularity")));
+    }
+
+    /// D153 coordinator review: a G2 negative only on a stretch far narrower than a scan step is still refused. At the
+    /// methane + water band edge G2 first crosses zero at Y_C88 itself; bisect to the composition where the negative
+    /// stretch [Y_root, Y_C88] is under 1e-7 wide (a step is 4.2e-4) and check it is refused, and the composition just
+    /// on the other side computed.
+    #[test]
+    fn narrow_negative_stretch_refused() {
+        let c = [
+            fluid("Methane", Family::Paraffin, METHANE),
+            fluid("Water", Family::Water, WATER),
+        ];
+        let params = |xw: f64| {
+            let x = [1.0 - xw, xw];
+            let (xx, comps, _, _) = chung_inputs(&state(&x, &c), CHUNG).unwrap();
+            chung_mix(&xx, &comps)
+        };
+        let g_end = |xw: f64| dense_ratio(&coefficients(&TABLE_II, &params(xw)), Y_C88);
+        let (mut lo, mut hi) = (0.245, 0.25);
+        assert!(g_end(lo) > 0.0 && g_end(hi) < 0.0);
+        for _ in 0..60 {
+            let mid = 0.5 * (lo + hi);
+            if g_end(mid) > 0.0 { lo = mid } else { hi = mid }
+        }
+        let a = coefficients(&TABLE_II, &params(hi));
+        let first_negative = (0..=1_000_000)
+            .map(|k| Y_C88 * (1.0 - f64::from(k) * 1e-9))
+            .take_while(|&y| dense_ratio(&a, y) <= 0.0)
+            .count();
+        assert!((1..100).contains(&first_negative), "{first_negative}");
+        assert!(viscosity_singularity(&params(hi), 0.0).is_err());
+        assert!(chung_phase(&state(&[1.0 - hi, hi], &c)).is_err());
+        assert!(viscosity_singularity(&params(lo), 0.0).is_ok());
+    }
+
+    /// The pole proximity is 1 for a non-polar fluid of omega >= 0 (all terms of N(0) positive).
+    #[test]
+    fn pole_proximity_nonpolar() {
+        for w in [0.0, 0.1, 0.3, 0.6, 0.9] {
+            let p = ChungParams {
+                tc: 400.0,
+                vc: 100.0,
+                omega: w,
+                m: 30.0,
+                mu: 0.0,
+                kappa: 0.0,
+            };
+            assert_eq!(
+                pole_proximity(&coefficients(&TABLE_II, &p)).to_bits(),
+                1.0_f64.to_bits()
+            );
+            assert!(viscosity_singularity(&p, 0.1).is_ok());
+        }
     }
 }

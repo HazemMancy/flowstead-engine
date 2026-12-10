@@ -63,6 +63,14 @@ licence = "published values, cited (DATA_SOURCES section 5: correlations and the
 obtained = "data/transport/chung-1988-table1-kappa.csv, transcribed from the page image (M5-1, D143), 2026-11-25"
 accessed = "2026-11-25"
 
+[sources.nsrds-nbs-10]
+citation = "Nelson, R. D., Lide, D. R., Maryott, A. A. Selected Values of Electric Dipole Moments for Molecules in the Gas Phase. NSRDS-NBS 10, National Bureau of Standards (1967), section 7 (table of selected dipole moments)"
+kind = "release"
+licence_class = "A"
+licence = "US Government work, public domain in the US; values cited (the report is not stored)"
+obtained = "data/transport/nsrds-nbs10-dipoles.csv, transcribed from the page images (D153), 2026-12-09"
+accessed = "2026-12-09"
+
 [sources.owner-hysys-v15-batch1]
 citation = "HYSYS V15 readout, batch 1: Aspen HYSYS V15 (41.0.0.842) values read by the owner, 2026-11-13 (validation/hysys/2026-11-13-batch1)"
 kind = "owner-readout"

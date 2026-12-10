@@ -12,9 +12,9 @@
 //! The dilute-gas viscosity, the mixing rules and G1 are M5-1's ([`crate::gas_viscosity`]). Units inside the
 //! correlation are the paper's (g/mol, K, cm3/mol, poise, cal/(cm s K)); the functions take and return SI.
 
-use crate::gas_viscosity::{ChungParams, chung_dilute_poise, chung_inputs, chung_mix};
+use crate::gas_viscosity::{ChungParams, chung_dilute_poise, chung_inputs, chung_mix, coefficients, dense_ratio};
 use crate::{PhaseState, TransportError, Transported};
-use fs_numerics::math::{exp, exp_m1, pow};
+use fs_numerics::math::pow;
 
 /// Gas constant, J/(mol K), for alpha = Cv/R - 3/2 (D146 Q3; [C88]'s 1.987 cal/(mol K) is the same constant).
 const R: f64 = 8.314_462_618;
@@ -47,24 +47,19 @@ pub fn chung_dilute_cal(p: &ChungParams, t: f64, cv_r: f64) -> f64 {
 
 /// Dense-fluid thermal conductivity, cal/(cm s K), [C88] Eqs. 12 and 13, at molar density `rho` in mol/cm3.
 pub fn chung_cal(p: &ChungParams, t: f64, rho: f64, cv_r: f64) -> f64 {
+    chung_cal_h2(p, t, rho, cv_r).0
+}
+
+/// [`chung_cal`] and its H2 (M5-1's G2 form with the B of Eq. 13).
+fn chung_cal_h2(p: &ChungParams, t: f64, rho: f64, cv_r: f64) -> (f64, f64) {
     let tr = t / p.tc;
-    let mr4 = {
-        let m = p.mu_r();
-        (m * m) * (m * m)
-    };
-    let b: Vec<f64> = TABLE_IV
-        .iter()
-        .map(|r| r[0] + r[1] * p.omega + r[2] * mr4 + r[3] * p.kappa)
-        .collect(); // Eq. 13
+    let b = coefficients(&TABLE_IV, p); // Eq. 13
     let y = rho * p.vc / 6.0;
-    let g1 = (1.0 - 0.5 * y) / ((1.0 - y) * (1.0 - y) * (1.0 - y));
-    // [1 - exp(-B4 Y)] / Y, written with expm1 so that it tends to B4 as Y -> 0 without cancellation (as M5-1's G2).
-    let first = if y == 0.0 { b[3] } else { -exp_m1(-b[3] * y) / y };
-    let h2 = (b[0] * first + b[1] * g1 * exp(b[4] * y) + b[2] * g1) / (b[0] * b[3] + b[1] + b[2]);
+    let h2 = dense_ratio(&b, y);
     let lambda0 = chung_dilute_cal(p, t, cv_r);
     let lambda_k = lambda0 * (1.0 / h2 + b[5] * y);
     let lambda_p = 3.039e-4 * (p.tc / p.m).sqrt() / pow(p.vc, 2.0 / 3.0) * b[6] * y * y * h2 * tr.sqrt();
-    lambda_k + lambda_p
+    (lambda_k + lambda_p, h2)
 }
 
 /// Chung thermal conductivity, W/(m K), of a mixture at T (K), molar density (mol/m3) and ideal-gas Cv/R.
@@ -112,7 +107,22 @@ fn ideal_gas_cp(
 /// Chung 1988 conductivity of one phase (D146): the M5-1 inputs and refusals (Q6); the mixture's ideal-gas Cv as the
 /// mole-fraction average of the database cp_ig minus R (Q3: missing cp_ig refused; outside its range warned, or refused
 /// for a strict compound, D86); range warnings Q5.
+///
+/// D153 Q-D12: a phase with any polar component at x > 0 is refused. Chung's dilute conductivity takes beta from
+/// omega, the non-polar form; [C88] p. 672 gives polar beta in Chung et al. 1984 (Q-D7, open). Measured with the
+/// NSRDS-NBS 10 dipoles against CoolProp 8.0.0 at 1 bar: water +31 to +36 %, ethanol -17 %, ammonia +14 %.
 pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
+    if let Some(c) = st
+        .components
+        .iter()
+        .zip(st.x)
+        .find(|(c, x)| **x > 0.0 && crate::gas_viscosity::polar(c))
+    {
+        return Err(TransportError::Refused(format!(
+            "{CHUNG}: {} is polar: Chung's polar beta not in the engine (D153 Q-D7)",
+            c.0.name
+        )));
+    }
     let (x, comps, idx, mut warnings) = chung_inputs(st, CHUNG)?;
     let cp = ideal_gas_cp(st, &x, &idx, CHUNG, "Chung", &mut warnings)?;
     let cv_r = cp / R - 1.0;
@@ -142,8 +152,17 @@ pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
             st.p * 1e-6
         ));
     }
+    // D153 Q-D6 (iii): the point-level check. The viscosity's fluid-level rules are not applied here: for H2 the pole
+    // proximity is not a usable criterion (pure water 0.225, ammonia 0.177, with H2 >= 1), and no root or pole of H2
+    // was found inside Y <= 5/12 for the database's polar fluids or their methane mixtures (D153).
+    let (cal, h2) = chung_cal_h2(&p, st.t, rho * 1e-6, cv_r);
+    if !(h2.is_finite() && h2 > 0.0 && cal.is_finite() && cal > 0.0) {
+        return Err(TransportError::Refused(format!(
+            "{CHUNG}: Chung dense-fluid term not positive at this state (H2 = {h2:.4e})"
+        )));
+    }
     Ok(Transported {
-        value: CAL_CM_S_K * chung_cal(&p, st.t, rho * 1e-6, cv_r),
+        value: CAL_CM_S_K * cal,
         warnings,
     })
 }
@@ -662,12 +681,54 @@ mod tests {
         assert!(w[0].contains("outside the tested 80 to 973 K"));
     }
 
-    /// Water (polar, no dipole in the database) is refused as for viscosity (D143 Q3, D146 Q6).
+    /// D153 Q-D12: a polar component at x > 0 is refused, with or without a dipole; absent (x = 0) it is ignored.
     #[test]
     fn polar_refused() {
         let mut w = tc("Water", Some(CP), false);
         w.family = Family::Water;
-        let e = chung_phase(&state(350.0, &[1.0], &[w])).unwrap_err();
-        assert_eq!(e.text(), "thermal conductivity (Chung): Water has no dipole moment");
+        let e = chung_phase(&state(350.0, &[1.0], std::slice::from_ref(&w))).unwrap_err();
+        assert!(matches!(e, TransportError::Refused(_)), "{e:?}");
+        assert_eq!(
+            e.text(),
+            "thermal conductivity (Chung): Water is polar: Chung's polar beta not in the engine (D153 Q-D7)"
+        );
+        w.dipole = Some(1.85 * DEBYE);
+        let a = tc("A", Some(CP), false);
+        assert!(chung_phase(&state(350.0, &[0.99, 0.01], &[a.clone(), w.clone()])).is_err());
+        assert!(chung_phase(&state(350.0, &[1.0, 0.0], &[a, w])).is_ok());
+    }
+
+    /// D153 Q-D12 (replacing Q-D11 (a)): H2S, polar by CAS, is refused for conductivity at every density, as for
+    /// viscosity, though Table IV's H2 has no pole or root for it on y <= 0.5.
+    #[test]
+    fn h2s_conductivity_refused() {
+        let mut h2s = tc("Hydrogen sulfide", Some(CP), false);
+        (h2s.cas, h2s.family) = ("7783-06-4".into(), Family::AcidGas);
+        (h2s.tc, h2s.pc, h2s.omega, h2s.molar_mass) = (373.1009, 9.0e6, 0.1005, 0.034_076);
+        (h2s.vc, h2s.dipole) = (Some(98.154e-6), Some(0.97 * DEBYE));
+        assert!(matches!(
+            crate::gas_viscosity::chung_phase(&state(350.0, &[1.0], std::slice::from_ref(&h2s))),
+            Err(TransportError::Refused(_))
+        ));
+        for y in [1e-4, 0.05, 0.1, 0.244, 0.3, 5.0 / 12.0, 0.5] {
+            let mut st = state(350.0, &[1.0], std::slice::from_ref(&h2s));
+            st.molar_mass = h2s.molar_mass;
+            st.density = y * 6.0 / 98.154e-6 * h2s.molar_mass;
+            let comp = ChungComponent {
+                tc: h2s.tc,
+                vc: 98.154e-6,
+                omega: h2s.omega,
+                molar_mass: h2s.molar_mass,
+                dipole: 0.97 * DEBYE,
+                kappa: 0.0,
+            };
+            let (_, h2) = chung_cal_h2(&chung_mix(&[1.0], &[comp]), 350.0, st.molar_density() * 1e-6, 3.0);
+            assert!(h2.is_finite() && h2 > 0.0, "y = {y}: H2 = {h2}");
+            let e = chung_phase(&st).unwrap_err();
+            assert!(
+                e.text()
+                    .ends_with("Hydrogen sulfide is polar: Chung's polar beta not in the engine (D153 Q-D7)")
+            );
+        }
     }
 }

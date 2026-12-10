@@ -763,7 +763,9 @@ column 4 (the equation's values, pp. 4-5), 0.01 to 370 C, 75 points; tolerance 0
 H2S; 250 to 500 K by 25 K; 0.1 to 30 MPa, gas side below Tc (P < 0.95 Psat). Against CoolProp 8.0.0 (pinned,
 `validation/reference/coolprop_gas_viscosity.py`), Chung fed the reference density. Blocking at [C88] Table III's AAD
 per compound inside that table's T and P range; report-only outside it and with the engine's Peng-Robinson density.
-Propane in range: known failure (D143). H2S: refused, no dipole moment (D143 Q3), an identity check.
+Propane in range: known failure (D143). H2S: refused, Chung's dense-fluid term singular at its NSRDS-NBS 10 dipole
+(D153 Q-D6), an identity check. Methane with water, ammonia or SO2 on either side of Chung's dense-term pole:
+refused at fluid level, identity checks (D153); methane with 10 % water computed.
 
 **V056. Gas viscosity, natural-gas mixtures** (M5-1, Chung and LGE; **built, D143**). Now: [LGE66] Tables 1 to 5,
 115 measured points of four natural gases, each method fed the measured density
@@ -791,7 +793,7 @@ fluid against [C88] Table V's AAD (the D146 Q7 point set) and Pedersen CS on all
 M5-3b sets the blocking gas and liquid limits). The Pedersen methane reference against [HMH75] Table 3: 95 to 160 K
 blocking at HMH75's 5 % (pass), 165 to 190 K report-only (no critical term). Mixtures, report-only: Roder and Friend
 1985 Table II zero-density values; Christensen and Fredenslund 1979 CO2 + methane (possibly in-sample for CS). NBSIR
-85-3024 mixture tables: M5-3b.
+85-3024 mixture tables: M5-3b. H2S: refused, a polar component (Chung's polar beta not in the engine, D153 Q-D12), an identity check.
 
 **V060. Macleod-Sugden / Weinaug-Katz surface tension** (M5-4, built, D145). Report-only. (a) Weinaug-Katz 1943
 Table I (`validation/literature/weinaug-katz-1943/`), at the paper's own compositions and densities, 47 points against
