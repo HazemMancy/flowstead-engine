@@ -8,6 +8,7 @@
 //! by a PH flash at the outlet pressure (isenthalpic). Every other object is reported, per object, as not solvable
 //! by this build and why; the flowsheet solver and the other unit operations arrive with milestone 6.
 
+mod assay;
 mod characterize;
 pub mod contract;
 mod steam;
@@ -79,6 +80,10 @@ pub fn handle(method: &str, params_json: &str) -> String {
             ),
         },
         "characterizeFluid" => match characterize::characterize_fluid(params_json) {
+            Ok(r) => serde_json::json!({ "result": r }).to_string(),
+            Err((code, e)) => error_doc(code, e),
+        },
+        "assay" => match assay::assay(params_json) {
             Ok(r) => serde_json::json!({ "result": r }).to_string(),
             Err((code, e)) => error_doc(code, e),
         },

@@ -112,6 +112,8 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("assay.end_extrapolation", crate::assay::end_extrapolation),
     ("assay.end_leave_one_out", crate::assay::end_leave_one_out),
     ("assay.d86_method_comparison", crate::assay::d86_method_comparison),
+    ("assay.cutting_identity", crate::assay_cut::cutting_identity),
+    ("assay.crude_table_4_3", crate::assay_cut::crude_table_4_3),
 ];
 
 /// Targets named in docs/VALIDATION.md that arrive with later tasks (docs/STATUS.md).

@@ -514,3 +514,90 @@ mod assay_result_tests {
         assert_eq!(back, r);
     }
 }
+
+// ---- assay (task M5A-2, D154) ------------------------------------------------------------------------------------
+
+/// Methods of an `assay` request (engine addition, D150 Q-A1 (a); null means the engine default, D16).
+#[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssayMethods {
+    /// D86 to TBP: "daubert1994" (default) or "riaziDaubert1986" (D150 Q-A3).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub d86: Option<String>,
+    /// D2887 to TBP: "daubertDirect" (default), "viaD86Daubert", "viaD86RiaziDaubert" (D150 Q-A4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub d2887: Option<String>,
+    /// Curve ends: "asGiven" (default) or "riazi" (Eq. 3.35, D151 Q-C11).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ends: Option<String>,
+    /// Tc, Pc, MW (single hypotheticals) and Vc: "leeKesler" (default, D48), "riaziDaubert", "twu" (D150 Q-A11).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub critical: Option<String>,
+    /// Acentric factor: "leeKesler" (default) or "edmister".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub acentric: Option<String>,
+}
+
+/// `assay` (Flowstead `Petroleum.cs` `AssayRequest`, D150 Q-A1 (a)): a distillation curve with bulk properties and
+/// light ends, cut into pseudo-components. SI: K, Pa, kg/kmol; SG 60 F / 60 F; percents 0-100; light-end fractions
+/// 0-1 of the whole sample. Engine additions are optional (null = engine default).
+#[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssayRequest {
+    /// Flowstead sends the flowsheet; the pseudo-components do not depend on it, so it is accepted and not read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flowsheet: Option<serde_json::Value>,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub curve_type: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub basis: Option<String>,
+    #[serde(default)]
+    pub points: Vec<AssayPoint>,
+    /// SG 60 F / 60 F curve, percents on the curve's basis (D154 Q-E7, Q-E10): each cut it covers takes its average.
+    #[serde(default)]
+    pub gravity: Vec<AssayPoint>,
+    /// Molecular-weight curve, kg/kmol, percents on the curve's basis (D154 Q-E7, Q-E10).
+    #[serde(default)]
+    pub molecular_weights: Vec<AssayPoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bulk_specific_gravity: Option<f64>,
+    /// Engine addition: bulk API gravity (alternative to `bulkSpecificGravity`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bulk_api_gravity: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bulk_molecular_weight: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bulk_boiling_point: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cuts: Option<usize>,
+    #[serde(default)]
+    pub cut_temperatures: Vec<f64>,
+    #[serde(default)]
+    pub light_ends: BTreeMap<String, f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub light_ends_basis: Option<String>,
+    #[serde(default)]
+    pub light_ends_in_curve: bool,
+    /// Engine addition: D1160 pressure, Pa (default 10 mmHg).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub d1160_pressure: Option<f64>,
+    /// Engine addition: the lab corrected the D86 for thermal cracking (D150 Q-A6); echoed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cracking_corrected: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub methods: Option<AssayMethods>,
+    /// Engine addition (D154 Q-E1): SG of the residue above an open-ended curve's last point (required then).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub residue_specific_gravity: Option<f64>,
+    /// Engine addition: residue API gravity (alternative to `residueSpecificGravity`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub residue_api_gravity: Option<f64>,
+    /// Engine addition (D154 Q-E1): residue MW, kg/kmol; without it the residue takes the cuts' Watson K (warned).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub residue_molecular_weight: Option<f64>,
+    /// Engine addition (D154 Q-E2): a TBP curve without its 0 % point starts at the normal boiling point of the
+    /// heaviest light end given beside it (`lightEndsInCurve` false). Off by default.
+    #[serde(default)]
+    pub start_at_light_ends: bool,
+}

@@ -15,6 +15,7 @@ number by `crates/components/tests/assay_transcriptions.rs`.
 | `riazi-2005-table-3.7-daubert-d86-tbp.csv` | 3.7, p. 104 | 3.21 `Y = A X^B` | D86 to TBP, Daubert 1994 (default) |
 | `riazi-2005-table-3.9-daubert-sd-tbp.csv` | 3.9, p. 105 | 3.24 `V = C W^D` | D2887 to TBP, Daubert 1994 (default); segment 7 not used (Q-C5) |
 | `riazi-2005-table-3.11-daubert-sd-d86.csv` | 3.11, p. 106 | 3.27 `U = E T^F` | D2887 to D86, Daubert 1994 (option) |
+| `riazi-2005-table-2.1-light-ends-sg.csv` | 2.1, pp. 38-40 | SG 60/60 F of the light ends | light-end volume and mass fractions in cutting (M5A-2, D154); two independent passes from the page images agree (D154 round 3) |
 
 Equations without a table, as printed (all K): Eq. 3.19 `F = 0.01411 SD10^0.05434 SD50^0.6147`; Eq. 3.20
 `TBP50 = 255.4 + 0.8851 (D86_50 - 255.4)^1.0258`; Eq. 3.26 `D86_50 = 255.4 + 0.79424 (SD50 - 255.4)^1.0395`;

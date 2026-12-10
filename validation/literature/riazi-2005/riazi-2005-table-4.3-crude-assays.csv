@@ -1,0 +1,65 @@
+crude,kind,t_start,t_end,unit,yield_vol_pct,yield_wt_pct,sg_60_60,api,density_15c_kg_l,watson_k,where,note
+Brent Blend,whole,,,C,,,,38.3,0.8334,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 1,
+Brent Blend,light_ends,C1,C5,C,,5.87,,,,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 1,light ends (C1-C5); no composition printed
+Brent Blend,range,IBP,95,C,12.3,10.3,,,0.6924,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 1,
+Brent Blend,range,95,175,C,16.7,15.4,,,0.7693,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 1,
+Brent Blend,range,IBP,150,C,23.8,20.8,,,0.7279,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 1,
+Brent Blend,range,150,230,C,13.9,13.3,,,0.8001,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 1,
+Brent Blend,range,230,350,C,22.2,22.5,,,0.8461,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 1,
+Brent Blend,range,350,375,C,3.8,4.0,,,0.8795,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 1,
+Brent Blend,range,375,550,C,20.7,22.5,,,0.9059,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 1,
+Brent Blend,range,550,+,C,12.2,14.4,,,0.9876,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 1,
+Brent Blend,range,350,+,C,36.7,40.9,,,0.9285,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 1,
+Pennington,whole,,,F,,,,36.6,,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 2,
+Pennington,light_ends,C1,C4,F,1.5,,,,,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 2,C4 and lighter
+Pennington,range,C5,200,F,7.4,,,,,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 2,light naphtha
+Pennington,range,200,300,F,14.7,,,,,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 2,heavy naphtha
+Pennington,range,340,470,F,18.0,,,40.6,,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 2,kerosene; no range printed for 300-340 F
+Pennington,range,470,650,F,31.7,,,33.7,,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 2,gas oil
+Pennington,range,650,1000,F,23.4,,,23.5,,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 2,vacuum gas oil; yield printed "Yield vol: 234" (read 23.4)
+Pennington,range,650,+,F,26.7,,,21.8,,,Riazi (2005) ASTM MNL50 p. 157 Table 4.3 crude 2,residue
+Arabian Light,whole,,,F,,,0.8581,33.4,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 3,
+Arabian Light,range,68,347,F,22.73,,,,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 3,
+Arabian Light,range,347,563,F,22.72,,0.8131,,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 3,
+Arabian Light,range,563,650,F,8.32,,0.8599,,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 3,
+Arabian Light,range,650,1049,F,29.74,,0.9231,,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 3,
+Arabian Light,range,650,1500,F,44.71,,0.9561,,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 3,
+Arabian Light,range,761,1500,F,35.50,,0.9714,,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 3,
+Arabian Light,range,878,1500,F,26.80,,0.9889,,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 3,
+Arabian Light,range,1049,1500,F,14.97,,1.0217,,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 3,
+Kuwait Export,whole,,,F,,,,31.4,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 4,
+Kuwait Export,light_ends,C1,C4,F,3.03,,,,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 4,C1-C4 (GC analysis)
+Kuwait Export,range,over point,140,F,3.80,,,89.7,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 4,naphtha
+Kuwait Export,range,140,170,F,2.26,,,78.6,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 4,naphtha
+Kuwait Export,range,170,310,F,11.91,,,62.1,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 4,heavy naphtha
+Kuwait Export,range,310,520,F,18.43,,,45.9,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 4,kerosine
+Kuwait Export,range,520,680,F,14.89,,,32.9,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 4,heating oil
+Kuwait Export,range,680,1000,F,24.09,,,21.4,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 4,gas oil
+Kuwait Export,range,1000,+,F,21.78,,,5.8,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 4,residuum; range printed "(VEFV)": a vacuum EFV cut point
+Fereidoon,whole,,,F,,,,31.3,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 5,
+Fereidoon,light_ends,C1,C5,F,6.35,,,,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 5,
+Fereidoon,range,C5,200,F,9.9,,,82.6,,12.72,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 5,naphtha
+Fereidoon,range,200,320,F,10.5,,,58.1,,12.02,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 5,naphtha
+Fereidoon,range,320,520,F,17.7,,,44.3,,11.84,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 5,kerosene
+Fereidoon,range,520,650,F,10.8,,,33.4,,11.74,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 5,gas oil
+Fereidoon,range,650,+,F,48.8,,,13.6,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 5,residuum
+Fereidoon,range,1050,+,F,20.4,,,3.8,,,Riazi (2005) ASTM MNL50 p. 158 Table 4.3 crude 5,residuum
+Hondo Monterey,whole,,,F,,,0.9377,19.4,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 6,
+Hondo Monterey,light_ends,C1,C5,F,0.62,,,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 6,light ends streams (C1-C5)
+Hondo Monterey,range,68,347,F,15.12,,,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 6,
+Hondo Monterey,range,347,563,F,14.99,,0.8494,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 6,
+Hondo Monterey,range,563,650,F,6.16,,0.8911,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 6,
+Hondo Monterey,range,650,1049,F,25.02,,0.9453,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 6,
+Hondo Monterey,range,650,1500,F,63.70,,1.0082,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 6,
+Hondo Monterey,range,761,1500,F,55.92,,1.0198,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 6,
+Hondo Monterey,range,878,1500,F,48.29,,1.0317,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 6,
+Hondo Monterey,range,1049,1500,F,38.68,,1.0489,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 6,
+Boscan,whole,,,F,,,,10.10,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 7,
+Boscan,range,82,200,F,0.55,,,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 7,light naphtha
+Boscan,range,200,300,F,1.32,,,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 7,heavy naphtha
+Boscan,range,300,350,F,0.88,,,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 7,naphtha
+Boscan,range,350,400,F,1.28,,,,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 7,kerosine
+Boscan,range,400,500,F,3.96,,,34.0,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 7,gas oil
+Boscan,range,500,550,F,2.66,,,28.62,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 7,gas oil
+Boscan,range,550,650,F,6.46,,,25.54,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 7,gas oil
+Boscan,range,650,+,F,82.9,,,6.10,,,Riazi (2005) ASTM MNL50 p. 159 Table 4.3 crude 7,residue

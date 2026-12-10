@@ -264,7 +264,7 @@ pub use pedersen::{
 
 pub use hypo::{
     Characterisation, Characterised, Estimated, HypotheticalError, HypotheticalProperties, HypotheticalSpec,
-    OmegaMethod, PseudoMethod, characterise, estimate_hypotheticals,
+    OmegaMethod, PseudoMethod, RD_MW_API, characterise, estimate_hypotheticals, riazi_daubert_api_mw,
 };
 
 mod generated {
