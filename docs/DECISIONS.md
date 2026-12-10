@@ -5694,3 +5694,95 @@ sake of perfect engine", and 2026-12-08, "Do the best ... No issues, no errors a
 **Cases.** V062 (21 files): the book's calculated columns of Tables 3.8, 3.10, 3.12, 3.13, Example 3.4's D86(50),
 and Eq. 3.35 at the printed parameters of Table 3.14 sets A-D, blocking at 0.10 C; V062b (measured columns and the
 Eq. 3.36 regression at the printed integer To) report-only. V063 (7 files) as Q-C12.
+
+## D152. M5A-3: Pedersen plus-fraction split, lumping, mixing and weaving; characterised-fluid package and `characterizeFluid`; Q-B1 to Q-B13 ruled (task M5A-3; 2026-12-09; built by [Opus]; rulings by the M5 coordinator under the owner's delegation of 2026-12-07)
+
+**Built.**
+- `fs_components::plus_fraction`: the split of a C(n)+ ([PCS24] Eqs. 5.10-5.12, Brent on t = 1/B), the density
+  line (Eqs. 5.20-5.21, anchored at the last measured SCN or, for a C7+ alone, at C6 = 0.86 rho+), SCN molar
+  masses by Table 2.3 to C45 and Eq. 5.22 above, the Pedersen Tc, Pc, omega of every fraction, equal-weight
+  lumping (Eqs. 5.29-5.31) and SCN-by-SCN mixing (Eqs. 5.41-5.43). [PCS24] Tables 2.3 and 5.6 in `data/petroleum/`.
+- `fs_components::fluid`: `characterise_fluid`, `mix_fluids`, `weave_fluids` give a `CharacterisedFluid`
+  (component set, composition, pseudo-components, method ids, warnings). Each pseudo-component is a hypothetical
+  through `characterise` with M and SG (rho15 / 1000) given, Tb and Vc by Twu 1984, and Tc, Pc, omega given by
+  Pedersen. `fluid::pseudo_conventions(compound, carbon_number)` applies the rules every route shares (D154's assay
+  cuts call it with their own carbon number, source and note): hf = s0 = 0 (`convention-pseudo-zero`, D150 Q-A17)
+  and `carbon_number` set, rounded (here the SCN, or a lump's mole-mean).
+- `fs_thermo::characterised::characterised_package`: the cubic package with the engine k_ij and, optionally, the
+  Pedersen C7+ shift (Eq. 5.6 or 5.9 for pseudo-components, Eq. 4.46 / 4.49 for the others; D69 items 3 and 4
+  wired). The coefficient set must match the EOS family; `CharacterisedFluid::for_pr78` takes a PR-set fluid to
+  PR78 by back-solving omega (Q-B10).
+- k_ij: a compound with a carbon number is a hydrocarbon of that carbon number; Nishiumi alkane groups with CO2,
+  N2, H2S, extrapolated above C16 with the new source `Nishiumi1988Extrapolated` (label says so).
+- `characterizeFluid` (API): `CharacterizeFluidRequest` to `AssayResult` (D150 Q-A1).
+- Shared types, merged first and alone (Q-B9): `Compound.carbon_number`, `fs_api::contract::AssayResult` with
+  `Hypothetical`, `AssayPoint`, `AssayCut`, `PseudoComponentInfo`.
+- Cases V065 (Table 5.8), V066 (Table 5.9), V067 (Table 5.12 gas, oil, weave; blend identities). Tests: the
+  shift reproduces each pseudo-component's rho15 at 15 C (singles and lumps, SRK and PR); a heater's and a
+  separator's duties are identical on the formation and IdealGas298 bases (Q-A17); Tb < Tc for every SCN C7-C80
+  of the V065-V067 fluids, SRK and PR sets (Q-B11); the PR78 m of the back-solved omega equals the Eq. 5.3 m to
+  round-off for every pseudo-component of those fluids (Q-B10).
+
+**Findings.** Table 5.8 is built with Table 2.3 M to C45 (C20-C26: 275, 291, ... not 14N - 4); with it every value
+of Tables 5.8, 5.9, 5.12 is within one unit of its last printed digit. The book used SRK. Misprints: Table 5.8 C41
+and C54 mol %, row labels C28 (C38) and C72 (C73); Table 5.9 iC5 Tc 4604; Table 5.12 oil omega printed three rows
+high, gas lump labelled C12-C42. The lumping rule is "an SCN joins the group in which its cumulative weight
+starts" (p. 141 text agrees).
+
+**Rulings (the coordinator's, 2026-12-08, under the owner's delegation of 2026-12-07):** (a) on Q-B1 to Q-B8;
+Q-B9: M5A-3 owns `AssayResult`, delivered in a separate first PR.
+- Q-B1 (a): Table 2.3 to C45, Eq. 5.22 above; Eq. 5.22 everywhere as an option.
+- Q-B2 (a): one unit of the last printed digit; misprints excluded with reasons.
+- Q-B3 (a): the start-of-SCN lumping rule.
+- Q-B4 (a): pseudo-component properties through `characterise` (Tb from M, Vc Riazi-Daubert 1980, cp Kesler-Lee,
+  parachor Eq. 10.85), with the SG divisor the book uses, cited by page.
+- Q-B5 (a): Eq. 5.6 / 5.9 for a lump itself.
+- Q-B6 (a): Nishiumi alkane groups, extrapolated above C16 and labelled; a lump takes its rounded mole-mean carbon
+  number.
+- Q-B7 (a): `carbon_number: Option<Sourced<f64>>` on `Compound`.
+- Q-B8 (a): Rust-level `CharacterisedFluid` and package, and `characterizeFluid`; flowsheet hypotheticals and
+  `volumeShift: "pedersen"` go to M5A-2b.
+
+**Rulings, round 2 (the coordinator's, 2026-12-09, under the owner's delegations of 2026-12-07, "Do what is best
+for the sake of perfect engine", and 2026-12-08, "Do the best ... No issues, no errors acceptable"):** (a) on
+Q-B10, Q-B11 and Q-B12.
+- Q-B12 (a): SG = rho15 / 1000 kg/m3, the book's usage: [PCS24] p. 149 (under Eq. 5.55: SG at 60 F / 60 F is
+  approximately the density in g/cm3) and p. 224 (under Eq. 8.10, the same). Against the true SG(60/60): the oil
+  expands by about 0.04 % from 15 C to 15.56 C, which offsets most of the water's 999.016 kg/m3, so rho15 / 1000
+  is within about 0.03 % of SG(60/60), where rho15 / 999.016 is 0.06 % high and rho15 / 999.10 0.05 % high.
+- Q-B11 (a): Twu 1984 Tb (from M and SG) and Vc for compositional pseudo-components; Tc, Pc and omega stay
+  Pedersen's. Tb above 987.8 K (Twu's data reach Tb 1778 R, Twu 1984 p. 137, abstract) is labelled
+  `twu-1984-extrapolated`, grade estimated, Tb and Vc both, with a warning naming the SCNs. Evidence: the Kesler-Lee
+  Tb-from-M solve (the D43 default) gave Tb above the Pedersen Tc for the Table 5.11 gas from C69 up (C69 1179.8 K
+  against Tc 1179.7 K; C80 1305.5 K against 1263.2 K), where the density line reaches 1.08 g/cm3 and Kesler-Lee
+  is far outside its range, so the unlumped gas and every blend with it were refused. Twu: C80 Tb 1077.8 K.
+- Q-B10 (a): under PR78 each pseudo-component's omega is back-solved through the PR78 m(omega) ([PCS24] Eq. 4.42
+  above 0.49, p. 108) so the EOS m equals Eq. 5.3's (the PR76 m of the PR set's omega). The back-solved omega is
+  the omega the rest of the engine sees under PR78 (correlations, reports, `characterizeFluid`, source
+  `pedersen-2024-eq-5.3-pr78-backsolved`); above 0.49 it differs from the PR (PR76) omega of the same fluid. Below
+  0.49 the two forms agree and omega is kept. PR78 jumps by 0.00425 at omega 0.49, so an m between m_PR76(0.49)
+  and m_PR78(0.49+) (PR omega about 0.490 to 0.493) has no PR78 omega: such a pseudo-component is refused with
+  that reason (none of the V065-V067 fluids has one; asked as Q-B10b).
+
+**Round 3 rulings** (coordinator, 2026-12-10, under the owner's delegation "Do the best ... No issues, no errors
+acceptable", 2026-12-08):
+- Q-B10b (a): PR78 is refused for a fluid with a pseudo-component in the jump band, by a typed `FluidError` naming
+  it. The band: PR omega in (0.490, 0.49333], m from m_PR76(0.49) = 1.06554 to m_PR78(0.49+) = 1.06979; the PR78
+  m jumps by 0.00425 at omega 0.49 ([PCS24] Eqs. 4.40, 4.42, p. 108). Test
+  `crates/validation/tests/characterised_fluids.rs::pr78_jump_band_refused` (a synthetic pseudo-component at
+  0.4905, 0.4915, 0.4933 refused by name; 0.49 and 0.4934 accepted). (c), a per-component m override in the shared
+  cubic `EosConfig` so Eq. 5.3's m holds exactly under any family, is a follow-up task the coordinator proposes to
+  the owner.
+- Q-B13: not the weight mean. Bulk Watson K is Kw = (1.8 MeABP)^(1/3) / SG_bulk: [R05] Eq. 2.13 (p. 35, "for
+  petroleum fractions Tb is the mean average boiling point"; again p. 121), MeABP = (MABP + CABP) / 2 (Eq. 3.5,
+  p. 101, which [R05] recommends for Watson K), MABP the mole-fraction mean of Tb (Eq. 3.3, p. 100), CABP the
+  volume-fraction cube mean in degrees Fahrenheit (Eq. 3.4, p. 101; the printed 255.37 is 459.67 / 1.8 = 255.3722
+  rounded, and the exact conversion is used so a single component gives CABP = Tb). One shared function,
+  `fs_components::assay::bulk::bulk_watson_k` (with `meabp`, `watson_k`, method id
+  `riazi-2005-eq-2.13-meabp-eq-3.5`), used by `characterizeFluid` and by M5A-2's assay route. For the compositional
+  route the parts are the C7+ pseudo-components (mole fraction, volume = mass / rho15), SG_bulk the C7+ mass over
+  its volume at 15 C, divided by 1000 (Q-B12). [R05] prints no worked MeABP from component data; tests: Eq. 2.13
+  against the p. 113 example (Kw 12.1, SG 0.74, Tb 398.8 K), a single component's MeABP equal to its Tb, and a
+  two-part mixture by hand.
+
+**Open.** None.

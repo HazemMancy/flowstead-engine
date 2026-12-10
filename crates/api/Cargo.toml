@@ -10,6 +10,7 @@ authors.workspace = true
 
 [dependencies]
 fs-components.workspace = true
+fs-numerics.workspace = true
 fs-thermo.workspace = true
 fs-flash.workspace = true
 fs-transport.workspace = true

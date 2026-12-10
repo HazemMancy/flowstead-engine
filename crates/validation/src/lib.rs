@@ -9,6 +9,7 @@
 
 pub mod assay;
 pub mod case;
+pub mod characterisation;
 pub mod conductivity;
 pub mod determinism;
 pub mod gas_viscosity;

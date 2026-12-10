@@ -8,6 +8,7 @@
 //! by a PH flash at the outlet pressure (isenthalpic). Every other object is reported, per object, as not solvable
 //! by this build and why; the flowsheet solver and the other unit operations arrive with milestone 6.
 
+mod characterize;
 pub mod contract;
 mod steam;
 
@@ -76,6 +77,10 @@ pub fn handle(method: &str, params_json: &str) -> String {
                 "invalid_request",
                 format!("solve: the flowsheet could not be read: {e}"),
             ),
+        },
+        "characterizeFluid" => match characterize::characterize_fluid(params_json) {
+            Ok(r) => serde_json::json!({ "result": r }).to_string(),
+            Err((code, e)) => error_doc(code, e),
         },
         "exportDwsim" | "importDwsim" => error_doc(
             "unsupported",
@@ -172,7 +177,12 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         "k_ij (D63): {} pair(s) Chueh-Prausnitz 1967 n = 1 (HYSYS parity, D25), {} Nishiumi et al. 1988, {} from \
          the request, {} with no source (0)",
         count(|s| matches!(s, fs_thermo::KijSource::ChuehPrausnitz1967 { .. })),
-        count(|s| matches!(s, fs_thermo::KijSource::Nishiumi1988 { .. })),
+        count(|s| {
+            matches!(
+                s,
+                fs_thermo::KijSource::Nishiumi1988 { .. } | fs_thermo::KijSource::Nishiumi1988Extrapolated { .. }
+            )
+        }),
         count(|s| matches!(s, fs_thermo::KijSource::Request)),
         count(|s| matches!(s, fs_thermo::KijSource::NotCovered { .. })),
     ));

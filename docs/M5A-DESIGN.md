@@ -159,17 +159,23 @@ above a named threshold is a warning in `AssayResult.Warnings`.
   [PCS24] Table 5.6 generalized densities only if the user asks), the plus fraction C(n)+ with M+ and rho+.
 - **Split:** `C_N = A + B ln z_N` (Eq. 5.10) for N = n .. C_max (default 80, [PCS24] p. 132; up to 200 for heavy
   oils), A and B from the mass balances Eqs. 5.11, 5.12 (two equations, two unknowns; Newton on B with A
-  eliminated, bracketed). `M_N = 14 C_N - 4` (Eq. 5.22). Densities `rho_N = C + D ln C_N` (Eq. 5.20), C and D
+  eliminated, bracketed). SCN molar masses: [PCS24] Table 2.3 (p. 27) to C45, `M_N = 14 C_N - 4` (Eq. 5.22)
+  above; this is what the book's Tables 5.8, 5.9 and 5.12 use (D152 Q-B1; Eq. 5.22 everywhere is an option). Built
+  with Brent on t = 1/B (`fs_components::plus_fraction`, D152). Densities `rho_N = C + D ln C_N` (Eq. 5.20), C and D
   from Eq. 5.21 and the density of the last measured SCN (p. 134). No TBP analysis: Eq. 5.20 with the C6 density
   forced to 0.86 rho(C7+) (p. 135).
 - **Properties:** [PCS24] Eqs. 5.1-5.5 with Table 5.3 for the chosen EOS (`fs_components::pedersen_c7plus`, D69
   item 4, built and tested); the C7+ Peneloux shift Eq. 5.6 / 5.9 (`VolumeShift::pedersen_c7plus`, D69 item 3).
   The Pedersen properties are EOS-specific: the request names the EOS, which must match the flowsheet's.
 - **Lumping:** equal-weight groups ([PCS24] p. 138), Tc, Pc, omega by weight-mean Eqs. 5.29-5.31 (p. 141); the
-  user gives the group count; no count, no lumping. The Leibovici scheme Eqs. 5.32-5.39 (p. 142) is deferred
+  user gives the group count; no count, no lumping. An SCN joins the group in which its cumulative weight starts
+  (D152 Q-B3; reproduces Tables 5.9 and 5.12). The Leibovici scheme Eqs. 5.32-5.39 (p. 142) is deferred
   (Q-A14).
 - Tb (needed by the PNA report, the k_ij carbon number and any later D86 report) for each SCN: from M and SG by the Tb-from-MW solve
-  of D43 choice (2), reported as estimated.
+  of D43 choice (2), reported as estimated. Built (D152): SG = rho15 / 1000 kg/m3 (Q-B12, [PCS24] pp. 149,
+  224); Tb and Vc by Twu 1984, labelled extrapolated above Tb 987.8 K (Q-B11: Kesler-Lee gives Tb above the
+  Pedersen Tc at C69+ for the Table 5.11 gas); PR78 by back-solving omega (Q-B10). Pseudo-components carry hf = s0 = 0 (`convention-pseudo-zero`, Q-A17), a carbon number (the SCN, or a
+  lump's rounded mole-mean; Q-B7) and hydrocarbon k_ij (Q-B6).
 - Whitson's gamma model ([PCS24] Eqs. 5.23-5.28, Table 5.7, pp. 135-136; [WB00] 5.3.2): not in M5A (Q-A13).
 
 ## 5. Blending of assays and fluids

@@ -1,0 +1,26 @@
+# Pedersen, Christensen, Shaikh (2024), Table 3.6, p. 56 (oil); transcribed from the page images (never the OCR layer), 2026-12-08 (M5A-3, D152). Printed values as printed; misprints kept and flagged in 'note'.
+component,mol_percent,molar_mass_g_per_mol,density_g_per_cm3_15C
+N2,0.39,,
+CO2,0.30,,
+C1,40.20,,
+C2,7.61,,
+C3,7.95,,
+iC4,1.19,,
+nC4,4.08,,
+iC5,1.39,,
+nC5,2.15,,
+C6,2.79,,
+C7,4.28,95,0.729
+C8,4.31,106,0.749
+C9,3.08,121,0.770
+C10,2.47,135,0.786
+C11,1.91,148,0.792
+C12,1.69,161,0.804
+C13,1.59,175,0.819
+C14,1.22,196,0.833
+C15,1.25,206,0.836
+C16,1.00,224,0.843
+C17,0.99,236,0.840
+C18,0.92,245,0.846
+C19,0.60,265,0.857
+C20+,6.64,453,0.918

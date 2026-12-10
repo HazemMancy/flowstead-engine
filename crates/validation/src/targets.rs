@@ -29,6 +29,11 @@ type Runner = fn(&Value) -> Result<Outputs, String>;
 
 const RUNNABLE: &[(&str, Runner)] = &[
     ("units.conversions", units_conversions),
+    ("characterisation.fluid", crate::characterisation::characterise),
+    (
+        "characterisation.blend_identities",
+        crate::characterisation::blend_identities,
+    ),
     ("components.cp_ig", components_cp_ig),
     ("components.cp_integrals", components_cp_integrals),
     ("components.vapour_pressure", components_vapour_pressure),

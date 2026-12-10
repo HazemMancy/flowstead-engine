@@ -163,7 +163,7 @@ transcription); Jhaveri and Youngren, SPE Reservoir Engineering 3 (1988) 1033 (o
 Christensen and Shaikh, Phase Behavior of Petroleum Reservoir Fluids, 3rd ed., CRC Press, 2024, Eqs. 4.46, 4.47,
 4.49 (owner's transcription; the book is read, never copied); section 4.4 p. 108 (PR78 limit 0.49) and section
 5.1.2 pp. 128 to 131 (C7+ shift Eqs. 5.6 to 5.9; C7+ correlations Eqs. 5.1 to 5.5 with Table 5.3, an option for
-pseudo-components; Table 5.4 test fluid in `validation/fluids/`), owner's screenshots of 2026-11-15 (D69). Wikidata (CC0) was tried for the 18 missing
+pseudo-components; Table 5.4 test fluid in `validation/fluids/`), owner's screenshots of 2026-11-15 (D69). Plus-fraction characterisation (D152): Table 2.3 (p. 27, SCN molar masses to C45, Katz and Firoozabadi 1978 as the book reprints it) and Table 5.6 (p. 135, generalized SCN densities) in `data/petroleum/`, source id `pedersen-2024-characterisation`, transcribed from the page images of the owner's copy (2026-12-08); Tables 3.6, 5.8, 5.9, 5.11 and 5.12 as validation fluids in `validation/fluids/`. Wikidata (CC0) was tried for the 18 missing
 compounds on 2026-11-14: it has no critical-temperature or critical-pressure property (D51; confirmed
 2026-11-15, no property label contains "critical", D58).
 

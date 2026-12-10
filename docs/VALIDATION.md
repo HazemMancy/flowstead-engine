@@ -825,14 +825,29 @@ the leave-one-out deviations of the ends option (worst 58.5 K low, 45.1 K high: 
 by default, Q-C11), Table 3.14 fits on 10/30/50, 30/50/70 and 30-70 % (not blind, Q-C12), and Daubert 1994 against
 Riazi-Daubert 1986 on Tables 3.6 and 3.8 (Q-A3).
 
+**V065. Pedersen plus-fraction split** (M5A-3, built, D152). Tier: consistency, blocking. The Table 5.4 condensate
+split from C20+ to C80 with SRK (`characterisation.fluid`) against [PCS24] Table 5.8 (pp. 139-140): mol %, M,
+density, Tc, Pc, omega, C7 to C80. Tolerance one unit of the last printed digit (D152 Q-B2: the book's own table is
+inconsistent at the half-digit level); the misprints of `validation/fluids/README.md` are excluded with their
+reasons. SCN molar masses by Table 2.3 to C45, Eq. 5.22 above (Q-B1).
+
+**V066. Equal-weight lumping** (M5A-3, built, D152). Tier: consistency, blocking. The same fluid lumped into three
+groups against [PCS24] Table 5.9 (p. 141): mol %, wt %, M, Tc, Pc, omega of every component and group; an SCN joins
+the group in which its cumulative weight starts (Q-B3).
+
+**V067. Mixing and weaving** (M5A-3, built, D152). Tier: consistency and identity, blocking. The gas of Table 5.11
+(C10+) and the oil of Table 3.6 (C20+), each characterised and lumped, and their 50/50 weave, against [PCS24] Table
+5.12 (p. 145). Identities (`characterisation.blend_identities`): the weave equals the two characterised fluids
+scaled; a fluid mixed with itself equals the fluid; the SCN moles of a mix are conserved; mixed and weaved blends
+have the same molar mass. Table 5.12 is a weave; the book prints no mixed example (Eqs. 5.41-5.43).
+
 **Stored test fluid (D69).** Pedersen et al. (2024) Table 5.4, North Sea gas condensate:
 `validation/fluids/pedersen-2024-table-5.4.csv` (mol %; M and density at 15 C for C7 to C20+; sum 100.000, tested).
 Used now by `crates/thermo/tests/c7plus.rs`, where every check is an identity, not a reference value. Pedersen Eqs.
 5.1 to 5.5 run on each C7+ fraction and must give Tc and omega rising and Pc falling with M; the owner's C7 values
 (not published) catch coding slips. The Eq. 5.6 and 5.9 shifts must reproduce the densities at 15 C and, by Eq. 5.7,
 at 80 C to 1e-13. The temperature-dependent shift must stay consistent with S, v, Cp, Cv, the Joule-Thomson
-coefficient and the speed of sound. A phase-behaviour case on this fluid waits for the plus-fraction split (Eqs.
-5.10 to 5.12) and a reference.
+coefficient and the speed of sound. The split itself is V065 (D152); a phase-behaviour case on this fluid is V068 (M5A-4).
 
 ## 8. HYSYS values from the owner
 

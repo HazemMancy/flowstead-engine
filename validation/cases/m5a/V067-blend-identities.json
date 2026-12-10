@@ -1,0 +1,265 @@
+{
+  "id": "V067",
+  "part": "identities",
+  "title": "Mixing (Eqs. 5.41-5.43) and weaving identities on the Table 5.11 gas and Table 3.6 oil: weave = fractions times each fluid's own pseudo-components; a fluid mixed with itself is itself; mixed and weaved blends carry the same mass per mole; mixing conserves the moles of every SCN",
+  "milestone": 5,
+  "target": "characterisation.blend_identities",
+  "input": {
+    "fluids": [
+      {
+        "name": "gas",
+        "defined": [
+          [
+            "Nitrogen",
+            0.96
+          ],
+          [
+            "Carbon dioxide",
+            0.77
+          ],
+          [
+            "Methane",
+            83.57
+          ],
+          [
+            "Ethane",
+            6.16
+          ],
+          [
+            "Propane",
+            3.07
+          ],
+          [
+            "Isobutane",
+            0.44
+          ],
+          [
+            "N-butane",
+            1.12
+          ],
+          [
+            "Isopentane",
+            0.35
+          ],
+          [
+            "N-pentane",
+            0.5
+          ],
+          [
+            "N-hexane",
+            0.48
+          ]
+        ],
+        "scns": [
+          {
+            "n": 7,
+            "amount": 0.67,
+            "molarMass": 95.0,
+            "rho15": 0.724
+          },
+          {
+            "n": 8,
+            "amount": 0.6,
+            "molarMass": 103.0,
+            "rho15": 0.748
+          },
+          {
+            "n": 9,
+            "amount": 0.38,
+            "molarMass": 116.0,
+            "rho15": 0.765
+          }
+        ],
+        "plus": {
+          "n": 10,
+          "amount": 0.93,
+          "molarMass": 165.0,
+          "rho15": 0.811
+        },
+        "fraction": 0.5
+      },
+      {
+        "name": "oil",
+        "defined": [
+          [
+            "Nitrogen",
+            0.39
+          ],
+          [
+            "Carbon dioxide",
+            0.3
+          ],
+          [
+            "Methane",
+            40.2
+          ],
+          [
+            "Ethane",
+            7.61
+          ],
+          [
+            "Propane",
+            7.95
+          ],
+          [
+            "Isobutane",
+            1.19
+          ],
+          [
+            "N-butane",
+            4.08
+          ],
+          [
+            "Isopentane",
+            1.39
+          ],
+          [
+            "N-pentane",
+            2.15
+          ],
+          [
+            "N-hexane",
+            2.79
+          ]
+        ],
+        "scns": [
+          {
+            "n": 7,
+            "amount": 4.28,
+            "molarMass": 95.0,
+            "rho15": 0.729
+          },
+          {
+            "n": 8,
+            "amount": 4.31,
+            "molarMass": 106.0,
+            "rho15": 0.749
+          },
+          {
+            "n": 9,
+            "amount": 3.08,
+            "molarMass": 121.0,
+            "rho15": 0.77
+          },
+          {
+            "n": 10,
+            "amount": 2.47,
+            "molarMass": 135.0,
+            "rho15": 0.786
+          },
+          {
+            "n": 11,
+            "amount": 1.91,
+            "molarMass": 148.0,
+            "rho15": 0.792
+          },
+          {
+            "n": 12,
+            "amount": 1.69,
+            "molarMass": 161.0,
+            "rho15": 0.804
+          },
+          {
+            "n": 13,
+            "amount": 1.59,
+            "molarMass": 175.0,
+            "rho15": 0.819
+          },
+          {
+            "n": 14,
+            "amount": 1.22,
+            "molarMass": 196.0,
+            "rho15": 0.833
+          },
+          {
+            "n": 15,
+            "amount": 1.25,
+            "molarMass": 206.0,
+            "rho15": 0.836
+          },
+          {
+            "n": 16,
+            "amount": 1.0,
+            "molarMass": 224.0,
+            "rho15": 0.843
+          },
+          {
+            "n": 17,
+            "amount": 0.99,
+            "molarMass": 236.0,
+            "rho15": 0.84
+          },
+          {
+            "n": 18,
+            "amount": 0.92,
+            "molarMass": 245.0,
+            "rho15": 0.846
+          },
+          {
+            "n": 19,
+            "amount": 0.6,
+            "molarMass": 265.0,
+            "rho15": 0.857
+          }
+        ],
+        "plus": {
+          "n": 20,
+          "amount": 6.64,
+          "molarMass": 453.0,
+          "rho15": 0.918
+        },
+        "fraction": 0.5
+      }
+    ],
+    "cMax": 80,
+    "molarMass": "table-2.3-then-eq-5.22",
+    "eos": "srk",
+    "groups": 3
+  },
+  "checks": [
+    {
+      "path": "weave.maxDeviation",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-14
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Pedersen et al. (2024) section 5.5, p. 144-145",
+      "tolReason": "identity of the construction; rounding only"
+    },
+    {
+      "path": "selfMix.maxDeviation",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Pedersen et al. (2024) section 5.5, p. 144-145",
+      "tolReason": "identity of the construction; rounding only"
+    },
+    {
+      "path": "mixVsWeave.molarMassRelative",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-13
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Pedersen et al. (2024) section 5.5, p. 144-145",
+      "tolReason": "identity of the construction; rounding only"
+    },
+    {
+      "path": "mix.scnMolesConserved",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-15
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "Pedersen et al. (2024) section 5.5, p. 144-145",
+      "tolReason": "identity of the construction; rounding only"
+    }
+  ]
+}

@@ -388,6 +388,12 @@ pub enum KijSource {
     Nishiumi1988 {
         group: u8,
     },
+    /// A characterised pseudo-component above C16 taken as an alkane of its carbon number in an [N88] alkane group:
+    /// outside the paper's C1-C16 range (D152 Q-B6).
+    Nishiumi1988Extrapolated {
+        group: u8,
+        carbon_number: u32,
+    },
     /// One constant water k_ij fitted by the engine to the measured water contents of `data` (D90).
     WaterFitted {
         data: &'static str,
@@ -439,6 +445,9 @@ impl KijSource {
             Self::ChuehPrausnitz1967 { n } => format!("Chueh-Prausnitz 1967 Eq. 12, n = {n}"),
             Self::Gao1992 => "Gao et al. 1992 Eqs. 8, 9".into(),
             Self::Nishiumi1988 { group } => format!("Nishiumi, Arai and Takeuchi 1988, group {group}"),
+            Self::Nishiumi1988Extrapolated { group, carbon_number } => format!(
+                "Nishiumi, Arai and Takeuchi 1988, group {group}, extrapolated: pseudo-component C{carbon_number} taken as an alkane above the paper's C16 (D152)"
+            ),
             Self::WaterFitted { data } => format!("fitted to {data} by the engine, D90"),
             Self::WaterTested { data, test, note } => {
                 format!("fitted to {data} by the engine, tested on {test}, D130{note}")
@@ -613,8 +622,19 @@ fn carbons(formula: &str) -> Option<u32> {
     }
 }
 
+/// The carbon number of a characterised pseudo-component (D152 Q-B6, Q-B7): its SCN, or a lump's rounded mole-mean.
+fn pseudo_carbons(c: &Compound) -> Option<u32> {
+    let n = c.carbon_number.as_ref()?.value.round();
+    // A carbon number is a small positive integer; anything else is not a pseudo-component's.
+    (1.0..=1000.0).contains(&n).then_some(n as u32)
+}
+
 fn nishiumi_family(c: &Compound) -> Option<NishiumiFamily> {
     use NishiumiFamily::*;
+    if pseudo_carbons(c).is_some() {
+        // A pseudo-component is a hydrocarbon of its carbon number: the alkane groups, extrapolated above C16.
+        return Some(Alkane);
+    }
     Some(match c.cas {
         CAS_CO2 => Co2,
         CAS_N2 => N2,
@@ -635,7 +655,8 @@ fn nishiumi_family(c: &Compound) -> Option<NishiumiFamily> {
 }
 
 fn is_hydrocarbon(c: &Compound) -> bool {
-    c.cas == CAS_ACETYLENE
+    pseudo_carbons(c).is_some()
+        || c.cas == CAS_ACETYLENE
         || matches!(
             c.family,
             Family::Paraffin | Family::Naphthene | Family::Olefin | Family::Aromatic
@@ -694,7 +715,16 @@ fn pair_constant(a: &Compound, b: &Compound, hc: HydrocarbonKij) -> (f64, KijSou
         let r = x.max(y) / x.min(y);
         let dw = (a.omega.value - b.omega.value).abs();
         return match nishiumi_m(g, r, dw) {
-            Some(m) => (1.0 - m, KijSource::Nishiumi1988 { group: g }),
+            Some(m) => match [a, b].iter().filter_map(|c| pseudo_carbons(c)).find(|&n| n > 16) {
+                Some(carbon_number) => (
+                    1.0 - m,
+                    KijSource::Nishiumi1988Extrapolated {
+                        group: g,
+                        carbon_number,
+                    },
+                ),
+                None => (1.0 - m, KijSource::Nishiumi1988 { group: g }),
+            },
             None => not("pair not covered by Nishiumi et al. 1988"),
         };
     }

@@ -409,6 +409,72 @@ pub struct AssayResult {
     pub methods: Vec<String>,
 }
 
+/// One measured single-carbon-number fraction, or the plus fraction, of a `characterizeFluid` request: amount on
+/// the fluid's basis (any scale), molar mass kg/kmol, density at 15 C kg/m3.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CarbonNumberFraction {
+    pub carbon_number: u32,
+    pub amount: f64,
+    pub molecular_weight: f64,
+    /// Required for the plus fraction; for a measured SCN, null takes [PCS24] Table 5.6 when the fluid names a
+    /// `generalizedDensity` column, else it is refused.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub density_15c: Option<f64>,
+}
+
+/// A defined compound of a reservoir fluid: database name, alias or CAS, and its amount.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DefinedAmount {
+    pub compound: String,
+    pub amount: f64,
+}
+
+/// One reservoir fluid of a `characterizeFluid` request.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ReservoirFluid {
+    /// Label used in the names of weaved pseudo-components.
+    #[serde(default)]
+    pub name: String,
+    /// Share of the blend (mole basis); null is 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fraction: Option<f64>,
+    #[serde(default)]
+    pub defined: Vec<DefinedAmount>,
+    /// Measured SCNs, contiguous, ending just below the plus fraction.
+    #[serde(default)]
+    pub carbon_numbers: Vec<CarbonNumberFraction>,
+    pub plus: CarbonNumberFraction,
+    /// "paraffinic" or "aromaticNaphthenic" ([PCS24] Table 5.6) for SCNs without a density.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub generalized_density: Option<String>,
+}
+
+/// `characterizeFluid` (D150 Q-A1 (a), D152): the compositional route, a sibling of `assay` returning
+/// `AssayResult`. [PCS24] plus-fraction split, optional equal-weight lumping, mixing or weaving of several fluids.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct CharacterizeFluidRequest {
+    pub fluids: Vec<ReservoirFluid>,
+    /// The property package the Pedersen coefficients belong to, named as in a flowsheet: SRK or Peng-Robinson
+    /// (PR76); PR78 is refused until D152 Q-B10 is ruled.
+    pub property_package: String,
+    /// Last carbon number of the split; null is 80 ([PCS24] p. 133).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub c_max: Option<u32>,
+    /// SCN molar masses: "table2.3ThenEq5.22" (null) or "eq5.22".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scn_molecular_weight: Option<String>,
+    /// Equal-weight groups of the C(first measured)+ fraction; null: no lumping.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub groups: Option<usize>,
+    /// Several fluids: "mix" (null) or "weave".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blend: Option<String>,
+}
+
 #[cfg(test)]
 mod assay_result_tests {
     use super::*;
