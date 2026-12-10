@@ -99,6 +99,15 @@ pub(crate) fn characterise(req: &CharacterizeFluidRequest) -> Result<Characteris
     }
 }
 
+/// The `eosSet` of a characterised fluid's hypotheticals (D156 Q-G2).
+pub(crate) fn eos_set(f: &CharacterisedFluid) -> &'static str {
+    match (f.eos, f.pr78) {
+        (PedersenSet::Srk, _) => "srk",
+        (PedersenSet::PengRobinson, false) => "pr",
+        (PedersenSet::PengRobinson, true) => "pr78",
+    }
+}
+
 fn source(c: &Compound) -> BTreeMap<String, String> {
     let mut m = BTreeMap::from([
         ("criticalTemperature".to_string(), c.tc.source.to_string()),
@@ -155,6 +164,10 @@ pub(crate) fn result(f: &CharacterisedFluid) -> AssayResult {
             critical_temperature: Some(p.tc),
             critical_pressure: Some(p.pc),
             acentric_factor: Some(p.omega),
+            critical_volume: c.vc.as_ref().map(|v| v.value),
+            carbon_number: c.carbon_number.as_ref().map(|v| v.value),
+            density_15c: Some(p.rho15),
+            eos_set: Some(eos_set(f).to_string()),
         });
         pseudo_components.push(PseudoComponentInfo {
             name,
@@ -198,6 +211,7 @@ pub(crate) fn result(f: &CharacterisedFluid) -> AssayResult {
         warnings,
         pseudo_components,
         methods,
+        ..Default::default()
     }
 }
 

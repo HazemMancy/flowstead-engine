@@ -392,6 +392,25 @@ impl ComponentSet {
         Ok(())
     }
 
+    /// A set with no compounds yet, filled in the request's order by [`ComponentSet::push_database`] and
+    /// [`ComponentSet::push_hypothetical`] (a flowsheet with hypotheticals, D156 Q-G1).
+    pub fn new_empty() -> Self {
+        Self::empty()
+    }
+
+    /// Append a database compound by name, alias or CAS number, keeping the request's spelling.
+    pub fn push_database(&mut self, db: &Database, name: &str) -> Result<(), ComponentError> {
+        let c = db
+            .find(name)
+            .ok_or_else(|| ComponentError::Unknown { name: name.to_owned() })?;
+        if self.compounds.iter().any(|x| x.id == c.id) || self.index_of(name).is_some() {
+            return Err(ComponentError::Duplicate { name: name.to_owned() });
+        }
+        self.requested.push(name.to_owned());
+        self.compounds.push(c.clone());
+        Ok(())
+    }
+
     /// From names, aliases or CAS numbers; hypotheticals are added with [`ComponentSet::push_hypothetical`].
     pub fn from_names(db: &Database, names: &[&str]) -> Result<Self, ComponentError> {
         if names.is_empty() {

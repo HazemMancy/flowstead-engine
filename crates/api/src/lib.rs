@@ -150,10 +150,16 @@ struct Model {
 /// The reason text of the free-water aqueous phase's dissolved gas (owner's ruling, D105).
 const FREE_WATER_REASON: &str = "dissolved gas not calculated: free-water mode";
 
+/// The flowsheet's thermodynamic package (component set with its hypotheticals, EOS with k_ij, basis, liquid density,
+/// volume shift) exactly as `solve` builds it, for checks that take a flowsheet's fluid outside a solve (D156, V068).
+pub fn package(fs: &Flowsheet) -> Result<CubicPackage, String> {
+    let mut info = Vec::new();
+    build_model(fs, &mut info).map(|m| m.pkg)
+}
+
 fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> {
     let family = family_of(fs.property_package.as_deref())?;
-    let names: Vec<&str> = fs.compounds.iter().map(String::as_str).collect();
-    let set = ComponentSet::from_names(Database::builtin(), &names).map_err(|e| e.to_string())?;
+    let (set, rho15) = flowsheet_set(fs, family)?;
     let consts: Vec<CubicConstants> = set
         .iter()
         .map(|c| CubicConstants {
@@ -242,9 +248,40 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
     }
     match fs.volume_shift.as_deref() {
         None | Some("none") => info.push("volume shift: none".into()),
+        Some(m @ ("pedersen" | "pedersenT")) => {
+            let consts: Vec<(f64, f64, f64)> = pkg
+                .set
+                .iter()
+                .map(|c| (c.tc.value, c.pc.value, c.omega.value))
+                .collect();
+            let mw: Vec<f64> = pkg.set.iter().map(|c| c.molar_mass.value).collect();
+            pkg.volume_shift = fs_thermo::VolumeShift::pedersen_c7plus(
+                &pkg.eos,
+                family != EosFamily::Srk,
+                &consts,
+                &mw,
+                &rho15,
+                m == "pedersenT",
+            )
+            .map_err(|e| format!("volume shift '{m}': {e}"))?;
+            info.push(format!(
+                "volume shift: Pedersen et al. (2024) {} for the hypotheticals (density at 15 C, or 1000 SG; applied \
+                 to assay cuts as to C7+ fractions), Eq. 4.46 / 4.49 for the database compounds (D156 Q-G3){}",
+                if m == "pedersenT" {
+                    "Eq. 5.9 (linear in T)"
+                } else {
+                    "Eq. 5.6"
+                },
+                if pkg.liquid_density == LiquidDensityMethod::Eos {
+                    ""
+                } else {
+                    "; the liquid density reported is COSTALD's (liquidDensity \"eos\" for the shifted EOS)"
+                }
+            ));
+        }
         Some(o) => {
             return Err(format!(
-                "volume shift '{o}' is not available in the contract yet (none)"
+                "volume shift '{o}' is not available (none, pedersen, pedersenT)"
             ));
         }
     }
@@ -301,6 +338,140 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
             .collect(),
         pkg,
     })
+}
+
+/// The flowsheet's compounds in the request's order, database compounds and hypotheticals (D156 Q-G1), with each
+/// hypothetical's density at 15 C for the Pedersen shift (`None` for database compounds).
+fn flowsheet_set(fs: &Flowsheet, family: EosFamily) -> Result<(ComponentSet, Vec<Option<f64>>), String> {
+    let db = Database::builtin();
+    if fs.compounds.is_empty() {
+        return Err(fs_components::ComponentError::Empty.to_string());
+    }
+    let key = |s: &str| s.trim().to_ascii_lowercase();
+    for (k, h) in fs.hypotheticals.iter().enumerate() {
+        if fs.hypotheticals[..k].iter().any(|o| key(&o.name) == key(&h.name)) {
+            return Err(format!("hypothetical '{}' is given twice", h.name));
+        }
+        if !fs.compounds.iter().any(|c| key(c) == key(&h.name)) {
+            return Err(format!("hypothetical '{}' is not listed in compounds", h.name));
+        }
+        if db.find(h.name.trim()).is_some() {
+            return Err(format!(
+                "hypothetical '{}' has the name of a database compound: rename it",
+                h.name
+            ));
+        }
+    }
+    let mut set = ComponentSet::new_empty();
+    let mut rho15 = Vec::with_capacity(fs.compounds.len());
+    let mut index = 0u32;
+    for name in &fs.compounds {
+        match fs.hypotheticals.iter().find(|h| key(&h.name) == key(name)) {
+            Some(h) => {
+                let c = hypothetical_compound(h, name, index, family)?;
+                index += 1;
+                rho15.push(Some(h.density_15c.unwrap_or_else(|| {
+                    h.specific_gravity.unwrap_or(0.0) * fs_components::fluid::SG_DIVISOR
+                })));
+                set.push_hypothetical(c).map_err(|e| e.to_string())?;
+            }
+            None => {
+                set.push_database(db, name).map_err(|e| e.to_string())?;
+                rho15.push(None);
+            }
+        }
+    }
+    Ok((set, rho15))
+}
+
+/// Source id of a flowsheet hypothetical's carbon number (D156 Q-G1).
+const CARBON_NUMBER_GIVEN: &str = "flowsheet-hypothetical-given-d156";
+
+/// A flowsheet hypothetical as a compound: every property given (D156 Q-G1, coordinator: "refused, with the
+/// property named; never defaulted"), the pseudo-component conventions of D150 Q-A17 and the given carbon number.
+/// The ideal-gas Cp (Kesler-Lee 1976) and parachor (Pedersen Eq. 10.85) follow from the given MW, NBP, SG and omega
+/// by the same functions as on the `assay` and `characterizeFluid` routes, so the compound is the route's own.
+fn hypothetical_compound(
+    h: &contract::Hypothetical,
+    name: &str,
+    index: u32,
+    family: EosFamily,
+) -> Result<fs_components::Compound, String> {
+    let need = |v: Option<f64>, what: &str| {
+        v.ok_or_else(|| {
+            format!(
+                "hypothetical '{}': {what} is not given. A flowsheet hypothetical needs every property (normal \
+                 boiling point, molecular weight, specific gravity, critical temperature, critical pressure, acentric \
+                 factor, critical volume, carbon number); the engine does not estimate them here (D156 Q-G1). The \
+                 assay and characterizeFluid results give them all",
+                h.name
+            )
+        })
+    };
+    let nbp = need(h.normal_boiling_point, "normalBoilingPoint")?;
+    let mw = need(h.molecular_weight, "molecularWeight")?;
+    let sg = need(h.specific_gravity, "specificGravity")?;
+    let tc = need(h.critical_temperature, "criticalTemperature")?;
+    let pc = need(h.critical_pressure, "criticalPressure")?;
+    let omega = need(h.acentric_factor, "acentricFactor")?;
+    let vc = need(h.critical_volume, "criticalVolume")?;
+    let cn = need(h.carbon_number, "carbonNumber")?;
+    match h.eos_set.as_deref().map(str::trim) {
+        None => {}
+        Some(s) => {
+            let want = match s {
+                "srk" => EosFamily::Srk,
+                "pr" => EosFamily::PengRobinson,
+                "pr78" => EosFamily::PengRobinson78,
+                o => return Err(format!("hypothetical '{}': eosSet '{o}' (srk, pr, pr78)", h.name)),
+            };
+            if want != family {
+                return Err(format!(
+                    "hypothetical '{}': its critical constants are Pedersen's {s} set, which belongs to another \
+                     property package (D156 Q-G2); characterise the fluid for this package",
+                    h.name
+                ));
+            }
+        }
+    }
+    for (what, v) in [("criticalVolume", vc), ("carbonNumber", cn)] {
+        if !(v.is_finite() && v > 0.0) {
+            return Err(format!("hypothetical '{}': {what} {v} is not valid", h.name));
+        }
+    }
+    if let Some(r) = h.density_15c
+        && !(r.is_finite() && r > 0.0)
+    {
+        return Err(format!("hypothetical '{}': density15c {r} is not valid", h.name));
+    }
+    let spec = fs_components::HypotheticalSpec {
+        name: name.trim().to_owned(),
+        nbp: Some(nbp),
+        molar_mass: Some(mw),
+        sg: Some(sg),
+        tc: Some(tc),
+        pc: Some(pc),
+        omega: Some(omega),
+    };
+    let mut c = fs_components::characterise(&spec, fs_components::Characterisation::default(), index)
+        .map_err(|e| e.to_string())?
+        .compound;
+    c.vc = Some(fs_components::Sourced {
+        value: vc,
+        source: "user",
+        note: "given with the flowsheet hypothetical (D156 Q-G1)",
+        grade: fs_components::Grade::SingleSource,
+    });
+    fs_components::fluid::pseudo_conventions(
+        &mut c,
+        fs_components::Sourced {
+            value: cn,
+            source: CARBON_NUMBER_GIVEN,
+            note: "given with the flowsheet hypothetical: the hydrocarbon k_ij family (D152 Q-B6, D156 Q-G1)",
+            grade: fs_components::Grade::Estimated,
+        },
+    );
+    Ok(c)
 }
 
 /// Solve a flowsheet. Never fails as a whole: a request that cannot be modelled is `invalid` with the reason;
@@ -1454,3 +1625,6 @@ mod transport_error_tests {
         assert_eq!(rf.text, "no methane reference density");
     }
 }
+
+#[cfg(test)]
+mod hypo_tests;

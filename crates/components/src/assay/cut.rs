@@ -475,18 +475,32 @@ pub fn cut_carbon_number(tb: f64) -> Option<(f64, &'static str)> {
     tb_equivalent_carbon_number(tb).map(|n| (n, M_CARBON_NUMBER))
 }
 
+/// The refractivity parameter I ([R05] Eq. 2.115, M 70-300), the refractive index n (Eq. 2.114) and the parameter
+/// m = M (n - 1.475) (Eq. 3.50) of a fraction from Tb (K), SG and M (kg/kmol): the inputs of [`pna_light`].
+pub fn pna_m_parameter(tb: f64, sg: f64, m: f64) -> (f64, f64, f64) {
+    // Eq. 2.115: I = 0.3773 Tb^-0.02269 SG^0.9182 (M 70-300).
+    let i = 0.3773 * math::pow(tb, -0.02269) * math::pow(sg, 0.9182);
+    let n = math::pow((1.0 + 2.0 * i) / (1.0 - i), 0.5);
+    (i, n, m * (n - 1.475))
+}
+
+/// Paraffin and naphthene fractions of a light fraction (M <= 200) from SG and m: [R05] Eqs. 3.77-3.78, Riazi and
+/// Daubert (1986) Eqs. 15-16 as fractions. Not normalised or clipped; the aromatics are 1 - xP - xN (Eq. 3.72).
+pub fn pna_light(sg: f64, m: f64) -> (f64, f64) {
+    (
+        3.7387 - 4.0829 * sg + 0.014772 * m,
+        -1.5027 + 2.10152 * sg - 0.02388 * m,
+    )
+}
+
 /// PNA of a fraction from Tb (K), SG and M (kg/kmol): [R05] Eqs. 3.77-3.78 with I by Eq. 2.115, n by Eq. 2.114, m
 /// by Eq. 3.50 (the route of Example 3.16; D154 Q-E5 (a)). `None` above [`PNA_M_MAX`] (D154 Q-E9 (a)).
 pub fn pna(tb: f64, sg: f64, m: f64) -> Option<Pna> {
     if !(m <= PNA_M_MAX) {
         return None;
     }
-    // Eq. 2.115: I = 0.3773 Tb^-0.02269 SG^0.9182 (M 70-300).
-    let i = 0.3773 * math::pow(tb, -0.02269) * math::pow(sg, 0.9182);
-    let n = math::pow((1.0 + 2.0 * i) / (1.0 - i), 0.5);
-    let mm = m * (n - 1.475);
-    let xp = 3.7387 - 4.0829 * sg + 0.014772 * mm;
-    let xn = -1.5027 + 2.10152 * sg - 0.02388 * mm;
+    let (_, _, mm) = pna_m_parameter(tb, sg, m);
+    let (xp, xn) = pna_light(sg, mm);
     let (method, out_of_range) = (M_PNA_LIGHT, m < 70.0);
     let (mut p, mut nn, mut a) = (xp, xn, 1.0 - xp - xn);
     let mut clipped = false;
@@ -1211,11 +1225,12 @@ pub fn cut_curve(curve: &WorkingCurve, basis: Basis, req: &CutRequest) -> Result
 
     // Bulk checks (M5A-DESIGN 3.7).
     let sum = |v: Vec<f64>| fs_numerics::sum(&v);
-    let v_c = sum(cuts.iter().map(|c| c.volume_fraction).collect());
-    let w_c = sum(cuts.iter().map(|c| c.mass_fraction).collect());
-    let n_c = sum(cuts.iter().map(|c| c.mole_fraction).collect());
-    let sg_cuts = sum(cuts.iter().map(|c| c.volume_fraction * c.sg).collect()) / v_c;
-    let mw_cuts = w_c / sum(cuts.iter().map(|c| c.mass_fraction / c.molar_mass).collect());
+    let CutBulk {
+        sg_cuts,
+        mw_cuts,
+        boiling_points,
+        bulk_watson_k,
+    } = cut_bulk(&cuts)?;
     let (sg_cover, mw_cover) = if in_curve {
         let v = sum(bal.vol.clone());
         let sgs: Vec<f64> = light_ends
@@ -1258,32 +1273,6 @@ pub fn cut_curve(curve: &WorkingCurve, basis: Basis, req: &CutRequest) -> Result
             ),
         });
     }
-    let vabp = sum(cuts.iter().map(|c| c.volume_fraction * c.tb).collect()) / v_c;
-    let wabp = sum(cuts.iter().map(|c| c.mass_fraction * c.tb).collect()) / w_c;
-    let mabp = sum(cuts.iter().map(|c| c.mole_fraction * c.tb).collect()) / n_c;
-    // [R05] Eq. 3.4 (p. 101): CABP = (1/1.8) [sum x_vi (1.8 Tb_i - 459.67)^(1/3)]^3 + 255.37, the cube root of
-    // degrees Fahrenheit (the original definition); 255.37 printed is 459.67 / 1.8, used exactly (as M5A-3's
-    // `assay::bulk`).
-    let cabp = math::pow(
-        sum(cuts
-            .iter()
-            .map(|c| c.volume_fraction * math::cbrt(RANKINE * c.tb - 459.67))
-            .collect())
-            / v_c,
-        3.0,
-    ) / RANKINE
-        + 459.67 / RANKINE;
-    let parts: Vec<crate::assay::bulk::BulkPart> = cuts
-        .iter()
-        .map(|c| crate::assay::bulk::BulkPart {
-            tb: c.tb,
-            moles: c.mole_fraction,
-            volume: c.volume_fraction,
-        })
-        .collect();
-    let meabp = crate::assay::bulk::meabp(&parts).ok_or_else(|| cut_err("no MeABP of the cuts".into()))?;
-    let bulk_watson_k = crate::assay::bulk::bulk_watson_k(&parts, sg_cuts)
-        .ok_or_else(|| cut_err("no bulk Watson K of the cuts".into()))?;
     if in_curve
         && let Some(heaviest) = le
             .iter()
@@ -1313,7 +1302,80 @@ pub fn cut_curve(curve: &WorkingCurve, basis: Basis, req: &CutRequest) -> Result
             ),
         });
     }
-    for c in &cuts {
+    cut_warnings(&cuts, req.methods, &mut warnings);
+    Ok(CutResult {
+        cuts,
+        light_ends,
+        cut_watson_k: kw,
+        bulk_watson_k,
+        sg_cuts,
+        molar_mass_cuts: mw_cuts,
+        sg_curve_material: sg_cover,
+        molar_mass_curve_material: mw_cover,
+        boiling_points,
+        warnings,
+    })
+}
+
+/// SG and MW of the cuts together, their average boiling points and bulk Watson K (M5A-DESIGN 3.7; shared by
+/// the assay route and the blend, D156 Q-G7).
+pub(crate) struct CutBulk {
+    pub sg_cuts: f64,
+    pub mw_cuts: f64,
+    pub boiling_points: AverageBoilingPoints,
+    pub bulk_watson_k: f64,
+}
+
+pub(crate) fn cut_bulk(cuts: &[Cut]) -> Result<CutBulk, AssayError> {
+    let sum = |v: Vec<f64>| fs_numerics::sum(&v);
+    let v_c = sum(cuts.iter().map(|c| c.volume_fraction).collect());
+    let w_c = sum(cuts.iter().map(|c| c.mass_fraction).collect());
+    let n_c = sum(cuts.iter().map(|c| c.mole_fraction).collect());
+    let sg_cuts = sum(cuts.iter().map(|c| c.volume_fraction * c.sg).collect()) / v_c;
+    let mw_cuts = w_c / sum(cuts.iter().map(|c| c.mass_fraction / c.molar_mass).collect());
+    let vabp = sum(cuts.iter().map(|c| c.volume_fraction * c.tb).collect()) / v_c;
+    let wabp = sum(cuts.iter().map(|c| c.mass_fraction * c.tb).collect()) / w_c;
+    let mabp = sum(cuts.iter().map(|c| c.mole_fraction * c.tb).collect()) / n_c;
+    // [R05] Eq. 3.4 (p. 101): CABP = (1/1.8) [sum x_vi (1.8 Tb_i - 459.67)^(1/3)]^3 + 255.37, the cube root of
+    // degrees Fahrenheit (the original definition); 255.37 printed is 459.67 / 1.8, used exactly (as M5A-3's
+    // `assay::bulk`).
+    let cabp = math::pow(
+        sum(cuts
+            .iter()
+            .map(|c| c.volume_fraction * math::cbrt(RANKINE * c.tb - 459.67))
+            .collect())
+            / v_c,
+        3.0,
+    ) / RANKINE
+        + 459.67 / RANKINE;
+    let parts: Vec<crate::assay::bulk::BulkPart> = cuts
+        .iter()
+        .map(|c| crate::assay::bulk::BulkPart {
+            tb: c.tb,
+            moles: c.mole_fraction,
+            volume: c.volume_fraction,
+        })
+        .collect();
+    let meabp = crate::assay::bulk::meabp(&parts).ok_or_else(|| cut_err("no MeABP of the cuts".into()))?;
+    let bulk_watson_k = crate::assay::bulk::bulk_watson_k(&parts, sg_cuts)
+        .ok_or_else(|| cut_err("no bulk Watson K of the cuts".into()))?;
+    Ok(CutBulk {
+        sg_cuts,
+        mw_cuts,
+        boiling_points: AverageBoilingPoints {
+            vabp,
+            wabp,
+            mabp,
+            cabp,
+            meabp,
+        },
+        bulk_watson_k,
+    })
+}
+
+/// The per-cut range warnings of a cut result (shared by the assay route and the blend, D156 Q-G7).
+pub(crate) fn cut_warnings(cuts: &[Cut], methods: Characterisation, warnings: &mut Vec<Warning>) {
+    for c in cuts {
         if !(EQ_2_51_TB.0..=EQ_2_51_TB.1).contains(&c.tb) || !(EQ_2_51_M.0..=EQ_2_51_M.1).contains(&c.molar_mass) {
             warnings.push(Warning {
                 code: "cut-outside-mw-range",
@@ -1323,7 +1385,7 @@ pub fn cut_curve(curve: &WorkingCurve, basis: Basis, req: &CutRequest) -> Result
                 ),
             });
         }
-        let outside: Vec<String> = table_2_16_ranges(req.methods)
+        let outside: Vec<String> = table_2_16_ranges(methods)
             .iter()
             .filter(|r| !(r.1..=r.2).contains(&c.molar_mass))
             .map(|r| format!("{} (M {:.0}-{:.0})", r.0, r.1, r.2))
@@ -1381,29 +1443,11 @@ pub fn cut_curve(curve: &WorkingCurve, basis: Basis, req: &CutRequest) -> Result
             });
         }
     }
-    Ok(CutResult {
-        cuts,
-        light_ends,
-        cut_watson_k: kw,
-        bulk_watson_k,
-        sg_cuts,
-        molar_mass_cuts: mw_cuts,
-        sg_curve_material: sg_cover,
-        molar_mass_curve_material: mw_cover,
-        boiling_points: AverageBoilingPoints {
-            vabp,
-            wabp,
-            mabp,
-            cabp,
-            meabp,
-        },
-        warnings,
-    })
 }
 
 /// The pseudo-component conventions (D150 Q-A17, Q-A18) by the rule shared with the Pedersen route
 /// (`fluid::pseudo_conventions`, D152), with the cut's Tb-equivalent carbon number and its source.
-fn assay_pseudo_conventions(c: &mut Compound, carbon_number: (f64, &'static str)) {
+pub(crate) fn assay_pseudo_conventions(c: &mut Compound, carbon_number: (f64, &'static str)) {
     let (value, source) = carbon_number;
     crate::fluid::pseudo_conventions(
         c,
