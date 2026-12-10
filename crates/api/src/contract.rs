@@ -381,6 +381,14 @@ pub struct PseudoComponentInfo {
     /// Property name to method id.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub methods: BTreeMap<String, String>,
+    /// PNA split of an assay cut, volume fractions (reported only); null where none is reported (M > 200, D154
+    /// Q-E9) and for `characterizeFluid` (D155 Q-F5).
+    #[serde(default)]
+    pub paraffins_volume_fraction: Option<f64>,
+    #[serde(default)]
+    pub naphthenes_volume_fraction: Option<f64>,
+    #[serde(default)]
+    pub aromatics_volume_fraction: Option<f64>,
 }
 
 /// The result of `assay` and `characterizeFluid` (Flowstead `Petroleum.cs` `AssayResult`, D150 Q-A1; owned by
@@ -519,7 +527,7 @@ mod assay_result_tests {
 
 /// Methods of an `assay` request (engine addition, D150 Q-A1 (a); null means the engine default, D16).
 #[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AssayMethods {
     /// D86 to TBP: "daubert1994" (default) or "riaziDaubert1986" (D150 Q-A3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -542,7 +550,7 @@ pub struct AssayMethods {
 /// light ends, cut into pseudo-components. SI: K, Pa, kg/kmol; SG 60 F / 60 F; percents 0-100; light-end fractions
 /// 0-1 of the whole sample. Engine additions are optional (null = engine default).
 #[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AssayRequest {
     /// Flowstead sends the flowsheet; the pseudo-components do not depend on it, so it is accepted and not read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -550,6 +558,8 @@ pub struct AssayRequest {
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub curve_type: Option<String>,
+    /// What a TBP curve's percents count (default volume). D86 and D1160 are volume and D2887 mass by definition:
+    /// "volume", which Flowstead always sends, is ignored there (D155 Q-F2); `methods` records the basis used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub basis: Option<String>,
     #[serde(default)]
@@ -569,6 +579,8 @@ pub struct AssayRequest {
     pub bulk_molecular_weight: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bulk_boiling_point: Option<f64>,
+    /// Number of cuts (default 10). With `cutTemperatures`, 10 is ignored with a warning, since Flowstead always
+    /// sends it (D155 Q-F1); any other count is refused.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cuts: Option<usize>,
     #[serde(default)]
@@ -597,7 +609,7 @@ pub struct AssayRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub residue_molecular_weight: Option<f64>,
     /// Engine addition (D154 Q-E2): a TBP curve without its 0 % point starts at the normal boiling point of the
-    /// heaviest light end given beside it (`lightEndsInCurve` false). Off by default.
-    #[serde(default)]
-    pub start_at_light_ends: bool,
+    /// heaviest light end given beside it (`lightEndsInCurve` false). Null is off (D16).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start_at_light_ends: Option<bool>,
 }

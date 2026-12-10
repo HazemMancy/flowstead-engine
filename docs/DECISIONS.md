@@ -5919,3 +5919,28 @@ coordinator's ruling (b): before it, assay cuts would have had the not-covered 0
 **Cases.** V064 (identities, blocking) and V069 (Table 4.3; identities and sums blocking, comparisons
 report-only), VALIDATION.md. `validation/tools/make_cases_m5a2.py` writes both; V069 reads the transcription
 `validation/literature/riazi-2005/riazi-2005-table-4.3-crude-assays.csv`.
+
+## D155. M5A-2b: the `assay` contract against what Flowstead sends; Q-F1 to Q-F7 ruled (task M5A-2b; 2026-12-10; built by [Sonnet]; rulings by the M5 coordinator under the owner's delegation)
+
+D154 had already built the `assay` API with every field of Flowstead's `AssayRequest` and the D150 Q-A1 additions.
+Left, and ruled (a) on every question:
+
+- Q-F1: Flowstead always sends `cuts: 10`. With `cutTemperatures`, 10 or null is ignored; for 10 the result warns
+  "cuts ignored: cutTemperatures given". Any other count is still refused.
+- Q-F2: Flowstead always sends `basis: "volume"`, which refused every D2887 request. It is ignored for D86, D1160
+  and D2887; the other mismatches are still refused. For these curves `methods` records "percent basis: curve
+  (mass or volume), TBP and cuts volume" (a converted TBP is on the volume basis).
+- Q-F3: bulk sulfur and viscosity (D150 Q-A21) go to M5A-4; no request fields yet.
+- Q-F4: `AssayRequest` and `AssayMethods` refuse unknown fields. A request with every field set parses (test).
+- Q-F5: PNA is `paraffinsVolumeFraction`, `naphthenesVolumeFraction`, `aromaticsVolumeFraction` on
+  `pseudoComponents[]`, numbers, null where not reported (M > 200, D154 Q-E9, and `characterizeFluid`); the formatted
+  strings in `methods` are removed.
+- Q-F6: light ends keep the requested names in `composition`, as `characterizeFluid` does.
+- Q-F7: no request field for D151 Q-C7's residue flag; open curves use the D154 residue lump.
+- `startAtLightEnds: null` is false (D16); it was a parse error.
+
+Not built here: flowsheet hypotheticals and `volumeShift: "pedersen"`, which D152 Q-B8 sent to M5A-2b but this
+task's brief did not carry; open.
+
+**Check.** `crates/api/tests/assay_contract.rs` (round trip, null = default for every optional field of both
+requests, effects and refusals). `tools/check-local.sh` passes; hash unchanged (1fa0032bf2423544).

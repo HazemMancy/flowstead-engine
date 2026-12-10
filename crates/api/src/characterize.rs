@@ -163,6 +163,7 @@ pub(crate) fn result(f: &CharacterisedFluid) -> AssayResult {
             carbon_number: Some(p.carbon_number),
             density_15c: Some(p.rho15),
             methods: source(c),
+            ..Default::default()
         });
     }
     let (z, m) = (sum(&zs), sum(&zm));
