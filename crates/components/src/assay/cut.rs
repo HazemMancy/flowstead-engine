@@ -112,6 +112,45 @@ pub fn light_end_sg(cas: &str) -> Option<f64> {
     LIGHT_END_SG.iter().find(|r| r.0 == cas).map(|r| r.1)
 }
 
+/// SG at 60 F of the other database hydrocarbons [R05] Table 2.1 prints (pp. 38-40; D157 Q-I6): CAS, SG. Checked
+/// against `data/petroleum/riazi-2005-table-2.1-hydrocarbon-sg.csv`. Not here: ethylene, whose printed 0.1388 is not
+/// a liquid value, and neopentane, isobutene and 1,3-butadiene, for which the table has no SG.
+pub const HYDROCARBON_SG: [(&str, f64); 23] = [
+    ("110-54-3", 0.6651),
+    ("142-82-5", 0.6902),
+    ("111-65-9", 0.7073),
+    ("111-84-2", 0.7220),
+    ("124-18-5", 0.7342),
+    ("1120-21-4", 0.7439),
+    ("112-40-3", 0.7524),
+    ("629-50-5", 0.7611),
+    ("629-59-4", 0.7665),
+    ("544-76-3", 0.7730),
+    ("112-95-8", 0.7890),
+    ("115-07-1", 0.5192),
+    ("106-98-9", 0.6001),
+    ("287-92-3", 0.7502),
+    ("96-37-7", 0.7540),
+    ("110-82-7", 0.7823),
+    ("108-87-2", 0.7748),
+    ("71-43-2", 0.8832),
+    ("108-88-3", 0.8741),
+    ("100-41-4", 0.8737),
+    ("95-47-6", 0.8849),
+    ("108-38-3", 0.8691),
+    ("106-42-3", 0.8654),
+];
+
+/// SG at 60 F of a database compound from [R05] Table 2.1: the light ends and the heavier hydrocarbons.
+pub fn table_2_1_sg(cas: &str) -> Option<f64> {
+    light_end_sg(cas).or_else(|| HYDROCARBON_SG.iter().find(|r| r.0 == cas).map(|r| r.1))
+}
+
+/// Temperature of carbon dioxide at 1 atm, K: -78.5 C, printed in the Tb column of [R05] Table 2.1 (p. 40). It
+/// sublimes there (triple point 518 kPa), so it is not a database boiling point; it places CO2 on a stream's TBP
+/// curve (D157 Q-I5).
+pub const CO2_ONE_ATM_K: f64 = 273.15 - 78.5;
+
 /// How to cut the curve.
 #[derive(Debug, Clone, PartialEq)]
 pub enum CutBy {

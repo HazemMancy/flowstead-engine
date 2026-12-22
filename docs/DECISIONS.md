@@ -6289,6 +6289,108 @@ passes; hash unchanged (611a4d3c2cf344db).
   assay bit for bit, a blend with itself within 4.4e-16, the two on each basis conserve volume, moles, SG and MW at
   round-off.
 
+## D157. M5A-5: a stream's TBP, D86, D2887 and D1160 curves and bulk petroleum properties (`petroleumProperties`); Q-I1 to Q-I11 ruled (task M5A-5; 2026-12-22; built by [Opus]; rulings by the M5 coordinator under the owner's delegation of 2026-12-07)
+
+**Built.** `fs_components::assay::stream` (`StreamTbp`: the TBP of a composition), the inverse conversions in
+`assay::interconvert` (`daubert_tbp_to_d86`, `riazi_daubert_tbp_to_d86`, `daubert_tbp_to_sd`, `tbp_to_d1160_10mmhg`),
+and the API method `petroleumProperties` (Flowstead `Petroleum.cs` `PetroleumPropertiesRequest` / `Result`, D150
+Q-A20). No fit is made and no existing output moves.
+
+**Rulings (the coordinator's, 2026-12-22).** Each question with the choice taken and what was rejected.
+- Q-I1 (a): the contract's fields `flowsheet`, `composition` (mole fractions, summing to 1 within 1e-6, then
+  normalised) and `tbpBasis` (volume, mass, mole; TBP only), plus optional `methods.d86`; null is the default; unknown
+  fields refused; the result has an added `methods`. Rejected: contract fields only.
+- Q-I2 (a), with the coordinator's condition that the curve is always built on liquid volume and a mass or mole
+  `tbpBasis` only converts the axis. A cut's Tb is the mean of T over the cut, so the integral of T over volume is known
+  exactly at every cut boundary. T at an interior boundary is the slope there of the polynomial through that integral at
+  the nearest boundaries (up to two each side); if it is not strictly between the two cuts' Tb, the line between the
+  cuts' mid-volumes. Inside a cut: the parabola with those ends and that mean where monotone, else a power law with the
+  same ends and mean. Rejected: a monotone cubic through (mid-percent, Tb), which does not return the cuts' Tb.
+  Correction to the premise: `cut_curve` averages Tb on the curve's own basis (mass on a mass curve), not always on
+  volume. A cut has one SG and one M, so inside it the three axes are proportional and the three means are the same
+  number; building on volume is exact either way.
+  Components are sorted (Tb, kind, SG, M, amount) before any sum, so their order changes no bit; equal Tb are one cut;
+  interleaved Tb (blended assays) sort like any others.
+- Q-I3 (a): a database compound is a plateau at its Tb; at a jump the reported value is the mean of the two sides.
+  Refined while building: a plateau is put where the cuts' own curve reaches its Tb (volumes distilled below T add up),
+  so a trace of toluene inside a cut does not split or bend the cut. Rejected: giving compounds a boiling range.
+- Q-I4 (a): the outer edge of the first and last cut closes the mean linearly (2 Tb minus the inner edge), graded
+  estimated; it is not the Eq. 3.35 fit of D151 Q-C11. Inside an end cut whose implied span is above **100 K** the points
+  are left out and named. The 100 K is a reporting limit **chosen by the coordinator, with no source; it is not a
+  correlation** (`END_SPAN_MAX_K`). Each point kept inside an end cut is warned with the range a rising curve allows:
+  for inner boundary T0, mean M and fraction f from the inner side, T0 to T0 + (M - T0) / (1 - f) at the heavy end,
+  mirrored at the light end; there is no bound at 0 and 100 % themselves, and T0 is itself reconstructed. A stream with
+  one pseudo-component has no known boiling range: its points are left out. Rejected: never reporting inside end cuts.
+- Q-I5, changed by the coordinator: water, methanol, glycols, amines, H2, He, Ar, O2, CO and every other compound that
+  is not a hydrocarbon are left out, each named with its mass fraction of the stream; the curves and bulk properties are
+  of the remaining petroleum material. N2, CO2 and H2S stay as light ends, as `assay` has them. Refused only when no
+  hydrocarbon remains. Rejected: refusing chemicals. CO2 has no normal boiling point: it is placed at -78.5 C, the
+  1 atm temperature [R05] Table 2.1 prints for it (p. 40).
+- Q-I6 (a): SG at 60 F of 23 more database hydrocarbons from [R05] Table 2.1 (pp. 38-40; two passes from separately
+  rendered page images; the printed Tb agree with the database within 0.6 K). Not in the table: neopentane, isobutene,
+  1,3-butadiene (COSTALD at 60 F); ethylene's printed 0.1388 is not a liquid value (the database's standard density).
+  Labelled in a warning. COSTALD agrees with Table 2.1 within 1 % on every hydrocarbon that has both below Tr 0.95.
+  Rejected: COSTALD for all, which would differ from the SG `assay` uses.
+- Q-I7: the whole stream as sent (the contract has no T, P or phase; for one phase send its composition). A warning when
+  the lowest reported point above 0 % lies on a light-end plateau (n-pentane and lighter, N2, CO2, H2S), with their
+  volume percent and that D86 does not apply to an unstabilised stream. Rejected: a fixed limit; a flash inside.
+- Q-I8 (a): D86 by Eqs. 3.20-3.22 inverted (option: Eq. 3.15, the Riazi-Daubert inverse [R05] prints, p. 102) and D2887
+  by Eqs. 3.23-3.25 inverted, from the volume TBP whatever `tbpBasis` is. The forward limits are checked on the inverted
+  values: a 50 % point out of range leaves the curve out, a difference out of range the points beyond it, with the limit
+  named; the TBP and properties are still given. Rejected: failing the request.
+- Q-I9 (a), the contract having `d1160` among its curve kinds: D1160 at 10 mmHg by Maxwell-Bonnell and Eq. 3.34
+  inverted; points at or below 478 K are left out (D151 Q-C2). No EFV curve: the engine has no EFV method.
+- Q-I10 (a): molecularWeight, specificGravity, apiGravity, watsonK, meanAverageBoilingPoint. The contract's other
+  properties are absent and one warning names them. Rejected: density15C as SG x 1000.
+- Q-I11: the bands were accepted blind, before any run: 0.5 W in interior cuts and 1.0 W in end cuts (W the cut's TBP
+  width), D86 by propagating them through the inverse, 1e-9 K for inversions and cut means. **0.5 W is an acceptance
+  criterion, not a proven bound.** Added by the coordinator: convergence over 5, 10, 20, 40 cuts; order; one place, three
+  bases; one- and two-compound plateaus. Riazi Tables 3.6, 3.8, 3.10 and withheld Table 4.3 boundaries report-only.
+
+**Measured (V071, first run, nothing tuned afterwards).** Eight closed curves (four synthetic crude, kerosene, Table
+3.14 gas oil, Arabian Light, Hondo), 5 to 40 cuts:
+- interior error at most 0.169 W, end cuts 0.168 W (both the gas oil at 5 cuts, 4.1 K); the largest in K are 9.3 K
+  interior and 17.8 K end, at 5 cuts; at the default 10 cuts 3.9 K and 4.3 K; the interior error falls at every step;
+- cut means 1.6e-12 K, the three bases 1.1e-12 K, inversions 1.2e-13 K, no bit changed by order;
+- D86 of the rebuilt TBP: at most 1.6 K (kerosene), 3.2 K (gas oil), 7.5 K (Arabian Light) and 14.0 K (synthetic crude;
+  D86 is not a test for whole crudes, the last two are the wide-curve worst case). The propagated band is loose (the
+  worst point uses 9 % of it): it stays as the blind criterion, and by the coordinator's ruling (2026-12-22, after the
+  run) each curve also has a blocking lock at 1.5 times its measured maximum (2.4, 4.8, 11.25 and 21 K). The locks catch
+  a regression; they are not accuracy claims;
+- open crudes (Brent, Kuwait, Fereidoon, Boscan), below their residue: interior at most 0.222 W, ends 0.173 W, 14.4 K.
+  These checks were added after the closed curves had run and are **not blind**; they use the ruled bands, because the closed curves do not test the
+  boundary beside a residue;
+- withheld printed boundaries: Arabian Light +4.7, -10.8, -4.7 K; Hondo +3.8, +6.1, +1.6 K;
+- measured TBP to D86: AAD 8.4 K (max 18.1) on Table 3.6, 2.8 K (max 8.1) on Table 3.8; to D2887 2.9 K (max 4.6) on
+  Table 3.10. Riazi quotes 4.6 C and 7.5 C for the forward methods (p. 104). The 18.1 K is Table 3.6's 10 % point, then 13.5 K
+  at 0 %. It is the correlation's error, not the inversion's: forward on the same table (V063) Daubert's AAD is 8.0 K, and
+  the two miss at the same points with opposite signs:
+  | Table 3.6, K | 0 % | 10 % | 30 % | 50 % | 70 % | 90 % | AAD |
+  |---|---|---|---|---|---|---|---|
+  | D86 to TBP (forward), minus measured TBP | -13.5 | -17.0 | -5.6 | +1.1 | -4.2 | -6.8 | 8.0 |
+  | TBP to D86 (inverse), minus measured D86 | +13.5 | +18.1 | +5.8 | -1.0 | +4.4 | +7.5 | 8.4 |
+- Reported-grid points the end-span limit leaves out (13 points per curve; closed curves summed over the four N):
+  at 50, 100 and 150 K, 62, 17 and 6 of 416 on the closed curves; of 13 each on the open crudes: Boscan 10, 10, 10; Brent Blend 6, 3, 0; Fereidoon 9, 6, 6; Kuwait Export 7, 6, 6.
+
+**Gaps between pseudo-components (the coordinator's ruling, 2026-12-22, second round).** The composition gives only mean
+boiling points. Where two neighbouring pseudo-components have nothing between them (a naphtha blended with a residue),
+the curve slopes across a gap that a distillation would show as a step: with cuts at 400, 450, 500 K beside a residue at
+850 K, in about equal volumes, the 500 K cut is drawn up to about 627 K. The composition cannot tell that gap from a wide
+cut, so the slope is accepted but never silent. A reported point between two neighbouring pseudo-components whose Tb
+differ by more than the Q-I4 limit (100 K, the same coordinator's choice), or in an interior cut whose implied span is
+above it, is kept as an estimate and warned (`tbp-gap`): the point, both neighbours and their Tb, that they
+are wide apart, and that if there is a real gap in the boiling range the true curve has a step there. D86, D2887 and D1160 points built from such points carry the same warning (`d86-gap`, ...).
+Contiguous assay cuts also trigger it when they are themselves wide: accepted by the coordinator (2026-12-22), the limit
+unchanged, because inside such a cut the curve is an estimate too.
+Points of the 13-point grid marked: at 5 cuts, synthetic crude 8 (volume, mass, with light ends) and 7 (mole; cuts 110 K
+wide), Arabian Light 7 and Hondo 6 (164 K wide); at 10, 20 and 40 cuts none on any closed curve; kerosene and gas oil
+none at any N; open crudes cut at the table's own boundaries: Brent 5, Kuwait 4, Fereidoon 2, Boscan 0.
+
+**Check.** V071 (13 files, 97 checks, all blocking ones pass). `crates/components/tests/assay_stream.rs`,
+`crates/api/tests/petroleum_properties.rs` (round trip with `assay`, null = default, every refusal and warning).
+Hash 1bf3682f21dd0d24 to c4797c83024e09a3 (404 to 417 cases, 25264 to 25533 numbers), new cases only: without V071
+the build gives main's hash and an identical REPORT.md.
+
 ## D158. `tools/check-local.sh` faster without dropping a check (2026-12-22; built by [Opus]; asked for by the M5 coordinator)
 
 **What changed.**

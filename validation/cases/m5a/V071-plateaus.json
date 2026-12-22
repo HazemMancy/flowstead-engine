@@ -1,0 +1,54 @@
+{
+  "id": "V071",
+  "part": "plateaus",
+  "title": "A single compound and two compounds: flat curves at their boiling points (n-hexane, toluene; Riazi (2005) Table 2.1)",
+  "milestone": 5,
+  "target": "assay.stream_plateaus",
+  "input": {
+    "light": [
+      341.85,
+      86.2,
+      0.6651
+    ],
+    "heavy": [
+      383.75,
+      92.1,
+      0.8741
+    ]
+  },
+  "checks": [
+    {
+      "path": "one_max_dev_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "a pure compound boils at one temperature"
+    },
+    {
+      "path": "two_max_dev_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "two plateaus"
+    },
+    {
+      "path": "two_jump_dev_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "the mean of the two sides at the jump (D157 Q-I3)"
+    }
+  ]
+}

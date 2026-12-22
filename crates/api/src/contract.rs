@@ -703,3 +703,53 @@ pub struct ViscosityCheck {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
+
+/// `petroleumProperties` (Flowstead `Petroleum.cs` `PetroleumPropertiesRequest`; D157): a stream's distillation curves
+/// and bulk petroleum properties from its composition. The stream is taken whole, as given.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PetroleumPropertiesRequest {
+    pub flowsheet: Flowsheet,
+    /// Overall mole fractions, by the flowsheet's compound names.
+    pub composition: BTreeMap<String, f64>,
+    /// What the TBP's percents count: "volume" (default), "mass", "mole". The other curves have their standard basis.
+    #[serde(default)]
+    pub tbp_basis: Option<String>,
+    /// Engine addition: method choices. null: the defaults.
+    #[serde(default)]
+    pub methods: Option<PetroleumMethods>,
+}
+
+/// Methods of `petroleumProperties`; null means the engine default (D16).
+#[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PetroleumMethods {
+    /// TBP to D86: "daubert1994" (default) | "riaziDaubert1986".
+    #[serde(default)]
+    pub d86: Option<String>,
+}
+
+/// One distillation curve: kind "tbp", "d86", "d2887" or "d1160"; pressure Pa; points percent and K.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DistillationCurveResult {
+    pub kind: String,
+    pub basis: String,
+    pub pressure: f64,
+    pub points: Vec<AssayPoint>,
+}
+
+/// The result of `petroleumProperties`; properties under Flowstead's `PetroleumKeys` names, SI. `methods` is an engine
+/// addition.
+#[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PetroleumPropertiesResult {
+    #[serde(default)]
+    pub curves: Vec<DistillationCurveResult>,
+    #[serde(default)]
+    pub properties: BTreeMap<String, f64>,
+    #[serde(default)]
+    pub warnings: Vec<String>,
+    #[serde(default)]
+    pub methods: Vec<String>,
+}
