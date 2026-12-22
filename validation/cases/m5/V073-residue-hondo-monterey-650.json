@@ -1,0 +1,177 @@
+{
+  "id": "V073",
+  "part": "residue-hondo-monterey-650",
+  "title": "Residue of Hondo Monterey boiling above 650 F (Riazi 2005 Table 4.3): the correlation beyond its range, not a value the engine gives where it is refused",
+  "milestone": 5,
+  "target": "transport.heavy_oil_viscosity",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "Hondo Monterey",
+        "curveType": "tbp",
+        "basis": "volume",
+        "points": [
+          {
+            "percent": 0.0,
+            "value": 293.15
+          },
+          {
+            "percent": 15.124537361208363,
+            "value": 448.15
+          },
+          {
+            "percent": 30.119035710713213,
+            "value": 568.15
+          },
+          {
+            "percent": 36.28088426527958,
+            "value": 616.4833333333333
+          },
+          {
+            "percent": 61.308392517755316,
+            "value": 838.15
+          },
+          {
+            "percent": 100.0,
+            "value": 1088.7055555555555
+          }
+        ],
+        "bulkSpecificGravity": 0.9377,
+        "cutTemperatures": [
+          448.15,
+          568.15,
+          616.4833333333333,
+          660.0,
+          678.15,
+          710.0,
+          743.15,
+          770.0,
+          800.0,
+          838.15,
+          870.0,
+          920.0,
+          980.0,
+          1030.0
+        ]
+      }
+    },
+    "package": "pr",
+    "singleLiquid": true,
+    "residueFrom": 616.473333,
+    "points": [
+      {
+        "t": 333.15,
+        "p": 101325.0,
+        "measured": 17244.476035644
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "factor(pedersen2024, T 333.15 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 2.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 159 crude 6",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within a factor of 2 to 3 above 20 mPa s"
+    },
+    {
+      "path": "heavy_only(pedersen2024, T 333.15 K, P 101325 Pa)",
+      "expected": 16534.977770248952,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "factor(lindeloff2004, T 333.15 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 2.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 159 crude 6",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within a factor of 2 to 3 above 20 mPa s"
+    },
+    {
+      "path": "heavy_only(lindeloff2004, T 333.15 K, P 101325 Pa)",
+      "expected": 2998.6380391932103,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "t0(T 333.15 K, P 101325 Pa)",
+      "expected": 28.32051984099044,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "refused(T 333.15 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "mn(T 333.15 K, P 101325 Pa)",
+      "expected": 611.2136949149132,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "pseudo_watson_k(T 333.15 K, P 101325 Pa)",
+      "expected": 11.401654909061506,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default_gives_a_value(T 333.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

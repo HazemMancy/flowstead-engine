@@ -249,3 +249,405 @@ fn range_warnings() {
     let w = pedersen_cs(545.0, 1e5, &[1.0], &heavy).unwrap().warnings;
     assert!(w.iter().any(|s| s.contains("65 K")), "{w:?}");
 }
+
+// ---- Heavy-oil correlation (D162) --------------------------------------------------------------------------------
+
+use fs_transport::liquid_viscosity::{
+    CharacterisedViscosity, HEAVY_OIL_MN_MAX, HEAVY_OIL_T_MAX, HeavyOilForm, LiquidViscosityError, ViscosityPart,
+    heavy_oil, heavy_oil_atmospheric,
+};
+
+const P24: HeavyOilForm = HeavyOilForm::Pedersen2024;
+const L04: HeavyOilForm = HeavyOilForm::Lindeloff2004;
+
+/// The default form (the tests below hold for both unless they name one).
+fn pedersen_characterised(
+    t: f64,
+    p: f64,
+    x: &[f64],
+    c: &[LiquidComponent],
+) -> Result<CharacterisedViscosity, LiquidViscosityError> {
+    fs_transport::liquid_viscosity::pedersen_characterised(HeavyOilForm::default(), t, p, x, c, None)
+}
+
+fn pseudo(tc: f64, pc: f64, m: f64) -> LiquidComponent {
+    LiquidComponent {
+        tc,
+        pc,
+        molar_mass: m * 1e-3,
+        vc: None,
+    }
+}
+
+/// Hand calculations of [PCS24] Eqs. 10.33 to 10.37 ([L04] Eq. 15).
+#[test]
+fn heavy_oil_equations_by_hand() {
+    // M 300, T 310: -0.07995 - 3.303 + (1864.5 - 371.8)/310 = 1.43221129; 10^1.43221129 = 27.0527 cP.
+    let e: f64 = -0.07995 - 3.303 + (1864.5 - 371.8) / 310.0;
+    assert!((e - 1.432_211_290_322_580_6).abs() < 1e-12, "{e}");
+    let v = heavy_oil_atmospheric(300.0, 310.0);
+    assert!((v / 27.052_74 - 1.0).abs() < 1e-5, "{v}");
+    // Mn 300, Mw 540, T 310: Visfac3 = 0.2252 x 1.03333 + 0.9738 = 1.206506667; Visfac4 = 0.528963669;
+    // M = 300 (1.8 / 1.206506667)^0.528963669 = 300 x 1.23567.
+    let m = P24.molar_mass(300.0, 540.0, 310.0);
+    assert!((m - 370.70).abs() < 0.02, "{m}");
+    // Below Mw / Mn = 1.5 the ratio does not matter, and the rule is continuous there.
+    let a = P24.molar_mass(300.0, 330.0, 310.0);
+    assert_eq!(a.to_bits(), P24.molar_mass(300.0, 440.0, 310.0).to_bits());
+    assert!((P24.molar_mass(300.0, 450.0 * (1.0 + 1e-12), 310.0) / a - 1.0).abs() < 1e-11);
+    // 100 atm: 100^0.8226 = 44.1773; exp(0.00384 x 43.1773 / 0.8226) = 1.22328.
+    assert!((P24.pressure_factor(1.0) - 1.0).abs() < 1e-15);
+    let f = P24.pressure_factor(100.0);
+    assert!((f - 1.2233).abs() < 2e-4, "{f}");
+    // [L04] Eqs. 16 to 18: M = Mn to Mw / Mn = 1.5, then Mn (1.8 / 1.5)^0.5 = 328.634; 1 + 0.008 x 99 = 1.792.
+    assert_eq!(L04.molar_mass(300.0, 440.0, 310.0).to_bits(), 300.0_f64.to_bits());
+    assert!((L04.molar_mass(300.0, 540.0, 310.0) - 328.633_535_3).abs() < 1e-6);
+    assert!((L04.pressure_factor(100.0) - 1.792).abs() < 1e-14 && (L04.pressure_factor(1.0) - 1.0).abs() < 1e-15);
+}
+
+/// The scheme by T0: heavy-oil below 65 K, average to 75 K, corresponding states above; continuous at both ends;
+/// finite and positive everywhere; each value labelled.
+#[test]
+fn heavy_oil_scheme_parts_and_continuity() {
+    let c = [pseudo(560.0, 2.9e6, 110.0), pseudo(850.0, 1.4e6, 420.0)];
+    let x = [0.55, 0.45];
+    let p = 5.0e6;
+    let at = |t: f64| pedersen_characterised(t, p, &x, &c).unwrap();
+    // Bracket the temperature at which T0 crosses `target`.
+    let cross = |target: f64| {
+        let (mut a, mut b) = (300.0, 560.0);
+        assert!(at(a).t0 < target && at(b).t0 > target);
+        for _ in 0..60 {
+            let m = 0.5 * (a + b);
+            if at(m).t0 < target { a = m } else { b = m }
+        }
+        (a, b)
+    };
+    let (a, b) = cross(65.0);
+    assert_eq!(at(a - 1e-6).part, ViscosityPart::HeavyOil);
+    assert!(matches!(at(b + 1e-6).part, ViscosityPart::Blend { cs_weight } if cs_weight < 1e-6));
+    assert!((at(b + 1e-6).value / at(a - 1e-6).value - 1.0).abs() < 1e-6);
+    let direct = heavy_oil(HeavyOilForm::default(), a - 1e-6, p, &x, &c).unwrap();
+    assert_eq!(at(a - 1e-6).value.to_bits(), direct.to_bits());
+    let (a, b) = cross(75.0);
+    assert!(matches!(at(a - 1e-6).part, ViscosityPart::Blend { cs_weight } if cs_weight > 1.0 - 1e-6));
+    assert_eq!(at(b + 1e-6).part, ViscosityPart::CorrespondingStates);
+    assert!((at(b + 1e-6).value / at(a - 1e-6).value - 1.0).abs() < 1e-6);
+    let cs = pedersen_cs(b + 1e-6, p, &x, &c).unwrap();
+    assert_eq!(at(b + 1e-6).value.to_bits(), cs.value.to_bits());
+    assert_eq!(at(b + 1e-6).warnings, cs.warnings);
+    let mut t = 280.0;
+    while t < 560.0 {
+        let v = at(t);
+        assert!(v.value.is_finite() && v.value > 0.0);
+        match v.part {
+            ViscosityPart::HeavyOil => assert!(v.warnings[0].contains("heavy-oil correlation of "), "{t}"),
+            ViscosityPart::Blend { .. } => assert!(v.warnings[0].contains("average of corresponding states"), "{t}"),
+            ViscosityPart::CorrespondingStates => assert!(v.warnings.is_empty(), "{t} {:?}", v.warnings),
+        }
+        t += 5.0;
+    }
+}
+
+/// Every range warning and both refusals in plain words (D162 Q3 to Q5).
+#[test]
+fn heavy_oil_warnings_and_refusals() {
+    let has = |w: &[String], s: &str| w.iter().any(|x| x.contains(s));
+    let c = [pseudo(560.0, 2.9e6, 110.0), pseudo(850.0, 1.4e6, 420.0)];
+    let x = [0.3, 0.7];
+    let w = |t: f64, p: f64| pedersen_characterised(t, p, &x, &c).unwrap().warnings;
+    assert!(has(&w(290.0, 1e5), "290.0 K is outside 313.15 to 353.15 K"));
+    assert!(has(&w(320.0, 1e5), "average molar mass 327 is outside 115 to 315"));
+    let lighter = pedersen_characterised(320.0, 1e5, &[0.5, 0.5], &c).unwrap().warnings;
+    assert_eq!(
+        lighter.len(),
+        2,
+        "inside every range: the estimate and its unsafe side: {lighter:?}"
+    );
+    assert!(!has(&w(320.0, 1e5), "320.0 K is outside"));
+    assert!(has(&w(320.0, 50e6), "50.00 MPa is above 34.58 MPa"));
+    assert!(!has(&w(320.0, 30e6), "highest measured pressure"));
+    let thick = [pseudo(950.0, 1.1e6, 530.0)];
+    let v = pedersen_characterised(290.0, 1e5, &[1.0], &thick).unwrap();
+    assert!(v.value > 8.5 && has(&v.warnings, "above 8.5 Pa s"), "{v:?}");
+    // Molar mass above the evidence, cold: refused.
+    let residue = [pseudo(1000.0, 1.0e6, HEAVY_OIL_MN_MAX + 20.0)];
+    let e = pedersen_characterised(350.0, 1e5, &[1.0], &residue).unwrap_err();
+    assert!(matches!(e, LiquidViscosityError::HeavyOilOutOfRange { .. }));
+    assert!(
+        e.text().contains("average molar mass 553 is above 533.3"),
+        "{}",
+        e.text()
+    );
+    // Hot, T0 below 61.37 K: refused; between 61.37 and 75 K: corresponding states, unchanged, with a warning.
+    let hot = HEAVY_OIL_T_MAX + 5.0;
+    let e = pedersen_characterised(hot, 1e5, &[1.0], &residue).unwrap_err();
+    assert!(e.text().contains("above 564.49 K"), "{}", e.text());
+    let mid = [pseudo(930.0, 1.2e6, 480.0)];
+    let v = pedersen_characterised(hot, 1e5, &[1.0], &mid).unwrap();
+    assert!((61.37..75.0).contains(&v.t0), "{}", v.t0);
+    assert_eq!(v.part, ViscosityPart::CorrespondingStates);
+    assert_eq!(
+        v.value.to_bits(),
+        pedersen_cs(hot, 1e5, &[1.0], &mid).unwrap().value.to_bits()
+    );
+    assert!(has(&v.warnings, "corresponding states alone, of unknown accuracy here"));
+    // The step at the limit: both values there, as the scheme itself gives them.
+    let at_limit = pedersen_characterised(HEAVY_OIL_T_MAX, 1e5, &[1.0], &mid)
+        .unwrap()
+        .value;
+    assert!(
+        has(
+            &v.warnings,
+            &format!("the value steps at 564.49 K, from {at_limit:.3e} Pa s")
+        ),
+        "{:?}",
+        v.warnings
+    );
+    // In the average: the factor of 2 and the wrong temperature slope.
+    let mut seen = (false, false);
+    let mut t = 400.0;
+    while t < 560.0 {
+        let v = pedersen_characterised(t, 1e5, &[1.0], &mid).unwrap();
+        let up = pedersen_characterised(t + 0.01, 1e5, &[1.0], &mid).unwrap().value > v.value;
+        if matches!(v.part, ViscosityPart::Blend { .. }) {
+            assert_eq!(up, has(&v.warnings, "rises with temperature"), "{t}");
+            seen.0 |= has(&v.warnings, "more than a factor of 2");
+            seen.1 |= up;
+        }
+        t += 2.0;
+    }
+    assert_eq!(seen, (true, true));
+}
+
+/// Defined compounds keep corresponding states and its refusal: the scope is by mass of pseudo-components (D162 Q2).
+#[test]
+fn heavy_oil_scope_by_pseudo_component_mass() {
+    use fs_transport::{PhaseKind, PhaseState, TransportComponent, TransportConfig, viscosity};
+    let db = fs_components::Database::builtin();
+    let decane = TransportComponent::from_compound(db.find("n-decane").unwrap());
+    let cut = TransportComponent {
+        name: "cut".into(),
+        hypothetical: true,
+        sg: Some(0.734),
+        ..decane.clone()
+    };
+    let comps = [decane, cut];
+    let run = |share: f64, t: f64| {
+        let x = [1.0 - share, share];
+        let st = PhaseState {
+            t,
+            p: 1e5,
+            x: &x,
+            components: &comps,
+            density: 740.0,
+            molar_mass: comps[0].molar_mass,
+        };
+        viscosity(&TransportConfig::default(), PhaseKind::Liquid, &st)
+    };
+    // Same molar mass: the mass fraction is the mole fraction. T0 is about 68 K at 298.15 K.
+    let (none, below, at) = (
+        run(0.0, 298.15).unwrap(),
+        run(0.499, 298.15).unwrap(),
+        run(0.5, 298.15).unwrap(),
+    );
+    assert!((below.value / none.value - 1.0).abs() < 1e-12);
+    assert!((at.value / none.value - 1.0).abs() > 0.1);
+    assert!(at.warnings[0].contains("average of corresponding states"));
+    // Colder than the validated range: refused for the defined compound, computed for the cut.
+    assert!(run(0.0, 260.0).unwrap_err().text().contains("at least 50 % by mass"));
+    assert!(run(1.0, 260.0).unwrap().warnings[0].contains("heavy-oil correlation"));
+}
+
+/// [R93] Eq. 13 with Table V's constants gives the paper's own statistics on its Table I (oil 21 left out, as there):
+/// average deviation 11.39 %, largest -36.2 % (Table V, p. 570). Oil 35's printed molar mass 198 is taken as 268, where the
+/// paper's Figs. 1 and 3 plot it (with 198 the largest deviation would be -74 %). Table VI's "calcd eq 13" column does
+/// not follow from Table V's constants (D162), so it is reported, not asserted.
+#[test]
+fn ronningsen_1993_statistics() {
+    let read = |f: &str| {
+        let root = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../validation/literature/ronningsen-1993/"
+        );
+        std::fs::read_to_string(format!("{root}{f}")).unwrap()
+    };
+    let (mut sum, mut n, mut low) = (0.0, 0, 0.0_f64);
+    for l in read("ronningsen-1993-table-1.csv").lines().skip(1) {
+        let c: Vec<&str> = l.split(',').collect();
+        if c[0] == "21" {
+            continue;
+        }
+        let m = if c[0] == "35" {
+            268.0
+        } else {
+            c[2].parse::<f64>().unwrap()
+        };
+        for (k, v) in c[6..].iter().enumerate().filter(|(_, v)| !v.is_empty()) {
+            let d = heavy_oil_atmospheric(m, 313.15 + 10.0 * k as f64) / v.parse::<f64>().unwrap() - 1.0;
+            sum += d.abs();
+            low = low.min(d);
+            n += 1;
+        }
+    }
+    let average = sum / f64::from(n);
+    assert!((average - 0.1139).abs() < 0.003, "{average}");
+    assert!((low + 0.362).abs() < 0.003, "{low}");
+    for l in read("ronningsen-1993-table-6.csv").lines().skip(1) {
+        let c: Vec<&str> = l.split(',').collect();
+        let v = |i: usize| c[i].parse::<f64>().unwrap();
+        println!(
+            "R93 Table VI oil {} {} C: {:.3} printed {}",
+            c[0],
+            c[3],
+            heavy_oil_atmospheric(v(1), v(3) + 273.15),
+            c[5]
+        );
+    }
+}
+
+/// Each form by name: its own value and citation, and the accuracy of the fluid's class (D162).
+#[test]
+fn heavy_oil_forms_and_classes() {
+    use fs_transport::liquid_viscosity::pedersen_characterised as run;
+    let c = [pseudo(560.0, 2.9e6, 110.0), pseudo(850.0, 1.4e6, 420.0)];
+    // Mn 265, Mw / Mn 1.35; Mn 172, Mw / Mn 1.52; Mn 420; the first with SG 0.95 (API 17.4).
+    for (x, sg, class) in [
+        ([0.5, 0.5], 0.88, "on 52 measured crudes"),
+        ([0.8, 0.2], 0.88, "on 80 measured crudes"),
+        ([0.0, 1.0], 0.92, "beyond the data of its base equation"),
+        (
+            [0.5, 0.5],
+            0.95,
+            "for an oil this heavy (API below 20) it is not reliable",
+        ),
+    ] {
+        let mut values = Vec::new();
+        for (form, cite) in [(P24, "Pedersen et al. 2024"), (L04, "Lindeloff et al. 2004")] {
+            let v = run(form, 320.0, 1e5, &x, &c, Some((sg, 11.8))).unwrap();
+            assert!(
+                v.warnings[0].contains(class) && v.warnings[0].contains(cite),
+                "{:?}",
+                v.warnings
+            );
+            values.push(v.value);
+        }
+        assert!((values[0] / values[1] - 1.0).abs() > 0.05, "{values:?}");
+    }
+}
+
+/// The default method by API of the petroleum part (D162, final ruling): from 20 up the 2004 form; below it, corresponding states
+/// bit for bit down to T0 = 61.37 K, then a refusal in plain words. The named forms are not limited.
+#[test]
+fn heavy_oil_default_by_api_gravity() {
+    use fs_transport::{LiquidViscosity, PhaseKind, PhaseState, TransportComponent, TransportConfig, viscosity};
+    let decane = TransportComponent::from_compound(fs_components::Database::builtin().find("n-decane").unwrap());
+    let cut = |sg: Option<f64>| TransportComponent {
+        name: "cut".into(),
+        hypothetical: true,
+        tb: Some(650.0),
+        sg,
+        tc: 830.0,
+        pc: 1.5e6,
+        molar_mass: 0.300,
+        ..decane.clone()
+    };
+    let run = |method, sg, t: f64| {
+        let comps = [cut(sg)];
+        let st = PhaseState {
+            t,
+            p: 1e5,
+            x: &[1.0],
+            components: &comps,
+            density: 900.0,
+            molar_mass: 0.300,
+        };
+        let cfg = TransportConfig {
+            liquid_viscosity: method,
+            ..Default::default()
+        };
+        viscosity(&cfg, PhaseKind::Liquid, &st)
+    };
+    let (def, l04, p24) = (
+        LiquidViscosity::PedersenCs,
+        LiquidViscosity::PedersenCsLindeloff2004,
+        LiquidViscosity::PedersenCsPedersen2024,
+    );
+    // 141.5 / (131.5 + 20) = 0.9339934.
+    let (light, heavy) = (Some(0.93399), Some(0.93400));
+    let one = [pseudo(830.0, 1.5e6, 300.0)];
+    let (mut refused, mut computed) = (0, 0);
+    for k in 0..60 {
+        let t = 290.0 + 5.0 * f64::from(k);
+        assert_eq!(run(def, light, t).unwrap(), run(l04, light, t).unwrap());
+        for named in [l04, p24] {
+            assert!(run(named, heavy, t).is_ok());
+            assert_eq!(
+                run(named, heavy, t).unwrap().value.to_bits(),
+                run(named, light, t).unwrap().value.to_bits()
+            );
+        }
+        match (run(def, heavy, t), pedersen_cs(t, 1e5, &[1.0], &one)) {
+            (Ok(v), Ok(cs)) => {
+                assert_eq!((v.value.to_bits(), v.warnings), (cs.value.to_bits(), cs.warnings));
+                computed += 1;
+            }
+            (Err(e), Err(_)) => {
+                let e = e.text();
+                for w in [
+                    "no viscosity method here is reliable",
+                    "API 20.0, below 20",
+                    "factor of 8 and too low",
+                    "pedersenCsLindeloff2004",
+                    "pedersenCsPedersen2024",
+                ] {
+                    assert!(e.contains(w), "{w}: {e}");
+                }
+                refused += 1;
+            }
+            (a, b) => panic!("{t}: {a:?} {b:?}"),
+        }
+        // No gravity known: as below API 20.
+        assert_eq!(run(def, None, t).is_ok(), run(def, heavy, t).is_ok());
+    }
+    assert!(refused > 5 && computed > 5, "{refused} {computed}");
+}
+
+/// Every heavy-oil or averaged value says that it can be too low, the unsafe side, and what to do; the Watson K only
+/// words it and changes no value (D162).
+#[test]
+fn heavy_oil_low_side_is_always_said() {
+    use fs_transport::liquid_viscosity::pedersen_characterised as run;
+    let c = [pseudo(560.0, 2.9e6, 110.0), pseudo(850.0, 1.4e6, 420.0)];
+    let x = [0.55, 0.45];
+    let mut parts = [0, 0];
+    for form in [P24, L04] {
+        for k in 0..60 {
+            let t = 285.0 + 5.0 * f64::from(k);
+            let v = [None, Some((0.90, 11.0)), Some((0.90, 12.0))].map(|g| run(form, t, 5.0e6, &x, &c, g).unwrap());
+            assert!(
+                v.iter()
+                    .all(|r| r.value.to_bits() == v[0].value.to_bits() && r.part == v[0].part)
+            );
+            if v[0].part == ViscosityPart::CorrespondingStates {
+                continue;
+            }
+            parts[usize::from(v[0].part != ViscosityPart::HeavyOil)] += 1;
+            for r in &v {
+                assert!(
+                    r.warnings[1].contains("unsafe side for pumps and lines"),
+                    "{t} {:?}",
+                    r.warnings
+                );
+                assert_eq!(r.warnings[1].contains("pedersenCsPedersen2024"), form == L04);
+            }
+            assert!(!v[0].warnings[1].contains("Watson K"));
+            assert!(
+                v[1].warnings[1].contains("petroleum part is 11.00")
+                    && v[1].warnings[1].contains("Take that as likely here")
+            );
+            assert!(!v[2].warnings[1].contains("likely") && v[2].warnings[1].contains("of 154 measured crudes"));
+        }
+    }
+    assert!(parts[0] > 0 && parts[1] > 0, "{parts:?}");
+}

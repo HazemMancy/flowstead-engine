@@ -822,13 +822,15 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
   THERMO-DESIGN 10; V072.
 - **Done (D161, 2026-12-22):** the critical point of an envelope is Heidemann-Khalil's, confirmed by the traced crossing
   within 0.05 K and 0.5 kPa; the Heidemann-Khalil scan no longer returns spurious critical points on trace components.
-- **High priority (D156 Q-H3):** heavy-oil Pedersen corresponding states, the Lindeloff et al. (2004) correlation,
-  J. Can. Pet. Technol. 43, 47-53, as PCS24 sect. 10.1.2 prints it (pp. 284-285, Eqs. 10.33-10.37; below T0 = 65 K,
-  blended to 75 K). Not in `D:lowstead\support\papers` (the coordinator asks the owner). Until it is built,
-  Pedersen CS viscosity is refused below T0 = 61.37 K and conductivity below 42.58 K (the lowest validated), so
-  heavy crudes such as Hondo at ambient conditions get no Pedersen CS liquid viscosity or conductivity. No
-  heavy-oil conductivity counterpart found in PCS24 chapter 10. (Pedersen-Fredenslund 1987 is the methane
-  viscosity Eq. 10.29, already built.)
+- **Heavy-oil liquid viscosity: built (D162).** A characterised petroleum phase (at least 50 % by mass pseudo-components) of API 20
+  or above, with a methane reference temperature below 75 K, takes Lindeloff et al. 2004's correlation by default. On 138 measured crudes of that
+  class the RMS error is a factor of 2.3, 82 % within a factor of 2. **Below API 20 the default still refuses** (T0 below 61.37 K): no form is reliable there;
+  the 2004 and 2024 forms can be chosen by name. Cases V073; Hondo and Boscan stay refused. Open:
+  - An input for a measured viscosity: the engine has none.
+  - Hondo splits into two liquids at 300 K, 1 atm (HYSYS gives one): for D163 and R17a. The lighter one gets a value, the heavier none.
+  - Oil phases labelled vapour at high pressure do not reach the method (D163).
+  - No carbon number above about C113 can be characterised: a factor of 2.6 to 3 on oils with C7+ molar mass above 500.
+  - Conductivity stays refused below 42.58 K: no heavy-oil counterpart in PCS24 chapter 10.
 - M5-3b (D148 stage 2): liquid critical enhancement with the Rust Olchowy-Sengers crossover and the Span-Wagner
   fluids' cp0 (Jaeschke-Schley), together (Q-RT6, Q-RT12). Heavier paraffin references
   (C13+) are needed for pseudo-components (D148 (iii)). n-heptane Vc: replaced by Ambrose-Tsonopoulos 1995's 428 (D149). Polar beta in Chung Eq. 9
@@ -884,7 +886,7 @@ every moved case is a characterised fluid or derived from one (assay cuts, ordin
 H, S, Cp against numerical derivatives, no isotherm crossing, Table 4.2 read back from the engine; (4) the Q-H2 band
 re-measured on the new k_ij, max |dT| metric (band 1.5 x max, K). Then make the Table 5.4 critical-point and
 cricondenbar checks blocking and run Table 5.4 lumped against unlumped. R17a/R17b pending, coordinator (report-only
-commit later). Follow-ups: heavy-oil Pedersen CS (above); the `phaseEnvelope` API (Q-G4); three-phase envelopes (the
+commit later). Follow-ups: the `phaseEnvelope` API (Q-G4); three-phase envelopes (the
 Table 5.4 envelopes meet a three-phase region at 146-173 K); COSTALD has no characteristic volume for hypotheticals
 (EOS liquid density used); serde_json `float_roundtrip` (would move 801 numbers); Hondo splits into two liquids at
 300 K, 1 atm (report-only).

@@ -1,0 +1,164 @@
+{
+  "id": "V073",
+  "part": "residue-pennington-650",
+  "title": "Residue of Pennington boiling above 650 F (Riazi 2005 Table 4.3): the correlation beyond its range, not a value the engine gives where it is refused",
+  "milestone": 5,
+  "target": "transport.heavy_oil_viscosity",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "Pennington",
+        "curveType": "tbp",
+        "basis": "volume",
+        "points": [
+          {
+            "percent": 7.5126903553299496,
+            "value": 366.483333
+          },
+          {
+            "percent": 22.436548223350254,
+            "value": 422.038889
+          },
+          {
+            "percent": 40.71065989847716,
+            "value": 516.483333
+          },
+          {
+            "percent": 72.89340101522842,
+            "value": 616.483333
+          }
+        ],
+        "bulkSpecificGravity": 0.8417608566329566,
+        "cutTemperatures": [
+          366.483333,
+          422.038889,
+          516.483333
+        ],
+        "residueSpecificGravity": 0.9230267449445531,
+        "lightEnds": {
+          "n-butane": 0.01
+        },
+        "lightEndsBasis": "volume",
+        "startAtLightEnds": true
+      }
+    },
+    "package": "pr",
+    "singleLiquid": true,
+    "residueFrom": 616.473333,
+    "points": [
+      {
+        "t": 323.15,
+        "p": 101325.0,
+        "measured": 44.72292566862361
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "factor(pedersen2024, T 323.15 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 2.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 157 crude 2",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within a factor of 2 to 3 above 20 mPa s"
+    },
+    {
+      "path": "viscosity(pedersen2024, T 323.15 K, P 101325 Pa)",
+      "expected": 205.21469029488233,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "factor(lindeloff2004, T 323.15 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 2.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 157 crude 2",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within a factor of 2 to 3 above 20 mPa s"
+    },
+    {
+      "path": "viscosity(lindeloff2004, T 323.15 K, P 101325 Pa)",
+      "expected": 77.09415839429576,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "t0(T 323.15 K, P 101325 Pa)",
+      "expected": 40.221086357407586,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "cs_weight(T 323.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "mn(T 323.15 K, P 101325 Pa)",
+      "expected": 379.1426054603029,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "pseudo_watson_k(T 323.15 K, P 101325 Pa)",
+      "expected": 11.723842674491369,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default_gives_a_value(T 323.15 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

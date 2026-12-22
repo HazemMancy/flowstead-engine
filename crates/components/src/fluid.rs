@@ -357,6 +357,24 @@ fn split_methods(spec: &SplitSpec) -> String {
     )
 }
 
+/// Molar mass of a C7+ plus fraction, g/mol, above which ending the split at C80 instead of C200 lowers the
+/// heavy-oil viscosity of the live oil by more than a factor of 2 at 300 K (D162: 413 to 425 with the light ends of
+/// the eight oils of Lindeloff et al. 2004 in the 2024 form, 431 to 457 in the 2004 form). Not defined for a plus fraction that starts later.
+const C80_TRUNCATION_M_PLUS: f64 = 413.0;
+
+fn truncation_warning(spec: &SplitSpec) -> Option<String> {
+    (spec.plus.carbon_number == 7
+        && spec.c_max <= crate::plus_fraction::C_MAX_DEFAULT
+        && spec.plus.molar_mass > C80_TRUNCATION_M_PLUS)
+        .then(|| {
+            format!(
+                "C7+ molar mass {} is above {C80_TRUNCATION_M_PLUS}: ending the split at C{} leaves out heavy ends, \
+                 and the heavy-oil viscosity can come out low by more than a factor of 2 (D162)",
+                spec.plus.molar_mass, spec.c_max
+            )
+        })
+}
+
 /// Characterise one fluid; lump the C7+ into `groups` pseudo-components when given (Eqs. 5.29-5.31).
 pub fn characterise_fluid(
     spec: &FluidSpec,
@@ -364,7 +382,7 @@ pub fn characterise_fluid(
     groups: Option<usize>,
 ) -> Result<CharacterisedFluid, FluidError> {
     let s = to_scns(spec, eos)?;
-    let mut warnings = Vec::new();
+    let mut warnings: Vec<String> = truncation_warning(&spec.split).into_iter().collect();
     let lumps = maybe_lump(&s.scns, groups, &mut warnings)?;
     let pseudos = lumps.into_iter().map(|p| (p, p.name(), None)).collect();
     let mut methods = vec![split_methods(&spec.split)];
@@ -426,7 +444,10 @@ pub fn mix_fluids(
     for m in &mut mixed {
         positive("mixed amount", m.amount)?;
     }
-    let mut warnings = Vec::new();
+    let mut warnings: Vec<String> = fluids
+        .iter()
+        .filter_map(|(_, s)| truncation_warning(&s.split))
+        .collect();
     let lumps = maybe_lump(&mixed, groups, &mut warnings)?;
     let pseudos = lumps.into_iter().map(|p| (p, p.name(), None)).collect();
     let mut methods: Vec<String> = fluids.iter().map(|(_, s)| split_methods(&s.split)).collect();
@@ -455,7 +476,10 @@ pub fn weave_fluids(
     let scned: Vec<Scned> = fluids.iter().map(|(_, s)| to_scns(s, eos)).collect::<Result<_, _>>()?;
     let parts: Vec<(f64, &Scned)> = fluids.iter().zip(&scned).map(|((f, _), s)| (f / total, s)).collect();
     let defined = merge_defined(&parts);
-    let mut warnings = Vec::new();
+    let mut warnings: Vec<String> = fluids
+        .iter()
+        .filter_map(|(_, s)| truncation_warning(&s.split))
+        .collect();
     let mut pseudos = Vec::new();
     for (k, ((f, s), (_, spec))) in parts.iter().zip(fluids).enumerate() {
         for mut p in maybe_lump(&s.scns, groups, &mut warnings)? {
@@ -478,4 +502,43 @@ pub fn weave_fluids(
         methods,
         warnings,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::plus_fraction::{C_MAX_DEFAULT, PlusSpec, ScnMolarMass};
+
+    fn oil(n: u32, m: f64, c_max: u32) -> SplitSpec {
+        SplitSpec {
+            scns: vec![],
+            plus: PlusSpec {
+                carbon_number: n,
+                amount: 1.0,
+                molar_mass: m,
+                rho15: 1000.0,
+            },
+            c_max,
+            molar_mass: ScnMolarMass::default(),
+            generalized_density: None,
+        }
+    }
+
+    /// D162: a heavy C7+ split to C80 warns; a lighter one, a longer split and a later plus fraction do not.
+    #[test]
+    fn truncation_is_warned_for_heavy_c7_plus() {
+        let w = truncation_warning(&oil(7, 530.2, C_MAX_DEFAULT)).unwrap_or_default();
+        assert!(w.contains("C7+ molar mass 530.2 is above 413"), "{w}");
+        assert!(truncation_warning(&oil(7, 382.0, C_MAX_DEFAULT)).is_none());
+        assert!(truncation_warning(&oil(7, 530.2, 200)).is_none());
+        assert!(truncation_warning(&oil(20, 530.2, C_MAX_DEFAULT)).is_none());
+        // The warning reaches the characterised fluid.
+        let spec = FluidSpec {
+            name: "oil".into(),
+            defined: vec![],
+            split: oil(7, 530.2, C_MAX_DEFAULT),
+        };
+        let f = characterise_fluid(&spec, PedersenSet::Srk, Some(3)).map(|f| f.warnings);
+        assert!(f.is_ok_and(|w| w.iter().any(|t| t.contains("above 413"))));
+    }
 }

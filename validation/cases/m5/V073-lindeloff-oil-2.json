@@ -1,0 +1,629 @@
+{
+  "id": "V073",
+  "part": "lindeloff-oil-2",
+  "title": "Lindeloff et al. 2004 oil 2 (Table 1), measured viscosities of Table 2; the model's development data, not out-of-sample; oil phase taken as the heavier phase of the flash (D163)",
+  "milestone": 5,
+  "target": "transport.heavy_oil_viscosity",
+  "input": {
+    "fluid": {
+      "characterizeFluid": {
+        "propertyPackage": "srk",
+        "fluids": [
+          {
+            "name": "oil 2",
+            "defined": [
+              {
+                "compound": "nitrogen",
+                "amount": 0.31
+              },
+              {
+                "compound": "carbon dioxide",
+                "amount": 0.08
+              },
+              {
+                "compound": "methane",
+                "amount": 19.43
+              },
+              {
+                "compound": "ethane",
+                "amount": 1.47
+              },
+              {
+                "compound": "propane",
+                "amount": 0.35
+              },
+              {
+                "compound": "isobutane",
+                "amount": 0.61
+              },
+              {
+                "compound": "n-butane",
+                "amount": 0.29
+              },
+              {
+                "compound": "isopentane",
+                "amount": 0.45
+              },
+              {
+                "compound": "n-pentane",
+                "amount": 0.26
+              },
+              {
+                "compound": "n-hexane",
+                "amount": 0.9
+              }
+            ],
+            "carbonNumbers": [],
+            "plus": {
+              "carbonNumber": 7,
+              "amount": 75.86,
+              "molecularWeight": 337.5,
+              "density15c": 945.0
+            }
+          }
+        ]
+      }
+    },
+    "package": "srk",
+    "singleLiquid": false,
+    "points": [
+      {
+        "t": 350.15,
+        "p": 20000000.0,
+        "measured": 11.1
+      },
+      {
+        "t": 350.15,
+        "p": 17000000.0,
+        "measured": 10.4
+      },
+      {
+        "t": 350.15,
+        "p": 14000000.0,
+        "measured": 9.8
+      },
+      {
+        "t": 350.15,
+        "p": 11000000.0,
+        "measured": 9.3
+      },
+      {
+        "t": 350.15,
+        "p": 7000000.0,
+        "measured": 8.9
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "ratio(pedersen2024, T 350.15 K, P 20000000 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "L04 Table 2 p. 50 (development data)",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(pedersen2024, T 350.15 K, P 20000000 Pa)",
+      "expected": 14.697924713748058,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "ratio(lindeloff2004, T 350.15 K, P 20000000 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "L04 Table 2 p. 50 (development data)",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(lindeloff2004, T 350.15 K, P 20000000 Pa)",
+      "expected": 16.181449054625247,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "t0(T 350.15 K, P 20000000 Pa)",
+      "expected": 52.34243814731302,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "cs_weight(T 350.15 K, P 20000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "mn(T 350.15 K, P 20000000 Pa)",
+      "expected": 261.64789931006896,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "pseudo_watson_k(T 350.15 K, P 20000000 Pa)",
+      "expected": 11.4103615193236,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default_gives_a_value(T 350.15 K, P 20000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "ratio(pedersen2024, T 350.15 K, P 17000000 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "L04 Table 2 p. 50 (development data)",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(pedersen2024, T 350.15 K, P 17000000 Pa)",
+      "expected": 14.049077949291224,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "ratio(lindeloff2004, T 350.15 K, P 17000000 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "L04 Table 2 p. 50 (development data)",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(lindeloff2004, T 350.15 K, P 17000000 Pa)",
+      "expected": 14.690726172085915,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "t0(T 350.15 K, P 17000000 Pa)",
+      "expected": 52.53851477992909,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "cs_weight(T 350.15 K, P 17000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "mn(T 350.15 K, P 17000000 Pa)",
+      "expected": 261.64789931006896,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "pseudo_watson_k(T 350.15 K, P 17000000 Pa)",
+      "expected": 11.4103615193236,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default_gives_a_value(T 350.15 K, P 17000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "ratio(pedersen2024, T 350.15 K, P 14000000 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "L04 Table 2 p. 50 (development data)",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(pedersen2024, T 350.15 K, P 14000000 Pa)",
+      "expected": 13.40949542189395,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "ratio(lindeloff2004, T 350.15 K, P 14000000 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "L04 Table 2 p. 50 (development data)",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(lindeloff2004, T 350.15 K, P 14000000 Pa)",
+      "expected": 13.200003289546574,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "t0(T 350.15 K, P 14000000 Pa)",
+      "expected": 52.750053795023916,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "cs_weight(T 350.15 K, P 14000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "mn(T 350.15 K, P 14000000 Pa)",
+      "expected": 261.64789931006896,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "pseudo_watson_k(T 350.15 K, P 14000000 Pa)",
+      "expected": 11.4103615193236,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default_gives_a_value(T 350.15 K, P 14000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "ratio(pedersen2024, T 350.15 K, P 11000000 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "L04 Table 2 p. 50 (development data)",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(pedersen2024, T 350.15 K, P 11000000 Pa)",
+      "expected": 12.775744442780493,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "ratio(lindeloff2004, T 350.15 K, P 11000000 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "L04 Table 2 p. 50 (development data)",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(lindeloff2004, T 350.15 K, P 11000000 Pa)",
+      "expected": 11.709280407007236,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "t0(T 350.15 K, P 11000000 Pa)",
+      "expected": 52.97791114979324,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "cs_weight(T 350.15 K, P 11000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "mn(T 350.15 K, P 11000000 Pa)",
+      "expected": 261.64789931006896,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "pseudo_watson_k(T 350.15 K, P 11000000 Pa)",
+      "expected": 11.4103615193236,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default_gives_a_value(T 350.15 K, P 11000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "ratio(pedersen2024, T 350.15 K, P 7000000 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "L04 Table 2 p. 50 (development data)",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(pedersen2024, T 350.15 K, P 7000000 Pa)",
+      "expected": 13.58850596764434,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "ratio(lindeloff2004, T 350.15 K, P 7000000 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "L04 Table 2 p. 50 (development data)",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(lindeloff2004, T 350.15 K, P 7000000 Pa)",
+      "expected": 10.885961268754643,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "t0(T 350.15 K, P 7000000 Pa)",
+      "expected": 51.72843564822605,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "cs_weight(T 350.15 K, P 7000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "mn(T 350.15 K, P 7000000 Pa)",
+      "expected": 274.21144510187537,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "pseudo_watson_k(T 350.15 K, P 7000000 Pa)",
+      "expected": 11.410428920647798,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default_gives_a_value(T 350.15 K, P 7000000 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

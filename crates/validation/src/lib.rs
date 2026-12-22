@@ -16,6 +16,7 @@ pub mod conductivity;
 pub mod determinism;
 pub mod fluids_in_use;
 pub mod gas_viscosity;
+pub mod heavy_oil;
 pub mod hydrate;
 pub mod identities;
 pub mod parallel;

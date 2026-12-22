@@ -13,6 +13,9 @@
 //!   (book pp. 277-286), which reprints Pedersen and Fredenslund 1987 [PF87] and McCarty's methane BWR.
 //! - [PF87] Pedersen, Fredenslund, Chem. Eng. Sci. 42 (1987) 182-186: checked against the reprint (D144); its Eq. 8
 //!   k3/T^(2/3) and theta = (rho - rho_c)/rho are misprints, not followed.
+//! - [L04] Lindeloff, Pedersen, Ronningsen, Milter, J. Can. Pet. Technol. 43(9) (2004) 47-53: the heavy-oil
+//!   correlation, built in its later form, [PCS24] Eqs. 10.33 to 10.37 (D162).
+//! - [R93] Ronningsen, Energy Fuels 7 (1993) 565-573: its base equation, Eq. 13 and Table V (p. 570).
 //!
 //! Inputs are SI: T in K, P in Pa, critical pressure in Pa, molar mass in kg/mol, critical volume in m3/mol,
 //! molar density in mol/m3. Results are in Pa s. The sources' own units (K, atm, g/mol, cP, g/cm3, mol/L) are used
@@ -52,9 +55,13 @@ pub enum LiquidViscosityError {
     MissingVc { index: usize },
     /// The methane equation of state has no root at the reference state.
     NoReferenceDensity { t0: f64, p0_atm: f64 },
-    /// The methane reference temperature is below [`PEDERSEN_T0_VALIDATED_MIN`], in the heavy-oil range of [PCS24]
-    /// sect. 10.1.2, whose correlation is not built (D156 Q-H3).
+    /// The methane reference temperature is below [`PEDERSEN_T0_VALIDATED_MIN`] and the phase is not a characterised
+    /// petroleum fluid, to which the heavy-oil correlation is limited (D156 Q-H3, D162 Q2).
     ReferenceBelowRange { t0: f64 },
+    /// As above, for a characterised petroleum fluid the heavy-oil correlation cannot take either (D162 Q5).
+    HeavyOilOutOfRange { t0: f64, why: String },
+    /// As above, for the default method on a petroleum part below [`HEAVY_OIL_DEFAULT_API_MIN`] (D162, final ruling).
+    TooHeavyForDefault { t0: f64, api: f64 },
 }
 
 impl LiquidViscosityError {
@@ -70,8 +77,21 @@ impl LiquidViscosityError {
             ),
             Self::ReferenceBelowRange { t0 } => format!(
                 "liquid viscosity (Pedersen corresponding states): methane reference temperature {t0:.1} K is below \
-                 {PEDERSEN_T0_VALIDATED_MIN} K, the lowest validated (V058); the heavy-oil correlation of Pedersen \
-                 et al. 2024 sect. 10.1.2 that applies there is not built (D156)"
+                 {PEDERSEN_T0_VALIDATED_MIN} K, the lowest validated (V058); the heavy-oil correlation used there \
+                 is for phases with at least {:.0} % by mass of petroleum pseudo-components (D162)",
+                HEAVY_OIL_MIN_MASS_FRACTION * 100.0
+            ),
+            Self::HeavyOilOutOfRange { t0, why } => format!(
+                "liquid viscosity (Pedersen corresponding states): methane reference temperature {t0:.1} K is below \
+                 {PEDERSEN_T0_VALIDATED_MIN} K, the lowest validated (V058), and the heavy-oil correlation does not \
+                 apply: {why} (D162)"
+            ),
+            Self::TooHeavyForDefault { t0, api } => format!(
+                "liquid viscosity (Pedersen): no viscosity method here is reliable for an oil this heavy: its petroleum part has API \
+                 {api:.1}, below {HEAVY_OIL_DEFAULT_API_MIN}, and the methane reference temperature is {t0:.1} K, below \
+                 {PEDERSEN_T0_VALIDATED_MIN} K. On 16 measured crudes this heavy, the 2004 heavy-oil correlation was typically \
+                 off by a factor of 8 and too low, the 2024 one by a factor of 6 and mostly too low. To get a value anyway, choose one by name: \
+                 pedersenCsLindeloff2004 or pedersenCsPedersen2024 (D162)"
             ),
         }
     }
@@ -464,8 +484,7 @@ pub mod methane {
 // ---------------------------------------------------------------------------------------------------------------
 
 /// Reference temperature below which [PCS24] sect. 10.1.2 (p. 285, step 6) replaces the corresponding-states model
-/// by its heavy-oil correlation (Eqs. 10.33, 10.36; a weighted average of the two between 65 and 75 K). Not built:
-/// below it a warning (D144 Q3).
+/// by its heavy-oil correlation ([`pedersen_characterised`], D162). For other phases a warning (D144 Q3).
 pub const PEDERSEN_T0_MIN: f64 = 65.0;
 /// The lowest reference temperature the engine validates against measured data: V058 (b), n-decane at 280 K and
 /// 50 MPa, T0 = 61.3717 K. Below it refused (D156 Q-H3, the coordinator's ruling): an evidence bound, not a source
@@ -507,14 +526,81 @@ pub fn pedersen_alpha(rho_r: f64, m_g_mol: f64) -> f64 {
 /// Pedersen corresponding-states viscosity, Pa s, of a phase at `t` K and `p` Pa ([PCS24] sect. 10.1.1, calculation
 /// scheme p. 282, with the [PF87] methane viscosity Eq. 10.29). [PF87] as [PCS24] reprints it, checked against
 /// [PF87] (D144). No phase density enters: the density is methane's at the corresponding state (D144 Q4).
-/// The heavy-oil extension of [PCS24] sect. 10.1.2 is not built: below T0 = 65 K a warning (D144 Q3), below the
-/// lowest validated T0 (61.37 K, V058) refused (D156 Q-H3).
+/// Without the heavy-oil correlation: below T0 = 65 K a warning (D144 Q3), below the lowest validated T0 (61.37 K,
+/// V058) refused (D156 Q-H3). A characterised petroleum fluid takes [`pedersen_characterised`].
 pub fn pedersen_cs(
     t: f64,
     p: f64,
     x: &[f64],
     comps: &[LiquidComponent],
 ) -> Result<ViscosityValue, LiquidViscosityError> {
+    let r = cs_reference(t, p, x, comps)?;
+    if r.t0 < PEDERSEN_T0_VALIDATED_MIN {
+        return Err(LiquidViscosityError::ReferenceBelowRange { t0: r.t0 });
+    }
+    let value = r.viscosity()?;
+    let mut warnings = Vec::new();
+    if r.t0 < PEDERSEN_T0_MIN {
+        warnings.push(format!(
+            "liquid viscosity (Pedersen corresponding states): methane reference temperature {:.1} K below {PEDERSEN_T0_MIN} K, where Pedersen et al. 2024 p. 285 switches to its heavy-oil correlation, used here for petroleum pseudo-components only (D162); validated here by V058 (b) only (D156)",
+            r.t0
+        ));
+    }
+    warnings.extend(r.range_warning());
+    Ok(ViscosityValue { value, warnings })
+}
+
+/// Corresponding states alone with no bound on T0, for comparisons only (V073, D162): never a reported value.
+pub fn pedersen_cs_unbounded(
+    t: f64,
+    p: f64,
+    x: &[f64],
+    comps: &[LiquidComponent],
+) -> Result<f64, LiquidViscosityError> {
+    cs_reference(t, p, x, comps)?.viscosity()
+}
+
+/// The methane reference state of a phase and the factor of [PCS24] Eq. 10.12 (steps 1 to 5 of its scheme, p. 282).
+#[derive(Debug, Clone, Copy)]
+struct CsReference {
+    t0: f64,
+    /// atm.
+    p0: f64,
+    tc_mix: f64,
+    pc_mix: f64,
+    m_mix: f64,
+    a_mix: f64,
+    a_o: f64,
+}
+
+impl CsReference {
+    /// Step 6: Eq. 10.12, Pa s.
+    fn viscosity(&self) -> Result<f64, LiquidViscosityError> {
+        let rho0 = methane::density(self.t0, self.p0)?;
+        let rho0_g = rho0 * methane::M * 1e-3;
+        let eta_o = methane::viscosity_pf87(rho0_g, self.t0);
+        let eta = math::pow(self.tc_mix / methane::TC, -1.0 / 6.0)
+            * math::pow(self.pc_mix / methane::PC_ATM, 2.0 / 3.0)
+            * (self.m_mix / methane::M).sqrt()
+            * (self.a_mix / self.a_o)
+            * eta_o;
+        // ug/(cm s) = 1e-7 Pa s.
+        Ok(eta * 1e-7)
+    }
+
+    fn range_warning(&self) -> Option<String> {
+        (self.t0 > PEDERSEN_T0_MAX || self.p0 * ATM > PEDERSEN_P0_MAX_PA).then(|| {
+            format!(
+                "liquid viscosity (Pedersen corresponding states): methane reference state {:.1} K, \
+                 {:.2} MPa outside the range of Hanley, McCarty and Haynes 1975 (95 to 423 K, to 54 MPa)",
+                self.t0,
+                self.p0 * ATM * 1e-6
+            )
+        })
+    }
+}
+
+fn cs_reference(t: f64, p: f64, x: &[f64], comps: &[LiquidComponent]) -> Result<CsReference, LiquidViscosityError> {
     check(x, comps)?;
     if !(t > 0.0 && p > 0.0 && t.is_finite() && p.is_finite()) {
         return Err(LiquidViscosityError::BadInput("temperature or pressure not positive"));
@@ -535,36 +621,407 @@ pub fn pedersen_cs(
     // Step 5: reference state, Eq. 10.13.
     let t0 = t * methane::TC * a_o / (tc_mix * a_mix);
     let p0 = p_atm * methane::PC_ATM * a_o / (pc_mix * a_mix);
-    if t0 < PEDERSEN_T0_VALIDATED_MIN {
-        return Err(LiquidViscosityError::ReferenceBelowRange { t0 });
+    Ok(CsReference {
+        t0,
+        p0,
+        tc_mix,
+        pc_mix,
+        m_mix,
+        a_mix,
+        a_o,
+    })
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Heavy-oil correlation ([PCS24] sect. 10.1.2, pp. 284-285; [L04]), D162.
+// ---------------------------------------------------------------------------------------------------------------
+
+/// Reference temperature above which [PCS24] p. 285 step 6 uses corresponding states alone. Between
+/// [`PEDERSEN_T0_MIN`] and it, the average weighted linearly in T0 (the source prints no weight; D162 Q3).
+pub const PEDERSEN_T0_BLEND_MAX: f64 = 75.0;
+/// Least mass fraction of petroleum pseudo-components for the heavy-oil correlation: the coordinator's scope limit
+/// (D162 Q2), not from a source.
+pub const HEAVY_OIL_MIN_MASS_FRACTION: f64 = 0.5;
+/// [PCS24] p. 284 changes a sign of Eq. 10.33 above this temperature, a jump of 10^(0.022 M): not used above it.
+pub const HEAVY_OIL_T_MAX: f64 = 564.49;
+/// Largest number-average molar mass, g/mol, of the liquid phases of [L04] Table 2 as the engine characterises them
+/// (oil 6, 6.89 bar): an evidence bound (D162 Q5).
+pub const HEAVY_OIL_MN_MAX: f64 = 533.3;
+/// The base equation's own data: 40 to 80 C, molar mass 117 to 311 ([R93] Tables I and V, pp. 567, 570), the molar mass
+/// rounded outwards to 115 and 315 (the coordinator's ruling).
+pub const HEAVY_OIL_T_WARN_MIN: f64 = 313.15;
+pub const HEAVY_OIL_T_WARN_MAX: f64 = 353.15;
+pub const HEAVY_OIL_MN_WARN_MIN: f64 = 115.0;
+pub const HEAVY_OIL_MN_WARN_MAX: f64 = 315.0;
+/// Highest measured pressure of [L04] Table 2, 345.8 bar.
+pub const HEAVY_OIL_P_WARN_MAX: f64 = 34.58e6;
+/// Highest measured viscosity of [L04] Table 2, Pa s.
+pub const HEAVY_OIL_MU_WARN_MAX: f64 = 8.5;
+
+/// Stabilised crude viscosity at 1 atm, cP ([R93] Eq. 13, Table V, p. 570; [L04] Eq. 15; [PCS24] Eq. 10.33, whose
+/// 0.1101 is a misprint for 0.01101). `m` g/mol, `t` K.
+pub fn heavy_oil_atmospheric(m: f64, t: f64) -> f64 {
+    math::pow(10.0, -0.07995 - 0.01101 * m - 371.8 / t + 6.215 * m / t)
+}
+
+/// The two published forms of the correlation. Same base equation; they differ in the average molar mass and in the
+/// pressure term. Chosen by name, never switched by value (D162 Q1). `#[default]` marks the form that
+/// `LiquidViscosity::PedersenCs` uses.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum HeavyOilForm {
+    /// [PCS24] Eqs. 10.34 to 10.37.
+    Pedersen2024,
+    /// [L04] Eqs. 16 to 18.
+    #[default]
+    Lindeloff2004,
+}
+
+impl HeavyOilForm {
+    fn citation(self) -> &'static str {
+        match self {
+            Self::Pedersen2024 => "Pedersen et al. 2024 (Eqs. 10.33 to 10.37)",
+            Self::Lindeloff2004 => "Lindeloff et al. 2004 (Eqs. 15 to 18)",
+        }
     }
-    let rho0 = methane::density(t0, p0)?;
-    let rho0_g = rho0 * methane::M * 1e-3;
-    let eta_o = methane::viscosity_pf87(rho0_g, t0);
-    // Step 6: Eq. 10.12.
-    let eta = math::pow(tc_mix / methane::TC, -1.0 / 6.0)
-        * math::pow(pc_mix / methane::PC_ATM, 2.0 / 3.0)
-        * (m_mix / methane::M).sqrt()
-        * (a_mix / a_o)
-        * eta_o;
-    let mut warnings = Vec::new();
-    if t0 < PEDERSEN_T0_MIN {
+
+    /// The average molar mass M of the base equation, g/mol. Continuous at Mw / Mn = 1.5.
+    /// [PCS24] Eqs. 10.34 to 10.36, tuning parameters 1; [L04] Eqs. 16, 17.
+    pub fn molar_mass(self, mn: f64, mw: f64, t: f64) -> f64 {
+        let ratio = (mw / mn).max(1.5);
+        match self {
+            Self::Pedersen2024 => {
+                let visfac3 = 0.2252 * (t / mn) + 0.9738;
+                let visfac4 = 0.5354 * visfac3 - 0.1170;
+                mn * math::pow(ratio / visfac3, visfac4)
+            }
+            Self::Lindeloff2004 => mn * (ratio / 1.5).sqrt(),
+        }
+    }
+
+    /// Pressure factor, 1 at 1 atm: [PCS24] Eq. 10.37; [L04] Eq. 18 as eta0 (1 + 0.008 (P - 1)), the form the paper's own
+    /// curves follow (D162), not the exponential.
+    pub fn pressure_factor(self, p_atm: f64) -> f64 {
+        match self {
+            Self::Pedersen2024 => math::exp(0.00384 * (math::pow(p_atm, 0.8226) - 1.0) / 0.8226),
+            Self::Lindeloff2004 => 1.0 + 0.008 * (p_atm - 1.0),
+        }
+    }
+
+    /// The measured accuracy for the fluid's class: the 154 crudes of the ADIOS database scored at 30 C and above (D162).
+    fn accuracy(self, class: FluidClass) -> &'static str {
+        match (self, class) {
+            (Self::Lindeloff2004, FluidClass::Ordinary) => {
+                "on 52 measured crudes of its class it was within a factor of 2 for 79 % and of 5 for 90 %, 30 % low on average"
+            }
+            (Self::Lindeloff2004, FluidClass::Broad) => {
+                "on 80 measured crudes of its class it was within a factor of 2 for 88 % and of 5 for all"
+            }
+            (Self::Lindeloff2004, FluidClass::Extrapolated) => {
+                "beyond the data of its base equation; on 6 measured crudes of its class it was within a factor of 2 for 33 % and of 5 for \
+                 83 %, 3 times too high on average"
+            }
+            (Self::Lindeloff2004, FluidClass::Heavy) => {
+                "for an oil this heavy (API below 20) it is not reliable: on 16 measured crudes of its class it was within a factor of 2 for \
+                 19 % and of 5 for 31 %, 8 times too low on average"
+            }
+            (Self::Pedersen2024, FluidClass::Ordinary) => {
+                "on 52 measured crudes of its class it was within a factor of 2 for 71 % and of 5 for 92 %"
+            }
+            (Self::Pedersen2024, FluidClass::Broad) => {
+                "on 80 measured crudes of its class it was within a factor of 2 for 75 % and of 5 for all, 50 % high on average"
+            }
+            (Self::Pedersen2024, FluidClass::Extrapolated) => {
+                "beyond the data of its base equation; on 6 measured crudes of its class it was within a factor of 2 for none and of 5 for \
+                 33 %, 8 times too high on average"
+            }
+            (Self::Pedersen2024, FluidClass::Heavy) => {
+                "for an oil this heavy (API below 20) it is not reliable: on 16 measured crudes of its class it was within a factor of 2 for \
+                 31 % and of 5 for 50 %, 3 times too low on average"
+            }
+        }
+    }
+
+    /// The unsafe side: how often the form read low by more than a factor of 2 on the same crudes, by Watson K (D162).
+    fn low_side(self, watson_k: Option<f64>) -> String {
+        // (low, crudes) below and above the limit.
+        let (below, above) = match self {
+            Self::Lindeloff2004 => ((19, 30), (9, 124)),
+            Self::Pedersen2024 => ((14, 30), (3, 124)),
+        };
+        let start = "it can also be far too low, the unsafe side for pumps and lines, above all for asphaltic or biodegraded oils";
+        let compare = match self {
+            Self::Lindeloff2004 => "; compare with pedersenCsPedersen2024",
+            Self::Pedersen2024 => "",
+        };
+        match watson_k {
+            Some(k) if k < HEAVY_OIL_LOW_WATSON_K => format!(
+                "{start}. Take that as likely here: the Watson K of its petroleum part is {k:.2}, and of the measured crudes below \
+                 {HEAVY_OIL_LOW_WATSON_K} it was low by more than a factor of 2 on {} of {}, against {} of {} above (a sign found on those same \
+                 data){compare}",
+                below.0, below.1, above.0, above.1
+            ),
+            _ => format!(
+                "{start}: by more than a factor of 2 on {} of 154 measured crudes{compare}",
+                below.0 + above.0
+            ),
+        }
+    }
+}
+
+/// Watson K of the petroleum part below which the 2004 form read low by more than a factor of 2 on 19 of 30 measured crudes, against 9 of
+/// 124 above. Read off those data, so it only words the warning, never a value, a form or a refusal (D162).
+pub const HEAVY_OIL_LOW_WATSON_K: f64 = 11.2;
+/// The default method takes the heavy-oil correlation for a petroleum part of this API gravity or lighter; below it, it
+/// is corresponding states down to its validated T0 and a refusal, as before (D162, final ruling: a class limit fixed
+/// before the crudes were scored, an evidence bound).
+pub const HEAVY_OIL_DEFAULT_API_MIN: f64 = 20.0;
+
+/// API gravity of an SG 60 F / 60 F.
+fn api_gravity(sg: f64) -> f64 {
+    141.5 / sg - 131.5
+}
+
+/// The classes of fluid the accuracy was measured on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum FluidClass {
+    /// Inside the base equation's molar masses, Mw / Mn at most 1.5: a stabilised crude like those it was fitted to.
+    Ordinary,
+    /// Inside them, Mw / Mn above 1.5: a live oil, or a crude with a heavy residue.
+    Broad,
+    /// Outside the base equation's molar masses.
+    Extrapolated,
+    /// Petroleum part below API 20.
+    Heavy,
+}
+
+impl FluidClass {
+    fn of(mn: f64, mw: f64, sg: Option<f64>) -> Self {
+        if sg.is_some_and(|sg| api_gravity(sg) < HEAVY_OIL_DEFAULT_API_MIN) {
+            Self::Heavy
+        } else if !(HEAVY_OIL_MN_WARN_MIN..=HEAVY_OIL_MN_WARN_MAX).contains(&mn) {
+            Self::Extrapolated
+        } else if mw / mn > 1.5 {
+            Self::Broad
+        } else {
+            Self::Ordinary
+        }
+    }
+}
+
+/// Number and weight average molar masses, g/mol ([PCS24] Eqs. 10.24, 10.25).
+fn average_molar_masses(x: &[f64], comps: &[LiquidComponent]) -> (f64, f64) {
+    let m = |c: &LiquidComponent| c.molar_mass * 1e3;
+    let mn: f64 = x.iter().zip(comps).map(|(a, c)| a * m(c)).sum();
+    let mw = x.iter().zip(comps).map(|(a, c)| a * m(c) * m(c)).sum::<f64>() / mn;
+    (mn, mw)
+}
+
+/// Heavy-oil viscosity, Pa s, by `form`, with no range check.
+pub fn heavy_oil(
+    form: HeavyOilForm,
+    t: f64,
+    p: f64,
+    x: &[f64],
+    comps: &[LiquidComponent],
+) -> Result<f64, LiquidViscosityError> {
+    check(x, comps)?;
+    if !(t > 0.0 && p > 0.0 && t.is_finite() && p.is_finite()) {
+        return Err(LiquidViscosityError::BadInput("temperature or pressure not positive"));
+    }
+    let (mn, mw) = average_molar_masses(x, comps);
+    Ok(heavy_oil_atmospheric(form.molar_mass(mn, mw, t), t) * form.pressure_factor(p / ATM) * 1e-3)
+}
+
+/// Which part of the scheme gave a value.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum ViscosityPart {
+    CorrespondingStates,
+    /// The weight of corresponding states, 0 to 1.
+    Blend {
+        cs_weight: f64,
+    },
+    HeavyOil,
+}
+
+/// A viscosity of [`pedersen_characterised`], with the part that gave it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CharacterisedViscosity {
+    /// Pa s.
+    pub value: f64,
+    pub part: ViscosityPart,
+    /// Methane reference temperature, K.
+    pub t0: f64,
+    pub warnings: Vec<String>,
+}
+
+/// The value, the part, and (corresponding states, heavy-oil) where the two are averaged.
+type Blended = (f64, ViscosityPart, Option<(f64, f64)>);
+
+/// The published scheme with no range check.
+fn blended(
+    form: HeavyOilForm,
+    t: f64,
+    p: f64,
+    x: &[f64],
+    comps: &[LiquidComponent],
+    r: &CsReference,
+) -> Result<Blended, LiquidViscosityError> {
+    if r.t0 >= PEDERSEN_T0_BLEND_MAX {
+        return Ok((r.viscosity()?, ViscosityPart::CorrespondingStates, None));
+    }
+    let heavy = heavy_oil(form, t, p, x, comps)?;
+    if r.t0 <= PEDERSEN_T0_MIN {
+        return Ok((heavy, ViscosityPart::HeavyOil, None));
+    }
+    let cs = r.viscosity()?;
+    let w = (r.t0 - PEDERSEN_T0_MIN) / (PEDERSEN_T0_BLEND_MAX - PEDERSEN_T0_MIN);
+    Ok((
+        w * cs + (1.0 - w) * heavy,
+        ViscosityPart::Blend { cs_weight: w },
+        Some((cs, heavy)),
+    ))
+}
+
+/// Pedersen viscosity, Pa s, of a characterised petroleum fluid ([PCS24] p. 285, step 6; D162): corresponding states
+/// at T0 >= 75 K, the heavy-oil correlation at T0 <= 65 K, their average weighted linearly in T0 between.
+/// Where the correlation is out of its range (T, Mn), corresponding states down to its lowest validated T0, with a
+/// warning; below that refused. `gravity`, the SG and
+/// Watson K of the phase's petroleum part, only words the warnings.
+pub fn pedersen_characterised(
+    form: HeavyOilForm,
+    t: f64,
+    p: f64,
+    x: &[f64],
+    comps: &[LiquidComponent],
+    gravity: Option<(f64, f64)>,
+) -> Result<CharacterisedViscosity, LiquidViscosityError> {
+    const NAME: &str = "liquid viscosity (Pedersen, heavy-oil part)";
+    let r = cs_reference(t, p, x, comps)?;
+    let t0 = r.t0;
+    if t0 >= PEDERSEN_T0_BLEND_MAX {
+        return Ok(CharacterisedViscosity {
+            value: r.viscosity()?,
+            part: ViscosityPart::CorrespondingStates,
+            t0,
+            warnings: r.range_warning().into_iter().collect(),
+        });
+    }
+    let (mn, mw) = average_molar_masses(x, comps);
+    let out = if t > HEAVY_OIL_T_MAX {
+        Some(format!(
+            "{t:.1} K is above {HEAVY_OIL_T_MAX} K, the end of its equation"
+        ))
+    } else if mn > HEAVY_OIL_MN_MAX {
+        Some(format!(
+            "average molar mass {mn:.0} is above {HEAVY_OIL_MN_MAX}, the largest of the oils it was compared with"
+        ))
+    } else {
+        None
+    };
+    if let Some(why) = out {
+        if t0 < PEDERSEN_T0_VALIDATED_MIN {
+            return Err(LiquidViscosityError::HeavyOilOutOfRange { t0, why });
+        }
+        let mut warnings = vec![format!(
+            "liquid viscosity (Pedersen corresponding states): methane reference temperature {t0:.1} K is below \
+             {PEDERSEN_T0_BLEND_MAX} K, where the heavy-oil correlation should take part, but it does not apply: \
+             {why}; corresponding states alone, of unknown accuracy here (it was off by a factor of about 20 on the \
+             three extra-heavy oils of Lindeloff et al. 2004)"
+        )];
+        if t > HEAVY_OIL_T_MAX && mn <= HEAVY_OIL_MN_MAX {
+            let edge = cs_reference(HEAVY_OIL_T_MAX, p, x, comps)?;
+            let below = blended(form, HEAVY_OIL_T_MAX, p, x, comps, &edge)?.0;
+            warnings.push(format!(
+                "liquid viscosity (Pedersen corresponding states): the value steps at {HEAVY_OIL_T_MAX} K, from \
+                 {below:.3e} Pa s with the heavy-oil correlation to {:.3e} Pa s without it",
+                edge.viscosity()?
+            ));
+        }
+        warnings.extend(r.range_warning());
+        return Ok(CharacterisedViscosity {
+            value: r.viscosity()?,
+            part: ViscosityPart::CorrespondingStates,
+            t0,
+            warnings,
+        });
+    }
+    let (value, part, both) = blended(form, t, p, x, comps, &r)?;
+    let source = match part {
+        ViscosityPart::Blend { cs_weight } => format!(
+            "average of corresponding states (weight {cs_weight:.2}) and the heavy-oil correlation of {}",
+            form.citation()
+        ),
+        _ => format!("heavy-oil correlation of {}", form.citation()),
+    };
+    let mut warnings = vec![format!(
+        "{NAME}: {source}, methane reference temperature {t0:.1} K; an estimate: {}",
+        form.accuracy(FluidClass::of(mn, mw, gravity.map(|g| g.0)))
+    )];
+    warnings.push(format!("{NAME}: {}", form.low_side(gravity.map(|g| g.1))));
+    if let Some((cs, heavy)) = both {
+        if cs > 2.0 * heavy || heavy > 2.0 * cs {
+            warnings.push(format!(
+                "{NAME}: the two averaged values differ by more than a factor of 2 (corresponding states {:.3e} Pa s, \
+                 heavy-oil {:.3e} Pa s)",
+                cs, heavy
+            ));
+        }
+        // The average can rise with temperature although both parts fall (D162 Q3).
+        let dt = 1e-3;
+        let at = |tt: f64| -> Result<f64, LiquidViscosityError> {
+            Ok(blended(form, tt, p, x, comps, &cs_reference(tt, p, x, comps)?)?.0)
+        };
+        if at(t + dt)? > at(t - dt)? {
+            warnings.push(format!(
+                "{NAME}: here the averaged value rises with temperature, which a real oil does not do"
+            ));
+        }
+        warnings.extend(r.range_warning());
+    }
+    if !(HEAVY_OIL_T_WARN_MIN..=HEAVY_OIL_T_WARN_MAX).contains(&t) {
         warnings.push(format!(
-            "liquid viscosity (Pedersen corresponding states): methane reference temperature {t0:.1} K below              {PEDERSEN_T0_MIN} K, where Pedersen et al. 2024 p. 285 switches to its heavy-oil correlation (not              built); validated here by V058 (b) only (D156)"
+            "{NAME}: {t:.1} K is outside {HEAVY_OIL_T_WARN_MIN} to {HEAVY_OIL_T_WARN_MAX} K, the data of its base \
+             equation (Ronningsen 1993); below about 303 K wax can make it fail"
         ));
     }
-    if t0 > PEDERSEN_T0_MAX || p0 * ATM > PEDERSEN_P0_MAX_PA {
+    if !(HEAVY_OIL_MN_WARN_MIN..=HEAVY_OIL_MN_WARN_MAX).contains(&mn) {
         warnings.push(format!(
-            "liquid viscosity (Pedersen corresponding states): methane reference state {t0:.1} K, \
-             {:.2} MPa outside the range of Hanley, McCarty and Haynes 1975 (95 to 423 K, to 54 MPa)",
-            p0 * ATM * 1e-6
+            "{NAME}: average molar mass {mn:.0} is outside {HEAVY_OIL_MN_WARN_MIN} to {HEAVY_OIL_MN_WARN_MAX}, the \
+             data of its base equation (Ronningsen 1993): an extrapolation"
         ));
     }
-    // ug/(cm s) = 1e-7 Pa s.
-    Ok(ViscosityValue {
-        value: eta * 1e-7,
+    if p > HEAVY_OIL_P_WARN_MAX {
+        warnings.push(format!(
+            "{NAME}: {:.2} MPa is above {:.2} MPa, the highest measured pressure",
+            p * 1e-6,
+            HEAVY_OIL_P_WARN_MAX * 1e-6
+        ));
+    }
+    if value > HEAVY_OIL_MU_WARN_MAX {
+        warnings.push(format!(
+            "{NAME}: {value:.3e} Pa s is above {HEAVY_OIL_MU_WARN_MAX} Pa s, the highest measured value of Lindeloff \
+             et al. 2004"
+        ));
+    }
+    Ok(CharacterisedViscosity {
+        value,
+        part,
+        t0,
         warnings,
     })
+}
+
+/// Mass fraction of petroleum pseudo-components in a phase.
+fn pseudo_mass_fraction(state: &crate::PhaseState) -> f64 {
+    let (mut pseudo, mut all) = (0.0, 0.0);
+    for (x, c) in state.x.iter().zip(state.components) {
+        let m = x * c.molar_mass;
+        all += m;
+        if c.hypothetical {
+            pseudo += m;
+        }
+    }
+    pseudo / all
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -577,6 +1034,28 @@ pub(crate) fn dispatch(
     state: &crate::PhaseState,
 ) -> Result<crate::Transported, crate::TransportError> {
     use crate::{LiquidViscosity, TransportError};
+    // `form`: the heavy-oil form by name, or `None` for the default method.
+    let pedersen = |form: Option<HeavyOilForm>, comps: &[LiquidComponent]| {
+        let (t, p, x) = (state.t, state.p, state.x);
+        if pseudo_mass_fraction(state) < HEAVY_OIL_MIN_MASS_FRACTION {
+            return pedersen_cs(t, p, x, comps);
+        }
+        let gravity = state.pseudo_gravity_and_watson_k();
+        let api = gravity.map(|g| api_gravity(g.0));
+        if form.is_none() && api.is_none_or(|a| a < HEAVY_OIL_DEFAULT_API_MIN) {
+            return pedersen_cs(t, p, x, comps).map_err(|e| match (e, api) {
+                (LiquidViscosityError::ReferenceBelowRange { t0 }, Some(api)) => {
+                    LiquidViscosityError::TooHeavyForDefault { t0, api }
+                }
+                (e, _) => e,
+            });
+        }
+        pedersen_characterised(form.unwrap_or_default(), t, p, x, comps, gravity).map(|v| ViscosityValue {
+            value: v.value,
+            warnings: v.warnings,
+        })
+    };
+    const PEDERSEN: &str = "liquid viscosity (Pedersen corresponding states)";
     let comps: Vec<LiquidComponent> = state
         .components
         .iter()
@@ -588,10 +1067,9 @@ pub(crate) fn dispatch(
         })
         .collect();
     let (name, r) = match method {
-        LiquidViscosity::PedersenCs => (
-            "liquid viscosity (Pedersen corresponding states)",
-            pedersen_cs(state.t, state.p, state.x, &comps),
-        ),
+        LiquidViscosity::PedersenCs => (PEDERSEN, pedersen(None, &comps)),
+        LiquidViscosity::PedersenCsPedersen2024 => (PEDERSEN, pedersen(Some(HeavyOilForm::Pedersen2024), &comps)),
+        LiquidViscosity::PedersenCsLindeloff2004 => (PEDERSEN, pedersen(Some(HeavyOilForm::Lindeloff2004), &comps)),
         LiquidViscosity::Lbc => (
             "liquid viscosity (Lohrenz-Bray-Clark)",
             lbc(state.t, state.p, state.x, &comps, state.molar_density()),

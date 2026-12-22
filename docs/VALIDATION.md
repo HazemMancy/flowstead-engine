@@ -906,6 +906,30 @@ critical point), Table 5.4 SRK and PR in three groups (ordinary crossings).
 - Ordinary crossings against Heidemann-Khalil (D161): 4.0e-5 K, 10.0 Pa (SRK) and 2.7e-6 K, 0.9 Pa (PR; 2.02 kPa with
   the interpolation used before).
 
+**V073. Heavy-oil liquid viscosity** (D162, built). `validation/cases/m5/V073-*`, targets
+`transport.heavy_oil_viscosity` and `transport.heavy_oil_stabilised`, generator
+`validation/reference/v073_heavy_oil_cases.py`; transcriptions in `validation/literature/` (`lindeloff-2004`,
+`ronningsen-1993`, `pedersen-2024`, `riazi-2005`, `eccc-2021`). Every case scores both published forms by name, so no accuracy output depends on
+the default; `default_gives_a_value` says where the default (Lindeloff 2004 from API 20 up) answers. Accuracy checks are report-only and their misses are shown; the regression locks (viscosity, T0, weight, Mn) are
+blocking and claim no accuracy. Blocking unit tests: the equations by hand, continuity, warnings, refusals, and [R93]
+Table V's statistics from its Table I.
+
+| evidence, RMS factor (bias) | fluids | form of 2024 | form of 2004 |
+|---|---|---|---|
+| [R93] Table I, the base equation's own data: consistency only | 34 | 1.40 (1.12) | 1.23 (0.89) |
+| [R93] oils 36 to 38 | 3 | 1.40 (1.15) | 1.22 (0.88) |
+| seven crudes of [R05] Table 4.3, oils of PCS24 Tables 10.6, 11.17 | 9 | 2.70 (1.52) | 3.22 (0.82) |
+| three residues of [R05] Table 4.3 with Mn below 533 | 3 | 9.2 (8.7) | 3.0 (2.8) |
+| ten residues above 533, where the engine refuses (the correlation alone) | 10 | 36 (10) | 14 (1.5) |
+| ADIOS crudes at 30 C and above, API 20 and above (statistics only, D162) | 138 | 2.60 (1.36) | 2.26 (0.87) |
+| the same, API below 20 | 16 | 5.6 (0.29) | 11.1 (0.12) |
+| Lindeloff et al. 2004, eight oils, 129 points: development data | 8 | 1.59 | 2.35 |
+
+- Weak points: Kuwait, Fereidoon, Boscan and three residues are one cut of estimated molar mass; Brent's two printed values
+  contradict each other (the 30 C one is not compared); [R93] oil 35 is left out (its printed MW contradicts its figures).
+- Hondo at 300 K and 350 K beside HYSYS (report-only): form of 2024 224 and 24.6, of 2004 84 and 13, HYSYS 44.2 and 11.3 mPa s.
+  HYSYS is no measurement, and there is none at 300 K; at 60 F the crude was measured at 969 mPa s (412 and 141).
+
 **V064, blend part** (M5A-4, D156). `fluids.blend` on Arabian Light and Hondo Monterey ([R05] Table 4.3): a blend
 of one is the assay; a blend with itself is the assay within 1e-12; the two on the volume, mass and mole bases
 conserve fractions (1e-13), bulk SG and MW (round-off) with cuts rising inside their slices.

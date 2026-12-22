@@ -115,7 +115,8 @@ pub struct TransportSelection {
     /// "chung" (default) | "leeGonzalezEakin".
     #[serde(default)]
     pub vapour_viscosity: Option<String>,
-    /// "pedersenCs" (default) | "lbc".
+    /// "pedersenCs" (default) | "lbc" | "pedersenCsPedersen2024" | "pedersenCsLindeloff2004": Pedersen with that form of
+    /// the heavy-oil correlation; "pedersenCs" takes the default form (D162).
     #[serde(default)]
     pub liquid_viscosity: Option<String>,
     /// Vapour thermal conductivity: "chung" (default).

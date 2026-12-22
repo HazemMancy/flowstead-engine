@@ -568,7 +568,9 @@ Rules for the port:
     `reasons` (D20).
 - `transport` (D141 Q1, D142): optional object on the flowsheet selecting the transport methods; each field null or
   absent means the default, an unknown value makes the solve `invalid`: `vapourViscosity` `"chung"` (default) |
-  `"leeGonzalezEakin"`; `liquidViscosity` `"pedersenCs"` (default) | `"lbc"`; `thermalConductivity` `"chung"`;
+  `"leeGonzalezEakin"`; `liquidViscosity` `"pedersenCs"` (default) | `"lbc"` |
+  `"pedersenCsPedersen2024"` | `"pedersenCsLindeloff2004"` (Pedersen with that form of the heavy-oil correlation by name; `"pedersenCs"`
+  takes the default form, from API 20 of the petroleum part up, D162); `thermalConductivity` `"chung"`;
   `surfaceTension` `"macleodSugden"` (Weinaug-Katz mixing included). Water is by the IAPWS releases always.
 - Transport keys per phase, SI: `viscosity` (Pa s), `thermalConductivity` (W/(m K)), `surfaceTension` (N/m, a liquid
   phase against the vapour; the vapour has a reason, not a value). `overall` carries all three as reason

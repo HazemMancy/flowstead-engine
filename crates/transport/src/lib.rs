@@ -21,11 +21,14 @@ pub enum VapourViscosity {
     LeeGonzalezEakin,
 }
 
-/// Liquid viscosity method (D141 Q3). Default Pedersen corresponding states.
+/// Liquid viscosity method (D141 Q3). Default Pedersen corresponding states, with the heavy-oil correlation for
+/// characterised petroleum phases in its default form ([`liquid_viscosity::HeavyOilForm`]) or in a named one (D162).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LiquidViscosity {
     #[default]
     PedersenCs,
+    PedersenCsPedersen2024,
+    PedersenCsLindeloff2004,
     Lbc,
 }
 
@@ -113,6 +116,9 @@ pub struct TransportComponent {
     pub parachor: Option<f64>,
     /// Ideal-gas heat capacity (Chung conductivity, D146 Q3) and whether it is refused outside its range (D86).
     pub cp_ig: Option<fs_components::CpIdealGas>,
+    /// Normal boiling point, K, and SG 60 F / 60 F of a pseudo-component (its Watson K, D162).
+    pub tb: Option<f64>,
+    pub sg: Option<f64>,
     pub cp_ig_strict: bool,
 }
 
@@ -132,6 +138,11 @@ impl TransportComponent {
             chung_kappa: c.chung_kappa.map(|v| v.value),
             parachor: c.parachor.map(|v| v.value),
             cp_ig: c.cp_ig.map(|v| v.value),
+            tb: c.tb.map(|v| v.value),
+            sg: c
+                .std_liquid_density
+                .filter(|_| c.origin == fs_components::Origin::Hypothetical)
+                .map(|v| v.value / fs_components::fluid::SG_DIVISOR),
             cp_ig_strict: c.cp_ig_strict,
         }
     }
@@ -156,6 +167,32 @@ impl PhaseState<'_> {
     /// Molar density, mol/m3, from the reported density.
     pub fn molar_density(&self) -> f64 {
         self.density / self.molar_mass
+    }
+
+    /// SG 60 F / 60 F and Watson K (MeABP, D152 Q-B13) of the pseudo-components of the phase together; `None` when it
+    /// has none or one lacks its boiling point or SG.
+    pub fn pseudo_gravity_and_watson_k(&self) -> Option<(f64, f64)> {
+        use fs_components::assay::bulk::{BulkPart, bulk_watson_k};
+        let (mut parts, mut kg, mut volume) = (Vec::new(), 0.0, 0.0);
+        for (x, c) in self.x.iter().zip(self.components) {
+            if !c.hypothetical || *x <= 0.0 {
+                continue;
+            }
+            let m = x * c.molar_mass;
+            let v = m / c.sg?;
+            parts.push(BulkPart {
+                tb: c.tb?,
+                moles: *x,
+                volume: v,
+            });
+            kg += m;
+            volume += v;
+        }
+        if parts.is_empty() {
+            return None;
+        }
+        let sg = kg / volume;
+        bulk_watson_k(&parts, sg).map(|k| (sg, k))
     }
 }
 
@@ -373,6 +410,8 @@ mod tests {
             parachor: Some(72.6),
             cp_ig: None,
             cp_ig_strict: false,
+            tb: None,
+            sg: None,
         }]
     }
 

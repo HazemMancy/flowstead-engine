@@ -629,7 +629,17 @@ pub fn characterise(
         gf_ig_298: None,
         s_ig_298: None,
         s_ig_datum_hysys: None,
-        std_liquid_density: None,
+        // SG 60 F / 60 F times SG_DIVISOR (D152 Q-B12); read back as SG for the Watson K of a phase (D162).
+        std_liquid_density: Some(Sourced {
+            value: sg * crate::fluid::SG_DIVISOR,
+            source: if spec.sg.is_some() { USER } else { "watson-k-default" },
+            note: "specific gravity 60 F / 60 F times 1000",
+            grade: if spec.sg.is_some() {
+                Grade::SingleSource
+            } else {
+                Grade::Estimated
+            },
+        }),
         costald_vstar: None,
         costald_omega: None,
         z_ra: None,

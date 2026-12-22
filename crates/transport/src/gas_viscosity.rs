@@ -560,6 +560,8 @@ mod tests {
             parachor: None,
             cp_ig: None,
             cp_ig_strict: false,
+            tb: None,
+            sg: None,
         }
     }
 

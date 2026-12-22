@@ -1,0 +1,233 @@
+{
+  "id": "V073",
+  "part": "ronningsen-table-6",
+  "title": "Ronningsen 1993 Table VI, oils 36 to 38, outside the fit of the base equation; Newtonian points only; each characterised as one C7+ fraction of its molar mass and density",
+  "milestone": 5,
+  "target": "transport.heavy_oil_stabilised",
+  "input": {
+    "package": "srk",
+    "oils": [
+      {
+        "name": "36",
+        "mw": 241.0,
+        "rho15": 877.0,
+        "points": [
+          [
+            353.15,
+            3.63
+          ],
+          [
+            343.15,
+            4.41
+          ],
+          [
+            333.15,
+            5.48
+          ],
+          [
+            323.15,
+            7.28
+          ],
+          [
+            313.15,
+            9.71
+          ]
+        ]
+      },
+      {
+        "name": "37",
+        "mw": 256.0,
+        "rho15": 872.0,
+        "points": [
+          [
+            353.15,
+            3.31
+          ],
+          [
+            343.15,
+            3.94
+          ],
+          [
+            333.15,
+            5.0
+          ],
+          [
+            323.15,
+            7.27
+          ]
+        ]
+      },
+      {
+        "name": "38",
+        "mw": 159.0,
+        "rho15": 805.0,
+        "points": [
+          [
+            353.15,
+            0.766
+          ],
+          [
+            343.15,
+            0.857
+          ],
+          [
+            333.15,
+            0.995
+          ],
+          [
+            323.15,
+            1.12
+          ],
+          [
+            313.15,
+            1.48
+          ]
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(pedersen2024)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.36
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Ronningsen 1993",
+      "tolReason": "report-only (D162); band: the largest deviation of the base equation, 36 %"
+    },
+    {
+      "path": "rms_factor(pedersen2024)",
+      "expected": 1.3989906702800758,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "bias_factor(pedersen2024)",
+      "expected": 1.1513454075664953,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "worst_factor(pedersen2024)",
+      "expected": 1.806738676608921,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "min_m_over_mn(pedersen2024)",
+      "expected": 1.011829491298895,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "max_m_over_mn(pedersen2024)",
+      "expected": 1.1028445623748935,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "rms_factor(lindeloff2004)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.36
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Ronningsen 1993",
+      "tolReason": "report-only (D162); band: the largest deviation of the base equation, 36 %"
+    },
+    {
+      "path": "rms_factor(lindeloff2004)",
+      "expected": 1.216195251835325,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "bias_factor(lindeloff2004)",
+      "expected": 0.8760237597037391,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "worst_factor(lindeloff2004)",
+      "expected": 1.3329394726447839,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "min_m_over_mn(lindeloff2004)",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "max_m_over_mn(lindeloff2004)",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "id": "V073",
+  "part": "eccc-ec00552",
+  "title": "Chayvo crude (ESTS 5.10/x.x/M) of the Environment and Climate Change Canada database, 2021; curve entered as TBP by mass, ends by Riazi Eq. 3.35; 15 C, below the base equation's data",
+  "milestone": 5,
+  "target": "transport.heavy_oil_viscosity",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "EC00552",
+        "curveType": "tbp",
+        "basis": "mass",
+        "points": [
+          {
+            "percent": 1.1,
+            "value": 313.15
+          },
+          {
+            "percent": 2.6,
+            "value": 353.15
+          },
+          {
+            "percent": 5.4,
+            "value": 373.15
+          },
+          {
+            "percent": 9.8,
+            "value": 393.15
+          },
+          {
+            "percent": 14.0,
+            "value": 413.15
+          },
+          {
+            "percent": 18.4,
+            "value": 433.15
+          },
+          {
+            "percent": 23.0,
+            "value": 453.15
+          },
+          {
+            "percent": 27.2,
+            "value": 473.15
+          },
+          {
+            "percent": 39.9,
+            "value": 523.15
+          },
+          {
+            "percent": 52.8,
+            "value": 573.15
+          },
+          {
+            "percent": 64.6,
+            "value": 623.15
+          },
+          {
+            "percent": 73.2,
+            "value": 673.15
+          },
+          {
+            "percent": 80.4,
+            "value": 723.15
+          },
+          {
+            "percent": 85.2,
+            "value": 773.15
+          },
+          {
+            "percent": 88.0,
+            "value": 823.15
+          },
+          {
+            "percent": 89.6,
+            "value": 873.15
+          },
+          {
+            "percent": 90.4,
+            "value": 923.15
+          }
+        ],
+        "cuts": 10,
+        "methods": {
+          "ends": "riazi"
+        },
+        "bulkSpecificGravity": 0.8345
+      }
+    },
+    "package": "pr",
+    "singleLiquid": true,
+    "points": [
+      {
+        "t": 288.1,
+        "p": 101325.0,
+        "measured": 4.0
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "ratio(pedersen2024, T 288.1 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "ECCC 2021, record EC00552",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(pedersen2024, T 288.1 K, P 101325 Pa)",
+      "expected": 10.74470984736687,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "ratio(lindeloff2004, T 288.1 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "ECCC 2021, record EC00552",
+      "tolReason": "report-only (D162 Q7); band: the claim of L04 p. 50, within 25 % below 20 mPa s"
+    },
+    {
+      "path": "viscosity(lindeloff2004, T 288.1 K, P 101325 Pa)",
+      "expected": 6.724184056666344,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "t0(T 288.1 K, P 101325 Pa)",
+      "expected": 49.28917025688932,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "cs_weight(T 288.1 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "mn(T 288.1 K, P 101325 Pa)",
+      "expected": 205.4122620187666,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "pseudo_watson_k(T 288.1 K, P 101325 Pa)",
+      "expected": 11.766826000544118,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default_gives_a_value(T 288.1 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

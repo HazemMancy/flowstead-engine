@@ -1,0 +1,9 @@
+crude,t,t_unit,viscosity,unit,where,note
+Brent Blend,20,C,6.07,cSt,p. 157 crude 1,contradicts the 30 C value (a viscosity cannot rise with T): one of the two is misprinted
+Brent Blend,30,C,14.673,cSt,p. 157 crude 1,see above; not compared
+Pennington,104,F,3.06,cSt,p. 157 crude 2,
+Arabian Light,60,F,12.19,cSt,p. 158 crude 3,
+Kuwait Export,100,F,58.1,SUS,p. 158 crude 4,SUS to cSt by Eq. 1.17 p. 23
+Fereidoon,68,F,15.33,cSt,p. 158 crude 5,
+Hondo Monterey,60,F,1034,cSt,p. 159 crude 6,
+Boscan,100,F,90000,SUS,p. 159 crude 7,SUS to cSt by Eq. 1.17 p. 23
