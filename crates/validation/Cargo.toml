@@ -36,3 +36,7 @@ path = "src/bin/fit_water_kij.rs"
 [[bin]]
 name = "eval-water-pairs"
 path = "src/bin/eval_water_pairs.rs"
+
+[[bin]]
+name = "score-viscosity"
+path = "src/bin/score_viscosity.rs"

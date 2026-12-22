@@ -24,7 +24,7 @@ fn parse<T: for<'de> Deserialize<'de>>(input: &Value) -> Result<T, String> {
 /// The API request a fluid comes from: exactly one of the two.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
-struct Source {
+pub(crate) struct Source {
     #[serde(default)]
     characterize_fluid: Option<Value>,
     #[serde(default)]
@@ -32,13 +32,13 @@ struct Source {
 }
 
 /// A characterised fluid as the API gives it, and the flowsheet that carries it.
-struct ApiFluid {
+pub(crate) struct ApiFluid {
     flowsheet: Value,
     names: Vec<String>,
-    z: Vec<f64>,
+    pub(crate) z: Vec<f64>,
 }
 
-fn api_fluid(src: &Source, package: &str) -> Result<ApiFluid, String> {
+pub(crate) fn api_fluid(src: &Source, package: &str) -> Result<ApiFluid, String> {
     let (method, req) = match (&src.characterize_fluid, &src.assay) {
         (Some(r), None) => ("characterizeFluid", r),
         (None, Some(r)) => ("assay", r),
@@ -59,7 +59,7 @@ fn api_fluid(src: &Source, package: &str) -> Result<ApiFluid, String> {
     Ok(ApiFluid { flowsheet, names, z })
 }
 
-fn package_of(f: &ApiFluid) -> Result<CubicPackage, String> {
+pub(crate) fn package_of(f: &ApiFluid) -> Result<CubicPackage, String> {
     let fs: Flowsheet = serde_json::from_value(f.flowsheet.clone()).map_err(|e| e.to_string())?;
     fs_api::package(&fs)
 }

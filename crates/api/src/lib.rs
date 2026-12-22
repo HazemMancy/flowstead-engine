@@ -1030,10 +1030,13 @@ fn transport_config(sel: Option<&contract::TransportSelection>) -> Result<fs_tra
     }
     match s.liquid_viscosity.as_deref() {
         None | Some("pedersenCs") => cfg.liquid_viscosity = LiquidViscosity::PedersenCs,
+        // The heavy-oil form by name (D162); "pedersenCs" takes the default one.
+        Some("pedersenCsPedersen2024") => cfg.liquid_viscosity = LiquidViscosity::PedersenCsPedersen2024,
+        Some("pedersenCsLindeloff2004") => cfg.liquid_viscosity = LiquidViscosity::PedersenCsLindeloff2004,
         Some("lbc") => cfg.liquid_viscosity = LiquidViscosity::Lbc,
         Some(o) => {
             return Err(format!(
-                "transport liquidViscosity '{o}' is not available (pedersenCs, lbc)"
+                "transport liquidViscosity '{o}' is not available (pedersenCs, pedersenCsPedersen2024, pedersenCsLindeloff2004, lbc)"
             ));
         }
     }

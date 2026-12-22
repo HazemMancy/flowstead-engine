@@ -148,13 +148,13 @@
     },
     {
       "path": "computed[viscosity.liquid.pedersenCs]",
-      "expected": 3.0,
+      "expected": 4.0,
       "tol": {
         "abs": 0.0
       },
       "tier": "identity",
       "blocking": true,
-      "source": "D156 Q-H3",
+      "source": "D156 Q-H3, D162",
       "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
     },
     {
@@ -225,13 +225,13 @@
     },
     {
       "path": "reason[viscosity.liquid.pedersenCs.outOfRange]",
-      "expected": 4.0,
+      "expected": 3.0,
       "tol": {
         "abs": 0.0
       },
       "tier": "identity",
       "blocking": true,
-      "source": "D156 Q-H3",
+      "source": "D156 Q-H3, D162",
       "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
     },
     {
@@ -269,13 +269,13 @@
     },
     {
       "path": "refused[viscosity.liquid.pedersenCs]",
-      "expected": 4.0,
+      "expected": 3.0,
       "tol": {
         "abs": 0.0
       },
       "tier": "identity",
       "blocking": true,
-      "source": "D156 Q-H3",
+      "source": "D156 Q-H3, D162",
       "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
     },
     {

@@ -360,3 +360,36 @@ fn pure_water_vapour_is_iapws() {
     assert!(v["properties"]["viscosity"].is_f64());
     assert_eq!(v["reasons"]["thermalConductivity"]["code"], "outOfRange");
 }
+
+/// D162: a heavy oil through the API. Each form by name gives its own value and says so; `pedersenCs` equals one of the
+/// two; a flowsheet of database compounds does not depend on the form.
+#[test]
+fn heavy_oil_form_by_name() {
+    let req = json!({ "propertyPackage": "srk", "groups": 6, "fluids": [{
+        "name": "oil", "defined": [], "carbonNumbers": [],
+        "plus": { "carbonNumber": 7, "amount": 1.0, "molecularWeight": 300.0, "density15c": 920.0 } }] });
+    let a: Value = serde_json::from_str(&fs_api::handle("characterizeFluid", &req.to_string())).unwrap();
+    let a = &a["result"];
+    let names: Vec<&String> = a["composition"].as_object().unwrap().keys().collect();
+    let run = |method: &str| {
+        let fs = json!({
+            "propertyPackage": "srk", "compounds": names, "hypotheticals": a["hypotheticals"],
+            "transport": { "liquidViscosity": method },
+            "objects": [{ "id": "feed", "type": "material_stream", "composition": a["composition"],
+                "specs": { "temperature": { "si": 320.0 }, "pressure": { "si": 1.0e6 }, "molarFlow": { "si": 1.0 } } }]
+        });
+        let r = solve(&fs);
+        (liquid_viscosity(&r), r["messages"].to_string())
+    };
+    let (p24, p24_text) = run("pedersenCsPedersen2024");
+    let (l04, l04_text) = run("pedersenCsLindeloff2004");
+    let (default, _) = run("pedersenCs");
+    assert!(p24 > 0.0 && l04 > 0.0 && (p24 / l04 - 1.0).abs() > 0.05, "{p24} {l04}");
+    assert!(default.to_bits() == p24.to_bits() || default.to_bits() == l04.to_bits());
+    assert!(p24_text.contains("heavy-oil correlation of Pedersen et al. 2024") && p24_text.contains("an estimate"));
+    assert!(l04_text.contains("heavy-oil correlation of Lindeloff et al. 2004"));
+    let defined = |m: &str| liquid_viscosity(&solve(&flowsheet(Some(json!({ "liquidViscosity": m })))));
+    let d = defined("pedersenCs").to_bits();
+    assert_eq!(d, defined("pedersenCsPedersen2024").to_bits());
+    assert_eq!(d, defined("pedersenCsLindeloff2004").to_bits());
+}

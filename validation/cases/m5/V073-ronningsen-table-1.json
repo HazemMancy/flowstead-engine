@@ -1,0 +1,1022 @@
+{
+  "id": "V073",
+  "part": "ronningsen-table-1",
+  "title": "Ronningsen 1993 Table I, 34 stabilised oils: consistency with the base equation's own fitting set, not out-of-sample; oil 35 left out (printed MW 198 contradicts Figs. 1 and 3); each characterised as one C7+ fraction of its molar mass and density",
+  "milestone": 5,
+  "target": "transport.heavy_oil_stabilised",
+  "input": {
+    "package": "srk",
+    "oils": [
+      {
+        "name": "1",
+        "mw": 198.0,
+        "rho15": 839.0,
+        "points": [
+          [
+            313.15,
+            4.14
+          ],
+          [
+            323.15,
+            3.33
+          ],
+          [
+            333.15,
+            2.67
+          ],
+          [
+            343.15,
+            2.26
+          ],
+          [
+            353.15,
+            1.93
+          ]
+        ]
+      },
+      {
+        "name": "2",
+        "mw": 117.0,
+        "rho15": 746.0,
+        "points": [
+          [
+            313.15,
+            0.54
+          ],
+          [
+            323.15,
+            0.52
+          ],
+          [
+            333.15,
+            0.46
+          ]
+        ]
+      },
+      {
+        "name": "3",
+        "mw": 213.0,
+        "rho15": 855.0,
+        "points": [
+          [
+            313.15,
+            5.29
+          ],
+          [
+            323.15,
+            4.05
+          ],
+          [
+            333.15,
+            3.25
+          ],
+          [
+            343.15,
+            2.69
+          ],
+          [
+            353.15,
+            2.25
+          ]
+        ]
+      },
+      {
+        "name": "4",
+        "mw": 149.0,
+        "rho15": 808.0,
+        "points": [
+          [
+            313.15,
+            1.36
+          ],
+          [
+            323.15,
+            1.08
+          ],
+          [
+            333.15,
+            0.95
+          ],
+          [
+            343.15,
+            0.85
+          ],
+          [
+            353.15,
+            0.78
+          ]
+        ]
+      },
+      {
+        "name": "5",
+        "mw": 191.0,
+        "rho15": 849.0,
+        "points": [
+          [
+            313.15,
+            4.12
+          ],
+          [
+            323.15,
+            3.37
+          ],
+          [
+            333.15,
+            2.74
+          ],
+          [
+            343.15,
+            2.26
+          ],
+          [
+            353.15,
+            2.03
+          ]
+        ]
+      },
+      {
+        "name": "6",
+        "mw": 248.0,
+        "rho15": 884.0,
+        "points": [
+          [
+            313.15,
+            8.17
+          ],
+          [
+            323.15,
+            6.16
+          ],
+          [
+            333.15,
+            4.68
+          ],
+          [
+            343.15,
+            3.95
+          ],
+          [
+            353.15,
+            3.06
+          ]
+        ]
+      },
+      {
+        "name": "7",
+        "mw": 210.0,
+        "rho15": 842.0,
+        "points": [
+          [
+            313.15,
+            3.59
+          ],
+          [
+            323.15,
+            2.92
+          ],
+          [
+            333.15,
+            2.31
+          ],
+          [
+            343.15,
+            2.01
+          ],
+          [
+            353.15,
+            1.71
+          ]
+        ]
+      },
+      {
+        "name": "8",
+        "mw": 214.0,
+        "rho15": 844.0,
+        "points": [
+          [
+            313.15,
+            5.46
+          ],
+          [
+            323.15,
+            4.11
+          ],
+          [
+            333.15,
+            3.38
+          ],
+          [
+            343.15,
+            2.76
+          ],
+          [
+            353.15,
+            2.37
+          ]
+        ]
+      },
+      {
+        "name": "9",
+        "mw": 172.0,
+        "rho15": 819.0,
+        "points": [
+          [
+            313.15,
+            1.79
+          ],
+          [
+            323.15,
+            1.52
+          ],
+          [
+            333.15,
+            1.25
+          ],
+          [
+            343.15,
+            1.11
+          ],
+          [
+            353.15,
+            0.94
+          ]
+        ]
+      },
+      {
+        "name": "10",
+        "mw": 253.0,
+        "rho15": 861.0,
+        "points": [
+          [
+            313.15,
+            7.88
+          ],
+          [
+            323.15,
+            5.94
+          ],
+          [
+            333.15,
+            4.73
+          ],
+          [
+            343.15,
+            3.8
+          ],
+          [
+            353.15,
+            3.14
+          ]
+        ]
+      },
+      {
+        "name": "11",
+        "mw": 241.0,
+        "rho15": 856.0,
+        "points": [
+          [
+            313.15,
+            5.54
+          ],
+          [
+            323.15,
+            4.26
+          ],
+          [
+            333.15,
+            3.35
+          ],
+          [
+            343.15,
+            2.69
+          ],
+          [
+            353.15,
+            2.31
+          ]
+        ]
+      },
+      {
+        "name": "12",
+        "mw": 224.0,
+        "rho15": 857.0,
+        "points": [
+          [
+            313.15,
+            6.03
+          ],
+          [
+            323.15,
+            4.44
+          ],
+          [
+            333.15,
+            3.61
+          ],
+          [
+            343.15,
+            2.97
+          ],
+          [
+            353.15,
+            2.49
+          ]
+        ]
+      },
+      {
+        "name": "13",
+        "mw": 167.0,
+        "rho15": 816.0,
+        "points": [
+          [
+            313.15,
+            1.81
+          ],
+          [
+            323.15,
+            1.52
+          ],
+          [
+            333.15,
+            1.33
+          ],
+          [
+            343.15,
+            1.15
+          ],
+          [
+            353.15,
+            1.04
+          ]
+        ]
+      },
+      {
+        "name": "14",
+        "mw": 167.0,
+        "rho15": 817.0,
+        "points": [
+          [
+            313.15,
+            1.79
+          ],
+          [
+            323.15,
+            1.52
+          ],
+          [
+            333.15,
+            1.29
+          ],
+          [
+            343.15,
+            1.12
+          ],
+          [
+            353.15,
+            0.97
+          ]
+        ]
+      },
+      {
+        "name": "15",
+        "mw": 140.0,
+        "rho15": 788.0,
+        "points": [
+          [
+            313.15,
+            0.93
+          ],
+          [
+            323.15,
+            0.84
+          ],
+          [
+            333.15,
+            0.74
+          ],
+          [
+            343.15,
+            0.65
+          ]
+        ]
+      },
+      {
+        "name": "16",
+        "mw": 186.0,
+        "rho15": 817.0,
+        "points": [
+          [
+            313.15,
+            2.25
+          ],
+          [
+            323.15,
+            1.89
+          ],
+          [
+            333.15,
+            1.59
+          ],
+          [
+            343.15,
+            1.37
+          ],
+          [
+            353.15,
+            1.2
+          ]
+        ]
+      },
+      {
+        "name": "17",
+        "mw": 176.0,
+        "rho15": 805.0,
+        "points": [
+          [
+            313.15,
+            2.06
+          ],
+          [
+            323.15,
+            1.72
+          ],
+          [
+            333.15,
+            1.54
+          ],
+          [
+            343.15,
+            1.23
+          ],
+          [
+            353.15,
+            1.09
+          ]
+        ]
+      },
+      {
+        "name": "18",
+        "mw": 253.0,
+        "rho15": 875.0,
+        "points": [
+          [
+            313.15,
+            8.31
+          ],
+          [
+            323.15,
+            6.18
+          ],
+          [
+            333.15,
+            4.68
+          ],
+          [
+            343.15,
+            3.82
+          ],
+          [
+            353.15,
+            3.09
+          ]
+        ]
+      },
+      {
+        "name": "19",
+        "mw": 179.0,
+        "rho15": 806.0,
+        "points": [
+          [
+            313.15,
+            1.89
+          ],
+          [
+            323.15,
+            1.62
+          ],
+          [
+            333.15,
+            1.34
+          ],
+          [
+            353.15,
+            1.04
+          ]
+        ]
+      },
+      {
+        "name": "20",
+        "mw": 148.0,
+        "rho15": 803.0,
+        "points": [
+          [
+            313.15,
+            1.25
+          ],
+          [
+            323.15,
+            1.02
+          ],
+          [
+            333.15,
+            0.9
+          ],
+          [
+            343.15,
+            1.14
+          ]
+        ]
+      },
+      {
+        "name": "21",
+        "mw": 311.0,
+        "rho15": 933.0,
+        "points": [
+          [
+            313.15,
+            46.6
+          ],
+          [
+            323.15,
+            29.3
+          ],
+          [
+            333.15,
+            19.3
+          ],
+          [
+            343.15,
+            13.5
+          ],
+          [
+            353.15,
+            9.88
+          ]
+        ]
+      },
+      {
+        "name": "22",
+        "mw": 307.0,
+        "rho15": 907.0,
+        "points": [
+          [
+            313.15,
+            28.9
+          ],
+          [
+            323.15,
+            20.2
+          ],
+          [
+            333.15,
+            13.8
+          ],
+          [
+            343.15,
+            10.52
+          ],
+          [
+            353.15,
+            7.89
+          ]
+        ]
+      },
+      {
+        "name": "23",
+        "mw": 307.0,
+        "rho15": 908.0,
+        "points": [
+          [
+            313.15,
+            27.6
+          ],
+          [
+            323.15,
+            19.0
+          ],
+          [
+            333.15,
+            13.3
+          ],
+          [
+            343.15,
+            10.21
+          ],
+          [
+            353.15,
+            7.49
+          ]
+        ]
+      },
+      {
+        "name": "24",
+        "mw": 127.0,
+        "rho15": 779.0,
+        "points": [
+          [
+            313.15,
+            0.68
+          ],
+          [
+            323.15,
+            0.59
+          ],
+          [
+            333.15,
+            0.55
+          ]
+        ]
+      },
+      {
+        "name": "25",
+        "mw": 229.0,
+        "rho15": 859.0,
+        "points": [
+          [
+            313.15,
+            5.9
+          ],
+          [
+            323.15,
+            4.68
+          ],
+          [
+            333.15,
+            3.85
+          ],
+          [
+            343.15,
+            3.76
+          ],
+          [
+            353.15,
+            2.85
+          ]
+        ]
+      },
+      {
+        "name": "26",
+        "mw": 133.0,
+        "rho15": 794.0,
+        "points": [
+          [
+            313.15,
+            0.77
+          ],
+          [
+            323.15,
+            0.68
+          ],
+          [
+            333.15,
+            0.6
+          ]
+        ]
+      },
+      {
+        "name": "27",
+        "mw": 123.0,
+        "rho15": 777.0,
+        "points": [
+          [
+            313.15,
+            0.62
+          ],
+          [
+            323.15,
+            0.55
+          ],
+          [
+            333.15,
+            0.51
+          ],
+          [
+            343.15,
+            0.45
+          ],
+          [
+            353.15,
+            0.41
+          ]
+        ]
+      },
+      {
+        "name": "28",
+        "mw": 233.0,
+        "rho15": 862.0,
+        "points": [
+          [
+            313.15,
+            5.27
+          ],
+          [
+            323.15,
+            4.17
+          ],
+          [
+            333.15,
+            3.24
+          ],
+          [
+            343.15,
+            2.67
+          ],
+          [
+            353.15,
+            2.23
+          ]
+        ]
+      },
+      {
+        "name": "29",
+        "mw": 118.0,
+        "rho15": 750.0,
+        "points": [
+          [
+            313.15,
+            0.54
+          ],
+          [
+            323.15,
+            0.46
+          ],
+          [
+            333.15,
+            0.42
+          ]
+        ]
+      },
+      {
+        "name": "30",
+        "mw": 217.0,
+        "rho15": 852.0,
+        "points": [
+          [
+            313.15,
+            4.25
+          ],
+          [
+            333.15,
+            2.7
+          ],
+          [
+            343.15,
+            2.35
+          ],
+          [
+            353.15,
+            1.91
+          ]
+        ]
+      },
+      {
+        "name": "31",
+        "mw": 205.0,
+        "rho15": 841.0,
+        "points": [
+          [
+            313.15,
+            4.74
+          ],
+          [
+            333.15,
+            2.4
+          ],
+          [
+            343.15,
+            2.07
+          ],
+          [
+            353.15,
+            1.74
+          ]
+        ]
+      },
+      {
+        "name": "32",
+        "mw": 204.0,
+        "rho15": 847.0,
+        "points": [
+          [
+            313.15,
+            4.2
+          ],
+          [
+            323.15,
+            3.31
+          ],
+          [
+            333.15,
+            2.66
+          ],
+          [
+            343.15,
+            2.18
+          ],
+          [
+            353.15,
+            1.98
+          ]
+        ]
+      },
+      {
+        "name": "33",
+        "mw": 169.0,
+        "rho15": 805.0,
+        "points": [
+          [
+            313.15,
+            1.68
+          ],
+          [
+            323.15,
+            1.41
+          ],
+          [
+            333.15,
+            1.16
+          ],
+          [
+            343.15,
+            0.99
+          ],
+          [
+            353.15,
+            0.9
+          ]
+        ]
+      },
+      {
+        "name": "34",
+        "mw": 167.0,
+        "rho15": 796.0,
+        "points": [
+          [
+            313.15,
+            1.57
+          ],
+          [
+            323.15,
+            1.28
+          ],
+          [
+            333.15,
+            1.03
+          ],
+          [
+            343.15,
+            0.9
+          ],
+          [
+            353.15,
+            0.83
+          ]
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(pedersen2024)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.36
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Ronningsen 1993",
+      "tolReason": "report-only (D162); band: the largest deviation of the base equation, 36 %"
+    },
+    {
+      "path": "rms_factor(pedersen2024)",
+      "expected": 1.4014376093361887,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "bias_factor(pedersen2024)",
+      "expected": 1.1248252346147838,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "worst_factor(pedersen2024)",
+      "expected": 2.1817752477796963,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "min_m_over_mn(pedersen2024)",
+      "expected": 0.9437071155963563,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "max_m_over_mn(pedersen2024)",
+      "expected": 1.1242094469217965,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "rms_factor(lindeloff2004)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.36
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Ronningsen 1993",
+      "tolReason": "report-only (D162); band: the largest deviation of the base equation, 36 %"
+    },
+    {
+      "path": "rms_factor(lindeloff2004)",
+      "expected": 1.2309059940494915,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "bias_factor(lindeloff2004)",
+      "expected": 0.8921637477991837,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "worst_factor(lindeloff2004)",
+      "expected": 1.9356412887470724,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "min_m_over_mn(lindeloff2004)",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "max_m_over_mn(lindeloff2004)",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D162)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

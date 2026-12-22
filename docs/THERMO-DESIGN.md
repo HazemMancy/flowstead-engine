@@ -1557,6 +1557,27 @@ program's code, D1, D17). The full citation list is 12A.8.
 | Consistency test | V061: one formula for both phases, so gas and liquid values meet at the critical point; pure limit; order invariance | V061: methane reproduces the reference correlation exactly; gas / liquid continuity; pure limit |
 | Water | not applied to an aqueous phase (Q5) | not applied to an aqueous phase (Q5) |
 
+**Heavy oils (D162, built).** For a liquid phase with at least 50 % by mass petroleum pseudo-components (the
+coordinator's limit, not from a source), the scheme of [PCS24] sect. 10.1.2, pp. 284-285, by the methane reference temperature T0:
+
+- Default method: only where the petroleum part has API 20 or above (its pseudo-components' SG, ideal volume addition). Below that, corresponding
+  states down to T0 = 61.37 K and a refusal, as for other phases. The two forms by name are not limited by API.
+- T0 >= 75 K: corresponding states, unchanged. T0 <= 65 K: the heavy-oil correlation. Between: the average weighted
+  linearly in T0, w = (T0 - 65)/10 on corresponding states (the source prints no weight). Continuous at both ends; it
+  can rise with temperature inside (warned).
+- Base equation ([R93] Eq. 13): log10 eta0 [cP] = -0.07995 - 0.01101 M - 371.8/T + 6.215 M/T. Two published forms of M and of
+  the pressure factor, chosen by name (`HeavyOilForm`; default Lindeloff 2004), never switched by value; r = max(Mw/Mn, 1.5), P in atm:
+  - Pedersen 2024 (Eqs. 10.34 to 10.37): M = Mn (r/V3)^V4, V3 = 0.2252 T/Mn + 0.9738, V4 = 0.5354 V3 - 0.1170;
+    eta = eta0 exp(0.00384 (P^0.8226 - 1)/0.8226).
+  - Lindeloff 2004 (Eqs. 16 to 18): M = Mn (r/1.5)^0.5; eta = eta0 (1 + 0.008 (P - 1)).
+- Outside its range (T > 564.49 K, where [PCS24] changes a sign and the equation would jump; Mn > 533.3, the largest of
+  Lindeloff's oils): corresponding states with a warning down to T0 = 61.37 K, below that refused. At 564.49 K the value
+  steps; the warning gives both values.
+- Warned: always (the part used, the form, how it did on measured crudes of the class; that it can be far too low, the unsafe side, sharper
+  where the petroleum part's Watson K is below 11.2); T outside 40 to 80 C or Mn outside 115 to 315 (the base equation's data); P above
+  34.58 MPa; a result above 8.5 Pa s; the two averaged values more than a factor of 2 apart; a value rising with temperature.
+- Every other phase keeps corresponding states and its refusal below T0 = 61.37 K.
+
 ### 12A.4 Thermal conductivity (M5-3)
 
 | Item | Chung et al. 1988 [C88] | Water: IAPWS R15-11 [IAPWS11] |

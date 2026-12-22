@@ -6563,3 +6563,167 @@ wasm32). After the rebase onto 01fc76e (D159, D161; a few lines of `flash/src/li
 by the coordinator's ruling only: fmt, clippy, the 531 debug tests, native determinism (352136738d2a8f1a unchanged, 422
 cases) and `fs-validate --check` (0 blocking failures); wasm32 not repeated. The dump of every output (25,695 numbers) is
 byte-identical before and after.
+
+## D162. Heavy-oil liquid viscosity: the Lindeloff et al. 2004 extension of Pedersen corresponding states, both published forms by name; case V073 (2026-12-22; built by [Opus]; rulings by the M5 coordinator under the owner's delegation)
+
+The paper was supplied by the owner on 2026-12-22. [L04] = Lindeloff, Pedersen, Ronningsen, Milter, J. Can. Pet. Technol. 43(9)
+(2004) 47-53; [PCS24] sect. 10.1.2, pp. 284-285; [R93] = Ronningsen, Energy Fuels 7
+(1993) 565-573, supplied the same day, the source of the base equation. Page images only. The rulings below are the coordinator's, not the owner's.
+
+**The two sources are different models.** Same base equation; [PCS24] changes the molar-mass rule (Eqs. 10.34 to 10.36
+against Eqs. 16, 17) and the pressure term (Eq. 10.37 against Eq. 18). Side by side in
+`validation/literature/lindeloff-2004/README.md`. [PCS24] Eq. 10.33 prints 0.1101; [R93] Table V, [L04] and its own text say 0.01101.
+
+**Final ruling on the default (coordinator, 2026-12-22), after the ADIOS score below.**
+1. `pedersenCs` is [L04] with its average zone only for a phase whose petroleum part has API 20 or above. The API is that of the pseudo-components' own SG at
+   60 F (ideal volume addition), so dissolved gas does not change it. API 20 was a class limit fixed before any score, not tuned to it.
+2. Below API 20 the default is what it was: corresponding states down to T0 = 61.37 K, then refused. An evidence bound, not a switch between forms:
+   there [L04] was within a factor of 2 on 19 % of the crudes and 8 times too low on average, the unsafe side, and a refusal is better than that number.
+3. The refusal says that no method here is reliable for such an oil, what the two named forms did on it, and that one can be chosen by name.
+4. `pedersenCsLindeloff2004` and `pedersenCsPedersen2024` are not limited by API; they carry the class warning.
+5. Hondo and Boscan stay refused by default. So do most states of [L04]'s own development data: oils 2, 5, 6, 7 and 8 at every state, oils 1 and 4 at 9 of 16 and
+   13 of 18 (computed where T0 allows corresponding states), although [L04] fits oils 1, 2, 4 and 8 well.
+6. The value steps at API 20 where T0 is below 75 K: from a [L04] value to corresponding states, or to a refusal.
+
+**Rulings on the way.**
+- **Q1** Both forms are built, unmodified, chosen by name: `pedersenCsPedersen2024`, `pedersenCsLindeloff2004`; `pedersenCs`
+  takes the default form. No switching by value, no tuning.
+  **[L04] was then the default for every phase in scope**, ruled by the coordinator on 2026-12-22 under the owner's delegation of 2026-12-07; the owner had been
+  asked, had not answered and may still change it (one line: `#[default]` in `HeavyOilForm`). It passes the consistency test, has
+  the lower error over the 12 independent fluids and little overall bias, and needs no exception to the owner's rule on fits.
+  **Reversed on the evidence:** [PCS24] was first recommended by this session and ruled provisionally (bounded pressure
+  term, later version, closer on heavy crudes, lower RMS on the first nine fluids). It then failed the consistency test with
+  [R93], and the measured residues turned the independent score. Caveat: the residues were looked at after the earlier
+  scores, to settle the Mn limit; all with a printed viscosity were scored.
+  The evidence, for [PCS24] / [L04]:
+  - Consistency with [R93], who fitted the base equation with M = the number average Mn, on 38 stabilised oils (each one C7+ fraction
+    of its molar mass and density, Mw/Mn 1.06 to 1.44): [L04] M = Mn exactly; **[PCS24] fails**, M/Mn 0.944 to 1.124, viscosity
+    changed 0.90 to 2.19 times, by more than the paper's largest deviation (36 %) in 68 of 176 states.
+  - Independent fluids, RMS factor (bias): the nine first scored 2.70 (1.52) / 3.22 (0.82); with the three residues inside
+    Mn 533, scored later to settle the Mn limit, 4.07 (2.35) / 3.16 (1.11).
+  - Asphaltic heavy oils: [PCS24] closer (Hondo 0.43 / 0.15, Boscan 0.38 / 0.08, [L04] oils 5 to 7 RMS 1.85 / 3.77).
+    Ordinary residues: [L04] closer (Brent 350 C+ 17 / 4.4, Arabian Light 650 F+ 12.6 / 3.5, Pennington 650 F+ 4.6 / 1.7).
+    Molar mass alone cannot tell the two kinds apart, so neither form is accurate for heavy oils.
+  - Pressure factor at 50 MPa: 2.1 / 4.9. [L04] Eq. 18 as printed, (1/eta) d eta/dP = 0.008 per atm, integrates to an
+    exponential (51 at 50 MPa). The linear 1 + 0.008 (P - 1) is **inferred** from the paper's own predicted curves: oil 5 rises
+    1.44 to 1.45 times from 55 to 138 bar (linear 1.46, exponential 1.92), oil 2 1.67 (1.66, 2.79), oil 8 1.90 (1.91, 3.57).
+  - [PCS24] prints no worked check of Eqs. 10.34 to 10.37 (its Figs. 10.8 to 10.12 are [L04]'s curves). [L04]'s curves were not
+    reproduced, since its characterisation (SPE 88364) is not available, but its equations are confirmed: one M per oil fits the
+    curves at three temperatures.
+- **[R93] checks.** Its Table V statistics are reproduced and blocking (average deviation 11.26 % against 11.39, largest -36.1 % against
+  -36.2). Its Table VI "calcd eq 13" column does not follow from its Table V constants (oil 36 at 80 C: 2.85 against 3.10), so it is
+  printed only. Oil 35 is left out: MW 198 as printed contradicts Figs. 1 and 3, where it lies near 268.
+- **Q2** Only phases with at least 50 % by mass petroleum pseudo-components: the coordinator's limit, not from a source. At 30 % and
+  70 % the results are the same on every fluid run: the oil phases of V073 are at least 93 % (by mass), and every phase of the V068
+  transport states with T0 below 75 K at least 96 %. Other phases keep their values bit for bit.
+- **Q3** The average is linear in T0 on the viscosities. Values computed before for characterised fluids with T0
+  from 61.37 to 75 K move. Warned when the two values differ by more than a factor of 2, and where the average
+  rises with temperature.
+- **Q4** Warned above 34.58 MPa. The [L04] slope, 0.0026 to 0.0054 per atm above the bubble point, is steeper than measured on every oil
+  but 5 and 6, up to twice (oils 2, 7, 8), so the warning stays. [PCS24]'s is too flat for the heaviest oils: 0.0017 to 0.0019 per atm against
+  0.0033 to 0.0066 measured on oils 5 and 6 (0.0014 to 0.0016 against 0.0016 to 0.0024 on the others).
+- **Q5** Refused below T0 = 61.37 K, and corresponding states with a warning above it, where T is over 564.49 K or Mn over 533.3.
+  Range warnings from the base equation's data: Mn 115 to 315, 40 to 80 C.
+  - The step at 564.49 K, 20 MPa, [L04] (in brackets [PCS24]): oil 5 0.47 (0.26) to 4.7 mPa s, oil 6 0.47 (0.26) to 5.4, oil 7
+    0.97 (0.80) to 3.8; none where T0 is above
+    75 K (oils 4 and 8). The warning gives both values and calls the accuracy above the limit unknown.
+  - Mn stays 533.3 ([L04] oil 6). No whole crude measured is above it (Boscan 497). Of the measured residues above it, only
+    Hondo's (Mn 611 to 767) fit [PCS24], within a factor of 2; the others are 10 to 1900 times too high with it and 1.6 to 166 times
+    with [L04]. Moving the limit on Hondo alone would be picking the fluid that fits.
+- **Q6, C80 against C200** Ending the split at C80 lowers the result on oils 5 to 7 by a factor of 2.6 to 3.1 with [L04] and 3 to 4 with
+  [PCS24] (oil 5, 38 C, 137.9 bar: 988 against 3109, and 2300 against 8377; measured 8500 mPa s), and by up to 1.6 on the others. The engine cannot characterise these
+  oils unlumped to C200 (no Tb gives M above about 1580). `characterizeFluid` warns when a C7+ plus fraction has M above 413,
+  where the factor passes 2 at 300 K with [PCS24] (413 to 425 with the light ends of the eight oils; [L04] 431 to 457, so the
+  warning comes a little early with the default). For a plus fraction that starts later the
+  level depends on the fluid (C10+: about 480 to 490), so there is no warning there: a limitation. Three groups instead
+  of C80 lower the undersaturated oils by 9 to 16 % ([L04]) or 12 to 18 % ([PCS24]).
+- **Q7** Table 2 comparison report-only, with blocking regression locks that claim no accuracy.
+- **Q8** Heavy oil labelled vapour at high pressure is D163, not this task; V073 takes the heavier phase of the flash.
+
+**Accuracy, measured, full scheme (V073).** Calculated / measured; the other two columns are a scratch comparison:
+
+| fluid, not in [L04] | T0, K | part | [PCS24] | [L04] | corresponding states alone |
+|---|---|---|---|---|---|
+| Brent, 20 C | 51.0 | heavy | 1.71 | 1.11 | 1.38 |
+| Pennington, 40 C | 58.8 | heavy | 1.11 | 0.88 | 0.88 |
+| Arabian Light, 60 F | 45.9 | heavy | 2.33 | 1.25 | 2.1 |
+| Kuwait Export, 100 F | 44.4 | heavy | 4.42 | 2.19 | 4.3 |
+| Fereidoon, 68 F | 41.0 | heavy | 6.90 | 2.96 | 8.3 |
+| Hondo, 60 F | 34.9 | heavy | 0.43 | 0.15 | 2.6 |
+| Boscan, 100 F | 29.7 | heavy | 0.38 | 0.08 | 11 |
+| PCS24 Table 11.17, 40 to 80 C | 54.3-62.3 | heavy | 1.24-1.61 | 0.96-1.07 | 0.85-0.93 |
+| PCS24 Table 10.6, 100 C (Westvik 1997) | 66.2-68.4 | average, weight 0.12-0.34 | 1.22-1.54 | 1.27-2.32 | 0.87-1.05 |
+| RMS factor, by fluid | | | 2.70 | 3.22 | 3.47 |
+| the three residues below Mn 533, by fluid | | heavy | 9.22 | 2.98 | - |
+| RMS factor, all 12 | | | 4.07 | **3.16** | - |
+
+- Weak points: Kuwait, Fereidoon and Boscan are 46 to 83 vol % one residue cut whose molar mass is estimated from its SG;
+  Brent is printed 6.07 cSt at 20 C and 14.673 at 30 C, which cannot both be right, and only the first is compared;
+  the Table 11.17 oil is from the same laboratory but is none of [R93]'s 35.
+- [L04]'s eight oils (its development data, so not a test): RMS factor by oil 1.15 to 4.27 ([PCS24] 1.26 to
+  1.94), worst point 8.8 (3.7). Below 20 mPa s 58 % (41 %) of 59 points are within the paper's 25 %; above, 46 % (93 %) of 70 within a
+  factor of 3.
+- Average zone, 65 to 75 K: corresponding states alone is better on Westvik's oil (RMS 1.07 against 1.41), worse on
+  [L04] oil 3 (2.5 against 1.6, 9 points). Two oils, opposite signs: no case for changing the published zone.
+- Disclosure: the forms were compared on Table 2 before any band was ruled, and the residues were scored after the first
+  independent table; no band here was set blind.
+
+**The large independent set: NOAA's ADIOS oil database** (commit 37303bd; supplied by the owner's permission to search for data). Its repository has no
+licence file, so only the method (`validation/reference/v073_adios_scoring.py`, scorer `score-viscosity`) and these aggregates are kept; eight records of Environment
+and Climate Change Canada, under the Open Government Licence - Canada, are in V073. Rules fixed by the coordinator before any score: whole crudes, fresh
+sample, density, 5 cuts to 40 %, a viscosity at 15 C or above, one record per crude; main score at 30 C and above where the heavy-oil part has weight; stop if
+another method beats [L04] by more than 10 %. RMS factor by crude (bias):
+
+| set | crudes | [L04] | [PCS24] | corresponding states alone |
+|---|---|---|---|---|
+| all | 154 | 2.98 (0.71) | 2.89 (1.16) | 2.69 (1.25) |
+| API 20 and above, engine density: the default's scope | 138 | **2.26** (0.87) | 2.60 (1.36) | 2.53 (1.26) |
+| API below 20 | 16 | 11.1 (0.12) | 5.6 (0.29) | 4.1 (1.12) |
+| 15 to 30 C, all but ASTM D2887 curves (wax possible) | 253 | 4.53 (0.53) | 3.73 (0.96) | 4.35 (1.29) |
+
+- Over all 154 corresponding states alone is 9 to 11 % better, at the stop limit, which led to the final ruling. In the default's scope [L04]'s lead is firm:
+  of 10,000 resamplings corresponding states wins 0.3 % and [PCS24] 0.1 %. One crude of 154 changes class between whole-crude API (19.93) and the engine's
+  (20.08).
+- For information, not the stated accuracy: nine of the 154 crudes are missed by more than a factor of 4 by all three methods, several of them doubtful records.
+  Without them, API 20 and above (132 crudes) gives 1.61 / 1.96 / 1.95. The coordinator re-read every measured value from the raw records with separate code and
+  reproduced every RMS factor and bias of the 154.
+- No record gives a residue gravity or a 0 % point, which the engine's assay default needs. Two routes, fixed before the score: A, the engine's option
+  `ends` = riazi (73 of 342 crudes refused); B, the curve closed at 68 F and 1500 F as [R05] Table 4.3 closes Hondo and Arabian Light (3 refused). Main:
+  A, else B. A alone: 2.53 / 2.57 / 2.42; B alone: 3.03 / 3.14 / 2.86.
+- Two corrections after the first run: one record excluded for impossible units (NO00118, 6e-6 cSt), and each crude counted once whatever
+  company follows its name, as the rules said and the first run missed. Before the second the scores were 2.83 / 2.83 / 2.69.
+- Excluded for data faults: 8 records (4 with viscosity rising with temperature, 3 with a falling curve, 1 with impossible units). Kept though doubtful: AD01432 (viscosity falls 120
+  times in 10 K) and AD01233; without them 2.68 / 2.60 / 2.38.
+- Most records name no distillation method and were entered as true boiling point curves on their stated basis. The 21 ASTM D2887 curves leave the
+  residue out, all three methods read 100 times or more too low there, and they are reported apart; they have no point at 30 C or above.
+- Between laboratories, the same crude at the same temperature: median ratio 1.17, below 2.1 for 90 % of 131 pairs.
+
+**The accuracy the result states**, from this set, by the class of the phase: share of crudes within a factor of 2 and of 5, and bias.
+
+| class | crudes | [L04] | [PCS24] |
+|---|---|---|---|
+| ordinary: Mn 115 to 315, Mw/Mn <= 1.5 | 52 | 79 %, 90 %, 0.70 | 71 %, 92 %, 0.96 |
+| broad: Mw/Mn > 1.5 | 80 | 88 %, 100 %, 0.92 | 75 %, 100 %, 1.50 |
+| extrapolated: Mn outside 115 to 315 | 6 | 33 %, 83 %, 2.8 | 0 %, 33 %, 8.0 |
+| heavy: API below 20 | 16 | 19 %, 31 %, 0.12 | 31 %, 50 %, 0.29 |
+
+**Hondo and HYSYS (report-only), [PCS24]; [L04] in brackets.** 300 K: 224 (84) mPa s against 44.2, a factor of 5. HYSYS is a program, not a measurement,
+and there is no measurement at 300 K. At 60 F (288.7 K) the crude was measured at 1034 cSt, 969 mPa s; the engine gives 412 (141)
+there and falls to 224 at 300 K, so HYSYS looks low rather than the engine high. Nothing is tuned. As a flowsheet stream at 300 K and 1 atm
+Hondo splits into two liquids (known, D156; HYSYS gives one; listed for D163 and R17a): the lighter one (Mn 224, API above 20) gets
+a value, the heavier (Mn 574, T0 23.7 K) is still refused. The class belongs to the
+phase, so this follows the ruling (coordinator); but that liquid exists only through the false split, which D165 deals with, so the value may go away again.
+
+**The unsafe side.** [L04] reads low by more than a factor of 2 on 28 of the 154 crudes, and low viscosity is the unsafe side for pumps and lines, so every
+heavy-oil or averaged result says so. The Watson K (MeABP) of the petroleum part is the better sign: below 11.2 it happens on 19 of 30 crudes, above on 9 of
+124; as a ranking it does slightly better than API (0.85 against 0.81, 0.5 is chance; before the repeats were removed). The limit was read off these same
+data, so it only words the warning, and the warning says that. An earlier 11.5 from the small set is dropped.
+
+**Conductivity** stays refused below 42.58 K: no heavy-oil counterpart is known.
+
+**Follow-ups.** An input for a measured viscosity (the engine has none; `kinematicViscosities` of an assay is only echoed and compared); the assay's
+residue without a given SG.
+
+**Result.** Hash 352136738d2a8f1a (422 cases, main 01fc76e) to cb322dfb2bb9830e (463 cases, 28549 numbers; 13531 checks, 0 blocking failures). Against main only V068's transport
+cases move, as approved by the coordinator (2026-12-22): Pedersen liquid viscosity computed 3 to 4 on Hondo (its lighter liquid at 300 K), 10 to 11 and 11 to 12
+on Table 5.4, refused 4 to 3 and 1 to 0 twice, the warning counts, and LBC over Pedersen new at Table 5.4's 280 K state (0.2227 PR, 0.1180 SRK). V073 is new.
