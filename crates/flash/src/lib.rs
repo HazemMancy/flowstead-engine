@@ -22,7 +22,8 @@ pub mod tv;
 pub mod water_dew;
 
 pub use envelope::{
-    BOUNDARY_TM, Envelope, EnvelopeOptions, EnvelopePoint, ThreePhaseFlag, TpPoint, critical_points, phase_envelope,
+    BOUNDARY_TM, CriticalOrigin, CriticalPoint, Envelope, EnvelopeOptions, EnvelopePoint, LimitPoint, MetastableRoot,
+    ThreePhaseFlag, TpPoint, critical_point_near, critical_points, criticality, phase_envelope, stability_limit,
     three_phase_check,
 };
 pub use free_water::{FREE_WATER_NOTE, NO_WATER_NOTE, SOUR_WARNING, WaterHandling, flash_pt_water};

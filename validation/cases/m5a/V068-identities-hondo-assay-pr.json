@@ -168,12 +168,45 @@
       "path": "d_critical.p",
       "expected": 0.0,
       "tol": {
-        "abs": 5000.0
+        "abs": 500.0
       },
       "tier": "identity",
       "blocking": true,
-      "source": "D156 Q-G5 (a): identities, ruled before the run",
-      "tolReason": "the envelope's critical point against Heidemann-Khalil, the V026 tolerance (5 kPa)"
+      "source": "D161 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the envelope's critical point against Heidemann-Khalil, the V026 tolerance (0.5 kPa)"
+    },
+    {
+      "path": "critical.heidemann_khalil",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D161 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the critical point reported is Heidemann-Khalil's"
+    },
+    {
+      "path": "d_crossing.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.05
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D161 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "where the traced line crosses against that critical point, V026's 0.05 K"
+    },
+    {
+      "path": "d_crossing.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 500.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D161 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "where the traced line crosses against that critical point, V026's 0.5 kPa"
     },
     {
       "path": "basis_d_duty",

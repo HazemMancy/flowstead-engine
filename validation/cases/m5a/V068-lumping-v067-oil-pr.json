@@ -481,7 +481,7 @@
       "tier": "black-box",
       "blocking": false,
       "source": "D156 Q-H2 band (the coordinator's, under the owner's delegation 2026-12-15)",
-      "tolReason": "report-only: pressures where the lines differ in cold crossings (gas PR 1 MPa: the unlumped line stalls in the three-phase region; metastable, counted); no band"
+      "tolReason": "report-only: pressures where the lines differ in cold crossings; no band"
     },
     {
       "path": "band.cold.n_bisected",

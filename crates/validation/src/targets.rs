@@ -127,6 +127,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("assay.stream_plateaus", crate::assay_stream::stream_plateaus),
     ("assay.stream_gap", crate::assay_stream::stream_gap),
     ("fluids.identities", crate::fluids_in_use::identities),
+    ("fluids.critical_step", crate::fluids_in_use::critical_step),
     ("fluids.lumping", crate::fluids_in_use::lumping),
     ("fluids.transport", crate::fluids_in_use::transport),
     ("fluids.blend", crate::fluids_in_use::blend),
@@ -1059,6 +1060,12 @@ fn flash_envelope(input: &Value) -> Result<Outputs, String> {
     if let Some(c) = env.critical.first() {
         out.insert("critical.t".into(), c.t);
         out.insert("critical.p".into(), c.p);
+        out.insert(
+            "critical.heidemann_khalil".into(),
+            f64::from(u8::from(c.origin == fs_flash::CriticalOrigin::HeidemannKhalil)),
+        );
+        out.insert("d_crossing.t".into(), c.crossing.t - c.t);
+        out.insert("d_crossing.p".into(), c.crossing.p - c.p);
         if let Some(h) = hk.first() {
             out.insert("d_critical.t".into(), c.t - h.t);
             out.insert("d_critical.p".into(), c.p - h.p);

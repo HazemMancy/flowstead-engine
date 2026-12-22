@@ -4,7 +4,7 @@
 
 use crate::ThermoError;
 use crate::cubic::{CubicEos, RootChoice};
-use crate::helmholtz::{PhaseDerivs, PressureEval};
+use crate::helmholtz::{Helmholtz, PhaseDerivs, PressureEval};
 use crate::label::PhaseLabel;
 use crate::phase::{PhaseEval, Residual};
 
@@ -40,6 +40,9 @@ pub trait ThermoModel: Send + Sync {
     fn residual(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<Residual, ThermoError>;
     /// Pressure and its derivatives at T, molar volume `v` and composition (one mole).
     fn pressure(&self, t: f64, v: f64, x: &[f64]) -> Result<PressureEval, ThermoError>;
+    /// The reduced residual Helmholtz energy F(T, V, n) and its derivatives (THERMO-DESIGN 3.2), for the criticality
+    /// conditions of Heidemann and Khalil.
+    fn helmholtz(&self, t: f64, v: f64, n: &[f64]) -> Result<Helmholtz, ThermoError>;
     /// Vapour or liquid label of a single phase (THERMO-DESIGN 4.5, rules 1 and 2). Cosmetic: no number depends
     /// on it.
     fn label(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseLabel, ThermoError>;
@@ -84,6 +87,10 @@ impl ThermoModel for CubicEos {
 
     fn pressure(&self, t: f64, v: f64, x: &[f64]) -> Result<PressureEval, ThermoError> {
         CubicEos::pressure(self, t, v, x)
+    }
+
+    fn helmholtz(&self, t: f64, v: f64, n: &[f64]) -> Result<Helmholtz, ThermoError> {
+        CubicEos::helmholtz(self, t, v, n)
     }
 
     fn label(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseLabel, ThermoError> {

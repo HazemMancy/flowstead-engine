@@ -817,10 +817,11 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 
 ### Milestone 5 deferred and open items
 
-- **High priority (D156, k_ij (a)):** the envelope tracer stalls short of a critical point between two dense phases
-  (Table 5.4 PR C80: 176.48 K, 2.82 MPa; Heidemann-Khalil 176.13 K, 2.657 MPa; Newton at a 1e-8 residual floor; also
-  the V067 gas PR unlumped line at 183.74 K, 1.61 MPa). Step over it by ln K sign-change extrapolation (Michelsen) and report
-  Heidemann-Khalil's critical point; never by loosening the tolerance (the coordinator, 2026-12-15).
+- **Done (D159, 2026-12-22):** the envelope tracer steps across a critical point it stalls next to (Table 5.4 PR C80:
+  176.1236 K, 2654.82 kPa; V067 gas PR unlumped: 183.7649 K, 1616.16 kPa, metastable), by this project's derivation from
+  THERMO-DESIGN 10; V072.
+- **Done (D161, 2026-12-22):** the critical point of an envelope is Heidemann-Khalil's, confirmed by the traced crossing
+  within 0.05 K and 0.5 kPa; the Heidemann-Khalil scan no longer returns spurious critical points on trace components.
 - **High priority (D156 Q-H3):** heavy-oil Pedersen corresponding states, the Lindeloff et al. (2004) correlation,
   J. Can. Pet. Technol. 43, 47-53, as PCS24 sect. 10.1.2 prints it (pp. 284-285, Eqs. 10.33-10.37; below T0 = 65 K,
   blended to 75 K). Not in `D:lowstead\support\papers` (the coordinator asks the owner). Until it is built,
@@ -862,8 +863,8 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 
 Handoff (M5A-4 k_ij (a), 2026-12-22): D156, merged (#94). Pedersen et al.'s k_ij for characterised fluids, ruled and merged by the
 coordinator's ruling under the owner's delegation; Q-H2 band ruled (per fluid and branch, flash-refined). Next: Table
-5.4 lumped against unlumped (out of sample, under the ruled band method); the Michelsen tracer follow-up (high
-priority, above); R17a pending, coordinator (R17b recorded, `validation/hysys/2026-12-15-R17/`). Follow-up from R17b:
+5.4 lumped against unlumped (out of sample, under the ruled band method); the tracer follow-up is done
+(D159); R17a pending, coordinator (R17b recorded, `validation/hysys/2026-12-15-R17/`). Follow-up from R17b:
 a P-VF flash at VF = 0 and 1000 MPa returns 6e4 to 1e5 K instead of refusing.
 
 Handoff (M5A-4 PR 2, 2026-12-10): D156. Paused by the owner after PR 2 (coordinator, 2026-12-10). Next, on a new

@@ -8,12 +8,12 @@ use crate::parallel::map;
 use crate::targets::Outputs;
 use fs_api::contract::{AssayResult, Flowsheet};
 use fs_flash::{
-    EnergyFlashOptions, EnergySpec, EnvelopeOptions, FlashOptions, PtFlash, StabilityOptions, StabilityVerdict,
-    critical_points, flash_energy_of, flash_ph, flash_ps, flash_pt, phase_envelope, stability, tm,
+    CriticalOrigin, EnergyFlashOptions, EnergySpec, EnvelopeOptions, FlashOptions, PtFlash, StabilityOptions,
+    StabilityVerdict, critical_points, flash_energy_of, flash_ph, flash_ps, flash_pt, phase_envelope, stability, tm,
 };
 use fs_numerics::math;
 use fs_thermo::ideal::{Basis, EnthalpyBasis};
-use fs_thermo::{CubicPackage, PhaseLabel};
+use fs_thermo::{CubicPackage, PhaseLabel, RootChoice};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -223,6 +223,12 @@ pub fn identities(input: &Value) -> Result<Outputs, String> {
         if let Some(c) = env.critical.first() {
             out.insert("critical.t".into(), c.t);
             out.insert("critical.p".into(), c.p);
+            out.insert(
+                "critical.heidemann_khalil".into(),
+                f64::from(u8::from(c.origin == CriticalOrigin::HeidemannKhalil)),
+            );
+            out.insert("d_crossing.t".into(), c.crossing.t - c.t);
+            out.insert("d_crossing.p".into(), c.crossing.p - c.p);
             if let Some(h) = hk.first() {
                 out.insert("d_critical.t".into(), c.t - h.t);
                 out.insert("d_critical.p".into(), c.p - h.p);
@@ -269,6 +275,151 @@ pub fn identities(input: &Value) -> Result<Outputs, String> {
         out.insert("basis_d_duty".into(), (qf - qi).abs());
         out.insert("basis_d_split".into(), fraction_difference(&bf, &bi));
         out.insert("heater_out_vf".into(), vapour_fraction(&bf));
+    }
+    Ok(out)
+}
+
+/// V072 input.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CriticalStepInput {
+    fluid: Source,
+    package: String,
+}
+
+/// V072 (D159): an envelope next to and across its critical point.
+/// - The line: `complete`, `n_critical`, `n_stops` (notes of a line that stopped), `end.t`, `end.p` and `end.p_before`
+///   (its last two points), `end.iterations`; `min_max_ln_k`, over the points, the smallest `max |ln K_i|`.
+/// - `max_residual`: over the points, `max |ln(y_i/x_i) + ln phi_i(y) - ln phi_i(x)|`, evaluated here on the roots the
+///   points name.
+/// - `critical.t`, `.p`, `.heidemann_khalil` (1: its origin), `.metastable`; `crossing.dt`, `crossing.dp`: the traced
+///   crossing less the critical point.
+/// - `n_metastable`: points with a phase off its best root; `n_metastable_unflagged`: points whose lowest-Gibbs root,
+///   evaluated here, is not the one they name and which carry no flag; `n_three_phase`, `n_three_phase_failed` (checks
+///   without a verdict), `n_failed_trials`.
+/// - `side.n`, `side.n_wrong`: on the two points either side of the crossing, the tangent plane distance of the
+///   incipient phase from the feed, both on the line's root, at T -0.1, -0.01, +0.01 and +0.1 K: negative inside
+///   (the hot side of these lines) and positive outside.
+/// - `half.*`, `double.*`: the same line with `critical_step` halved and doubled: `complete`, `dt` and `dp` of its critical
+///   point.
+/// - `limit.n_critical`: critical points at positive pressure found on the stability limit, without the envelope; `limit.dt`,
+///   `limit.dp`: the nearest one less the line's.
+pub fn critical_step(input: &Value) -> Result<Outputs, String> {
+    let inp: CriticalStepInput = parse(input)?;
+    let f = api_fluid(&inp.fluid, &inp.package)?;
+    let eos = package_of(&f)?.eos;
+    let z = &f.z;
+    let o = EnvelopeOptions::default();
+    let env = phase_envelope(&eos, z, 1.0, &o).map_err(|e| e.to_string())?;
+    let mut out = Outputs::new();
+    let flag = |b: bool| f64::from(u8::from(b));
+    out.insert("complete".into(), flag(env.complete));
+    out.insert("n_critical".into(), env.critical.len() as f64);
+    let stops = env.notes.iter().filter(|n| n.starts_with("stopped")).count();
+    out.insert("n_stops".into(), stops as f64);
+    let [.., before, last] = env.points.as_slice() else {
+        return Err("an envelope of fewer than two points".into());
+    };
+    out.insert("end.t".into(), last.t);
+    out.insert("end.p".into(), last.p);
+    out.insert("end.p_before".into(), before.p);
+    out.insert("end.iterations".into(), f64::from(last.iterations));
+    let on_root = |t: f64, p: f64, c: &[f64], zf: f64| -> Result<fs_thermo::PhaseEval, String> {
+        let a = eos.eval(t, p, c, RootChoice::Liquid).map_err(|e| e.to_string())?;
+        let b = eos.eval(t, p, c, RootChoice::Vapour).map_err(|e| e.to_string())?;
+        Ok(if (a.z - zf).abs() <= (b.z - zf).abs() { a } else { b })
+    };
+    let (mut res, mut near) = (0.0_f64, f64::INFINITY);
+    let mut unflagged = 0usize;
+    for (k, q) in env.points.iter().enumerate() {
+        let (ex, ey) = (
+            on_root(q.t, q.p, &q.x, q.z_factors.0)?,
+            on_root(q.t, q.p, &q.y, q.z_factors.1)?,
+        );
+        for i in (0..z.len()).filter(|&i| z[i] > 0.0) {
+            res = res.max((q.ln_k[i] + ey.ln_phi[i] - ex.ln_phi[i]).abs());
+        }
+        near = near.min(q.ln_k.iter().fold(0.0, |m, l| l.abs().max(m)));
+        for (c, own) in [(&q.x, &ex), (&q.y, &ey)] {
+            let best = eos.eval(q.t, q.p, c, RootChoice::MinGibbs).map_err(|e| e.to_string())?;
+            if (best.z - own.z).abs() > 1e-6 && !env.metastable_roots.iter().any(|m| m.index == k) {
+                unflagged += 1;
+            }
+        }
+    }
+    out.insert("max_residual".into(), res);
+    out.insert("min_max_ln_k".into(), near);
+    out.insert("n_metastable".into(), env.metastable_roots.len() as f64);
+    out.insert("n_metastable_unflagged".into(), unflagged as f64);
+    out.insert("n_three_phase".into(), env.three_phase.len() as f64);
+    let failed = env.three_phase.iter().filter(|t| t.tm.is_nan()).count();
+    out.insert("n_three_phase_failed".into(), failed as f64);
+    out.insert("n_failed_trials".into(), env.failed_trials as f64);
+    if let Some(c) = env.critical.first() {
+        out.insert("critical.t".into(), c.t);
+        out.insert("critical.p".into(), c.p);
+        out.insert(
+            "critical.heidemann_khalil".into(),
+            flag(c.origin == CriticalOrigin::HeidemannKhalil),
+        );
+        out.insert(
+            "critical.metastable".into(),
+            flag(c.metastable.ok_or("the critical point's stability test failed")?),
+        );
+        out.insert("crossing.dt".into(), c.crossing.t - c.t);
+        out.insert("crossing.dp".into(), c.crossing.p - c.p);
+    }
+    if let Some(k) = env.points.iter().position(|q| q.past_critical) {
+        let (mut n, mut wrong) = (0usize, 0usize);
+        for q in &env.points[k.saturating_sub(2)..(k + 2).min(env.points.len())] {
+            for dt in [-0.1, -0.01, 0.01, 0.1] {
+                let t = q.t + dt;
+                let feed = on_root(t, q.p, z, q.z_factors.1)?;
+                let trial = on_root(t, q.p, &q.x, q.z_factors.0)?;
+                let d: f64 = (0..z.len())
+                    .filter(|&i| z[i] > 0.0)
+                    .map(|i| {
+                        let (w, ln) = (q.x[i], fs_numerics::math::ln);
+                        w * (ln(w) + trial.ln_phi[i] - ln(z[i]) - feed.ln_phi[i])
+                    })
+                    .sum();
+                n += 1;
+                if (d < 0.0) != (dt > 0.0) {
+                    wrong += 1;
+                }
+            }
+        }
+        out.insert("side.n".into(), n as f64);
+        out.insert("side.n_wrong".into(), wrong as f64);
+    }
+    for (name, by) in [("half", 0.5), ("double", 2.0)] {
+        let e = phase_envelope(
+            &eos,
+            z,
+            1.0,
+            &EnvelopeOptions {
+                critical_step: o.critical_step * by,
+                max_phases: 2,
+                ..o.clone()
+            },
+        )
+        .map_err(|e| e.to_string())?;
+        out.insert(format!("{name}.complete"), flag(e.complete));
+        out.insert(format!("{name}.n_critical"), e.critical.len() as f64);
+        if let (Some(a), Some(b)) = (e.critical.first(), env.critical.first()) {
+            out.insert(format!("{name}.dt"), a.t - b.t);
+            out.insert(format!("{name}.dp"), a.p - b.p);
+        }
+    }
+    let found = critical_points(&eos, z).map_err(|e| e.to_string())?;
+    out.insert("limit.n_critical".into(), found.len() as f64);
+    if let Some(c) = env.critical.first()
+        && let Some(h) = found
+            .iter()
+            .min_by(|a, b| (a.t - c.t).abs().total_cmp(&(b.t - c.t).abs()))
+    {
+        out.insert("limit.dt".into(), h.t - c.t);
+        out.insert("limit.dp".into(), h.p - c.p);
     }
     Ok(out)
 }

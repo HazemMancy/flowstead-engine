@@ -14,6 +14,9 @@
 //! `ln K_ref >= 0`, where `ref` is the lightest component present (lowest Tc); past the critical point the roles
 //! change. Points are never converged within `|ln K_s| < 0.01` of the critical point (step 7).
 //!
+//! A line that stalls next to a critical point with ln T or ln P specified is stepped across it with an ln K specified
+//! (D159, [`EnvelopeOptions::critical_step`]).
+//!
 //! The independent check of the critical point is [`critical_points`] (Heidemann and Khalil 1980, in the form of
 //! Michelsen and Heidemann 1981): the smallest eigenvalue of the scaled Hessian of the Helmholtz energy at
 //! constant T and V vanishes (solved for T at each volume), and so does the cubic form along its eigenvector
@@ -23,7 +26,7 @@ use crate::multiphase::multiphase_trials;
 use crate::saturation::wilson_start;
 use crate::stability::{StabilityOptions, StabilityVerdict, stability};
 use crate::{Fixed, FlashError};
-use fs_numerics::{DenseMatrix, RootTol, brent, lu_solve, math};
+use fs_numerics::{DenseMatrix, RootTol, brent, cholesky_solve, lu_solve, math};
 use fs_thermo::{CubicEos, RootChoice, ThermoModel};
 
 /// Options of the tracer (THERMO-DESIGN 10 and 11).
@@ -46,6 +49,11 @@ pub struct EnvelopeOptions {
     pub max_phases: usize,
     /// Options of that check's stability test.
     pub stability: StabilityOptions,
+    /// Step across a critical point after a stall (D159): `|ln K_h|` of the inner pair of points, the outer pair being
+    /// at twice this; half of it is tried when it fails. The corrector's error grows as the critical point is
+    /// approached (at `ln K = 0` the T and P columns of the Jacobian vanish) and the interpolation's error grows with
+    /// the distance. The critical point does not depend on it: V072 halves and doubles it.
+    pub critical_step: f64,
 }
 
 impl Default for EnvelopeOptions {
@@ -60,6 +68,7 @@ impl Default for EnvelopeOptions {
             first_step: 0.05,
             max_phases: 3,
             stability: StabilityOptions::default(),
+            critical_step: 0.2,
         }
     }
 }
@@ -77,6 +86,8 @@ pub struct EnvelopePoint {
     /// Index of the specified variable (`i < C`: ln K_i; `C`: ln T; `C + 1`: ln P).
     pub spec: usize,
     pub iterations: u32,
+    /// Compressibility factors of `x` and `y` on the roots the point was converged with.
+    pub z_factors: (f64, f64),
     /// False before the critical point, true after it (a dew line traced from low pressure continues as the
     /// bubble line).
     pub past_critical: bool,
@@ -89,13 +100,48 @@ pub struct TpPoint {
     pub p: f64,
 }
 
+/// How a critical point was located.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CriticalOrigin {
+    /// Interpolated at ln K = 0 on the line, because Heidemann-Khalil's conditions gave no solution within 0.05 K and
+    /// 0.5 kPa of the crossing; the envelope's notes carry a warning.
+    Interpolated,
+    /// Heidemann-Khalil's, solved from the crossing of the line and confirmed by it (D161).
+    HeidemannKhalil,
+}
+
+/// A critical point of the mixture on a traced line.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CriticalPoint {
+    /// K, Pa.
+    pub t: f64,
+    pub p: f64,
+    pub origin: CriticalOrigin,
+    /// Where the traced line crosses, by interpolation (`t`, `p` themselves when interpolated).
+    pub crossing: TpPoint,
+    /// Whether another phase, or another root of the same phase, is more stable there: the critical point is then
+    /// not on the true phase boundary. `None`: not tested (`max_phases < 3`) or the test failed.
+    pub metastable: Option<bool>,
+}
+
+/// A point at which a phase lies on a root of the equation of state that is not its root of lowest Gibbs energy: the
+/// line is metastable there and the point is not a stable saturation point (D159).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MetastableRoot {
+    /// Index in `Envelope::points`.
+    pub index: usize,
+    /// G/RT of the phase on its root less that on its best root, the larger of the two phases'.
+    pub dg: f64,
+}
+
 /// A traced line of constant vapour fraction.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Envelope {
     pub beta: f64,
     /// In tracing order, from `p_min`.
     pub points: Vec<EnvelopePoint>,
-    pub critical: Vec<TpPoint>,
+    /// The critical points of the mixture the line passes, whatever their `origin`.
+    pub critical: Vec<CriticalPoint>,
     pub cricondenbar: Option<TpPoint>,
     pub cricondentherm: Option<TpPoint>,
     /// True when the line came back to `p_min` (or `t_min`) on its far side.
@@ -104,9 +150,21 @@ pub struct Envelope {
     pub notes: Vec<String>,
     /// Points where a third phase is more stable (THERMO-DESIGN 10; empty when `max_phases < 3`).
     pub three_phase: Vec<ThreePhaseFlag>,
+    /// Points on a root that is not the phase's most stable one.
+    pub metastable_roots: Vec<MetastableRoot>,
+    /// Supplied trials of the three-phase checks that failed (their amounts overflow) and are not in the verdicts.
+    pub failed_trials: usize,
 }
 
 const LN_K_CRIT: f64 = 0.01;
+
+/// The interpolated `|ln K_i|` of every component at `ln K_h = 0` must be below this: only a critical point makes all
+/// of them vanish together.
+const CROSS_TRIVIAL: f64 = 1e-3;
+/// Largest distance between the traced crossing and Heidemann-Khalil's critical point, K and Pa: V026's and THERMO-DESIGN
+/// 10's limits for the same comparison. Beyond it the crossing is refused.
+const CROSS_DT: f64 = 0.05;
+const CROSS_DP: f64 = 500.0;
 
 struct Line<'a> {
     model: &'a dyn ThermoModel,
@@ -255,6 +313,22 @@ impl Line<'_> {
     }
 }
 
+impl Line<'_> {
+    /// [`Line::correct`], as a point of the line.
+    fn converged(&self, xv: Vec<f64>, spec: usize, s: f64, o: &EnvelopeOptions) -> Option<Converged> {
+        let (xv, ds, x, y, iterations) = self.correct(xv, spec, s, o)?;
+        Some(Converged {
+            xv,
+            ds,
+            spec,
+            x,
+            y,
+            iterations,
+            zs: self.z_last.get(),
+        })
+    }
+}
+
 /// Hermite cubic through (s0, v0, d0) and (s1, v1, d1), evaluated at s.
 fn hermite(s0: f64, v0: f64, d0: f64, s1: f64, v1: f64, d1: f64, s: f64) -> f64 {
     let h = s1 - s0;
@@ -271,6 +345,8 @@ struct Converged {
     x: Vec<f64>,
     y: Vec<f64>,
     iterations: u32,
+    /// Z of the two phases and the side of the critical point (`Line::z_ref`).
+    zs: (f64, f64, bool),
 }
 
 impl Converged {
@@ -344,7 +420,10 @@ pub fn phase_envelope(
         x: xs,
         y: ys,
         iterations: it,
+        zs: line.z_last.get(),
     }];
+    // Index in `pts` of the first point after the last step across a critical point (D159).
+    let mut side = 0usize;
     let mut crit = Vec::new();
     // Step in the current specification's units, signed.
     let mut h = o.first_step;
@@ -352,7 +431,37 @@ pub fn phase_envelope(
     let mut complete = false;
     let mut past = false;
     let mut out_pts = vec![point(&pts[0], past)];
+    // Why the line stalled, when it did.
+    let mut stall: Option<String> = None;
     'trace: while out_pts.len() < o.max_points {
+        if let Some(why) = stall.take() {
+            // A stall next to a critical point is stepped across (D159); any other ends the line.
+            // The half distance serves a line that reaches P = 0 within the full one.
+            let Some(c) = [o.critical_step, 0.5 * o.critical_step]
+                .iter()
+                .find_map(|&u| cross_critical(&line, &pts[side..], u, &wide))
+            else {
+                notes.push(why);
+                break;
+            };
+            pts.truncate(side + c.keep);
+            out_pts.truncate(side + c.keep);
+            for (k, q) in c.points.into_iter().enumerate() {
+                if k == 2 {
+                    past = !past;
+                    side = pts.len();
+                }
+                out_pts.push(point(&q, past));
+                pts.push(q);
+            }
+            notes.push(c.note);
+            crit.push((c.critical, c.z_c));
+            spec = c.h;
+            h = c.step;
+            if let Some(q) = pts.last() {
+                line.z_ref.set(Some(q.zs));
+            }
+        }
         let Some(cur) = pts.last() else { break };
         // Step 3: the variable that changes fastest becomes the specification.
         let dcur = cur.sens(spec);
@@ -380,12 +489,12 @@ pub fn phase_envelope(
             }
         }
         if h.abs() < 1e-10 {
-            notes.push(format!(
+            stall = Some(format!(
                 "stopped at {:.4} K, {:.1} Pa: the step fell below 1e-10 (the line makes no progress)",
                 t,
                 math::exp(cur.xv[n + 1])
             ));
-            break 'trace;
+            continue 'trace;
         }
         let mut tries = 0;
         let next = loop {
@@ -421,25 +530,28 @@ pub fn phase_envelope(
                         x,
                         y,
                         iterations: it,
+                        zs: line.z_last.get(),
                     };
                 }
                 None => {
                     tries += 1;
                     h *= 0.5;
                     if tries > 8 {
-                        notes.push(format!(
+                        stall = Some(format!(
                             "stopped at {:.4} K, {:.1} Pa: the corrector failed after 8 step halvings",
                             t,
                             math::exp(cur.xv[n + 1])
                         ));
-                        break 'trace;
+                        continue 'trace;
                     }
                 }
             }
         };
         // Step 7: the critical point, when ln K_ref changes sign.
         if (next.xv[r] < 0.0) != (cur.xv[r] < 0.0) {
-            crit.push(critical_between(&line, cur, &next, r, &wide));
+            let (c, z_c, warning) = critical_between(&line, cur, &next, r, &wide);
+            notes.extend(warning);
+            crit.push((c, z_c));
             past = !past;
         }
         // Step 6: step control by the Newton iterations.
@@ -466,10 +578,6 @@ pub fn phase_envelope(
             notes.push(format!("reached t_min at {pn:.1} Pa"));
             break;
         }
-        // Keep only what the predictor needs (the output keeps every point).
-        if pts.len() > 3 {
-            pts.remove(0);
-        }
     }
     if out_pts.len() >= o.max_points {
         notes.push(format!("stopped at the point limit ({})", o.max_points));
@@ -477,12 +585,14 @@ pub fn phase_envelope(
     let mut env = Envelope {
         beta,
         points: out_pts,
-        critical: crit,
+        critical: Vec::new(),
         cricondenbar: None,
         cricondentherm: None,
         complete,
         notes,
         three_phase: Vec::new(),
+        metastable_roots: Vec::new(),
+        failed_trials: 0,
     };
     // The refined extrema are inserted into the points, so that T and P are monotonic between neighbours (a
     // crossing of a given T or P is then never hidden inside one segment).
@@ -510,20 +620,123 @@ pub fn phase_envelope(
             )),
         }
     }
+    env.metastable_roots = metastable_roots(model, &env.points);
+    if !env.metastable_roots.is_empty() {
+        env.notes.push(format!(
+            "{} of {} points are metastable: a phase there has a root of lower Gibbs energy",
+            env.metastable_roots.len(),
+            env.points.len()
+        ));
+    }
     if o.max_phases >= 3 {
-        env.three_phase = three_phase_check(model, &z, &env, &o.stability);
+        (env.three_phase, env.failed_trials) = three_phase_check(model, &z, &env, &o.stability);
         if let Some(n) = three_phase_note(&env) {
             env.notes.push(n);
         }
     }
+    for (mut c, z_c) in crit {
+        if o.max_phases >= 3 {
+            let (m, failed) = critical_metastable(model, &z, &c, z_c, &o.stability);
+            c.metastable = m;
+            env.failed_trials += failed;
+            if m == Some(true) {
+                env.notes.push(format!(
+                    "the critical point at {:.4} K, {:.1} Pa is metastable: another phase is more stable there",
+                    c.t, c.p
+                ));
+            }
+        }
+        env.critical.push(c);
+    }
+    if env.failed_trials > 0 {
+        env.notes.push(format!(
+            "{} supplied trials of the three-phase checks failed and are not in the verdicts",
+            env.failed_trials
+        ));
+    }
     Ok(env)
 }
 
-/// Step 7: the critical point between two converged points on either side of `ln K_r = 0`. A pair of points is
-/// converged at `ln K_r = +-du` (each from the point on its side, with ln K_r specified), du = 0.01, else 0.02,
-/// else 0.04, and the Hermite cubic through them is evaluated at 0. Falls back to the cubic through the two given
-/// points if no pair converges.
-fn critical_between(line: &Line<'_>, a: &Converged, b: &Converged, r: usize, o: &EnvelopeOptions) -> TpPoint {
+/// Step 7: the critical point between two converged points on either side of `ln K_r = 0`, with Z there, and a warning
+/// when Heidemann-Khalil's could not be had (D161).
+/// - The crossing: four points at `ln K_h = +-critical_step` and twice that, else at half or a quarter of it (`h`: the
+///   component whose ln K changes most from `a` to `b`), predicted by the Hermite cubic through `a` and `b`, interpolated at 0 as after a step across. If
+///   they do not converge, the interpolant of the closest pair ([`closest_pair`]).
+/// - The critical point: Heidemann-Khalil's, solved from the crossing ([`confirmed`]); otherwise the crossing itself,
+///   labelled interpolated.
+fn critical_between(
+    line: &Line<'_>,
+    a: &Converged,
+    b: &Converged,
+    r: usize,
+    o: &EnvelopeOptions,
+) -> (CriticalPoint, f64, Option<String>) {
+    let n = line.n();
+    let held = line.z_ref.get();
+    let h = (0..n)
+        .filter(|&i| line.z[i] > 0.0)
+        .max_by(|&i, &j| (b.xv[i] - a.xv[i]).abs().total_cmp(&(b.xv[j] - a.xv[j]).abs()))
+        .unwrap_or(r);
+    let (da, db) = (a.sens(h), b.sens(h));
+    let sg = a.xv[h].signum();
+    let four = |u: f64| -> Option<(TpPoint, f64)> {
+        let mut got = Vec::new();
+        for s in [2.0 * u, u, -u, -2.0 * u].map(|u| sg * u) {
+            let pred: Vec<f64> = (0..n + 2)
+                .map(|i| hermite(a.xv[h], a.xv[i], da[i], b.xv[h], b.xv[i], db[i], s))
+                .collect();
+            line.z_ref.set(Some(if s * sg > 0.0 { a.zs } else { b.zs }));
+            got.push(line.converged(pred, h, s, o)?);
+        }
+        crossing_of(line, &got, h).map(|(c, z_c, _)| (c, z_c))
+    };
+    // The first distance whose crossing Heidemann-Khalil's point confirms: closer pairs are for a line that bends
+    // sharply at its critical point (few components), wider ones for the noise near it (many).
+    let u = o.critical_step;
+    let mut crossing = None;
+    let mut hk = None;
+    for u in [u, 0.5 * u, 0.25 * u] {
+        if let Some((c, z_c)) = four(u) {
+            hk = confirmed(line, c, z_c);
+            crossing = Some((c, z_c));
+            if hk.is_some() {
+                break;
+            }
+        }
+    }
+    line.z_ref.set(held);
+    let (crossing, z_c) = crossing.unwrap_or_else(|| {
+        let c = closest_pair(line, a, b, r, o);
+        let z_c = 0.25 * (a.zs.0 + a.zs.1 + b.zs.0 + b.zs.1);
+        hk = confirmed(line, c, z_c);
+        (c, z_c)
+    });
+    let (at, origin, warning) = match hk {
+        Some(hk) => (hk, CriticalOrigin::HeidemannKhalil, None),
+        None => (
+            crossing,
+            CriticalOrigin::Interpolated,
+            Some(format!(
+                "warning: the critical point at {:.4} K, {:.1} Pa is interpolated on the line; Heidemann-Khalil's \
+                 conditions have no solution within {CROSS_DT} K and {CROSS_DP} Pa of it",
+                crossing.t, crossing.p
+            )),
+        ),
+    };
+    let c = CriticalPoint {
+        t: at.t,
+        p: at.p,
+        origin,
+        crossing,
+        metastable: None,
+    };
+    (c, z_c, warning)
+}
+
+/// The crossing between two converged points from the closest pair: a pair is converged at `ln K_r = +-du` (each from the
+/// point on its side, with ln K_r specified), du = 0.01, else 0.02, else 0.04, and the Hermite cubic through it is
+/// evaluated at 0. Falls back to the cubic through the two given points if no pair converges.
+fn closest_pair(line: &Line<'_>, a: &Converged, b: &Converged, r: usize, o: &EnvelopeOptions) -> TpPoint {
     let n = line.n();
     let near = |c: &Converged, du: f64| -> Option<Converged> {
         let u = du * c.xv[r].signum();
@@ -537,6 +750,7 @@ fn critical_between(line: &Line<'_>, a: &Converged, b: &Converged, r: usize, o: 
             x,
             y,
             iterations,
+            zs: line.z_last.get(),
         })
     };
     // The closest pair that converges, not inside the 0.01 of step 7.
@@ -557,6 +771,154 @@ fn critical_between(line: &Line<'_>, a: &Converged, b: &Converged, r: usize, o: 
     }
 }
 
+/// Hermite interpolant (value and slope at every node, Newton's divided differences) of the nodes `(s, v, dv/ds)`
+/// at `s`.
+fn hermite_nodes(nodes: &[(f64, f64, f64)], s: f64) -> f64 {
+    let m = 2 * nodes.len();
+    let at: Vec<f64> = (0..m).map(|i| nodes[i / 2].0).collect();
+    let mut c: Vec<f64> = (0..m).map(|i| nodes[i / 2].1).collect();
+    for k in 1..m {
+        for i in (k..m).rev() {
+            c[i] = if k == 1 && i % 2 == 1 {
+                nodes[i / 2].2
+            } else {
+                (c[i] - c[i - 1]) / (at[i] - at[i - k])
+            };
+        }
+    }
+    (0..m - 1).rev().fold(c[m - 1], |acc, i| acc * (s - at[i]) + c[i])
+}
+
+/// The crossing of the line through the four points `got` (two on each side, `ln K_h` the abscissa): (T, P), Z, and the
+/// largest `|ln K_i|` there. `None` where the ln K do not all vanish: not a critical point.
+fn crossing_of(line: &Line<'_>, got: &[Converged], h: usize) -> Option<(TpPoint, f64, f64)> {
+    let n = line.n();
+    let sens: Vec<Vec<f64>> = got.iter().map(|c| c.sens(h)).collect();
+    // P itself, not ln P: on a line heading for low pressure ln P bends sharply and P does not.
+    let at0 = |i: usize| {
+        let nodes: Vec<(f64, f64, f64)> = got
+            .iter()
+            .zip(&sens)
+            .map(|(c, d)| {
+                if i == n + 1 {
+                    let p = math::exp(c.xv[i]);
+                    (c.xv[h], p, p * d[i])
+                } else {
+                    (c.xv[h], c.xv[i], d[i])
+                }
+            })
+            .collect();
+        hermite_nodes(&nodes, 0.0)
+    };
+    let ln_k0 = (0..n)
+        .filter(|&i| line.z[i] > 0.0)
+        .fold(0.0_f64, |m, i| m.max(at0(i).abs()));
+    if ln_k0 > CROSS_TRIVIAL {
+        return None;
+    }
+    let c = TpPoint {
+        t: math::exp(at0(n)),
+        p: at0(n + 1),
+    };
+    let z_c = 0.25 * (got[1].zs.0 + got[1].zs.1 + got[2].zs.0 + got[2].zs.1);
+    Some((c, z_c, ln_k0))
+}
+
+/// Heidemann-Khalil's critical point solved from the crossing `c` of the line (feed on the root nearest `z_c`), when it
+/// exists within [`CROSS_DT`] and [`CROSS_DP`] of it.
+fn confirmed(line: &Line<'_>, c: TpPoint, z_c: f64) -> Option<TpPoint> {
+    let feed = [RootChoice::Liquid, RootChoice::Vapour]
+        .iter()
+        .filter_map(|&r| line.model.eval(c.t, c.p, line.z, r).ok())
+        .map(|e| e.z)
+        .min_by(|a, b| (a - z_c).abs().total_cmp(&(b - z_c).abs()))?;
+    let hk = critical_point_near(line.model, line.z, c.t, feed * fs_numerics::consts::R * c.t / c.p)?;
+    ((hk.t - c.t).abs() <= CROSS_DT && (hk.p - c.p).abs() <= CROSS_DP).then_some(hk)
+}
+
+/// A step across a critical point: the points kept, the four new ones, and where to go on.
+struct Crossing {
+    keep: usize,
+    points: Vec<Converged>,
+    critical: CriticalPoint,
+    /// Z at the critical point.
+    z_c: f64,
+    h: usize,
+    step: f64,
+    note: String,
+}
+
+/// The step across a critical point when the line stalls next to one (D159; this project's derivation from
+/// THERMO-DESIGN 10, step 7). With ln T or ln P specified, every (T, P) with all K = 1 also solves the equations, so
+/// near the critical point the corrector is ill-conditioned, takes poor points and stops short. Here the points of
+/// `pts` (those since the last crossing) too close to the critical point are dropped, `ln K_h` of the component that
+/// is farthest from 0 is specified, and four points are converged at `ln K_h = +-2 inner, +-inner` with the line's
+/// equations and tolerance, each predicted by the Hermite interpolant of the points before it. Across the critical
+/// point both phases keep the root nearest their Z: they come through it on one root branch, which the labels may
+/// leave where a third root exists. The critical point must make every ln K vanish and agree with Heidemann and
+/// Khalil's, which is the one reported. `None`: no critical point here.
+fn cross_critical(line: &Line<'_>, pts: &[Converged], inner: f64, o: &EnvelopeOptions) -> Option<Crossing> {
+    let n = line.n();
+    let last = pts.last()?;
+    let h = (0..n)
+        .filter(|&i| line.z[i] > 0.0)
+        .max_by(|&a, &b| last.xv[a].abs().total_cmp(&last.xv[b].abs()))?;
+    let outer = 2.0 * inner;
+    if last.xv[h].abs() >= outer {
+        return None;
+    }
+    let keep = pts.iter().rposition(|c| c.xv[h].abs() > outer)? + 1;
+    if keep < 2 {
+        return None;
+    }
+    let sg = pts[keep - 1].xv[h].signum();
+    let mut got: Vec<Converged> = Vec::new();
+    for s in [outer, inner, -inner, -outer].map(|u| sg * u) {
+        let all: Vec<&Converged> = pts[keep - 2..keep].iter().chain(&got).collect();
+        let two = &all[all.len() - 2..];
+        let d: Vec<Vec<f64>> = two.iter().map(|c| c.sens(h)).collect();
+        let pred: Vec<f64> = (0..n + 2)
+            .map(|i| {
+                hermite(
+                    two[0].xv[h],
+                    two[0].xv[i],
+                    d[0][i],
+                    two[1].xv[h],
+                    two[1].xv[i],
+                    d[1][i],
+                    s,
+                )
+            })
+            .collect();
+        // The dense branch is held across the sign change: the reference is given the side of the new point.
+        let (zx, zy, _) = two[1].zs;
+        line.z_ref.set(Some((zx, zy, pred[line.r] < 0.0)));
+        got.push(line.converged(pred, h, s, o)?);
+    }
+    let (c, z_c, ln_k0) = crossing_of(line, &got, h)?;
+    let hk = confirmed(line, c, z_c)?;
+    let step = got[3].xv[h] - got[2].xv[h];
+    Some(Crossing {
+        keep,
+        points: got,
+        critical: CriticalPoint {
+            t: hk.t,
+            p: hk.p,
+            origin: CriticalOrigin::HeidemannKhalil,
+            crossing: c,
+            metastable: None,
+        },
+        z_c,
+        h,
+        step,
+        note: format!(
+            "critical point at {:.4} K, {:.1} Pa (Heidemann-Khalil) stepped across with ln K specified; the traced \
+             line crosses at {:.4} K, {:.1} Pa, where the largest |ln K| is {ln_k0:.1e}",
+            hk.t, hk.p, c.t, c.p
+        ),
+    })
+}
+
 fn point(c: &Converged, past: bool) -> EnvelopePoint {
     let n = c.x.len();
     EnvelopePoint {
@@ -567,6 +929,7 @@ fn point(c: &Converged, past: bool) -> EnvelopePoint {
         y: c.y.clone(),
         spec: c.spec,
         iterations: c.iterations,
+        z_factors: (c.zs.0, c.zs.1),
         past_critical: past,
     }
 }
@@ -625,6 +988,7 @@ fn extremum(
                 x,
                 y,
                 iterations,
+                zs: line.z_last.get(),
             };
             return Some((tp, point(&c, env.points[k].past_critical), k));
         }
@@ -702,7 +1066,7 @@ fn min_eigen(a: &DenseMatrix) -> (f64, Vec<f64>) {
 }
 
 /// The scaled Hessian `B_ij = sqrt(n_i n_j) d2(A/RT)/dn_i dn_j` at T, V (for the present components only).
-fn hessian(eos: &CubicEos, t: f64, v: f64, z: &[f64], idx: &[usize]) -> Result<DenseMatrix, FlashError> {
+fn hessian(eos: &dyn ThermoModel, t: f64, v: f64, z: &[f64], idx: &[usize]) -> Result<DenseMatrix, FlashError> {
     let h = eos.helmholtz(t, v, z)?;
     let m = idx.len();
     let mut b = DenseMatrix::zeros(m);
@@ -719,7 +1083,7 @@ fn hessian(eos: &CubicEos, t: f64, v: f64, z: &[f64], idx: &[usize]) -> Result<D
 }
 
 /// The quadratic form `dn^T Q(n) dn` with `Q = d2(A/RT)/dn dn`.
-fn quad(eos: &CubicEos, t: f64, v: f64, n: &[f64], dn: &[f64]) -> Result<f64, FlashError> {
+fn quad(eos: &dyn ThermoModel, t: f64, v: f64, n: &[f64], dn: &[f64]) -> Result<f64, FlashError> {
     let h = eos.helmholtz(t, v, n)?;
     let mut s = 0.0;
     for i in 0..n.len() {
@@ -734,110 +1098,226 @@ fn quad(eos: &CubicEos, t: f64, v: f64, n: &[f64], dn: &[f64]) -> Result<f64, Fl
     Ok(s)
 }
 
-/// Critical points of the mixture `z` by Heidemann and Khalil (1980) in the form of Michelsen and Heidemann
-/// (1981), as the independent check of the envelope's (THERMO-DESIGN 10). The volume is scanned in packing
-/// fraction b/v from 0.05 to 0.95; at each, the temperature where the smallest eigenvalue of the scaled Hessian
-/// vanishes is found by Brent; every sign change of the cubic form (central difference along the eigenvector,
-/// signed so that it raises the mixture's b) is refined by Brent. Ordered by temperature.
+/// Volumes of the stability limit that [`critical_points`] scans, less one.
+const LIMIT_STEPS: usize = 180;
+
+/// Critical points of the mixture `z` by Heidemann and Khalil (1980) in the form of Michelsen and Heidemann (1981), found
+/// without an envelope, ordered by temperature (THERMO-DESIGN 10). The stability limit is scanned in packing fraction
+/// ([`stability_limit`]); every sign change of the cubic form at positive pressure starts [`critical_point_near`]. A sign
+/// change where the limit jumps to another branch is not a critical point: no solution exists there and none is
+/// returned (D161).
 pub fn critical_points(eos: &CubicEos, z: &[f64]) -> Result<Vec<TpPoint>, FlashError> {
-    let n = eos.len();
-    if z.len() != n {
+    if z.len() != eos.len() {
         return Err(FlashError::InvalidInput {
             what: "critical point: composition length",
             value: z.len() as f64,
         });
     }
+    let mut out: Vec<TpPoint> = Vec::new();
+    for w in stability_limit(eos, z, LIMIT_STEPS).windows(2) {
+        if (w[0].cubic > 0.0) == (w[1].cubic > 0.0) || w[0].p.max(w[1].p) <= 0.0 {
+            continue;
+        }
+        // The start: linear interpolation of the cubic form.
+        let u = w[0].cubic / (w[0].cubic - w[1].cubic);
+        let (t, v) = (w[0].t + u * (w[1].t - w[0].t), w[0].v + u * (w[1].v - w[0].v));
+        if let Some(c) = critical_point_near(eos, z, t, v)
+            && !out
+                .iter()
+                .any(|q| (q.t - c.t).abs() < 1e-6 * c.t && (q.p - c.p).abs() < 1e-6 * c.p)
+        {
+            out.push(c);
+        }
+    }
+    out.sort_by(|a, b| a.t.total_cmp(&b.t));
+    Ok(out)
+}
+
+/// The residuals of the criticality conditions of `z` at (T, v): the eigenvalue of the scaled Hessian nearest 0 and the
+/// cubic form along its eigenvector, both 0 at a critical point. `v` in m3/mol, of the equation of state.
+pub fn criticality(model: &dyn ThermoModel, z: &[f64], t: f64, v: f64) -> Option<(f64, f64)> {
+    let sum: f64 = z.iter().sum();
+    let z: Vec<f64> = z.iter().map(|v| v / sum).collect();
+    let idx: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
+    let lam = eigen_near_zero(&hessian(model, t, v, &z, &idx).ok()?)?.0;
+    Some((lam, cubic_form(model, t, v, &z, &idx)?))
+}
+
+/// The eigenvalue of the symmetric matrix `a` nearest 0 and its eigenvector, by inverse iteration.
+fn eigen_near_zero(a: &DenseMatrix) -> Option<(f64, Vec<f64>)> {
+    let n = a.n();
+    let mut v = vec![1.0 / (n as f64).sqrt(); n];
+    for _ in 0..200 {
+        let old = v.clone();
+        if lu_solve(&mut a.clone(), &mut v).is_err() {
+            // Singular to rounding (the root itself). A shift of the diagonal, 100 times the solver's pivot limit,
+            // leaves the eigenvectors as they are, and the eigenvalue is taken from `a`.
+            // (at least 1, the ideal part of the diagonal: the one element of a pure component's matrix is 0).
+            let big = (0..n).map(|i| a[(i, i)].abs()).fold(1.0, f64::max);
+            let mut m = a.clone();
+            for i in 0..n {
+                m[(i, i)] += 100.0 * n as f64 * f64::EPSILON * big;
+            }
+            v.clone_from(&old);
+            lu_solve(&mut m, &mut v).ok()?;
+        }
+        let norm = v.iter().map(|x| x * x).sum::<f64>().sqrt();
+        if !norm.is_finite() || norm == 0.0 {
+            return None;
+        }
+        // The sign that keeps the direction (it alternates when the eigenvalue is negative).
+        let dot: f64 = v.iter().zip(&old).map(|(x, y)| x * y).sum();
+        let scale = dot.signum() / norm;
+        v.iter_mut().for_each(|x| *x *= scale);
+        let moved = v.iter().zip(&old).fold(0.0_f64, |m, (x, y)| m.max((x - y).abs()));
+        if moved < 1e-10 {
+            // The Rayleigh quotient's error is the square of the vector's.
+            let lam: f64 = a.mul_vec(&v)?.iter().zip(&v).map(|(x, y)| x * y).sum();
+            return Some((lam, v));
+        }
+    }
+    None
+}
+
+/// The cubic form of the criticality conditions at a point (T, v) of the stability limit: the derivative of the
+/// quadratic form along the eigenvector of the eigenvalue nearest 0, signed so that it raises the mixture's b.
+/// Central difference; the largest relative change of a mole number is 1e-4, whatever the trace components.
+fn cubic_form(model: &dyn ThermoModel, t: f64, v: f64, z: &[f64], idx: &[usize]) -> Option<f64> {
+    let n = z.len();
+    let (_, u) = eigen_near_zero(&hessian(model, t, v, z, idx).ok()?)?;
+    let mut dn = vec![0.0; n];
+    for (a, &i) in idx.iter().enumerate() {
+        dn[i] = z[i].sqrt() * u[a];
+    }
+    let dir: f64 = (0..n)
+        .map(|i| dn[i] * model.critical(i).tc / model.critical(i).pc)
+        .sum();
+    if dir < 0.0 {
+        dn.iter_mut().for_each(|d| *d = -*d);
+    }
+    let eps = 1e-4 / idx.iter().map(|&i| (dn[i] / z[i]).abs()).fold(0.0, f64::max);
+    let plus: Vec<f64> = z.iter().zip(&dn).map(|(z, d)| z + eps * d).collect();
+    let minus: Vec<f64> = z.iter().zip(&dn).map(|(z, d)| z - eps * d).collect();
+    Some((quad(model, t, v, &plus, &dn).ok()? - quad(model, t, v, &minus, &dn).ok()?) / (2.0 * eps))
+}
+
+/// A point of the stability limit of a mixture.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LimitPoint {
+    /// K, Pa, m3/mol (of the equation of state, untranslated).
+    pub t: f64,
+    pub p: f64,
+    pub v: f64,
+    /// The cubic form of the criticality conditions: a critical point lies where it changes sign.
+    pub cubic: f64,
+}
+
+/// The stability limit of the mixture `z` at `steps + 1` volumes from b/v = 0.05 to 0.95: at each, the highest
+/// temperature at which the scaled Hessian of the Helmholtz energy stops being positive definite, found by Cholesky
+/// factorisation and bisection, and the sign of the cubic form there. Whether a mixture has a critical point is read
+/// from it without an envelope (D159). Volumes with no limit above 10 K are left out.
+pub fn stability_limit(eos: &CubicEos, z: &[f64], steps: usize) -> Vec<LimitPoint> {
+    let n = z.len();
     let sum: f64 = z.iter().sum();
     let z: Vec<f64> = z.iter().map(|v| v / sum).collect();
     let idx: Vec<usize> = (0..n).filter(|&i| z[i] > 0.0).collect();
     let omega_b = eos.config().family.constants().3;
     let b_mix: f64 = idx
         .iter()
-        .map(|&i| {
-            let c = eos.constants(i);
-            z[i] * omega_b * fs_numerics::consts::R * c.tc / c.pc
-        })
+        .map(|&i| z[i] * omega_b * fs_numerics::consts::R * eos.constants(i).tc / eos.constants(i).pc)
         .sum();
-    let b_i: Vec<f64> = (0..n)
-        .map(|i| {
-            let c = eos.constants(i);
-            c.tc / c.pc
-        })
-        .collect();
     let t_hi = 5.0 * idx.iter().map(|&i| eos.constants(i).tc).fold(0.0, f64::max);
-    let lam = |t: f64, v: f64| -> Result<f64, FlashError> { Ok(min_eigen(&hessian(eos, t, v, &z, &idx)?).0) };
-    // Spinodal temperature at volume v: highest T below t_hi with lambda_min = 0.
-    let spinodal = |v: f64| -> Option<f64> {
+    let stable = |t: f64, v: f64| -> Option<bool> {
+        let mut h = hessian(eos, t, v, &z, &idx).ok()?;
+        Some(cholesky_solve(&mut h, &mut vec![0.0; idx.len()]).is_ok())
+    };
+    let limit = |v: f64| -> Option<LimitPoint> {
         let mut hi = t_hi;
-        if lam(hi, v).ok()? <= 0.0 {
+        if !stable(hi, v)? {
             return None;
         }
-        let mut lo = hi;
-        loop {
+        let mut lo = hi / 1.05;
+        while stable(lo, v)? {
+            hi = lo;
             lo /= 1.05;
             if lo < 10.0 {
                 return None;
             }
-            match lam(lo, v) {
-                Ok(l) if l < 0.0 => break,
-                Ok(_) => hi = lo,
-                Err(_) => return None,
+        }
+        while hi - lo > 1e-13 * hi {
+            let m = 0.5 * (lo + hi);
+            if m <= lo || m >= hi {
+                break;
+            }
+            if stable(m, v)? {
+                hi = m;
+            } else {
+                lo = m;
             }
         }
-        brent(|t| lam(t, v), lo, hi, RootTol::x(1e-14, 1e-12), 200)
-            .ok()
-            .map(|r| r.x)
+        Some(LimitPoint {
+            t: hi,
+            p: CubicEos::pressure(eos, hi, v, &z).ok()?.p,
+            v,
+            cubic: cubic_form(eos, hi, v, &z, &idx)?,
+        })
     };
-    let cubic = |v: f64| -> Option<(f64, f64)> {
+    (0..=steps)
+        .filter_map(|k| limit(b_mix / (0.05 + 0.9 * k as f64 / steps.max(1) as f64)))
+        .collect()
+}
+
+/// Heidemann and Khalil's critical point nearest a starting temperature and molar volume (of the equation of state,
+/// untranslated): the conditions of [`critical_points`] solved in brackets that grow around the start, without its
+/// scan of volume and temperature. The eigenvalue followed is the one nearest 0; that it is the smallest is checked
+/// at the solution. `None` when no critical point lies within 10 % in volume.
+pub fn critical_point_near(model: &dyn ThermoModel, z: &[f64], t0: f64, v0: f64) -> Option<TpPoint> {
+    let n = z.len();
+    let sum: f64 = z.iter().sum();
+    let z: Vec<f64> = z.iter().map(|v| v / sum).collect();
+    let idx: Vec<usize> = (0..n).filter(|&i| z[i] > 0.0).collect();
+    let lam = |t: f64, v: f64| eigen_near_zero(&hessian(model, t, v, &z, &idx).ok()?);
+    let spinodal = |v: f64| -> Option<f64> {
+        let mut w = 1e-3;
+        while w < 0.1 {
+            let (lo, hi) = (t0 * (1.0 - w), t0 * (1.0 + w));
+            if lam(lo, v)?.0 < 0.0 && lam(hi, v)?.0 > 0.0 {
+                return brent(
+                    |t| lam(t, v).map(|l| l.0).ok_or(()),
+                    lo,
+                    hi,
+                    RootTol::x(1e-14, 1e-12),
+                    200,
+                )
+                .ok()
+                .map(|r| r.x);
+            }
+            w *= 2.0;
+        }
+        None
+    };
+    let cubic = |v: f64| -> Option<f64> {
         let t = spinodal(v)?;
-        let (_, u) = min_eigen(&hessian(eos, t, v, &z, &idx).ok()?);
-        let mut dn = vec![0.0; n];
-        for (a, &i) in idx.iter().enumerate() {
-            dn[i] = z[i].sqrt() * u[a];
-        }
-        let dir: f64 = dn.iter().zip(&b_i).map(|(d, b)| d * b).sum();
-        if dir < 0.0 {
-            dn.iter_mut().for_each(|d| *d = -*d);
-        }
-        let norm = dn.iter().map(|d| d * d).sum::<f64>().sqrt();
-        let eps = 1e-4 * idx.iter().map(|&i| z[i]).fold(f64::INFINITY, f64::min).min(1.0) / norm.max(1e-300);
-        let plus: Vec<f64> = z.iter().zip(&dn).map(|(z, d)| z + eps * d).collect();
-        let minus: Vec<f64> = z.iter().zip(&dn).map(|(z, d)| z - eps * d).collect();
-        let c = (quad(eos, t, v, &plus, &dn).ok()? - quad(eos, t, v, &minus, &dn).ok()?) / (2.0 * eps);
-        Some((c, t))
+        cubic_form(model, t, v, &z, &idx)
     };
-    let mut out = Vec::new();
-    let steps = 180;
-    let eta = |k: usize| 0.05 + 0.9 * k as f64 / steps as f64;
-    let mut prev: Option<(f64, f64)> = None;
-    for k in 0..=steps {
-        let v = b_mix / eta(k);
-        let cur = cubic(v).map(|(c, _)| (v, c));
-        if let (Some((v0, c0)), Some((v1, c1))) = (prev, cur)
-            && (c0 > 0.0) != (c1 > 0.0)
-        {
-            let root = brent(
-                |v| cubic(v).map(|(c, _)| c).ok_or(()),
-                v1.min(v0),
-                v1.max(v0),
-                RootTol::x(1e-13, 0.0),
-                200,
-            );
-            if let Ok(r) = root
-                && let Some(t) = spinodal(r.x)
-            {
-                let p = eos.pressure(t, r.x, &z)?.p;
-                // A mechanically meaningless root (negative pressure, at the spinodal of a very cold liquid) is
-                // not a critical point.
-                if p > 0.0 {
-                    out.push(TpPoint { t, p });
-                }
+    let mut w = 1e-3;
+    while w < 0.1 {
+        let (lo, hi) = (v0 * (1.0 - w), v0 * (1.0 + w));
+        if (cubic(lo)? > 0.0) != (cubic(hi)? > 0.0) {
+            let v = brent(|v| cubic(v).ok_or(()), lo, hi, RootTol::x(1e-13, 0.0), 200)
+                .ok()?
+                .x;
+            let t = spinodal(v)?;
+            // The smallest eigenvalue, not merely the one nearest 0.
+            if min_eigen(&hessian(model, t, v, &z, &idx).ok()?).0 < -1e-8 {
+                return None;
             }
+            let p = model.pressure(t, v, &z).ok()?.p;
+            return (p > 0.0).then_some(TpPoint { t, p });
         }
-        prev = cur;
+        w *= 2.0;
     }
-    out.sort_by(|a, b| a.t.total_cmp(&b.t));
-    Ok(out)
+    None
 }
 
 /// A two-phase envelope point at which a third phase is more stable (THERMO-DESIGN 10, task M4-3, D111): there the
@@ -871,13 +1351,10 @@ fn three_phase_point(
     index: usize,
     pt: &EnvelopePoint,
     o: &StabilityOptions,
-) -> Option<ThreePhaseFlag> {
+) -> (Option<ThreePhaseFlag>, usize) {
     let present: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
     let (bulk, other) = if beta >= 0.5 { (&pt.y, &pt.x) } else { (&pt.x, &pt.y) };
-    let opts = StabilityOptions {
-        extra_trials: multiphase_trials(model, z, &present, &[bulk.clone(), other.clone()]),
-        ..o.clone()
-    };
+    let trials = multiphase_trials(model, z, &present, &[bulk.clone(), other.clone()]);
     let flag = |tm: f64, w: Vec<f64>| ThreePhaseFlag {
         index,
         t: pt.t,
@@ -885,37 +1362,134 @@ fn three_phase_point(
         tm,
         w,
     };
-    let a = match stability(model, pt.t, pt.p, bulk, &opts) {
-        Ok(a) => a,
-        Err(_) => return Some(flag(f64::NAN, Vec::new())),
+    let (found, failed) = most_unstable(model, pt.t, pt.p, bulk, &trials, o);
+    let f = match found {
+        Err(_) => Some(flag(f64::NAN, Vec::new())),
+        Ok(Some((tm, w))) if tm < -BOUNDARY_TM => {
+            let s: f64 = w.iter().sum();
+            Some(flag(tm, w.iter().map(|v| v / s).collect()))
+        }
+        Ok(_) => None,
     };
-    let StabilityVerdict::Unstable { trials } = a.verdict else {
-        return None;
+    (f, failed)
+}
+
+/// The trial of most negative `tm` that proves the phase `bulk` unstable, with the standard and the supplied trials,
+/// and the number of supplied trials that failed. A trial can overflow (a heavy pseudo-component far below its dew
+/// point: amounts of 1e30 and more), and its error ends the whole stability test; each supplied trial is then run by
+/// itself, the failed ones are counted and the others still decide (D159). An error of the standard trials is the
+/// result's.
+#[allow(clippy::type_complexity, reason = "one private result, described above")]
+fn most_unstable(
+    model: &dyn ThermoModel,
+    t: f64,
+    p: f64,
+    bulk: &[f64],
+    trials: &[Vec<f64>],
+    o: &StabilityOptions,
+) -> (Result<Option<(f64, Vec<f64>)>, FlashError>, usize) {
+    let run = |extra: Vec<Vec<f64>>, standard: bool| -> Result<Option<(f64, Vec<f64>)>, FlashError> {
+        let opts = StabilityOptions {
+            extra_trials: extra,
+            standard_trials: standard,
+            ..o.clone()
+        };
+        Ok(match stability(model, t, p, bulk, &opts)?.verdict {
+            // Most negative first.
+            StabilityVerdict::Unstable { trials } => trials.into_iter().next().map(|u| (u.tm, u.w)),
+            StabilityVerdict::Stable => None,
+        })
     };
-    // Most negative first.
-    let tr = trials.into_iter().next()?;
-    if tr.tm >= -BOUNDARY_TM {
-        return None;
+    if let Ok(r) = run(trials.to_vec(), o.standard_trials) {
+        return (Ok(r), 0);
     }
-    let s: f64 = tr.w.iter().sum();
-    Some(flag(tr.tm, tr.w.iter().map(|v| v / s).collect()))
+    let mut best = match run(Vec::new(), true) {
+        Ok(b) => b,
+        Err(e) => return (Err(e), 0),
+    };
+    let mut failed = 0;
+    for w in trials {
+        match run(vec![w.clone()], false) {
+            Ok(Some(u)) if best.as_ref().is_none_or(|b| u.0 < b.0) => best = Some(u),
+            Ok(_) => {}
+            Err(_) => failed += 1,
+        }
+    }
+    (Ok(best), failed)
+}
+
+/// How much the root nearest `z_factor` lies above the best root of the phase `c` in G/RT (0 with one root).
+fn root_excess(model: &dyn ThermoModel, t: f64, p: f64, c: &[f64], z_factor: f64) -> Option<f64> {
+    let a = model.eval(t, p, c, RootChoice::Liquid).ok()?;
+    let b = model.eval(t, p, c, RootChoice::Vapour).ok()?;
+    let g = |e: &fs_thermo::PhaseEval| {
+        c.iter()
+            .zip(&e.ln_phi)
+            .map(|(c, l)| if *c > 0.0 { c * l } else { 0.0 })
+            .sum::<f64>()
+    };
+    let (ga, gb) = (g(&a), g(&b));
+    let own = if (a.z - z_factor).abs() <= (b.z - z_factor).abs() {
+        ga
+    } else {
+        gb
+    };
+    Some(own - ga.min(gb))
+}
+
+/// The points with a phase on a root whose Gibbs energy exceeds its best root's by more than the corrector's
+/// tolerance (1e-10).
+fn metastable_roots(model: &dyn ThermoModel, points: &[EnvelopePoint]) -> Vec<MetastableRoot> {
+    points
+        .iter()
+        .enumerate()
+        .filter_map(|(index, q)| {
+            let x = root_excess(model, q.t, q.p, &q.x, q.z_factors.0)?;
+            let y = root_excess(model, q.t, q.p, &q.y, q.z_factors.1)?;
+            let dg = x.max(y);
+            (dg > 1e-10).then_some(MetastableRoot { index, dg })
+        })
+        .collect()
+}
+
+/// Whether the feed at the critical point `c` (compressibility factor `z_c`) has a more stable root or is unstable to
+/// another phase (`tm < -BOUNDARY_TM`, the trials of the three-phase check), and the number of failed trials.
+fn critical_metastable(
+    model: &dyn ThermoModel,
+    z: &[f64],
+    c: &CriticalPoint,
+    z_c: f64,
+    o: &StabilityOptions,
+) -> (Option<bool>, usize) {
+    if root_excess(model, c.t, c.p, z, z_c).is_some_and(|dg| dg > 1e-10) {
+        return (Some(true), 0);
+    }
+    let present: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
+    let trials = multiphase_trials(model, z, &present, &[z.to_vec()]);
+    let (found, failed) = most_unstable(model, c.t, c.p, z, &trials, o);
+    let m = found.ok().map(|f| f.is_some_and(|(tm, _)| tm < -BOUNDARY_TM));
+    (m, failed)
 }
 
 /// The three-phase check of every point of `env` (THERMO-DESIGN 10; run by [`phase_envelope`] when
-/// `EnvelopeOptions::max_phases >= 3`), for the feed `z` of the envelope.
+/// `EnvelopeOptions::max_phases >= 3`), for the feed `z` of the envelope; with the number of supplied trials that
+/// failed.
 pub fn three_phase_check(
     model: &dyn ThermoModel,
     z: &[f64],
     env: &Envelope,
     o: &StabilityOptions,
-) -> Vec<ThreePhaseFlag> {
+) -> (Vec<ThreePhaseFlag>, usize) {
     let sum: f64 = z.iter().sum();
     let z: Vec<f64> = z.iter().map(|v| v / sum).collect();
-    env.points
-        .iter()
-        .enumerate()
-        .filter_map(|(k, pt)| three_phase_point(model, &z, env.beta, k, pt, o))
-        .collect()
+    let mut flags = Vec::new();
+    let mut failed = 0;
+    for (k, pt) in env.points.iter().enumerate() {
+        let (f, n) = three_phase_point(model, &z, env.beta, k, pt, o);
+        flags.extend(f);
+        failed += n;
+    }
+    (flags, failed)
 }
 
 /// The note of a three-phase check that found points off the true boundary.
@@ -944,4 +1518,106 @@ fn three_phase_note(env: &Envelope) -> Option<String> {
         ));
     }
     (!parts.is_empty()).then(|| parts.join("; "))
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, reason = "tests")]
+mod tests {
+    use super::*;
+    use fs_thermo::{CubicConstants, EosConfig, EosFamily};
+
+    /// Methane and n-butane, PR (V026).
+    fn binary() -> CubicEos {
+        let c = |tc, pc, omega| CubicConstants {
+            tc,
+            pc,
+            omega,
+            water: false,
+        };
+        let mut cfg = EosConfig::new(EosFamily::PengRobinson, 2);
+        cfg.kij.set(0, 1, 0.0133, 0.0, 0.0).unwrap();
+        CubicEos::new(
+            vec![c(190.564, 4_599_200.0, 0.011_42), c(425.125, 3_796_000.0, 0.201)],
+            cfg,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn hermite_nodes_reproduces_a_polynomial() {
+        // Four nodes with slopes determine a polynomial of degree 7.
+        let f = |s: f64| 2.0 - s + 3.0 * (s * s) * (s * s) - 0.5 * (s * s * s) * (s * s * s) * s;
+        let d = |s: f64| -1.0 + 12.0 * (s * s * s) - 3.5 * (s * s * s) * (s * s * s);
+        let nodes: Vec<(f64, f64, f64)> = [0.4, 0.2, -0.2, -0.4].iter().map(|&s| (s, f(s), d(s))).collect();
+        for s in [-0.4, -0.1, 0.0, 0.3, 0.4] {
+            assert!((hermite_nodes(&nodes, s) - f(s)).abs() < 1e-13, "{s}");
+        }
+    }
+
+    #[test]
+    fn failed_trials_are_counted_and_the_others_decide() {
+        let eos = binary();
+        let z = [0.5, 0.5];
+        let o = StabilityOptions::default();
+        // An amount that overflowed: the stability test as a whole is an error.
+        let bad = vec![f64::INFINITY, 1.0];
+        let good = vec![0.1, 0.9];
+        let opts = StabilityOptions {
+            extra_trials: vec![bad.clone(), good.clone()],
+            ..o.clone()
+        };
+        assert!(stability(&eos, 300.0, 3e6, &z, &opts).is_err());
+        // Two-phase state: unstable, with the failed trial counted; the same tm as without it.
+        let (r, failed) = most_unstable(&eos, 300.0, 3e6, &z, &[bad.clone(), good.clone()], &o);
+        let (tm, _) = r.unwrap().unwrap();
+        let (r0, failed0) = most_unstable(&eos, 300.0, 3e6, &z, std::slice::from_ref(&good), &o);
+        assert_eq!((failed, failed0), (1, 0));
+        assert!(tm < -1e-3 && (tm - r0.unwrap().unwrap().0).abs() < 1e-9);
+        // Single-phase state: stable, and the failure still counted.
+        let (r, failed) = most_unstable(&eos, 450.0, 1e6, &z, &[bad, good], &o);
+        assert!(r.unwrap().is_none());
+        assert_eq!(failed, 1);
+    }
+
+    #[test]
+    fn local_critical_point_agrees_with_the_scan_and_invents_none() {
+        let eos = binary();
+        let z = [0.5, 0.5];
+        // The reference script's critical point (V026, m39_critical_envelope.py; no engine code).
+        let hk = TpPoint {
+            t: 374.158_165_935,
+            p: 9_853_707.02,
+        };
+        let scan = critical_points(&eos, &z).unwrap();
+        assert_eq!(scan.len(), 1);
+        assert!(
+            (scan[0].t - hk.t).abs() < 1e-5 && (scan[0].p - hk.p).abs() < 1.0,
+            "{scan:?}"
+        );
+        let zf = eos.eval(hk.t, hk.p, &z, RootChoice::Liquid).unwrap().z;
+        let v = zf * fs_numerics::consts::R * hk.t / hk.p;
+        let c = critical_point_near(&eos, &z, hk.t * 1.002, v * 0.99).unwrap();
+        assert!((c.t - hk.t).abs() < 1e-5 && (c.p - hk.p).abs() < 1.0, "{c:?} {hk:?}");
+        // Far from it, at a gas volume, there is none.
+        assert!(critical_point_near(&eos, &z, 300.0, 10.0 * v).is_none());
+        // The stability limit changes sign once.
+        let limit = stability_limit(&eos, &z, 60);
+        let n = limit
+            .windows(2)
+            .filter(|w| (w[0].cubic > 0.0) != (w[1].cubic > 0.0) && w[0].p.max(w[1].p) > 0.0)
+            .count();
+        assert_eq!(n, 1);
+    }
+
+    #[test]
+    fn root_excess_is_zero_on_the_best_root_only() {
+        let eos = binary();
+        let c = [0.0, 1.0];
+        // Butane at 300 K, 0.1 MPa: a gas with a metastable liquid root.
+        let l = eos.eval(300.0, 1e5, &c, RootChoice::Liquid).unwrap();
+        let v = eos.eval(300.0, 1e5, &c, RootChoice::Vapour).unwrap();
+        assert_eq!(l.n_roots, 3);
+        assert!(root_excess(&eos, 300.0, 1e5, &c, l.z).unwrap() > 0.1);
+        assert!(root_excess(&eos, 300.0, 1e5, &c, v.z).unwrap() == 0.0);
+    }
 }

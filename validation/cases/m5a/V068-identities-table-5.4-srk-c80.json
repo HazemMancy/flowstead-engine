@@ -179,8 +179,7 @@
       ]
     ],
     "envelope": true,
-    "stabilityStride": 5,
-    "criticalPoints": false
+    "stabilityStride": 5
   },
   "checks": [
     {

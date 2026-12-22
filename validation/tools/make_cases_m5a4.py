@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validation case files V068, characterised fluids in use (task M5A-4, D156).
+"""Validation case files V068, characterised fluids in use (task M5A-4, D156), and V072 (D159).
 
 Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
@@ -140,7 +140,10 @@ CRUDE_STATES = [[300.0, 1.01325e5], [450.0, 1.01325e5], [600.0, 1.0e6], [700.0, 
                 [650.0, 1.01325e5]]
 
 
-def identity_checks(envelope, open_line=False, critical=True, complete_known_failure=False):
+D161 = "D161 (the coordinator's rulings, 2026-12-22)"
+
+
+def identity_checks(envelope, open_line=False, critical=True):
     cs = [
         check("max_ph_dt", 0.0, {"abs": 1e-8}, ID_SRC, "PT -> PH round trip: T within 1e-8 K"),
         check("max_ps_dt", 0.0, {"abs": 1e-8}, ID_SRC, "PT -> PS round trip: T within 1e-8 K"),
@@ -171,15 +174,7 @@ def identity_checks(envelope, open_line=False, critical=True, complete_known_fai
                   "dew[1000].p"):
             cs.append(report(p, src))
     elif envelope:
-        if complete_known_failure:
-            cs.append(check("complete", 1.0, {"abs": 0.0}, "D156 (k_ij (a))",
-                            "the envelope comes back to p_min. Known failure: the corrector stalls at 176.48 K, 2.82 MPa, "
-                            "short of the critical point Heidemann-Khalil finds at 176.13 K, 2.657 MPa (both phases dense, "
-                            "Newton at a 1e-8 residual floor); ruled a known failure, non-blocking (D156, the coordinator's (b)); "
-                            "follow-up: step over the critical point by ln K sign-change extrapolation", blocking=False)
-                      | {"status": "known-failure"})
-        else:
-            cs.append(check("complete", 1.0, {"abs": 0.0}, ID_SRC, "the envelope comes back to p_min"))
+        cs.append(check("complete", 1.0, {"abs": 0.0}, ID_SRC, "the envelope comes back to p_min"))
         cs += [
             check("max_incipient_tm", 0.0, {"abs": 1e-9}, ID_SRC,
                   "each envelope point is a saturation point: tm of the incipient phase within 1e-9"),
@@ -190,8 +185,13 @@ def identity_checks(envelope, open_line=False, critical=True, complete_known_fai
         cs += [
             check("d_critical.t", 0.0, {"abs": 0.05}, ID_SRC,
                   "the envelope's critical point against Heidemann-Khalil, the V026 tolerance (0.05 K)"),
-            check("d_critical.p", 0.0, {"abs": 5e3}, ID_SRC,
-                  "the envelope's critical point against Heidemann-Khalil, the V026 tolerance (5 kPa)"),
+            check("d_critical.p", 0.0, {"abs": 500.0}, D161,
+                  "the envelope's critical point against Heidemann-Khalil, the V026 tolerance (0.5 kPa)"),
+            check("critical.heidemann_khalil", 1.0, {"abs": 0.0}, D161, "the critical point reported is Heidemann-Khalil's"),
+            check("d_crossing.t", 0.0, {"abs": 0.05}, D161,
+                  "where the traced line crosses against that critical point, V026's 0.05 K"),
+            check("d_crossing.p", 0.0, {"abs": 500.0}, D161,
+                  "where the traced line crosses against that critical point, V026's 0.5 kPa"),
         ]
     return cs
 
@@ -294,14 +294,11 @@ def v068():
                          "saturation points, the critical point",
                 "milestone": 5,
                 "target": "fluids.identities",
-                # D156 Q-H4: Heidemann-Khalil is not run on the C80 fluids (388 s each). With Pedersen et al.'s k_ij
-                # (D156, option (a)) the Table 5.4 envelopes close; points inside the three-phase region the tracer
+                # With Pedersen et al.'s k_ij (D156, option (a)) the Table 5.4 envelopes close; points inside the three-phase region the tracer
                 # flags are counted, not tested.
                 "input": {"fluid": characterize(t54, "table-5.4", package, groups), "package": package,
-                          "states": CONDENSATE_STATES, "envelope": True, "stabilityStride": 5,
-                          "criticalPoints": groups is not None},
-                "checks": identity_checks(True, critical=groups is not None,
-                                          complete_known_failure=(package == "pr" and groups is None))
+                          "states": CONDENSATE_STATES, "envelope": True, "stabilityStride": 5},
+                "checks": identity_checks(True, critical=(package, groups) != ("srk", None))
                           + [report("n_three_phase", "D156"), report("cricondenbar.p", "D156"),
                              report("cricondentherm.t", "D156"),
                              check("cricondenbar.unstable_above", 0.0, {"abs": 0.0}, "D156 (k_ij (a)), the coordinator's",
@@ -383,7 +380,7 @@ def v068():
 # flash-refined saturation temperatures with Pedersen et al.'s k_ij; band = 1.5 x the measured max, rounded up to
 # 0.01 K. (cold max, hot max, cold included, cold excluded as three-phase).
 BAND = {
-    ("gas", "pr"): (7.3500440153894715, 82.28179483434081, 8, 1),
+    ("gas", "pr"): (7.3500440153894715, 82.28179483434081, 8, 2),  # excluded 1 -> 2: D159
     ("gas", "srk"): (6.416708843774302, 62.63247179295058, 9, 1),
     ("oil", "pr"): (9.958764722747674, 30.327080385956492, 7, 3),
     ("oil", "srk"): (10.82333838871773, 42.103268912481894, 10, 0),
@@ -410,8 +407,7 @@ def band_checks(label, package):
         check("band.cold.n_excluded", float(n_exc), {"abs": 0.0}, BAND_SRC,
               "cold points on segments flagged three-phase: counted, not tested"),
         check("band.hot.n", 10.0, {"abs": 0.0}, BAND_SRC, "a hot-branch point at each window pressure on both lines"),
-        report("band.cold.n_mismatch", BAND_SRC, "report-only: pressures where the lines differ in cold crossings "
-               "(gas PR 1 MPa: the unlumped line stalls in the three-phase region; metastable, counted)"),
+        report("band.cold.n_mismatch", BAND_SRC, "report-only: pressures where the lines differ in cold crossings"),
         report("band.cold.n_bisected", BAND_SRC, "report-only: cold points refined by bisecting the stability change "
                "(the flash's nearest saturation point more than 6 K from the crossing)"),
     ]
@@ -503,7 +499,82 @@ def v070():
     })
 
 
+D159 = "D159 (the coordinator's rulings, 2026-12-22)"
+
+
+def v072():
+    """The envelope across its critical point (D159)."""
+    t54, gas = "pedersen-2024-table-5.4.csv", "pedersen-2024-table-5.11.csv"
+    zero = {"abs": 0.0}
+    fluids = [
+        # name, table, fluid, package, groups, critical points, critical point metastable
+        ("table-5.4-pr-c80", t54, "table-5.4", "pr", None, 1, False),
+        ("v067-gas-pr", gas, "gas", "pr", None, 1, True),
+        ("v067-gas-srk", gas, "gas", "srk", None, 0, False),
+        ("table-5.4-srk-lumped", t54, "table-5.4", "srk", 3, 1, False),
+        ("table-5.4-pr-lumped", t54, "table-5.4", "pr", 3, 1, False),
+    ]
+    for name, table, label, package, groups, n_crit, metastable in fluids:
+        cs = [
+            check("complete", 1.0, zero, D159, "the line comes back to p_min"),
+            check("n_stops", 0.0, zero, D159, "no stop by a failed step"),
+            check("end.p_before", 1e6, {"abs": 9e5}, D159,
+                  "the line ends by the normal rule: its last point but one is above p_min (0.1 MPa)"),
+            check("end.p", 5e4, {"abs": 4.9999e4}, D159, "and its last converged point is below p_min"),
+            check("n_critical", float(n_crit), zero, D159, "critical points on the line"),
+            check("max_residual", 0.0, {"abs": 1e-10}, D159,
+                  "every point, across the critical point too, solves the same equations within the corrector's 1e-10 "
+                  "(evaluated again here)"),
+            check("n_metastable_unflagged", 0.0, zero, D159,
+                  "every point with a phase off its root of lowest Gibbs energy is flagged metastable"),
+            check("limit.n_critical", float(n_crit), zero, D159,
+                  "critical points at positive pressure on the stability limit (181 volumes), found without the envelope"),
+        ]
+        for by in ("half", "double"):
+            cs += [check(f"{by}.complete", 1.0, zero, D159, f"the line closes with critical_step x {0.5 if by == 'half' else 2}"),
+                   check(f"{by}.n_critical", float(n_crit), zero, D159, "and has as many critical points")]
+        if n_crit:
+            cs += [
+                check("critical.heidemann_khalil", 1.0, zero, D161,
+                      "the critical point reported is Heidemann-Khalil's, confirmed by the traced crossing"),
+                check("critical.metastable", float(metastable), zero, D159,
+                      "1: another phase is more stable at the critical point; 0: it is on the true phase boundary"),
+                check("side.n", 16.0, zero, D159, "four temperatures at two points on each side of the crossing"),
+                check("side.n_wrong", 0.0, zero, D159,
+                      "tangent plane distance of the incipient phase: positive 0.01 and 0.1 K outside the line, negative "
+                      "0.01 and 0.1 K inside"),
+            ]
+            for by in ("half", "double"):
+                cs += [check(f"{by}.dt", 0.0, {"abs": 1e-6}, D159, "the critical point does not depend on critical_step, K"),
+                       check(f"{by}.dp", 0.0, {"abs": 0.1}, D159, "the same, Pa")]
+            got = {"table-5.4-pr-c80": "2.0e-5 K, 9.6 Pa", "v067-gas-pr": "3.3e-6 K, 1.2 Pa",
+                   "table-5.4-srk-lumped": "4.0e-5 K, 10.0 Pa", "table-5.4-pr-lumped": "2.7e-6 K, 0.9 Pa"}[name]
+            cs += [check("crossing.dt", 0.0, {"abs": 0.05}, D159,
+                         f"the traced crossing against Heidemann-Khalil, V026's 0.05 K; measured {got}"),
+                   check("crossing.dp", 0.0, {"abs": 500.0}, D159,
+                         f"the traced crossing against Heidemann-Khalil, V026's 0.5 kPa; measured {got}"),
+                   check("limit.dt", 0.0, {"abs": 1e-6}, D159, "the same critical point from the stability limit, K"),
+                   check("limit.dp", 0.0, {"abs": 0.1}, D159, "the same critical point from the stability limit, Pa")]
+        else:
+            cs.append(check("min_max_ln_k", 1e3, {"abs": 999.0}, D159,
+                            "no point of the line comes near a critical point: the largest |ln K| stays above 1"))
+        cs += [report(p, D159, "report-only") for p in
+               ("n_metastable", "n_three_phase", "n_three_phase_failed", "n_failed_trials", "end.t")
+               + (("critical.t", "critical.p") if n_crit else ("min_max_ln_k",))]
+        lump = "unlumped" if groups is None else "three groups"
+        write(f"V072-critical-step-{name}.json", {
+            "id": "V072",
+            "part": f"critical point, {name}",
+            "title": f"The phase envelope across its critical point: the {label} fluid of {BOOK}, {package.upper()}, {lump}",
+            "milestone": 5,
+            "target": "fluids.critical_step",
+            "input": {"fluid": characterize(table, label, package, groups), "package": package},
+            "checks": cs,
+        })
+
+
 if __name__ == "__main__":
     v068()
+    v072()
     v070()
     v064_blend()

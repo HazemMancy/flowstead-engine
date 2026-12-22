@@ -1,0 +1,299 @@
+{
+  "id": "V072",
+  "part": "critical point, v067-gas-srk",
+  "title": "The phase envelope across its critical point: the gas fluid of Pedersen, Christensen and Shaikh (2024), SRK, unlumped",
+  "milestone": 5,
+  "target": "fluids.critical_step",
+  "input": {
+    "fluid": {
+      "characterizeFluid": {
+        "propertyPackage": "srk",
+        "fluids": [
+          {
+            "name": "gas",
+            "defined": [
+              {
+                "compound": "nitrogen",
+                "amount": 0.96
+              },
+              {
+                "compound": "carbon dioxide",
+                "amount": 0.77
+              },
+              {
+                "compound": "methane",
+                "amount": 83.57
+              },
+              {
+                "compound": "ethane",
+                "amount": 6.16
+              },
+              {
+                "compound": "propane",
+                "amount": 3.07
+              },
+              {
+                "compound": "isobutane",
+                "amount": 0.44
+              },
+              {
+                "compound": "n-butane",
+                "amount": 1.12
+              },
+              {
+                "compound": "isopentane",
+                "amount": 0.35
+              },
+              {
+                "compound": "n-pentane",
+                "amount": 0.5
+              },
+              {
+                "compound": "n-hexane",
+                "amount": 0.48
+              }
+            ],
+            "carbonNumbers": [
+              {
+                "carbonNumber": 7,
+                "amount": 0.67,
+                "molecularWeight": 95.0,
+                "density15c": 724.0
+              },
+              {
+                "carbonNumber": 8,
+                "amount": 0.6,
+                "molecularWeight": 103.0,
+                "density15c": 748.0
+              },
+              {
+                "carbonNumber": 9,
+                "amount": 0.38,
+                "molecularWeight": 116.0,
+                "density15c": 765.0
+              }
+            ],
+            "plus": {
+              "carbonNumber": 10,
+              "amount": 0.93,
+              "molecularWeight": 165.0,
+              "density15c": 811.0
+            }
+          }
+        ]
+      }
+    },
+    "package": "srk"
+  },
+  "checks": [
+    {
+      "path": "complete",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the line comes back to p_min"
+    },
+    {
+      "path": "n_stops",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "no stop by a failed step"
+    },
+    {
+      "path": "end.p_before",
+      "expected": 1000000.0,
+      "tol": {
+        "abs": 900000.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the line ends by the normal rule: its last point but one is above p_min (0.1 MPa)"
+    },
+    {
+      "path": "end.p",
+      "expected": 50000.0,
+      "tol": {
+        "abs": 49999.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "and its last converged point is below p_min"
+    },
+    {
+      "path": "n_critical",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "critical points on the line"
+    },
+    {
+      "path": "max_residual",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-10
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "every point, across the critical point too, solves the same equations within the corrector's 1e-10 (evaluated again here)"
+    },
+    {
+      "path": "n_metastable_unflagged",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "every point with a phase off its root of lowest Gibbs energy is flagged metastable"
+    },
+    {
+      "path": "limit.n_critical",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "critical points at positive pressure on the stability limit (181 volumes), found without the envelope"
+    },
+    {
+      "path": "half.complete",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the line closes with critical_step x 0.5"
+    },
+    {
+      "path": "half.n_critical",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "and has as many critical points"
+    },
+    {
+      "path": "double.complete",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the line closes with critical_step x 2"
+    },
+    {
+      "path": "double.n_critical",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "and has as many critical points"
+    },
+    {
+      "path": "min_max_ln_k",
+      "expected": 1000.0,
+      "tol": {
+        "abs": 999.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "no point of the line comes near a critical point: the largest |ln K| stays above 1"
+    },
+    {
+      "path": "n_metastable",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "report-only; no band"
+    },
+    {
+      "path": "n_three_phase",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "report-only; no band"
+    },
+    {
+      "path": "n_three_phase_failed",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "report-only; no band"
+    },
+    {
+      "path": "n_failed_trials",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "report-only; no band"
+    },
+    {
+      "path": "end.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "report-only; no band"
+    },
+    {
+      "path": "min_max_ln_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "report-only; no band"
+    }
+  ]
+}
