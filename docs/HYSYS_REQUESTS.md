@@ -274,13 +274,12 @@ for the milestone 3 and 4 cases; hydrate temperatures.
   hydrate formation temperature (HYSYS's hydrate formation utility) and the hydrate type HYSYS reports (sI or sII),
   with the model HYSYS uses (state it).
 
-### R17. Characterised fluids against HYSYS (drafted 2026-12-08, D150 Q-A19; R17a and R17b written 2026-12-10, D156 Q-G11; **pending, coordinator**)
+### R17. Characterised fluids against HYSYS (drafted 2026-12-08, D150 Q-A19; R17a and R17b written 2026-12-10, D156 Q-G11; **R17b received 2026-12-15; R17a pending, coordinator**)
 
 - **Who runs it:** the M5 coordinator, on the owner's local HYSYS (owner's approval). No `.hsc` file or other owner
   file is committed; only the numbers read, in `validation/hysys/<date>-R17/`.
-- **Status (2026-12-10):** pending, coordinator. The R17b case was built through HYSYS COM (components, the three
-  hypotheticals read back exactly, composition); HYSYS stalls when a k_ij is written. PR 2 of M5A-4 is not held
-  for it (report-only, D25); the numbers come later as a report-only commit.
+- **Status (2026-12-22):** R17b received (run 2026-12-15, HYSYS V15): `validation/hysys/2026-12-15-R17/`. R17a still
+  pending, coordinator.
 - **Why:** report-only comparison of the engine's characterised fluids (M5A-1, M5A-2, M5A-4) with HYSYS's. **Test
   reference only (D25); never a data source (D110).** Nothing is fitted to the answers.
 
@@ -319,6 +318,7 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 
 | Date | What | Recorded in |
 |---|---|---|
+| 2026-12-15 | R17b (Table 5.4 gas condensate, three groups, PR: dew and bubble T at 17 and 15 pressures, VF at 300 K and 10 MPa, envelope utility) | DECISIONS D156, `validation/hysys/2026-12-15-R17/` (report-only) |
 | 2026-11-18 | R14 (water at 10 kPa, 25 to 290 C, 0.01 K; 26182 usable points) | DECISIONS D106, VALIDATION 8.16, case V046, `validation/hysys/2026-11-18-R14/` |
 | 2026-11-18 | R12b (water at 20 MPa, 275 to 285 C, 0.1 K) and R12c ((a) 277 to 278 C, 0.01 K; (b) PH inside the jump) | DECISIONS D104, VALIDATION 8.15, case V045, `validation/hysys/2026-11-18-R12b-R12c/` |
 | 2026-11-16 | R12 (water at 20 MPa: 6 enthalpies, PH) and R13 (24 water dew T, 24 saturated water fractions, 8 hydrate T) | DECISIONS D102, VALIDATION 8.14, `validation/hysys/2026-11-16-R12-R13/` |
