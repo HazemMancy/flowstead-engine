@@ -402,7 +402,7 @@
     },
     {
       "path": "warned[thermalConductivity.liquid.pedersenCs]",
-      "expected": 5.0,
+      "expected": 3.0,
       "tol": {
         "abs": 0.0
       },

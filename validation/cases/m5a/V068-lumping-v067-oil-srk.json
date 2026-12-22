@@ -363,6 +363,28 @@
       "tolReason": "report-only: sets the band (D156 Q-G5); no band"
     },
     {
+      "path": "rel_d_cricondenbar",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
+      "path": "hot_bracket.max_dt_interp",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
+      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+    },
+    {
       "path": "d_critical.t",
       "expected": 0.0,
       "tol": {
@@ -385,15 +407,114 @@
       "tolReason": "report-only: sets the band (D156 Q-G5); no band"
     },
     {
-      "path": "rel_d_cricondenbar",
+      "path": "band.cold.max_dt",
+      "expected": 0.0,
+      "tol": {
+        "abs": 16.24
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "D156 Q-H2 band (the coordinator's, under the owner's delegation 2026-12-15)",
+      "tolReason": "lumping accuracy, cold or bubble branch: |T_lumped - T_unlumped| on flash-refined saturation points, 1.5 x the measured max 10.82 K; points flagged three-phase (metastable VLE boundaries) excluded"
+    },
+    {
+      "path": "band.hot.max_dt",
+      "expected": 0.0,
+      "tol": {
+        "abs": 63.16
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "D156 Q-H2 band (the coordinator's, under the owner's delegation 2026-12-15)",
+      "tolReason": "regression lock, hot dew branch: the measured lumping effect on the dew side at low pressure, not an accuracy claim; 1.5 x the measured max 42.10 K"
+    },
+    {
+      "path": "band.cold.n_fail",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H2 band (the coordinator's, under the owner's delegation 2026-12-15)",
+      "tolReason": "every included cold point refined and bracketed: the feed's stability changes between T - 0.05 K and T + 0.05 K (tm < -1e-7 on the unstable side)"
+    },
+    {
+      "path": "band.cold.n_included",
+      "expected": 10.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H2 band (the coordinator's, under the owner's delegation 2026-12-15)",
+      "tolReason": "cold points tested (at least 5, else the fluid is reported untested)"
+    },
+    {
+      "path": "band.cold.n_excluded",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H2 band (the coordinator's, under the owner's delegation 2026-12-15)",
+      "tolReason": "cold points on segments flagged three-phase: counted, not tested"
+    },
+    {
+      "path": "band.hot.n",
+      "expected": 10.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-H2 band (the coordinator's, under the owner's delegation 2026-12-15)",
+      "tolReason": "a hot-branch point at each window pressure on both lines"
+    },
+    {
+      "path": "band.cold.n_mismatch",
       "expected": 0.0,
       "tol": {
         "abs": 1000000000000.0
       },
       "tier": "black-box",
       "blocking": false,
-      "source": "D156 Q-G5 (a): the V067 fluids, lumped against unlumped, measured before the band is ruled",
-      "tolReason": "report-only: sets the band (D156 Q-G5); no band"
+      "source": "D156 Q-H2 band (the coordinator's, under the owner's delegation 2026-12-15)",
+      "tolReason": "report-only: pressures where the lines differ in cold crossings (gas PR 1 MPa: the unlumped line stalls in the three-phase region; metastable, counted); no band"
+    },
+    {
+      "path": "band.cold.n_bisected",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D156 Q-H2 band (the coordinator's, under the owner's delegation 2026-12-15)",
+      "tolReason": "report-only: cold points refined by bisecting the stability change (the flash's nearest saturation point more than 6 K from the crossing); no band"
+    },
+    {
+      "path": "hot_bracket.n",
+      "expected": 20.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 (the coordinator's)",
+      "tolReason": "a hot-branch dew point at each of the ten window pressures, on both lines"
+    },
+    {
+      "path": "hot_bracket.n_fail",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 (the coordinator's)",
+      "tolReason": "each hot-branch dew point (independent P-VF flash) is the model's: the feed is stable 0.05 K above it and unstable (tm < -1e-7) 0.05 K below it"
     }
   ]
 }

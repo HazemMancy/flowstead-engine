@@ -312,3 +312,84 @@ fn water_placeholders_d130() {
     assert_eq!(sw.matrix.at(0, 4, 300.0).0, 0.1896);
     assert_eq!(sw.matrix.at(0, 2, 300.0).0, 0.5);
 }
+
+/// D156: Pedersen et al. 2024 for characterised fluids. Every pair with N2, CO2 or H2S read back from the engine
+/// against the transcription of Table 4.2 (p. 107), with the two ruled misprint corrections applied here; every
+/// hydrocarbon pair zero (p. 138); the water pairs the engine's (D90, D130).
+#[test]
+fn pedersen_2024_table_4_2() {
+    use fs_thermo::EosFamily;
+    let csv = std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../validation/literature/kij/pedersen-2024-table-4.2.csv"),
+    )
+    .unwrap();
+    // Table rows by the database names that take them; n-heptane and n-decane take the C7+ row.
+    let rows: [(&str, &[&str]); 12] = [
+        ("n2", &["Nitrogen"]),
+        ("co2", &["Carbon dioxide"]),
+        ("h2s", &["Hydrogen sulfide"]),
+        ("c1", &["Methane"]),
+        ("c2", &["Ethane"]),
+        ("c3", &["Propane"]),
+        ("ic4", &["Isobutane"]),
+        ("nc4", &["N-butane"]),
+        ("ic5", &["Isopentane"]),
+        ("nc5", &["N-pentane"]),
+        ("c6", &["N-hexane"]),
+        ("c7+", &["N-heptane", "N-decane"]),
+    ];
+    let mut names: Vec<&str> = rows.iter().flat_map(|r| r.1.iter().copied()).collect();
+    names.push("Water");
+    let set = ComponentSet::from_names(Database::builtin(), &names).unwrap();
+    let index = |n: &str| names.iter().position(|m| *m == n).unwrap();
+    let engine = database_kij(&set, HydrocarbonKij::default()).unwrap();
+    for (eos, family) in [
+        ("srk", EosFamily::Srk),
+        ("pr", EosFamily::PengRobinson),
+        ("pr", EosFamily::PengRobinson78),
+    ] {
+        let t = database_kij(&set, HydrocarbonKij::Pedersen2024 { family }).unwrap();
+        let k = |i: usize, j: usize| t.matrix.at(i, j, 300.0).0;
+        let mut n = 0;
+        for line in csv.lines().filter(|l| !l.starts_with('#') && !l.starts_with("eos,")) {
+            let f: Vec<&str> = line.split(',').collect();
+            if f[0] != eos {
+                continue;
+            }
+            let row = rows.iter().find(|r| r.0 == f[1]).unwrap();
+            for (g, col) in ["n2", "co2", "h2s"].iter().enumerate() {
+                let mut want: f64 = f[2 + g].parse().unwrap();
+                // D156 misprint rulings.
+                if *col == "co2" && f[1] == "c7+" {
+                    assert_eq!(want, 0.0100);
+                    want = 0.1000;
+                }
+                if eos == "pr" && ((*col == "co2" && f[1] == "n2") || (*col == "n2" && f[1] == "co2")) {
+                    assert_eq!(want, 0.0170);
+                    want = -0.0170;
+                }
+                let gas = rows[g].1[0];
+                for name in row.1 {
+                    if *name == gas {
+                        continue;
+                    }
+                    assert_eq!(k(index(name), index(gas)), want, "{eos} {name} / {gas}");
+                    n += 1;
+                }
+            }
+        }
+        assert_eq!(n, 13 * 3 - 3, "{eos}: every off-diagonal pair with a gas read");
+        // Hydrocarbon pairs zero; water pairs the engine's.
+        for a in 3..names.len() - 1 {
+            for b in a + 1..names.len() - 1 {
+                assert_eq!(k(a, b), 0.0, "{} / {}", names[a], names[b]);
+            }
+        }
+        let w = index("Water");
+        for (i, name) in names.iter().enumerate().take(w) {
+            for t_k in [300.0, 350.0] {
+                assert_eq!(t.matrix.at(i, w, t_k), engine.matrix.at(i, w, t_k), "{name} / water");
+            }
+        }
+    }
+}

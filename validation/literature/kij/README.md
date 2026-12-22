@@ -35,3 +35,14 @@ At 200 dpi:
 - Table 9 alkene-alkene prints "2".
 These were scan quality in the lower-resolution view, not misprints. The values used are unchanged.
 The methane-ethane misprint (0.944) and the PR kappa typo (0.3764) stand.
+
+## pedersen-2024-table-4.2.csv
+Pedersen, Christensen, Shaikh, Phase Behavior of Petroleum Reservoir Fluids, 3rd ed., CRC Press 2024, Table 4.2,
+p. 107 (M5A-4, D156). The nonzero k_ij of N2, CO2 and H2S with N2, CO2, H2S, C1-C6 and C7+, SRK and PR blocks.
+- As printed, from the page image at 220 dpi (2026-12-10).
+- Two misprints, ruled against in-book witnesses (D156) and corrected in the engine (`fs_thermo::kij`), not here:
+  - CO2-C7+ is printed 0.0100 in both blocks; it is 0.1000 in Tables 7.12 (p. 210), 7.16 (p. 213, which reprints the
+    SRK block with only this digit different), 9.16 (p. 264) and 9.23 (p. 273).
+  - PR N2-CO2 is printed +0.0170; Table 7.12's PR block prints -0.017, and the SRK value is negative in both tables.
+- H2S-C7+ 0.0000 is the book's choice (Table 7.16 leaves it blank).
+- Read back from the engine by `crates/thermo/tests/kij.rs` (`pedersen_2024_table_4_2`).

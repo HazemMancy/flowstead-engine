@@ -194,7 +194,7 @@
     },
     {
       "path": "computed[surfaceTension.liquid.macleodSugden]",
-      "expected": 8.0,
+      "expected": 7.0,
       "tol": {
         "abs": 0.0
       },
@@ -205,7 +205,7 @@
     },
     {
       "path": "computed[thermalConductivity.liquid.chung]",
-      "expected": 12.0,
+      "expected": 11.0,
       "tol": {
         "abs": 0.0
       },
@@ -216,7 +216,7 @@
     },
     {
       "path": "computed[thermalConductivity.liquid.pedersenCs]",
-      "expected": 11.0,
+      "expected": 10.0,
       "tol": {
         "abs": 0.0
       },
@@ -249,7 +249,7 @@
     },
     {
       "path": "computed[viscosity.liquid.lbc]",
-      "expected": 12.0,
+      "expected": 11.0,
       "tol": {
         "abs": 0.0
       },
@@ -260,7 +260,7 @@
     },
     {
       "path": "computed[viscosity.liquid.pedersenCs]",
-      "expected": 11.0,
+      "expected": 10.0,
       "tol": {
         "abs": 0.0
       },
@@ -326,7 +326,7 @@
     },
     {
       "path": "reason[thermalConductivity.liquid.riceTeja.outOfRange]",
-      "expected": 12.0,
+      "expected": 11.0,
       "tol": {
         "abs": 0.0
       },
@@ -370,7 +370,7 @@
     },
     {
       "path": "refused[thermalConductivity.liquid.riceTeja]",
-      "expected": 12.0,
+      "expected": 11.0,
       "tol": {
         "abs": 0.0
       },
@@ -403,7 +403,7 @@
     },
     {
       "path": "warned[thermalConductivity.liquid.pedersenCs]",
-      "expected": 7.0,
+      "expected": 3.0,
       "tol": {
         "abs": 0.0
       },

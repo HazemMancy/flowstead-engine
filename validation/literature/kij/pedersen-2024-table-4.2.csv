@@ -1,0 +1,28 @@
+# Pedersen, Christensen, Shaikh, Phase Behavior of Petroleum Reservoir Fluids, 3rd ed., CRC Press 2024, Table 4.2, p. 107,
+# as printed (misprints included; the engine's corrections are in D156). Transcribed from the page image at 220 dpi, 2026-12-10.
+# The table's source line: Knapp et al. 1982, DECHEMA Chem. Data Ser. VI.
+eos,component,n2,co2,h2s
+srk,n2,0.0000,-0.0315,0.1696
+srk,co2,-0.0315,0.0000,0.0989
+srk,h2s,0.1696,0.0989,0.0000
+srk,c1,0.0278,0.1200,0.0800
+srk,c2,0.0407,0.1200,0.0852
+srk,c3,0.0763,0.1200,0.0885
+srk,ic4,0.0944,0.1200,0.0511
+srk,nc4,0.0700,0.1200,0.0600
+srk,ic5,0.0867,0.1200,0.0600
+srk,nc5,0.0878,0.1200,0.0689
+srk,c6,0.0800,0.1200,0.0500
+srk,c7+,0.0800,0.0100,0.0000
+pr,n2,0.0000,0.0170,0.1767
+pr,co2,0.0170,0.0000,0.0974
+pr,h2s,0.1767,0.0974,0.0000
+pr,c1,0.0311,0.1200,0.0800
+pr,c2,0.0515,0.1200,0.0833
+pr,c3,0.0852,0.1200,0.0878
+pr,ic4,0.1033,0.1200,0.0474
+pr,nc4,0.0800,0.1200,0.0600
+pr,ic5,0.0922,0.1200,0.0600
+pr,nc5,0.1000,0.1200,0.0630
+pr,c6,0.0800,0.1200,0.0500
+pr,c7+,0.0800,0.0100,0.0000

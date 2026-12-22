@@ -855,12 +855,16 @@ have the same molar mass. Table 5.12 is a weave; the book prints no mixed exampl
 `assay` (PR), each as flowsheet hypotheticals. Blocking identities (`fluids.identities`): PT -> PH -> PS round
 trips (T within 1e-8 K, phase fractions 1e-10); every envelope point a saturation point (incipient tm 1e-9) with
 no negative trial on the stable side; Hondo's envelope critical point against Heidemann-Khalil (V026 tolerance);
-the Q-A17 basis identity on assay cuts (duty and split identical on the formation and IdealGas298 bases). Table 5.4's
-dew line stays open to 1 GPa under the engine's k_ij (D156 Q-H1): at 10, 100 and 1000 MPa the stability test
-brackets the dew point within 0.05 K and an independent P-VF flash agrees within 1e-6 K (blocking); with hydrocarbon
-k_ij zero the envelope closes (blocking). Transport (`fluids.transport`): every property, phase and method counted
+the Q-A17 basis identity on assay cuts (duty and split identical on the formation and IdealGas298 bases). The
+characterised fluids take Pedersen et al.'s k_ij (D156, option (a)): the Table 5.4 envelopes close (blocking), except
+PR C80 (known failure: the corrector stalls short of a dense-dense critical point); points the tracer flags as
+three-phase are counted (`n_three_phase`), not tested. Under the engine's D63 k_ij the dew line stayed open to 1 GPa
+(D156 Q-H1). Transport (`fluids.transport`): every property, phase and method counted
 as computed, warned or refused with its reason (blocking counts, D156 Q-H3); no value non-finite or non-positive.
-Lumped against unlumped (`fluids.lumping`, the V067 fluids): report-only until the band is ruled (D156 Q-H2).
+Lumped against unlumped (`fluids.lumping`, the V067 fluids; D156 Q-H2): on flash-refined saturation temperatures, the cold or
+bubble branch within 1.5 x the measured max per fluid (blocking, accuracy; points flagged three-phase counted, not
+tested; each tested point bracketed by the stability test), the hot dew branch a regression lock on the measured lumping
+effect (not an accuracy claim), and each hot dew point bracketed (blocking).
 
 **V070. PNA, Riazi and Daubert 1986** (M5A-4, built, D156). Table I's 84 light fractions transcribed from the page
 images (`validation/literature/riazi-daubert-1986/`). Eqs. 15-16 reproduce Table III's averages within 0.05 vol %

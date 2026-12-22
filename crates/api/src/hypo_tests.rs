@@ -155,9 +155,14 @@ fn characterised_fluid_round_trip_and_package() {
                     Some("pedersen") => C7PlusShift::Constant,
                     _ => C7PlusShift::TemperatureDependent,
                 };
-                let rust =
-                    characterised_package(&f, family, c7, fs_thermo::HydrocarbonKij::default(), Basis::default())
-                        .unwrap();
+                let rust = characterised_package(
+                    &f,
+                    family,
+                    c7,
+                    fs_thermo::HydrocarbonKij::Pedersen2024 { family },
+                    Basis::default(),
+                )
+                .unwrap();
                 assert_eq!(m.pkg.eos.config().kij, rust.eos.config().kij, "{package} k_ij");
                 for t in [250.0, 320.0, 400.0] {
                     for (i, j) in [(0usize, 1usize), (2, f.set.len() - 1)] {
