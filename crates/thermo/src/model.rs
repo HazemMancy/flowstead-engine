@@ -46,6 +46,11 @@ pub trait ThermoModel: Send + Sync {
     /// Vapour or liquid label of a single phase (THERMO-DESIGN 4.5, rules 1 and 2). Cosmetic: no number depends
     /// on it.
     fn label(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseLabel, ThermoError>;
+    /// Where the alpha function of component `i` reaches zero, K, past which the model's attraction rises again and
+    /// is not physical (D160); `None` when it has no such temperature.
+    fn alpha_zero(&self, _i: usize) -> Option<f64> {
+        None
+    }
     /// Whether component `i` gets a pure-component trial phase in the multiphase stability test (THERMO-DESIGN
     /// 7.2 item 4). The heaviest and the lightest component get one in any case.
     fn multiphase_trial(&self, _i: usize) -> bool {
@@ -65,6 +70,10 @@ impl ThermoModel for CubicEos {
             pc: c.pc,
             omega: c.omega,
         }
+    }
+
+    fn alpha_zero(&self, i: usize) -> Option<f64> {
+        CubicEos::alpha_zero(self, i)
     }
 
     fn eval(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseEval, ThermoError> {

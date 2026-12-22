@@ -525,6 +525,25 @@ impl CubicEos {
         (ac * s * s, -ac * b0 * s / stc, ac * b0 * (a0 + b0) / (2.0 * t * stc))
     }
 
+    /// Where the alpha function of component `i` reaches zero, K (D160): sqrt(alpha) = 1 + m (1 - sqrt(Tr)) is zero at
+    /// Tr = (1 + 1 / m)^2, and past it alpha rises again without limit, so the attraction the model gives there is
+    /// not physical. `None` when there is no such temperature (m <= 0) or the component has another alpha form
+    /// (quantum gases, D75; the Soreide-Whitson water option, D90). Water's switched alpha is the general form above
+    /// its switch.
+    pub fn alpha_zero(&self, i: usize) -> Option<f64> {
+        let c = self.consts[i];
+        if self.config.quantum[i].is_some() {
+            return None;
+        }
+        let m = match (c.water && self.config.family.is_pr(), self.config.water_alpha) {
+            (true, WaterAlpha::SoreideWhitson1992 { .. }) => return None,
+            (true, WaterAlpha::PengRobinson1980 { m_hi, .. }) => m_hi.unwrap_or(self.m[i]),
+            _ => self.m[i],
+        };
+        let s = 1.0 + 1.0 / m;
+        (m > 0.0).then_some(c.tc * s * s)
+    }
+
     /// Mixture parameters at T and x (THERMO-DESIGN 1.3). Sums run in component order.
     pub fn mixture(&self, t: f64, x: &[f64]) -> Mixture {
         self.mixture_with(t, x, None)

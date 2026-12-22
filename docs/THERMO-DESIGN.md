@@ -924,6 +924,10 @@ Every converged saturation point is verified with a stability test of the bulk p
 `|tm| < 1e-7`: on the boundary); otherwise the point is a false saturation point inside a three-phase region and
 the result says so.
 
+A solution above the temperature where the alpha function of the present component with the highest Tc reaches zero,
+`Tc (1 + 1/m)^2`, is not reported (D160): past it alpha rises again and the EOS can split any fluid, with distinct
+phases that pass the stability test. If no other solution exists, `FlashError::NoPhysicalSaturation`.
+
 No solution: above the cricondenbar (for `flash_p_vf`) or cricondentherm (`flash_t_vf`) no two-phase state exists.
 Return `FlashError::SpecNotReachable` with the reason "no dew point at 9.0 MPa: the cricondenbar of this fluid is
 7.4 MPa" (numbers from the tracer).

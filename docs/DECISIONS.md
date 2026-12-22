@@ -6508,3 +6508,58 @@ groups). Script: `D:\flowstead\support\coordinator-review-2026-12-22\hk.py`.
 
 The oil and lumped gas points appear in the cases only as differences between two lines. No envelope point, cricondenbar or
 cricondentherm moved.
+
+## D160. A saturation solution past the alpha function's zero is refused (2026-12-22; built by [Opus]; ruled by the M5 coordinator)
+
+**Defect.** At 1000 MPa and vapour fraction 0 `flash_p_vf` returned 111,491 K (R17b fluid, PR76) and 62,390 K (PR78);
+through the API methane / n-decane with SRK at 2 GPa was "solved" at 173,863 K. `flash_t_vf` did the same only where the
+given temperature was itself absurd (50,000 K and up).
+
+**Cause.** A real solution of the equations, neither trivial nor the ideal-gas limit. Soave's
+sqrt(alpha) = 1 + m (1 - sqrt(Tr)) is zero at Tr = (1 + 1/m)^2; past it alpha rises again without limit. For the R17b
+fluid a/(bRT) is 1.13 at 700 K, 0.002 at 2500 K and 1.17 at 111,490 K, so the EOS splits the fluid again. These
+solutions have distinct phases (max |ln K| 0.58 to 4.3) and pass the tangent-plane test, so neither check could refuse
+them. With alpha held at about zero past its zero (a scratch copy), all 7 found on a grid of 15 pressures and 15
+temperatures disappear.
+
+**Ruling (the coordinator, 2026-12-22).** A solution is reported only up to the alpha zero of the present component
+(mole fraction above 0) with the highest Tc: primary and others, P-VF and T-VF. If that component's alpha has no zero
+or is another form (hydrogen and helium as quantum gases, D75; m <= 0; the Soreide-Whitson water alpha), the next
+highest Tc that has one; if none has, no limit. The limit is the model's own, not a chosen number.
+- It cannot cut an ordinary state: (1 + 1/m)^2 > 1 for every m > 0, so it is always above that component's Tc.
+  Smallest limit / Tc: 2.51 over the 53 database compounds with a zero (n-eicosane, SRK; PR 2.77, PR78 2.70); 2.05 over
+  the components of the V068 fluids split to C80 (C47, SRK; PR C40 2.32).
+- Every mixture saturation point the validation cases compute (814): the closest to its limit is 766.1 K against 2028.1 K,
+  a margin of 1262 K (T / limit 0.378); none was dropped.
+- The limit is loose where the heaviest component's m is small: Pedersen's C80 with PR has omega near 0, so 19,450 K. On
+  30 temperatures from 1500 to 40,125 K at 0.1, 0.5, 1 and 2 GPa the PR C80 fluid never splits; the SRK one splits from
+  25,500 K, its limit is 3471 K.
+
+**Built.** `ThermoModel::alpha_zero`, `fs_flash::alpha_limit`, `FlashError::NoPhysicalSaturation`. Solutions past the limit
+are dropped before the scan of D68 and before the primary is chosen, so a physical one is returned if there is one.
+The object's error says what was asked and that no physical saturation state was found; an info message gives the
+temperature found and the component. A PT flash at a given temperature past the limit keeps its result, with an info
+message.
+
+**The coordinator's conditions.**
+- The search did not miss an ordinary root: the 7 feeds are stable from 50 K (condensate) or 20 K (methane / n-decane,
+  k_ij 0) up to the limit, on 464 to 473 temperatures 1 % apart. Below 50 K the condensate's trial phases give tm near -1e12:
+  not judged. With the engine's k_ij methane / n-decane splits below about 102 K at 2 GPa into two liquids; neither has
+  a vapour fraction, so the refusal stands.
+- PH and PS at 1 and 2 GPa (R17b and methane / n-decane): one phase up to the 3000 K cap; from 20,000 and 120,000 K
+  refused. Nothing to fix there. Free-water mode gives the same refusal for these feeds (no water in them); with water
+  its search stops at 3000 K.
+- A physical and an unphysical solution at one pressure: ethane with a heavy component (Tc 900 K) at 300 MPa,
+  vapour fraction 0.5, 250.2 K and 19,240 K; the second found from a warm start. 250.2 K is returned.
+
+**Found, not changed.** Near a critical point the search can miss a root by round-off: nitrogen with 10 % of the same heavy
+component, SRK, 30 MPa (critical point 881.73 K, 29.65 MPa), vapour fraction 1, is 881.494 K with the feed 1 - 0.9 and refused
+with 0.1. It is the same without D160.
+
+**Tests.** `crates/flash/tests/alpha_limit.rs`, `crates/api/tests/alpha_limit.rs`.
+
+**Check.** The full `tools/check-local.sh` passes on the D160 code on main 82c0430 (hash c4797c83024e09a3 unchanged, native and
+wasm32). After the rebase onto 01fc76e (D159, D161; a few lines of `flash/src/lib.rs` and `thermo/src/model.rs` shared),
+by the coordinator's ruling only: fmt, clippy, the 531 debug tests, native determinism (352136738d2a8f1a unchanged, 422
+cases) and `fs-validate --check` (0 blocking failures); wasm32 not repeated. The dump of every output (25,695 numbers) is
+byte-identical before and after.
