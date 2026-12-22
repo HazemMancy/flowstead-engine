@@ -281,14 +281,14 @@
     },
     {
       "path": "critical.heidemann_khalil",
-      "expected": 0.0,
+      "expected": 1.0,
       "tol": {
         "abs": 0.0
       },
       "tier": "identity",
       "blocking": true,
-      "source": "D159 (the coordinator's rulings, 2026-12-22)",
-      "tolReason": "1: Heidemann-Khalil's, the line was stepped across it; 0: interpolated on the line"
+      "source": "D161 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the critical point reported is Heidemann-Khalil's, confirmed by the traced crossing"
     },
     {
       "path": "critical.metastable",
@@ -368,7 +368,7 @@
       "tolReason": "the same, Pa"
     },
     {
-      "path": "limit.dt",
+      "path": "crossing.dt",
       "expected": 0.0,
       "tol": {
         "abs": 0.05
@@ -376,10 +376,10 @@
       "tier": "identity",
       "blocking": true,
       "source": "D159 (the coordinator's rulings, 2026-12-22)",
-      "tolReason": "Heidemann-Khalil's critical point against the interpolated one, V026's 0.05 K"
+      "tolReason": "the traced crossing against Heidemann-Khalil, V026's 0.05 K; measured 4.0e-5 K, 10.0 Pa"
     },
     {
-      "path": "limit.dp",
+      "path": "crossing.dp",
       "expected": 0.0,
       "tol": {
         "abs": 500.0
@@ -387,7 +387,29 @@
       "tier": "identity",
       "blocking": true,
       "source": "D159 (the coordinator's rulings, 2026-12-22)",
-      "tolReason": "Heidemann-Khalil's critical point against the interpolated one, V026's 0.5 kPa"
+      "tolReason": "the traced crossing against Heidemann-Khalil, V026's 0.5 kPa; measured 4.0e-5 K, 10.0 Pa"
+    },
+    {
+      "path": "limit.dt",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-06
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the same critical point from the stability limit, K"
+    },
+    {
+      "path": "limit.dp",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.1
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D159 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the same critical point from the stability limit, Pa"
     },
     {
       "path": "n_metastable",

@@ -1394,11 +1394,14 @@ Algorithm for one line of constant `beta` (`beta = 1` dew line, `beta = 0` bubbl
   - The bulk phase is `y` for beta >= 0.5, else `x`.
   - Trials: the standard ones plus M4-1's multiphase trials.
   - A point is flagged when `tm < -1e-7` (the rule of section 8).
-- **Heidemann-Khalil:** the volume is scanned in packing fraction b/v from 0.05 to 0.95 (181 points). At each
-  volume, the temperature where the smallest eigenvalue of `B_ij = sqrt(n_i n_j) d2(A/RT)/dn_i dn_j` (cyclic
-  Jacobi) vanishes is found by Brent, starting from 5 max Tc. Every sign change of the cubic form, a central
-  difference along the eigenvector signed so that it raises the mixture's b, is refined by Brent. Roots at
-  negative pressure (spinodals of a very cold liquid) are dropped.
+- **Heidemann-Khalil** (D161): the volume is scanned in packing fraction b/v from 0.05 to 0.95 (181 points). At each
+  volume, the highest temperature where `B_ij = sqrt(n_i n_j) d2(A/RT)/dn_i dn_j` stops being positive definite is
+  found by Cholesky and bisection, from 5 max Tc down (`stability_limit`). Every sign change of the cubic form at positive
+  pressure starts a local solution (`critical_point_near`: Brent on both conditions, the eigenvalue nearest 0 by inverse
+  iteration, checked to be the smallest). The cubic form is a central difference along the eigenvector, signed so that it
+  raises the mixture's b, with a largest relative change of 1e-4 of any mole number. The step used before was 1e-4 of the
+  smallest mole fraction: on trace pseudo-components it is below rounding, the form was 0 or noise, and its sign changes
+  gave spurious critical points.
 
 *Step across a critical point after a stall (D159; this project's derivation from step 7).* Close to a critical point
 ln P can change faster than every ln K; step 3 then specifies ln P, step 7 does not apply, and the line creeps towards
@@ -1417,9 +1420,13 @@ a line that does not stall. On a stall with every `|ln K| < 0.4`:
    0.5 kPa, the limits below. Otherwise the line stops as before, incomplete, with its note.
 5. The line continues from the last of the four points.
 
-`Envelope::critical` is the critical point of the mixture; `CriticalPoint::origin` says how it was located: interpolated
-(an ordinary crossing) or Heidemann-Khalil's (after a step across), with the traced crossing in `crossing`. The
-interpolated one is up to 4 Pa off on V040's fluids and 2.0 kPa, 0.0075 K off on Table 5.4 PR, three groups (V072).
+*The critical point reported (D161; replaces "Critical point" above).* At an ordinary crossing the same four points are
+converged between the two traced ones (at `critical_step`, else a half, else a quarter of it) and interpolated in the same
+way; if none converges, the closest pair above. Heidemann-Khalil's conditions are then solved from the crossing
+(`critical_point_near`), and `Envelope::critical` is that solution when it lies within 0.05 K and 0.5 kPa; otherwise it is
+the crossing, with `CriticalPoint::origin` interpolated and a warning in the notes. `crossing` always holds the traced
+crossing: it is what checks Heidemann-Khalil's point independently (`d_crossing.*` in V026, V040 and V068, `crossing.*` in
+V072): at most 4.0e-5 K and 10 Pa.
 
 *Metastable points (D159).* A line follows a root branch, which need not be the phase's root of lowest Gibbs energy. Every
 point where it is not (by more than 1e-10 in G/RT) is in `Envelope::metastable_roots` with a note; a critical point where

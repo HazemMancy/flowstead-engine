@@ -307,7 +307,10 @@ def m35():
                 ident("n_critical", 1.0, 0.0, f"{name}: one critical point on the line"),
                 ident("hk.n", 1.0, 0.0, f"{name}: Heidemann-Khalil finds one critical point at positive pressure"),
                 ident("d_critical.t", 0.0, 0.05, "THERMO-DESIGN 10: envelope and Heidemann-Khalil within 0.05 K"),
-                ident("d_critical.p", 0.0, 500.0, "THERMO-DESIGN 10: envelope and Heidemann-Khalil within 0.5 kPa")]
+                ident("d_critical.p", 0.0, 500.0, "THERMO-DESIGN 10: envelope and Heidemann-Khalil within 0.5 kPa"),
+                ident("critical.heidemann_khalil", 1.0, 0.0, "D161: the critical point reported is Heidemann-Khalil's"),
+                ident("d_crossing.t", 0.0, 0.05, "THERMO-DESIGN 10, D161: the traced crossing within 0.05 K of it"),
+                ident("d_crossing.p", 0.0, 500.0, "THERMO-DESIGN 10, D161: the traced crossing within 0.5 kPa of it")]
     write("V026-critical-point.json",
           {"id": "V026", "part": "critical point by the envelope and by Heidemann-Khalil",
            "title": "Methane / n-butane 0.5 / 0.5, k_ij 0.0133, PR: the critical point two ways",

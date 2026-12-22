@@ -820,9 +820,8 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 - **Done (D159, 2026-12-22):** the envelope tracer steps across a critical point it stalls next to (Table 5.4 PR C80:
   176.1236 K, 2654.82 kPa; V067 gas PR unlumped: 183.7649 K, 1616.16 kPa, metastable), by this project's derivation from
   THERMO-DESIGN 10; V072.
-- **Next (D161, ruled 2026-12-22):** the Heidemann-Khalil scan (`critical_points`) returns four spurious critical points
-  (276 to 286 K) for the V067 gas PR unlumped: its difference step underflows on trace pseudo-components. Also for a
-  ruling there: the interpolated critical point of an ordinary crossing, 2.02 kPa off on Table 5.4 PR, three groups.
+- **Done (D161, 2026-12-22):** the critical point of an envelope is Heidemann-Khalil's, confirmed by the traced crossing
+  within 0.05 K and 0.5 kPa; the Heidemann-Khalil scan no longer returns spurious critical points on trace components.
 - **High priority (D156 Q-H3):** heavy-oil Pedersen corresponding states, the Lindeloff et al. (2004) correlation,
   J. Can. Pet. Technol. 43, 47-53, as PCS24 sect. 10.1.2 prints it (pp. 284-285, Eqs. 10.33-10.37; below T0 = 65 K,
   blended to 75 K). Not in `D:lowstead\support\papers` (the coordinator asks the owner). Until it is built,

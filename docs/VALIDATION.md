@@ -420,6 +420,9 @@ binary).
 - Both are within 0.005 K and 0.65 kPa of the critical point located by the PT flash alone (374.1536 K,
   9853.06 kPa; bisection of its phase count, resolution 1e-4 K, `pt.rs`).
 - Case file `V026-critical-point.json`. The comparison with published data for the binary (M3-9) stays open.
+- *D161:* the envelope now reports Heidemann-Khalil's critical point (V026, V040, V068, V072), so `d_critical.*` compares
+  the two solvers' starts only; the independent check is `d_crossing.*`, the traced crossing, within the same limits (here
+  2.3e-5 K, 1.4 Pa), and for this binary the reference script.
 *M3-9 (D79), 2026-11-15: the reference value is filled.*
 - `validation/reference/m39_critical_envelope.py` uses the Gibbs-form conditions in (T, P, x), with no engine code:
   374.158166 K, 9853.707020 kPa.
@@ -900,8 +903,8 @@ critical point), Table 5.4 SRK and PR in three groups (ordinary crossings).
   SRK, whose largest |ln K| never falls below 7.0.
 - Tangent plane distance of the incipient phase, both phases on the line's root, 0.01 and 0.1 K either side of the line at
   two points on each side of the crossing: positive outside, negative inside, 16 of 16.
-- Known failure (non-blocking): the interpolated critical point of Table 5.4 PR, three groups, is 2.02 kPa from
-  Heidemann-Khalil's, over V026's 0.5 kPa (V068 allows 5 kPa); for D161.
+- Ordinary crossings against Heidemann-Khalil (D161): 4.0e-5 K, 10.0 Pa (SRK) and 2.7e-6 K, 0.9 Pa (PR; 2.02 kPa with
+  the interpolation used before).
 
 **V064, blend part** (M5A-4, D156). `fluids.blend` on Arabian Light and Hondo Monterey ([R05] Table 4.3): a blend
 of one is the assay; a blend with itself is the assay within 1e-12; the two on the volume, mass and mole bases

@@ -6458,3 +6458,53 @@ checked at the solution), `stability_limit`, `EnvelopeOptions::critical_step` (0
 point added, 85 -> 50 points, 5 flagged three-phase, the open-line diagnostics gone. V068 lumping V067 gas PR: the 1 MPa
 mismatch becomes a second excluded three-phase point (`band.cold.n_excluded` 1 -> 2), `max_dt` 68.8 -> 82.2 K (a hot-branch
 point now compared, inside the ruled 123.43 K). List: `D:\flowstead\support\m5a-d159-critical-step.md`.
+
+## D161. Heidemann-Khalil's critical point is the one an envelope reports; its scan returns no spurious points (2026-12-22; built by [Opus]; rulings by the M5 coordinator)
+
+**Faults.**
+- The scan (`critical_points`) took a difference step of 1e-4 of the smallest mole fraction. On trace pseudo-components that
+  is below rounding: the cubic form came out 0 or noise, and its sign changes were returned as critical points (four, 276 to
+  286 K, for the V067 gas PR unlumped, where the form is -2).
+- The critical point of an ordinary crossing was interpolated from the closest pair of points, where the corrector's noise
+  is largest (D159): 2.02 kPa and 0.0075 K off on Table 5.4 PR, three groups. V068 passed it with 5 kPa, called V026's
+  tolerance; V026's is 0.5 kPa.
+
+**Rulings** (the coordinator, 2026-12-22; replace D159's ruling 4):
+1. `critical` is the converged local Heidemann-Khalil point at every crossing; the interpolated one is its start and
+   stays in `crossing`. Where the local solution fails or disagrees, the interpolated point is reported, labelled, with a
+   warning.
+2. V068's limit is 0.5 kPa; V072's known failure is blocking.
+3. The scan's step is scaled to each component's amount; spurious roots are rejected.
+
+**Built** (THERMO-DESIGN 10). The crossing is now interpolated from four points at |ln K| 0.2 and 0.4 (else half, else a
+quarter), as after a step across. It agrees with Heidemann-Khalil within 4.0e-5 K and 10 Pa on every validation fluid, so
+the plain 0.05 K and 0.5 kPa is the limit; the allowance for a known interpolation error that the ruling permits is not
+needed. The scan finds the stability limit by Cholesky and bisection: seconds, not 388 s, on 84 components, so V068 runs
+it on the C80 fluids too.
+
+**Moved critical points**, with the residuals of the two conditions (eigenvalue nearest 0, cubic form):
+
+| Fluid | Old T K, P kPa | New T K, P kPa | Change K, Pa | Old residuals | New residuals |
+|---|---|---|---|---|---|
+| V026 C1/nC4 | 374.15818, 9853.708 | 374.15817, 9853.707 | -1.0e-5, -0 | +5.9e-8, -2.0e-7 | +1.1e-15, +3.0e-12 |
+| V040 lean gas | 215.96233, 6549.574 | 215.96233, 6549.573 | -3.7e-7, -0 | +2.7e-9, -1.3e-8 | +8.6e-16, -6.4e-12 |
+| V040 C1/C2/C3 | 234.39714, 7421.808 | 234.39712, 7421.804 | -2.3e-5, -4 | +2.4e-7, -4.9e-7 | +6.4e-16, -1.3e-11 |
+| V068 Hondo PR | 910.44383, 4199.641 | 910.44383, 4199.641 | -1.1e-6, +0 | +1.8e-9, -2.5e-8 | +2.2e-16, +0.0e0 |
+| V068 T5.4 PR, 3 groups | 230.63054, 23666.173 | 230.63807, 23668.191 | +7.5e-3, +2019 | +3.4e-6, +2.6e-5 | -3.7e-16, -3.1e-14 |
+| V068 T5.4 SRK, 3 groups | 257.60097, 33615.922 | 257.60096, 33615.866 | -7.3e-6, -56 | +8.6e-7, -2.9e-6 | -5.7e-16, -2.1e-12 |
+| V067 gas PR, 3 groups | 190.57337, 4003.078 | 190.57337, 4003.027 | +1.6e-7, -51 | +3.3e-6, -2.3e-5 | -1.2e-15, -2.3e-11 |
+| V067 oil PR, unlumped | 611.63147, 23614.415 | 611.63146, 23614.415 | -4.8e-6, +0 | -3.4e-9, -4.6e-8 | +3.3e-15, -5.0e-12 |
+| V067 oil PR, lumped | 628.97464, 23852.397 | 628.97465, 23852.400 | +1.0e-5, +4 | -1.5e-7, +3.6e-7 | +1.1e-15, +1.8e-12 |
+| V067 oil SRK, unlumped | 591.97907, 22427.459 | 591.97904, 22427.459 | -2.5e-5, +0 | +1.3e-8, -2.9e-7 | +3.5e-15, -2.1e-12 |
+| V067 oil SRK, lumped | 619.87498, 21627.913 | 619.87498, 21627.913 | +7.1e-7, +0 | -6.8e-9, +1.8e-8 | +2.8e-15, +8.9e-12 |
+| V067 gas PR unlumped, old scan (no critical point) | 275.97160, 18924.091 | 183.76485, 1616.164 | -9.2e1, -17307927 | +8.4e-16, -2.0e0 | +3.5e-15, +9.3e-11 |
+| V067 gas PR unlumped, old scan (no critical point) | 275.97160, 18924.091 | 183.76485, 1616.164 | -9.2e1, -17307927 | +7.3e-16, -2.0e0 | +3.5e-15, +9.3e-11 |
+| V067 gas PR unlumped, old scan (no critical point) | 285.58874, 18962.064 | 183.76485, 1616.164 | -1.0e2, -17345900 | -9.4e-17, -2.1e0 | +3.5e-15, +9.3e-11 |
+| V067 gas PR unlumped, old scan (no critical point) | 285.76383, 18958.934 | 183.76485, 1616.164 | -1.0e2, -17342771 | +2.8e-16, -2.1e0 | +3.5e-15, +9.3e-11 |
+
+Independent check (the coordinator, 2026-12-22): Heidemann-Khalil solved by separate code at 30 to 40 digits agrees with the
+new points within 2e-7 K and 0.02 Pa (C1/nC4), 1e-7 K and 0.01 Pa (V040 lean gas), 2.5e-6 K and 0.7 Pa (Table 5.4 PR, three
+groups). Script: `D:\flowstead\support\coordinator-review-2026-12-22\hk.py`.
+
+The oil and lumped gas points appear in the cases only as differences between two lines. No envelope point, cricondenbar or
+cricondentherm moved.

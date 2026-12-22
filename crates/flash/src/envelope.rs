@@ -103,10 +103,10 @@ pub struct TpPoint {
 /// How a critical point was located.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CriticalOrigin {
-    /// Interpolated at ln K = 0 between two converged points of the line. Largest distance from Heidemann-Khalil's on
-    /// the validation fluids: 4 Pa and 2.3e-5 K on V040's, 2.0 kPa and 0.0075 K on V072's Table 5.4 PR, three groups.
+    /// Interpolated at ln K = 0 on the line, because Heidemann-Khalil's conditions gave no solution within 0.05 K and
+    /// 0.5 kPa of the crossing; the envelope's notes carry a warning.
     Interpolated,
-    /// Heidemann-Khalil's, solved from the crossing of a line that was stepped across it after a stall (D159).
+    /// Heidemann-Khalil's, solved from the crossing of the line and confirmed by it (D161).
     HeidemannKhalil,
 }
 
@@ -117,7 +117,7 @@ pub struct CriticalPoint {
     pub t: f64,
     pub p: f64,
     pub origin: CriticalOrigin,
-    /// Where the traced line crosses (`t`, `p` themselves when interpolated).
+    /// Where the traced line crosses, by interpolation (`t`, `p` themselves when interpolated).
     pub crossing: TpPoint,
     /// Whether another phase, or another root of the same phase, is more stable there: the critical point is then
     /// not on the true phase boundary. `None`: not tested (`max_phases < 3`) or the test failed.
@@ -310,6 +310,22 @@ impl Line<'_> {
             }
         }
         None
+    }
+}
+
+impl Line<'_> {
+    /// [`Line::correct`], as a point of the line.
+    fn converged(&self, xv: Vec<f64>, spec: usize, s: f64, o: &EnvelopeOptions) -> Option<Converged> {
+        let (xv, ds, x, y, iterations) = self.correct(xv, spec, s, o)?;
+        Some(Converged {
+            xv,
+            ds,
+            spec,
+            x,
+            y,
+            iterations,
+            zs: self.z_last.get(),
+        })
     }
 }
 
@@ -533,18 +549,9 @@ pub fn phase_envelope(
         };
         // Step 7: the critical point, when ln K_ref changes sign.
         if (next.xv[r] < 0.0) != (cur.xv[r] < 0.0) {
-            let c = critical_between(&line, cur, &next, r, &wide);
-            let z_c = 0.25 * (cur.zs.0 + cur.zs.1 + next.zs.0 + next.zs.1);
-            crit.push((
-                CriticalPoint {
-                    t: c.t,
-                    p: c.p,
-                    origin: CriticalOrigin::Interpolated,
-                    crossing: c,
-                    metastable: None,
-                },
-                z_c,
-            ));
+            let (c, z_c, warning) = critical_between(&line, cur, &next, r, &wide);
+            notes.extend(warning);
+            crit.push((c, z_c));
             past = !past;
         }
         // Step 6: step control by the Newton iterations.
@@ -650,11 +657,86 @@ pub fn phase_envelope(
     Ok(env)
 }
 
-/// Step 7: the critical point between two converged points on either side of `ln K_r = 0`. A pair of points is
-/// converged at `ln K_r = +-du` (each from the point on its side, with ln K_r specified), du = 0.01, else 0.02,
-/// else 0.04, and the Hermite cubic through them is evaluated at 0. Falls back to the cubic through the two given
-/// points if no pair converges.
-fn critical_between(line: &Line<'_>, a: &Converged, b: &Converged, r: usize, o: &EnvelopeOptions) -> TpPoint {
+/// Step 7: the critical point between two converged points on either side of `ln K_r = 0`, with Z there, and a warning
+/// when Heidemann-Khalil's could not be had (D161).
+/// - The crossing: four points at `ln K_h = +-critical_step` and twice that, else at half or a quarter of it (`h`: the
+///   component whose ln K changes most from `a` to `b`), predicted by the Hermite cubic through `a` and `b`, interpolated at 0 as after a step across. If
+///   they do not converge, the interpolant of the closest pair ([`closest_pair`]).
+/// - The critical point: Heidemann-Khalil's, solved from the crossing ([`confirmed`]); otherwise the crossing itself,
+///   labelled interpolated.
+fn critical_between(
+    line: &Line<'_>,
+    a: &Converged,
+    b: &Converged,
+    r: usize,
+    o: &EnvelopeOptions,
+) -> (CriticalPoint, f64, Option<String>) {
+    let n = line.n();
+    let held = line.z_ref.get();
+    let h = (0..n)
+        .filter(|&i| line.z[i] > 0.0)
+        .max_by(|&i, &j| (b.xv[i] - a.xv[i]).abs().total_cmp(&(b.xv[j] - a.xv[j]).abs()))
+        .unwrap_or(r);
+    let (da, db) = (a.sens(h), b.sens(h));
+    let sg = a.xv[h].signum();
+    let four = |u: f64| -> Option<(TpPoint, f64)> {
+        let mut got = Vec::new();
+        for s in [2.0 * u, u, -u, -2.0 * u].map(|u| sg * u) {
+            let pred: Vec<f64> = (0..n + 2)
+                .map(|i| hermite(a.xv[h], a.xv[i], da[i], b.xv[h], b.xv[i], db[i], s))
+                .collect();
+            line.z_ref.set(Some(if s * sg > 0.0 { a.zs } else { b.zs }));
+            got.push(line.converged(pred, h, s, o)?);
+        }
+        crossing_of(line, &got, h).map(|(c, z_c, _)| (c, z_c))
+    };
+    // The first distance whose crossing Heidemann-Khalil's point confirms: closer pairs are for a line that bends
+    // sharply at its critical point (few components), wider ones for the noise near it (many).
+    let u = o.critical_step;
+    let mut crossing = None;
+    let mut hk = None;
+    for u in [u, 0.5 * u, 0.25 * u] {
+        if let Some((c, z_c)) = four(u) {
+            hk = confirmed(line, c, z_c);
+            crossing = Some((c, z_c));
+            if hk.is_some() {
+                break;
+            }
+        }
+    }
+    line.z_ref.set(held);
+    let (crossing, z_c) = crossing.unwrap_or_else(|| {
+        let c = closest_pair(line, a, b, r, o);
+        let z_c = 0.25 * (a.zs.0 + a.zs.1 + b.zs.0 + b.zs.1);
+        hk = confirmed(line, c, z_c);
+        (c, z_c)
+    });
+    let (at, origin, warning) = match hk {
+        Some(hk) => (hk, CriticalOrigin::HeidemannKhalil, None),
+        None => (
+            crossing,
+            CriticalOrigin::Interpolated,
+            Some(format!(
+                "warning: the critical point at {:.4} K, {:.1} Pa is interpolated on the line; Heidemann-Khalil's \
+                 conditions have no solution within {CROSS_DT} K and {CROSS_DP} Pa of it",
+                crossing.t, crossing.p
+            )),
+        ),
+    };
+    let c = CriticalPoint {
+        t: at.t,
+        p: at.p,
+        origin,
+        crossing,
+        metastable: None,
+    };
+    (c, z_c, warning)
+}
+
+/// The crossing between two converged points from the closest pair: a pair is converged at `ln K_r = +-du` (each from the
+/// point on its side, with ln K_r specified), du = 0.01, else 0.02, else 0.04, and the Hermite cubic through it is
+/// evaluated at 0. Falls back to the cubic through the two given points if no pair converges.
+fn closest_pair(line: &Line<'_>, a: &Converged, b: &Converged, r: usize, o: &EnvelopeOptions) -> TpPoint {
     let n = line.n();
     let near = |c: &Converged, du: f64| -> Option<Converged> {
         let u = du * c.xv[r].signum();
@@ -705,6 +787,53 @@ fn hermite_nodes(nodes: &[(f64, f64, f64)], s: f64) -> f64 {
         }
     }
     (0..m - 1).rev().fold(c[m - 1], |acc, i| acc * (s - at[i]) + c[i])
+}
+
+/// The crossing of the line through the four points `got` (two on each side, `ln K_h` the abscissa): (T, P), Z, and the
+/// largest `|ln K_i|` there. `None` where the ln K do not all vanish: not a critical point.
+fn crossing_of(line: &Line<'_>, got: &[Converged], h: usize) -> Option<(TpPoint, f64, f64)> {
+    let n = line.n();
+    let sens: Vec<Vec<f64>> = got.iter().map(|c| c.sens(h)).collect();
+    // P itself, not ln P: on a line heading for low pressure ln P bends sharply and P does not.
+    let at0 = |i: usize| {
+        let nodes: Vec<(f64, f64, f64)> = got
+            .iter()
+            .zip(&sens)
+            .map(|(c, d)| {
+                if i == n + 1 {
+                    let p = math::exp(c.xv[i]);
+                    (c.xv[h], p, p * d[i])
+                } else {
+                    (c.xv[h], c.xv[i], d[i])
+                }
+            })
+            .collect();
+        hermite_nodes(&nodes, 0.0)
+    };
+    let ln_k0 = (0..n)
+        .filter(|&i| line.z[i] > 0.0)
+        .fold(0.0_f64, |m, i| m.max(at0(i).abs()));
+    if ln_k0 > CROSS_TRIVIAL {
+        return None;
+    }
+    let c = TpPoint {
+        t: math::exp(at0(n)),
+        p: at0(n + 1),
+    };
+    let z_c = 0.25 * (got[1].zs.0 + got[1].zs.1 + got[2].zs.0 + got[2].zs.1);
+    Some((c, z_c, ln_k0))
+}
+
+/// Heidemann-Khalil's critical point solved from the crossing `c` of the line (feed on the root nearest `z_c`), when it
+/// exists within [`CROSS_DT`] and [`CROSS_DP`] of it.
+fn confirmed(line: &Line<'_>, c: TpPoint, z_c: f64) -> Option<TpPoint> {
+    let feed = [RootChoice::Liquid, RootChoice::Vapour]
+        .iter()
+        .filter_map(|&r| line.model.eval(c.t, c.p, line.z, r).ok())
+        .map(|e| e.z)
+        .min_by(|a, b| (a - z_c).abs().total_cmp(&(b - z_c).abs()))?;
+    let hk = critical_point_near(line.model, line.z, c.t, feed * fs_numerics::consts::R * c.t / c.p)?;
+    ((hk.t - c.t).abs() <= CROSS_DT && (hk.p - c.p).abs() <= CROSS_DP).then_some(hk)
 }
 
 /// A step across a critical point: the points kept, the four new ones, and where to go on.
@@ -764,55 +893,10 @@ fn cross_critical(line: &Line<'_>, pts: &[Converged], inner: f64, o: &EnvelopeOp
         // The dense branch is held across the sign change: the reference is given the side of the new point.
         let (zx, zy, _) = two[1].zs;
         line.z_ref.set(Some((zx, zy, pred[line.r] < 0.0)));
-        let (xv, ds, x, y, iterations) = line.correct(pred, h, s, o)?;
-        got.push(Converged {
-            xv,
-            ds,
-            spec: h,
-            x,
-            y,
-            iterations,
-            zs: line.z_last.get(),
-        });
+        got.push(line.converged(pred, h, s, o)?);
     }
-    let sens: Vec<Vec<f64>> = got.iter().map(|c| c.sens(h)).collect();
-    // P itself, not ln P: on a line heading for low pressure ln P bends sharply and P does not.
-    let at0 = |i: usize| {
-        let nodes: Vec<(f64, f64, f64)> = got
-            .iter()
-            .zip(&sens)
-            .map(|(c, d)| {
-                if i == n + 1 {
-                    let p = math::exp(c.xv[i]);
-                    (c.xv[h], p, p * d[i])
-                } else {
-                    (c.xv[h], c.xv[i], d[i])
-                }
-            })
-            .collect();
-        hermite_nodes(&nodes, 0.0)
-    };
-    let ln_k0 = (0..n)
-        .filter(|&i| line.z[i] > 0.0)
-        .fold(0.0_f64, |m, i| m.max(at0(i).abs()));
-    if ln_k0 > CROSS_TRIVIAL {
-        return None;
-    }
-    let c = TpPoint {
-        t: math::exp(at0(n)),
-        p: at0(n + 1),
-    };
-    // Volume of the feed there, on the branch of the phases.
-    let z_c = 0.25 * (got[1].zs.0 + got[1].zs.1 + got[2].zs.0 + got[2].zs.1);
-    let feed = [RootChoice::Liquid, RootChoice::Vapour]
-        .iter()
-        .filter_map(|&r| line.model.eval(c.t, c.p, line.z, r).ok())
-        .map(|e| e.z)
-        .min_by(|a, b| (a - z_c).abs().total_cmp(&(b - z_c).abs()))?;
-    let hk = critical_point_near(line.model, line.z, c.t, feed * fs_numerics::consts::R * c.t / c.p)?;
-    if (hk.t - c.t).abs() > CROSS_DT || (hk.p - c.p).abs() > CROSS_DP {
-        return None;
-    }
+    let (c, z_c, ln_k0) = crossing_of(line, &got, h)?;
+    let hk = confirmed(line, c, z_c)?;
     let step = got[3].xv[h] - got[2].xv[h];
     Some(Crossing {
         keep,
@@ -824,7 +908,7 @@ fn cross_critical(line: &Line<'_>, pts: &[Converged], inner: f64, o: &EnvelopeOp
             crossing: c,
             metastable: None,
         },
-        z_c: feed,
+        z_c,
         h,
         step,
         note: format!(
@@ -1014,110 +1098,49 @@ fn quad(eos: &dyn ThermoModel, t: f64, v: f64, n: &[f64], dn: &[f64]) -> Result<
     Ok(s)
 }
 
-/// Critical points of the mixture `z` by Heidemann and Khalil (1980) in the form of Michelsen and Heidemann
-/// (1981), as the independent check of the envelope's (THERMO-DESIGN 10). The volume is scanned in packing
-/// fraction b/v from 0.05 to 0.95; at each, the temperature where the smallest eigenvalue of the scaled Hessian
-/// vanishes is found by Brent; every sign change of the cubic form (central difference along the eigenvector,
-/// signed so that it raises the mixture's b) is refined by Brent. Ordered by temperature.
+/// Volumes of the stability limit that [`critical_points`] scans, less one.
+const LIMIT_STEPS: usize = 180;
+
+/// Critical points of the mixture `z` by Heidemann and Khalil (1980) in the form of Michelsen and Heidemann (1981), found
+/// without an envelope, ordered by temperature (THERMO-DESIGN 10). The stability limit is scanned in packing fraction
+/// ([`stability_limit`]); every sign change of the cubic form at positive pressure starts [`critical_point_near`]. A sign
+/// change where the limit jumps to another branch is not a critical point: no solution exists there and none is
+/// returned (D161).
 pub fn critical_points(eos: &CubicEos, z: &[f64]) -> Result<Vec<TpPoint>, FlashError> {
-    let n = eos.len();
-    if z.len() != n {
+    if z.len() != eos.len() {
         return Err(FlashError::InvalidInput {
             what: "critical point: composition length",
             value: z.len() as f64,
         });
     }
-    let sum: f64 = z.iter().sum();
-    let z: Vec<f64> = z.iter().map(|v| v / sum).collect();
-    let idx: Vec<usize> = (0..n).filter(|&i| z[i] > 0.0).collect();
-    let omega_b = eos.config().family.constants().3;
-    let b_mix: f64 = idx
-        .iter()
-        .map(|&i| {
-            let c = eos.constants(i);
-            z[i] * omega_b * fs_numerics::consts::R * c.tc / c.pc
-        })
-        .sum();
-    let b_i: Vec<f64> = (0..n)
-        .map(|i| {
-            let c = eos.constants(i);
-            c.tc / c.pc
-        })
-        .collect();
-    let t_hi = 5.0 * idx.iter().map(|&i| eos.constants(i).tc).fold(0.0, f64::max);
-    let lam = |t: f64, v: f64| -> Result<f64, FlashError> { Ok(min_eigen(&hessian(eos, t, v, &z, &idx)?).0) };
-    // Spinodal temperature at volume v: highest T below t_hi with lambda_min = 0.
-    let spinodal = |v: f64| -> Option<f64> {
-        let mut hi = t_hi;
-        if lam(hi, v).ok()? <= 0.0 {
-            return None;
+    let mut out: Vec<TpPoint> = Vec::new();
+    for w in stability_limit(eos, z, LIMIT_STEPS).windows(2) {
+        if (w[0].cubic > 0.0) == (w[1].cubic > 0.0) || w[0].p.max(w[1].p) <= 0.0 {
+            continue;
         }
-        let mut lo = hi;
-        loop {
-            lo /= 1.05;
-            if lo < 10.0 {
-                return None;
-            }
-            match lam(lo, v) {
-                Ok(l) if l < 0.0 => break,
-                Ok(_) => hi = lo,
-                Err(_) => return None,
-            }
-        }
-        brent(|t| lam(t, v), lo, hi, RootTol::x(1e-14, 1e-12), 200)
-            .ok()
-            .map(|r| r.x)
-    };
-    let cubic = |v: f64| -> Option<(f64, f64)> {
-        let t = spinodal(v)?;
-        let (_, u) = min_eigen(&hessian(eos, t, v, &z, &idx).ok()?);
-        let mut dn = vec![0.0; n];
-        for (a, &i) in idx.iter().enumerate() {
-            dn[i] = z[i].sqrt() * u[a];
-        }
-        let dir: f64 = dn.iter().zip(&b_i).map(|(d, b)| d * b).sum();
-        if dir < 0.0 {
-            dn.iter_mut().for_each(|d| *d = -*d);
-        }
-        let norm = dn.iter().map(|d| d * d).sum::<f64>().sqrt();
-        let eps = 1e-4 * idx.iter().map(|&i| z[i]).fold(f64::INFINITY, f64::min).min(1.0) / norm.max(1e-300);
-        let plus: Vec<f64> = z.iter().zip(&dn).map(|(z, d)| z + eps * d).collect();
-        let minus: Vec<f64> = z.iter().zip(&dn).map(|(z, d)| z - eps * d).collect();
-        let c = (quad(eos, t, v, &plus, &dn).ok()? - quad(eos, t, v, &minus, &dn).ok()?) / (2.0 * eps);
-        Some((c, t))
-    };
-    let mut out = Vec::new();
-    let steps = 180;
-    let eta = |k: usize| 0.05 + 0.9 * k as f64 / steps as f64;
-    let mut prev: Option<(f64, f64)> = None;
-    for k in 0..=steps {
-        let v = b_mix / eta(k);
-        let cur = cubic(v).map(|(c, _)| (v, c));
-        if let (Some((v0, c0)), Some((v1, c1))) = (prev, cur)
-            && (c0 > 0.0) != (c1 > 0.0)
+        // The start: linear interpolation of the cubic form.
+        let u = w[0].cubic / (w[0].cubic - w[1].cubic);
+        let (t, v) = (w[0].t + u * (w[1].t - w[0].t), w[0].v + u * (w[1].v - w[0].v));
+        if let Some(c) = critical_point_near(eos, z, t, v)
+            && !out
+                .iter()
+                .any(|q| (q.t - c.t).abs() < 1e-6 * c.t && (q.p - c.p).abs() < 1e-6 * c.p)
         {
-            let root = brent(
-                |v| cubic(v).map(|(c, _)| c).ok_or(()),
-                v1.min(v0),
-                v1.max(v0),
-                RootTol::x(1e-13, 0.0),
-                200,
-            );
-            if let Ok(r) = root
-                && let Some(t) = spinodal(r.x)
-            {
-                let p = eos.pressure(t, r.x, &z)?.p;
-                // A mechanically meaningless root (negative pressure, at the spinodal of a very cold liquid) is
-                // not a critical point.
-                if p > 0.0 {
-                    out.push(TpPoint { t, p });
-                }
-            }
+            out.push(c);
         }
-        prev = cur;
     }
     out.sort_by(|a, b| a.t.total_cmp(&b.t));
     Ok(out)
+}
+
+/// The residuals of the criticality conditions of `z` at (T, v): the eigenvalue of the scaled Hessian nearest 0 and the
+/// cubic form along its eigenvector, both 0 at a critical point. `v` in m3/mol, of the equation of state.
+pub fn criticality(model: &dyn ThermoModel, z: &[f64], t: f64, v: f64) -> Option<(f64, f64)> {
+    let sum: f64 = z.iter().sum();
+    let z: Vec<f64> = z.iter().map(|v| v / sum).collect();
+    let idx: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
+    let lam = eigen_near_zero(&hessian(model, t, v, &z, &idx).ok()?)?.0;
+    Some((lam, cubic_form(model, t, v, &z, &idx)?))
 }
 
 /// The eigenvalue of the symmetric matrix `a` nearest 0 and its eigenvector, by inverse iteration.
@@ -1129,7 +1152,8 @@ fn eigen_near_zero(a: &DenseMatrix) -> Option<(f64, Vec<f64>)> {
         if lu_solve(&mut a.clone(), &mut v).is_err() {
             // Singular to rounding (the root itself). A shift of the diagonal, 100 times the solver's pivot limit,
             // leaves the eigenvectors as they are, and the eigenvalue is taken from `a`.
-            let big = (0..n).map(|i| a[(i, i)].abs()).fold(0.0, f64::max);
+            // (at least 1, the ideal part of the diagonal: the one element of a pure component's matrix is 0).
+            let big = (0..n).map(|i| a[(i, i)].abs()).fold(1.0, f64::max);
             let mut m = a.clone();
             for i in 0..n {
                 m[(i, i)] += 100.0 * n as f64 * f64::EPSILON * big;
@@ -1559,11 +1583,21 @@ mod tests {
     fn local_critical_point_agrees_with_the_scan_and_invents_none() {
         let eos = binary();
         let z = [0.5, 0.5];
-        let hk = critical_points(&eos, &z).unwrap()[0];
+        // The reference script's critical point (V026, m39_critical_envelope.py; no engine code).
+        let hk = TpPoint {
+            t: 374.158_165_935,
+            p: 9_853_707.02,
+        };
+        let scan = critical_points(&eos, &z).unwrap();
+        assert_eq!(scan.len(), 1);
+        assert!(
+            (scan[0].t - hk.t).abs() < 1e-5 && (scan[0].p - hk.p).abs() < 1.0,
+            "{scan:?}"
+        );
         let zf = eos.eval(hk.t, hk.p, &z, RootChoice::Liquid).unwrap().z;
         let v = zf * fs_numerics::consts::R * hk.t / hk.p;
         let c = critical_point_near(&eos, &z, hk.t * 1.002, v * 0.99).unwrap();
-        assert!((c.t - hk.t).abs() < 1e-6 && (c.p - hk.p).abs() < 0.5, "{c:?} {hk:?}");
+        assert!((c.t - hk.t).abs() < 1e-5 && (c.p - hk.p).abs() < 1.0, "{c:?} {hk:?}");
         // Far from it, at a gas volume, there is none.
         assert!(critical_point_near(&eos, &z, 300.0, 10.0 * v).is_none());
         // The stability limit changes sign once.

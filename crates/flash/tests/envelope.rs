@@ -14,7 +14,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
 
 use fs_flash::{
-    Envelope, EnvelopeOptions, FlashOptions, SaturationOptions, critical_points, flash_pt, flash_t_vf, phase_envelope,
+    CriticalOrigin, Envelope, EnvelopeOptions, FlashOptions, SaturationOptions, critical_points, flash_pt, flash_t_vf,
+    phase_envelope,
 };
 use fs_thermo::{CubicConstants, CubicEos, EosConfig, EosFamily};
 
@@ -95,7 +96,9 @@ fn envelopes_end_to_end_and_critical_points() {
         assert_eq!(env.critical.len(), 1, "{}", f.name);
         let hk = critical_points(&f.eos, &f.z).unwrap();
         assert_eq!(hk.len(), 1, "{}: {hk:?}", f.name);
-        let (c, h) = (env.critical[0], hk[0]);
+        // The traced crossing: the critical point reported is itself Heidemann-Khalil's (D161).
+        assert_eq!(env.critical[0].origin, CriticalOrigin::HeidemannKhalil);
+        let (c, h) = (env.critical[0].crossing, hk[0]);
         println!(
             "{}: {} points; critical {:.5} K {:.3} kPa (Heidemann-Khalil {:.5} K {:.3} kPa; {:+.1e} K, {:+.2} Pa); \
              cricondenbar {:?}; cricondentherm {:?}",
@@ -282,7 +285,8 @@ fn quality_line() {
     let env = phase_envelope(&f.eos, &f.z, 0.3, &EnvelopeOptions::default()).unwrap();
     assert_eq!(env.critical.len(), 1, "{:?}", env.notes);
     let hk = critical_points(&f.eos, &f.z).unwrap()[0];
-    assert!((env.critical[0].t - hk.t).abs() < 0.05 && (env.critical[0].p - hk.p).abs() < 500.0);
+    let c = env.critical[0].crossing;
+    assert!((c.t - hk.t).abs() < 0.05 && (c.p - hk.p).abs() < 500.0);
     let mut n = 0;
     for p in &env.points {
         if p.ln_k.iter().fold(0.0_f64, |m, v| m.max(v.abs())) < 0.05 {

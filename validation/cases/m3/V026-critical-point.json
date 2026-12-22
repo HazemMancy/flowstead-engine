@@ -91,6 +91,39 @@
       "blocking": true,
       "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
       "tolReason": "THERMO-DESIGN 10: envelope and Heidemann-Khalil within 0.5 kPa"
+    },
+    {
+      "path": "critical.heidemann_khalil",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "D161: the critical point reported is Heidemann-Khalil's"
+    },
+    {
+      "path": "d_crossing.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.05
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "THERMO-DESIGN 10, D161: the traced crossing within 0.05 K of it"
+    },
+    {
+      "path": "d_crossing.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 500.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "THERMO-DESIGN 8.5 (round trip of the engine's own PT and PH / PS flashes)",
+      "tolReason": "THERMO-DESIGN 10, D161: the traced crossing within 0.5 kPa of it"
     }
   ]
 }

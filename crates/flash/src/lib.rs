@@ -23,7 +23,8 @@ pub mod water_dew;
 
 pub use envelope::{
     BOUNDARY_TM, CriticalOrigin, CriticalPoint, Envelope, EnvelopeOptions, EnvelopePoint, LimitPoint, MetastableRoot,
-    ThreePhaseFlag, TpPoint, critical_point_near, critical_points, phase_envelope, stability_limit, three_phase_check,
+    ThreePhaseFlag, TpPoint, critical_point_near, critical_points, criticality, phase_envelope, stability_limit,
+    three_phase_check,
 };
 pub use free_water::{FREE_WATER_NOTE, NO_WATER_NOTE, SOUR_WARNING, WaterHandling, flash_pt_water};
 pub use free_water_flash::{

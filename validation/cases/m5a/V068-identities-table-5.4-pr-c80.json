@@ -179,8 +179,7 @@
       ]
     ],
     "envelope": true,
-    "stabilityStride": 5,
-    "criticalPoints": false
+    "stabilityStride": 5
   },
   "checks": [
     {
@@ -259,6 +258,61 @@
       "blocking": true,
       "source": "D156 Q-G5 (a): identities, ruled before the run",
       "tolReason": "stable side: no trial below -1e-10 at the envelope points (a value above 0 passes too)"
+    },
+    {
+      "path": "d_critical.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.05
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "the envelope's critical point against Heidemann-Khalil, the V026 tolerance (0.05 K)"
+    },
+    {
+      "path": "d_critical.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 500.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D161 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the envelope's critical point against Heidemann-Khalil, the V026 tolerance (0.5 kPa)"
+    },
+    {
+      "path": "critical.heidemann_khalil",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D161 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the critical point reported is Heidemann-Khalil's"
+    },
+    {
+      "path": "d_crossing.t",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.05
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D161 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "where the traced line crosses against that critical point, V026's 0.05 K"
+    },
+    {
+      "path": "d_crossing.p",
+      "expected": 0.0,
+      "tol": {
+        "abs": 500.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D161 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "where the traced line crosses against that critical point, V026's 0.5 kPa"
     },
     {
       "path": "n_three_phase",

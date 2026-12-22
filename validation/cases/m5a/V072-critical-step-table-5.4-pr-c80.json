@@ -286,8 +286,8 @@
       },
       "tier": "identity",
       "blocking": true,
-      "source": "D159 (the coordinator's rulings, 2026-12-22)",
-      "tolReason": "1: Heidemann-Khalil's, the line was stepped across it; 0: interpolated on the line"
+      "source": "D161 (the coordinator's rulings, 2026-12-22)",
+      "tolReason": "the critical point reported is Heidemann-Khalil's, confirmed by the traced crossing"
     },
     {
       "path": "critical.metastable",

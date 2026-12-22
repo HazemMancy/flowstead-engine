@@ -9,8 +9,7 @@ use crate::targets::Outputs;
 use fs_api::contract::{AssayResult, Flowsheet};
 use fs_flash::{
     CriticalOrigin, EnergyFlashOptions, EnergySpec, EnvelopeOptions, FlashOptions, PtFlash, StabilityOptions,
-    StabilityVerdict, critical_point_near, critical_points, flash_energy_of, flash_ph, flash_ps, flash_pt,
-    phase_envelope, stability, stability_limit, tm,
+    StabilityVerdict, critical_points, flash_energy_of, flash_ph, flash_ps, flash_pt, phase_envelope, stability, tm,
 };
 use fs_numerics::math;
 use fs_thermo::ideal::{Basis, EnthalpyBasis};
@@ -224,6 +223,12 @@ pub fn identities(input: &Value) -> Result<Outputs, String> {
         if let Some(c) = env.critical.first() {
             out.insert("critical.t".into(), c.t);
             out.insert("critical.p".into(), c.p);
+            out.insert(
+                "critical.heidemann_khalil".into(),
+                f64::from(u8::from(c.origin == CriticalOrigin::HeidemannKhalil)),
+            );
+            out.insert("d_crossing.t".into(), c.crossing.t - c.t);
+            out.insert("d_crossing.p".into(), c.crossing.p - c.p);
             if let Some(h) = hk.first() {
                 out.insert("d_critical.t".into(), c.t - h.t);
                 out.insert("d_critical.p".into(), c.p - h.p);
@@ -281,9 +286,6 @@ struct CriticalStepInput {
     fluid: Source,
     package: String,
 }
-
-/// Volumes of the stability limit scanned for critical points.
-const LIMIT_STEPS: usize = 180;
 
 /// V072 (D159): an envelope next to and across its critical point.
 /// - The line: `complete`, `n_critical`, `n_stops` (notes of a line that stopped), `end.t`, `end.p` and `end.p_before`
@@ -409,20 +411,7 @@ pub fn critical_step(input: &Value) -> Result<Outputs, String> {
             out.insert(format!("{name}.dp"), a.p - b.p);
         }
     }
-    let limit = stability_limit(&eos, z, LIMIT_STEPS);
-    out.insert("limit.n_volumes".into(), limit.len() as f64);
-    let mut found = Vec::new();
-    for w in limit.windows(2) {
-        if (w[0].cubic > 0.0) != (w[1].cubic > 0.0) && w[0].p.max(w[1].p) > 0.0 {
-            // From the end nearer the root by linear interpolation of the cubic form.
-            let u = w[0].cubic / (w[0].cubic - w[1].cubic);
-            let (t, v) = (w[0].t + u * (w[1].t - w[0].t), w[0].v + u * (w[1].v - w[0].v));
-            found.push(
-                critical_point_near(&eos, z, t, v)
-                    .ok_or_else(|| format!("no critical point near {t} K though the cubic form changes sign"))?,
-            );
-        }
-    }
+    let found = critical_points(&eos, z).map_err(|e| e.to_string())?;
     out.insert("limit.n_critical".into(), found.len() as f64);
     if let Some(c) = env.critical.first()
         && let Some(h) = found
