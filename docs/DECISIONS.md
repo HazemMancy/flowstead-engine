@@ -6279,6 +6279,12 @@ passes; hash unchanged (611a4d3c2cf344db).
   - fmt, clippy and the 57 data tests repeated on 2026-12-22 on the final tree: pass.
   - Against main (hash 2f156e37efc4b995): 194 outputs moved, 93 removed, 203 added (97 of the ruled list, 106 `band.*`),
     all in V068.
+- R17b, report-only (D25; HYSYS V15 run 2026-12-15, recorded 2026-12-22; `validation/hysys/2026-12-15-R17/`), engine -
+  HYSYS on the same constants and k_ij: dew temperatures 0.5 to 40 MPa, -5.5 to -20.1 K with PR76, 0.00 to -0.39 K with
+  the standard 1978 m(omega); so the gap is HYSYS's m(omega) for omega > 0.49, and the engine keeps PR76 for Pedersen's
+  PR set (above). Bubble temperatures (PR78) agree within 0.03 K at 0.5 and 1 MPa; from 2 to 35 MPa HYSYS's are 4 to
+  35 K higher and lie inside the engine's two-phase region (feed unstable on both sides). VF at 300 K, 10 MPa: -0.0018
+  (PR76), +0.0007 (PR78). HYSYS's envelope utility stops short of its own flashes: not compared.
 - V064 blend part (`fluids.blend`, Arabian Light and Hondo Monterey of Riazi Table 4.3): a blend of one is the
   assay bit for bit, a blend with itself within 4.4e-16, the two on each basis conserve volume, moles, SG and MW at
   round-off.
