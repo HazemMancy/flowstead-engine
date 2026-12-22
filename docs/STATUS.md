@@ -471,7 +471,8 @@ Update it at the end of every session.
 - Reports to the owner: results, failures and questions only; no narration.
 - At the start of a task, say whether it is mechanical (data entry, doc updates, refactor), so the owner can run it
   on a cheaper model or lower effort.
-- Checks before every commit: `tools/check-local.sh` (D89). No GitHub runs unless the owner asks.
+- Checks before every commit: `tools/check-local.sh` (D89; about 18 min plus compiling, D158). No GitHub runs unless
+  the owner asks.
 
 ## Handoff
 

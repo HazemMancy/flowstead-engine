@@ -4,6 +4,7 @@
 //!
 //! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
+use crate::parallel::map;
 use crate::targets::Outputs;
 use fs_api::contract::{AssayResult, Flowsheet};
 use fs_flash::{
@@ -420,6 +421,9 @@ const REFINE_DT: f64 = 6.0;
 
 type Line<'a> = (&'a fs_flash::Envelope, &'a fs_thermo::CubicEos, &'a Vec<f64>);
 
+/// A hot crossing, and the independent flash's dew point nearest it with whether the feed is bracketed there.
+type Bracket = (f64, Option<(f64, bool)>);
+
 /// D156 Q-H2 band (the coordinator's ruling, 2026-12-15), on flash-refined saturation temperatures at the window
 /// pressures, lumped minus unlumped:
 /// - hot dew branch (the hottest crossing): `band.hot.dt[i]`, `band.hot.max_dt`, `band.hot.n` (a regression lock on
@@ -440,6 +444,16 @@ fn band(
     let (mut max_hot, mut n_hot) = (0.0_f64, 0usize);
     let (mut max_cold, mut n_inc, mut n_exc, mut n_fail, mut n_mis) = (0.0_f64, 0usize, 0usize, 0usize, 0usize);
     let mut n_bisect = 0usize;
+    /// The cold crossings at one window pressure: the refined lumped minus unlumped temperatures by crossing, and
+    /// the counts.
+    #[derive(Default)]
+    struct Cold {
+        dt: Vec<(usize, f64)>,
+        excluded: usize,
+        fail: usize,
+        mismatch: usize,
+        bisected: usize,
+    }
     if p_hi <= WINDOW_P_MIN {
         return Ok(());
     }
@@ -457,13 +471,9 @@ fn band(
             .collect()
     };
     let flags = [flagged(lines[0].0), flagged(lines[1].0)];
-    for (i, (hu, hl)) in hot_t[0].iter().zip(&hot_t[1]).enumerate() {
+    let rows = map(WINDOW_N, |i| -> Result<Cold, String> {
+        let mut row = Cold::default();
         let p = WINDOW_P_MIN + (p_hi - WINDOW_P_MIN) * i as f64 / (WINDOW_N - 1) as f64;
-        if let (Some(x), Some(y)) = (*hu, *hl) {
-            out.insert(format!("band.hot.dt[{i}]"), y - x);
-            max_hot = max_hot.max((y - x).abs());
-            n_hot += 1;
-        }
         let cold: Vec<Vec<(f64, bool, usize)>> = lines
             .iter()
             .map(|l| {
@@ -475,14 +485,14 @@ fn band(
             })
             .collect();
         if cold[0].len() != cold[1].len() {
-            n_mis += 1;
-            continue;
+            row.mismatch += 1;
+            return Ok(row);
         }
         for (k, (cu, cl)) in cold[0].iter().zip(&cold[1]).enumerate() {
             let is_flagged =
                 |line: usize, c: &(f64, bool, usize)| flags[line].contains(&c.2) || flags[line].contains(&(c.2 + 1));
             if is_flagged(0, cu) || is_flagged(1, cl) {
-                n_exc += 1;
+                row.excluded += 1;
                 continue;
             }
             let mut refined = [0.0; 2];
@@ -501,7 +511,7 @@ fn band(
                 let t = match flash {
                     Some(t) if (t - c.0).abs() < REFINE_DT => Some(t),
                     _ => {
-                        n_bisect += 1;
+                        row.bisected += 1;
                         let (mut lo, mut hi) = (c.0 - REFINE_DT, c.0 + REFINE_DT);
                         let u_lo = unstable(eos, z, lo, p)?;
                         if u_lo == unstable(eos, z, hi, p)? {
@@ -524,15 +534,30 @@ fn band(
                     _ => ok = false,
                 }
             }
-            if !ok {
-                n_fail += 1;
-                continue;
+            if ok {
+                row.dt.push((k, refined[1] - refined[0]));
+            } else {
+                row.fail += 1;
             }
-            let d = refined[1] - refined[0];
+        }
+        Ok(row)
+    });
+    for (i, row) in rows.into_iter().enumerate() {
+        if let (Some(x), Some(y)) = (hot_t[0][i], hot_t[1][i]) {
+            out.insert(format!("band.hot.dt[{i}]"), y - x);
+            max_hot = max_hot.max((y - x).abs());
+            n_hot += 1;
+        }
+        let row = row?;
+        for (k, d) in row.dt {
             out.insert(format!("band.cold.dt[{i}.{k}]"), d);
             max_cold = max_cold.max(d.abs());
             n_inc += 1;
         }
+        n_exc += row.excluded;
+        n_fail += row.fail;
+        n_mis += row.mismatch;
+        n_bisect += row.bisected;
     }
     out.insert("band.hot.max_dt".into(), max_hot);
     out.insert("band.hot.n".into(), n_hot as f64);
@@ -579,8 +604,13 @@ pub fn lumping(input: &Value) -> Result<Outputs, String> {
         let env = phase_envelope(&eos, &f.z, 1.0, &EnvelopeOptions::default()).map_err(|e| e.to_string())?;
         Ok((env, eos, f.z))
     };
-    let (a, eos_a, z_a) = trace(&inp.unlumped)?;
-    let (b, eos_b, z_b) = trace(&inp.lumped)?;
+    let sources = [&inp.unlumped, &inp.lumped];
+    let mut traced = map(2, |i| trace(sources[i])).into_iter();
+    let (Some(first), Some(second)) = (traced.next(), traced.next()) else {
+        return Err("two lines".into());
+    };
+    let (a, eos_a, z_a) = first?;
+    let (b, eos_b, z_b) = second?;
     let mut out = Outputs::new();
     let (Some(ta), Some(tb)) = (a.cricondentherm, b.cricondentherm) else {
         return Err("an envelope has no cricondentherm".into());
@@ -647,29 +677,37 @@ pub fn lumping(input: &Value) -> Result<Outputs, String> {
     };
     let mut hot_t = [[None::<f64>; WINDOW_N]; 2];
     if p_hi > WINDOW_P_MIN {
-        for (row, (env, eos, z)) in hot_t.iter_mut().zip([(&a, &eos_a, &z_a), (&b, &eos_b, &z_b)]) {
-            for (i, slot) in row.iter_mut().enumerate() {
-                let p = WINDOW_P_MIN + (p_hi - WINDOW_P_MIN) * i as f64 / (WINDOW_N - 1) as f64;
-                let Some(hot) = t_crossings(&env.points, p).into_iter().reduce(f64::max) else {
-                    continue;
-                };
-                n_br += 1;
-                let dew = fs_flash::flash_p_vf(eos, p, 1.0, z, &sat).ok().and_then(|r| {
-                    std::iter::once(r.primary)
-                        .chain(r.others)
-                        .map(|q| q.t)
-                        .min_by(|x, y| (x - hot).abs().total_cmp(&(y - hot).abs()))
-                });
-                let Some(t) = dew else {
-                    n_fail += 1;
-                    continue;
-                };
+        let lines: [Line<'_>; 2] = [(&a, &eos_a, &z_a), (&b, &eos_b, &z_b)];
+        // Per line and pressure: (the hot crossing, the flash's dew point, bracketed), None without a crossing.
+        let brackets = map(2 * WINDOW_N, |k| -> Result<Option<Bracket>, String> {
+            let ((env, eos, z), i) = (lines[k / WINDOW_N], k % WINDOW_N);
+            let p = WINDOW_P_MIN + (p_hi - WINDOW_P_MIN) * i as f64 / (WINDOW_N - 1) as f64;
+            let Some(hot) = t_crossings(&env.points, p).into_iter().reduce(f64::max) else {
+                return Ok(None);
+            };
+            let dew = fs_flash::flash_p_vf(eos, p, 1.0, z, &sat).ok().and_then(|r| {
+                std::iter::once(r.primary)
+                    .chain(r.others)
+                    .map(|q| q.t)
+                    .min_by(|x, y| (x - hot).abs().total_cmp(&(y - hot).abs()))
+            });
+            let Some(t) = dew else {
+                return Ok(Some((hot, None)));
+            };
+            let (above, below) = (min_tm(eos, z, t + 0.05, p)?, min_tm(eos, z, t - 0.05, p)?);
+            Ok(Some((hot, Some((t, above >= -1e-7 && below < -1e-7)))))
+        });
+        for (slot, bracket) in hot_t.iter_mut().flatten().zip(brackets) {
+            let Some((hot, dew)) = bracket? else {
+                continue;
+            };
+            n_br += 1;
+            if let Some((t, bracketed)) = dew {
                 max_interp = max_interp.max((t - hot).abs());
                 *slot = Some(t);
-                let (above, below) = (min_tm(eos, z, t + 0.05, p)?, min_tm(eos, z, t - 0.05, p)?);
-                if !(above >= -1e-7 && below < -1e-7) {
-                    n_fail += 1;
-                }
+                n_fail += usize::from(!bracketed);
+            } else {
+                n_fail += 1;
             }
         }
     }

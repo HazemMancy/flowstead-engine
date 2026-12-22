@@ -6282,3 +6282,31 @@ passes; hash unchanged (611a4d3c2cf344db).
 - V064 blend part (`fluids.blend`, Arabian Light and Hondo Monterey of Riazi Table 4.3): a blend of one is the
   assay bit for bit, a blend with itself within 4.4e-16, the two on each basis conserve volume, moles, SG and MW at
   round-off.
+
+## D158. `tools/check-local.sh` faster without dropping a check (2026-12-22; built by [Opus]; asked for by the M5 coordinator)
+
+**What changed.**
+- The parts that run every validation case are release builds: the determinism test (native and wasm32), the
+  repository-cases test, `fs-validate --check`. Every other test stays a debug build, for the debug assertions; so the
+  validation cases themselves no longer run with debug assertions. The hash is the same in both builds.
+- `fs_validation::parallel`: cases run on several threads (native) and results return in case order. The determinism
+  test keeps its repeat pass and its second-thread pass. `FS_VALIDATION_THREADS` caps the threads.
+- The three slowest cases (V068 lumped against unlumped: V067 gas PR, oil PR, oil SRK) also split their own work: the
+  two envelopes, and the window pressures (`fluids_in_use::lumping`, `band`). No output and no order changed: hash
+  1bf3682f21dd0d24, 404 cases, 25264 numbers, native and wasm32, as before.
+- wasm32-wasip1 has no threads: five processes share the cases, each runs its share twice and compares, and a last step
+  hashes all the bytes in case order against `validation/determinism.hash`. CI's one-process form is unchanged.
+- Three lanes run side by side, at most 14 computing threads of 16, at below-normal priority. A step that fails or
+  never runs is named at the end and the script exits 1 (tried with a stub cargo: a failing step, a failing wasm
+  part, and a test filter that matches nothing).
+
+**Times (this PC).**
+- After: **1053 s (17.6 min)** for everything with the builds up to date; a changed crate adds its compile time. Longest
+  steps: the wasm part holding V067 gas PR 1049 s (one case, serial, twice), determinism native 665 s, repository cases
+  262 s, validation 252 s, debug tests 175 s.
+- Before: hours. In the run of 2026-12-15 the debug repository-cases test alone took 9372 s (2.6 h), and the debug
+  determinism test makes three such passes; its logged 421407 s spans days in which the PC was probably asleep, so it
+  is not a usable time. No clean total exists for the old script.
+
+**Check.** `tools/check-local.sh` (this version) passes: 499 native tests (497 debug, 2 release), 77 wasm library tests,
+11603 checks with 0 blocking failures. Afterwards only this text and the summary line that prints the wasm hash changed.

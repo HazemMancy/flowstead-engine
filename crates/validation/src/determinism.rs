@@ -10,7 +10,8 @@
 //! wasm32 (Node's WASI).
 
 use crate::case::Case;
-use crate::targets::{self, Run};
+use crate::parallel::run_all;
+use crate::targets::Run;
 
 const OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
 const PRIME: u64 = 0x0000_0100_0000_01b3;
@@ -33,16 +34,6 @@ impl Fnv1a {
         }
     }
 
-    /// A string, with its length first so that concatenations cannot collide.
-    pub fn text(&mut self, s: &str) {
-        self.bytes(&(s.len() as u64).to_le_bytes());
-        self.bytes(s.as_bytes());
-    }
-
-    pub fn number(&mut self, x: f64) {
-        self.bytes(&x.to_bits().to_le_bytes());
-    }
-
     pub fn finish(self) -> u64 {
         self.0
     }
@@ -63,37 +54,72 @@ impl Determinism {
     }
 }
 
-/// Run every case and hash its outputs.
-pub fn determinism(cases: &[Case]) -> Determinism {
-    let mut h = Fnv1a::default();
+/// The bytes hashed for one case, and how many output numbers they hold.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CaseBytes {
+    pub bytes: Vec<u8>,
+    pub numbers: usize,
+}
+
+fn case_bytes(c: &Case, run: &Run) -> CaseBytes {
+    let mut b = Vec::new();
+    // A string, with its length first so that concatenations cannot collide.
+    let text = |b: &mut Vec<u8>, s: &str| {
+        b.extend((s.len() as u64).to_le_bytes());
+        b.extend(s.as_bytes());
+    };
     let mut numbers = 0;
-    for c in cases {
-        h.text(&c.label());
-        h.text(&c.target);
-        match targets::run(&c.target, &c.input) {
-            Run::Ran(outputs) => {
-                h.bytes(b"ran");
-                for (key, value) in &outputs {
-                    h.text(key);
-                    h.number(*value);
-                    numbers += 1;
-                }
-            }
-            Run::NotYet { task } => {
-                h.bytes(b"not yet");
-                h.text(task);
-            }
-            Run::Failed(message) => {
-                h.bytes(b"failed");
-                h.text(&message);
+    text(&mut b, &c.label());
+    text(&mut b, &c.target);
+    match run {
+        Run::Ran(outputs) => {
+            b.extend(b"ran");
+            for (key, value) in outputs {
+                text(&mut b, key);
+                b.extend(value.to_bits().to_le_bytes());
+                numbers += 1;
             }
         }
+        Run::NotYet { task } => {
+            b.extend(b"not yet");
+            text(&mut b, task);
+        }
+        Run::Failed(message) => {
+            b.extend(b"failed");
+            text(&mut b, message);
+        }
+    }
+    CaseBytes { bytes: b, numbers }
+}
+
+/// Run every case (on several threads, [`run_all`]); what is hashed for each, in case order.
+pub fn all_bytes(cases: &[Case]) -> Vec<CaseBytes> {
+    cases
+        .iter()
+        .zip(run_all(cases))
+        .map(|(c, r)| case_bytes(c, &r))
+        .collect()
+}
+
+/// The hash of the cases' bytes, in the given order.
+pub fn combine<'a>(parts: impl IntoIterator<Item = &'a CaseBytes>) -> Determinism {
+    let mut h = Fnv1a::default();
+    let (mut cases, mut numbers) = (0, 0);
+    for p in parts {
+        h.bytes(&p.bytes);
+        cases += 1;
+        numbers += p.numbers;
     }
     Determinism {
         hash: h.finish(),
-        cases: cases.len(),
+        cases,
         numbers,
     }
+}
+
+/// Run every case and hash its outputs in case order.
+pub fn determinism(cases: &[Case]) -> Determinism {
+    combine(&all_bytes(cases))
 }
 
 /// Every output of every case, one line each (`label | target | key = value`, or the not-yet / failed text): the
@@ -101,9 +127,9 @@ pub fn determinism(cases: &[Case]) -> Determinism {
 pub fn dump(cases: &[Case]) -> String {
     use std::fmt::Write as _;
     let mut s = String::new();
-    for c in cases {
+    for (c, run) in cases.iter().zip(run_all(cases)) {
         let head = format!("{} | {}", c.label(), c.target);
-        let _ = match targets::run(&c.target, &c.input) {
+        let _ = match run {
             Run::Ran(outputs) => outputs
                 .iter()
                 .try_for_each(|(key, value)| writeln!(s, "{head} | {key} = {value:e}")),
