@@ -170,7 +170,22 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         })
         .collect();
     let mut cfg = EosConfig::new(family, consts.len());
-    let mut table = fs_thermo::database_kij(&set, fs_thermo::HydrocarbonKij::default()).map_err(|e| e.to_string())?;
+    // D156: a flowsheet whose hypotheticals are all Pedersen-characterised (`eosSet`) takes Pedersen et al.'s whole
+    // k_ij set; assay cuts and ordinary mixtures keep D63; with both kinds of hypothetical, D63 (said in the info).
+    let pedersen = fs.hypotheticals.iter().filter(|h| h.eos_set.is_some()).count();
+    let hc = if pedersen > 0 && pedersen == fs.hypotheticals.len() {
+        fs_thermo::HydrocarbonKij::Pedersen2024 { family }
+    } else {
+        if pedersen > 0 {
+            info.push(
+                "k_ij: Pedersen-characterised and other hypotheticals together: the engine's set (D63) for all, not \
+                 Pedersen et al. 2024's (D156)"
+                    .into(),
+            );
+        }
+        fs_thermo::HydrocarbonKij::default()
+    };
+    let mut table = fs_thermo::database_kij(&set, hc).map_err(|e| e.to_string())?;
     for bp in &fs.interaction_parameters {
         let (Some(i), Some(j)) = (set.index_of(&bp.a), set.index_of(&bp.b)) else {
             return Err(format!(
@@ -184,6 +199,13 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         table.set_request(i, j, bp.kij).map_err(|e| e.to_string())?;
     }
     let count = |f: fn(&fs_thermo::KijSource) -> bool| table.entries.iter().filter(|e| f(&e.source)).count();
+    let n_pcs24 = count(|s| matches!(s, fs_thermo::KijSource::Pedersen2024 { .. }));
+    if n_pcs24 > 0 {
+        info.push(format!(
+            "k_ij (D156): {n_pcs24} pair(s) from Pedersen et al. 2024 (p. 138, hydrocarbon pairs zero; Table 4.2 for \
+             N2, CO2, H2S, with the CO2-C7+ and PR N2-CO2 misprints corrected); the rest as follows"
+        ));
+    }
     info.push(format!(
         "k_ij (D63): {} pair(s) Chueh-Prausnitz 1967 n = 1 (HYSYS parity, D25), {} Nishiumi et al. 1988, {} from \
          the request, {} with no source (0)",
@@ -197,7 +219,7 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         count(|s| matches!(s, fs_thermo::KijSource::Request)),
         count(|s| matches!(s, fs_thermo::KijSource::NotCovered { .. })),
     ));
-    if family == EosFamily::Srk {
+    if family == EosFamily::Srk && n_pcs24 == 0 {
         info.push("k_ij: the sources were fitted with Peng-Robinson; used for SRK as they are".into());
     }
     // Water pairs (D90, D130): each one with its source, fitted, tested, provisional or a placeholder.

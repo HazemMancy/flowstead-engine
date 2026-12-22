@@ -7,8 +7,8 @@
 use crate::targets::Outputs;
 use fs_api::contract::{AssayResult, Flowsheet};
 use fs_flash::{
-    EnergyFlashOptions, EnergySpec, EnvelopeOptions, FlashOptions, PtFlash, StabilityOptions, critical_points,
-    flash_energy_of, flash_ph, flash_ps, flash_pt, phase_envelope, stability, tm,
+    EnergyFlashOptions, EnergySpec, EnvelopeOptions, FlashOptions, PtFlash, StabilityOptions, StabilityVerdict,
+    critical_points, flash_energy_of, flash_ph, flash_ps, flash_pt, phase_envelope, stability, tm,
 };
 use fs_numerics::math;
 use fs_thermo::ideal::{Basis, EnthalpyBasis};
@@ -121,9 +121,11 @@ struct IdentityInput {
 /// - `n_states`, `n_two_phase`: states and those with two or more phases.
 /// - With `envelope`: `complete`, `n_points`, `n_critical`; `max_incipient_tm` = max |tm(z; incipient phase)| over
 ///   every point (zero at a saturation point); `min_stability_tm` = the smallest tm the stability test finds at the
-///   tested points (>= 0 within the tolerance: the feed is not unstable at its own saturation point);
+///   tested points (>= 0 within the tolerance: the feed is not unstable at its own saturation point); points the
+///   tracer flags as inside a three-phase region are skipped and counted (`n_three_phase`, D156);
 ///   `critical.t`, `critical.p`, `hk.t`, `hk.p`, `d_critical.t`, `d_critical.p` (the envelope's critical point
-///   against Heidemann-Khalil's); `cricondenbar.*`, `cricondentherm.*`.
+///   against Heidemann-Khalil's); `cricondenbar.*`, `cricondentherm.*`; `cricondenbar.unstable_above` and
+///   `cricondenbar.unstable_below` (1 when the feed is unstable 0.1 % above or below the cricondenbar pressure).
 /// - With `basisHeater`: `heater_duty` (J/mol of feed) and `basis_d_duty` = |formation - IdealGas298| duty, and
 ///   `basis_d_split` (largest phase-fraction difference of the outlet flashes).
 pub fn identities(input: &Value) -> Result<Outputs, String> {
@@ -180,7 +182,21 @@ pub fn identities(input: &Value) -> Result<Outputs, String> {
         let stride = inp.stability_stride.unwrap_or(1).max(1);
         let so = StabilityOptions::default();
         let (mut inc, mut min_tm) = (0.0_f64, f64::INFINITY);
+        // Points the tracer flags as inside a three-phase region are not saturation points of the two-phase
+        // boundary (THERMO-DESIGN 10): counted, not tested (D156).
+        // Skipped only where the tracer's stability test of the bulk phase found a negative tangent plane distance (a
+        // failed test, NaN, is not skipped).
+        let flagged: Vec<usize> = env
+            .three_phase
+            .iter()
+            .filter(|f| f.tm.is_finite() && f.tm < 0.0)
+            .map(|f| f.index)
+            .collect();
+        out.insert("n_three_phase".into(), flagged.len() as f64);
         for (k, pt) in env.points.iter().enumerate() {
+            if flagged.contains(&k) {
+                continue;
+            }
             let v = tm(&pkg.eos, pt.t, pt.p, z, &pt.x).map_err(|e| e.to_string())?;
             inc = inc.max(v.abs());
             if k % stride == 0 {
@@ -219,6 +235,20 @@ pub fn identities(input: &Value) -> Result<Outputs, String> {
                 out.insert(format!("{name}.t"), v.t);
                 out.insert(format!("{name}.p"), v.p);
             }
+        }
+        // The cricondenbar is the top of the two-phase region at its temperature: the feed is stable 0.1 % above it
+        // and unstable 0.1 % below it (D156; the V026 method).
+        if let Some(c) = env.cricondenbar {
+            let so = StabilityOptions::default();
+            let unstable = |p: f64| -> Result<f64, String> {
+                let a = stability(&pkg.eos, c.t, p, z, &so).map_err(|e| e.to_string())?;
+                Ok(f64::from(u8::from(matches!(
+                    a.verdict,
+                    StabilityVerdict::Unstable { .. }
+                ))))
+            };
+            out.insert("cricondenbar.unstable_above".into(), unstable(c.p * 1.001)?);
+            out.insert("cricondenbar.unstable_below".into(), unstable(c.p * 0.999)?);
         }
     }
 
@@ -369,6 +399,152 @@ fn t_crossings(points: &[fs_flash::EnvelopePoint], p: f64) -> Vec<f64> {
     v
 }
 
+/// The crossings of a traced line at pressure `p`: (T by linear interpolation in (T, ln P), past the critical point,
+/// the index of the segment's first point), in tracing order.
+fn crossings_at(points: &[fs_flash::EnvelopePoint], p: f64) -> Vec<(f64, bool, usize)> {
+    let lp = math::ln(p);
+    let mut v = Vec::new();
+    for (k, w) in points.windows(2).enumerate() {
+        let (a, b) = (&w[0], &w[1]);
+        let (la, lb) = (math::ln(a.p), math::ln(b.p));
+        if (la - lp) * (lb - lp) <= 0.0 && la.to_bits() != lb.to_bits() {
+            v.push((a.t + (lp - la) / (lb - la) * (b.t - a.t), b.past_critical, k));
+        }
+    }
+    v
+}
+
+/// Largest distance, K, of a refined cold-branch saturation temperature from the interpolated crossing it refines
+/// (the interpolation error measured on the hot branch is at most 4.66 K).
+const REFINE_DT: f64 = 6.0;
+
+type Line<'a> = (&'a fs_flash::Envelope, &'a fs_thermo::CubicEos, &'a Vec<f64>);
+
+/// D156 Q-H2 band (the coordinator's ruling, 2026-12-15), on flash-refined saturation temperatures at the window
+/// pressures, lumped minus unlumped:
+/// - hot dew branch (the hottest crossing): `band.hot.dt[i]`, `band.hot.max_dt`, `band.hot.n` (a regression lock on
+///   the measured lumping effect, not an accuracy claim);
+/// - cold branch (every other crossing, matched in tracing order): a crossing on a segment with a point flagged
+///   three-phase (tm < 0) is excluded (metastable VLE boundary, `band.cold.n_excluded`); the others are refined by a
+///   P-VF flash (dew before the critical point, bubble after; the saturation point within `REFINE_DT` of the crossing,
+///   else the stability change bisected over the crossing +- `REFINE_DT`, `band.cold.n_bisected`) and bracketed (the feed's stability changes between
+///   T - 0.05 K and T + 0.05 K, tm < -1e-7 the unstable side; failures `band.cold.n_fail`); `band.cold.dt[i.k]`,
+///   `band.cold.max_dt`, `band.cold.n_included`, `band.cold.n_mismatch` (pressures where the lines have different
+///   numbers of cold crossings).
+fn band(
+    out: &mut Outputs,
+    lines: [Line<'_>; 2],
+    p_hi: f64,
+    hot_t: &[[Option<f64>; WINDOW_N]; 2],
+) -> Result<(), String> {
+    let (mut max_hot, mut n_hot) = (0.0_f64, 0usize);
+    let (mut max_cold, mut n_inc, mut n_exc, mut n_fail, mut n_mis) = (0.0_f64, 0usize, 0usize, 0usize, 0usize);
+    let mut n_bisect = 0usize;
+    if p_hi <= WINDOW_P_MIN {
+        return Ok(());
+    }
+    let so = StabilityOptions::default();
+    let sat = fs_flash::SaturationOptions::default();
+    let unstable = |eos: &fs_thermo::CubicEos, z: &[f64], t: f64, p: f64| -> Result<bool, String> {
+        let r = stability(eos, t, p, z, &so).map_err(|e| e.to_string())?;
+        Ok(r.trials.iter().map(|tr| tr.tm).fold(f64::INFINITY, f64::min) < -1e-7)
+    };
+    let flagged = |env: &fs_flash::Envelope| -> Vec<usize> {
+        env.three_phase
+            .iter()
+            .filter(|f| f.tm.is_finite() && f.tm < 0.0)
+            .map(|f| f.index)
+            .collect()
+    };
+    let flags = [flagged(lines[0].0), flagged(lines[1].0)];
+    for (i, (hu, hl)) in hot_t[0].iter().zip(&hot_t[1]).enumerate() {
+        let p = WINDOW_P_MIN + (p_hi - WINDOW_P_MIN) * i as f64 / (WINDOW_N - 1) as f64;
+        if let (Some(x), Some(y)) = (*hu, *hl) {
+            out.insert(format!("band.hot.dt[{i}]"), y - x);
+            max_hot = max_hot.max((y - x).abs());
+            n_hot += 1;
+        }
+        let cold: Vec<Vec<(f64, bool, usize)>> = lines
+            .iter()
+            .map(|l| {
+                let mut c = crossings_at(&l.0.points, p);
+                if let Some(h) = (0..c.len()).max_by(|&x, &y| c[x].0.total_cmp(&c[y].0)) {
+                    c.remove(h);
+                }
+                c
+            })
+            .collect();
+        if cold[0].len() != cold[1].len() {
+            n_mis += 1;
+            continue;
+        }
+        for (k, (cu, cl)) in cold[0].iter().zip(&cold[1]).enumerate() {
+            let is_flagged =
+                |line: usize, c: &(f64, bool, usize)| flags[line].contains(&c.2) || flags[line].contains(&(c.2 + 1));
+            if is_flagged(0, cu) || is_flagged(1, cl) {
+                n_exc += 1;
+                continue;
+            }
+            let mut refined = [0.0; 2];
+            let mut ok = true;
+            for (line, c) in [(0usize, cu), (1, cl)] {
+                let (_, eos, z) = lines[line];
+                let vf = if c.1 { 0.0 } else { 1.0 };
+                let flash = fs_flash::flash_p_vf(eos, p, vf, z, &sat).ok().and_then(|r| {
+                    std::iter::once(r.primary)
+                        .chain(r.others)
+                        .map(|q| q.t)
+                        .min_by(|x, y| (x - c.0).abs().total_cmp(&(y - c.0).abs()))
+                });
+                // The flash's saturation point nearest the crossing, if within REFINE_DT of it; else the stability
+                // change bisected over the crossing +- REFINE_DT (counted).
+                let t = match flash {
+                    Some(t) if (t - c.0).abs() < REFINE_DT => Some(t),
+                    _ => {
+                        n_bisect += 1;
+                        let (mut lo, mut hi) = (c.0 - REFINE_DT, c.0 + REFINE_DT);
+                        let u_lo = unstable(eos, z, lo, p)?;
+                        if u_lo == unstable(eos, z, hi, p)? {
+                            None
+                        } else {
+                            while hi - lo > 1e-4 {
+                                let mid = 0.5 * (lo + hi);
+                                if unstable(eos, z, mid, p)? == u_lo {
+                                    lo = mid;
+                                } else {
+                                    hi = mid;
+                                }
+                            }
+                            Some(0.5 * (lo + hi))
+                        }
+                    }
+                };
+                match t {
+                    Some(t) if unstable(eos, z, t + 0.05, p)? != unstable(eos, z, t - 0.05, p)? => refined[line] = t,
+                    _ => ok = false,
+                }
+            }
+            if !ok {
+                n_fail += 1;
+                continue;
+            }
+            let d = refined[1] - refined[0];
+            out.insert(format!("band.cold.dt[{i}.{k}]"), d);
+            max_cold = max_cold.max(d.abs());
+            n_inc += 1;
+        }
+    }
+    out.insert("band.hot.max_dt".into(), max_hot);
+    out.insert("band.hot.n".into(), n_hot as f64);
+    out.insert("band.cold.max_dt".into(), max_cold);
+    out.insert("band.cold.n_included".into(), n_inc as f64);
+    out.insert("band.cold.n_excluded".into(), n_exc as f64);
+    out.insert("band.cold.n_fail".into(), n_fail as f64);
+    out.insert("band.cold.n_mismatch".into(), n_mis as f64);
+    out.insert("band.cold.n_bisected".into(), n_bisect as f64);
+    Ok(())
+}
+
 /// Saturation pressures of a traced line at temperature `t`: every crossing, in tracing order, by linear
 /// interpolation in (T, ln P) between neighbouring points.
 fn crossings(points: &[fs_flash::EnvelopePoint], t: f64) -> Vec<f64> {
@@ -392,7 +568,7 @@ fn crossings(points: &[fs_flash::EnvelopePoint], t: f64) -> Vec<f64> {
 /// `d_cricondentherm` (K), `rel_d_cricondenbar`.
 pub fn lumping(input: &Value) -> Result<Outputs, String> {
     let inp: LumpInput = parse(input)?;
-    let trace = |s: &Source| -> Result<fs_flash::Envelope, String> {
+    let trace = |s: &Source| -> Result<(fs_flash::Envelope, fs_thermo::CubicEos, Vec<f64>), String> {
         let f = api_fluid(s, &inp.package)?;
         let pkg = package_of(&f)?;
         let eos = if inp.hydrocarbon_kij_zero {
@@ -400,10 +576,11 @@ pub fn lumping(input: &Value) -> Result<Outputs, String> {
         } else {
             pkg.eos.clone()
         };
-        phase_envelope(&eos, &f.z, 1.0, &EnvelopeOptions::default()).map_err(|e| e.to_string())
+        let env = phase_envelope(&eos, &f.z, 1.0, &EnvelopeOptions::default()).map_err(|e| e.to_string())?;
+        Ok((env, eos, f.z))
     };
-    let a = trace(&inp.unlumped)?;
-    let b = trace(&inp.lumped)?;
+    let (a, eos_a, z_a) = trace(&inp.unlumped)?;
+    let (b, eos_b, z_b) = trace(&inp.lumped)?;
     let mut out = Outputs::new();
     let (Some(ta), Some(tb)) = (a.cricondentherm, b.cricondentherm) else {
         return Err("an envelope has no cricondentherm".into());
@@ -458,6 +635,48 @@ pub fn lumping(input: &Value) -> Result<Outputs, String> {
         }
     }
     out.insert("max_dt".into(), max_dt);
+    // D156 (the coordinator's): the hot dew branch of both lines is the model's, not the tracer's. At each window
+    // pressure the dew point nearest the hot crossing by an independent P-VF flash, and the feed stable 0.05 K above
+    // it, unstable (tm < -1e-7) 0.05 K below it.
+    let (mut n_br, mut n_fail, mut max_interp) = (0usize, 0usize, 0.0_f64);
+    let so = StabilityOptions::default();
+    let sat = fs_flash::SaturationOptions::default();
+    let min_tm = |eos: &fs_thermo::CubicEos, z: &[f64], t: f64, p: f64| -> Result<f64, String> {
+        let r = stability(eos, t, p, z, &so).map_err(|e| e.to_string())?;
+        Ok(r.trials.iter().map(|tr| tr.tm).fold(f64::INFINITY, f64::min))
+    };
+    let mut hot_t = [[None::<f64>; WINDOW_N]; 2];
+    if p_hi > WINDOW_P_MIN {
+        for (row, (env, eos, z)) in hot_t.iter_mut().zip([(&a, &eos_a, &z_a), (&b, &eos_b, &z_b)]) {
+            for (i, slot) in row.iter_mut().enumerate() {
+                let p = WINDOW_P_MIN + (p_hi - WINDOW_P_MIN) * i as f64 / (WINDOW_N - 1) as f64;
+                let Some(hot) = t_crossings(&env.points, p).into_iter().reduce(f64::max) else {
+                    continue;
+                };
+                n_br += 1;
+                let dew = fs_flash::flash_p_vf(eos, p, 1.0, z, &sat).ok().and_then(|r| {
+                    std::iter::once(r.primary)
+                        .chain(r.others)
+                        .map(|q| q.t)
+                        .min_by(|x, y| (x - hot).abs().total_cmp(&(y - hot).abs()))
+                });
+                let Some(t) = dew else {
+                    n_fail += 1;
+                    continue;
+                };
+                max_interp = max_interp.max((t - hot).abs());
+                *slot = Some(t);
+                let (above, below) = (min_tm(eos, z, t + 0.05, p)?, min_tm(eos, z, t - 0.05, p)?);
+                if !(above >= -1e-7 && below < -1e-7) {
+                    n_fail += 1;
+                }
+            }
+        }
+    }
+    out.insert("hot_bracket.n".into(), n_br as f64);
+    out.insert("hot_bracket.n_fail".into(), n_fail as f64);
+    out.insert("hot_bracket.max_dt_interp".into(), max_interp);
+    band(&mut out, [(&a, &eos_a, &z_a), (&b, &eos_b, &z_b)], p_hi, &hot_t)?;
     out.insert("n_compared_t".into(), n_t as f64);
     out.insert("n_mismatch_t".into(), t_mismatch as f64);
     out.insert("n_compared".into(), n as f64);

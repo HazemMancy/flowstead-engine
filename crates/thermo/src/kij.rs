@@ -28,10 +28,17 @@
 //!   of the non-aqueous phase (hydrocarbon and gas pairs) or the bubble pressure (methanol). Pairs that failed, or
 //!   have no accepted water-side data, keep their earlier value and say so.
 //!
+//! - [PCS24] Pedersen, K.S., Christensen, P.L., Shaikh, J.A., Phase Behavior of Petroleum Reservoir Fluids, 3rd ed.,
+//!   CRC Press 2024: p. 138 (hydrocarbon-hydrocarbon k_ij zero) and Table 4.2, p. 107 (the pairs with N2, CO2 and
+//!   H2S, SRK and PR blocks), transcribed from the page image (`validation/literature/kij/pedersen-2024-table-4.2.csv`).
+//!   The set of Pedersen-characterised fluids (`HydrocarbonKij::Pedersen2024`, D156). Two misprints ruled against
+//!   in-book witnesses: CO2-C7+ 0.1000 (printed 0.0100; Tables 7.12, 7.16, 9.16, 9.23) and PR N2-CO2 -0.0170
+//!   (printed +0.0170; Table 7.12). H2S-C7+ 0 is the book's.
+//!
 //! Pairs no source covers get 0 and say so.
 
 use crate::ThermoError;
-use crate::cubic::KijMatrix;
+use crate::cubic::{EosFamily, KijMatrix};
 use fs_components::{ComponentSet, Compound, Family};
 use fs_numerics::math;
 
@@ -44,6 +51,10 @@ pub enum HydrocarbonKij {
     Gao,
     /// All hydrocarbon pairs zero.
     Zero,
+    /// The whole set of [PCS24] for Pedersen-characterised fluids (D156): every hydrocarbon pair zero (p. 138), the
+    /// pairs with N2, CO2 and H2S from Table 4.2 (the SRK block for SRK, the PR block for PR and PR78). Pairs the
+    /// table does not cover (water, other compounds, C4 and C5 isomers it does not list) keep the engine's (D63).
+    Pedersen2024 { family: EosFamily },
 }
 
 /// Which water-pair k_ij (D90).
@@ -429,6 +440,10 @@ pub enum KijSource {
     },
     /// Given by the request (replaces the engine's value).
     Request,
+    /// [PCS24] for a Pedersen-characterised fluid (D156): `what` names the page or table entry.
+    Pedersen2024 {
+        what: &'static str,
+    },
     /// No source covers the pair: k_ij = 0, with the reason.
     NotCovered {
         reason: &'static str,
@@ -476,6 +491,7 @@ impl KijSource {
             } => format!("Soreide and Whitson 1992, {what}"),
             Self::Request => "given in the request".into(),
             Self::NotCovered { reason } => format!("default 0: {reason}"),
+            Self::Pedersen2024 { what } => format!("Pedersen et al. 2024, {what} (D156)"),
         }
     }
 }
@@ -678,8 +694,115 @@ fn pair(a: &Compound, b: &Compound, hc: HydrocarbonKij, water: WaterKij) -> ([f6
             },
         ));
     }
+    if let HydrocarbonKij::Pedersen2024 { family } = hc
+        && let Some(r) = pcs24_pair(a, b, family)
+    {
+        return ([r.0, 0.0, 0.0], r.1);
+    }
+    let hc = match hc {
+        HydrocarbonKij::Pedersen2024 { .. } => HydrocarbonKij::default(),
+        h => h,
+    };
     let (k, source) = pair_constant(a, b, hc);
     ([k, 0.0, 0.0], source)
+}
+
+/// [PCS24] Table 4.2 (p. 107), as printed except the two ruled misprints (D156). Rows N2, CO2, H2S, C1, C2, C3, iC4,
+/// nC4, iC5, nC5, C6, C7+; columns N2, CO2, H2S.
+const PCS24_SRK: [[f64; 3]; 12] = [
+    [0.0, -0.0315, 0.1696],
+    [-0.0315, 0.0, 0.0989],
+    [0.1696, 0.0989, 0.0],
+    [0.0278, 0.1200, 0.0800],
+    [0.0407, 0.1200, 0.0852],
+    [0.0763, 0.1200, 0.0885],
+    [0.0944, 0.1200, 0.0511],
+    [0.0700, 0.1200, 0.0600],
+    [0.0867, 0.1200, 0.0600],
+    [0.0878, 0.1200, 0.0689],
+    [0.0800, 0.1200, 0.0500],
+    // CO2-C7+ printed 0.0100: a misprint (D156).
+    [0.0800, 0.1000, 0.0],
+];
+const PCS24_PR: [[f64; 3]; 12] = [
+    // N2-CO2 printed +0.0170: a dropped minus sign (D156).
+    [0.0, -0.0170, 0.1767],
+    [-0.0170, 0.0, 0.0974],
+    [0.1767, 0.0974, 0.0],
+    [0.0311, 0.1200, 0.0800],
+    [0.0515, 0.1200, 0.0833],
+    [0.0852, 0.1200, 0.0878],
+    [0.1033, 0.1200, 0.0474],
+    [0.0800, 0.1200, 0.0600],
+    [0.0922, 0.1200, 0.0600],
+    [0.1000, 0.1200, 0.0630],
+    [0.0800, 0.1200, 0.0500],
+    // CO2-C7+ printed 0.0100: a misprint (D156).
+    [0.0800, 0.1000, 0.0],
+];
+
+/// The row of Table 4.2 a compound takes: the gases and the named light ends by CAS, any C6 hydrocarbon the C6 row,
+/// pseudo-components and hydrocarbons of seven carbons or more the C7+ row.
+fn pcs24_row(c: &Compound) -> Option<usize> {
+    let by_cas = [
+        (CAS_N2, 0),
+        (CAS_CO2, 1),
+        (CAS_H2S, 2),
+        ("74-82-8", 3),
+        ("74-84-0", 4),
+        ("74-98-6", 5),
+        ("75-28-5", 6),
+        ("106-97-8", 7),
+        ("78-78-4", 8),
+        ("109-66-0", 9),
+    ];
+    if let Some(&(_, r)) = by_cas.iter().find(|(cas, _)| *cas == c.cas) {
+        return Some(r);
+    }
+    if pseudo_carbons(c).is_some() {
+        return Some(11);
+    }
+    if !is_hydrocarbon(c) {
+        return None;
+    }
+    match carbons(c.formula)? {
+        6 => Some(10),
+        n if n >= 7 => Some(11),
+        _ => None,
+    }
+}
+
+/// One pair of a Pedersen-characterised fluid, or `None` where [PCS24] does not cover it (the engine's then).
+fn pcs24_pair(a: &Compound, b: &Compound, family: EosFamily) -> Option<(f64, KijSource)> {
+    if is_hydrocarbon(a) && is_hydrocarbon(b) {
+        return Some((
+            0.0,
+            KijSource::Pedersen2024 {
+                what: "p. 138: hydrocarbon pairs zero",
+            },
+        ));
+    }
+    let (ra, rb) = (pcs24_row(a)?, pcs24_row(b)?);
+    // The column is a gas's: the pair's gas with the larger row, so a gas-gas pair reads its off-diagonal entry.
+    let (row, col) = if rb <= 2 && (ra > 2 || rb > ra) {
+        (ra, rb)
+    } else if ra <= 2 {
+        (rb, ra)
+    } else {
+        return None;
+    };
+    let table = if family == EosFamily::Srk {
+        &PCS24_SRK
+    } else {
+        &PCS24_PR
+    };
+    let what = match (family, row.max(col), row.min(col)) {
+        (_, 11, 1) => "Table 4.2 (CO2-C7+ 0.1000; printed 0.0100, a misprint)",
+        (EosFamily::Srk, _, _) => "Table 4.2, SRK",
+        (_, 1, 0) => "Table 4.2, PR (N2-CO2 -0.0170; printed +0.0170, a misprint)",
+        _ => "Table 4.2, PR",
+    };
+    Some((table[row][col], KijSource::Pedersen2024 { what }))
 }
 
 /// Pairs without water: constant k_ij.
@@ -689,6 +812,12 @@ fn pair_constant(a: &Compound, b: &Compound, hc: HydrocarbonKij) -> (f64, KijSou
     if is_hydrocarbon(a) && is_hydrocarbon(b) {
         return match hc {
             HydrocarbonKij::Zero => not("hydrocarbon pairs set to zero by the option"),
+            HydrocarbonKij::Pedersen2024 { .. } => (
+                0.0,
+                KijSource::Pedersen2024 {
+                    what: "p. 138: hydrocarbon pairs zero",
+                },
+            ),
             HydrocarbonKij::ChuehPrausnitz { n } => match (vc(a), vc(b)) {
                 (Some(x), Some(y)) => (chueh_prausnitz(x, y, n), KijSource::ChuehPrausnitz1967 { n }),
                 _ => not("Chueh-Prausnitz needs both critical volumes"),

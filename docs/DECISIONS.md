@@ -6209,8 +6209,76 @@ passes; hash unchanged (611a4d3c2cf344db).
   p. 210, 7.16 p. 213, 9.16 p. 264, 9.23 p. 273; Table 7.16 reprints the SRK block with only this digit different);
   PR N2-CO2 = -0.0170, not +0.0170 (Table 7.12's PR block; the SRK value negative in both tables; the engine's -0.016
   from Nishiumi, Arai and Takeuchi 1988, group 12); H2S-C7+ = 0, the book's choice. The moved-output list is ruled by
-  the coordinator under the owner's delegation 2026-12-10 ("Do the best whenever it comes"). Not built: paused by the
-  owner after PR 2 (STATUS handoff).
+  the coordinator under the owner's delegation 2026-12-10 ("Do the best whenever it comes"). Built 2026-12-15 (owner
+  "Continue"; branch `claude/m5a-4-kij-pedersen`, not merged before the coordinator's ruling):
+  `HydrocarbonKij::Pedersen2024 { family }` in `fs_thermo::kij` (rows: the gases and C1 to nC5 by CAS, any C6
+  hydrocarbon the C6 row, pseudo-components and C7+ hydrocarbons the C7+ row; pairs the table does not cover keep the
+  engine's); the flowsheet takes it when every hypothetical has an `eosSet` (with both kinds, D63 and an info line).
+  Transcription `validation/literature/kij/pedersen-2024-table-4.2.csv`, read back by `pedersen_2024_table_4_2`.
+  Consistency (`crates/flash/tests/characterised_pedersen_kij.rs`): Cp = dH/dT, Cp/T = dS/dT, V = dG/dP within 1e-6
+  relative, isotherms of V do not cross. Dump: only `characterizeFluid` cases move (V068 Table 5.4 identities,
+  transport, lumping); Hondo (assay) gains only the new `n_three_phase` count. The Table 5.4 envelopes close, except PR
+  C80: the corrector stalls at 176.48 K, 2.82 MPa, short of the critical point Heidemann-Khalil gives (176.13 K,
+  2.657 MPa), with both phases dense and Newton at a 1e-8 residual floor. Ruled (the coordinator, 2026-12-15): (b),
+  never a looser tolerance: `complete` of Table 5.4 PR C80 is a known failure, non-blocking, for that reason; the other
+  three envelopes' complete, critical-point (lumped, Heidemann-Khalil, V026 tolerance) and cricondenbar checks are
+  blocking (the feed stable 0.1 % above the cricondenbar pressure, unstable 0.1 % below); follow-up (high priority):
+  step the tracer over the critical point by ln K sign-change extrapolation (Michelsen) and report Heidemann-Khalil's
+  critical point. Envelope points flagged three-phase are skipped by the saturation identities and counted, accepted
+  (the coordinator) because each is flagged by the stability test of the bulk phase with tm < -1e-7; a point whose test
+  failed (tm NaN) is not skipped.
+  Q-H2 on the new k_ij (2026-12-15), before the band is ruled:
+  - The large differences are on the hot dew branch at low pressure (gas PR 43-69 K, gas SRK 26-63 K, oil PR 2-30 K,
+    oil SRK 8-42 K; the lumped gas cricondentherm about 64 K below the unlumped); the cold branch agrees within 0.02 to
+    10.8 K. Not the solver's: at each window pressure, on both lines, an independent P-VF flash dew point near the hot
+    crossing has the feed stable 0.05 K above it and unstable (tm < -1e-7) 0.05 K below it, 80 of 80 (blocking,
+    `hot_bracket.*`). The interpolated crossings of the metric lie up to 4.66 K from those dew points.
+  - PCS24 prints no lumped-against-unlumped envelope or cricondentherm for these fluids; p. 143 states that two-phase
+    results are independent of the number of pseudo-components only if a pseudo-component's members split with the
+    same K-factors.
+  - The V067 gas SRK lines (lumped and unlumped) have no critical point, and Heidemann-Khalil finds none: the cold side
+    is a second dew branch reaching p_min at 161-162 K with K far from 1 (ln K +0.45 for N2 to -7.0 for the heaviest);
+    `complete` there is real.
+  - Lines that close: Table 5.4 SRK C80, SRK and PR three groups; V067 oil (all four), gas SRK (both), gas PR lumped.
+    Not closed (tracer stall, the Michelsen follow-up): Table 5.4 PR C80 (known failure) and V067 gas PR unlumped
+    (183.74 K, 1.61 MPa, inside a region flagged three-phase at 33 of 80 points; the lumping target has no `complete`
+    check, the stall is recorded here); its 1 MPa point is the one mismatch.
+  Ruling (the coordinator, under the owner's delegation 2026-12-10 "Do the best whenever it comes"; 2026-12-15):
+  - The moved set is approved: 194 moved, 93 removed and the added outputs of the support file
+    (`D:\flowstead\support\m5a-4-kij-a-dump-diff.md`), with the bracket outputs (additions): only V068
+    characterised-fluid cases move, the removed keys are explained, the consistency tests and the Table 4.2 read-back
+    pass, the hot-branch gap is the model's (80 of 80 brackets), PCS24 has no quantitative comparison and its p. 143
+    statement fits the direction.
+  - Q-H2 band, on flash-refined saturation temperatures (`band.*`), per fluid and branch, 1.5 x the measured max:
+    cold or bubble branch, lumping accuracy (blocking): gas PR 11.03 K (max 7.35, 8 points tested, 1 excluded as
+    three-phase, 1 mismatch), gas SRK 9.63 K (6.42; 9, 1), oil PR 14.94 K (9.96; 7, 3), oil SRK 16.24 K (10.82; 10, 0);
+    points on segments flagged three-phase are metastable VLE boundaries, counted not tested; every tested point has
+    the +-0.05 K TPD bracket. Hot dew branch, a regression lock on the measured lumping effect, not an accuracy claim:
+    gas PR 123.43 K (max 82.28), gas SRK 93.95 K (62.63), oil PR 45.50 K (30.33), oil SRK 63.16 K (42.10). The gas PR
+    1 MPa mismatch is metastable, counted. A refined point is the flash's saturation point within 6 K of the crossing
+    (the interpolation error is at most 4.66 K), else the stability change bisected over the crossing +- 6 K (one
+    point, oil PR 21.6 MPa, where the flash's nearest saturation point was 177 K away).
+  - V067 gas SRK: `complete` accepted; below about 1.4 MPa the cold side is the metastable boundary of a two-phase
+    region where the stable state has three phases (VLLE); ln K at the lowest point +0.451 (N2), +0.136 (C1), -7.03
+    (heaviest) unlumped, +0.317, +0.091, -1.31 lumped.
+  - Known failures, both in the Michelsen follow-up: Table 5.4 PR C80 and V067 gas PR unlumped.
+  - PCS24's PR characterisation is PR76 (accepted by the coordinator, 2026-12-15): p. 129 relates the characterisation's
+    m to omega by Eq. 5.5, m = 0.37464 + 1.54226 omega - 0.26992 omega^2 (the 1976 form), and Table 5.3's PR
+    coefficients give m by Eq. 5.3; the 1978 form (Eq. 4.42, p. 108) is only mentioned in Chapter 4. The engine's
+    pairing (Pedersen's PR set with PR76; PR78 with omega back-solved, D152 Q-B10) agrees.
+  Check (k_ij (a); 2026-12-22). Not one uninterrupted `tools/check-local.sh` run; the parts, all on the committed code,
+  data and cases (no file in `crates/`, `data/`, `validation/cases` or Cargo file is newer than the determinism test
+  binary of 2026-12-15 16:16):
+  - `check-local.sh`, started 2026-12-15, stopped 2026-12-20: fmt, clippy, native tests (determinism and the repository
+    cases included), validation, data tests, wasm32-unknown-unknown build and wasm library tests passed; it stopped in
+    its last step, the wasm determinism hash (a debug build), without a result. A second run was stopped by the
+    coordinator's instruction in the native tests, with no failure up to there.
+  - The missing step, run by the coordinator on 2026-12-22 from the same worktree as release builds in a separate target
+    folder: determinism on wasm32-wasip1 (wasmtime) and native, both 1bf3682f21dd0d24 with 25264 numbers, equal to
+    `validation/determinism.hash`; `fs-validate --check` in release: 404 cases, 11603 checks, 0 blocking failures.
+  - fmt, clippy and the 57 data tests repeated on 2026-12-22 on the final tree: pass.
+  - Against main (hash 2f156e37efc4b995): 194 outputs moved, 93 removed, 203 added (97 of the ruled list, 106 `band.*`),
+    all in V068.
 - V064 blend part (`fluids.blend`, Arabian Light and Hondo Monterey of Riazi Table 4.3): a blend of one is the
   assay bit for bit, a blend with itself within 4.4e-16, the two on each basis conserve volume, moles, SG and MW at
   round-off.

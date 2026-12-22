@@ -15,6 +15,7 @@ Run from the repository root: python3 -I validation/tools/make_cases_m5a4.py
 """
 import csv
 import json
+import math
 import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -139,7 +140,7 @@ CRUDE_STATES = [[300.0, 1.01325e5], [450.0, 1.01325e5], [600.0, 1.0e6], [700.0, 
                 [650.0, 1.01325e5]]
 
 
-def identity_checks(envelope, open_line=False):
+def identity_checks(envelope, open_line=False, critical=True, complete_known_failure=False):
     cs = [
         check("max_ph_dt", 0.0, {"abs": 1e-8}, ID_SRC, "PT -> PH round trip: T within 1e-8 K"),
         check("max_ps_dt", 0.0, {"abs": 1e-8}, ID_SRC, "PT -> PS round trip: T within 1e-8 K"),
@@ -170,12 +171,23 @@ def identity_checks(envelope, open_line=False):
                   "dew[1000].p"):
             cs.append(report(p, src))
     elif envelope:
+        if complete_known_failure:
+            cs.append(check("complete", 1.0, {"abs": 0.0}, "D156 (k_ij (a))",
+                            "the envelope comes back to p_min. Known failure: the corrector stalls at 176.48 K, 2.82 MPa, "
+                            "short of the critical point Heidemann-Khalil finds at 176.13 K, 2.657 MPa (both phases dense, "
+                            "Newton at a 1e-8 residual floor); ruled a known failure, non-blocking (D156, the coordinator's (b)); "
+                            "follow-up: step over the critical point by ln K sign-change extrapolation", blocking=False)
+                      | {"status": "known-failure"})
+        else:
+            cs.append(check("complete", 1.0, {"abs": 0.0}, ID_SRC, "the envelope comes back to p_min"))
         cs += [
-            check("complete", 1.0, {"abs": 0.0}, ID_SRC, "the envelope comes back to p_min"),
             check("max_incipient_tm", 0.0, {"abs": 1e-9}, ID_SRC,
                   "each envelope point is a saturation point: tm of the incipient phase within 1e-9"),
             check("min_stability_tm", 0.0, {"abs": 1e-10}, ID_SRC,
                   "stable side: no trial below -1e-10 at the envelope points (a value above 0 passes too)"),
+        ]
+    if envelope and not open_line and critical:
+        cs += [
             check("d_critical.t", 0.0, {"abs": 0.05}, ID_SRC,
                   "the envelope's critical point against Heidemann-Khalil, the V026 tolerance (0.05 K)"),
             check("d_critical.p", 0.0, {"abs": 5e3}, ID_SRC,
@@ -185,7 +197,7 @@ def identity_checks(envelope, open_line=False):
 
 
 # D156 Q-H3: every transport case of V068 computed, warned or refused with its reason, measured 2026-12-10 under
-# the ruled bounds (blocking: a change in any count is a change in behaviour).
+# the ruled bounds (the Table 5.4 counts re-measured 2026-12-15 with Pedersen et al.'s k_ij, D156 option (a)) (blocking: a change in any count is a change in behaviour).
 TRANSPORT_COUNTS = {
     "hondo-assay-pr": {
         "computed[surfaceTension.liquid.macleodSugden]": 5.0,
@@ -213,31 +225,31 @@ TRANSPORT_COUNTS = {
         "warned[viscosity.vapour.leeGonzalezEakin]": 4.0
     },
     "table-5.4-pr-lumped": {
-        "computed[surfaceTension.liquid.macleodSugden]": 8.0,
-        "computed[thermalConductivity.liquid.chung]": 12.0,
-        "computed[thermalConductivity.liquid.pedersenCs]": 11.0,
+        "computed[surfaceTension.liquid.macleodSugden]": 7.0,
+        "computed[thermalConductivity.liquid.chung]": 11.0,
+        "computed[thermalConductivity.liquid.pedersenCs]": 10.0,
         "computed[thermalConductivity.vapour.chung]": 4.0,
         "computed[thermalConductivity.vapour.pedersenCs]": 4.0,
-        "computed[viscosity.liquid.lbc]": 12.0,
-        "computed[viscosity.liquid.pedersenCs]": 11.0,
+        "computed[viscosity.liquid.lbc]": 11.0,
+        "computed[viscosity.liquid.pedersenCs]": 10.0,
         "computed[viscosity.vapour.chung]": 4.0,
         "computed[viscosity.vapour.leeGonzalezEakin]": 4.0,
         "n_states": 8.0,
         "non_positive": 0.0,
         "reason[surfaceTension.liquid.macleodSugden.notApplicable]": 4.0,
         "reason[thermalConductivity.liquid.pedersenCs.outOfRange]": 1.0,
-        "reason[thermalConductivity.liquid.riceTeja.outOfRange]": 12.0,
+        "reason[thermalConductivity.liquid.riceTeja.outOfRange]": 11.0,
         "reason[viscosity.liquid.pedersenCs.outOfRange]": 1.0,
         "refused[surfaceTension.liquid.macleodSugden]": 4.0,
         "refused[thermalConductivity.liquid.pedersenCs]": 1.0,
-        "refused[thermalConductivity.liquid.riceTeja]": 12.0,
+        "refused[thermalConductivity.liquid.riceTeja]": 11.0,
         "refused[viscosity.liquid.pedersenCs]": 1.0,
         "warned[thermalConductivity.liquid.chung]": 2.0,
-        "warned[thermalConductivity.liquid.pedersenCs]": 7.0,
+        "warned[thermalConductivity.liquid.pedersenCs]": 3.0,
         "warned[thermalConductivity.vapour.chung]": 2.0,
         "warned[thermalConductivity.vapour.pedersenCs]": 2.0,
         "warned[viscosity.liquid.lbc]": 3.0,
-        "warned[viscosity.vapour.leeGonzalezEakin]": 3.0
+        "warned[viscosity.vapour.leeGonzalezEakin]": 3.0,
     },
     "table-5.4-srk-c80": {
         "computed[surfaceTension.liquid.macleodSugden]": 8.0,
@@ -260,11 +272,11 @@ TRANSPORT_COUNTS = {
         "refused[thermalConductivity.liquid.riceTeja]": 12.0,
         "refused[viscosity.liquid.pedersenCs]": 1.0,
         "warned[thermalConductivity.liquid.chung]": 2.0,
-        "warned[thermalConductivity.liquid.pedersenCs]": 5.0,
+        "warned[thermalConductivity.liquid.pedersenCs]": 3.0,
         "warned[thermalConductivity.vapour.chung]": 2.0,
         "warned[thermalConductivity.vapour.pedersenCs]": 2.0,
         "warned[viscosity.liquid.lbc]": 3.0,
-        "warned[viscosity.vapour.leeGonzalezEakin]": 3.0
+        "warned[viscosity.vapour.leeGonzalezEakin]": 3.0,
     }
 }
 
@@ -282,18 +294,20 @@ def v068():
                          "saturation points, the critical point",
                 "milestone": 5,
                 "target": "fluids.identities",
-                # D156 Q-H4: Heidemann-Khalil is not run on the C80 fluids (388 s each); the open line has no
-                # critical point to compare with it.
+                # D156 Q-H4: Heidemann-Khalil is not run on the C80 fluids (388 s each). With Pedersen et al.'s k_ij
+                # (D156, option (a)) the Table 5.4 envelopes close; points inside the three-phase region the tracer
+                # flags are counted, not tested.
                 "input": {"fluid": characterize(t54, "table-5.4", package, groups), "package": package,
                           "states": CONDENSATE_STATES, "envelope": True, "stabilityStride": 5,
-                          "criticalPoints": False, "hydrocarbonKijZero": True},
-                "checks": identity_checks(True, open_line=True) + [
-                    check("kij0.complete", 1.0, {"abs": 0.0}, "D156 Q-H2",
-                          "with hydrocarbon k_ij zero the envelope closes: the tracer keeps each phase on its own root "
-                          "branch where a third root appears (the corrector failed there before the fix)"),
-                    report("kij0.cricondenbar.p", "D156 Q-H2"),
-                    report("kij0.cricondentherm.t", "D156 Q-H2"),
-                ],
+                          "criticalPoints": groups is not None},
+                "checks": identity_checks(True, critical=groups is not None,
+                                          complete_known_failure=(package == "pr" and groups is None))
+                          + [report("n_three_phase", "D156"), report("cricondenbar.p", "D156"),
+                             report("cricondentherm.t", "D156"),
+                             check("cricondenbar.unstable_above", 0.0, {"abs": 0.0}, "D156 (k_ij (a)), the coordinator's",
+                                   "the cricondenbar is the top of the two-phase region: the feed is stable 0.1 % above it"),
+                             check("cricondenbar.unstable_below", 1.0, {"abs": 0.0}, "D156 (k_ij (a)), the coordinator's",
+                                   "the feed is unstable 0.1 % below the cricondenbar pressure, at its temperature")],
             })
     crude_src = "Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a)"
     checks = identity_checks(True) + [
@@ -352,9 +366,55 @@ def v068():
                 "checks": [report(p, band_src, "report-only: sets the band (D156 Q-G5)") for p in
                            ("max_dt", "n_compared_t", "n_mismatch_t", "max_rel_dp", "n_compared", "n_mismatch",
                             "d_cricondentherm")
-                           # The V067 gas lines have no critical point or cricondenbar (they do not close).
-                           + (("d_critical.t", "rel_d_critical.p", "rel_d_cricondenbar") if label == "oil" else ())],
+                           # With Pedersen et al.'s k_ij (D156) the V067 gas lines close (cricondenbar); no critical
+                           # point.
+                           + ("rel_d_cricondenbar", "hot_bracket.max_dt_interp")
+                           + (("d_critical.t", "rel_d_critical.p") if label == "oil" else ())]
+                          + band_checks(label, package)
+                          + [check("hot_bracket.n", 20.0, {"abs": 0.0}, "D156 (the coordinator's)",
+                                   "a hot-branch dew point at each of the ten window pressures, on both lines"),
+                             check("hot_bracket.n_fail", 0.0, {"abs": 0.0}, "D156 (the coordinator's)",
+                                   "each hot-branch dew point (independent P-VF flash) is the model's: the feed is stable "
+                                   "0.05 K above it and unstable (tm < -1e-7) 0.05 K below it")],
             })
+
+
+# D156 Q-H2 band (the coordinator's ruling under the owner's delegation, 2026-12-15): measured 2026-12-15 on
+# flash-refined saturation temperatures with Pedersen et al.'s k_ij; band = 1.5 x the measured max, rounded up to
+# 0.01 K. (cold max, hot max, cold included, cold excluded as three-phase).
+BAND = {
+    ("gas", "pr"): (7.3500440153894715, 82.28179483434081, 8, 1),
+    ("gas", "srk"): (6.416708843774302, 62.63247179295058, 9, 1),
+    ("oil", "pr"): (9.958764722747674, 30.327080385956492, 7, 3),
+    ("oil", "srk"): (10.82333838871773, 42.103268912481894, 10, 0),
+}
+BAND_SRC = "D156 Q-H2 band (the coordinator's, under the owner's delegation 2026-12-15)"
+
+
+def band_checks(label, package):
+    cold, hot, n_inc, n_exc = BAND[(label, package)]
+    up = lambda v: math.ceil(1.5 * v * 100.0) / 100.0
+    return [
+        check("band.cold.max_dt", 0.0, {"abs": up(cold)}, BAND_SRC,
+              f"lumping accuracy, cold or bubble branch: |T_lumped - T_unlumped| on flash-refined saturation points, "
+              f"1.5 x the measured max {cold:.2f} K; points flagged three-phase (metastable VLE boundaries) excluded",
+              tier="accuracy"),
+        check("band.hot.max_dt", 0.0, {"abs": up(hot)}, BAND_SRC,
+              f"regression lock, hot dew branch: the measured lumping effect on the dew side at low pressure, not an "
+              f"accuracy claim; 1.5 x the measured max {hot:.2f} K", tier="black-box"),
+        check("band.cold.n_fail", 0.0, {"abs": 0.0}, BAND_SRC,
+              "every included cold point refined and bracketed: the feed's stability changes between T - 0.05 K and "
+              "T + 0.05 K (tm < -1e-7 on the unstable side)"),
+        check("band.cold.n_included", float(n_inc), {"abs": 0.0}, BAND_SRC,
+              "cold points tested (at least 5, else the fluid is reported untested)"),
+        check("band.cold.n_excluded", float(n_exc), {"abs": 0.0}, BAND_SRC,
+              "cold points on segments flagged three-phase: counted, not tested"),
+        check("band.hot.n", 10.0, {"abs": 0.0}, BAND_SRC, "a hot-branch point at each window pressure on both lines"),
+        report("band.cold.n_mismatch", BAND_SRC, "report-only: pressures where the lines differ in cold crossings "
+               "(gas PR 1 MPa: the unlumped line stalls in the three-phase region; metastable, counted)"),
+        report("band.cold.n_bisected", BAND_SRC, "report-only: cold points refined by bisecting the stability change "
+               "(the flash's nearest saturation point more than 6 K from the crossing)"),
+    ]
 
 
 LIT = os.path.join(ROOT, "validation", "literature")

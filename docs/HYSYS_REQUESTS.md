@@ -301,8 +301,12 @@ for the milestone 3 and 4 cases; hydrate temperatures.
 
 - **Input:** `validation/hysys/R17-inputs/r17b-table-5.4-pr-3-groups.json`: the mole fractions of the ten library
   compounds and of the three groups C7-C11, C12-C18, C19-C80; each group's MW, SG, NBP, Tc, Pc, acentric factor and
-  Vc; all 78 nonzero k_ij (set every pair, overriding HYSYS's library values, so the two models are the same). The
-  engine values from `characterizeFluid` (Pedersen et al. 2024 Table 5.4, split to C80, 3 equal-weight groups).
+  Vc; all 78 k_ij, zeros included (set every pair, overriding HYSYS's library values, so the two models are the
+  same). The engine values from `characterizeFluid` (Pedersen et al. 2024 Table 5.4, split to C80, 3 equal-weight
+  groups). Since 2026-12-15 the k_ij are the set that ships for characterised fluids (D156 option (a)): every
+  hydrocarbon pair 0 (Pedersen et al. 2024 p. 138) and the Table 4.2 PR block for N2 and CO2 (23 nonzero pairs,
+  CO2-C7+ 0.1000 and N2-CO2 -0.0170 by the D156 misprint rulings); the D63 set it replaces is in git history. Copy for
+  the HYSYS run: `D:\flowstead\support\r17b-kij-a.json`.
 - **Settings:** HYSYS hypotheticals with exactly those constants (nothing estimated by HYSYS except the ideal-gas
   heat capacity, stated); Peng-Robinson.
 - **Read:** the phase envelope (HYSYS's envelope utility, default pressure limit, and if it allows, up to 1000 MPa):
