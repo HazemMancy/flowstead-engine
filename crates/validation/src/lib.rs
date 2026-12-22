@@ -17,6 +17,7 @@ pub mod fluids_in_use;
 pub mod gas_viscosity;
 pub mod hydrate;
 pub mod identities;
+pub mod parallel;
 pub mod pna86;
 pub mod targets;
 pub mod transport;
@@ -82,11 +83,10 @@ fn judge(check: &Check, ours: Option<f64>) -> Outcome {
     }
 }
 
-/// Run every case, in the given order.
+/// Run every case (on several threads, [`parallel::run_all`]) and judge its checks, in the given order.
 pub fn run(cases: &[Case]) -> Vec<CheckResult> {
     let mut out = Vec::new();
-    for c in cases {
-        let run = targets::run(&c.target, &c.input);
+    for (c, run) in cases.iter().zip(parallel::run_all(cases)) {
         for ch in &c.checks {
             let (ours, outcome) = match &run {
                 Run::NotYet { task } => (None, Outcome::NotRun { task }),
