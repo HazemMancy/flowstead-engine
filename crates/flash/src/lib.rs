@@ -45,8 +45,8 @@ pub use rachford_rice::{
     Formulation, RachfordRice, RachfordRiceOptions, RachfordRiceSolution, rachford_rice, rachford_rice_f,
 };
 pub use saturation::{
-    Fixed, SatRoute, SaturationOptions, SaturationPoint, SaturationResult, flash_p_vf, flash_t_vf, saturation_state,
-    scan_range,
+    AlphaLimit, Fixed, SatRoute, SaturationOptions, SaturationPoint, SaturationResult, alpha_limit, flash_p_vf,
+    flash_t_vf, saturation_state, scan_range,
 };
 pub use stability::{
     StabilityAnalysis, StabilityOptions, StabilityVerdict, TrialOutcome, TrialReport, TrialStart, UnstableTrial,
@@ -84,6 +84,15 @@ pub enum FlashError {
         value: f64,
         reason: String,
     },
+    /// The only solutions with the specified vapour fraction lie past the temperature where the model's alpha
+    /// function reaches zero ([`AlphaLimit`]), so there is no physical one (D160). `t`: the lowest of them, K.
+    NoPhysicalSaturation {
+        spec: &'static str,
+        value: f64,
+        vf: f64,
+        t: f64,
+        limit: AlphaLimit,
+    },
     /// A compound of the feed is in the incomplete tier (D81): energy calculations are refused for it.
     IncompleteCompound { compound: String, property: &'static str },
     /// The calculation was refused for this feed or state, with the reason (free-water mode, D93).
@@ -100,6 +109,12 @@ impl fmt::Display for FlashError {
                 write!(f, "{what} did not converge in {iterations} iterations")
             }
             Self::SpecNotReachable { spec, value, reason } => write!(f, "{spec} {value}: {reason}"),
+            Self::NoPhysicalSaturation { spec, value, vf, .. } => write!(
+                f,
+                "a state with vapour fraction {vf} was asked for at {spec} {value} {}. No physical saturation state was \
+                 found there",
+                if *spec == "pressure" { "Pa" } else { "K" }
+            ),
             Self::Refused { reason } => write!(f, "{reason}"),
             Self::IncompleteCompound { compound, property } => write!(
                 f,

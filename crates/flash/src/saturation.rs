@@ -21,6 +21,29 @@ use crate::{
 use fs_numerics::{DenseMatrix, lu_solve, math};
 use fs_thermo::{PhaseLabel, RootChoice, ThermoModel};
 
+/// The temperature past which a cubic's attraction is not physical, and the component it comes from (D160).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct AlphaLimit {
+    pub component: usize,
+    /// K.
+    pub t: f64,
+}
+
+/// Where the alpha function of the present component (mole fraction above 0) with the highest critical temperature
+/// reaches zero; the next highest when that one's has no zero; `None` when none has. The limit is above that
+/// component's critical temperature, because (1 + 1 / m)^2 > 1 for every m > 0 (D160).
+pub fn alpha_limit(model: &dyn ThermoModel, z: &[f64]) -> Option<AlphaLimit> {
+    (0..model.n_components().min(z.len()))
+        .filter(|&i| z[i] > 0.0)
+        .filter_map(|i| {
+            model
+                .alpha_zero(i)
+                .map(|t| (model.critical(i).tc, AlphaLimit { component: i, t }))
+        })
+        .max_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, l)| l)
+}
+
 /// Which variable is fixed besides the vapour fraction.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Fixed {
@@ -467,6 +490,18 @@ fn solve(
         vf,
         fixed,
     };
+    let limit = alpha_limit(model, &z);
+    // Solutions past the limit are of the model's rising alpha, not of the fluid: never reported (D160).
+    let mut unphysical: Vec<f64> = Vec::new();
+    let mut drop_unphysical = |found: &mut Vec<SaturationPoint>| {
+        found.retain(|s| {
+            let ok = limit.is_none_or(|l| s.t <= l.t);
+            if !ok {
+                unphysical.push(s.t);
+            }
+            ok
+        });
+    };
     let mut found: Vec<SaturationPoint> = Vec::new();
     let mut unconfirmed: Vec<f64> = Vec::new();
     let point = |c: Converged, route| SaturationPoint {
@@ -521,6 +556,7 @@ fn solve(
                 true
             }
         };
+    drop_unphysical(&mut found);
     let (lo, hi) = o.range.unwrap_or_else(|| scan_range(model, &z, fixed));
     let m = o.scan_points.max(2);
     let grid: Vec<f64> = (0..m)
@@ -615,11 +651,25 @@ fn solve(
             None => unconfirmed.push(math::exp(lm)),
         }
     }
+    drop_unphysical(&mut found);
+    let no_physical = |spec: &'static str, value: f64| {
+        let t = unphysical.iter().copied().reduce(f64::min)?;
+        limit.map(|limit| FlashError::NoPhysicalSaturation {
+            spec,
+            value,
+            vf,
+            t,
+            limit,
+        })
+    };
     if found.is_empty() {
         let (what, value, axis, unit) = match fixed {
             Fixed::Pressure(p) => ("pressure", p, "temperature", "K"),
             Fixed::Temperature(t) => ("temperature", t, "pressure", "Pa"),
         };
+        if let Some(e) = no_physical(what, value) {
+            return Err(e);
+        }
         let edge = match fixed {
             Fixed::Pressure(_) => "above the cricondenbar of this fluid (or outside the scanned temperatures)",
             Fixed::Temperature(_) => "above the cricondentherm of this fluid (or outside the scanned pressures)",
@@ -636,6 +686,15 @@ fn solve(
     // Same solution found twice (Newton and a bracket): keep one.
     found.sort_by(|a, b| a.t.total_cmp(&b.t).then(a.p.total_cmp(&b.p)));
     found.dedup_by(|a, b| (a.t / b.t - 1.0).abs() < 1e-7 && (a.p / b.p - 1.0).abs() < 1e-7);
+    if let Some(l) = limit {
+        for t in &unphysical {
+            route_notes.push(format!(
+                "a solution of the equations at {t:.6} K is not reported: past {:.6} K the alpha function of component \
+                 {} is beyond its zero (D160)",
+                l.t, l.component
+            ));
+        }
+    }
     // Every candidate must be the stable equilibrium (the PT flash is the arbiter): an interior vapour fraction
     // must be what the PT flash gives there; at a saturation point the bulk phase must be stable (tm >= -1e-7). A
     // Newton or scan solution on a metastable branch is rejected, with a note.
@@ -683,6 +742,9 @@ fn solve(
             Fixed::Pressure(p) => ("pressure", p),
             Fixed::Temperature(t) => ("temperature", t),
         };
+        if let Some(e) = no_physical(what, value) {
+            return Err(e);
+        }
         return Err(FlashError::SpecNotReachable {
             spec: what,
             value,

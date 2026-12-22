@@ -802,9 +802,21 @@ fn state_flash(
             ));
         }
     }
+    if let (["temperature", "pressure"], Some(t), Some(l)) = (used, t, fs_flash::alpha_limit(&model.pkg.eos, z))
+        && t > l.t
+    {
+        messages.push(message(
+            MessageLevel::Info,
+            format!(
+                "{t} K is beyond the range where the equation of state is meaningful: {}",
+                alpha_text(model, l)
+            ),
+            Some(&o.id),
+        ));
+    }
     let eos = &model.pkg.eos;
     let mut sat = |r: Result<fs_flash::SaturationResult, fs_flash::FlashError>, what: &str| {
-        let r = r.map_err(|e| format!("{what}: {e}"))?;
+        let r = r.map_err(|e| saturation_error(model, &o.id, what, &e, messages))?;
         for other in &r.others {
             messages.push(message(
                 MessageLevel::Info,
@@ -837,11 +849,11 @@ fn state_flash(
         // Free-water mode (D114): the vapour fraction of the whole stream, free water included.
         ["pressure", "vapourFraction"] if fw => {
             fs_flash::flash_p_vf_free_water(&model.pkg, p.unwrap_or_default(), vf.unwrap_or_default(), z, &fo)
-                .map_err(|e| format!("flash at pressure and vapour fraction: {e}"))
+                .map_err(|e| saturation_error(model, &o.id, "flash at pressure and vapour fraction", &e, messages))
         }
         ["temperature", "vapourFraction"] if fw => {
             fs_flash::flash_t_vf_free_water(&model.pkg, t.unwrap_or_default(), vf.unwrap_or_default(), z, &fo)
-                .map_err(|e| format!("flash at temperature and vapour fraction: {e}"))
+                .map_err(|e| saturation_error(model, &o.id, "flash at temperature and vapour fraction", &e, messages))
         }
         ["pressure", "vapourFraction"] => sat(
             fs_flash::flash_p_vf(eos, p.unwrap_or_default(), vf.unwrap_or_default(), z, &so),
@@ -874,6 +886,39 @@ fn state_flash(
             "PS flash",
         ),
     }
+}
+
+/// Which component sets the limit of [`fs_flash::alpha_limit`], and where (D160).
+fn alpha_text(model: &Model, l: fs_flash::AlphaLimit) -> String {
+    format!(
+        "the alpha function of {} (critical temperature {:.1} K) reaches zero at {:.1} K, and the attraction it gives \
+         above that is not physical",
+        model.pkg.set.requested_name(l.component).unwrap_or("a component"),
+        model.pkg.eos.constants(l.component).tc,
+        l.t
+    )
+}
+
+/// The object's error text of a failed flash at a vapour fraction. For a solution past the alpha function's zero
+/// (D160) the temperature found and the component go to an info message, so that they do not read as a result.
+fn saturation_error(
+    model: &Model,
+    id: &str,
+    what: &str,
+    e: &fs_flash::FlashError,
+    messages: &mut Vec<SolverMessage>,
+) -> String {
+    if let fs_flash::FlashError::NoPhysicalSaturation { t, limit, .. } = e {
+        messages.push(message(
+            MessageLevel::Info,
+            format!(
+                "{what}: the equations have a solution only at {t:.1} K, which is not reported: {}",
+                alpha_text(model, *limit)
+            ),
+            Some(id),
+        ));
+    }
+    format!("{what}: {e}")
 }
 
 fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) -> (ObjectResult, Option<Solved>) {
