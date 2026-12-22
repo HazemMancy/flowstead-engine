@@ -127,6 +127,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("assay.stream_plateaus", crate::assay_stream::stream_plateaus),
     ("assay.stream_gap", crate::assay_stream::stream_gap),
     ("fluids.identities", crate::fluids_in_use::identities),
+    ("fluids.critical_step", crate::fluids_in_use::critical_step),
     ("fluids.lumping", crate::fluids_in_use::lumping),
     ("fluids.transport", crate::fluids_in_use::transport),
     ("fluids.blend", crate::fluids_in_use::blend),

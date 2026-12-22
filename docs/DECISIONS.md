@@ -6418,3 +6418,43 @@ the build gives main's hash and an identical REPORT.md.
 
 **Check.** `tools/check-local.sh` (this version) passes: 499 native tests (497 debug, 2 release), 77 wasm library tests,
 11603 checks with 0 blocking failures. Afterwards only this text and the summary line that prints the wasm hash changed.
+
+## D159. The envelope tracer steps across a critical point it stalls next to (2026-12-22; built by [Opus]; rulings by the M5 coordinator)
+
+**Cause** of the two stalls (Table 5.4 PR C80 at 176.48 K, 2.82 MPa; V067 gas PR unlumped at 183.74 K, 1.61 MPa):
+- Both are at a critical point. There ln P changes fastest and is the specified variable, so the rule that steps across
+  (THERMO-DESIGN 10 step 7, written for a specified ln K) does not apply. The line creeps to |ln K| 0.027 and 0.009,
+  where the corrector is ill-conditioned: that is the 1e-8 residual floor. Between |ln K| 0.05 and 0.0125 the critical
+  pressure interpolated from the closest pair scatters by 0.3 to 40 kPa (gas); at 0.2 it repeats within 6 Pa.
+- The gas line has a second cause: both phases have three roots there, and the labels jump to the vapour root across the
+  sign change of ln K.
+
+**Rulings** (the coordinator, 2026-12-22):
+1. On a stall only, four points with an ln K specified, at +-0.4 and +-0.2, the dense root held (THERMO-DESIGN 10, "Step
+   across a critical point"). Not chosen: always switching to ln K near a critical point (moves lines that close); only
+   reporting Heidemann-Khalil's point (the line stays open). Described as this project's derivation; no paper cited.
+2. Any accepted point with a phase off its root of lowest Gibbs energy is flagged metastable; so is a critical point.
+3. Limits of agreement with Heidemann-Khalil 0.05 K and 0.5 kPa: V026's are the same, so neither is stricter.
+4. `Envelope::critical` is the mixture's critical point, with its origin. The known difference of an interpolated one is up
+   to 2.0 kPa and 0.0075 K (Table 5.4 PR, three groups), not the 4 Pa of the V040 fluids first reported.
+5. A failed trial of the three-phase check is counted and noted; the other trials decide.
+6. The Heidemann-Khalil scan's spurious points (V067 gas PR unlumped) are D161, straight after this.
+
+**Built.** `crates/flash/src/envelope.rs`: `cross_critical`, `critical_point_near` (Heidemann-Khalil in brackets around a
+start: inverse iteration for the eigenvalue, 1e-4 relative difference step for every component, the smallest eigenvalue
+checked at the solution), `stability_limit`, `EnvelopeOptions::critical_step` (0.2), `CriticalPoint`, `MetastableRoot`,
+`Envelope::failed_trials`; `ThermoModel::helmholtz`. No tolerance changed.
+
+**Results.** V072 (VALIDATION).
+- C80: critical point 176.12357 K, 2654.823 kPa (this replaces 176.13 K, 2.657 MPa of D156), crossing 2.0e-5 K and 9.6 Pa
+  away; the line ends by the normal rule, from 143 to 87 kPa across p_min in a point converged in 3 iterations.
+- V067 gas PR unlumped: 183.76485 K, 1616.164 kPa, crossing 3.3e-6 K and 1.2 Pa away. The critical point is metastable: a
+  third phase is more stable there. 7 of its 60 points are on a metastable root.
+- V067 gas SRK unlumped has no critical point, shown without the scan: the criticality form does not change sign at positive
+  pressure along the stability limit (181 volumes).
+- `critical_step` 0.1 and 0.4 give the same critical points within 1e-6 K and 0.1 Pa.
+
+**Moved outputs** (approved: two cases). V068 identities Table 5.4 PR C80: `complete` 0 -> 1 (now blocking), the critical
+point added, 85 -> 50 points, 5 flagged three-phase, the open-line diagnostics gone. V068 lumping V067 gas PR: the 1 MPa
+mismatch becomes a second excluded three-phase point (`band.cold.n_excluded` 1 -> 2), `max_dt` 68.8 -> 82.2 K (a hot-branch
+point now compared, inside the ruled 123.43 K). List: `D:\flowstead\support\m5a-d159-critical-step.md`.

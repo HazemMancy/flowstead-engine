@@ -856,8 +856,8 @@ have the same molar mass. Table 5.12 is a weave; the book prints no mixed exampl
 trips (T within 1e-8 K, phase fractions 1e-10); every envelope point a saturation point (incipient tm 1e-9) with
 no negative trial on the stable side; Hondo's envelope critical point against Heidemann-Khalil (V026 tolerance);
 the Q-A17 basis identity on assay cuts (duty and split identical on the formation and IdealGas298 bases). The
-characterised fluids take Pedersen et al.'s k_ij (D156, option (a)): the Table 5.4 envelopes close (blocking), except
-PR C80 (known failure: the corrector stalls short of a dense-dense critical point); points the tracer flags as
+characterised fluids take Pedersen et al.'s k_ij (D156, option (a)): the Table 5.4 envelopes close (blocking; PR
+C80 since D159); points the tracer flags as
 three-phase are counted (`n_three_phase`), not tested. Under the engine's D63 k_ij the dew line stayed open to 1 GPa
 (D156 Q-H1). Transport (`fluids.transport`): every property, phase and method counted
 as computed, warned or refused with its reason (blocking counts, D156 Q-H3); no value non-finite or non-positive.
@@ -887,6 +887,21 @@ had run, so not blind; measured 0.22 and 0.17). Report-only: measured TBP to D86
 (2.9 K, Table 3.10); Arabian Light and Hondo at printed boundaries withheld from the cuts (within 10.8 and 6.1 K); grid
 points left out at end-span limits of 50, 100 and 150 K. Gap warning (`assay.stream_gap`, blocking): given, naming both
 neighbours, for a naphtha blended with a residue; absent when the range between them is filled.
+
+**V072. The envelope across its critical point** (D159). Tier: identity; target `fluids.critical_step`. Five characterised
+fluids: Table 5.4 PR C80 and the V067 gas PR unlumped (stepped across after a stall), the V067 gas SRK unlumped (no
+critical point), Table 5.4 SRK and PR in three groups (ordinary crossings).
+- Every line comes back to p_min by the normal rule; every point, on both sides, solves the equations within 1e-10
+  (evaluated again in the case); every point off its lowest-Gibbs root is flagged.
+- Stepped critical points against the traced crossing: 2.0e-5 K, 9.6 Pa (C80: 176.12357 K, 2654.823 kPa) and 3.3e-6 K,
+  1.2 Pa (gas: 183.76485 K, 1616.164 kPa, metastable); limits 0.05 K and 0.5 kPa, V026's.
+- `critical_step` halved and doubled: the same critical point within 1e-6 K and 0.1 Pa.
+- The stability limit, scanned at 181 volumes without the envelope, has the same critical points, and none for the gas
+  SRK, whose largest |ln K| never falls below 7.0.
+- Tangent plane distance of the incipient phase, both phases on the line's root, 0.01 and 0.1 K either side of the line at
+  two points on each side of the crossing: positive outside, negative inside, 16 of 16.
+- Known failure (non-blocking): the interpolated critical point of Table 5.4 PR, three groups, is 2.02 kPa from
+  Heidemann-Khalil's, over V026's 0.5 kPa (V068 allows 5 kPa); for D161.
 
 **V064, blend part** (M5A-4, D156). `fluids.blend` on Arabian Light and Hondo Monterey ([R05] Table 4.3): a blend
 of one is the assay; a blend with itself is the assay within 1e-12; the two on the volume, mass and mole bases

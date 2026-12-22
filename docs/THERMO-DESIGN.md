@@ -1400,6 +1400,33 @@ Algorithm for one line of constant `beta` (`beta = 1` dew line, `beta = 0` bubbl
   difference along the eigenvector signed so that it raises the mixture's b, is refined by Brent. Roots at
   negative pressure (spinodals of a very cold liquid) are dropped.
 
+*Step across a critical point after a stall (D159; this project's derivation from step 7).* Close to a critical point
+ln P can change faster than every ln K; step 3 then specifies ln P, step 7 does not apply, and the line creeps towards
+the point. There the corrector is ill-conditioned: with all K = 1 every (T, P) solves the equations, and the T and P
+columns of the Jacobian vanish with ln K, so its residual stays above 1e-10 or it accepts poor points. Nothing changes on
+a line that does not stall. On a stall with every `|ln K| < 0.4`:
+1. The points with `|ln K_h| <= 0.4` are dropped (`h`: the component farthest from ln K = 0).
+2. `ln K_h` is specified and four points are converged at +-0.4 and +-0.2 (`2 critical_step`, `critical_step`), with the
+   same equations and tolerance (Newton limit 50, that of the pair of points at an ordinary crossing), each predicted by
+   the Hermite cubic of the two before it. If this fails (Table 5.4 PR C80 reaches P = 0 within 0.8), once more at half
+   the distance.
+3. Across the sign change each phase keeps the root nearest its Z; the labels would leave the dense branch where a third
+   root exists.
+4. T, P and every ln K are interpolated at `ln K_h = 0` (Hermite, degree 7, in P and not ln P). The crossing is accepted
+   if every `|ln K_i| < 1e-3` there and a local Heidemann-Khalil solution (`critical_point_near`) lies within 0.05 K and
+   0.5 kPa, the limits below. Otherwise the line stops as before, incomplete, with its note.
+5. The line continues from the last of the four points.
+
+`Envelope::critical` is the critical point of the mixture; `CriticalPoint::origin` says how it was located: interpolated
+(an ordinary crossing) or Heidemann-Khalil's (after a step across), with the traced crossing in `crossing`. The
+interpolated one is up to 4 Pa off on V040's fluids and 2.0 kPa, 0.0075 K off on Table 5.4 PR, three groups (V072).
+
+*Metastable points (D159).* A line follows a root branch, which need not be the phase's root of lowest Gibbs energy. Every
+point where it is not (by more than 1e-10 in G/RT) is in `Envelope::metastable_roots` with a note; a critical point where
+another root or another phase is more stable has `metastable = Some(true)` and a note. Such points are not on the true
+phase boundary. In the three-phase check a supplied trial can overflow; the other trials then decide, and the number of
+failed trials is in `Envelope::failed_trials` and the notes.
+
 Each converged envelope point is checked for stability of the bulk phase against a third phase when
 `max_phases >= 3`; where it fails, the two-phase envelope is not the true boundary and the note says so (three-phase
 envelopes are milestone 4+ work).

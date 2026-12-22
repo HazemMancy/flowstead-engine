@@ -234,10 +234,9 @@
         "abs": 0.0
       },
       "tier": "identity",
-      "blocking": false,
-      "source": "D156 (k_ij (a))",
-      "tolReason": "the envelope comes back to p_min. Known failure: the corrector stalls at 176.48 K, 2.82 MPa, short of the critical point Heidemann-Khalil finds at 176.13 K, 2.657 MPa (both phases dense, Newton at a 1e-8 residual floor); ruled a known failure, non-blocking (D156, the coordinator's (b)); follow-up: step over the critical point by ln K sign-change extrapolation",
-      "status": "known-failure"
+      "blocking": true,
+      "source": "D156 Q-G5 (a): identities, ruled before the run",
+      "tolReason": "the envelope comes back to p_min"
     },
     {
       "path": "max_incipient_tm",
