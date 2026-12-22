@@ -236,7 +236,7 @@ accessed = "2026-11-25"
 url = "https://doi.org/10.1021/ie50398a028"
 
 [sources.riazi-2005]
-citation = "Riazi, M. R. Characterization and Properties of Petroleum Fractions, ASTM Manual MNL50, ASTM International (2005): section 3.2.2, Tables 3.2-3.5, 3.7, 3.9, 3.11 and Eqs. 3.13-3.38 (pp. 101-110); Eq. 2.13 (Watson K, p. 35), Eqs. 3.3-3.5 (average boiling points, pp. 100-101) and Example 3.8 (p. 113) for the bulk Watson K (task M5A-3, D152); Table 2.1 (light-end SG, pp. 38-40), Table 2.6 and Eqs. 2.42, 2.49 (n-alkane Tb and carbon number, pp. 51, 55), Eq. 2.51 (MW, p. 55), Eqs. 2.114-2.115 (refractive index, p. 66), Table 2.16 (correlation ranges, p. 83), Eqs. 3.50, 3.72, 3.77-3.78 and Example 3.16 (PNA, pp. 122-126) and Table 4.3 (crude assays, pp. 157-159) for cutting (task M5A-2, D154)"
+citation = "Riazi, M. R. Characterization and Properties of Petroleum Fractions, ASTM Manual MNL50, ASTM International (2005): section 3.2.2, Tables 3.2-3.5, 3.7, 3.9, 3.11 and Eqs. 3.13-3.38 (pp. 101-110); Eq. 2.13 (Watson K, p. 35), Eqs. 3.3-3.5 (average boiling points, pp. 100-101) and Example 3.8 (p. 113) for the bulk Watson K (task M5A-3, D152); Table 2.1 (SG of light ends and hydrocarbons, 1 atm temperature of CO2, pp. 38-40; tasks M5A-2, M5A-5), Table 2.6 and Eqs. 2.42, 2.49 (n-alkane Tb and carbon number, pp. 51, 55), Eq. 2.51 (MW, p. 55), Eqs. 2.114-2.115 (refractive index, p. 66), Table 2.16 (correlation ranges, p. 83), Eqs. 3.50, 3.72, 3.77-3.78 and Example 3.16 (PNA, pp. 122-126) and Table 4.3 (crude assays, pp. 157-159) for cutting (task M5A-2, D154)"
 kind = "book"
 licence_class = "A"
 licence = "published correlation constants, cited (DATA_SOURCES section 5); the owner's copy, not stored"

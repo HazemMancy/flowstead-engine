@@ -10,6 +10,7 @@ pub mod bulk;
 pub mod curve;
 pub mod cut;
 pub mod interconvert;
+pub mod stream;
 
 use crate::Grade;
 use core::fmt;

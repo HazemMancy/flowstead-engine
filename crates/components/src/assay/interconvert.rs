@@ -272,7 +272,6 @@ pub fn riazi_daubert_sd_to_d86(sd: &[(f64, f64)]) -> Result<Points, AssayError> 
 
 /// Edmister-Okamoto D1160 to TBP, both at 10 mmHg ([R05] Eq. 3.34, cascade form verified by Table 3.13).
 pub fn edmister_okamoto_d1160_to_tbp_10mmhg(d: &[(f64, f64)]) -> Result<Points, AssayError> {
-    let f12 = |x: f64| 0.3 + 1.2775 * x - 5.539e-3 * x * x + 2.7486e-5 * x * x * x;
     let Some(d50) = at(d, 50.0) else {
         return Err(AssayError::Missing {
             what: "the D1160 50 % point (Eq. 3.34 starts there)",
@@ -347,6 +346,213 @@ pub fn maxwell_bonnell_from_normal(tb: f64, p_mmhg: f64, kw: Option<f64>) -> Res
         Some(kw) => tb - 1.3889 * maxwell_bonnell_f(tb, p_mmhg)? * (kw - 12.0) * math::log10(p_mmhg / MMHG_ATM),
     };
     Ok(tbp / (748.1 * q - tbp * (0.3861 * q - 0.00051606)))
+}
+
+// ---- Inverses (D157 Q-I8, Q-I9): the same equations solved for the other curve; no constant of their own. ---------
+
+/// A curve obtained by inverting a method. Points outside the method's stated range are left out, each with its
+/// reason.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Inverted {
+    pub points: Points,
+    pub left_out: Vec<String>,
+}
+
+/// Inverse of [`daubert_chain`]: `X = (Y / A)^(1/B)` outward from `t50`. The chain stops at a difference above the
+/// segment's maximum, or where the TBP has no point.
+fn inverse_daubert_chain(method: &str, tbp: &[(f64, f64)], t50: f64, segs: &[Segment]) -> Inverted {
+    let mut out = Inverted {
+        points: vec![(50.0, t50)],
+        left_out: Vec::new(),
+    };
+    for down in [true, false] {
+        let mut side: Vec<&Segment> = segs
+            .iter()
+            .filter(|s| if down { s.0 <= 50.0 } else { s.1 >= 50.0 })
+            .collect();
+        side.sort_by(|a, b| if down { b.0.total_cmp(&a.0) } else { a.0.total_cmp(&b.0) });
+        let mut t = t50;
+        for s in side {
+            let p = if down { s.1 } else { s.0 };
+            let beyond = if down { "and below" } else { "and above" };
+            let (Some(hi), Some(lo)) = (at(tbp, s.0), at(tbp, s.1)) else {
+                out.left_out
+                    .push(format!("{method}: {p} % {beyond}: the TBP has no point there"));
+                break;
+            };
+            let x = math::pow(((hi - lo) / s.2).max(0.0), 1.0 / s.3);
+            if let Some(mx) = s.4
+                && x > mx
+            {
+                out.left_out.push(format!(
+                    "{method}: {p} % {beyond}: the difference {}-{} % would be {x:.1} C, above the method's maximum {mx} C",
+                    s.0, s.1
+                ));
+                break;
+            }
+            t += if down { -x } else { x };
+            out.points.push((p, t));
+        }
+    }
+    out.points.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out
+}
+
+const NO_T50: AssayError = AssayError::Missing {
+    what: "the TBP 50 % point (the method starts there)",
+};
+
+/// D86 from TBP by Daubert 1994 inverted ([R05] Eqs. 3.20-3.22, Table 3.7). `tbp` at [`DAUBERT_D86_PCTS`], volume %.
+pub fn daubert_tbp_to_d86(tbp: &[(f64, f64)], warnings: &mut Vec<Warning>) -> Result<Inverted, AssayError> {
+    const M: &str = "Daubert 1994 D86 (Riazi 2005 Eqs. 3.20-3.22, Table 3.7, inverted)";
+    let t50 = at(tbp, 50.0).ok_or(NO_T50)?;
+    if !(t50 > 255.4) {
+        return Err(AssayError::OutOfRange {
+            method: M,
+            what: "TBP 50 % temperature, C".into(),
+            value: t50 - C0,
+            min: 255.4 - C0,
+            max: DAUBERT_D86_T50_MAX_C,
+        });
+    }
+    let d50 = 255.4 + math::pow((t50 - 255.4) / 0.8851, 1.0 / 1.0258); // Eq. 3.20
+    let d50c = d50 - C0;
+    check_range(
+        M,
+        "D86 50 % temperature, C".into(),
+        d50c,
+        f64::NEG_INFINITY,
+        DAUBERT_D86_T50_MAX_C,
+    )?;
+    if d50c > DAUBERT_D86_T50_DEV_C {
+        warnings.push(Warning {
+            code: "daubert-extrapolated",
+            message: format!(
+                "D86 50 % point {d50c:.1} C is above 250 C, the range Daubert's method was developed on; Riazi and the \
+                 API recommend it up to 315 C"
+            ),
+        });
+    }
+    Ok(inverse_daubert_chain(M, tbp, d50, &DAUBERT_D86_TBP))
+}
+
+/// D86 from TBP by Riazi-Daubert 1986, the inverse [R05] prints: `D86 = (1/a)^(1/b) TBP^(1/b)` (Eq. 3.15, p. 102).
+pub fn riazi_daubert_tbp_to_d86(tbp: &[(f64, f64)]) -> Inverted {
+    const M: &str = "Riazi-Daubert 1986 D86 (Riazi 2005 Eq. 3.15, Table 3.2)";
+    let mut out = Inverted::default();
+    for &(p, a, b, lo, hi) in &RD86_TBP {
+        let Some(t) = at(tbp, p) else {
+            out.left_out.push(format!("{M}: {p} %: the TBP has no point there"));
+            continue;
+        };
+        let d = math::pow(t / a, 1.0 / b);
+        if d - C0 >= lo && d - C0 <= hi {
+            out.points.push((p, d));
+        } else {
+            out.left_out
+                .push(format!("{M}: {p} %: D86 {:.1} C is outside {lo} to {hi} C", d - C0));
+        }
+    }
+    out
+}
+
+/// D2887 (mass %) from TBP (volume %) by Daubert 1994 inverted ([R05] Eqs. 3.23-3.25, Table 3.9). `tbp` at
+/// [`DAUBERT_SD_PCTS`].
+pub fn daubert_tbp_to_sd(tbp: &[(f64, f64)]) -> Result<Inverted, AssayError> {
+    const M: &str = "Daubert 1994 D2887 (Riazi 2005 Eqs. 3.23-3.25, Table 3.9, inverted)";
+    let t50 = at(tbp, 50.0).ok_or(NO_T50)?;
+    check_range(
+        M,
+        "TBP 50 % temperature, C".into(),
+        t50 - C0,
+        DAUBERT_SD_T50_C.0,
+        DAUBERT_SD_T50_C.1,
+    )?;
+    Ok(inverse_daubert_chain(M, tbp, t50, &DAUBERT_SD_TBP))
+}
+
+/// Eq. 3.34's difference polynomial, D1160 to TBP at 10 mmHg; it rises everywhere (its slope has no real root).
+fn f12(x: f64) -> f64 {
+    0.3 + 1.2775 * x - 5.539e-3 * x * x + 2.7486e-5 * x * x * x
+}
+
+/// `x >= 0` with `f12(x) = y`; `None` below `f12(0)` = 0.3 K.
+fn f12_inverse(y: f64) -> Option<f64> {
+    if !(y >= f12(0.0) && y.is_finite()) {
+        return None;
+    }
+    let (mut lo, mut hi) = (0.0, 1.0);
+    while f12(hi) < y {
+        hi *= 2.0;
+    }
+    for _ in 0..80 {
+        let mid = 0.5 * (lo + hi);
+        if f12(mid) < y {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Some(0.5 * (lo + hi))
+}
+
+/// D1160 at 10 mmHg from the atmospheric TBP: Maxwell-Bonnell ([R05] Eq. 3.30) to 10 mmHg, then Eq. 3.34 inverted
+/// (Riazi's equations as D151 Q-C2 to Q-C4 use them). `tbp` at [`D1160_PCTS`]. The Watson K is the one the forward
+/// conversion would find: from the 50 % point its first round (F = 0) gives.
+pub fn tbp_to_d1160_10mmhg(tbp: &[(f64, f64)], sg: f64) -> Result<Inverted, AssayError> {
+    const M: &str = "D1160 at 10 mmHg (Riazi 2005 Eqs. 3.30, 3.34, inverted)";
+    const P: f64 = 10.0;
+    let t50 = at(tbp, 50.0).ok_or(NO_T50)?;
+    if maxwell_bonnell_f(t50, P).is_err() {
+        return Err(AssayError::Refused {
+            what: "D1160 of this stream",
+            reason: "its TBP 50 % point is at or below 478 K, where the two sources of the Maxwell-Bonnell Watson-K \
+                     correction disagree (D151 Q-C2); D1160 is for heavier fractions",
+        });
+    }
+    let mut kw = math::cbrt(1.8 * t50) / sg;
+    for _ in 0..50 {
+        let first = maxwell_bonnell_to_normal(maxwell_bonnell_from_normal(t50, P, Some(kw))?, P, None)?;
+        let new = math::cbrt(1.8 * first) / sg;
+        let done = (new - kw).abs() <= 1e-15 * kw;
+        kw = new;
+        if done {
+            break;
+        }
+    }
+    let mut out = Inverted::default();
+    let mut low = Vec::new();
+    for &p in &D1160_PCTS {
+        let Some(t) = at(tbp, p) else {
+            out.left_out.push(format!("{M}: {p} %: the TBP has no point there"));
+            continue;
+        };
+        match maxwell_bonnell_from_normal(t, P, Some(kw)) {
+            Ok(t10) => low.push((p, t10)),
+            Err(_) => out.left_out.push(format!(
+                "{M}: {p} %: the boiling point is at or below 478 K, where the two sources of the Maxwell-Bonnell \
+                 Watson-K correction disagree (D151 Q-C2)"
+            )),
+        }
+    }
+    let d50 = at(&low, 50.0).ok_or(NO_T50)?;
+    out.points = low.iter().copied().filter(|q| q.0 >= 50.0).collect();
+    let mut d = d50;
+    for (hi, lo) in [(50.0, 30.0), (30.0, 10.0)] {
+        let (Some(a), Some(b)) = (at(&low, hi), at(&low, lo)) else {
+            break;
+        };
+        let Some(x) = f12_inverse(a - b) else {
+            out.left_out.push(format!(
+                "{M}: {lo} % and below: the TBP difference {hi}-{lo} % is below 0.3 K, the least Eq. 3.34 gives"
+            ));
+            break;
+        };
+        d -= x;
+        out.points.push((lo, d));
+    }
+    out.points.sort_by(|a, b| a.0.total_cmp(&b.0));
+    Ok(out)
 }
 
 #[cfg(test)]

@@ -1,0 +1,347 @@
+{
+  "id": "V071",
+  "part": "inversion",
+  "title": "D86, D2887 and D1160 to TBP and back by the inverted equations (Riazi 2005 worked examples)",
+  "milestone": 5,
+  "target": "assay.stream_inverse_identity",
+  "input": {
+    "curves": [
+      {
+        "name": "Table 3.6 D86",
+        "kind": "d86",
+        "pointsK": [
+          [
+            0.0,
+            308.15
+          ],
+          [
+            10.0,
+            352.54999999999995
+          ],
+          [
+            30.0,
+            418.75
+          ],
+          [
+            50.0,
+            474.84999999999997
+          ],
+          [
+            70.0,
+            508.75
+          ],
+          [
+            90.0,
+            543.75
+          ]
+        ]
+      },
+      {
+        "name": "Table 3.8 D86",
+        "kind": "d86",
+        "pointsK": [
+          [
+            0.0,
+            438.75
+          ],
+          [
+            10.0,
+            449.84999999999997
+          ],
+          [
+            30.0,
+            466.45
+          ],
+          [
+            50.0,
+            479.84999999999997
+          ],
+          [
+            70.0,
+            495.95
+          ],
+          [
+            90.0,
+            515.95
+          ]
+        ]
+      },
+      {
+        "name": "Table 3.14 D86",
+        "kind": "d86",
+        "pointsK": [
+          [
+            0.0,
+            520.4
+          ],
+          [
+            5.0,
+            531.5
+          ],
+          [
+            10.0,
+            534.8
+          ],
+          [
+            20.0,
+            539.8
+          ],
+          [
+            30.0,
+            543.2
+          ],
+          [
+            40.0,
+            548.2
+          ],
+          [
+            50.0,
+            552.6
+          ],
+          [
+            60.0,
+            557.0
+          ],
+          [
+            70.0,
+            562.6
+          ],
+          [
+            80.0,
+            570.4
+          ],
+          [
+            90.0,
+            580.4
+          ],
+          [
+            95.0,
+            589.8
+          ],
+          [
+            100.0,
+            600.4
+          ]
+        ]
+      },
+      {
+        "name": "Table 3.8 D86, Riazi-Daubert",
+        "kind": "d86",
+        "method": "riaziDaubert1986",
+        "pointsK": [
+          [
+            0.0,
+            438.75
+          ],
+          [
+            10.0,
+            449.84999999999997
+          ],
+          [
+            30.0,
+            466.45
+          ],
+          [
+            50.0,
+            479.84999999999997
+          ],
+          [
+            70.0,
+            495.95
+          ],
+          [
+            90.0,
+            515.95
+          ]
+        ]
+      },
+      {
+        "name": "Table 3.10 D2887",
+        "kind": "d2887",
+        "pointsK": [
+          [
+            10.0,
+            424.84999999999997
+          ],
+          [
+            30.0,
+            435.34999999999997
+          ],
+          [
+            50.0,
+            442.04999999999995
+          ],
+          [
+            70.0,
+            446.45
+          ],
+          [
+            90.0,
+            454.84999999999997
+          ]
+        ]
+      },
+      {
+        "name": "Table 3.13 D1160, SG 0.90",
+        "kind": "d1160",
+        "sg": 0.9,
+        "pointsK": [
+          [
+            10.0,
+            423.15
+          ],
+          [
+            30.0,
+            478.15
+          ],
+          [
+            50.0,
+            523.15
+          ],
+          [
+            70.0,
+            563.15
+          ],
+          [
+            90.0,
+            623.15
+          ]
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "dev_k(Table 3.6 D86)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "the inverse of the same equations"
+    },
+    {
+      "path": "points(Table 3.6 D86)",
+      "expected": 6,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "every point comes back"
+    },
+    {
+      "path": "dev_k(Table 3.8 D86)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "the inverse of the same equations"
+    },
+    {
+      "path": "points(Table 3.8 D86)",
+      "expected": 6,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "every point comes back"
+    },
+    {
+      "path": "dev_k(Table 3.14 D86)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "the inverse of the same equations"
+    },
+    {
+      "path": "points(Table 3.14 D86)",
+      "expected": 7,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "every point comes back"
+    },
+    {
+      "path": "dev_k(Table 3.8 D86, Riazi-Daubert)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "the inverse of the same equations"
+    },
+    {
+      "path": "points(Table 3.8 D86, Riazi-Daubert)",
+      "expected": 6,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "every point comes back"
+    },
+    {
+      "path": "dev_k(Table 3.10 D2887)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "the inverse of the same equations"
+    },
+    {
+      "path": "points(Table 3.10 D2887)",
+      "expected": 5,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "every point comes back"
+    },
+    {
+      "path": "dev_k(Table 3.13 D1160, SG 0.90)",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "the inverse of the same equations"
+    },
+    {
+      "path": "points(Table 3.13 D1160, SG 0.90)",
+      "expected": 5,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "every point comes back"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "id": "V071",
+  "part": "gap, naphtha with residue",
+  "title": "A naphtha blended with a residue, nothing boiling between 435 and 640 K: the sloped points are named as estimates in the TBP, D86 and D2887 (synthetic)",
+  "milestone": 5,
+  "target": "assay.stream_gap",
+  "input": {
+    "cuts": [
+      [
+        "NAP345",
+        345.0,
+        95.0,
+        0.7,
+        0.12795814273499637
+      ],
+      [
+        "NAP360",
+        360.0,
+        101.0,
+        0.709,
+        0.12190411179512983
+      ],
+      [
+        "NAP375",
+        375.0,
+        107.0,
+        0.718,
+        0.11652903759618294
+      ],
+      [
+        "NAP390",
+        390.0,
+        113.0,
+        0.727,
+        0.11172476773694721
+      ],
+      [
+        "NAP405",
+        405.0,
+        119.0,
+        0.736,
+        0.10740496206519742
+      ],
+      [
+        "NAP420",
+        420.0,
+        125.0,
+        0.745,
+        0.10349985773793563
+      ],
+      [
+        "NAP435",
+        435.0,
+        131.0,
+        0.754,
+        0.09995247289103369
+      ],
+      [
+        "RES640",
+        640.0,
+        330.0,
+        0.9,
+        0.047361130752563596
+      ],
+      [
+        "RES660",
+        660.0,
+        354.0,
+        0.906,
+        0.044444541344637364
+      ],
+      [
+        "RES680",
+        680.0,
+        378.0,
+        0.912,
+        0.04189831249644779
+      ],
+      [
+        "RES700",
+        700.0,
+        402.0,
+        0.918,
+        0.03965611097341519
+      ],
+      [
+        "RES720",
+        720.0,
+        426.0,
+        0.924,
+        0.037666551875513016
+      ]
+    ],
+    "neighbours": [
+      "NAP435",
+      "RES640"
+    ]
+  },
+  "checks": [
+    {
+      "path": "tbp_gap_warned",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157, gap ruling (M5 coordinator, 2026-12-22)",
+      "tolReason": "the gap warning is given exactly where cuts lie far apart"
+    },
+    {
+      "path": "d86_gap_warned",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157, gap ruling (M5 coordinator, 2026-12-22)",
+      "tolReason": "the gap warning is given exactly where cuts lie far apart"
+    },
+    {
+      "path": "d2887_gap_warned",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157, gap ruling (M5 coordinator, 2026-12-22)",
+      "tolReason": "the gap warning is given exactly where cuts lie far apart"
+    },
+    {
+      "path": "names_both",
+      "expected": 1.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157, gap ruling (M5 coordinator, 2026-12-22)",
+      "tolReason": "both neighbours named"
+    }
+  ]
+}

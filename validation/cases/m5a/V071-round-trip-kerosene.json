@@ -1,0 +1,149 @@
+{
+  "id": "V071",
+  "part": "round trip, kerosene",
+  "title": "Assay to cuts to stream to TBP and D86: synthetic curve",
+  "milestone": 5,
+  "target": "assay.stream_round_trip",
+  "input": {
+    "kind": "tbp",
+    "pointsK": [
+      [
+        0,
+        420.0
+      ],
+      [
+        10,
+        440.0
+      ],
+      [
+        30,
+        465.0
+      ],
+      [
+        50,
+        485.0
+      ],
+      [
+        70,
+        505.0
+      ],
+      [
+        90,
+        530.0
+      ],
+      [
+        100,
+        545.0
+      ]
+    ],
+    "basis": "volume",
+    "bulkSg": 0.8,
+    "counts": [
+      5,
+      10,
+      20,
+      40
+    ]
+  },
+  "checks": [
+    {
+      "path": "max_interior_err_per_w",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.5
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "half a cut's TBP width: the leading error of the staircase, a criterion and not a proven bound"
+    },
+    {
+      "path": "max_end_err_per_w",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "one cut width inside the end cuts"
+    },
+    {
+      "path": "convergence_violations",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "the largest interior error falls at every step of N"
+    },
+    {
+      "path": "max_cut_mean_dev_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "every cut's Tb returned (quadrature)"
+    },
+    {
+      "path": "falling_steps",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "a TBP curve never falls"
+    },
+    {
+      "path": "max_basis_dev_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "volume, mass and mole curves agree at the same place"
+    },
+    {
+      "path": "order_changed_bits",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "component order changes no bit"
+    },
+    {
+      "path": "d86_max_err_per_band",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "the TBP bands propagated through the inverse chain"
+    },
+    {
+      "path": "d86_max_err_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 2.4
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157, lock on measured values (M5 coordinator, 2026-12-22)",
+      "tolReason": "regression lock: 1.5 x the measured 1.6 K; it guards against change and claims no accuracy"
+    }
+  ]
+}

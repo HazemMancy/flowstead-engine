@@ -873,6 +873,21 @@ printed digit except A max (known failure: the paper's maxima leave out rows, D1
 through the engine's PNA route (exact to the printed digits). The 1980 bank: report-only. PNA above M 200 stays
 refused.
 
+**V071. A stream's distillation curves** (M5A-5, built, D157). Closed curves (synthetic crude on the three bases and
+with light ends, synthetic kerosene, [R05] Table 3.14 gas-oil D86, Table 4.3 Arabian Light and Hondo) cut into 5, 10, 20
+and 40 pseudo-components and rebuilt from the composition (`assay.stream_round_trip`). Blocking: interior error
+at most 0.5 of the cut's TBP width and end cuts at most 1.0 (criteria ruled before any run, not proven bounds;
+measured 0.17 and 0.17); the interior error falls at every step; every cut's Tb returned (1e-9 K); the curve never falls;
+volume, mass and mole curves agree at the same place; component order changes no bit; D86 inside the propagated band (a
+loose check: 9 % of it is used; measured at most 1.6 K on the kerosene, 3.2 K on the gas oil, 7.5 K on Arabian Light and 14.0 K on the synthetic crude,
+each locked at 1.5 times that value: a regression lock, not an accuracy claim). Inversions of D86,
+D2887 and D1160 on Tables 3.6, 3.8, 3.10, 3.13, 3.14 (1e-9 K, blocking); one- and two-compound plateaus (exact,
+blocking). Open crudes of Table 4.3 below their residue, at the same bands (blocking; added after the closed curves
+had run, so not blind; measured 0.22 and 0.17). Report-only: measured TBP to D86 (AAD 8.4 K Table 3.6, 2.8 K Table 3.8) and D2887
+(2.9 K, Table 3.10); Arabian Light and Hondo at printed boundaries withheld from the cuts (within 10.8 and 6.1 K); grid
+points left out at end-span limits of 50, 100 and 150 K. Gap warning (`assay.stream_gap`, blocking): given, naming both
+neighbours, for a naphtha blended with a residue; absent when the range between them is filled.
+
 **V064, blend part** (M5A-4, D156). `fluids.blend` on Arabian Light and Hondo Monterey ([R05] Table 4.3): a blend
 of one is the assay; a blend with itself is the assay within 1e-12; the two on the volume, mass and mole bases
 conserve fractions (1e-13), bulk SG and MW (round-off) with cuts rising inside their slices.

@@ -218,6 +218,7 @@ library. Planned cases (numbers after V061):
 | V068 | Characterised fluids through flash and envelope | Table 5.4 fluid (lumped and unlumped): envelope, dew point; identities (lumped vs unlumped within a ruled band; the D111-style flash round trip) | identity blocking; physics report-only |
 | V069 | Published crude assays | [R05] Table 4.3 (pp. 157-159, cut yields and densities of 6 crudes): rebuild each crude's TBP from cut yields, cut, compare cut densities and whole-crude API | report-only accuracy; consistency of yields (sum) blocking |
 | V070 | PNA | [R05] Examples of section 3.5.1 and the data [RD80p] prints | consistency (book's calculated values), accuracy report-only |
+| V071 | A stream's distillation curves (D157) | synthetic curves, [R05] Tables 3.6, 3.8, 3.10, 3.13, 3.14, 4.3 | round trip, inversion and plateaus blocking; measured curves and withheld boundaries report-only |
 
 Not used as data: HYSYS (test reference only, D25, D110). HYSYS_REQUESTS R17 (Q-A19): one published assay through
 HYSYS's Oil Manager, run by the coordinator on the owner's local HYSYS when M5A-4 needs it; report-only; no `.hsc`
@@ -234,7 +235,9 @@ fractions); the compositional route (SCN input, plus fraction, EOS, C_max, lump 
 method ids in the result. API endpoint name: `assay` (Flowstead `Results.cs` already lists it).
 
 `PetroleumPropertiesRequest` (a stream's TBP / D86 curves from its composition) is the reverse problem: task
-M5A-5 after M5A-4 (Q-A20).
+M5A-5 after M5A-4 (Q-A20). Built (D157): the cuts' Tb are volume means, so the integral of T over volume is known at
+every cut boundary; the TBP is the rising curve that returns every Tb, database compounds are plateaus on it, and D86,
+D2887 and D1160 are the section 3.2 methods inverted.
 
 ## 9. Questions and rulings (recommendation first, (a))
 
@@ -333,7 +336,7 @@ The questions as asked:
 | M5A-2b | [Sonnet] (mechanical) | Contract fields and the API wiring of Q-A1 once M5A-2's types exist | API tests, null = default test (D16) |
 | M5A-3 | [Opus] | Pedersen split, lumping, mixing; wiring of `pedersen_c7plus` and the C7+ shift; `characterizeFluid` | V065-V067 pass |
 | M5A-4 | [Opus] | Characterised fluids through flash, envelope and transport; assay blending; R17 (HYSYS, report-only) | V068, V070; transport refusals counted (Rice-Teja refuses pseudo-components, Q-A16 (c)) |
-| M5A-5 | [Opus] | Stream TBP / D86 curves (`PetroleumPropertiesRequest`, Q-A20) | to be designed at its start |
+| M5A-5 | [Opus] | Stream TBP / D86 curves (`PetroleumPropertiesRequest`, Q-A20) | designed, ruled and built in D157 |
 
 Sequence: M5A-1, M5A-2 (with 2b), M5A-3, M5A-4 (one task per session, D110; M5A-3 does not depend on M5A-1 and
 could run beside it if the coordinator wants).

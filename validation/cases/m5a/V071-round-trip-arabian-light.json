@@ -1,0 +1,142 @@
+{
+  "id": "V071",
+  "part": "round trip, arabian-light",
+  "title": "Arabian Light, Riazi (2005) Table 4.3 (p. 158): TBP to cuts to stream to TBP",
+  "milestone": 5,
+  "target": "assay.stream_round_trip",
+  "input": {
+    "kind": "tbp",
+    "pointsK": [
+      [
+        0.0,
+        293.15
+      ],
+      [
+        23.080828594638504,
+        448.15
+      ],
+      [
+        46.151502843216896,
+        568.15
+      ],
+      [
+        54.599918765231514,
+        616.4833333333333
+      ],
+      [
+        63.95207148659626,
+        678.15
+      ],
+      [
+        72.7863525588952,
+        743.15
+      ],
+      [
+        84.79894394800975,
+        838.15
+      ],
+      [
+        100.0,
+        1088.7055555555555
+      ]
+    ],
+    "basis": "volume",
+    "bulkSg": 0.8581,
+    "counts": [
+      5,
+      10,
+      20,
+      40
+    ]
+  },
+  "checks": [
+    {
+      "path": "max_interior_err_per_w",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.5
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "half a cut's TBP width: the leading error of the staircase, a criterion and not a proven bound"
+    },
+    {
+      "path": "max_end_err_per_w",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "one cut width inside the end cuts"
+    },
+    {
+      "path": "convergence_violations",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "the largest interior error falls at every step of N"
+    },
+    {
+      "path": "max_cut_mean_dev_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "every cut's Tb returned (quadrature)"
+    },
+    {
+      "path": "falling_steps",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "a TBP curve never falls"
+    },
+    {
+      "path": "max_basis_dev_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "volume, mass and mole curves agree at the same place"
+    },
+    {
+      "path": "order_changed_bits",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157 Q-I11 (M5 coordinator, 2026-12-22), ruled before any run",
+      "tolReason": "component order changes no bit"
+    },
+    {
+      "path": "d86_max_err_k",
+      "expected": 0.0,
+      "tol": {
+        "abs": 11.25
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D157, lock on measured values (M5 coordinator, 2026-12-22)",
+      "tolReason": "regression lock: 1.5 x the measured 7.5 K; it guards against change and claims no accuracy"
+    }
+  ]
+}

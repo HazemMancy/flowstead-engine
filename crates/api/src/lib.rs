@@ -11,6 +11,7 @@
 mod assay;
 mod characterize;
 pub mod contract;
+mod petroleum;
 mod steam;
 
 use contract::{
@@ -50,7 +51,6 @@ const KNOWN_METHODS: &[&str] = &[
     "pvtRegression",
     "dynamics",
     "assay",
-    "petroleumProperties",
     "structureCompound",
     "regressVle",
     "optimise",
@@ -84,6 +84,10 @@ pub fn handle(method: &str, params_json: &str) -> String {
             Err((code, e)) => error_doc(code, e),
         },
         "assay" => match assay::assay(params_json) {
+            Ok(r) => serde_json::json!({ "result": r }).to_string(),
+            Err((code, e)) => error_doc(code, e),
+        },
+        "petroleumProperties" => match petroleum::petroleum_properties(params_json) {
             Ok(r) => serde_json::json!({ "result": r }).to_string(),
             Err((code, e)) => error_doc(code, e),
         },
