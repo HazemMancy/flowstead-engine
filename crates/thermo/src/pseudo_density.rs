@@ -32,13 +32,12 @@
 //! Sources [HT79], [T82]: see `density`.
 
 use crate::ThermoError;
-use crate::cubic::{CubicEos, EosFamily, QuantumGas, RootChoice, quantum_gas};
+use crate::cubic::{CubicEos, QuantumGas, RootChoice, quantum_gas};
 use crate::density::{
     COSTALD_BLEND_START, COSTALD_TR_MIN, CostaldConstants, VolumeShift, costald_constants, costald_mixture,
-    costald_volume,
+    costald_volume, critical_volume_ratio,
 };
 use fs_components::{Compound, Family, Origin};
-use fs_numerics::math;
 
 /// The constants and mole fractions of a phase's present components.
 type PhaseConstants = (Vec<CostaldConstants>, Vec<f64>);
@@ -66,12 +65,12 @@ pub const NOTE_PSEUDO_INCONSISTENT: &str = "phase density: from the equation of 
      volumes cannot be joined; check these inputs (D164)";
 /// Mass share of the pseudo-components in a phase below which the choice of method, not the fluid, sets the density
 /// (D164, [`NOTE_PSEUDO_MINOR`]). A reporting limit with no source: below a tenth, a component whose density differs
-/// by 20 % from the rest moves the phase's by about 2 %, less than the two methods differ (up to 8.5 % PR, 20 % SRK).
+/// by 20 % from the rest moves the phase's by about 2 %, less than the two methods differ (up to 4.3 % PR, 3.9 % SRK since D167; 8.5 and 20 before).
 pub const MINOR_SHARE: f64 = 0.10;
 /// Note when the pseudo-components are a small part of the phase.
 pub const NOTE_PSEUDO_MINOR: &str = "phase density: the pseudo-components are less than 10 % of this phase by mass. The same \
      phase without them is calculated by another method, and between the two the density can step by several percent \
-     (measured: up to 8.5 % with Peng-Robinson and 20 % with SRK): do not read a difference between such streams as an \
+     (calculated: up to 4 %): do not read a difference between such streams as an \
      effect of composition (D164, D167)";
 /// [HT79] Table 6 (p. 660, page image): CAS, omega_SRK, V* (m3/mol) of compounds the database has no COSTALD constants
 /// for (D164). Hydrogen and helium go with the critical temperature of [`QuantumGas`].
@@ -144,27 +143,16 @@ fn pure_volume(c: CostaldConstants, t: f64) -> Result<f64, ThermoError> {
     costald_volume(t, ATM, &[c], &[1.0]).map(|v| v.v)
 }
 
-/// EOS critical volume over `b` of a van der Waals one-fluid cubic: Zc / Omega_b.
-fn critical_volume_ratio(family: EosFamily) -> f64 {
-    match family {
-        // 1 / (2^(1/3) - 1).
-        EosFamily::Srk => 1.0 / (math::cbrt(2.0) - 1.0),
-        // 1 + (4 + 2 sqrt 2)^(1/3) + (4 - 2 sqrt 2)^(1/3).
-        EosFamily::PengRobinson | EosFamily::PengRobinson78 => {
-            1.0 + math::cbrt(4.0 + 2.0 * core::f64::consts::SQRT_2) + math::cbrt(4.0 - 2.0 * core::f64::consts::SQRT_2)
-        }
-    }
-}
-
-/// Whether a note of this module is a warning to the user, not information.
+/// Whether a density note, of this module or of `density`, is a warning to the user, not information.
 pub fn is_warning(note: &str) -> bool {
-    [
-        NOTE_PSEUDO_INCONSISTENT,
-        NOTE_PSEUDO_EOS,
-        NOTE_PSEUDO_MINOR,
-        NOTE_PSEUDO_NEAR_EOS,
-    ]
-    .contains(&note)
+    crate::density::is_warning(note)
+        || [
+            NOTE_PSEUDO_INCONSISTENT,
+            NOTE_PSEUDO_EOS,
+            NOTE_PSEUDO_MINOR,
+            NOTE_PSEUDO_NEAR_EOS,
+        ]
+        .contains(&note)
 }
 
 impl PseudoDensity {
@@ -391,6 +379,7 @@ fn table_6_more(c: &Compound) -> Option<CostaldConstants> {
         pc: c.pc.value,
         vstar,
         omega_srk,
+        omega_ps: omega_srk,
         estimated: false,
         polar: matches!(c.family, Family::Alcohol),
     })
@@ -419,6 +408,7 @@ fn solve_vstar(c: &Compound, d: DensityDatum) -> Result<(Option<CostaldConstants
         pc: q.pc,
         vstar: want,
         omega_srk: q.omega,
+        omega_ps: q.omega,
         estimated: true,
         polar: false,
     };

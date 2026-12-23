@@ -77,7 +77,8 @@ pub struct Flowsheet {
     pub objects: Vec<SimObject>,
     #[serde(default)]
     pub connections: Vec<Connection>,
-    /// null: the engine's default (COSTALD); "costald"; "eos".
+    /// null: the engine's default (COSTALD, D167); "costald"; "eos"; "costaldHysys" (HYSYS's rule at every
+    /// temperature; its density can rise with temperature above a reduced temperature of 0.95).
     #[serde(default)]
     pub liquid_density: Option<String>,
     /// null: the engine's default (none); "none"; "pedersen" (Pedersen et al. 2024 Eq. 5.6 for the hypotheticals,

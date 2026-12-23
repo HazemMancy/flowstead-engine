@@ -481,6 +481,19 @@ It applies to every phase with `v_EOS < v_c` whatever its label, except aqueous 
 helium, methanol and ethanol take their constants from [HT79] Table 6; other components without constants add `x_i` times
 their EOS partial molar volume to COSTALD of the rest, up to half of the phase (above, the EOS volume; a warning from a quarter on).
 
+**The default since D167** replaces the blend and the bubble pressure above for every phase of at most half water whose components all have COSTALD
+constants. It applies by state: to a phase with `v_EOS < v_c`, `v_c = b Zc / Omega_b` (3.951 b PR, 3.847 b SRK), whatever its label.
+
+```
+Tr_m <= 0.95:  v = V_s(Tr_m) [1 + 9 beta_s (P - P_s)]^(-1/9)   for P > P_s, else V_s
+               P_s = sum x_i min(Psat_i(T), 5 Pc_i), Psat_i by [T82] Eqs. 19 to 23 with Tc_i, Pc_i        beta_s: Eq. 6 with V*, w_SRK at max(Tr_m, 0.34)
+Tr_m >  0.95:  v = v_c - (v_c - v_EOS(T)) (v_c - v_95) / (v_c - e_95)         v_95 the formula above, e_95 the EOS volume, both at Tr_m 0.95
+```
+
+A volume translation applies to every EOS volume here except in the test `v_EOS < v_c`. If `e_95` or `v_95` is not below `v_c` the EOS volume stands (not
+met on any fluid scanned). Up to `Tr_m` 0.95 this is HYSYS's rule (D167); `costaldHysys` is HYSYS's above it too: `v = (1 - f) v(T) + f v_EOS`, `f = (Tr_m - 0.95) / 0.05`,
+and `v_EOS` from `Tr_m` 1.0.
+
 COSTALD changes only the reported liquid volume and density (and what depends on density: volume flow, velocities).
 It does not change fugacities, enthalpy or entropy.
 

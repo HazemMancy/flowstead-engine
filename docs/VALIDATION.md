@@ -797,6 +797,9 @@ M5-3b sets the blocking gas and liquid limits). The Pedersen methane reference a
 blocking at HMH75's 5 % (pass), 165 to 190 K report-only (no critical term). Mixtures, report-only: Roder and Friend
 1985 Table II zero-density values; Christensen and Fredenslund 1979 CO2 + methane (possibly in-sample for CS). NBSIR
 85-3024 mixture tables: M5-3b. H2S: refused, a polar component (Chung's polar beta not in the engine, D153 Q-D12), an identity check.
+*D167 (2026-12-23):* with the engine's density the mean error falls for n-hexane (10.0 to 4.7 %) and n-heptane (7.2 to 4.2 %) and rises for n-decane (7.6 to
+14.0 %) and toluene (7.2 to 12.1 %). The rise is the conductivity method's own error, no longer hidden by a wrong density: with the reference density it is
+10.9 to 14.8 % for n-decane and 10.8 to 11.0 % for toluene.
 
 **V060. Macleod-Sugden / Weinaug-Katz surface tension** (M5-4, built, D145). Report-only. (a) Weinaug-Katz 1943
 Table I (`validation/literature/weinaug-katz-1943/`), at the paper's own compositions and densities, 47 points against
@@ -906,6 +909,14 @@ critical point), Table 5.4 SRK and PR in three groups (ordinary crossings).
 - Ordinary crossings against Heidemann-Khalil (D161): 4.0e-5 K, 10.0 Pa (SRK) and 2.7e-6 K, 0.9 Pa (PR; 2.02 kPa with
   the interpolation used before).
 
+**V075. Densities of dense phases** (D167).
+- Target `density.hysys`: HYSYS's densities on 573 points of R18, PR, with its constants as inputs. Blocking, 0.05 %: `costaldHysys` everywhere and the
+  default up to Tr_m 0.95 (largest difference 0.040 %). Reported: the default above 0.95 (RMS 2.4 to 4.5 % by set, largest 8.4 %; D167 says why).
+- Target `density.mixture`: 69 measured points of 12 systems (methane, ethane, CO2 and H2S with propane to n-eicosane) and 17 densities of methane + n-decane at
+  its bubble pressure (derived from measured isotherms, 39 to 189 bar of extrapolation), PR and SRK, against the default; data and sources in
+  `validation/literature/mixture-density/`. Blocking: the RMS error at most 1.5 times the one measured when the method was built (0.4 to 7.4 %), a
+  regression lock and not an accuracy claim. Reported: bias, largest error, and the same of `costaldHysys`.
+
 **V073. Heavy-oil liquid viscosity** (D162, built). `validation/cases/m5/V073-*`, targets
 `transport.heavy_oil_viscosity` and `transport.heavy_oil_stabilised`, generator
 `validation/reference/v073_heavy_oil_cases.py`; transcriptions in `validation/literature/` (`lindeloff-2004`,
@@ -934,7 +945,7 @@ Table V's statistics from its Table I.
 given (1e-6; PR, PR78, SRK). Blocking locks at 1.5 times the first measured error, no accuracy claim: five jet fuels of
 NISTIR 6659, 270 to 470 K and to 40 MPa (AAD 0.5 to 0.7 %, max 1.6 %); the [PCS24] Table 3.13 live oil (AAD 0.8 % PR and
 SRK) and Table 3.9 gas condensate (3.1 % PR, 0.8 % SRK); a naphtha of the API TDB 1966 at 183 and 260 C (max 2.7 %); 53
-Canadian crudes from their density at 15 C against 0 C (RMS 1.9 kg/m3). **Known limit** until D167: density steps when
+Canadian crudes from their density at 15 C against 0 C (RMS 1.9 kg/m3). **Known limit**, smaller since D167 (4.3 % PR, 3.9 % SRK at most): density steps when
 a pseudo-component goes from a trace to nothing, by up to 7.3 % (PR) and 7.5 % (SRK) up to Tr 0.89 (before D164: 10.5 and
 19.6 %), and 8.5 and 20.2 % at Tr 0.92 to 1.05 (before: 3.3 and 8.7 %); warned below 10 mass % of pseudo-components.
 

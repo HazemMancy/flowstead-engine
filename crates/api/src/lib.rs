@@ -326,7 +326,10 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         None | Some("costald") => {
             info.push(
                 "liquid density: COSTALD (Hankinson-Thomson 1979), pressure correction Chueh-Prausnitz 1969 with V* \
-                 and omega_SRK from the liquid's bubble pressure (HYSYS parity, D70)"
+                 and omega_SRK from the mole-fraction sum of the components' vapour pressures (HYSYS's rule); above a \
+                 reduced temperature of 0.95 the equation of state's volume, stretched to meet it; for every phase denser \
+                 than the critical volume, whatever its label (D167). Phases of more than half water: from their \
+                 bubble pressure (D70)"
                     .into(),
             );
             if pkg.pseudo_density.is_some() {
@@ -340,12 +343,28 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
                 density_warnings.extend(heavy_density_warning(&pkg.set, &data));
             }
         }
+        Some("costaldHysys") => {
+            if let LiquidDensityMethod::Costald(c) = pkg.liquid_density {
+                pkg.liquid_density = LiquidDensityMethod::CostaldHysys(c);
+            }
+            info.push(
+                "liquid density: HYSYS's rule at every temperature. Up to a reduced temperature of 0.95 it is the \
+                 engine's default; from there it blends to the plain volume of the equation of state at 1.0. In that \
+                 range the density can rise with temperature, by up to 14 % with Peng-Robinson and 8 % with SRK, and above \
+                 it the volume is that of the equation of state, up to 11 % off for methane at 300 bar (D167)"
+                    .into(),
+            );
+        }
         Some("eos") => {
             pkg.liquid_density = LiquidDensityMethod::Eos;
             pkg.pseudo_density = None;
             info.push("liquid density: from the equation of state".into());
         }
-        Some(o) => return Err(format!("liquid density method '{o}' is not available (costald, eos)")),
+        Some(o) => {
+            return Err(format!(
+                "liquid density method '{o}' is not available (costald, costaldHysys, eos)"
+            ));
+        }
     }
     match fs.volume_shift.as_deref() {
         None | Some("none") => info.push("volume shift: none".into()),

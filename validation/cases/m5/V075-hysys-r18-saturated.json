@@ -1,0 +1,349 @@
+{
+ "id": "V075",
+ "part": "HYSYS R18, saturated",
+ "title": "HYSYS's densities (saturated), PR: its rule at every temperature, and the default up to Tr_m 0.95",
+ "milestone": 5,
+ "target": "density.hysys",
+ "input": {
+  "model": {
+   "eos": "PR",
+   "kij": [
+    [
+     0,
+     1,
+     0.04360872507
+    ]
+   ]
+  },
+  "components": [
+   {
+    "name": "Methane",
+    "tc": 190.699,
+    "pc": 4640680.0,
+    "omega": 0.0114984,
+    "molarMass": 16.0429
+   },
+   {
+    "name": "n-Decane",
+    "tc": 617.598,
+    "pc": 2107550.0,
+    "omega": 0.48848,
+    "molarMass": 142.285
+   }
+  ],
+  "costald": [
+   {
+    "vstar": 0.09939,
+    "omegaSrk": 0.0074
+   },
+   {
+    "vstar": 0.61922,
+    "omegaSrk": 0.4916
+   }
+  ],
+  "points": [
+   [
+    [
+     0.452,
+     0.548
+    ],
+    278.15,
+    11605818.0,
+    679.2282
+   ],
+   [
+    [
+     0.452,
+     0.548
+    ],
+    298.15,
+    13026743.0,
+    660.05023
+   ],
+   [
+    [
+     0.452,
+     0.548
+    ],
+    323.15,
+    14386730.0,
+    635.12793
+   ],
+   [
+    [
+     0.452,
+     0.548
+    ],
+    348.15,
+    15320674.0,
+    608.86936
+   ],
+   [
+    [
+     0.452,
+     0.548
+    ],
+    373.15,
+    15872640.0,
+    581.10985
+   ],
+   [
+    [
+     0.452,
+     0.548
+    ],
+    423.15,
+    15992188.0,
+    520.54014
+   ],
+   [
+    [
+     0.452,
+     0.548
+    ],
+    463.15,
+    15283722.0,
+    477.25373
+   ],
+   [
+    [
+     0.6017,
+     0.3983
+    ],
+    278.15,
+    18927128.0,
+    627.55593
+   ],
+   [
+    [
+     0.6017,
+     0.3983
+    ],
+    298.15,
+    20650595.0,
+    606.50233
+   ],
+   [
+    [
+     0.6017,
+     0.3983
+    ],
+    323.15,
+    22201316.0,
+    579.50887
+   ],
+   [
+    [
+     0.6017,
+     0.3983
+    ],
+    348.15,
+    23157814.0,
+    552.68534
+   ],
+   [
+    [
+     0.6017,
+     0.3983
+    ],
+    373.15,
+    23590131.0,
+    524.683
+   ],
+   [
+    [
+     0.6017,
+     0.3983
+    ],
+    423.15,
+    23097317.0,
+    476.82247
+   ],
+   [
+    [
+     0.6017,
+     0.3983
+    ],
+    463.15,
+    21551732.0,
+    428.63672
+   ],
+   [
+    [
+     0.7085,
+     0.2915
+    ],
+    278.15,
+    26193720.0,
+    572.63617
+   ],
+   [
+    [
+     0.7085,
+     0.2915
+    ],
+    298.15,
+    27793388.0,
+    552.02773
+   ],
+   [
+    [
+     0.7085,
+     0.2915
+    ],
+    323.15,
+    29140011.0,
+    527.40855
+   ],
+   [
+    [
+     0.7085,
+     0.2915
+    ],
+    348.15,
+    29827456.0,
+    498.07477
+   ],
+   [
+    [
+     0.7085,
+     0.2915
+    ],
+    373.15,
+    29917552.0,
+    484.05045
+   ],
+   [
+    [
+     0.7085,
+     0.2915
+    ],
+    423.15,
+    28490039.0,
+    429.74226
+   ],
+   [
+    [
+     0.7085,
+     0.2915
+    ],
+    463.15,
+    25911299.0,
+    376.94064
+   ],
+   [
+    [
+     0.8496,
+     0.1504
+    ],
+    278.15,
+    37566237.0,
+    490.13964
+   ],
+   [
+    [
+     0.8496,
+     0.1504
+    ],
+    298.15,
+    38330533.0,
+    471.63135
+   ],
+   [
+    [
+     0.8496,
+     0.1504
+    ],
+    323.15,
+    38708827.0,
+    446.50999
+   ],
+   [
+    [
+     0.8496,
+     0.1504
+    ],
+    348.15,
+    38415516.0,
+    419.76191
+   ],
+   [
+    [
+     0.8496,
+     0.1504
+    ],
+    373.15,
+    37451003.0,
+    391.05801
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "max",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, R18 (validation/hysys/2026-12-23-R18/)",
+   "tolReason": "0.05 % of HYSYS's density; the rule was identified from these points with a largest difference of 0.040 %"
+  },
+  {
+   "path": "default_max_below",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.05
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "HYSYS V15, R18 (validation/hysys/2026-12-23-R18/)",
+   "tolReason": "0.05 % of HYSYS's density; the rule was identified from these points with a largest difference of 0.040 %"
+  },
+  {
+   "path": "rms",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1000000000000.0
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, R18 (validation/hysys/2026-12-23-R18/)",
+   "tolReason": "report-only: costaldHysys, %; no band"
+  },
+  {
+   "path": "n_above",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1000000000000.0
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, R18 (validation/hysys/2026-12-23-R18/)",
+   "tolReason": "report-only: points above Tr_m 0.95; no band"
+  },
+  {
+   "path": "default_rms_above",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1000000000000.0
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, R18 (validation/hysys/2026-12-23-R18/)",
+   "tolReason": "report-only: the default above Tr_m 0.95, %; no band"
+  },
+  {
+   "path": "default_max_above",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1000000000000.0
+   },
+   "tier": "black-box",
+   "blocking": false,
+   "source": "HYSYS V15, R18 (validation/hysys/2026-12-23-R18/)",
+   "tolReason": "report-only: the default above Tr_m 0.95, largest, %; no band"
+  }
+ ]
+}

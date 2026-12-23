@@ -1602,6 +1602,10 @@ model minus HYSYS at 10 / 50 MPa, kg/m3):
 1. Default: Chueh-Prausnitz 1969 (n = 9) with vc := V*, omega := omega_SRK. A mixture uses the [HT79] mixture
    values (Tcm, V*m, omega_SRK,m). Ps = the liquid's bubble pressure (engine PR). Label "HYSYS parity (D25),
    identified from R11"; "provisional" dropped.
+   *Corrected by D167 (2026-12-23):* "Ps = the liquid's bubble pressure" was a wrong reading of R11. R11's two liquids are heavy: any
+   vapour pressure of them is below 0.8 bar, so R11 could not tell one choice of Ps from another. HYSYS run on methane + n-decane (R18) shows
+   the sum of the components' own vapour pressures; with the bubble pressure the engine was up to 5 % (compressed) and 8 % (saturated)
+   away from HYSYS there. V* and omega_SRK stand. The bubble pressure remains for phases of more than half water only, which R18 does not cover.
 2. Record in D65 that V* and omega_SRK in place of vc and omega is the engine's reading of HYSYS results, not the
    1969 paper. The paper's form (vc, Pitzer omega) is an option, "Chueh-Prausnitz 1969 as published".
 3. Thomson 1982 stays a selectable option, as published.
@@ -6785,7 +6789,7 @@ even near 15 C), and leaves H, S and G alone; the shift moves H and G by -c P. T
 - Above omega about 1.1 the pressure effect is 55 to 79 % of the measured one (bitumens), a density up to 1.5 % low at
   10 MPa. A warning says so when a pseudo-component has omega above 1.
 - The hot naphtha at Tr 0.92 is at -2.7 %; the plain blend D9 uses gave -1.9 %.
-- **A step when a pseudo-component goes to nothing** (known limit, closed by D167). A liquid without pseudo-components
+- **A step when a pseudo-component goes to nothing** (known limit; made smaller by D167). A liquid without pseudo-components
   keeps the default method, so any amount of one, however small, moves the density by the difference between the
   methods. Main before D164 stepped there too, to the raw EOS volume. Largest step for 1e-6 of a kerosene cut, 50 to
   1000 bar, %:
@@ -6795,6 +6799,14 @@ even near 15 C), and leaves H, S and G alone; the shift moves H and G by -c P. T
   | C1 0.4 / nC10 0.6 | -10.5 / +6.8 | -3.0 / +7.6 | -19.6 / +6.7 | -8.7 / +19.2 |
   | C1 0.7 / nC10 0.3 | -9.7 / +7.3 | -2.5 / +8.5 | -18.8 / +7.5 | -8.2 / +20.2 |
   | natural gasoline | +5.2 / +1.1 | +3.3 / -5.3 | -11.0 / +1.1 | -7.2 / +9.9 |
+
+  *Since D167* (2026-12-23) the same steps are:
+  | Mixture | PR, Tr <= 0.89 | PR, Tr 0.92 to 1.05 | SRK, Tr <= 0.89 | SRK, Tr 0.92 to 1.05 |
+  |---|---|---|---|---|
+  | C1 0.1 / nC10 0.9 | +1.1 | +2.2 | +1.1 | +2.1 |
+  | C1 0.4 / nC10 0.6 | +3.3 | +4.3 | +3.3 | +3.8 |
+  | C1 0.7 / nC10 0.3 | +3.2 | +4.1 | +3.2 | +3.9 |
+  | natural gasoline | +1.1 | +2.2 | +1.1 | -3.7 |
 
   D164's step is the smaller below Tr 0.90 and the larger above it. This does not show which method is right there. A
   warning is given when the pseudo-components are less than 10 % of the phase by mass, where the method and not the fluid
@@ -6970,3 +6982,93 @@ valve, every transport method selection of V068, and `petroleumProperties`: no n
 first and last in the list. One wording stays different on purpose: the water dew point says whether water is a listed compound.
 
 **Part 2**, traces of compounds without COSTALD constants, follows D164.
+
+## D167. The density of dense phases: HYSYS's rule up to Tr_m 0.95, the EOS volume stretched to it above, by state (2026-12-23; built by [Opus]; rulings by the M5 coordinator)
+
+**Faults of the method before** (D9, D70), on 23 pure compounds and 14 mixtures of defined compounds, Tr_m 0.4 to 1.2, 1 to 1000 bar:
+1. Density rises with T inside the blend with the EOS volume (Tr_m 0.90 to 0.95), PR: 2 to 6 % at 200 bar, 5 to 11 % at 1000 bar for
+   light fluids; hardly with SRK, not from n-decane up.
+2. The pressure correction vanishes where no bubble point is found: jumps of 1.7 % at 200 bar, 8 to 11 % at 1000 bar.
+3. It stops below Tr 0.40: a step of 4 to 8 % at 1000 bar.
+4. A liquid at its bubble point gets none: methane + n-decane there is 5.7 % too light on average, 12.2 % at worst (PR).
+5. Liquid and vapour volumes do not meet at a mixture critical point below Tr_m 0.95 (CO2 + methane, CO2 + n-decane).
+
+**Evidence.** 7886 measured points of 30 mixtures denser than the EOS critical volume (18 papers in NIST's ThermoML archive and the thesis of
+Saryazdi 2012; list in `validation/literature/mixture-density/README.md`), the reference equations of 18 pure fluids, and HYSYS's densities on
+573 points (R18, `validation/hysys/2026-12-23-R18/`). CoolProp's multi-fluid model was used first and dropped as a judge: it is not data.
+
+**The path to the ruling** (M5 coordinator; the owner's ruling of 2026-12-23: match both HYSYS and the measured base).
+1. First verdict: the smallest change, with V024 unmoved, judged on one system, methane + n-decane. Withdrawn: one system does not decide.
+2. A fixed rule: among the forms without faults 1 to 3 and 5 the lowest RMS error over the measured mixtures, systems weighted equally, PR and SRK
+   averaged; within 0.10 of the best, the one that leaves HYSYS's V024 unmoved. It chose W95.
+3. W95 raised the error of Stegemeier's measured surface tension (V060 c), and is up to 19 % too light on liquids at their bubble point (measured isotherms
+   of methane + n-decane extended to it; checked by a second extrapolation, 0.5 kg/m3 apart). The tie-break was dropped and G95 chosen, though it leaves V024
+   by 1.1 %. Neither was merged.
+4. The coordinator then ran HYSYS on the same points (R18) and identified its rule, form H: main was not HYSYS parity (D70). H is more than the 0.5 % worse
+   than G95 that the ruling allowed, all of it above Tr_m 0.95. **HS, H up to 0.95 and G95's stretch above, is the default.**
+
+| RMS %, systems weighted equally | mixtures, PR | mixtures, SRK | average | to Tr 0.90, PR | 18 pure fluids, PR / SRK |
+|---|---|---|---|---|---|
+| before D167 | 3.74 | 4.20 | 3.97 | 1.94 | 3.60 / 4.50 |
+| W95: sum of Wilson's vapour pressures, stretch from 0.95 | 2.54 | 2.65 | 2.59 | 2.08 | 1.60 / 2.35 |
+| G95: vapour pressure of the mixture by [T82], stretch from 0.95 | 2.53 | 2.56 | 2.55 | 2.16 | 1.60 / 2.35 |
+| S95: saturation pressure of the EOS, stretch from 0.95 | 2.46 | 2.77 | 2.61 | 1.97 | density rises with T by up to 8 % |
+| H: HYSYS | 3.49 | 3.79 | 3.64 | 1.88 | 3.22 / 3.98 |
+| **HS** | **2.30** | **2.46** | **2.38** | 1.88 | 1.60 / 2.34 |
+
+**HYSYS's rule, H.** COSTALD's saturated volume with the [HT79] mixing rules; Chueh-Prausnitz 1969 (n = 9) with V* and omega_SRK, without its lower limit of
+Tr 0.40; Ps = sum of x_i min(Psat_i(T), 5 Pc_i), Psat_i by the generalized vapour pressure of [T82] with the component's own constants, above its Tc too;
+none for P <= Ps; a blend, linear in Tr_m, from Tr_m 0.95 to the EOS volume at 1.0 and above.
+- The formulas are published; the cap of 5 Pc and the range of the blend are identified from HYSYS's results, as V* and omega_SRK were in D70. No value of a HYSYS table is used.
+- Checked by two independent codes and the engine: 573 points, largest difference 0.040 %, RMS 0.015 %; V024 471.37 (HYSYS 471.3), V039 0.021 kg/m3. The
+  neighbours fit clearly worse: a cap of 4.9 or 5.1 gives 0.034 and 0.049 %, a blend from 0.94 or 0.96 gives 0.14 and 0.18 %.
+- At the cap (methane: 244 K) only the slope changes.
+
+**Why not H above 0.95.** At high pressure the EOS volume at Tr_m 1.0 is smaller than COSTALD's at 0.95, so the density must rise with T in between: with PR by up
+to 5.2 % at 100 bar, 14 % at 150, 8 % at 300, 12 % at 1000 bar; with SRK by up to 7.7 %. HYSYS's own density of methane at 300 bar rises from 368 to 387 kg/m3 and
+is 10.8 % above the reference equation at Tr 1.01, where HS is 1.5 % above it. No form that keeps both ends can avoid it.
+
+**Built.** `fs_thermo::density::dense_volume`, the default (`LiquidDensityMethod::Costald`): a phase denser than the EOS critical volume of its composition,
+whatever its label. Up to Tr_m 0.95 H; above, the EOS volume stretched linearly along the isobar from H's at 0.95 to the EOS critical volume, unchanged there. No
+constant is fitted. No bubble point is solved for it any more. `liquidDensity: "costaldHysys"` is H at every temperature; its message states the rise.
+The method before is dropped: it matched neither.
+- Eq. 6 of Chueh and Prausnitz is held below Tr_m 0.34. HYSYS's rule is confirmed down to 0.346; further down the polynomial turns away from
+  measured compressibilities (propane at Tr 0.25, 500 bar: effect of pressure 5.4 % too strong, held 1.7 %). Accepted by the coordinator.
+- Water's vapour pressure takes its real acentric factor: its omega_SRK (-0.654) is fitted to volumes and gives about 2000 times its vapour pressure at 300 K. What HYSYS does
+  with water in a hydrocarbon phase is not known. Accepted by the coordinator.
+- Phases of more than half water keep the bubble pressure (D70); a phase with a component without COSTALD constants keeps the EOS volume (D169 part 2);
+  phases with pseudo-components keep D164.
+
+**Distance from HYSYS above Tr_m 0.95** (R18, PR): RMS 3.3 % at 0.95 to 1.0, 5.4 % at 1.0 to 1.05, 4.1 % at 1.05 to 1.2, 2.2 % above; largest 8.4 %, methane at 300 bar.
+
+**Limits.**
+- Methane + n-decane: above Tr_m 0.95 HYSYS is closer to the measured densities, RMS 1.7 % against 2.4 %, and at the bubble point 3.05 % against 3.43 % (HYSYS's constants;
+  with the engine's 3.07 and 3.36 %). Compressed, the method before was a little better over all points (2.05 against 2.41 %, PR).
+- CO2: + n-decane 3.6 % too dense at 0.24, 6.3 % at 0.45 CO2; + n-dodecane 9 % at 0.6 to 0.7; + n-hexadecane 6 to 7 %, at most 12 %: COSTALD's mixing rule.
+  Close to the critical point of CO2 + n-pentane or methane up to 13 % too light. A stream with 30 to 97 % CO2 gets a warning.
+- Methane + n-hexadecane 4.2 % (before 4.9), too light.
+
+**D164's method beside it** (reported, not changed). The step in density at a trace of a pseudo-component, 1e-6 of a kerosene cut in four mixtures to 1000 bar, was up
+to 8.5 % (PR) and 20 % (SRK), and is now up to 4.3 and 3.9 %. Its stretch starts at Tr_m 0.90; from 0.95 the hot naphtha (2 points) improves from
+1.6 to 0.8 %, the gas condensate (13 points) worsens from 3.1 to 3.4 % (PR) and 0.8 to 1.0 % (SRK), and the step grows to 5.6 %; the other evidence does not
+move. Kept at 0.90 (coordinator's ruling).
+
+**Moved outputs.** 1149 of 28590, none blocking; V024 does not move. V039 984 values, by at most 0.00006 %. The others follow from the density, against measured or reference values, on
+the points that move:
+
+| Mean error | points | before | after |
+|---|---|---|---|
+| LBC viscosity to 500 bar, V057: n-hexane, n-heptane, n-decane, toluene | 55 | 15 to 29 % | 5 to 12 % |
+| Surface tension of 11 pure fluids, V060 b, every one better | 45 | 10 to 16 % | 1 to 11 % |
+| Surface tension of methane + n-decane (Stegemeier), V060 c | 52 | 53 % | 46 % |
+| Conductivity, V059, n-hexane, n-heptane | | 10.0, 7.2 % | 4.7, 4.2 % |
+| Conductivity, V059, n-decane, toluene | | 7.6, 7.2 % | 14.0, 12.1 % |
+
+- Stegemeier: 0.77, 0.79, 0.87, 0.13 to 0.60, 0.61, 0.69, 0.13 on its four isotherms. Surface tension goes with the fourth power of the density difference, and
+  HYSYS's rule leaves the liquid at its bubble point 2 to 3 % too light. G95 gave 0.30, 0.25, 0.29, 0.02: the price of matching HYSYS there.
+- Conductivity: with the reference density the method is itself 10.9 to 14.8 % off for n-decane and 10.8 to 11.0 % for toluene; the smaller errors before were two
+  errors cancelling.
+
+**Tests.** `crates/flash/tests/dense_density.rs`: falls with T, rises with P, no jump at Tr_m 0.34 and 0.95, one volume at critical points, `costaldHysys` equal to the
+default up to 0.95, warnings. Outside the suite, 32 fluids with PR and SRK: joins below 1.2e-8; at every critical point found (12 or so compositions of each of 7 binaries)
+the liquid and vapour volumes are the same bits. V075: 573 HYSYS points (blocking, 0.05 %), 69 cited measured points in 12 systems and 17 saturated liquids (regression locks).

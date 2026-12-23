@@ -64,16 +64,15 @@ fn v021_propane_saturated_liquid_density() {
         100.0 * dev
     );
     assert!(dev.abs() < 0.005, "COSTALD {:+.3} %", 100.0 * dev);
-    // Table 6 constants: nothing estimated, nothing polar. The only COSTALD note is D65's: a single-phase
-    // liquid's bubble pressure is not known yet, so the saturated density is reported.
+    // Table 6 constants: nothing estimated, nothing polar. The only COSTALD note names the method (D167).
     assert!(
         !pp.notes
             .iter()
-            .any(|n| n.contains("COSTALD") && n != fs_thermo::density::NOTE_CP69_NO_BUBBLE),
+            .any(|n| n.contains("COSTALD") && n != fs_thermo::density::NOTE_DENSE),
         "{:?}",
         pp.notes
     );
-    assert!(pp.notes.iter().any(|n| n == fs_thermo::density::NOTE_CP69_NO_BUBBLE));
+    assert!(pp.notes.iter().any(|n| n == fs_thermo::density::NOTE_DENSE));
 
     let c = CubicConstants {
         tc: 369.89,
@@ -377,14 +376,14 @@ fn mixing_rules_have_the_pure_limit() {
     assert!((near / vm - 1.0).abs() < 1e-9);
 }
 
-/// D9: the reported liquid density is continuous in T across Tr_m = 0.90 and 0.95 for both correlations, and
-/// the notes say which method was used.
+/// D9: the reported liquid density is continuous in T across Tr_m = 0.90 and 0.95 for Rackett and for COSTALD with
+/// Thomson's pressure effect, and the notes say which method was used.
 #[test]
 fn blend_is_continuous_and_noted() {
     let mut pkg = package(&["Propane"], EosFamily::PengRobinson);
     let tc = pkg.set.get(0).expect("propane").tc.value;
     let rackett = LiquidDensityMethod::Rackett(pkg.set.iter().map(rackett_constants).collect());
-    let costald = pkg.liquid_density.clone();
+    let costald = LiquidDensityMethod::CostaldThomson1982(pkg.set.iter().map(costald_constants).collect());
     for (method, name) in [(costald, "COSTALD"), (rackett, "Rackett")] {
         pkg.liquid_density = method;
         let rho = |tr: f64| {
