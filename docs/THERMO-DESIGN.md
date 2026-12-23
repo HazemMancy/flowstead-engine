@@ -933,6 +933,13 @@ Every converged saturation point is verified with a stability test of the bulk p
 `|tm| < 1e-7`: on the boundary); otherwise the point is a false saturation point inside a three-phase region and
 the result says so.
 
+A solution counts only if its two phases can be told apart (D168). Beside a critical point `F` falls as the cube of
+`ln K` and is within its tolerance with or without a second phase. The Newton step there, `J^-1 F`, is the error left in
+`ln K`: it must be at most 1 % of the largest `|ln K|` (`SaturationOptions::resolved`), and so must the step after it.
+Otherwise the iteration goes on, and a collapsed solution shrinks to the trivial one. If nothing is found and the traced
+line says that the phases at the given `P` or `T` must be too alike to resolve, the error is `FlashError::NearCritical`,
+with the critical point.
+
 A solution above the temperature where the alpha function of the present component with the highest Tc reaches zero,
 `Tc (1 + 1/m)^2`, is not reported (D160): past it alpha rises again and the EOS can split any fluid, with distinct
 phases that pass the stability test. If no other solution exists, `FlashError::NoPhysicalSaturation`.
@@ -1468,7 +1475,7 @@ and this one must agree within 0.05 K and 0.5 kPa in the tests.
 | Instability verdict | `tm < -1e-9` | | |
 | PT flash | `max abs(ln f_i^V - ln f_i^L) < 1e-10` | 15 SS-type + 50 Newton | `NotConverged` |
 | Trivial solution | `sum (ln K_i)^2 < 1e-8` | | back to stability |
-| Fixed-beta flash, envelope point | `max abs(F) < 1e-10` | 30 (flash), 10 (envelope) | tracer fallback / step halving |
+| Fixed-beta flash, envelope point | `max abs(F) < 1e-10`; the flash also `max abs(d ln K) <= 0.01 max abs(ln K)`, twice (D168) | 30 (flash), 10 (envelope) | tracer fallback / step halving |
 | PH, PS | `abs(r) < 1e-9 max(1, abs(spec))`, or `1e-7` with bracket `< 1e-7 K` | 100 outer | `NotConverged` |
 | Pure saturation | `abs(ln phi^L - ln phi^V) < 1e-12` | 50 | `NotConverged` |
 | TV | `abs(v - V_spec) < 1e-10 V_spec` | 100 | `NotConverged` |

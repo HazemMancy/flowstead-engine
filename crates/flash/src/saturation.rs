@@ -108,6 +108,9 @@ pub struct SaturationOptions {
     /// Warm start (route 1 of THERMO-DESIGN 8.4): ln K and the temperature and pressure of a previous solution;
     /// tried first.
     pub warm: Option<(Vec<f64>, f64, f64)>,
+    /// Newton's estimate of its own error in ln K must also be at most this part of the largest |ln K| (D168): a control
+    /// parameter, not from a source. At a solution whose phases have collapsed into one the estimate is about a third.
+    pub resolved: f64,
     /// Use the scan of D68 instead of the traced line (route 3): for tests that compare the two routes.
     pub force_scan: bool,
 }
@@ -121,6 +124,7 @@ impl Default for SaturationOptions {
             range: None,
             flash: FlashOptions::default(),
             warm: None,
+            resolved: 0.01,
             force_scan: false,
         }
     }
@@ -130,6 +134,8 @@ impl Default for SaturationOptions {
 /// false saturation point (THERMO-DESIGN 8.4: inside a three-phase region).
 const TM_BOUNDARY: f64 = -1e-7;
 const TRIVIAL: f64 = 1e-8;
+/// Traced points of a smaller |ln K| than this scatter (D159); used only to say how close a critical point is.
+const CLEAR_OF_CRITICAL: f64 = 0.05;
 
 fn check_feed(model: &dyn ThermoModel, vf: f64, z: &[f64]) -> Result<Vec<f64>, FlashError> {
     if !(0.0..=1.0).contains(&vf) {
@@ -174,6 +180,17 @@ struct Newton<'a> {
     z: &'a [f64],
     vf: f64,
     fixed: Fixed,
+    /// The largest |ln K| at which the residual was below its tolerance and the two phases could not be told apart.
+    unresolved: std::cell::Cell<Option<f64>>,
+}
+
+/// The critical point a traced line crosses, and how fast the phases become alike towards it: the largest |ln K| over
+/// |ln (P / Pc)| (or T) at the traced point nearest the crossing.
+#[derive(Clone, Copy)]
+struct Crossing {
+    t: f64,
+    p: f64,
+    slope: f64,
 }
 
 /// Residuals, Jacobian, normalised liquid and vapour compositions.
@@ -239,6 +256,35 @@ impl Newton<'_> {
         Ok((f, jac, xn, yn))
     }
 
+    /// Largest magnitude over the components present.
+    fn largest(&self, v: &[f64]) -> f64 {
+        v.iter()
+            .zip(self.z)
+            .filter(|(_, z)| **z > 0.0)
+            .fold(0.0_f64, |m, (v, _)| m.max(v.abs()))
+    }
+
+    /// Whether the phases of a state within the residual tolerance can be told apart (D168). Beside a critical point the
+    /// residual falls as the cube of ln K, so it is small there with or without a second phase. The Newton step `d`, the
+    /// inverse Jacobian on the residual, is the error left in ln K: it must be small against ln K itself, and so must
+    /// the step after it, as one step can be small by accident.
+    fn resolved(&self, ln_k: &[f64], free: f64, d: &[f64], o: &SaturationOptions) -> bool {
+        let n = self.z.len();
+        let (size, step) = (self.largest(ln_k), self.largest(&d[..n]));
+        if step > o.resolved * size {
+            return false;
+        }
+        if step <= o.tol {
+            return true;
+        }
+        let next: Vec<f64> = ln_k.iter().zip(d).map(|(l, d)| l + d).collect();
+        let Ok((f, mut jac, _, _)) = self.system(&next, free + d[n]) else {
+            return false;
+        };
+        let mut d: Vec<f64> = f.iter().map(|v| -v).collect();
+        lu_solve(&mut jac, &mut d).is_ok() && self.largest(&d[..n]) <= o.resolved * self.largest(&next)
+    }
+
     fn solve(&self, mut ln_k: Vec<f64>, mut free: f64, o: &SaturationOptions) -> Option<Converged> {
         let n = self.z.len();
         for it in 1..=o.max_newton {
@@ -259,18 +305,24 @@ impl Newton<'_> {
             if trivial {
                 return None;
             }
-            if fmax < o.tol {
-                let (t, p) = self.tp(free);
-                return Some(Converged {
-                    t,
-                    p,
-                    x: xn,
-                    y: yn,
-                    iterations: it - 1,
-                });
-            }
             let mut d: Vec<f64> = f.iter().map(|v| -v).collect();
-            if lu_solve(&mut jac, &mut d).is_err() {
+            let solved = lu_solve(&mut jac, &mut d).is_ok();
+            if fmax < o.tol {
+                if solved && self.resolved(&ln_k, free, &d, o) {
+                    let (t, p) = self.tp(free);
+                    return Some(Converged {
+                        t,
+                        p,
+                        x: xn,
+                        y: yn,
+                        iterations: it - 1,
+                    });
+                }
+                let size = self.largest(&ln_k);
+                self.unresolved
+                    .set(Some(self.unresolved.get().map_or(size, |s| s.max(size))));
+            }
+            if !solved {
                 return None;
             }
             // Step limits of THERMO-DESIGN 8.4.
@@ -489,7 +541,9 @@ fn solve(
         z: &z,
         vf,
         fixed,
+        unresolved: std::cell::Cell::new(None),
     };
+    let mut crossing = None;
     let limit = alpha_limit(model, &z);
     // Solutions past the limit are of the model's rising alpha, not of the fluid: never reported (D160).
     let mut unphysical: Vec<f64> = Vec::new();
@@ -534,7 +588,8 @@ fn solve(
     let mut route_notes = Vec::new();
     let need_scan = o.force_scan
         || match envelope_crossings(model, &z, vf, fixed, &nw, o) {
-            Ok((pts, all)) => {
+            Ok((pts, all, near)) => {
+                crossing = near;
                 for q in pts {
                     if !found
                         .iter()
@@ -652,6 +707,17 @@ fn solve(
         }
     }
     drop_unphysical(&mut found);
+    // D168: the traced critical point, where the phases at the given P or T must be so alike that a state may exist but not be
+    // found. The residual falls as the cube of ln K, so its tolerance leaves about tol^(1/3) unresolved, or what the
+    // solver met; a factor of 2 because the traced line only estimates |ln K|.
+    let near = crossing.filter(|c| {
+        let ratio = match fixed {
+            Fixed::Pressure(p) => p / c.p,
+            Fixed::Temperature(t) => t / c.t,
+        };
+        let size = nw.unresolved.get().unwrap_or(0.0).max(math::cbrt(o.tol));
+        c.slope * math::ln(ratio).abs() <= 2.0 * size
+    });
     let no_physical = |spec: &'static str, value: f64| {
         let t = unphysical.iter().copied().reduce(f64::min)?;
         limit.map(|limit| FlashError::NoPhysicalSaturation {
@@ -670,6 +736,15 @@ fn solve(
         if let Some(e) = no_physical(what, value) {
             return Err(e);
         }
+        if let Some(c) = near {
+            return Err(FlashError::NearCritical {
+                spec: what,
+                value,
+                vf,
+                t: c.t,
+                p: c.p,
+            });
+        }
         let edge = match fixed {
             Fixed::Pressure(_) => "above the cricondenbar of this fluid (or outside the scanned temperatures)",
             Fixed::Temperature(_) => "above the cricondentherm of this fluid (or outside the scanned pressures)",
@@ -679,13 +754,24 @@ fn solve(
             value,
             reason: format!(
                 "no state with vapour fraction {vf} at this {what}: none found by Newton, on the traced line or \
-                 on a scan of the {axis} from {lo:.6e} to {hi:.6e} {unit}; the {what} is {edge}"
+                 on a scan of the {axis} from {lo:.6e} to {hi:.6e} {unit}; the {what} is {edge}{}",
+                if nw.unresolved.get().is_some() {
+                    "; a solution whose two phases could not be told apart was reached and not accepted (D168)"
+                } else {
+                    ""
+                }
             ),
         });
     }
     // Same solution found twice (Newton and a bracket): keep one.
     found.sort_by(|a, b| a.t.total_cmp(&b.t).then(a.p.total_cmp(&b.p)));
     found.dedup_by(|a, b| (a.t / b.t - 1.0).abs() < 1e-7 && (a.p / b.p - 1.0).abs() < 1e-7);
+    if let Some(c) = near {
+        route_notes.push(format!(
+            "the critical point ({:.4} K, {:.6e} Pa) is too close to resolve: a state beside it may be missing here (D168)",
+            c.t, c.p
+        ));
+    }
     if let Some(l) = limit {
         for t in &unphysical {
             route_notes.push(format!(
@@ -875,7 +961,7 @@ fn envelope_crossings(
     fixed: Fixed,
     nw: &Newton<'_>,
     o: &SaturationOptions,
-) -> Result<(Vec<SaturationPoint>, bool), FlashError> {
+) -> Result<(Vec<SaturationPoint>, bool, Option<Crossing>), FlashError> {
     let mut eo = crate::EnvelopeOptions::default();
     if let Fixed::Pressure(p) = fixed {
         eo.p_min = eo.p_min.min(0.5 * p);
@@ -936,5 +1022,22 @@ fn envelope_crossings(
     if !env.complete && env.critical.is_empty() {
         all = false;
     }
-    Ok((out, all))
+    // The traced point of least |ln K| that is still clear of the crossing, where the corrector is well conditioned (D159).
+    let crossing = env.critical.first().and_then(|c| {
+        let cv = match fixed {
+            Fixed::Pressure(_) => c.p,
+            Fixed::Temperature(_) => c.t,
+        };
+        env.points
+            .iter()
+            .map(|e| (nw.largest(&e.ln_k), math::ln(val(e) / cv).abs()))
+            .filter(|&(size, distance)| size >= CLEAR_OF_CRITICAL && distance > 0.0)
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(size, distance)| Crossing {
+                t: c.t,
+                p: c.p,
+                slope: size / distance,
+            })
+    });
+    Ok((out, all, crossing))
 }
