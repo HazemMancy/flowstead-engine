@@ -273,6 +273,7 @@ fn result<'a>(
             carbon_number: c.compound.carbon_number.as_ref().map(|v| v.value),
             density_15c: None,
             eos_set: None,
+            viscosity_correction: Vec::new(),
         });
         let fraction = match fraction_basis {
             Basis::Volume => c.volume_fraction,
@@ -403,12 +404,6 @@ mod blend {
                 "assay: '{name}': a blend inside a blend is refused (D156 Q-G8)"
             ));
         }
-        if !a.kinematic_viscosities.is_empty() {
-            return Err(format!(
-                "assay: '{name}': kinematic viscosities do not blend linearly: give the blend's measured viscosity on \
-                 the blend's own request (D156 Q-G9)"
-            ));
-        }
         // Flowstead always sends cuts: 10 (D155 Q-F1); the blend's cuts are used.
         if !a.cut_temperatures.is_empty() || a.cuts.is_some_and(|c| c != CUT_COUNT_DEFAULT) {
             return Err(format!(
@@ -516,17 +511,16 @@ mod blend {
             out.methods
                 .push("sulfur: mass-weighted from the assays' bulk sulfur of their whole samples (D156 Q-G9)".into());
         }
+        super::measured::blended(req, &b, &mut out)?;
         bulk_inputs(req, &mut out)?;
         let compounds = b.result.cuts.iter().map(|c| c.compound.clone()).collect();
         Ok((out, compounds))
     }
 }
 
-// ---- Bulk sulfur and viscosity (D150 Q-A21, D156 Q-G9) -------------------------------------------------------------
+mod measured;
 
-/// Relative difference above which a measured kinematic viscosity is warned as a mismatch (D156 Q-G9; Pedersen CS
-/// on dead oils, Pedersen et al. 2024 ch. 10).
-pub const VISCOSITY_MISMATCH: f64 = 0.30;
+// ---- Bulk sulfur and viscosity (D150 Q-A21, D156 Q-G9, D176) -------------------------------------------------------
 
 fn bulk_inputs(req: &AssayRequest, out: &mut AssayResult) -> Result<(), String> {
     if let Some(s) = req.bulk_sulfur_weight_percent {
@@ -536,130 +530,14 @@ fn bulk_inputs(req: &AssayRequest, out: &mut AssayResult) -> Result<(), String> 
         out.properties.insert("sulfurWeightPercent".into(), s);
         out.methods.push("sulfur: echoed, not used (D150 Q-A21)".into());
     }
-    if req.kinematic_viscosities.len() > 2 {
-        return Err("assay: give one or two kinematic viscosities (D150 Q-A21)".into());
-    }
-    for (k, v) in req.kinematic_viscosities.iter().enumerate() {
-        if !(v.temperature.is_finite() && v.temperature > 0.0 && v.value.is_finite() && v.value > 0.0) {
-            return Err(format!(
-                "assay: kinematic viscosity {} m2/s at {} K is not valid",
-                v.value, v.temperature
-            ));
-        }
-        if req.kinematic_viscosities[..k]
-            .iter()
-            .any(|o| o.temperature.to_bits() == v.temperature.to_bits())
-        {
-            return Err(format!("assay: two kinematic viscosities at {} K", v.temperature));
-        }
-    }
+    measured::check(&req.kinematic_viscosities)?;
     for v in &req.kinematic_viscosities {
         for (t, key) in [(313.15, "kinematicViscosity40C"), (373.15, "kinematicViscosity100C")] {
             if (v.temperature - t).abs() < 1e-9 {
                 out.properties.insert(key.into(), v.value);
             }
         }
-        let check = viscosity_check(out, v.temperature, v.value);
-        match (check.engine, check.relative_difference) {
-            (Some(e), Some(d)) => {
-                out.warnings.push(format!(
-                    "bulk-viscosity-compared: measured {:.4e} m2/s at {:.2} K, engine {e:.4e} ({:+.1} %; Pedersen CS \
-                     over COSTALD, the liquid of the whole sample at 101.325 kPa{}); compared only, never tuned (D150 \
-                     Q-A21)",
-                    v.value,
-                    v.temperature,
-                    100.0 * d,
-                    if check.liquid_fraction.is_some_and(|l| l < 1.0) {
-                        ", which is not all liquid there: the liquid phase"
-                    } else {
-                        ""
-                    }
-                ));
-                if d.abs() > VISCOSITY_MISMATCH {
-                    out.warnings.push(format!(
-                        "bulk-viscosity-mismatch: the engine's viscosity differs from the measured by {:+.1} % at \
-                         {:.2} K, above {:.0} % (D156 Q-G9)",
-                        100.0 * d,
-                        v.temperature,
-                        100.0 * VISCOSITY_MISMATCH
-                    ));
-                }
-            }
-            _ => out.warnings.push(format!(
-                "bulk-viscosity-compared: measured {:.4e} m2/s at {:.2} K not compared: {}",
-                v.value,
-                v.temperature,
-                check.reason.as_deref().unwrap_or("no engine value")
-            )),
-        }
-        out.viscosity_checks.push(check);
     }
-    if !req.kinematic_viscosities.is_empty() {
-        out.methods.push(
-            "kinematic viscosity check: PT flash of the whole sample at 101.325 kPa (Peng-Robinson, no shift), \
-             Pedersen corresponding-states viscosity of the liquid over its COSTALD density; report only (D156 Q-G9)"
-                .into(),
-        );
-    }
+    measured::use_points(&req.kinematic_viscosities, None, out);
     Ok(())
-}
-
-/// The engine's kinematic viscosity of the sample's liquid at `t` and 101.325 kPa, through `solve` with the result's
-/// own hypotheticals (D156 Q-G1).
-fn viscosity_check(out: &AssayResult, t: f64, measured: f64) -> crate::contract::ViscosityCheck {
-    let mut check = crate::contract::ViscosityCheck {
-        temperature: t,
-        measured,
-        engine: None,
-        relative_difference: None,
-        liquid_fraction: None,
-        reason: None,
-    };
-    let fs = serde_json::json!({
-        "propertyPackage": "pr",
-        "compounds": out.composition.keys().collect::<Vec<_>>(),
-        "hypotheticals": out.hypotheticals,
-        "objects": [{
-            "id": "sample", "type": "material_stream",
-            "specs": { "temperature": { "si": t }, "pressure": { "si": 101_325.0 }, "molarFlow": { "si": 1.0 } },
-            "composition": out.composition
-        }],
-        "connections": []
-    });
-    let fs: crate::contract::Flowsheet = match serde_json::from_value(fs) {
-        Ok(f) => f,
-        Err(e) => {
-            check.reason = Some(format!("flowsheet: {e}"));
-            return check;
-        }
-    };
-    let r = crate::solve(&fs);
-    let Some(o) = r.objects.get("sample") else {
-        check.reason = Some("the sample was not solved".into());
-        return check;
-    };
-    if let Some(e) = &o.error {
-        check.reason = Some(e.clone());
-        return check;
-    }
-    let Some(liq) = o.phases.as_ref().and_then(|p| p.get("liquid1")) else {
-        check.reason = Some("no liquid at this temperature and 101.325 kPa".into());
-        return check;
-    };
-    check.liquid_fraction = liq.properties.get("phaseMoleFraction").copied();
-    match (liq.properties.get("viscosity"), liq.properties.get("density")) {
-        (Some(mu), Some(rho)) if *rho > 0.0 => {
-            let nu = mu / rho;
-            check.engine = Some(nu);
-            check.relative_difference = Some((nu - measured) / measured);
-        }
-        _ => {
-            check.reason = Some(
-                liq.reasons
-                    .get("viscosity")
-                    .map_or_else(|| "no liquid viscosity".to_string(), |r| r.text.clone()),
-            );
-        }
-    }
-    check
 }

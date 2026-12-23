@@ -1,0 +1,196 @@
+{
+  "id": "V078",
+  "part": "eccc-ec00647",
+  "title": "Measured viscosities correct the pseudo-components (D176): the one ECCC crude below API 20 that fails: 5 mPa s at 15 C and 90 at 0 C for an oil of API 16",
+  "milestone": 5,
+  "target": "assay.measured_viscosity",
+  "input": {
+    "oils": [
+      {
+        "assay": {
+          "name": "EC00647",
+          "curveType": "tbp",
+          "basis": "mass",
+          "points": [
+            {
+              "percent": 0.0,
+              "value": 293.15
+            },
+            {
+              "percent": 1.9,
+              "value": 313.15
+            },
+            {
+              "percent": 3.2,
+              "value": 333.15
+            },
+            {
+              "percent": 6.3,
+              "value": 353.15
+            },
+            {
+              "percent": 8.5,
+              "value": 373.15
+            },
+            {
+              "percent": 10.5,
+              "value": 393.15
+            },
+            {
+              "percent": 12.8,
+              "value": 413.15
+            },
+            {
+              "percent": 15.6,
+              "value": 433.15
+            },
+            {
+              "percent": 18.3,
+              "value": 453.15
+            },
+            {
+              "percent": 20.7,
+              "value": 473.15
+            },
+            {
+              "percent": 26.9,
+              "value": 523.15
+            },
+            {
+              "percent": 33.2,
+              "value": 573.15
+            },
+            {
+              "percent": 39.8,
+              "value": 623.15
+            },
+            {
+              "percent": 46.1,
+              "value": 673.15
+            },
+            {
+              "percent": 52.9,
+              "value": 723.15
+            },
+            {
+              "percent": 59.2,
+              "value": 773.15
+            },
+            {
+              "percent": 65.2,
+              "value": 823.15
+            },
+            {
+              "percent": 70.5,
+              "value": 873.15
+            },
+            {
+              "percent": 75.4,
+              "value": 923.15
+            },
+            {
+              "percent": 100.0,
+              "value": 1088.7056
+            }
+          ],
+          "bulkSpecificGravity": 0.9562,
+          "cuts": 10
+        },
+        "measured": [
+          [
+            273.1,
+            9.41226e-05
+          ],
+          [
+            288.1,
+            5.22903e-06
+          ]
+        ]
+      }
+    ],
+    "sweep": [
+      250.0,
+      260.0,
+      270.0,
+      280.0,
+      290.0,
+      300.0,
+      310.0,
+      320.0,
+      330.0,
+      340.0,
+      350.0,
+      360.0,
+      370.0,
+      380.0,
+      390.0,
+      400.0,
+      410.0,
+      420.0,
+      430.0,
+      440.0,
+      450.0,
+      460.0,
+      470.0,
+      480.0,
+      490.0,
+      500.0,
+      510.0,
+      520.0,
+      530.0,
+      540.0,
+      550.0,
+      560.0,
+      570.0,
+      580.0,
+      590.0,
+      600.0,
+      610.0,
+      620.0,
+      630.0,
+      640.0,
+      650.0,
+      660.0,
+      670.0,
+      680.0,
+      690.0,
+      700.0
+    ],
+    "sweep_pressure": 20000000.0
+  },
+  "checks": [
+    {
+      "path": "returned",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the measured values",
+      "tolReason": "every used point is returned"
+    },
+    {
+      "path": "rises",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "physics",
+      "tolReason": "the viscosity falls with temperature, 250 to 700 K, 200 bar"
+    },
+    {
+      "path": "worst_one_point_factor",
+      "expected": 1.5,
+      "tol": {
+        "abs": 0.5
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "ECCC 2021; the database of Environment and Climate Change Canada, 0 and 15 C",
+      "tolReason": "report-only: known since the scores of D176, kept in sight"
+    }
+  ]
+}

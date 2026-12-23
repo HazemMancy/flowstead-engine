@@ -10,6 +10,8 @@
 //!   gas, Eqs. 8.23, 8.24 (p. 337-338); pure liquids, Eq. 8.17 with Table 8.2 (pp. 335-337).
 //! - Density: SG by ideal volume, to temperature by [PCS24] Eq. 5.7.
 
+pub mod tuning;
+
 use crate::PhaseState;
 use crate::liquid_viscosity::{
     FluidClass, HEAVY_OIL_LOW_WATSON_K, HEAVY_OIL_T_WAX, LiquidComponent, LiquidViscosityError, average_molar_masses,
@@ -93,10 +95,27 @@ pub fn twu_at(tb: f64, sg: f64, t: f64, pure: bool) -> f64 {
 }
 
 fn twu_ln_at(tb: f64, sg: f64, t: f64, pure: bool) -> f64 {
+    ln_v_of(math::exp(twu_line(tb, sg, pure).at(t)))
+}
+
+/// The straight line of Eqs. 17 to 22: W = ln ln Z against ln T; `w1` at 100 F, `slope` below 0.
+#[derive(Debug, Clone, Copy)]
+struct Line {
+    w1: f64,
+    slope: f64,
+}
+
+impl Line {
+    fn at(self, t: f64) -> f64 {
+        self.w1 + self.slope * (math::ln(t * 1.8) - math::ln(T100))
+    }
+}
+
+fn twu_line(tb: f64, sg: f64, pure: bool) -> Line {
     let (v2, v1) = twu_ln(tb * 1.8, sg, pure);
     let (w1, w2) = (math::ln(ln_z(v1)), math::ln(ln_z(v2)));
-    let b = (w1 - w2) / (math::ln(T100) - math::ln(T210));
-    ln_v_of(math::exp(w1 + b * (math::ln(t * 1.8) - math::ln(T100))))
+    let slope = (w1 - w2) / (math::ln(T100) - math::ln(T210));
+    Line { w1, slope }
 }
 
 /// A row of [R05] Table 8.2: CAS, A to E, T min and max, K.
@@ -260,6 +279,9 @@ pub fn cut_by_cut(state: &PhaseState, rule: Blend, light: Gas) -> Result<CutVisc
         let table_t = if c3_c4 { state.t.min(table_end(&c.cas)) } else { state.t };
         let v = match pure_liquid(&c.cas, table_t) {
             Some(mu) if !c.hypothetical => math::ln(mu / density(sg, state.t) * 1e3),
+            _ if c.hypothetical && !c.viscosity_correction.is_empty() => {
+                tuning::corrected_ln_v(tb, sg, state.t, &c.viscosity_correction)
+            }
             _ => twu_ln_at(tb, sg, state.t, !c.hypothetical),
         };
         let mass = x * c.molar_mass;
@@ -384,6 +406,7 @@ pub fn petroleum(state: &PhaseState, comps: &[LiquidComponent]) -> Result<Petrol
     let dead: Vec<f64> = dead.iter().map(|x| x / total).collect();
     let (mn, mw) = average_molar_masses(&dead, comps);
     let gravity = state.pseudo_gravity_and_watson_k();
+    let measured = tuning::Measured::of(state);
     let (mut warnings, mut info) = (Vec::new(), Vec::new());
     let mut value = new;
     let mut with_cs = String::new();
@@ -402,11 +425,20 @@ pub fn petroleum(state: &PhaseState, comps: &[LiquidComponent]) -> Result<Petrol
     // Inside its class the accuracy is information; outside it, a warning (the coordinator's ruling, 2026-12-23).
     let class = FluidClass::of(mn, mw, gravity.map(|g| g.0));
     let known = matches!(class, FluidClass::Ordinary | FluidClass::Broad);
-    if known { &mut info } else { &mut warnings }.push(format!(
+    if let Some(m) = &measured {
+        m.messages(NAME, class == FluidClass::Heavy, &mut warnings, &mut info);
+    }
+    // With measured viscosities behind (nearly) all of the petroleum, the accuracy of the uncorrected method says nothing.
+    let corrected = measured.as_ref().is_some_and(tuning::Measured::covers);
+    if corrected && w > 0.0 {
+        info.push(format!("{NAME}: the corrected value{with_cs}"));
+    }
+    if !corrected {
+        if known { &mut info } else { &mut warnings }.push(format!(
         "{NAME}: each cut from its boiling point and specific gravity (Twu 1985), blended by the Chevron index{with_cs}; an estimate: {}",
         accuracy(class)
     ));
-    match gravity.map(|g| g.1) {
+        match gravity.map(|g| g.1) {
         Some(k) if k < HEAVY_OIL_LOW_WATSON_K => warnings.push(format!(
             "{NAME}: it can also be too low, the unsafe side for pumps and lines. Take that as likely here: the Watson K of the petroleum part is \
              {k:.2}, and of the measured crudes below {HEAVY_OIL_LOW_WATSON_K} it was low by more than a factor of 2 on 15 of 30, against 9 of \
@@ -416,12 +448,19 @@ pub fn petroleum(state: &PhaseState, comps: &[LiquidComponent]) -> Result<Petrol
             "{NAME}: it can also be too low, the unsafe side for pumps and lines: by more than a factor of 2 on 24 of 154 measured crudes"
         )),
     }
+    }
     if cuts.gas_fraction > 0.0 {
         info.push(format!(
             "{NAME}: {:.1} mol % dissolved gas: its effect from Riazi 2005 Eq. 8.23; on 6 measured live oils of API 24 to 35 the value was within \
              a factor of 1.4",
             cuts.gas_fraction * 100.0
         ));
+        if corrected {
+            info.push(format!(
+                "{NAME}: with the gas-free viscosity measured, the gas relation is what is left: on three measured live oils of API 24 to 35 \
+                 the value was 0.5 to 0.85 of the measured one, lower the more gas, and on seven below API 20 within a factor of 1.4 (RMS)"
+            ));
+        }
     }
     if cuts.gas_fraction > DISSOLVED_MIN {
         warnings.push(format!(

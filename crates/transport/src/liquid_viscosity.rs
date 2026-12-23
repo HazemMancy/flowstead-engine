@@ -21,6 +21,7 @@
 //! molar density in mol/m3. Results are in Pa s. The sources' own units (K, atm, g/mol, cP, g/cm3, mol/L) are used
 //! inside, at the equations that need them.
 
+use crate::cut_viscosity::tuning::Measured;
 use fs_numerics::math;
 
 /// 1 atm in Pa.
@@ -46,6 +47,8 @@ pub struct ViscosityValue {
     pub warnings: Vec<String>,
     /// As [`crate::Transported::info`].
     pub info: Vec<String>,
+    /// The measured viscosities of the phase's pseudo-components, if it has any, are in the value (D176).
+    pub measured: bool,
 }
 
 /// Why a liquid viscosity could not be computed.
@@ -66,6 +69,8 @@ pub enum LiquidViscosityError {
     TooHeavyForDefault { t0: f64, api: f64 },
     /// The cut-by-cut method cannot take the phase (D166).
     CutsNotPossible { why: String },
+    /// Below [`HEAVY_OIL_DEFAULT_API_MIN`] with measured viscosities that do not reach this state (D176).
+    MeasuredNotEnough { why: String },
 }
 
 impl LiquidViscosityError {
@@ -97,6 +102,10 @@ impl LiquidViscosityError {
                  off by a factor of 8 and too low, the 2024 one by a factor of 6 and mostly too low, and the cut-by-cut method was within a factor \
                  of 2 on a quarter of them and 4 times too low on average. To get a value anyway, choose one by name: pedersenCsTwu1985, \
                  pedersenCsLindeloff2004 or pedersenCsPedersen2024 (D162, D166)"
+            ),
+            Self::MeasuredNotEnough { why } => format!(
+                "liquid viscosity (petroleum cuts): the petroleum part is below API {HEAVY_OIL_DEFAULT_API_MIN}, where the default needs \
+                 measured viscosities, and those given do not reach this state: {why}. pedersenCsTwu1985, by name, gives a value anyway (D176)"
             ),
             Self::CutsNotPossible { why } => {
                 format!("liquid viscosity (petroleum cuts): not possible for this phase: {why} (D166)")
@@ -237,6 +246,7 @@ pub fn lbc(
     }
     let mu_cp = mu_star + jst_residual(rho_r) / xi_mix;
     Ok(ViscosityValue {
+        measured: false,
         info: Vec::new(),
         value: mu_cp * 1e-3,
         warnings,
@@ -562,6 +572,7 @@ pub fn pedersen_cs(
         value,
         warnings,
         info: Vec::new(),
+        measured: false,
     })
 }
 
@@ -1075,7 +1086,11 @@ pub(crate) fn dispatch(
         }
         let gravity = state.pseudo_gravity_and_watson_k();
         let api = gravity.map(|g| api_gravity(g.0));
-        if choice == Petroleum::Default && api.is_none_or(|a| a < HEAVY_OIL_DEFAULT_API_MIN) {
+        let below = choice == Petroleum::Default && api.is_none_or(|a| a < HEAVY_OIL_DEFAULT_API_MIN);
+        // Measured viscosities make an answer possible below it (D176).
+        let measured = if below { Measured::of(state) } else { None };
+        let answer = measured.map_or(Ok(false), |m| m.answers_heavy_oil(state.t));
+        if below && !answer.map_err(|why| LiquidViscosityError::MeasuredNotEnough { why })? {
             return pedersen_cs(t, p, x, comps).map_err(|e| match (e, api) {
                 (LiquidViscosityError::ReferenceBelowRange { t0 }, Some(api)) => {
                     LiquidViscosityError::TooHeavyForDefault { t0, api }
@@ -1092,6 +1107,7 @@ pub(crate) fn dispatch(
                             value: v.value,
                             warnings: v.warnings,
                             info: v.info,
+                            measured: v.cs_weight < 1.0,
                         });
                     }
                     // A component without boiling point or specific gravity: the 2004 form needs neither.
@@ -1106,6 +1122,7 @@ pub(crate) fn dispatch(
             value: v.value,
             warnings: v.warnings,
             info: Vec::new(),
+            measured: false,
         })
     };
     const PEDERSEN: &str = "liquid viscosity (Pedersen corresponding states)";
@@ -1134,11 +1151,19 @@ pub(crate) fn dispatch(
         ),
     };
     match r {
-        Ok(v) => Ok(crate::Transported {
-            value: v.value,
-            warnings: v.warnings,
-            info: v.info,
-        }),
+        Ok(v) => {
+            let mut warnings = v.warnings;
+            if !v.measured && Measured::of(state).is_some() {
+                warnings.push(format!(
+                    "{name}: the measured viscosities given for the petroleum are not used by this method here (D176)"
+                ));
+            }
+            Ok(crate::Transported {
+                value: v.value,
+                warnings,
+                info: v.info,
+            })
+        }
         Err(LiquidViscosityError::MissingVc { index }) => Err(TransportError::MissingData {
             method: name,
             compound: state.components[index].name.clone(),

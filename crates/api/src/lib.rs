@@ -485,14 +485,31 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         water_dew,
         content_basis,
         transport,
-        transport_components: pkg
-            .set
-            .iter()
-            .map(fs_transport::TransportComponent::from_compound)
-            .collect(),
+        transport_components: transport_components(fs, &pkg.set)?,
         density_warnings,
         pkg,
     })
+}
+
+/// The component data of the transport methods, each hypothetical with its viscosity correction (D176).
+fn transport_components(fs: &Flowsheet, set: &ComponentSet) -> Result<Vec<fs_transport::TransportComponent>, String> {
+    let key = |s: &str| s.trim().to_ascii_lowercase();
+    set.iter()
+        .map(|c| {
+            let mut t = fs_transport::TransportComponent::from_compound(c);
+            let given = fs.hypotheticals.iter().find(|h| key(&h.name) == key(&c.name));
+            if let Some(h) = given.filter(|h| !h.viscosity_correction.is_empty()) {
+                t.viscosity_correction = (h.viscosity_correction.iter())
+                    .map(|k| (k.temperature, k.value))
+                    .collect();
+                if let (Some(tb), Some(sg)) = (t.tb, t.sg) {
+                    fs_transport::cut_viscosity::tuning::check(tb, sg, &t.viscosity_correction)
+                        .map_err(|why| format!("hypothetical '{}': viscosityCorrection: {why} (D176)", h.name))?;
+                }
+            }
+            Ok(t)
+        })
+        .collect()
 }
 
 /// The flowsheet's compounds in the request's order, database compounds and hypotheticals (D156 Q-G1), with each

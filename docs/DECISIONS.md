@@ -7691,3 +7691,89 @@ numbers, the same on x86_64 and wasm32. It is the first wasm32 run with D172 and
 accuracy against measurements) are listed in `validation/REPORT.md`; closing the milestone does not mean that they are solved.
 
 **What stays open** is in STATUS, "Open limits and follow-ups of milestones 5 and 5A". The first follow-up is an input for a measured viscosity. Next: milestone 6 (D110).
+
+## D176. A user's measured viscosities correct the viscosity of the pseudo-components; case V078 (2026-12-23; built by [Opus]; rulings by the M5 coordinator under the owner's delegation)
+
+No calculated method is reliable for heavy oils (D162, D166). The `assay` took one or two measured kinematic viscosities and only compared them (D156 Q-G9).
+
+**Sources**, page images. Motahhari 2013 (PhD thesis, University of Calgary) Eq. 7.1, p. 151: one common multiplier on a viscosity parameter of all pseudo-components. Ramos-Pallares 2017 (same) sect.
+7.8 with Table 7.10, pp. 205-206: the same on Walther's B from one point at 1 atm, 14 oils, average deviation 8 %, worst 67 %. No page in hand spreads a bulk viscosity over Twu's cuts with the Chevron
+index: that step is this project's arrangement. No constant is fitted.
+
+**Method.** Each cut's line W = ln ln Z against ln T (Twu, D166) gets a correction dW(T), stored with the cut as knots (T, dW), linear in ln T between them and constant outside. Defined compounds
+keep their own viscosity; blend index, dissolved gas and pressure are D166's.
+- One point (form L): the same dW for every cut, one multiplier on ln Z. Each cut keeps Twu's slope.
+- More (form BC): every point is returned; between neighbours the change of every cut's W is multiplied by one common factor above 0, so no cut can rise with T; Twu's slope outside.
+- What is matched is what `solve` reports: viscosity over density of the liquid of the flash at T and 101.325 kPa, in Peng-Robinson. Warned where part of the sample is vapour there.
+- A blend's cut gets W of the Chevron blend of its assays' cuts with their corrections, less the same without. A point of the blend itself goes on top.
+
+**The test was written with its limits before any score.** Prediction at temperatures the method was not given, RMS factor, a crude counts once. ADIOS as D162 (statistics only).
+
+| | crudes | untuned | corrected | best bulk line of the same points |
+|---|---|---|---|---|
+| API < 20, one point | 18 | 5.34 | **1.68** | 1.67 |
+| API < 20, two points | 6 | 3.59 | **1.10** | 1.10 |
+| API >= 20, one point, the set as fixed | 163 | 2.52 | **2.64, FAILED** | 2.58 |
+| the same, without states below the pour point and one record | 161 | 1.78 | 1.29 | 1.31 |
+| API >= 20, two points | 72 | 1.50 | 1.25 | 1.21 |
+| live oils below API 20, from the lowest pressure | 7 | 5.04 | 1.40 | |
+| live oils of API >= 20 | 6 | 1.19 | **1.29, FAILED** | |
+
+- **First failed limit.** For API 20 and above one point had to beat no point in 95 % of resamplings; it did in 38.8 %. The cause: waxy crudes measured as a gel (Taching, Sumatran Light),
+  below the pour point that their records state, and Qatar/Dukhan, whose two values cannot both be right, a data error that was seen in the results. The exclusion was made after the first look. Without them it wins
+  in 100 %. The coordinator reproduced the bulk-line scores with separate code (1.65, 1.10).
+- **Second failed limit.** With the gas-free viscosity right, the gas relation (D166) is seen to lower light oils too much: 0.5 to 0.85 of the measured value, less the more gas. Accepted; follow-up 2.
+- Form BC was made after the first look, from two forms of the plan, so that no cut can rise with T; it scores as the plan's form with constant ends (1.25, 1.10). The plan's straight line through the points and beyond failed its
+  limit below API 20 (1.125 against 1.110 from the nearer point alone).
+- Tuned on the whole crude, its residues: Hondo 12.9 to 2.35, Fereidoon 17.5 to 1.18, Arabian Light 1.79 to 1.47, Pennington 1.55 to 1.31; **worse** for Boscan (6.3 to 12.4) and Brent (1.22 to 1.57).
+- Rejected: correcting the heaviest cut alone (impossible for most crudes; five crudes' residues 1.1 to 14 times off); a multiplier on Walther's B (below API 20 L is better in 99.7 %); blending dW by volume (23 % off the woven blend, against 10 %).
+
+**Consistency.** 339 crudes: every used point is returned (6e-13 through `solve`); no rise with T from 250 to 700 K for the oil or any cut; none with methane, no fall with pressure; dilution with n-heptane falls to n-heptane's own value.
+Mixed and woven blends of 40 pairs, where the flash finds one liquid in both: at most 3.5 % apart with both oils corrected, 9 % with one, 17 % with none. 20 or 40 cuts against 10: 3.6 % at most; with 5 cuts 2 of 2658 states are over the 5 % limit (5.7 %).
+
+**Rulings (coordinator).**
+- Used whenever given, at any API gravity; no switch.
+- Below API 20, where the default refuses, a phase answers when at least 90 % of its petroleum volume carries measured viscosities, or when the rest alone has API 20 or above. With at most 10 % it is treated as before D176; between, it is
+  refused, so that no number steps. The 90 % is a choice without a source.
+- Range. Hotter than the points: the corrected value at every temperature, never corresponding states below 70 mol % dissolved and above 50 % petroleum by mass; information beyond 33 K, a warning beyond 60 K. Colder: warned beyond 33 K, and
+  below API 20 refused beyond 60 K, the farthest tested. That limit is the coordinator's choice and thin: 2 crudes (60 and 61 K; API 19.5 and 14.5; within 1.5), where the plan asked for 5. Between 33 K (4 crudes) and 60 K nothing is measured below
+  API 20; the crudes of API 20 and above at 60 to 90 K (9 by the coordinator's selection, 5 by the builder's), all within 2, support it but are lighter. The first ruling was 45 K, on "33 to 45 K, 4 crudes": those four pairs
+  are all exactly 33.0 K apart, so it rested on nothing and was corrected. `pedersenCsTwu1985` by name has no limit.
+- Points whose viscosity does not fall with T: none of the set is used, a warning names the pair, the assay is calculated. A point is never altered.
+- Warned, and used as given: a point below 303.15 K; a single point below 288.15 K of an oil of API 20 or above, which predicts other temperatures no better than no point (V078); one of an oil of API 20 or above more than a factor of 3.3 from the calculated value (95 % of 516 sound points of 284 crudes are within); a slope factor outside 0.70 to 2.27 (5th and 95th
+  percentile of 291 pairs).
+- The other methods by name ignore the correction and say so.
+- Cuts and residue with viscosities of their own: later. The knots of a cut can hold them.
+
+**Contract**, additions only: any number of `kinematicViscosities`, also on the assays of a blend; `viscosityCorrection` on a hypothetical; `untuned`, `used`, `assay` in `viscosityChecks`. **The caller must send `viscosityCorrection` back with the
+hypotheticals**: without it the correction is lost, and the result warns of that. Flowstead's `Hypothetical` has no such field yet (the coordinator tells the owner).
+
+**V078** (limits fixed before its first run). Canadian crudes (ECCC), 0 and 15 C, each point from the other, through `assay` and `solve`.
+
+| | crudes | limit, RMS and worst | one point | untuned |
+|---|---|---|---|---|
+| API >= 20 | 8 | 1.29, 2.0 | **1.78, 3.27: FAILED** | 1.71 |
+| API < 20 (EC02427, EC03288) | 2 | 1.68, 1.5 | 1.16, 1.24 | 1.80 |
+| EC00647, API 16, 5 mPa s at 15 C and 90 at 0 C | 1 | report-only, known before | 11 | 12.8 |
+
+The limit 1.29 was scored at 15 C and above, the builder's error; for targets below 15 C the score was 2.04. Four crudes (EC00511, 512, 523, 552) thicken 1.6 to 3.3 times more than calculated from 15 to 0 C, above their stated pour points (one states none). Ruled: the limits stay, the two
+checks stand as failed and do not block; returned points and the fall with T block. ECCC has no crude with two temperatures at 15 C and above, so no committable data tests the 1.29.
+
+**HYSYS** V15, for the record (the coordinator; reference only). Hondo, 10 cuts, PR, 1 atm, mPa s; "15" is **made up**, not a measurement.
+
+| | 288.71 K | 300 | 333.15 | 373.15 |
+|---|---|---|---|---|
+| HYSYS, no measured value (R17a) | | 44.2 | | |
+| HYSYS, 969 at 288.71 K | 969 | 91.1 | 3.16 | 0.402 |
+| HYSYS, 969 and 15 (made up) at 373.15 K | 969 | 360 | 53.6 | 15.0 |
+| here, no measured value (by name) | 363 | 182 | 35.6 | 8.8 |
+| here, 969 at 288.71 K | 969 | 448 | 72.5 | 15.1 |
+| here, 969 and 15 (made up) | 969 | 447 | 72.0 | 15.0 |
+
+From one point HYSYS falls far too steeply: 3.2 mPa s for the whole crude at 60 C, where its 650 F+ residue is measured at 17,121 cSt, and 0.40 at 100 C, where the 761 F+ residue has 2,028 cSt ([R05] Table 4.3). Not matched, on purpose. With two points it lies
+19 to 26 % lower between them than this method, and 10 to 13 % below the straight Walther line (402 and 62); no measurement decides between the two there.
+
+**Limits.** No measured crude below API 10 with one point, but Lindeloff's oils 5 and 6. A very gas-rich phase (carbon dioxide above 70 mol %) can still be refused, corresponding states giving no finite number there. The prototype, the scoring scripts
+and their output are not in the repository (`D:\flowstead\support\d176`): the scorer needs ADIOS records.
+
+**Existing results.** All 31,044 numbers of main d418bc4 are the same to the byte. With V078: 578 cases, 14,818 checks, 0 blocking failures (959 not blocking, 3 of them new, V078's); hash **004d6a78e1b132cb** over 31,103 numbers. The full `tools/check-local.sh` passes: 16 steps, 1126 s, the same hash on x86_64 and wasm32 (only this record was edited after it).

@@ -123,6 +123,8 @@ pub struct TransportComponent {
     pub tb: Option<f64>,
     pub sg: Option<f64>,
     pub cp_ig_strict: bool,
+    /// Correction of a pseudo-component's viscosity from measured ones (D176, [`cut_viscosity::tuning`]); empty: none.
+    pub viscosity_correction: cut_viscosity::tuning::Correction,
 }
 
 impl TransportComponent {
@@ -147,6 +149,7 @@ impl TransportComponent {
                 .filter(|_| c.origin == fs_components::Origin::Hypothetical)
                 .map(|v| v.value / fs_components::fluid::SG_DIVISOR),
             cp_ig_strict: c.cp_ig_strict,
+            viscosity_correction: Vec::new(),
         }
     }
 }
@@ -417,6 +420,7 @@ mod tests {
             parachor: Some(72.6),
             cp_ig: None,
             cp_ig_strict: false,
+            viscosity_correction: Vec::new(),
             tb: None,
             sg: None,
         }]

@@ -572,6 +572,8 @@ Rules for the port:
   `"pedersenCsTwu1985"` (petroleum phases cut by cut, D166) | `"pedersenCsPedersen2024"` | `"pedersenCsLindeloff2004"` (Pedersen with that form of the
   heavy-oil correlation, D162); `"pedersenCs"` takes the cut-by-cut method for petroleum phases from API 20 up; `thermalConductivity` `"chung"`;
   `surfaceTension` `"macleodSugden"` (Weinaug-Katz mixing included). Water is by the IAPWS releases always.
+- `hypotheticals[].viscosityCorrection` (D176): list of `{ temperature, value }`, K rising; absent or null: none. The `assay` result gives it when the request has
+  `kinematicViscosities`; a caller sends it back with the hypothetical, or the measured viscosities are lost. One that makes a viscosity rise with T makes the solve `invalid`.
 - Transport keys per phase, SI: `viscosity` (Pa s), `thermalConductivity` (W/(m K)), `surfaceTension` (N/m, a liquid
   phase against the vapour; the vapour has a reason, not a value). `overall` carries all three as reason
   `singlePhaseProperty` (D141 Q13). A method not built yet is a reason `notImplemented` with a text naming the method
