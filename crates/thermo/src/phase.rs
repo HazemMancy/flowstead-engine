@@ -299,6 +299,59 @@ impl CubicPackage {
             .then(|| density::NOTE_DENSE_CO2.to_string())
     }
 
+    /// The molar volume reported for a phase, whether it is that of a dense phase by state (D164, D167), and its notes.
+    /// `s` the EOS state, `v_t` its translated volume, `bubble` the liquid's bubble pressure when known.
+    fn reported_volume(
+        &self,
+        (t, p): (f64, f64),
+        x: &[f64],
+        (s, v_t): (&CubicState, f64),
+        label: PhaseLabel,
+        bubble: Option<f64>,
+    ) -> Result<(f64, bool, Vec<String>), ThermoError> {
+        // By the state of the phase and not its label: phases with pseudo-components (D164), else the default method
+        // (D167), which water-rich phases do not take.
+        let pseudo = match &self.pseudo_density {
+            Some(d) if matches!(self.liquid_density, LiquidDensityMethod::Costald(_)) && d.applies(x) => {
+                Some(d.volume(&self.eos, &self.volume_shift, t, p, x, (s.v, s.mixture.b))?)
+            }
+            _ => None,
+        };
+        let has_pseudo = pseudo.is_some();
+        let dense = match (pseudo, &self.liquid_density) {
+            (Some(q), _) => q,
+            (None, LiquidDensityMethod::Costald(k) | LiquidDensityMethod::CostaldHysys(k)) if !self.water_rich(x) => {
+                let end = match self.liquid_density {
+                    LiquidDensityMethod::CostaldHysys(_) => density::DenseEnd::Hysys,
+                    _ => density::DenseEnd::Stretch,
+                };
+                let mut q = density::dense_volume(
+                    &self.eos,
+                    k,
+                    |t| self.volume_shift.c(t, x),
+                    (t, p),
+                    x,
+                    (s.v, s.mixture.b),
+                    end,
+                )?;
+                if let Some((_, n)) = &mut q {
+                    n.extend(self.density_warning(x));
+                }
+                q
+            }
+            _ => None,
+        };
+        if let Some((v, n)) = dense {
+            return Ok((v, true, n));
+        }
+        if label == PhaseLabel::Liquid && !has_pseudo {
+            // A liquid of a converged two-phase flash is at its bubble pressure (D65).
+            let (v, n) = density::liquid_volume_at(&self.liquid_density, t, p, x, v_t, bubble)?;
+            return Ok((v, false, n));
+        }
+        Ok((v_t, false, Vec::new()))
+    }
+
     #[allow(
         clippy::too_many_arguments,
         reason = "one private body for the four public entry points; each argument is a state or a mode"
@@ -356,51 +409,27 @@ impl CubicPackage {
         if label_rule != LabelRule::Flash && self.eos.is_supercritical_pure(t, p, x) {
             notes.push(NOTE_SUPERCRITICAL.into());
         }
-        // By the state of the phase and not its label: phases with pseudo-components (D164), else the default method
-        // (D167), which water-rich phases do not take.
-        let pseudo = match &self.pseudo_density {
-            Some(d) if matches!(self.liquid_density, LiquidDensityMethod::Costald(_)) && d.applies(x) => {
-                Some(d.volume(&self.eos, &self.volume_shift, t, p, x, (s.v, s.mixture.b))?)
+        // A density that cannot be computed never stops the phase (D173): the EOS volume stands, with a warning.
+        let at_bubble = given.map(|_| p).or(bubble);
+        let (v_rep, corrected) = match self.reported_volume((t, p), x, (&s, v_t), label, at_bubble) {
+            Ok((v, corrected, n)) if v.is_finite() && v > 0.0 => {
+                notes.extend(n);
+                (v, corrected)
             }
-            _ => None,
-        };
-        let has_pseudo = pseudo.is_some();
-        let dense = match (pseudo, &self.liquid_density) {
-            (Some(q), _) => q,
-            (None, LiquidDensityMethod::Costald(k) | LiquidDensityMethod::CostaldHysys(k)) if !self.water_rich(x) => {
-                let end = match self.liquid_density {
-                    LiquidDensityMethod::CostaldHysys(_) => density::DenseEnd::Hysys,
-                    _ => density::DenseEnd::Stretch,
+            bad => {
+                let cause = match bad {
+                    Err(e) => e.to_string(),
+                    Ok((v, ..)) => format!("molar volume {v} m3/mol"),
                 };
-                let mut q = density::dense_volume(
-                    &self.eos,
-                    k,
-                    |t| self.volume_shift.c(t, x),
-                    (t, p),
-                    x,
-                    (s.v, s.mixture.b),
-                    end,
-                )?;
-                if let Some((_, n)) = &mut q {
-                    n.extend(self.density_warning(x));
-                }
-                q
+                notes.push(density::fallback_note(
+                    &format!("this phase at {t:.2} K and {p:.0} Pa"),
+                    &cause,
+                    "Its volume is that of the equation of state",
+                ));
+                (v_t, false)
             }
-            _ => None,
         };
-        let corrected = dense.is_some();
-        let v_rep = if let Some((v, n)) = dense {
-            notes.extend(n);
-            v
-        } else if label == PhaseLabel::Liquid && !has_pseudo {
-            // A liquid of a converged two-phase flash is at its bubble pressure (D65).
-            let bubble = given.map(|_| p).or(bubble);
-            let (v, n) = density::liquid_volume_at(&self.liquid_density, t, p, x, v_t, bubble)?;
-            notes.extend(n);
-            v
-        } else {
-            v_t
-        };
+        density::add_fallbacks(notes.iter().filter(|n| n.starts_with(density::FALLBACK)).count());
         for n in h0.notes.into_iter().chain(s0.notes) {
             if !notes.contains(&n) {
                 notes.push(n);

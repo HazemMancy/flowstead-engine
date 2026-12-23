@@ -7,6 +7,7 @@
 //!
 //! - **Characteristic volume.** V* of each pseudo-component is solved so that COSTALD ([HT79] Eqs. 16-18 with the
 //!   pressure effect of [T82] Eqs. 5-8) returns its density at its datum temperature and 1 atm.
+//!   For a light cut it is the volume at its vapour pressure, and close to its critical temperature there is none (D173).
 //! - **Critical constants.** Tc, Pc and omega for this method come from each pseudo-component's boiling point and SG
 //!   (Kesler-Lee, with the Lee-Kesler omega), not from its equation of state: a characterisation set's omega can be a
 //!   mere parameter (Pedersen's falls to 0 at C80 for PR), and the density then depends on no EOS.
@@ -36,7 +37,7 @@ use crate::ThermoError;
 use crate::cubic::{CubicEos, RootChoice};
 use crate::density::{
     COSTALD_BLEND_START, COSTALD_TR_MIN, CostaldConstants, VolumeShift, costald_constants, costald_mixture,
-    costald_volume, critical_volume_ratio,
+    costald_saturated, costald_volume, critical_volume_ratio, fallback_note, riedel_reduced_vp,
 };
 use fs_components::{Compound, Family, Origin};
 
@@ -125,11 +126,36 @@ pub struct PseudoDensity {
     v60: Vec<f64>,
     /// kg/mol.
     molar_mass: Vec<f64>,
+    /// Why a pseudo-component has no constants although its density should give them (D173).
+    failure: Vec<Option<String>>,
 }
 
-/// Volume of one component at `t` and 1 atm.
-fn pure_volume(c: CostaldConstants, t: f64) -> Result<f64, ThermoError> {
-    costald_volume(t, ATM, &[c], &[1.0]).map(|v| v.v)
+/// V* of a pseudo-component, its volume at 60 F, and the note of a failure (D173). No constants and no failure: it is no
+/// liquid at its datum.
+#[derive(Default)]
+struct Solved {
+    k: Option<CostaldConstants>,
+    v60: f64,
+    failure: Option<String>,
+}
+
+/// Reduced temperature at the datum from which a pseudo-component has no liquid volume there (D173): COSTALD ends at its
+/// critical temperature, and its volume rises without a measured density to hold on to. Such a component has no constants.
+const DATUM_TR_MAX: f64 = 0.98;
+
+/// COSTALD's volume at `t` and 1 atm, or at the vapour pressure where that is higher (D173): the density of a light cut is that of
+/// its saturated liquid, and [T82]'s pressure term has no value far below the vapour pressure close to the critical
+/// temperature. `None` from [`DATUM_TR_MAX`] on.
+fn volume_at_datum(c: &[CostaldConstants], x: &[f64], t: f64) -> Result<Option<f64>, ThermoError> {
+    let m = costald_mixture(c, x);
+    let tr = t / m.tcm;
+    if tr >= DATUM_TR_MAX {
+        return Ok(None);
+    }
+    if m.pcm * riedel_reduced_vp(tr, m.omega_m) >= ATM {
+        return Ok(Some(costald_saturated(tr, m.vstar_m, m.omega_m)));
+    }
+    costald_volume(t, ATM, c, x).map(|v| Some(v.v))
 }
 
 /// Whether a density note, of this module or of `density`, is a warning to the user, not information.
@@ -157,14 +183,19 @@ impl PseudoDensity {
             water: Vec::new(),
             v60: Vec::new(),
             molar_mass: Vec::new(),
+            failure: Vec::new(),
         };
         for (i, c) in set.into_iter().enumerate() {
             let datum = data.get(i).copied().flatten();
             let is_pseudo = c.origin == Origin::Hypothetical && datum.is_some();
-            let (k, v60) = match datum {
+            let Solved { k, v60, failure } = match datum {
                 Some(d) if is_pseudo => solve_vstar(c, d)?,
-                _ => (costald_constants(c), 0.0),
+                _ => Solved {
+                    k: costald_constants(c),
+                    ..Solved::default()
+                },
             };
+            out.failure.push(failure);
             out.consts.push(k);
             out.pseudo.push(is_pseudo);
             out.own.push(is_pseudo && datum.is_some_and(|d| d.constants.is_none()));
@@ -190,6 +221,14 @@ impl PseudoDensity {
     pub fn applies(&self, x: &[f64]) -> bool {
         let water = x.iter().zip(&self.water).any(|(x, w)| *w && *x > 0.5);
         !water && x.iter().zip(&self.pseudo).any(|(x, p)| *p && *x > 0.0)
+    }
+
+    /// The failure notes of the components present.
+    fn failures(&self, x: &[f64]) -> impl Iterator<Item = String> {
+        x.iter()
+            .zip(&self.failure)
+            .filter(|(x, _)| **x > 0.0)
+            .filter_map(|(_, f)| f.clone())
     }
 
     /// Constants at `t` of the present components that have them, the pseudo-components' V* multiplied by the phase's
@@ -227,7 +266,11 @@ impl PseudoDensity {
                 for (k, b) in cp.iter_mut().zip(&base) {
                     k.vstar = b * f;
                 }
-                let v = costald_volume(T_60F, ATM, &cp, &zp)?.v;
+                // Pseudo-components of which most are no liquid at 60 F: their volumes are not added there.
+                let Some(v) = volume_at_datum(&cp, &zp, T_60F)? else {
+                    f = 1.0;
+                    break;
+                };
                 let next = f * want / v;
                 let done = (next - f).abs() <= 1e-15 * f;
                 f = next;
@@ -294,12 +337,15 @@ impl PseudoDensity {
                 .collect::<Vec<_>>(),
         );
         if without > EOS_SHARE_MAX {
-            return Ok(Some((v_t, vec![NOTE_PSEUDO_EOS.into()])));
+            let mut notes = vec![NOTE_PSEUDO_EOS.to_string()];
+            notes.extend(self.failures(x));
+            return Ok(Some((v_t, notes)));
         }
         let (c, z) = self.phase_constants(t, x)?;
         let mut tcm = costald_mixture(&c, &z).tcm;
         let tr = t / tcm;
         let mut notes = vec![NOTE_PSEUDO_COSTALD.to_string()];
+        notes.extend(self.failures(x));
         if without > 0.0 {
             notes.push(NOTE_PSEUDO_PARTIAL.into());
         }
@@ -357,7 +403,7 @@ impl PseudoDensity {
 
 /// V* of a pseudo-component from its datum, and its volume at 60 F and 1 atm. No constants (`None`) when the datum
 /// is not below its critical temperature: it is then no liquid there.
-fn solve_vstar(c: &Compound, d: DensityDatum) -> Result<(Option<CostaldConstants>, f64), ThermoError> {
+fn solve_vstar(c: &Compound, d: DensityDatum) -> Result<Solved, ThermoError> {
     for (what, v) in [
         ("density of a pseudo-component", d.rho),
         ("temperature of its density", d.t),
@@ -383,13 +429,22 @@ fn solve_vstar(c: &Compound, d: DensityDatum) -> Result<(Option<CostaldConstants
         polar: false,
         quantum: None,
     };
-    if !(d.t < k.tc && T_60F < k.tc) {
-        return Ok((None, 0.0));
-    }
+    let failed = |why: String| {
+        Ok(Solved {
+            k: None,
+            v60: 0.0,
+            failure: Some(fallback_note(
+                &c.name,
+                &format!("no characteristic volume from its density, {why}"),
+                "It enters by its partial molar volume from the equation of state",
+            )),
+        })
+    };
     for _ in 0..PASSES {
-        // Close to its critical temperature, far above 1 atm, there is no liquid volume at the datum (D169).
-        let Ok(v) = pure_volume(k, d.t) else {
-            return Ok((None, 0.0));
+        let v = match volume_at_datum(&[k], &[1.0], d.t) {
+            Ok(Some(v)) => v,
+            Ok(None) => return Ok(Solved::default()),
+            Err(e) => return failed(e.to_string()),
         };
         let next = k.vstar * want / v;
         let done = (next - k.vstar).abs() <= 1e-15 * next;
@@ -399,10 +454,15 @@ fn solve_vstar(c: &Compound, d: DensityDatum) -> Result<(Option<CostaldConstants
         }
     }
     if !(k.vstar.is_finite() && k.vstar > 0.0) {
-        return Err(ThermoError::InvalidInput {
-            what: "characteristic volume of a pseudo-component",
-            value: k.vstar,
-        });
+        return failed(format!("V* {}", k.vstar));
     }
-    Ok(pure_volume(k, T_60F).map_or((None, 0.0), |v| (Some(k), v)))
+    match volume_at_datum(&[k], &[1.0], T_60F) {
+        Ok(Some(v60)) => Ok(Solved {
+            k: Some(k),
+            v60,
+            failure: None,
+        }),
+        Ok(None) => Ok(Solved::default()),
+        Err(e) => failed(e.to_string()),
+    }
 }

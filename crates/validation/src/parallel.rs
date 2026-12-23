@@ -10,23 +10,52 @@
 
 use crate::case::Case;
 use crate::targets::{self, Run};
+use fs_thermo::density;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// Every case's outcome, in case order.
 pub fn run_all(cases: &[Case]) -> Vec<Run> {
-    map(cases.len(), |i| targets::run(&cases[i].target, &cases[i].input))
+    map(cases.len(), |i| {
+        let before = density::fallbacks();
+        let run = targets::run(&cases[i].target, &cases[i].input);
+        let n = density::fallbacks() - before;
+        with_fallbacks(run, n, cases[i].expects_density_fallback)
+    })
 }
 
-/// `[f(0), f(1), ..., f(n - 1)]`.
+/// A density replaced by the equation of state's is a failure, not a result, unless the case is about it (D173).
+fn with_fallbacks(run: Run, n: usize, expected: bool) -> Run {
+    match (n, expected) {
+        (0, true) => Run::Failed("the case expects the density method to fail, and it did not".into()),
+        (0, false) | (_, true) => run,
+        (n, false) => Run::Failed(format!("the density method failed for {n} phase densities")),
+    }
+}
+
+/// `[f(0), f(1), ..., f(n - 1)]`. The density fallbacks counted on other threads are added to this one's.
+pub fn map<T: Send, F: Fn(usize) -> T + Sync>(n: usize, f: F) -> Vec<T> {
+    let (here, elsewhere) = (std::thread::current().id(), AtomicUsize::new(0));
+    let out = threads::map(n, |i| {
+        let before = density::fallbacks();
+        let v = f(i);
+        if std::thread::current().id() != here {
+            elsewhere.fetch_add(density::fallbacks() - before, Ordering::Relaxed);
+        }
+        v
+    });
+    density::add_fallbacks(elsewhere.into_inner());
+    out
+}
+
 #[cfg(target_family = "wasm")]
-pub fn map<T, F: Fn(usize) -> T>(n: usize, f: F) -> Vec<T> {
-    (0..n).map(f).collect()
+mod threads {
+    pub fn map<T, F: Fn(usize) -> T>(n: usize, f: F) -> Vec<T> {
+        (0..n).map(f).collect()
+    }
 }
 
 #[cfg(not(target_family = "wasm"))]
-pub use native::map;
-
-#[cfg(not(target_family = "wasm"))]
-mod native {
+mod threads {
     use std::cell::Cell;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::{Condvar, Mutex, PoisonError};
@@ -123,5 +152,30 @@ mod tests {
             assert_eq!(*w, (0..20).map(|j| i * 100 + j).collect::<Vec<_>>());
         }
         assert!(map(0, |i| i).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod fallback_tests {
+    use super::*;
+
+    /// Failures on worker threads, nested too, reach the thread that judges the case.
+    #[test]
+    fn density_fallbacks_are_counted_across_threads() {
+        let before = density::fallbacks();
+        map(5, |i| {
+            density::add_fallbacks(1);
+            map(i, |_| density::add_fallbacks(1));
+        });
+        assert_eq!(density::fallbacks() - before, 5 + 1 + 2 + 3 + 4);
+    }
+
+    #[test]
+    fn a_density_fallback_fails_the_case() {
+        let ran = || Run::Ran(crate::targets::Outputs::new());
+        assert!(matches!(with_fallbacks(ran(), 0, false), Run::Ran(_)));
+        assert!(matches!(with_fallbacks(ran(), 2, false), Run::Failed(m) if m.contains("2 phase densities")));
+        assert!(matches!(with_fallbacks(ran(), 2, true), Run::Ran(_)));
+        assert!(matches!(with_fallbacks(ran(), 0, true), Run::Failed(_)));
     }
 }
