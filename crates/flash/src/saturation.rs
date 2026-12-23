@@ -505,10 +505,12 @@ fn pure(model: &dyn ThermoModel, z: &[f64], i: usize, vf: f64, fixed: Fixed) -> 
             for _ in 1..=40 {
                 gap *= 0.5;
                 let tt = tc * (1.0 - gap);
-                if let Some(s) = pure_saturation(model, tt, i)? {
-                    top = Some((tt, s.p));
-                } else {
-                    break;
+                match pure_saturation(model, tt, i)? {
+                    Some(s) => top = Some((tt, s.p)),
+                    None if top.is_some() => break,
+                    // Nothing yet: far below Tc a heavy component's saturation pressure can be too small for the
+                    // cubic's liquid root to be told from rounding (from about 0.53 Tc at omega 2.7, D165). Go on up.
+                    None => {}
                 }
             }
             let Some((t_top, p_top)) = top else {
@@ -527,17 +529,29 @@ fn pure(model: &dyn ThermoModel, z: &[f64], i: usize, vf: f64, fixed: Fixed) -> 
             }
             hi = hi.min(t_top);
             let mut n = 0;
+            let mut lost = 0.0_f64;
             for _ in 0..100 {
                 n += 1;
                 let mid = 0.5 * (lo + hi);
                 match pure_saturation(model, mid, i)? {
                     Some(s) if s.p > p => hi = mid,
                     Some(_) => lo = mid,
-                    None => hi = mid,
+                    // Below `t_top` a state is only lost where its pressure is too small to resolve (see above).
+                    None => {
+                        lo = mid;
+                        lost = mid;
+                    }
                 }
                 if hi - lo < 1e-12 * hi {
                     break;
                 }
+            }
+            if lost > 0.0 && lo - lost <= 1e-9 * lost {
+                return Err(unreachable(
+                    "pressure",
+                    p,
+                    format!("this pure component's saturation pressure is too small to resolve near {lost:.1} K"),
+                ));
             }
             (0.5 * (lo + hi), p, n)
         }

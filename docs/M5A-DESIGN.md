@@ -118,7 +118,7 @@ iterated to a fixed point (converges in 2-3 passes; tolerance 1e-10 in fractions
 2. **MW**: from the MW curve if given; otherwise from Tb and SG by the Riazi-Daubert API form ([R05] Eq. 2.51;
    method id `riazi-daubert-api-form-riazi-2005-eq-2.51`, Q-A10). A given bulk MW is compared and warned, never
    matched (no scaling, not even as an option).
-3. **Tc, Pc, omega, Vc**: the D48 defaults (Kesler-Lee Tc, Pc; Lee-Kesler omega; Riazi-Daubert 1980 Vc), or the
+3. **Tc, Pc, omega, Vc** (D165 since 2026-12-23: Twu 1984 and Lee-Kesler 1975 omega): the D48 defaults (Kesler-Lee Tc, Pc; Lee-Kesler omega; Riazi-Daubert 1980 Vc), or the
    methods the request names (Q-A11). One code path with `estimateHypotheticals`.
 4. **Cp ideal gas**: Kesler-Lee 1976 (D56). **Parachor**: [PCS24] Eq. 10.85 (D145). Both exist.
 5. **PNA split** (computed and reported; not used by Rice-Teja, Q-A16 (c)): [R05] Eqs. 3.77-3.78 (M <= 200) and 3.81-3.82 (M > 200) from SG

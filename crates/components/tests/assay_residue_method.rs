@@ -1,4 +1,4 @@
-//! D154 Q-E3 (coordinator's ruling: decide by independent evidence): the D48 defaults (Kesler-Lee Tc, Pc; Lee-Kesler
+//! D154 Q-E3 (coordinator's ruling: decide by independent evidence; the default is Twu since D165): the D48 defaults (Kesler-Lee Tc, Pc; Lee-Kesler
 //! omega) against Twu 1984 (Tc, Pc; Lee-Kesler omega) on the heaviest compounds with measured critical constants in
 //! hand. This is method selection on a set not used for anything else in the engine; the numbers are pinned here so
 //! the selection is reproducible.
@@ -88,24 +88,25 @@ fn pinned(got: [(f64, f64); 3], want: [(f64, f64); 3]) {
 }
 
 #[test]
+/// The omega columns since D165: Lee-Kesler 1975 at every Tb/Tc (four of the ten compounds lie above 0.8).
 fn d48_defaults_against_twu_on_heavy_compounds() {
     // All ten: [Tc K, Pc %, omega] as (AAD, max).
     pinned(
         stats(PseudoMethod::LeeKesler, &SET),
-        [(9.28, 14.34), (7.04, 13.14), (0.0377, 0.0572)],
+        [(9.28, 14.34), (7.04, 13.14), (0.0367, 0.0572)],
     );
     pinned(
         stats(PseudoMethod::Twu, &SET),
-        [(5.18, 17.58), (4.96, 16.56), (0.0240, 0.0383)],
+        [(5.18, 17.58), (4.96, 16.56), (0.0212, 0.0383)],
     );
     // n-alkanes: Twu's n-paraffin reference was fitted to n-alkane data, so this part is not independent of Twu.
     pinned(
         stats(PseudoMethod::LeeKesler, &SET[..7]),
-        [(8.48, 10.97), (6.56, 10.21), (0.0422, 0.0572)],
+        [(8.48, 10.97), (6.56, 10.21), (0.0409, 0.0572)],
     );
     pinned(
         stats(PseudoMethod::Twu, &SET[..7]),
-        [(1.74, 3.30), (3.19, 5.16), (0.0188, 0.0291)],
+        [(1.74, 3.30), (3.19, 5.16), (0.0148, 0.0259)],
     );
     // The heavy aromatics: independent of both fits.
     pinned(

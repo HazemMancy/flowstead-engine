@@ -643,3 +643,51 @@ fn eos_constants_do_not_enter_the_density() {
         }
     }
 }
+
+/// D165: Hondo Monterey is one liquid at 300 and 350 K and 1 atm on every EOS, as HYSYS gives it (R17a). A crude whose
+/// last cuts boil above Twu's own range (EC00506 of V073, to 1360 K) is accepted, with a warning for each step. It
+/// still drops a small heavy phase, a known limit: its last three cuts, 1.2 mol % with M 1600 to 3500, are
+/// extrapolated from a curve that ends at 923 K.
+#[test]
+fn hondo_is_one_liquid_and_heavier_crudes_are_accepted() {
+    let points = [
+        (2.3, 313.15),
+        (9.0, 393.15),
+        (18.9, 473.15),
+        (33.1, 573.15),
+        (48.9, 673.15),
+        (64.3, 773.15),
+        (75.5, 873.15),
+        (80.0, 923.15),
+    ];
+    let p: Value = points.iter().map(|&(p, t)| json!({"percent": p, "value": t})).collect();
+    let dense = call(
+        "assay",
+        &json!({"name": "b", "curveType": "tbp", "basis": "mass", "points": p, "cuts": 10,
+            "bulkSpecificGravity": 0.8714, "methods": {"ends": "riazi"}}),
+    );
+    let last = dense["hypotheticals"].as_array().unwrap().last().unwrap();
+    assert!(last["normalBoilingPoint"].as_f64().unwrap() > 1200.0);
+    let text = dense["warnings"].to_string();
+    assert!(
+        text.contains("critical-constants-continued") && text.contains("acentric-factor-held"),
+        "{text}"
+    );
+    // The second liquid of such a crude is named as unconfirmed; a crude that stays one liquid has no such warning.
+    for (r, warned) in [(&dense, true), (&hondo(), false)] {
+        let f = fluid(r, "pr");
+        let w = texts(&solve(&f.flowsheet, &r["composition"], 300.0, ATM), "warning");
+        let named = w
+            .iter()
+            .any(|t| t.contains("no measurement confirms that it separates"));
+        assert_eq!(named, warned, "{w:?}");
+    }
+    for p in ["pr", "pr78", "srk"] {
+        let f = fluid(&hondo(), p);
+        let pkg = pkg_of(&f.flowsheet);
+        for t in [300.0, 350.0] {
+            let r = flash_pt(&pkg.eos, t, ATM, &f.z, &FlashOptions::default()).unwrap();
+            assert_eq!(r.phases.len(), 1, "{p} at {t} K");
+        }
+    }
+}

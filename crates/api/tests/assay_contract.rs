@@ -224,7 +224,7 @@ fn null_is_the_default_for_every_optional_field() {
         ),
         (
             "methods",
-            json!({"d86": "daubert1994", "d2887": "daubertDirect", "ends": "asGiven", "critical": "leeKesler",
+            json!({"d86": "daubert1994", "d2887": "daubertDirect", "ends": "asGiven", "critical": "twu",
                 "acentric": "leeKesler"}),
         ),
     ];
@@ -269,7 +269,7 @@ fn every_option_has_its_effect() {
     let differs = |key: &str, v: Value| assert_ne!(ok(&with(flowstead(), key, v)), base, "{key}");
     differs("cuts", json!(6));
     differs("bulkMolecularWeight", json!(150.0));
-    differs("methods", json!({"critical": "twu"}));
+    differs("methods", json!({"critical": "leeKesler"}));
     differs("methods", json!({"acentric": "edmister"}));
     assert_eq!(
         ok(&with(

@@ -8,7 +8,7 @@
  "aad_pct(gas condensate, Table 3.9, SRK)": 0.8340172494171048,
  "aad_pct(live oil, Table 3.13, PR)": 0.8002893993406424,
  "aad_pct(live oil, Table 3.13, SRK)": 0.8002893993406424,
- "aad_pct(naphtha)": 1.636254885649946,
+ "aad_pct(naphtha)": 1.5140078820703506,
  "max_kg_m3(Canadian crudes)": 9.218322002428977,
  "max_pct(JP-8-3773)": 1.3245709450054766,
  "max_pct(Jet-A-3602)": 1.3609586837213028,
@@ -19,6 +19,6 @@
  "max_pct(gas condensate, Table 3.9, SRK)": 1.5050190887356374,
  "max_pct(live oil, Table 3.13, PR)": 1.354431835986758,
  "max_pct(live oil, Table 3.13, SRK)": 1.354431835986758,
- "max_pct(naphtha)": 2.7178652763646283,
+ "max_pct(naphtha)": 2.4733712692054377,
  "rms_kg_m3(Canadian crudes)": 1.893943732609919
 }

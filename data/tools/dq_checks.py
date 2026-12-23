@@ -72,7 +72,7 @@ def check_molar_mass(mw, formula, weights, tol=TOL_MW_FORMULA):
 
 def lee_kesler_omega(tb, tc, pc):
     """Lee and Kesler, AIChE J. 21 (1975) 510-527, Eqs. 17 and 19: the acentric factor from the normal boiling
-    point, Tc and Pc (K, K, Pa). The constants are those of `lk_omega` in crates/components/src/hypo.rs, checked
+    point, Tc and Pc (K, K, Pa). The constants are those of `lk75_omega` in crates/components/src/hypo.rs, checked
     against the paper (data/LITERATURE_CONSTANTS.md, DECISIONS D53); the test file asserts they are the same."""
     tbr = tb / tc
     t6 = tbr ** 6
