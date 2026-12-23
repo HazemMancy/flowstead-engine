@@ -909,6 +909,12 @@ critical point), Table 5.4 SRK and PR in three groups (ordinary crossings).
 - Ordinary crossings against Heidemann-Khalil (D161): 4.0e-5 K, 10.0 Pa (SRK) and 2.7e-6 K, 0.9 Pa (PR; 2.02 kPa with
   the interpolation used before).
 
+**V077. Viscosity and conductivity of dense fluids** (D171). Target `transport.dense_fluid`, generator `validation/tools/make_cases_d171.py`; every state goes through the API, PR and SRK.
+- Blocking, limits fixed before any result: carbon dioxide and ethane, 12 states each on both sides of the critical temperature, against CoolProp 8.0.0: viscosity 9.19 % (the limit of
+  V056), conductivity 8.93 % (that of V059's Pedersen part); 31 points of Lee et al. 1966 denser than the EOS critical volume: viscosity 9.19 %. Results: carbon dioxide 5.8 and 5.1 %, conductivity
+  4.7 and 5.4 %; ethane 0.9 and 1.4 %, 3.0 and 3.5 %; Lee 2.5 and 2.2 %.
+- Reported: carbon dioxide with 5 % nitrogen, methane + n-hexane from 440 to 500 K, a rich gas; 20 states.
+
 **V075. Densities of dense phases** (D167).
 - Target `density.hysys`: HYSYS's densities on 573 points of R18, PR, with its constants as inputs. Blocking, 0.05 %: `costaldHysys` everywhere and the
   default up to Tr_m 0.95 (largest difference 0.040 %). Reported: the default above 0.95 (RMS 2.4 to 4.5 % by set, largest 8.4 %; D167 says why).

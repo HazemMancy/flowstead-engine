@@ -13,6 +13,7 @@ pub mod assay_stream;
 pub mod case;
 pub mod characterisation;
 pub mod conductivity;
+pub mod dense_fluid;
 pub mod determinism;
 pub mod fluids_in_use;
 pub mod gas_viscosity;

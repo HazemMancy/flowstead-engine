@@ -7390,3 +7390,114 @@ Of the 39, 38 lie beyond the last given point: curves that stop at 486 to 1270 K
 would put an end point into the user's data without their knowing, and the end point sets the heaviest cut.
 
 **Tests.** `crates/api/tests/assay_refusals.rs`, made-up curves; the limit at 1 atm in `assay/cut.rs`.
+
+## D171. Viscosity and conductivity of a dense fluid go by its density, not by its name (2026-12-23; built by [Opus]; rulings by the M5 coordinator under the owner's delegation)
+
+**Fault.** The vapour and the liquid methods meet nowhere, so both properties jumped where the name changes (D170). Across the critical temperature (0.999 to
+1.001 Tc, at 1.1 to 3 Pc) the viscosity of CO2 fell by 6 to 39 %, of ethane by up to 30 %, of a rich gas by up to 21 %; the reference equations change by 0.5 to 3 %.
+The conductivity had no value at all below it: Rice-Teja stops at 0.90 Tc and refuses any phase with CO2, N2 or a pseudo-component.
+
+**Rule.** `ln y = w ln y(liquid method) + (1 - w) ln y(Chung)`, whatever the name of the phase.
+- `w` is linear in the EOS density (untranslated, both ends being EOS states): 0 at the EOS critical volume and looser, 1 at the saturated liquid at 0.90 Tc and denser.
+- For a mixture that liquid is of one fluid with the mixture's own a(T) and b: its critical temperature is where a / (b R T) = Omega_a / Omega_b, its saturated
+  volume follows from equal fugacity. Exact for a pure compound, smooth in composition, no flash. It sets the weight only; names stay with D170.
+- Viscosity: Pedersen corresponding states (D144), with D162 and D166 for petroleum phases.
+- Conductivity: Rice-Teja where it applies. Outside its temperatures and pressures Pedersen, times Rice-Teja / Pedersen at the nearest state it covers (0.90 of its
+  own critical temperature, its highest pressure), same composition. Where it refuses the composition, Pedersen as it is, with a note on a liquid that names the
+  component, **only if every component present is carbon dioxide, nitrogen or methane**.
+- Any other composition Rice-Teja refuses, one with a pseudo-component among them, stays as before: a liquid has no value, a vapour Chung's. So does a phase with a polar
+  component (H2S and water among them).
+- When one of the two methods refuses, the phase takes the method of its name alone. Methods other than these, chosen explicitly, go by the name as before.
+
+**Which alkanes.** Pedersen's mixing is wrong for light beside heavy components: at 300 K and 200 bar n-decane has 0.120 W/(m K), with 20 % methane 0.170, with 40 % 0.190
+(Rice-Teja 0.136, 0.135, 0.130); the code agrees with [PCS24] Eq. 10.64 on the page image. Table 5.4's liquids would have had 1.9 times HYSYS's value. The coordinator fixed the test before
+the results: alkanes up to the longest Cn for which Pedersen stays within 10 % of Rice-Teja for pure Cn and methane + Cn (10, 20, 40, 60 and 80 % methane; 0.6, 0.7 and 0.8 of
+Rice-Teja's critical temperature; 200 bar), every shorter one passing too. Largest difference, %:
+
+| | ethane | propane | n-butane | n-pentane | n-hexane | n-octane | n-decane | n-dodecane | isobutane | isopentane |
+|---|---|---|---|---|---|---|---|---|---|---|
+| pure | **11.2** | 5.5 | 6.1 | 11.8 | 14.9 | 14.6 | 16.3 | 19.2 | 1.4 | 4.2 |
+| with methane | 9.2 | 8.6 | **15.9** | 21.1 | 26.9 | 43.2 | 55.8 | 64.6 | 19.6 | 25.7 |
+
+Pure ethane fails, so methane alone passes.
+
+No constant is fitted. Moving the change of method to Pi = 1 was tried and only moves the step (CO2 at 1.1 Pc: still -40 %). Pedersen alone is up to 82 % too viscous for CO2 beside
+the critical point.
+
+**Evidence**, average error % against the reference equations (CoolProp 8.0.0), T / Tc 0.9 to 1.5, P / Pc 1.1 to 6, before and now:
+
+| | viscosity, PR | viscosity, SRK | conductivity, PR (no value before) | conductivity, SRK |
+|---|---|---|---|---|
+| CO2 | 6.0 to 5.7 | 7.0 to 4.9 | 13.6 to 7.0 (16 of 48) | 12.6 to 7.3 |
+| Methane | 2.4 to 2.4 | 2.3 to 2.1 | 10.9 to 6.5 (16 of 48) | 13.3 to 7.2 |
+| Ethane | 2.4 to 1.1 | 3.9 to 1.8 | 8.0 to 4.8 (16 of 48) | 9.8 to 5.3 |
+| Nitrogen | 4.0 to 2.7 | 5.0 to 2.8 | 11.7 to 6.7 (16 of 48) | 14.3 to 7.7 |
+| Propane | 5.2 to 3.1 | 6.2 to 2.8 | 7.6 to 4.1 (16 of 48) | 8.8 to 4.4 |
+| n-Butane | 11.3 to 10.8 | 11.8 to 9.8 | 7.7 to 4.0 (12 of 33) | 8.9 to 4.5 |
+| IsoButane | 7.9 to 2.6 | 9.3 to 2.9 | 5.7 to 3.8 (16 of 44) | 6.6 to 4.1 |
+| n-Hexane | 16.2 to 14.1 | 17.9 to 14.7 | 9.0 to 3.7 (16 of 36) | 10.0 to 3.9 |
+| n-Heptane | 20.0 to 16.2 | 21.6 to 16.8 | 5.5 to 2.8 (16 of 36) | 4.7 to 2.7 |
+| n-Octane | 18.7 to 23.4 | 19.8 to 23.5 | 13.9 to 5.9 (16 of 40) | 12.8 to 5.5 |
+
+- **n-Octane's viscosity is worse** with both equations, 18.7 to 23.4 % and 19.8 to 23.5 %; Pedersen's own error there is 23 %.
+- Hotter gas, T / Tc 1.5 to 9 and up to 80 Pc, wherever it is denser than the critical volume (PR, T / Tc up to 2): viscosity methane 24.9 to 3.4 %, argon 17.1 to 10.5 %, nitrogen 9.3 to 8.9 %; conductivity
+  nitrogen 13.9 to 5.2 %, argon 28.1 to 8.9 %, CO2 44.7 to 11.2 %. (Argon is measured with Pedersen; Rice-Teja and the list above refuse it, so its conductivity stays Chung's.)
+- **Worse: hot dense ethane and propane.** T / Tc 1.5 to 2, PR, before / now, to 20 Pc: ethane viscosity 2.1 / 2.4 %, conductivity 2.1 / 3.8 %; propane 2.6 / 7.8 and 2.5 / 2.3 %. Above 20 Pc:
+  ethane 4.9 / 22.4 and 3.1 / 5.2 %; propane 12.5 / 6.0 and 1.9 / 9.4 %. Averaged over the five fluids with a reference there: viscosity 9.4 / 7.8 %, conductivity 15.3 / 5.9 % (SRK 8.2 / 7.6,
+  13.0 / 5.5). One change was tested, fixed by the coordinator beforehand: the weight times a factor falling from 1 at 1.5 to 0 at 2.0. Viscosity 6.9 %, but conductivity 9.4 %, and methane, CO2 and nitrogen
+  worse by 2.8 to 14.4 points: not adopted.
+- HYSYS (R18, 56 states of pure CO2, 290 to 350 K): its viscosity is 22.6 % and its conductivity 40.6 % from the reference equations; the engine's was 7.4 and 13.7 %, now 6.0 and
+  6.2 %. The engine therefore does not follow HYSYS on CO2, on purpose (coordinator's ruling): the reference equations rest on measurements.
+- Rice-Teja's hand-over without the ratio would step by 1 % (methane), 3 to 8 % (ethane, propane, n-butane), 9 to 17 % (n-hexane to n-octane). With it the dense average of n-hexane is 3.7 %, not 15.5 %.
+- Sweeps: 13 fluids and mixtures, PR and SRK, 50 to 500 bar, 250 to 350 K (heavier ones to 650 K), 138,881 single-phase states. No step over T or P but at a phase change; where Rice-Teja refuses
+  the composition the conductivity of a liquid still has no value up to the point where the name changes.
+- **Measured natural gases** (Lee et al. 1966, Langelandsvik et al. 2007, Schley et al. 2004): every point denser than the EOS critical volume, engine flash and density, 120 to 552 bar,
+  `w` to 1.00, mean 0.33. Average viscosity error % (bias), before / now:
+
+| | points, PR | PR | points, SRK | SRK |
+|---|---|---|---|---|
+| Lee 1966 | 31 | 3.99 (+3.99) / 2.54 (+2.11) | 31 | 3.24 (-3.24) / 2.16 (-0.66) |
+| Langelandsvik 2007 | 75 | 1.75 (-0.43) / 1.76 (-1.47) | 77 | 8.29 (-8.29) / 5.55 (-5.55) |
+| Schley 2004 | 63 | 5.46 (+5.46) / 4.76 (+4.76) | 66 | 0.98 (-0.80) / 0.41 (-0.09) |
+| all | 169 | 3.54 (+2.57) / 3.02 (+1.51) | 174 | 4.62 (-4.55) / 3.00 (-2.61) |
+
+  Both EOS averaged 4.08 to 3.01 %; the coordinator's limit, fixed before, was at most 1 point worse. The largest error falls from 19.7 to 6.6 % (PR) and 15.8 to 8.2 % (SRK). So the distance from HYSYS grows on
+  the R18 lean gas (14.4 to 15.4 %) and rich gas (14.1 to 17.1 %) where the measured gases say the blend is better.
+- Table 5.4's dense gas (57 states) against HYSYS: viscosity 10.7 to 8.2 %, largest 24.2 to 20.0 %; its conductivity does not move.
+- **Petroleum phases with D166**: Table 5.4 lumped, the Gulf of Mexico oil with 0 and 18 % N2 and jet A 3638, swept in T, P and by adding methane to 97 %, 300 to 900 bar and 300 to 750 K, 3608
+  states. All 1959 named liquid with w = 1 have D166's viscosity bit for bit. The name changes 16 times and the viscosity moves by 0.000 % there; by name it would fall 70 to 83 % on the
+  Gulf of Mexico oils. **So a dense petroleum fluid named vapour now has up to 3 to 6 times the viscosity it had, that of the same fluid named liquid. No measurement stands behind these states**; the
+  messages of D166's method are passed on and say from which part of the blend they come. In V068 one state of each Table 5.4 case (300 K, 400 bar) is warned now.
+
+**Known limits.**
+- Hot dense fluids, T / Tc 1.5 to 2 (PR): the viscosity of propane up to 20 Pc, 2.6 to 7.8 %, and of ethane above 20 Pc, 4.9 to 22.4 %. n-Butane, isobutane, n-hexane, n-heptane and n-octane
+  have no reference values there.
+- Not of this rule: 103 points of measured one-phase gas (Schley et al. 2004 at 260 K, 4 to 75 bar; one of Langelandsvik et al. 2007 at 263 K, 50 bar) are two-phase in the engine's flash and
+  were not scored. The liquid is 0.0003 to 0.06 % by mole, and the calculated dew temperature lies above the measured state by 0.6 to 13 K with PR (48 points, median 9 to 10) and 0.8 to 16 K with SRK (55,
+  median 12 to 13), most at about 30 bar. A limit of the calculated dew points of these gases, whose heaviest components are a few parts per million.
+- Beside the critical point the conductivity has a peak neither method has in full: up to 49 % too low there (methane, 1.1 Pc), as before.
+- **A component Rice-Teja cannot treat, at any amount above zero, changes the method: a step.** For 1e-6 of N2 or CO2 (PR, T / Tc 0.6 to 1.4 of the one fluid, 100 and 300 bar): in
+  carbon dioxide, nitrogen and methane, which keep Pedersen, -1.6 to +0.9 %. In any other fluid a liquid loses its value, as before, and a dense gas goes to Chung's: -9 to +7 %
+  for ethane to n-hexane and a rich gas, up to +15 % for n-heptane, +23 % for n-octane, +35 % for n-decane, +63 % for methane / n-dodecane 40 / 60. 1e-6 of ethane in carbon dioxide or nitrogen does the
+  same: the dense gas conductivity of carbon dioxide changes by up to 28 %. Before D171 there was no such step, because pure carbon dioxide had the same poor value; real CO2 streams do
+  contain ethane. Next: D172 (b). An amount of exactly zero changes nothing (D169; tested).
+- Rice-Teja's references are the two most abundant components (D148), so its value steps where the second place changes: 10 to 14 % in a rich gas and an NGL, as before in
+  liquids, and now 3 to 11 % in their dense gas. Next: D172.
+
+**Tried and not adopted: a rule for the composition step.** `ln k = ln k(Pedersen, whole) + phi ln [k(Rice-Teja) / k(Pedersen)]` of the part Rice-Teja can treat, phi its mole fraction; our own
+form, without a source. The coordinator fixed the test before the results:
+1. Measured liquids with CO2 or N2, at most 0.5 points worse than plain Pedersen: none available (V059's CO2 / methane is dilute gas).
+2. Hidden component, better on the average: methane / ethane (NBSIR 85-3024), 3 compositions, 31 liquid points. Rice-Teja 0.68 %, plain Pedersen 2.78 %, the rule 2.55 % (ethane hidden
+   2.28 %, methane hidden 2.82 %). A first run had let in 7 gas points at 3 to 12 bar, where every method is 350 to 580 % off; with them the rule fails, 88.3 against
+   86.2 %. The filter (denser than the mixture's critical density) was set after that run, and it decides the result.
+3. Continuity: not run for the rule.
+One light binary, with one of its two cases worse, does not carry it (it was judged against plain Pedersen for every composition, before the rule above). Measured conductivities of hydrocarbon liquids with dissolved N2 or CO2 would settle it.
+
+**Built.** `fs_thermo::dense` (the weight), `fs_transport::{viscosity_by_density, thermal_conductivity_by_density}`; `PhaseProps::eos_volume` is new.
+Tests: `dense/tests.rs` in both crates, `crates/api/tests/dense_transport.rs` (no step at the change of name; CO2 against the reference equations). No earlier
+output moves; V077 (8 cases, through the API) is new, so that the determinism hash sees the rule.
+
+**Check.** The full `tools/check-local.sh` passes on the commit before the rebase onto D166 (30bf8b8, hash 13e3ad3bc9074a70, native and wasm32). After it, by the coordinator's merge rule:
+fmt, clippy, 601 debug tests, native determinism, `fs-validate --check` (551 cases, 14,687 checks, 0 blocking failures) and the dump against main: 0 of 30,386 values moved, 338 new. After D174
+(messages of assay refusals): the dump, the hash and the tests of its files again. wasm32 not repeated.
+Hash 2ff17a6f395c2730 to **d4a37e6601e7b073**.
