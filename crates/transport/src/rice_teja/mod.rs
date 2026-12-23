@@ -127,11 +127,15 @@ fn family_name(f: Family) -> &'static str {
     }
 }
 
+fn not_built(m: &Member) -> TransportError {
+    let why = references::PENDING.iter().find(|p| p.1 == m.cas).map_or("", |p| p.2);
+    refused(format!("the reference {} is not built yet ({why})", m.name))
+}
+
 /// (lambda phi) of one reference at reduced `tr`, `pr`: W/(m K) times its phi.
 fn reference_lphi(m: &Member, tr: f64, pr: f64) -> Result<f64, TransportError> {
     let Some(r) = m.reference else {
-        let why = references::PENDING.iter().find(|p| p.1 == m.cas).map_or("", |p| p.2);
-        return Err(refused(format!("the reference {} is not built yet ({why})", m.name)));
+        return Err(not_built(m));
     };
     if tr > TR_MAX {
         return Err(refused(format!(
@@ -259,21 +263,15 @@ fn phase(st: &PhaseState, leave_one_out: bool) -> Result<Transported, TransportE
     })
 }
 
-/// The one fluid of a mixture (D148 (ii)): eqs 7-12 with psi = 1, omega and M mole-averaged, Pcm one-fluid (Q-RT10); the
-/// references are the two key components (largest mole fractions); every component must be representable.
-struct OneFluid<'a> {
+/// The one fluid of a mixture (D148 (ii)): eqs 7-12 with psi = 1, M mole-averaged, Pcm one-fluid (Q-RT10); every component
+/// must be representable.
+struct OneFluid {
     tcm: f64,
     pcm: f64,
-    omega: f64,
     phi: f64,
-    keys: [&'a Component<'a>; 2],
 }
 
-fn one_fluid<'a>(
-    lib: &[Member],
-    comps: &'a [(Component<'a>, f64)],
-    total: f64,
-) -> Result<OneFluid<'a>, TransportError> {
+fn one_fluid(lib: &[Member], comps: &[(Component, f64)], total: f64) -> Result<OneFluid, TransportError> {
     for (c, _) in comps {
         let member = lib.iter().any(|m| m.cas.eq_ignore_ascii_case(c.cas));
         if !member {
@@ -293,43 +291,91 @@ fn one_fluid<'a>(
         }
     }
     let tcm = tvm / vcm;
-    let omega: f64 = x.iter().zip(&f).map(|(x, f)| x * f.omega).sum();
     let mm: f64 = x.iter().zip(&f).map(|(x, f)| x * f.m).sum();
     // Q-RT10: Zc,i = Pc,i Vc,i/(R Tc,i) from the database; R cancels in Pcm = (sum x Zc,i) R Tcm/Vcm.
     let zc_over_r: f64 = x.iter().zip(&f).map(|(x, f)| x * f.pc * f.vc / f.tc).sum();
     let pcm = zc_over_r * tcm / vcm;
-    let mut order: Vec<usize> = (0..comps.len()).collect();
-    order.sort_by(|&a, &b| x[b].total_cmp(&x[a]));
-    let (k1, k2) = (&comps[order[0]].0, &comps[order[1]].0);
-    if (k1.fluid.omega - k2.fluid.omega).abs() < 1e-6 {
+    let phi = math::pow(mm, 0.5) * math::pow(vcm, 2.0 / 3.0) / math::pow(tcm, 0.5);
+    Ok(OneFluid { tcm, pcm, phi })
+}
+
+/// Eq 6 for any number of components (D172): the value of each component's reference at the mixture's reduced state,
+/// weighted by mole fraction. For two components it is eq 6 between them, since omega is mole-averaged too. A
+/// component whose reference does not cover the state takes its value at the nearest state it covers.
+fn mixture(lib: &[Member], comps: &[(Component, f64)], total: f64, t: f64, p: f64) -> Result<f64, TransportError> {
+    let OneFluid { tcm, pcm, phi } = one_fluid(lib, comps, total)?;
+    let (tr, pr) = (t / tcm, p / pcm);
+    if tr > TR_MAX {
         return Err(refused(format!(
-            "the key components {} and {} have the same acentric factor",
-            k1.name, k2.name
+            "reduced temperature {tr:.3} of the mixture is above {TR_MAX}"
         )));
     }
-    let phi = math::pow(mm, 0.5) * math::pow(vcm, 2.0 / 3.0) / math::pow(tcm, 0.5);
-    Ok(OneFluid {
-        tcm,
-        pcm,
-        omega,
-        phi,
-        keys: [k1, k2],
+    let limits = limits(lib, comps, total)?;
+    if tr < limits.tr_min || pr > limits.pr_max {
+        return Err(refused(format!(
+            "the mixture at {t:.2} K and {:.3} MPa is outside the range of its references ({:.2} K, {:.1} MPa)",
+            p / 1e6,
+            limits.tr_min * tcm,
+            limits.pr_max * pcm / 1e6
+        )));
+    }
+    let mut lphi = 0.0;
+    for (c, x) in comps {
+        lphi += x / total * held_lphi(lib, c, tr, pr)?;
+    }
+    Ok(lphi / phi)
+}
+
+/// The references of a component: its own if it is a library member, else its family pair.
+fn references_of(lib: &[Member], c: &Component) -> Result<Vec<Member>, TransportError> {
+    if let Some(m) = lib.iter().find(|m| m.cas.eq_ignore_ascii_case(c.cas)) {
+        return Ok(vec![*m]);
+    }
+    let (a, b) = pair(lib, c.family, c.fluid.omega, c.cas, c.name)?;
+    Ok(vec![a, b])
+}
+
+/// The reduced states a component's references cover.
+#[derive(Clone, Copy)]
+struct Limits {
+    tr_min: f64,
+    pr_max: f64,
+}
+
+fn component_limits(lib: &[Member], c: &Component) -> Result<Limits, TransportError> {
+    let mut out = Limits {
+        tr_min: 0.0,
+        pr_max: f64::INFINITY,
+    };
+    for m in references_of(lib, c)? {
+        let r = m.reference.ok_or_else(|| not_built(&m))?;
+        out.tr_min = out.tr_min.max(r.t_min / m.fluid.tc);
+        out.pr_max = out.pr_max.min(r.p_max / m.fluid.pc);
+    }
+    Ok(out)
+}
+
+/// The limits of a mixture: those of its components, weighted by mole fraction, so that they change smoothly with the
+/// composition and a trace does not set them.
+fn limits(lib: &[Member], comps: &[(Component, f64)], total: f64) -> Result<Limits, TransportError> {
+    let (mut tr_min, mut per_pr_max) = (0.0, 0.0);
+    for (c, x) in comps {
+        let l = component_limits(lib, c)?;
+        tr_min += x / total * l.tr_min;
+        per_pr_max += x / total / l.pr_max;
+    }
+    Ok(Limits {
+        tr_min,
+        pr_max: 1.0 / per_pr_max,
     })
 }
 
-fn mixture(lib: &[Member], comps: &[(Component, f64)], total: f64, t: f64, p: f64) -> Result<f64, TransportError> {
-    let OneFluid {
-        tcm,
-        pcm,
-        omega,
-        phi,
-        keys: [k1, k2],
-    } = one_fluid(lib, comps, total)?;
-    let (tr, pr) = (t / tcm, p / pcm);
-    let l1 = key_lphi(lib, k1, tr, pr)?;
-    let l2 = key_lphi(lib, k2, tr, pr)?;
-    let lphi = l1 + (omega - k1.fluid.omega) / (k2.fluid.omega - k1.fluid.omega) * (l2 - l1);
-    Ok(lphi / phi)
+/// [`key_lphi`] at the nearest state the component's references cover.
+fn held_lphi(lib: &[Member], c: &Component, tr: f64, pr: f64) -> Result<f64, TransportError> {
+    // Just inside, so that rounding does not put the state outside.
+    const IN: f64 = 1e-12;
+    let l = component_limits(lib, c)?;
+    key_lphi(lib, c, tr.max(l.tr_min * (1.0 + IN)), pr.min(l.pr_max * (1.0 - IN)))
 }
 
 /// The states this composition can be calculated at (D171): temperatures `t_min` to `t_max`, K, and pressures up to
@@ -344,35 +390,18 @@ pub(crate) struct Range {
 pub(crate) fn range(st: &PhaseState) -> Result<Range, TransportError> {
     let lib = members()?;
     let (comps, total) = present(st)?;
-    let (tc, pc, keys) = if comps.len() == 1 {
-        let c = &comps[0].0;
-        (c.fluid.tc, c.fluid.pc, vec![c])
+    let (tc, pc) = if comps.len() == 1 {
+        (comps[0].0.fluid.tc, comps[0].0.fluid.pc)
     } else {
         let f = one_fluid(&lib, &comps, total)?;
-        (f.tcm, f.pcm, f.keys.to_vec())
+        (f.tcm, f.pcm)
     };
-    let mut out = Range {
-        t_min: 0.0,
+    let l = limits(&lib, &comps, total)?;
+    Ok(Range {
+        t_min: l.tr_min * tc,
         t_max: TR_MAX * tc,
-        p_max: f64::INFINITY,
-    };
-    for c in keys {
-        let refs = match lib.iter().find(|m| m.cas.eq_ignore_ascii_case(c.cas)) {
-            Some(m) => vec![*m],
-            None => {
-                let (a, b) = pair(&lib, c.family, c.fluid.omega, c.cas, c.name)?;
-                vec![a, b]
-            }
-        };
-        for m in refs {
-            let r = m
-                .reference
-                .ok_or_else(|| refused(format!("the reference {} is not built yet", m.name)))?;
-            out.t_min = out.t_min.max(r.t_min / m.fluid.tc * tc);
-            out.p_max = out.p_max.min(r.p_max / m.fluid.pc * pc);
-        }
-    }
-    Ok(out)
+        p_max: l.pr_max * pc,
+    })
 }
 
 #[cfg(test)]
