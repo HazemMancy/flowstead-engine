@@ -930,6 +930,14 @@ Table V's statistics from its Table I.
 - Hondo at 300 K and 350 K beside HYSYS (report-only): form of 2024 224 and 24.6, of 2004 84 and 13, HYSYS 44.2 and 11.3 mPa s.
   HYSYS is no measurement, and there is none at 300 K; at 60 F the crude was measured at 969 mPa s (412 and 141).
 
+**V074. Density of phases with pseudo-components** (D164). Blocking: an assay's liquid at 60 F and 1 atm has the SG it was
+given (1e-6; PR, PR78, SRK). Blocking locks at 1.5 times the first measured error, no accuracy claim: five jet fuels of
+NISTIR 6659, 270 to 470 K and to 40 MPa (AAD 0.5 to 0.7 %, max 1.6 %); the [PCS24] Table 3.13 live oil (AAD 0.8 % PR and
+SRK) and Table 3.9 gas condensate (3.1 % PR, 0.8 % SRK); a naphtha of the API TDB 1966 at 183 and 260 C (max 2.7 %); 53
+Canadian crudes from their density at 15 C against 0 C (RMS 1.9 kg/m3). **Known limit** until D167: density steps when
+a pseudo-component goes from a trace to nothing, by up to 7.3 % (PR) and 7.5 % (SRK) up to Tr 0.89 (before D164: 10.5 and
+19.6 %), and 8.5 and 20.2 % at Tr 0.92 to 1.05 (before: 3.3 and 8.7 %); warned below 10 mass % of pseudo-components.
+
 **V064, blend part** (M5A-4, D156). `fluids.blend` on Arabian Light and Hondo Monterey ([R05] Table 4.3): a blend
 of one is the assay; a blend with itself is the assay within 1e-12; the two on the volume, mass and mole bases
 conserve fractions (1e-13), bulk SG and MW (round-off) with cuts rising inside their slices.

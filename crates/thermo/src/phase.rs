@@ -12,6 +12,7 @@ use crate::cubic::{CubicEos, CubicState, RootChoice};
 use crate::density::{self, LiquidDensityMethod, VolumeShift};
 use crate::ideal::{self, Basis};
 use crate::label::{LabelConvention, LabelRule, NOTE_SUPERCRITICAL, PhaseLabel, Prop, ReasonCode};
+use crate::pseudo_density::PseudoDensity;
 use fs_components::ComponentSet;
 use fs_numerics::{consts::R, math};
 
@@ -161,6 +162,8 @@ pub struct CubicPackage {
     pub liquid_density: LiquidDensityMethod,
     /// THERMO-DESIGN 4.3; default none (D8).
     pub volume_shift: VolumeShift,
+    /// The density of dense phases with pseudo-components (D164), used with the default liquid density method.
+    pub pseudo_density: Option<PseudoDensity>,
     /// How a single-root state is labelled; default the phase identification parameter (D58).
     pub label_convention: LabelConvention,
 }
@@ -207,6 +210,7 @@ impl CubicPackage {
             basis,
             liquid_density: LiquidDensityMethod::Costald(costald),
             volume_shift: VolumeShift::None,
+            pseudo_density: None,
             label_convention: LabelConvention::PhaseIdentification,
         }
     }
@@ -330,7 +334,23 @@ impl CubicPackage {
         if label_rule != LabelRule::Flash && self.eos.is_supercritical_pure(t, p, x) {
             notes.push(NOTE_SUPERCRITICAL.into());
         }
-        let v_rep = if label == PhaseLabel::Liquid {
+        // Phases with pseudo-components: by the state of the phase and not its label (D164).
+        let pseudo = match &self.pseudo_density {
+            Some(d) if matches!(self.liquid_density, LiquidDensityMethod::Costald(_)) && d.applies(x) => {
+                Some(d.volume(&self.eos, &self.volume_shift, t, p, x, (s.v, s.mixture.b))?)
+            }
+            _ => None,
+        };
+        let corrected = matches!(pseudo, Some(Some(_)));
+        let v_rep = if let Some(q) = pseudo {
+            match q {
+                Some((v, n)) => {
+                    notes.extend(n);
+                    v
+                }
+                None => v_t,
+            }
+        } else if label == PhaseLabel::Liquid {
             // A liquid of a converged two-phase flash is at its bubble pressure (D65).
             let bubble = given.map(|_| p).or(bubble);
             let (v, n) = density::liquid_volume_at(&self.liquid_density, t, p, x, v_t, bubble)?;
@@ -352,6 +372,8 @@ impl CubicPackage {
             label_rule,
             phase_identification: pi,
             z: match label {
+                // Z of the reported volume, so that Z and density agree (D164).
+                PhaseLabel::Vapour if corrected => Prop::Value(p * v_rep / rt),
                 PhaseLabel::Vapour => Prop::Value(s.z),
                 PhaseLabel::Liquid => Prop::NotApplicable {
                     code: ReasonCode::ZVapourOnly,

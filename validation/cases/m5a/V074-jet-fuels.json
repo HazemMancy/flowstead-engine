@@ -1,0 +1,733 @@
+{
+ "id": "V074",
+ "part": "jet fuels",
+ "title": "Three Jet A samples, a JP-8 and the synthetic S-8, each as one pseudo-component from its 50 % point and its density at 15 C, against measured density, 270 to 470 K, to 40 MPa",
+ "milestone": 5,
+ "target": "density.pseudo",
+ "input": {
+  "fluids": [
+   {
+    "name": "Jet-A-3602",
+    "package": "PR",
+    "single": {
+     "tbK": 479.54999999999995,
+     "molarMass": 161.3958548446107,
+     "rho15": 821.071
+    },
+    "density": [
+     [
+      270.0,
+      1.319,
+      834.5
+     ],
+     [
+      270.0,
+      11.308,
+      840.33
+     ],
+     [
+      270.0,
+      30.77,
+      850.67
+     ],
+     [
+      290.0,
+      2.423,
+      821.3
+     ],
+     [
+      290.0,
+      31.57,
+      838.62
+     ],
+     [
+      330.0,
+      0.541,
+      790.17
+     ],
+     [
+      330.0,
+      5.765,
+      794.42
+     ],
+     [
+      330.0,
+      31.754,
+      812.44
+     ],
+     [
+      370.0,
+      0.589,
+      760.53
+     ],
+     [
+      370.0,
+      5.488,
+      765.55
+     ],
+     [
+      370.0,
+      31.929,
+      787.77
+     ],
+     [
+      410.0,
+      1.192,
+      730.3
+     ],
+     [
+      410.0,
+      10.778,
+      742.08
+     ],
+     [
+      410.0,
+      31.747,
+      762.63
+     ],
+     [
+      450.0,
+      1.337,
+      697.84
+     ],
+     [
+      450.0,
+      10.572,
+      712.47
+     ],
+     [
+      450.0,
+      31.665,
+      737.5
+     ],
+     [
+      470.0,
+      1.434,
+      681.07
+     ],
+     [
+      470.0,
+      10.523,
+      697.56
+     ],
+     [
+      470.0,
+      31.633,
+      725.24
+     ]
+    ]
+   },
+   {
+    "name": "Jet-A-3638",
+    "package": "PR",
+    "single": {
+     "tbK": 472.95,
+     "molarMass": 159.0277237316412,
+     "rho15": 797.139
+    },
+    "density": [
+     [
+      270.0,
+      0.971,
+      810.76
+     ],
+     [
+      270.0,
+      10.128,
+      816.28
+     ],
+     [
+      270.0,
+      30.045,
+      827.22
+     ],
+     [
+      290.0,
+      1.028,
+      796.45
+     ],
+     [
+      290.0,
+      30.076,
+      814.46
+     ],
+     [
+      330.0,
+      1.01,
+      766.85
+     ],
+     [
+      330.0,
+      10.148,
+      774.42
+     ],
+     [
+      330.0,
+      30.043,
+      788.77
+     ],
+     [
+      370.0,
+      1.006,
+      736.51
+     ],
+     [
+      370.0,
+      10.157,
+      745.98
+     ],
+     [
+      370.0,
+      30.053,
+      763.11
+     ],
+     [
+      410.0,
+      0.985,
+      705.36
+     ],
+     [
+      410.0,
+      10.131,
+      717.38
+     ],
+     [
+      410.0,
+      30.02,
+      738.07
+     ],
+     [
+      450.0,
+      0.939,
+      671.87
+     ],
+     [
+      450.0,
+      10.079,
+      687.56
+     ],
+     [
+      450.0,
+      29.957,
+      712.75
+     ],
+     [
+      470.0,
+      0.922,
+      654.23
+     ],
+     [
+      470.0,
+      10.062,
+      672.39
+     ],
+     [
+      470.0,
+      29.936,
+      700.26
+     ]
+    ]
+   },
+   {
+    "name": "Jet-A-4658",
+    "package": "PR",
+    "single": {
+     "tbK": 478.54999999999995,
+     "molarMass": 162.08205745388437,
+     "rho15": 807.975
+    },
+    "density": [
+     [
+      270.0,
+      0.508,
+      821.16
+     ],
+     [
+      270.0,
+      4.999,
+      823.86
+     ],
+     [
+      270.0,
+      30.015,
+      837.52
+     ],
+     [
+      290.0,
+      0.507,
+      806.93
+     ],
+     [
+      290.0,
+      30.001,
+      824.78
+     ],
+     [
+      330.0,
+      0.513,
+      777.39
+     ],
+     [
+      330.0,
+      5.006,
+      781.09
+     ],
+     [
+      330.0,
+      29.999,
+      799.02
+     ],
+     [
+      370.0,
+      0.499,
+      748.06
+     ],
+     [
+      370.0,
+      5.007,
+      752.72
+     ],
+     [
+      370.0,
+      30.005,
+      774.22
+     ],
+     [
+      410.0,
+      0.516,
+      717.36
+     ],
+     [
+      410.0,
+      5.007,
+      723.26
+     ],
+     [
+      410.0,
+      30.004,
+      749.32
+     ],
+     [
+      450.0,
+      0.508,
+      684.89
+     ],
+     [
+      450.0,
+      5.018,
+      692.7
+     ],
+     [
+      450.0,
+      29.996,
+      724.54
+     ],
+     [
+      470.0,
+      0.514,
+      667.89
+     ],
+     [
+      470.0,
+      5.005,
+      676.93
+     ],
+     [
+      470.0,
+      29.993,
+      712.33
+     ]
+    ]
+   },
+   {
+    "name": "JP-8-3773",
+    "package": "PR",
+    "single": {
+     "tbK": 473.04999999999995,
+     "molarMass": 158.99600879182648,
+     "rho15": 798.317
+    },
+    "density": [
+     [
+      270.0,
+      0.5,
+      811.6
+     ],
+     [
+      270.0,
+      10.0,
+      817.4
+     ],
+     [
+      270.0,
+      39.99,
+      833.2
+     ],
+     [
+      290.0,
+      0.49,
+      797.3
+     ],
+     [
+      290.0,
+      39.97,
+      821.0
+     ],
+     [
+      330.0,
+      0.49,
+      767.2
+     ],
+     [
+      330.0,
+      10.0,
+      775.2
+     ],
+     [
+      330.0,
+      40.0,
+      796.0
+     ],
+     [
+      370.0,
+      0.49,
+      737.1
+     ],
+     [
+      370.0,
+      10.01,
+      747.0
+     ],
+     [
+      370.0,
+      40.0,
+      771.8
+     ],
+     [
+      410.0,
+      0.49,
+      705.5
+     ],
+     [
+      410.0,
+      10.0,
+      718.2
+     ],
+     [
+      410.0,
+      39.99,
+      747.9
+     ],
+     [
+      450.0,
+      0.49,
+      671.9
+     ],
+     [
+      450.0,
+      10.0,
+      688.4
+     ],
+     [
+      450.0,
+      40.02,
+      724.2
+     ],
+     [
+      470.0,
+      0.49,
+      654.2
+     ],
+     [
+      470.0,
+      9.99,
+      673.3
+     ],
+     [
+      470.0,
+      40.01,
+      712.5
+     ]
+    ]
+   },
+   {
+    "name": "S-8",
+    "package": "PR",
+    "single": {
+     "tbK": 473.45,
+     "molarMass": 161.92650028929629,
+     "rho15": 755.566
+    },
+    "density": [
+     [
+      270.0,
+      0.51,
+      769.1
+     ],
+     [
+      270.0,
+      5.12,
+      772.1
+     ],
+     [
+      270.0,
+      30.09,
+      786.2
+     ],
+     [
+      290.0,
+      0.46,
+      754.5
+     ],
+     [
+      290.0,
+      30.04,
+      773.6
+     ],
+     [
+      330.0,
+      0.51,
+      724.7
+     ],
+     [
+      330.0,
+      5.01,
+      728.7
+     ],
+     [
+      330.0,
+      30.0,
+      747.9
+     ],
+     [
+      370.0,
+      0.5,
+      694.7
+     ],
+     [
+      370.0,
+      5.01,
+      699.9
+     ],
+     [
+      370.0,
+      30.02,
+      723.2
+     ],
+     [
+      410.0,
+      0.5,
+      663.3
+     ],
+     [
+      410.0,
+      5.0,
+      670.1
+     ],
+     [
+      410.0,
+      30.01,
+      698.7
+     ],
+     [
+      450.0,
+      0.5,
+      629.7
+     ],
+     [
+      450.0,
+      5.01,
+      638.8
+     ],
+     [
+      450.0,
+      30.02,
+      674.3
+     ],
+     [
+      470.0,
+      0.5,
+      611.9
+     ],
+     [
+      470.0,
+      5.01,
+      622.7
+     ],
+     [
+      470.0,
+      30.01,
+      662.2
+     ]
+    ]
+   }
+  ]
+ },
+ "checks": [
+  {
+   "path": "aad_pct(Jet-A-3602)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.92
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "regression lock, 1.5 x the measured 0.613; no accuracy claim"
+  },
+  {
+   "path": "max_pct(Jet-A-3602)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 2.04
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "regression lock, 1.5 x the measured 1.36; no accuracy claim"
+  },
+  {
+   "path": "n(Jet-A-3602)",
+   "expected": 20.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "every point compared"
+  },
+  {
+   "path": "aad_pct(Jet-A-3638)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.871
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "regression lock, 1.5 x the measured 0.581; no accuracy claim"
+  },
+  {
+   "path": "max_pct(Jet-A-3638)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 2.02
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "regression lock, 1.5 x the measured 1.34; no accuracy claim"
+  },
+  {
+   "path": "n(Jet-A-3638)",
+   "expected": 20.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "every point compared"
+  },
+  {
+   "path": "aad_pct(Jet-A-4658)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1.03
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "regression lock, 1.5 x the measured 0.686; no accuracy claim"
+  },
+  {
+   "path": "max_pct(Jet-A-4658)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 2.38
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "regression lock, 1.5 x the measured 1.58; no accuracy claim"
+  },
+  {
+   "path": "n(Jet-A-4658)",
+   "expected": 20.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "every point compared"
+  },
+  {
+   "path": "aad_pct(JP-8-3773)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.888
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "regression lock, 1.5 x the measured 0.592; no accuracy claim"
+  },
+  {
+   "path": "max_pct(JP-8-3773)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1.99
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "regression lock, 1.5 x the measured 1.32; no accuracy claim"
+  },
+  {
+   "path": "n(JP-8-3773)",
+   "expected": 20.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "every point compared"
+  },
+  {
+   "path": "aad_pct(S-8)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.807
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "regression lock, 1.5 x the measured 0.538; no accuracy claim"
+  },
+  {
+   "path": "max_pct(S-8)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 2.39
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "regression lock, 1.5 x the measured 1.59; no accuracy claim"
+  },
+  {
+   "path": "n(S-8)",
+   "expected": 20.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24",
+   "tolReason": "every point compared"
+  }
+ ]
+}

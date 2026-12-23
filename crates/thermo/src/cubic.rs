@@ -544,6 +544,26 @@ impl CubicEos {
         (m > 0.0).then_some(c.tc * s * s)
     }
 
+    /// Partial molar volumes (d(nV)/dn_i at T, P) of a solved state, m3/mol, from the EOS untranslated:
+    /// `v_i = -(dP/dn_i)_(T,V) / (dP/dV)_(T,n)`. They sum to the molar volume, `sum x_i v_i = v`. At a mechanical
+    /// stability limit (dP/dV = 0) they are not finite.
+    pub fn partial_molar_volumes(&self, t: f64, s: &CubicState) -> Vec<f64> {
+        let m = &s.mixture;
+        let (v, a, b, rt) = (s.v, m.a, m.b, fs_numerics::consts::R * t);
+        let (p1, p2, w) = (v + self.d1 * b, v + self.d2 * b, v - b);
+        let d = p1 * p2;
+        let dp_dv = -rt / (w * w) + a * (p1 + p2) / (d * d);
+        m.a_i
+            .iter()
+            .zip(&m.b_i)
+            .map(|(ai, bi)| {
+                let dp_dn =
+                    rt / w + rt * bi / (w * w) - 2.0 * ai / d + a * bi * (self.d1 * p2 + self.d2 * p1) / (d * d);
+                -dp_dn / dp_dv
+            })
+            .collect()
+    }
+
     /// Mixture parameters at T and x (THERMO-DESIGN 1.3). Sums run in component order.
     pub fn mixture(&self, t: f64, x: &[f64]) -> Mixture {
         self.mixture_with(t, x, None)

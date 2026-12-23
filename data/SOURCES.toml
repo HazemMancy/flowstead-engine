@@ -243,6 +243,24 @@ licence = "published correlation constants, cited (DATA_SOURCES section 5); the 
 obtained = "data/petroleum/riazi-2005-table-3.*.csv and validation/literature/riazi-2005/, transcribed from the page images of the owner's copy, 2026-12-08 (task M5A-1, D151)"
 accessed = "2026-12-08"
 
+[sources.nistir-6659]
+citation = "Bruno, T. J., Huber, M., Laesecke, A., Lemmon, E. W., et al. Thermodynamic, Transport, and Chemical Properties of \"Reference\" JP-8. NISTIR 6659, National Institute of Standards and Technology: Tables 13 and 15 (distillation), 20-24 (compressed-liquid density)"
+kind = "book"
+licence_class = "A"
+licence = "US government report; measured values, cited (DATA_SOURCES section 5); the report is not stored"
+obtained = "validation/literature/nistir-6659/, 100 points checked against the page images, 2026-12-22 (task D164)"
+accessed = "2026-12-22"
+url = "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir6659.pdf"
+
+[sources.eccc-crude-oil-database]
+citation = "Environment and Climate Change Canada, Environment Canada Crude Oil and Petroleum Product Database (2021), as collected in the NOAA ADIOS oil database"
+kind = "dataset"
+licence_class = "A"
+licence = "Open Government Licence - Canada, with attribution"
+obtained = "validation/literature/eccc-crude-oils/, densities and distillation of 53 oils, 2026-12-22 (task D164)"
+accessed = "2026-12-22"
+url = "https://open.canada.ca/data/en/dataset/53c38f91-35c8-49a6-a437-b311703db8c5"
+
 [sources.riazi-daubert-1980]
 citation = "Riazi, M. R., Daubert, T. E. Prediction of the composition of petroleum fractions. Ind. Eng. Chem. Process Des. Dev. 19 (1980) 289-294: Tables II and III (measured PNA of petroleum fractions, pp. 291-292)"
 kind = "journal"

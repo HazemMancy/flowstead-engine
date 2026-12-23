@@ -6727,3 +6727,155 @@ residue without a given SG.
 **Result.** Hash 352136738d2a8f1a (422 cases, main 01fc76e) to cb322dfb2bb9830e (463 cases, 28549 numbers; 13531 checks, 0 blocking failures). Against main only V068's transport
 cases move, as approved by the coordinator (2026-12-22): Pedersen liquid viscosity computed 3 to 4 on Hondo (its lighter liquid at 300 K), 10 to 11 and 11 to 12
 on Table 5.4, refused 4 to 3 and 1 to 0 twice, the warning counts, and LBC over Pedersen new at Table 5.4's 280 K state (0.2227 PR, 0.1180 SRK). V073 is new.
+
+## D164. The density of phases with pseudo-components from their own SG: COSTALD with solved V*, Thomson 1982, a stretch to the EOS critical volume, by state and not label (task D164; 2026-12-22; built by [Opus]; rulings by the M5 coordinator under the owner's delegation)
+
+**The defect.** Pseudo-components had no COSTALD characteristic volume, so every liquid of a flowsheet with one took the
+raw EOS volume. Hondo (SG 0.9377) was reported at 777 kg/m3 at 60 F (-17 %), a kerosene of SG 0.80 at 759 (-5 %), the
+Table 5.4 condensate's liquid 6 % low at 15 C. LBC viscosity (-45 to -56 % on Hondo), Chung liquid conductivity (-31 %) and
+Weinaug-Katz surface tension (-55 to -61 %) take that density. Found with HYSYS R17a, shown without it. One message said
+COSTALD was used, another that it was not.
+
+**Built** (`fs_thermo::pseudo_density`), with the default liquid density method, in phases that hold a pseudo-component
+and are not aqueous. No constant is fitted; H, S, G, U, Cp and fugacities do not change.
+1. V* of each pseudo-component is solved so that COSTALD gives back its own density at its datum (SG at 60 F, or the
+   density at 15 C) and 1 atm.
+2. One factor on the V* of a phase's pseudo-components makes them, by themselves at 60 F and 1 atm, have the sum of their
+   own volumes, as an assay defines its bulk SG. The mixing rules alone miss Hondo by 2.65 %.
+3. The pressure effect is Thomson et al. 1982's. The default elsewhere (Chueh-Prausnitz 1969, D65, D70) carries the factor
+   `1 - 0.89 sqrt(omega)`, which changes sign above omega 1.26: density then falls with pressure. Measured bitumens
+   confirm that it fails on heavy liquids: there it gives 0.17 to -0.12 of the measured pressure rise.
+4. Above `Tr_m` 0.90 the EOS volume is stretched linearly: its value at `Tr_m` 0.90 and the same pressure maps to COSTALD's,
+   the EOS critical volume of the composition (3.951 b PR, 3.847 b SRK) to itself.
+5. It applies by state: to any phase denser than that critical volume, whatever its label. Z of such a phase labelled
+   vapour is P v / (R T) of the reported volume. No phase that a stream reports as vapour was found to change (its label,
+   D91, already follows the density).
+
+**Why not a fade in Tr.** The coordinator asked for a form continuous at Tr 0.90, equal to the EOS where phases merge or
+the label changes, with density never rising with T nor falling with P. A constant offset jumps by up to 5.3 % at the
+label change. An offset fading to zero at Tr 1 makes density rise with T (kerosene, PR, 500 bar): where COSTALD's volume at
+Tr 0.90 exceeds the EOS's at Tr 1, no form that ends at Tr 1 can work. The stretch on liquids only leaves up to 5.4 %
+between the phases at a critical point. The stretch by state meets all three (tests `density_is_monotonic_and_continuous`,
+`merging_phases_meet`). It would run backwards if COSTALD's volume at Tr 0.90 were not below the critical volume: not
+reached by any cut of Tb 300 to 1150 K and Watson K 9.5 to 13.5 (PR, SRK, to 1000 bar) nor by the test fluids; a given
+density far too low for its critical constants reaches it and falls back to the EOS volume with a warning.
+
+**Against measured densities** (average / maximum error, %, except crudes)
+| Data | Points | EOS before | Pedersen c0 | Pedersen c(T) | D164 |
+|---|---|---|---|---|---|
+| 168 oils, NOAA ADIOS, 5 to 50 C, RMS kg/m3 | 55 | 132 | 6.6 | 7.4 | 2.2 (ASTM D1250: 2.1) |
+| the same at 0 C, RMS kg/m3 | 164 | 132 | 11.9 | 7.6 | 1.9 (ASTM D1250: 2.1) |
+| 3 Jet A, JP-8, S-8 to 40 MPa, NISTIR 6659 | 623 | 1.4 to 7.4 / 10.9 | 2.2 to 2.3 / 5.5 | 0.3 to 1.0 / 3.6 | 0.5 to 0.6 / 1.6 |
+| 2 bitumens to 10 MPa, Saryazdi 2012 | 73 | 17 to 18 / 20 | 3.2 to 3.5 / 6.9 | 0.3 / 0.7 | 0.5 / 1.3 |
+| 12 pure C6 to C12 from Tb and SG, reference EOS | 360 | 4.4 / 14.6 | 2.1 / 8.1 | 1.9 / 11.7 | 0.5 / 4.0 |
+| live oil, [PCS24] Table 3.13, PR | 8 | 0.9 / 1.1 | 0.5 / 0.7 | 1.3 / 1.5 | 0.8 / 1.4 |
+| the same, SRK | 8 | 5.1 / 5.5 | 0.7 / 1.2 | 0.7 / 1.1 | 0.8 / 1.4 |
+| gas condensate, [PCS24] Table 3.9, PR | 13 | 5.1 | 0.6 | 0.5 | 3.1 / 4.2 |
+| the same, SRK | 13 | 2.1 | 1.2 | 1.0 | 0.8 / 1.5 |
+| hot naphtha, API TDB 1966 p. 6-42 | 2 | 2.5 / 2.8 | 2.3 / 3.8 | 4.4 / 6.9 | 1.6 / 2.7 |
+
+**The rival's strong side, said plainly.** The Pedersen volume shift is better on the Table 3.13 live oil (by at most 0.3 points of the average), on the Table 3.9
+condensate with PR (0.5 against 3.1 %), on the bitumens and on one Jet A. COSTALD is taken because it returns the given SG,
+is better on most of the independent data, crudes above all (the shift's cuts do not add their volumes: -5 to -7 kg/m3
+even near 15 C), and leaves H, S and G alone; the shift moves H and G by -c P. The shift stays an option (D156 Q-G3).
+
+**Weak spots.**
+- Above omega about 1.1 the pressure effect is 55 to 79 % of the measured one (bitumens), a density up to 1.5 % low at
+  10 MPa. A warning says so when a pseudo-component has omega above 1.
+- The hot naphtha at Tr 0.92 is at -2.7 %; the plain blend D9 uses gave -1.9 %.
+- **A step when a pseudo-component goes to nothing** (known limit, closed by D167). A liquid without pseudo-components
+  keeps the default method, so any amount of one, however small, moves the density by the difference between the
+  methods. Main before D164 stepped there too, to the raw EOS volume. Largest step for 1e-6 of a kerosene cut, 50 to
+  1000 bar, %:
+  | Mixture | PR, Tr <= 0.89: before / D164 | PR, Tr 0.92 to 1.05 | SRK, Tr <= 0.89 | SRK, Tr 0.92 to 1.05 |
+  |---|---|---|---|---|
+  | C1 0.1 / nC10 0.9 | -8.2 / +1.4 | -2.0 / +4.0 | -17.5 / +1.3 | -8.4 / +14.8 |
+  | C1 0.4 / nC10 0.6 | -10.5 / +6.8 | -3.0 / +7.6 | -19.6 / +6.7 | -8.7 / +19.2 |
+  | C1 0.7 / nC10 0.3 | -9.7 / +7.3 | -2.5 / +8.5 | -18.8 / +7.5 | -8.2 / +20.2 |
+  | natural gasoline | +5.2 / +1.1 | +3.3 / -5.3 | -11.0 / +1.1 | -7.2 / +9.9 |
+
+  D164's step is the smaller below Tr 0.90 and the larger above it. This does not show which method is right there. A
+  warning is given when the pseudo-components are less than 10 % of the phase by mass, where the method and not the fluid
+  sets the difference: below a tenth, a component 20 % lighter or heavier than the rest moves the density by about 2 %.
+  The 10 % is a reporting limit with no source.
+- **Components without COSTALD constants.** As first built, one of them sent the whole phase to the EOS volume, so 1e-6 of
+  dissolved hydrogen gave Hondo its -16.9 % back (300 K; -9.1 % at 500 K; kerosene -4.6 to +5.4 %). Found by the coordinator
+  in review and cured before the merge:
+  - hydrogen, helium, methanol and ethanol take V* and omega_SRK from Hankinson and Thomson 1979, Table 6 (p. 660, page image
+    read twice), hydrogen and helium with the temperature-dependent critical temperature the paper used (p. 658; the
+    engine's `QuantumGas`). These constants serve this method only: the database and mixtures without pseudo-components are
+    unchanged (D167).
+  - any other (propylene glycol, the amines, R134a) adds x_i times its EOS partial molar volume in the phase, its volume
+    shift included, to COSTALD of the rest. No constant, and continuous as x_i goes to 0.
+  - A trace of any of them now moves the density by less than 0.001 % (1e-6), and 2 % of hydrogen by -0.2 to -0.8 %.
+  - Above half of the phase (mole) in such components the EOS volume stands, with a warning. The limit is a choice with no
+    source (accepted by the coordinator, 2026-12-22). Known limit, the step there, largest over 300 K 10 bar, 500 K 50 bar and
+    600 K 150 bar with propylene glycol, monoethanolamine or R134a: Hondo 15 % (PR, PR78), 22 % (SRK); kerosene 11 % (PR,
+    PR78), 12 % (SRK). (An earlier version of this record gave PR with glycol only.) A single liquid half glycol and half crude
+    is not a state a flash gives, so it is not expected in use. Above a quarter a warning tells the reader of the limit and the
+    size of the step before it is reached (coordinator's ruling).
+  - The T, P, step and critical-point tests pass with 0.02 and 0.15 hydrogen, 0.01 helium, 0.05 methanol, 0.02 propylene
+    glycol, 0.02 monoethanolamine and 0.10 R134a. No measured density of such mixtures was used.
+
+**Critical constants for density only.** COSTALD, its pressure term and its vapour pressure read Tc, Pc and omega. For every
+pseudo-component with a boiling point and an SG they now come from those two (Kesler-Lee, with the Lee-Kesler omega), so the density
+of a cut depends on no equation of state and no characterisation set (coordinator's ruling, 2026-12-22). The EOS keeps its own set, and all
+phase-equilibrium and energy results are unchanged. A user who gives Tc, Pc and omega for a hypothetical changes the EOS, not the
+density. Without a boiling point or SG that gives constants, the density uses the EOS's, with a note.
+
+What showed the need: Pedersen's omega is back-solved from m and belongs to its EOS. Unlumped to C80 it turns: PR 0.33 (C7), 1.29
+(C40), 0.00 (C80); SRK 0.47, 1.34, 0.70, where the omega from Tb and SG rises from 0.31 to 1.77. The given density still came back, since V*
+absorbs it, but the effect of T and P did not follow: a single C80 cut was up to 14 % off (450 K, 500 bar), the whole liquid at 280 to 450 K and up
+to 500 bar at most 0.3 % (PR) and 2.0 % (SRK, mostly from the light cuts).
+
+Three sets were compared: (a) own Tc and Pc, omega from Tb and SG; (b) Kesler-Lee; (d) Twu 1984 with the Lee-Kesler 1975 omega at every
+Tbr. RMS error in %, nine sets, live oils and condensate averaged over PR, PR78 and SRK; for the first seven the EOS set is Kesler-Lee, so (a) = (b):
+| Set | Points | (a) | (b) | (d) |
+|---|---|---|---|---|
+| ADIOS 5 to 50 C / 0 C | 55 / 164 | 0.26 / 0.21 | 0.26 / 0.21 | 0.25 / 0.22 |
+| 53 Canadian crudes, 0 C (also in ADIOS) | 53 | 0.21 | 0.21 | 0.22 |
+| five NIST fuels | 623 | 0.65 | 0.65 | 0.42 |
+| two bitumens (Tb assumed 850 K) | 73 | 0.62 | 0.62 | 0.40 |
+| naphtha | 2 | 1.96 | 1.96 | 0.91 |
+| 12 pure hydrocarbons | 360 | 0.82 | 0.82 | 0.73 |
+| live oils ([PCS24] Tables 3.13, 3.26, 9.19) | 10 | 0.75 | 0.88 | 1.83 |
+| condensate (Table 3.9) | 13 | 2.44 | 2.45 | 2.52 |
+| average | | 0.880 | 0.895 | 0.834 |
+
+The rule, fixed by the coordinator before the run: of (b) and (d) the lower average, unless worse than (a) by more than 0.3 % on a set. (d) has the
+lower average and is better on fuels, bitumens and naphtha, but is 1.08 % worse on the live oils (all three 1.2 to 2.5 % too dense); its lead
+rests on two naphtha points (without them 0.76 against 0.82); and Twu's omega turns down above Tb 1063 to 1102 K. (b) was adopted: within
+0.3 of (a) on every set, the closest the SRK live oils (+0.29). Its weak corner: on the Table 3.13 oil alone with SRK it is 0.41 worse than (a)
+(0.45 to 0.86). Also rejected: the Lee-Kesler omega on Pedersen's own Tc and Pc (live oil -15 % with SRK).
+
+The stretch joins a COSTALD volume that no longer uses the EOS constants, so the check that it lies below the EOS critical volume at Tr_m 0.90
+was repeated: EOS constants by Kesler-Lee, Twu and Riazi-Daubert on PR, PR78 and SRK, Tb 300 to 1150 K, Kw 9.5 to 13.5, 12,879
+states, and every single Pedersen cut to C80 of Table 5.4 and of the V067 oil. It fails at one corner only, accepted: Riazi-Daubert's constants on PR
+and PR78 at Tb 1150 K and SG 1.34 (12 states), where the EOS volume stands with the warning. Kesler-Lee is stated for M 70 to 700; the warning
+for heavy cuts names those above it, for which the T and P effects are extrapolated.
+
+**Hondo's two liquids change names.** At 300 K the (false, D165) two liquids of the Hondo assay were ranked by the EOS density: the
+heavy one (M 574) at 757 kg/m3 was `liquid1`, the lighter. It is now 1005 and `liquid2`; the one of M 224 is 881 and `liquid1`.
+
+**The crude-oil test's rules**, fixed before it ran: fresh samples; the engine gets the distillation and the density at 15 C;
+0 % at 20 C and 100 % at 1500 F; ten cuts. The proposal was to stand unless Pedersen c(T) had an RMS error more than 10 %
+lower on the 15 to 50 C points (2.17 against 7.35). Excluded for faults of the data: 42 records without a usable distillation
+curve, 7 whose density does not fall with temperature (AD01119, AD01978, AD02189, AD02266, AD02294, AD02364, AD02367), 4
+without a value at 15 C (AD01429, AD01430, AD02014, AD02026), 2 duplicates (AD02121, AD02212), and 8 points with an impossible
+expansion. After the first run the "Generic" records were also removed (composites, not samples): RMS 2.26 to 2.22. The
+coordinator's independent calculation (one pseudo-component per crude, other Tc and omega) gives 2.0.
+
+**Data committed:** 100 points of NISTIR 6659 (a US government report) and the 53 Canadian records (Open Government Licence -
+Canada). NOAA's other records and the Calgary thesis: the aggregates above only.
+
+**Cases.** V074 (5 files): the given SG to 1e-6 (measured 1e-15) on PR, PR78, SRK; jet fuels, reservoir fluids, naphtha and
+Canadian crudes with locks at 1.5 times the first measured error, which claim no accuracy.
+
+**Moved outputs** (pattern approved by the coordinator, 2026-12-22; measured on main 2897383): 20 values of the three V068
+transport cases, nothing else. 19 are LBC over Pedersen CS viscosity ratios; two of them and one new ratio are states that D162 made
+computable. One is a blocking count, changed from 1 to 2: warnings of Chung's liquid conductivity on Hondo. At 300 K the lighter
+liquid has its right density (881, not 787 kg/m3), which puts its reduced density at 2.705, above the 2.5 of Chung et al. 1988, p. 673; the
+low density hid it.
+Ruling on the step at a trace: merged with it, because crudes gain far more than trace mixtures near the critical region lose,
+and D167 follows before M5 closes.
+

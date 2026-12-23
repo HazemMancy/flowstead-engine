@@ -198,6 +198,12 @@ def identity_checks(envelope, open_line=False, critical=True):
 
 # D156 Q-H3: every transport case of V068 computed, warned or refused with its reason, measured 2026-12-10 under
 # the ruled bounds (the Table 5.4 counts re-measured 2026-12-15 with Pedersen et al.'s k_ij, D156 option (a)) (blocking: a change in any count is a change in behaviour).
+# Counts that changed for a reason of their own, stated in the case.
+COUNT_REASONS = {
+    ("hondo-assay-pr", "warned[thermalConductivity.liquid.chung]"):
+        "count, 1 before D164: with its right density (881, not 787 kg/m3) the lighter liquid at 300 K, 1 atm has a reduced "
+        "density of 2.705, above the 2.5 of Chung et al. 1988, p. 673",
+}
 TRANSPORT_COUNTS = {
     "hondo-assay-pr": {
         "computed[surfaceTension.liquid.macleodSugden]": 5.0,
@@ -219,7 +225,7 @@ TRANSPORT_COUNTS = {
         "refused[thermalConductivity.liquid.pedersenCs]": 5.0,
         "refused[thermalConductivity.liquid.riceTeja]": 7.0,
         "refused[viscosity.liquid.pedersenCs]": 4.0,
-        "warned[thermalConductivity.liquid.chung]": 1.0,
+        "warned[thermalConductivity.liquid.chung]": 2.0,  # 1 before D164, see COUNT_REASONS
         "warned[thermalConductivity.liquid.pedersenCs]": 2.0,
         "warned[viscosity.liquid.lbc]": 5.0,
         "warned[viscosity.vapour.leeGonzalezEakin]": 4.0
@@ -343,7 +349,8 @@ def v068():
             "input": {"fluid": fluid_src, "package": package, "states": states},
             "checks": [check("non_positive", 0.0, {"abs": 0.0}, tsrc, "every computed value finite and positive")]
                       + [check(k, v, {"abs": 0.0}, "D156 Q-H3",
-                               "count of computed, warned or refused transport values, measured under the ruled bounds")
+                               COUNT_REASONS.get((label, k), "count of computed, warned or refused transport values, "
+                                                             "measured under the ruled bounds"))
                          for k, v in sorted(TRANSPORT_COUNTS[label].items()) if k != "non_positive"],
         })
 

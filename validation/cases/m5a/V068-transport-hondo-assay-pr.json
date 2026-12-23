@@ -280,14 +280,14 @@
     },
     {
       "path": "warned[thermalConductivity.liquid.chung]",
-      "expected": 1.0,
+      "expected": 2.0,
       "tol": {
         "abs": 0.0
       },
       "tier": "identity",
       "blocking": true,
       "source": "D156 Q-H3",
-      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
+      "tolReason": "count, 1 before D164: with its right density (881, not 787 kg/m3) the lighter liquid at 300 K, 1 atm has a reduced density of 2.705, above the 2.5 of Chung et al. 1988, p. 673"
     },
     {
       "path": "warned[thermalConductivity.liquid.pedersenCs]",

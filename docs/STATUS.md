@@ -862,6 +862,7 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | M5A-3 | [Opus] | **Built (D152).** Plus-fraction split (Pedersen, Table 2.3 M to C45), equal-weight lumping, mixing and weaving (`fs_components::plus_fraction`, `fluid`); characterised-fluid package with the C7+ shift and pseudo-component k_ij (`fs_thermo::characterised`); `characterizeFluid` (SRK, PR, PR78; bulk Watson K on the MeABP); V065, V066, V067 pass. Shared types (`Compound.carbon_number`, `AssayResult`) merged first (#87) |
 | M5A-4 | [Opus] | **PR 1 merged 2026-12-10 (D156; #92, bd6a159, hash unchanged):** flowsheet hypotheticals, Pedersen volume shift, assay blending, bulk sulfur and viscosity. **PR 2 (D156):** V068 (characterised fluids through PT/PH/PS, envelope, transport counts; 3.6 min), V070 (Riazi-Daubert 1986 Table III reproduced, A max known failure), V064 blend part; Q-H3 transport refusals at the cause (no output moves); envelope tracer root-continuity fix (nothing moves). **k_ij (a) and the Q-H2 band merged 2026-12-22 (#94, 9aa295c, hash 1bf3682f21dd0d24);** check-local sped up (D158, #95); R17b recorded. Open: Table 5.4 lumped against unlumped; R17a pending, coordinator |
 | M5A-5 | [Opus] | **Done 2026-12-22 (D157; new cases only).** `petroleumProperties`: a stream's TBP (volume, mass, mole), D86, D2887 and D1160 (10 mmHg) curves, MW, SG, API, Watson K and MeABP from its composition (`fs_components::assay::stream`; the D151 methods inverted; no fit). V071 passes at bands ruled before the run. A gap between neighbouring pseudo-components is drawn as a slope and warned (D157). No EFV curve or product-quality properties |
+| D164 | [Opus] | **Built 2026-12-22.** Density of phases with pseudo-components from their own SG (COSTALD, solved V*, Thomson 1982 pressure effect, stretch to the EOS critical volume): was 5 to 17 % low. V074. Open: the step at a trace (D167), critical constants of heavy cuts (D165), then the R17a record |
 
 Handoff (M5A-4 k_ij (a), 2026-12-22): D156, merged (#94). Pedersen et al.'s k_ij for characterised fluids, ruled and merged by the
 coordinator's ruling under the owner's delegation; Q-H2 band ruled (per fluid and branch, flash-refined). Next: Table
@@ -887,8 +888,8 @@ H, S, Cp against numerical derivatives, no isotherm crossing, Table 4.2 read bac
 re-measured on the new k_ij, max |dT| metric (band 1.5 x max, K). Then make the Table 5.4 critical-point and
 cricondenbar checks blocking and run Table 5.4 lumped against unlumped. R17a/R17b pending, coordinator (report-only
 commit later). Follow-ups: the `phaseEnvelope` API (Q-G4); three-phase envelopes (the
-Table 5.4 envelopes meet a three-phase region at 146-173 K); COSTALD has no characteristic volume for hypotheticals
-(EOS liquid density used); serde_json `float_roundtrip` (would move 801 numbers); Hondo splits into two liquids at
+Table 5.4 envelopes meet a three-phase region at 146-173 K); COSTALD had no characteristic volume for hypotheticals
+(EOS liquid density used): done, D164; serde_json `float_roundtrip` (would move 801 numbers); Hondo splits into two liquids at
 300 K, 1 atm (report-only).
 
 Handoff (M5A-2b, 2026-12-10): D155. Open: D152 Q-B8 also assigned flowsheet hypotheticals and
