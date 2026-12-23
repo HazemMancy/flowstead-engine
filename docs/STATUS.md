@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **Milestones 5 and 5A closed (2026-12-23; D175; docs only):** every row checked against its decisions and merged PRs. Complete check on main c67903c
+  green on x86_64 and wasm32: 575 cases, 0 blocking failures, hash a14da22862d94377. Open limits and follow-ups: one list under milestone 5. Next:
+  milestone 6.
 - **Milestone 4 closed (2026-11-21; D135; owner's rulings: R16 first, then closed; docs only):** all 15 rows M4-0 to
   M4-14 checked against their decisions and merged PRs: all done. 13 deferred or open items are listed under Milestone
   4 (D136's known failures included). Hash unchanged (dc16c678a608b247).
@@ -700,7 +703,7 @@ Update it at the end of every session.
 
 ## Next step
 
-**Milestone 6** (D110: M5, then M5A, then M6). Milestones 5 and 5A are built and merged (2026-12-23); their open limits and the follow-ups, in order, are in one list: "Open limits and follow-ups of
+**Milestone 6** (D110: M5, then M5A, then M6). Milestones 5 and 5A are closed (2026-12-23, D175); their open limits and the follow-ups, in order, are in one list: "Open limits and follow-ups of
 milestones 5 and 5A". The first is an input for a measured viscosity. Milestone 4 is closed (D135). Standalone, outside that order: the
 glycol data task (item 3 of the M4 deferred list) and the review of D127's lumping rule (item 10).
 
