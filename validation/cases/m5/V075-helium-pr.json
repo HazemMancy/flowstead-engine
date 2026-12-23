@@ -1,0 +1,120 @@
+{
+  "id": "V075",
+  "part": "helium, PR",
+  "title": "Measured densities of helium against the default density method (PR)",
+  "milestone": 5,
+  "target": "density.mixture",
+  "input": {
+    "package": "pr",
+    "compounds": [
+      "helium"
+    ],
+    "points": [
+      {
+        "t": 2.933179799365297,
+        "p": 5000000.0,
+        "rho": 189.6638806811593,
+        "x": [
+          1.0
+        ]
+      },
+      {
+        "t": 3.5284745925944168,
+        "p": 500000.0,
+        "rho": 147.00356164208355,
+        "x": [
+          1.0
+        ]
+      },
+      {
+        "t": 4.004710427177712,
+        "p": 500000.0,
+        "rho": 142.47492999805564,
+        "x": [
+          1.0
+        ]
+      },
+      {
+        "t": 4.361887303115184,
+        "p": 500000.0,
+        "rho": 138.33377772903629,
+        "x": [
+          1.0
+        ]
+      },
+      {
+        "t": 4.719064179052655,
+        "p": 2000000.0,
+        "rho": 160.52979646463945,
+        "x": [
+          1.0
+        ]
+      },
+      {
+        "t": 5.076241054990127,
+        "p": 5000000.0,
+        "rho": 182.97274455662344,
+        "x": [
+          1.0
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms",
+      "expected": 0.0,
+      "tol": {
+        "abs": 2.4
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "regression lock: 1.5 times the RMS error measured, 1.56 %, on this subset; not an accuracy claim"
+    },
+    {
+      "path": "n_two_phase",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: points the EOS splits, left out; no band"
+    },
+    {
+      "path": "bias",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: mean error, %; no band"
+    },
+    {
+      "path": "max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: largest error, %; no band"
+    },
+    {
+      "path": "rms_hysys",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: RMS error of HYSYS's rule at every temperature (costaldHysys), %; no band"
+    }
+  ]
+}

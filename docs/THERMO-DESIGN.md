@@ -478,11 +478,11 @@ its datum and 1 atm; one factor on their V* so that at 60 F they add their own v
 above `Tr_m` 0.90 the stretch `v = v_c - (v_c - v_EOS) (v_c - V_90) / (v_c - v_EOS,90)`, with `V_90` COSTALD's and
 `v_EOS,90` the EOS volume at `0.90 Tcm` and the same pressure, and `v_c` the EOS critical volume (3.951 b PR, 3.847 b SRK).
 It applies to every phase with `v_EOS < v_c` whatever its label, except aqueous ones; the blend below is not used there. Hydrogen,
-helium, methanol and ethanol take their constants from [HT79] Table 6; other components without constants add `x_i` times
-their EOS partial molar volume to COSTALD of the rest, up to half of the phase (above, the EOS volume; a warning from a quarter on).
+helium, methanol and ethanol take their constants from [HT79] Table 6; monoethanolamine, methyl diethanolamine, propylene glycol and R134a a V* solved from one density (D169); a user's component without constants adds `x_i` times
+its EOS partial molar volume to COSTALD of the rest, up to half of the phase (above, the EOS volume; a warning from a quarter on).
 
-**The default since D167** replaces the blend and the bubble pressure above for every phase of at most half water whose components all have COSTALD
-constants. It applies by state: to a phase with `v_EOS < v_c`, `v_c = b Zc / Omega_b` (3.951 b PR, 3.847 b SRK), whatever its label.
+**The default since D167** replaces the blend and the bubble pressure above for every phase of at most half water. Its
+constants are those of D164, above; a user's component without any sends the phase to the EOS volume (D169). It applies by state: to a phase with `v_EOS < v_c`, `v_c = b Zc / Omega_b` (3.951 b PR, 3.847 b SRK), whatever its label.
 
 ```
 Tr_m <= 0.95:  v = V_s(Tr_m) [1 + 9 beta_s (P - P_s)]^(-1/9)   for P > P_s, else V_s

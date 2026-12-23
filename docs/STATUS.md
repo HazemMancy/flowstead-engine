@@ -826,10 +826,12 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 - **Done (D161, 2026-12-22):** the critical point of an envelope is Heidemann-Khalil's, confirmed by the traced crossing
   within 0.05 K and 0.5 kPa; the Heidemann-Khalil scan no longer returns spurious critical points on trace components.
 - **Done (D169 part 1, 2026-12-23):** a compound listed with an amount of zero changes no bit of any result; before, it changed liquid densities
-  by up to 23 % and stopped valves with a two-phase outlet. Part 2 (traces of compounds without COSTALD constants) after D164.
+  by up to 23 % and stopped valves with a two-phase outlet. Part 2: every compound of the database has COSTALD constants (Table 6 of
+  Hankinson and Thomson, or V* from one cited density for amines, propylene glycol and R134a), so no liquid of them falls back to the EOS volume: aqueous methanol 17 to 2-4 % off,
+  amines 6-15 to 2-5 % (PR). Open: monoethanolamine + water 4 to 5 % too light.
 - **Done (D167, 2026-12-23):** the density of dense phases is HYSYS's up to Tr_m 0.95 (0.04 % on 573 points; D70 had misread its rule) and above it follows the measured
   data, where HYSYS's density rises with temperature (`costaldHysys` selects that). Error on 30 measured mixtures 4.0 to 2.4 %. No step where a bubble point is not found, and one
-  volume at a critical point. Open: CO2-rich liquids 4 to 12 % too dense; traces of compounds without constants (D169 part 2).
+  volume at a critical point. Open: CO2-rich liquids 4 to 12 % too dense.
 - **Petroleum liquid viscosity: built (D162, D166).** A characterised petroleum phase (at least 50 % by mass pseudo-components) of API 20 or above is computed cut by cut
   (Twu 1985, Chevron blending index, dissolved gas by Riazi 2005 Eq. 8.23); on 138 measured crudes the RMS error is a factor of 2.0, 91 % within a factor of 2, on six live
   oils 1.2. Corresponding states come in only for liquids with more than 70 mol % dissolved gas or less petroleum. **Below API 20 the default still refuses** (T0 below
@@ -882,6 +884,14 @@ Handoff (D157, D164, D165, R17a, D174; 2026-12-23): all merged, nothing open in 
 - **Ruled:** curves ending between 99 and 100 % stay refused (D174); assay molar mass stays Riazi Eq. 2.51 (R17a, 99 measured cuts).
 - **Two NOAA records are faulty** and not to be used as they are: AD02616 (degrees F converted twice) and AD02547 (degrees F labelled C); AD02217 holds one temperature of 2108 C (D174).
 - **Evidence and programs** (outside the repository): `D:\flowstead\support\` d164-draft, d165-evidence.md with d165-draft, r17a-draft, d174.
+
+Handoff (density and critical-point session, 2026-12-23): D159, D161 (#98), D167 and D169 are done; D167 and D169 are the density record. The default density
+is `fs_thermo::density::dense_volume` (HYSYS's rule up to Tr_m 0.95, stretched EOS volume above), D70's bubble-pressure correction for phases of more than half water, D164 with
+pseudo-components. HYSYS's densities are in `validation/hysys/2026-12-23-R18/`; measured sets and generator: `validation/literature/mixture-density/`,
+`validation/tools/make_cases_d167.py`. Open, none started:
+- CO2-rich liquids 4 to 12 % and monoethanolamine + water 4 to 5 % off: COSTALD's mixing rule, no published cure found.
+- Liquid conductivity of n-decane and toluene 11 to 15 % off at the reference density (V059, the method).
+- What HYSYS does with water in a hydrocarbon phase and with phases of more than half water is not known; no HYSYS run covers them.
 
 Handoff (M5A-4 k_ij (a), 2026-12-22): D156, merged (#94). Pedersen et al.'s k_ij for characterised fluids, ruled and merged by the
 coordinator's ruling under the owner's delegation; Q-H2 band ruled (per fluid and branch, flash-refined). Next: Table

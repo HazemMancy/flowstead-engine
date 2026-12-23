@@ -1319,6 +1319,7 @@ fn case_costald(inp: &CubicInput, c: &[CaseCostald]) -> Result<Vec<Option<fs_the
                 omega_ps: c.omega_srk,
                 estimated: false,
                 polar: false,
+                quantum: None,
             }))
         })
         .collect()

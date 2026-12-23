@@ -409,8 +409,8 @@ fn blend_is_continuous_and_noted() {
     }
 }
 
-/// Polar liquids: a warning in the notes (water, methanol by the estimate route has none: no constants, EOS
-/// volume with its own note; ammonia from Table 6). Hydrogen has no COSTALD constants.
+/// Polar liquids: a warning in the notes. Hydrogen, helium, methanol and ethanol take their constants from Hankinson and
+/// Thomson's Table 6, amines, propylene glycol and R134a V* from one measured density, which comes back (D169).
 #[test]
 fn polar_warning_and_missing_constants() {
     for name in ["Water", "Ammonia", "Sulfur dioxide", "Nitrous oxide"] {
@@ -429,18 +429,23 @@ fn polar_warning_and_missing_constants() {
     );
     let dev = pp.density / 973.70 - 1.0; // IAPWS-95 at 350 K, 1 MPa: 974.13; saturated 973.70
     assert!(dev.abs() < 0.03, "water {:+.2} %", 100.0 * dev);
-    let pkg = package(&["Propane", "Methanol"], EosFamily::PengRobinson);
-    let pp = pkg
-        .phase_props(280.0, 2e6, &[0.5, 0.5], RootChoice::Liquid)
-        .expect("liquid");
-    assert!(
-        pp.notes.iter().any(|n| n.contains("no characteristic volume")),
-        "{:?}",
-        pp.notes
-    );
-    for name in ["Hydrogen", "Helium", "Methanol"] {
+    // At another temperature, against densities that did not set V*: 10.1021/je2010038, 10.1021/je800416y, 10.1021/je060496l
+    // (ThermoML) and Tillner-Roth and Baehr 1994.
+    for (name, p, at_25_c, tol) in [
+        ("Monoethanolamine", 101_325.0, 1011.9, 2e-4),
+        ("Methyl diethanolamine", 101_325.0, 1038.224, 2e-4),
+        ("Propylene glycol", 101_325.0, 1032.5, 2e-4),
+        ("R134a", 665_381.0, 1206.71, 1e-3),
+    ] {
+        let pkg = package(&[name], EosFamily::PengRobinson);
+        let q = pkg
+            .phase_props_without_energy(298.15, p, &[1.0], RootChoice::Liquid, None, None)
+            .expect("liquid");
+        assert!((q.density / at_25_c - 1.0).abs() < tol, "{name}: {}", q.density);
+    }
+    for name in ["Hydrogen", "Helium", "Methanol", "Ethanol"] {
         let s = set(&[name]);
-        assert!(costald_constants(s.get(0).expect("compound")).is_none(), "{name}");
+        assert!(costald_constants(s.get(0).expect("compound")).is_some(), "{name}");
     }
 }
 

@@ -24,15 +24,16 @@
 //!   point have the same volume there.
 //!
 //! - **Components without COSTALD constants.** Hydrogen, helium, methanol and ethanol take theirs from [HT79] Table 6 (the
-//!   first two with the temperature-dependent critical constants it used). Any other component without constants (a
-//!   glycol, an amine, a refrigerant) adds `x_i` times its EOS partial molar volume in the phase to COSTALD of the rest:
+//!   first two with the temperature-dependent critical constants it used). Glycols, amines
+//!   and R134a take a V* solved from one measured density (D169). Any other component without constants (a user's
+//!   component without density data) adds `x_i` times its EOS partial molar volume in the phase to COSTALD of the rest:
 //!   continuous as it goes to nothing, and without a constant. Above [`EOS_SHARE_MAX`] of such components the EOS volume
 //!   stands.
 //!
 //! Sources [HT79], [T82]: see `density`.
 
 use crate::ThermoError;
-use crate::cubic::{CubicEos, QuantumGas, RootChoice, quantum_gas};
+use crate::cubic::{CubicEos, RootChoice};
 use crate::density::{
     COSTALD_BLEND_START, COSTALD_TR_MIN, CostaldConstants, VolumeShift, costald_constants, costald_mixture,
     costald_volume, critical_volume_ratio,
@@ -72,25 +73,15 @@ pub const NOTE_PSEUDO_MINOR: &str = "phase density: the pseudo-components are le
      phase without them is calculated by another method, and between the two the density can step by several percent \
      (calculated: up to 4 %): do not read a difference between such streams as an \
      effect of composition (D164, D167)";
-/// [HT79] Table 6 (p. 660, page image): CAS, omega_SRK, V* (m3/mol) of compounds the database has no COSTALD constants
-/// for (D164). Hydrogen and helium go with the critical temperature of [`QuantumGas`].
-const TABLE_6_MORE: [(&str, f64, f64); 4] = [
-    ("1333-74-0", -0.2324, 0.064_23e-3),
-    ("7440-59-7", -0.4766, 0.054_57e-3),
-    ("67-56-1", 0.5536, 0.1198e-3),
-    ("64-17-5", 0.6378, 0.1752e-3),
-];
 /// Mole fraction of components without COSTALD constants above which a phase keeps the EOS volume. A choice without a
 /// source: past one half they are the solvent, and COSTALD of the rest is no longer the volume of the phase.
 pub const EOS_SHARE_MAX: f64 = 0.5;
-/// Note when some components enter by their EOS partial molar volume.
-pub const NOTE_PSEUDO_PARTIAL: &str = "phase density: a component without a COSTALD characteristic volume (a glycol, an amine \
-     or a refrigerant) adds its partial molar volume from the equation of state (D164)";
 /// Mole fraction of such components above which the reader is told that the limit is near (coordinator's ruling).
 pub const EOS_SHARE_NOTICE: f64 = 0.25;
+/// Note when some components enter by their EOS partial molar volume.
+pub const NOTE_PSEUDO_PARTIAL: &str = "phase density: a component without a COSTALD characteristic volume adds its partial molar volume from the equation of state (D164)";
 /// Note between [`EOS_SHARE_NOTICE`] and [`EOS_SHARE_MAX`].
-pub const NOTE_PSEUDO_NEAR_EOS: &str = "phase density: components without a COSTALD characteristic volume (a glycol, an amine or \
-     a refrigerant) make up more than a quarter of this phase. Above one half the density comes from the equation of \
+pub const NOTE_PSEUDO_NEAR_EOS: &str = "phase density: components without a COSTALD characteristic volume make up more than a quarter of this phase. Above one half the density comes from the equation of \
      state and steps by up to 15 % (Peng-Robinson) or 22 % (SRK): do not read a difference across that limit as an \
      effect of composition (D164)";
 /// Note when a pseudo-component's density constants are its EOS's.
@@ -134,8 +125,6 @@ pub struct PseudoDensity {
     v60: Vec<f64>,
     /// kg/mol.
     molar_mass: Vec<f64>,
-    /// Hydrogen and helium: their effective critical temperature.
-    quantum: Vec<Option<QuantumGas>>,
 }
 
 /// Volume of one component at `t` and 1 atm.
@@ -168,16 +157,14 @@ impl PseudoDensity {
             water: Vec::new(),
             v60: Vec::new(),
             molar_mass: Vec::new(),
-            quantum: Vec::new(),
         };
         for (i, c) in set.into_iter().enumerate() {
             let datum = data.get(i).copied().flatten();
             let is_pseudo = c.origin == Origin::Hypothetical && datum.is_some();
             let (k, v60) = match datum {
                 Some(d) if is_pseudo => solve_vstar(c, d)?,
-                _ => (costald_constants(c).or_else(|| table_6_more(c)), 0.0),
+                _ => (costald_constants(c), 0.0),
             };
-            out.quantum.push(quantum_gas(c.cas, c.molar_mass.value * 1e3));
             out.consts.push(k);
             out.pseudo.push(is_pseudo);
             out.own.push(is_pseudo && datum.is_some_and(|d| d.constants.is_none()));
@@ -216,12 +203,9 @@ impl PseudoDensity {
             if !(xi > 0.0) {
                 continue;
             }
-            let Some(mut k) = self.consts[i] else {
+            let Some(k) = self.consts[i].map(|k| k.at(t)) else {
                 continue;
             };
-            if let Some(q) = self.quantum[i] {
-                k.tc = q.effective(t).0;
-            }
             c.push(k);
             z.push(xi);
             is.push(self.pseudo[i]);
@@ -344,7 +328,7 @@ impl PseudoDensity {
         }
         // Tcm depends on T through hydrogen and helium only.
         let (mut t9, mut c9) = (COSTALD_BLEND_START * tcm, (c, z));
-        if x.iter().zip(&self.quantum).any(|(x, q)| *x > 0.0 && q.is_some()) {
+        if (0..x.len()).any(|i| x[i] > 0.0 && self.consts[i].is_some_and(|k| k.quantum.is_some())) {
             for _ in 0..PASSES {
                 c9 = self.phase_constants(t9, x)?;
                 tcm = costald_mixture(&c9.0, &c9.1).tcm;
@@ -369,20 +353,6 @@ impl PseudoDensity {
         let slope = (end - v9) / (end - e9);
         Ok(Some((end - (end - v_t) * slope, notes)))
     }
-}
-
-/// The constants of [`TABLE_6_MORE`]; the critical temperature of hydrogen and helium is set at each T.
-fn table_6_more(c: &Compound) -> Option<CostaldConstants> {
-    let (_, omega_srk, vstar) = TABLE_6_MORE.into_iter().find(|r| r.0 == c.cas)?;
-    Some(CostaldConstants {
-        tc: c.tc.value,
-        pc: c.pc.value,
-        vstar,
-        omega_srk,
-        omega_ps: omega_srk,
-        estimated: false,
-        polar: matches!(c.family, Family::Alcohol),
-    })
 }
 
 /// V* of a pseudo-component from its datum, and its volume at 60 F and 1 atm. No constants (`None`) when the datum
@@ -411,12 +381,16 @@ fn solve_vstar(c: &Compound, d: DensityDatum) -> Result<(Option<CostaldConstants
         omega_ps: q.omega,
         estimated: true,
         polar: false,
+        quantum: None,
     };
     if !(d.t < k.tc && T_60F < k.tc) {
         return Ok((None, 0.0));
     }
     for _ in 0..PASSES {
-        let v = pure_volume(k, d.t)?;
+        // Close to its critical temperature, far above 1 atm, there is no liquid volume at the datum (D169).
+        let Ok(v) = pure_volume(k, d.t) else {
+            return Ok((None, 0.0));
+        };
         let next = k.vstar * want / v;
         let done = (next - k.vstar).abs() <= 1e-15 * next;
         k.vstar = next;
@@ -430,5 +404,5 @@ fn solve_vstar(c: &Compound, d: DensityDatum) -> Result<(Option<CostaldConstants
             value: k.vstar,
         });
     }
-    Ok((Some(k), pure_volume(k, T_60F)?))
+    Ok(pure_volume(k, T_60F).map_or((None, 0.0), |v| (Some(k), v)))
 }

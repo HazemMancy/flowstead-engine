@@ -21,6 +21,10 @@ SRC = "D167; sources in validation/literature/mixture-density/README.md"
 def main():
     with open(os.path.join(ROOT, "validation", "literature", "mixture-density", "subset.csv"), encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
+    # Components without COSTALD constants, or with those of Table 6 (D169 part 2).
+    with open(os.path.join(ROOT, "validation", "literature", "mixture-density", "subset-without-constants.csv"),
+              encoding="utf-8") as fh:
+        rows += list(csv.DictReader(fh))
     path = os.path.join(ROOT, "validation", "tools", "d167_measured.json")
     measured = {}
     if os.path.exists(path):
