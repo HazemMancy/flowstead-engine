@@ -196,6 +196,8 @@ pub fn lbc(
         let vc = c.vc.filter(|v| *v > 0.0 && v.is_finite());
         match vc {
             Some(v) => vc_mix += xi_ * v,
+            // A compound that is only listed needs none (D169).
+            None if *xi_ == 0.0 => {}
             None => return Err(LiquidViscosityError::MissingVc { index: i }),
         }
     }

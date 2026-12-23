@@ -822,6 +822,8 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
   THERMO-DESIGN 10; V072.
 - **Done (D161, 2026-12-22):** the critical point of an envelope is Heidemann-Khalil's, confirmed by the traced crossing
   within 0.05 K and 0.5 kPa; the Heidemann-Khalil scan no longer returns spurious critical points on trace components.
+- **Done (D169 part 1, 2026-12-23):** a compound listed with an amount of zero changes no bit of any result; before, it changed liquid densities
+  by up to 23 % and stopped valves with a two-phase outlet. Part 2 (traces of compounds without COSTALD constants) after D164.
 - **Heavy-oil liquid viscosity: built (D162).** A characterised petroleum phase (at least 50 % by mass pseudo-components) of API 20
   or above, with a methane reference temperature below 75 K, takes Lindeloff et al. 2004's correlation by default. On 138 measured crudes of that
   class the RMS error is a factor of 2.3, 82 % within a factor of 2. **Below API 20 the default still refuses** (T0 below 61.37 K): no form is reliable there;

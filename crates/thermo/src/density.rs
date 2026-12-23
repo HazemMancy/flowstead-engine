@@ -705,6 +705,16 @@ pub const NOTE_CP69_PUBLISHED: &str = "COSTALD pressure correction: Chueh-Prausn
 pub const NOTE_CP69_NO_BUBBLE: &str = "compressed liquid: saturated COSTALD density reported; the Chueh-Prausnitz \
      1969 pressure correction needs the liquid's bubble pressure, not supplied for this phase (D65)";
 
+/// The components present (mole fraction above 0) with their fractions: a compound that is only listed has no part in
+/// the density, nor its missing constants (D169).
+fn present<T: Copy>(c: &[T], x: &[f64]) -> (Vec<T>, Vec<f64>) {
+    c.iter()
+        .zip(x)
+        .filter(|(_, x)| **x > 0.0)
+        .map(|(c, x)| (*c, *x))
+        .unzip()
+}
+
 /// The liquid molar volume reported, from the (translated) EOS volume `v_eos`, with notes (D9). The bubble
 /// pressure of the liquid is not known: see [`liquid_volume_at`].
 pub fn liquid_volume(
@@ -730,24 +740,29 @@ pub fn liquid_volume_at(
     match method {
         LiquidDensityMethod::Eos => Ok((v_eos, Vec::new())),
         LiquidDensityMethod::Rackett(c) => {
-            let Some(consts) = c.iter().copied().collect::<Option<Vec<_>>>() else {
+            let (c, x) = present(c, x);
+            let Some(consts) = c.into_iter().collect::<Option<Vec<_>>>() else {
                 return Ok((
                     v_eos,
                     vec!["Rackett: a component has no critical volume; liquid volume from the EOS".into()],
                 ));
             };
             let mut notes = Vec::new();
-            let present = || consts.iter().zip(x).filter(|(_, xi)| **xi > 0.0);
-            if present().any(|(k, _)| k.estimated) {
+            if consts.iter().any(|k| k.estimated) {
                 notes.push("Rackett: Z_RA estimated (Yamada-Gunn)".into());
             }
-            if present().count() > 1 && present().any(|(k, xi)| k.max_fraction.is_some_and(|m| *xi > m)) {
+            if x.len() > 1
+                && consts
+                    .iter()
+                    .zip(&x)
+                    .any(|(k, xi)| k.max_fraction.is_some_and(|m| *xi > m))
+            {
                 notes.push(
                     "Rackett: outside the tested range of the mixing rule (Spencer and Danner 1973: carbon dioxide                      above 0.5 or hydrogen above 0.45 mole fraction; errors can exceed 30 %)"
                         .into(),
                 );
             }
-            let (v, tr) = rackett_volume(t, &consts, x);
+            let (v, tr) = rackett_volume(t, &consts, &x);
             if tr >= COSTALD_TR_MAX {
                 notes.push(format!(
                     "Rackett not used above Tr_m {COSTALD_TR_MAX}; liquid volume from the EOS"
@@ -761,24 +776,25 @@ pub fn liquid_volume_at(
         | LiquidDensityMethod::CostaldThomson1982(c)
         | LiquidDensityMethod::CostaldCp69Published(c, _) => {
             let thomson = matches!(method, LiquidDensityMethod::CostaldThomson1982(_));
-            let Some(consts) = c.iter().copied().collect::<Option<Vec<_>>>() else {
+            let full = x;
+            let (c, x) = present(c, x);
+            let Some(consts) = c.into_iter().collect::<Option<Vec<_>>>() else {
                 return Ok((
                     v_eos,
                     vec!["COSTALD: a component has no characteristic volume; liquid volume from the EOS".into()],
                 ));
             };
             let mut notes = Vec::new();
-            let present = || consts.iter().zip(x).filter(|(_, xi)| **xi > 0.0);
-            if present().any(|(k, _)| k.estimated) {
+            if consts.iter().any(|k| k.estimated) {
                 notes.push("COSTALD: characteristic volume estimated (Hankinson-Thomson Eq. 26)".into());
             }
-            if present().any(|(k, _)| k.polar) {
+            if consts.iter().any(|k| k.polar) {
                 notes.push(
                     "COSTALD: polar component present; the correlation is for nonpolar and slightly polar liquids                      (Thomson et al. 1982: 2.6 % average error for polar liquids)"
                         .into(),
                 );
             }
-            let m = costald_mixture(&consts, x);
+            let m = costald_mixture(&consts, &x);
             let tr = t / m.tcm;
             if tr >= COSTALD_TR_MAX {
                 notes.push(format!(
@@ -789,13 +805,13 @@ pub fn liquid_volume_at(
             if tr < COSTALD_TR_MIN {
                 notes.push(format!("COSTALD extrapolated below Tr_m {COSTALD_TR_MIN}"));
             }
-            let cv = costald_volume(t, p, &consts, x)?;
+            let cv = costald_volume(t, p, &consts, &x)?;
             let v_corr = if thomson {
                 cv.v
             } else {
                 match bubble {
                     Some(ps) if p <= ps => cv.v_sat,
-                    Some(ps) => match cp69_constants(method, &m, x)
+                    Some(ps) => match cp69_constants(method, &m, full)
                         .and_then(|(tc, vc, w, note)| cp69_beta_s(t, tc, vc, w).map(|b| (b, note)))
                     {
                         Some((beta, note)) => {

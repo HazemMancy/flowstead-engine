@@ -110,13 +110,6 @@ pub fn flash_internal_energy_of(pkg: &CubicPackage, r: &PtFlash) -> Result<f64, 
     Ok(u)
 }
 
-/// K-values of a two-phase result (vapour over liquid), for a warm start.
-fn k_values(r: &PtFlash) -> Option<Vec<f64>> {
-    let v = r.phases.iter().find(|ph| ph.label == PhaseLabel::Vapour)?;
-    let l = r.phases.iter().find(|ph| ph.label == PhaseLabel::Liquid)?;
-    (r.phases.len() == 2).then(|| v.x.iter().zip(&l.x).map(|(y, x)| y / x).collect())
-}
-
 fn check_inputs(name: &'static str, value: f64) -> Result<(), FlashError> {
     if value.is_finite() && value > 0.0 {
         Ok(())
@@ -148,7 +141,7 @@ impl Tv<'_> {
         fo.k_start = self.warm.clone();
         let r = flash_pt(&self.pkg.eos, self.t, p, self.z, &fo)?;
         self.evaluations += 1;
-        if let Some(k) = k_values(&r) {
+        if let Some(k) = crate::ph::k_values(&r) {
             self.warm = Some(k);
         }
         Ok(r)

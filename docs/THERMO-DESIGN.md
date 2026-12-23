@@ -633,6 +633,8 @@ if any stationary point has `tm < 0` (`sum W_i > 1`).
 `ln phi_i(z)` for `d_i` uses `RootChoice::MinGibbs`. Trial phases use `MinGibbs` as well.
 Components with `z_i = 0` are removed before the analysis and restored afterwards with zero amounts.
 Components with `z_i < 1e-100` are treated as absent.
+An absent component changes no bit of any result (D169): it is no unknown of a flash, saturation point or envelope, and
+neither its constants nor missing ones matter.
 
 ### 7.2 Initial trial compositions
 

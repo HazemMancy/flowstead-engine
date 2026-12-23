@@ -79,6 +79,7 @@ pub struct EnvelopePoint {
     /// K, Pa.
     pub t: f64,
     pub p: f64,
+    /// ln K (vapour-like `y` over `x`); 0 for an absent component.
     pub ln_k: Vec<f64>,
     /// Compositions of the phase of fraction `1 - beta` and of the phase of fraction `beta`, normalised.
     pub x: Vec<f64>,
@@ -231,6 +232,12 @@ impl Line<'_> {
         let mut f = vec![0.0; n + 2];
         let mut jac = DenseMatrix::zeros(n + 2);
         for i in 0..n {
+            // An absent component is no unknown: its row is the identity, so that it changes neither the number of
+            // iterations nor a pivot (D169).
+            if !(self.z[i] > 0.0) {
+                jac[(i, i)] = 1.0;
+                continue;
+            }
             f[i] = xv[i] + ev.ln_phi[i] - el.ln_phi[i];
             for kk in 0..n {
                 let (dx, dy) = if self.z[kk] > 0.0 {
@@ -263,6 +270,12 @@ impl Line<'_> {
     /// Newton corrector with the specification `X_spec = s`; returns the point and its sensitivities dX/dS.
     fn correct(&self, mut xv: Vec<f64>, spec: usize, s: f64, o: &EnvelopeOptions) -> Option<Corrected> {
         let n = self.n();
+        // Not an unknown (D169): left to the predictor it would be extrapolated from point to point without bound.
+        for (v, z) in xv.iter_mut().zip(self.z) {
+            if !(*z > 0.0) {
+                *v = 0.0;
+            }
+        }
         xv[spec] = s;
         for it in 0..=o.max_newton {
             let (f, jac, xn, yn) = self.system(&xv, spec, s).ok()?;

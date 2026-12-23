@@ -227,6 +227,12 @@ impl Newton<'_> {
         let mut f = vec![0.0; n + 1];
         let mut jac = DenseMatrix::zeros(n + 1);
         for i in 0..n {
+            // An absent component is no unknown: its row is the identity, so that it changes neither the number of
+            // iterations nor a pivot (D169).
+            if !(self.z[i] > 0.0) {
+                jac[(i, i)] = 1.0;
+                continue;
+            }
             f[i] = ln_k[i] + ev.ln_phi[i] - el.ln_phi[i];
             for kk in 0..n {
                 let (dx, dy) = if self.z[kk] > 0.0 {
