@@ -414,3 +414,160 @@ fn trace_component_is_continuous() {
         );
     }
 }
+
+fn comps_of(names: &[&str]) -> Vec<crate::TransportComponent> {
+    let db = fs_components::Database::builtin();
+    (names.iter())
+        .map(|n| crate::TransportComponent::from_compound(db.find(n).unwrap_or_else(|| panic!("{n}"))))
+        .collect()
+}
+
+fn k(t: f64, p: f64, x: &[f64], c: &[crate::TransportComponent]) -> Result<f64, crate::TransportError> {
+    rice_teja_phase(&crate::PhaseState {
+        t,
+        p,
+        x,
+        components: c,
+        density: 600.0,
+        molar_mass: 0.05,
+    })
+    .map(|v| v.value)
+}
+
+/// D172: every binary of the method keeps the value of eq 6 between its two components (D148), to 1e-12, wherever both
+/// references cover the state.
+#[test]
+fn every_binary_is_eq_6_between_its_components() {
+    let names = [
+        "methane",
+        "ethane",
+        "propane",
+        "n-butane",
+        "n-pentane",
+        "n-hexane",
+        "n-heptane",
+        "n-octane",
+        "n-nonane",
+        "n-decane",
+        "n-undecane",
+        "n-dodecane",
+        "benzene",
+        "toluene",
+        "ethylbenzene",
+        "o-xylene",
+        "m-xylene",
+        "p-xylene",
+    ];
+    let lib = members().unwrap();
+    let mut n = 0;
+    for (i, a) in names.iter().enumerate() {
+        for b in &names[i + 1..] {
+            let c = comps_of(&[a, b]);
+            let two: Vec<(Component, f64)> = [0.3, 0.7]
+                .iter()
+                .zip(&c)
+                .map(|(x, c)| (component(c).unwrap(), *x))
+                .collect();
+            let f = one_fluid(&lib, &two, 1.0).unwrap();
+            let (wa, wb) = (two[0].0.fluid.omega, two[1].0.fluid.omega);
+            for (tr, p) in [(0.55, 2e6), (0.7, 1e7), (0.89, 3e7)] {
+                let pr = p / f.pcm;
+                let (Ok(la), Ok(lb)) = (key_lphi(&lib, &two[0].0, tr, pr), key_lphi(&lib, &two[1].0, tr, pr)) else {
+                    continue;
+                };
+                let omega = 0.3 * wa + 0.7 * wb;
+                let old = (la + (omega - wa) / (wb - wa) * (lb - la)) / f.phi;
+                let new = k(tr * f.tcm, p, &[0.3, 0.7], &c).unwrap();
+                assert!((new / old - 1.0).abs() < 1e-12, "{a} + {b} {tr}: {new} {old}");
+                n += 1;
+            }
+        }
+    }
+    assert!(n > 350, "{n}");
+}
+
+/// D172: a component listed as two identical ones, its amount shared, changes nothing.
+#[test]
+fn splitting_a_component_changes_nothing() {
+    let one = comps_of(&["methane", "propane", "n-hexane", "benzene"]);
+    let two = comps_of(&["methane", "propane", "n-hexane", "propane", "benzene"]);
+    for (t, p) in [(230.0, 5e6), (300.0, 2e7), (350.0, 6e7)] {
+        let a = k(t, p, &[0.2, 0.4, 0.3, 0.1], &one).unwrap();
+        let b = k(t, p, &[0.2, 0.15, 0.3, 0.25, 0.1], &two).unwrap();
+        assert!((a / b - 1.0).abs() < 1e-12, "{a} {b}");
+    }
+}
+
+/// D172: no step where the order of the amounts changes, here the second and third places of a rich gas.
+#[test]
+fn no_step_where_the_second_place_changes() {
+    let c = comps_of(&["methane", "ethane", "propane", "n-hexane"]);
+    let at = |h: f64| k(215.0, 1.5e7, &[0.70, 0.12, 0.18 - h, h], &c).unwrap();
+    for h in [0.06, 0.09, 0.12] {
+        let (a, b) = (at(h - 1e-9), at(h + 1e-9));
+        assert!((a / b - 1.0).abs() < 1e-7, "{h}: {a} {b}");
+    }
+}
+
+/// D172: a component whose reference does not reach the state keeps its value at the limit: a trace of methane, whose
+/// reference ends at Tr 0.48, neither makes cold n-hexane refused nor moves it, and the curve has no step at the limit.
+#[test]
+fn a_component_is_held_at_its_own_limit() {
+    let c = comps_of(&["methane", "n-hexane"]);
+    let (pure, trace) = (
+        k(200.0, 1e6, &[0.0, 1.0], &c).unwrap(),
+        k(200.0, 1e6, &[1e-7, 1.0 - 1e-7], &c).unwrap(),
+    );
+    assert!((trace / pure - 1.0).abs() < 1e-6, "{trace} {pure}");
+    let x = [0.1, 0.9];
+    let lib = members().unwrap();
+    let two: Vec<(Component, f64)> = x.iter().zip(&c).map(|(x, c)| (component(c).unwrap(), *x)).collect();
+    let f = one_fluid(&lib, &two, 1.0).unwrap();
+    let l = component_limits(&lib, &two[0].0).unwrap();
+    let t = l.tr_min * f.tcm;
+    let (a, b) = (
+        k(t * (1.0 - 1e-9), 1e6, &x, &c).unwrap(),
+        k(t * (1.0 + 1e-9), 1e6, &x, &c).unwrap(),
+    );
+    assert!((a / b - 1.0).abs() < 1e-7, "{a} {b}");
+}
+
+/// D172: the highest pressure of a mixture is averaged as its reciprocal, so that a reference reaching 800 MPa does not carry the
+/// others with it: methane with 60 % n-decane ends at about 140 MPa, not 680. A trace moves it in proportion.
+#[test]
+fn one_high_limit_does_not_lift_the_mixture() {
+    let lib = members().unwrap();
+    let c = comps_of(&["methane", "n-decane"]);
+    let p_max = |x: f64| {
+        let st = crate::PhaseState {
+            t: 300.0,
+            p: 1e7,
+            x: &[x, 1.0 - x],
+            components: &c,
+            density: 600.0,
+            molar_mass: 0.1,
+        };
+        range(&st).unwrap().p_max
+    };
+    assert!((1.3e8..1.6e8).contains(&p_max(0.4)), "{}", p_max(0.4));
+    let two = [(component(&c[0]).unwrap(), 0.4), (component(&c[1]).unwrap(), 0.6)];
+    let (a, b) = (
+        component_limits(&lib, &two[0].0).unwrap().pr_max,
+        component_limits(&lib, &two[1].0).unwrap().pr_max,
+    );
+    let m = limits(&lib, &two, 1.0).unwrap().pr_max;
+    assert!((m * (0.4 / a + 0.6 / b) - 1.0).abs() < 1e-12, "{m}");
+    assert!((p_max(1e-7) / p_max(0.0) - 1.0).abs() < 1e-4);
+}
+
+/// D172: n-dodecane with 5 % methane at 290 K and 100 bar, an ordinary liquid, has a value close to that of pure n-dodecane. It was
+/// refused before, because methane's reference would be at 86 K, below its triple point.
+#[test]
+fn some_methane_does_not_make_a_cold_heavy_liquid_refused() {
+    let c = comps_of(&["methane", "n-dodecane"]);
+    let (pure, mixed) = (
+        k(290.0, 1e7, &[0.0, 1.0], &c).unwrap(),
+        k(290.0, 1e7, &[0.05, 0.95], &c).unwrap(),
+    );
+    assert!((mixed / pure - 1.0).abs() < 0.03, "{mixed} {pure}");
+}

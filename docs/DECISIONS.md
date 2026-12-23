@@ -7537,9 +7537,9 @@ the critical point.
   carbon dioxide, nitrogen and methane, which keep Pedersen, -1.6 to +0.9 %. In any other fluid a liquid loses its value, as before, and a dense gas goes to Chung's: -9 to +7 %
   for ethane to n-hexane and a rich gas, up to +15 % for n-heptane, +23 % for n-octane, +35 % for n-decane, +63 % for methane / n-dodecane 40 / 60. 1e-6 of ethane in carbon dioxide or nitrogen does the
   same: the dense gas conductivity of carbon dioxide changes by up to 28 %. Before D171 there was no such step, because pure carbon dioxide had the same poor value; real CO2 streams do
-  contain ethane. Next: D172 (b). An amount of exactly zero changes nothing (D169; tested).
+  contain ethane. D172 (b): the measured data are too few to change it. An amount of exactly zero changes nothing (D169; tested).
 - Rice-Teja's references are the two most abundant components (D148), so its value steps where the second place changes: 10 to 14 % in a rich gas and an NGL, as before in
-  liquids, and now 3 to 11 % in their dense gas. Next: D172.
+  liquids, and now 3 to 11 % in their dense gas. Solved by D172.
 
 **Tried and not adopted: a rule for the composition step.** `ln k = ln k(Pedersen, whole) + phi ln [k(Rice-Teja) / k(Pedersen)]` of the part Rice-Teja can treat, phi its mole fraction; our own
 form, without a source. The coordinator fixed the test before the results:
@@ -7606,3 +7606,59 @@ One more ADIOS record, AD02616, is refused by `assay`: its temperatures are faul
 
 **Tests.** `crates/thermo/tests/density_fallback.rs`, two in `crates/api/tests/pseudo_density.rs` (a made-up crude with a curve from 140, 133 and 100 K; a component whose density data give nothing usable),
 two in `crates/validation/src/parallel.rs` (fallbacks counted across threads, and a case failed by one).
+
+## D172. Rice-Teja for more than two components: every component's reference, weighted by its mole fraction; CO2 and N2 with hydrocarbons on measured data (2026-12-23; built by [Opus]; rulings by the M5 coordinator under the owner's delegation; amends D148)
+
+**Fault.** D148 (ii) took the two components of largest mole fraction as references. Where the second place changes the conductivity stepped: 10 to 14 % in a rich gas and an NGL, and through D171 3 to 11 %
+in their dense gas. Two keys of equal acentric factor were refused.
+
+**Rule.** `(lambda phi) = sum x_i (lambda phi)_i`, each component's own value (its reference, or its family pair of rule R-L) at the mixture's reduced state. For two components it is Eq. 6 between
+them, since the acentric factor is averaged by mole fraction too; for more it is our extension, without a source. No constant.
+- A component whose references do not cover the state is held at the nearest state they cover. The limits of the mixture are averages by mole fraction, so a trace sets none: of the lowest reduced
+  temperatures as they are, of the highest pressures as reciprocals. Outside them D171 carries on. The plain average of the pressures was built first and dropped: the references of n-decane and
+  n-decane reach 800 MPa and carried methane and propane hundreds of MPa beyond theirs.
+- What this allows, for components of 5 % and more in ten mixtures: by temperature at most 69 K below the own limit (benzene at 12 % in a naphtha, at 200 K), methane up to 55 K (10 % in n-hexane, at 175 K);
+  by pressure 25 MPa in a rich gas, 49 in methane / propane / n-hexane / n-decane, 81 in methane / n-decane 40 / 60, 406 in 5 / 95.
+
+**Checks**, fixed by the coordinator before the build.
+- Binaries: 18 components in pairs, more than 350 states, equal to D148's value to 1e-12 **where both references cover the state**; above that methane / n-decane 40 / 60 changes by at most 2.2 % (0.75 Tc, 620 to 2000 bar). NBSIR 85-3024 (31 liquid points of methane / ethane) stays at 0.68 %.
+- A component split into two identical ones changes nothing, to 1e-12. The hold is continuous. A trace of methane neither refuses nor moves cold n-hexane.
+- Sweeps in T, P and composition: 27,574 single-phase states of five fluids of two EOS, those that stepped before among them: no step above 0.05 %, the limit, but at a phase change.
+- Change from D148's value (PR, T / Tc 0.5 to 1.15, 100 and 300 bar), **with no measurement behind any of them**: rich gas -1.3 to +4.0 %, the same with 12.1 % n-hexane -4.2 to -1.4 %, NGL +1.0 to +4.3 %, n-pentane to n-octane -5.4 to
+  +0.1 %, LPG +0.1 to +0.3 %, methane / propane / n-hexane / n-decane -4.3 to -3.7 %, a light naphtha -3.2 to -0.8 %. No value is lost. Cold liquids of a heavy alkane with
+  some methane have one now: n-dodecane with 5 % methane at 290 K, 100 bar, was refused because methane's reference would be at 86 K.
+- Pressure to 2000 bar, 16 mixtures, methane with n-hexane, n-decane and n-dodecane among them, 69,977 states, T / Tc 0.42 to 1.2: no step in P or composition; the conductivity rises with pressure in every liquid.
+  It falls in four windows of hot dense fluid, the same on main: D171's, not this rule's. Methane / n-dodecane 5 / 95 at 773 K, 120 to 190 bar, 0.76 %, and 40 / 60 at 638 K, 110 to 200 bar, 0.37 %, methane /
+  n-decane 5 / 95 at 725 K, 130 to 210 bar, 0.66 % (Chung's value is above Pedersen's there, and the weight passes from one to the other); methane / n-dodecane 5 / 95 at 677 K, 1740 to 1930 bar, 0.49 % (Pedersen's
+  method alone).
+
+Candidate B, the two library members on either side of the mixture's acentric factor, was not built: A holds, and B would change the binaries.
+
+**Part (b): the conductivity of carbon dioxide or nitrogen with hydrocarbons, on measured data. Nothing changes.** Test and limits fixed by the coordinator before scoring; states denser than the EOS critical volume, engine
+flash and density, average error % (bias):
+
+| | points | Chung | D171 |
+|---|---|---|---|
+| CO2 + 4.9 % N2 [Kim 2021], PR | 11 | 13.5 (+11.9) | 10.5 (-9.6) |
+| the same, SRK | 11 | 13.7 (+10.6) | 10.6 (-9.9) |
+| CO2 + 4.8, 9.9 and 19.9 % CH4 [Kim 2021], PR | 33 | 14.9 (+14.9) | 6.6 (-3.9) |
+| the same, SRK | 33 | 14.1 (+13.9) | 6.4 (-4.2) |
+
+- D171's rule holds for both: 13.6 to 10.5 % with nitrogen, 14.5 to 6.5 % with methane, both EOS averaged. The data scatter: two states 0.04 K and 1.3 bar apart give 0.127 and 0.147 W/(m K), 15 %, and
+  their stated uncertainty is 4 to 18 %, so small differences mean nothing.
+- **Ethane is not judged and stays out** of the components Pedersen is used alone for. [Mostert 2008] lies around the critical point: with T within 3 % of the critical temperature and the density at 0.5 to 1.5 times critical left out, 20
+  (PR) and 18 (SRK) of 157 and 162 dense points remain, and 30 were asked for. On them Chung has 14.7 % and the blend with Pedersen 13.3 %, above the limit of 10 %. With the engine's own critical volume for the
+  critical density 23 and 21 remain, 14.0 and 11.6 %: the same verdict. On all dense points, the critical peak included, both are about 40 % low.
+- So the step for a trace of ethane in carbon dioxide stays (D171: up to 28 %).
+- [Patek 2005], CO2 + methane, 180 points to 120 bar at 300 to 425 K: none is denser than the EOS critical volume, so it says nothing here.
+- **The pressures of [Mostert 2008] are calculated, not measured**: it gives density; the pressure is CoolProp 8.0.0's at the measured T and density (written down before scoring).
+- Not found: measured conductivities of N2 with ethane or heavier but one paper not in hand (Gilmore and Comings 1966, dense gas at 348 K, CO2, N2 and ethane), none of CO2 or N2 with propane or heavier or
+  dissolved in a liquid alkane.
+
+[Kim 2021]: Kim, Lovseth, Arami-Niya, May, J. Chem. Eng. Data 66, 4018, doi 10.1021/acs.jced.1c00270, CC BY 4.0 (logos on its first page; Curtin University repository, record 31719973, read 2026-12-23), Table 7, transcribed from the page
+image and read twice. Its pure CO2 (Table 6) is no independent check: the instrument was fitted to the equation of Huber et al. [Patek 2005]: Int. J. Thermophys. 26, 577; [Mostert 2008]: Mostert and Sengers, Int. J.
+Thermophys. 29, doi 10.1007/s10765-008-0482-1; both from NIST's ThermoML archive. Statistics only are kept here, no data.
+
+**Check.** On main eef673e (D173), by the coordinator's merge rule: fmt, clippy, 622 debug tests, native determinism, `fs-validate --check` (575 cases, 14,807 checks, 0 blocking failures) and the dump: 29 of 31,044 values
+move, 16 of them the conductivity of V077's rich gas by +1.3 to +2.8 %, the others by rounding. wasm32: the coordinator's complete check on main.
+Hash 2006af3685379490 to **a14da22862d94377**.

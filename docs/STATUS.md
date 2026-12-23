@@ -904,8 +904,11 @@ critical point a collapsed solution is no longer accepted by the P-VF and T-VF f
 D170 (amend D91): the vapour is the loosest packed phase, by v / b, if it is a gas, and a dense fluid above its critical
 temperature is a gas, beside a liquid and alone; a vapour fraction of two liquids is refused. D171: viscosity and
 conductivity of a dense fluid go by its density, whatever its name; no step at the critical temperature. Known limit of D166:
-a step of 0.15 to 0.18 % at 343 K on the Gulf of Mexico oils, the upper end of n-hexane's range in `cut_viscosity.rs`. Next: D172, the
-references of Rice-Teja, whose value steps where the second most abundant component changes (a proposal first).
+a step of 0.15 to 0.18 % at 343 K on the Gulf of Mexico oils, the upper end of n-hexane's range in `cut_viscosity.rs`. Known limit of D171: the conductivity of four hot dense mixtures of
+methane with n-decane or n-dodecane, at 638 K and above, falls by 0.4 to 0.8 % over some pressures (D172 has the cases). D172 (a): Rice-Teja
+weights every component's reference by its mole fraction; the step where the second most abundant component changes is gone. (b): on
+measured CO2 with N2 or methane D171's conductivity is better than Chung's; for CO2 with ethane the data away from the critical point are
+too few, so the step at a trace stays (Gilmore and Comings 1966 would help).
 
 Handoff (M5A-4 PR 2, 2026-12-10): D156. Paused by the owner after PR 2 (coordinator, 2026-12-10). Next, on a new
 branch ([Opus]): **k_ij (a)**, approved by the owner 2026-12-10 ("Yes go ahead"); the moved-output list is ruled by the
