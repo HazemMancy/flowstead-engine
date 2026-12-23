@@ -133,13 +133,24 @@ temperatures to 315 C (Riazi 2005, Table 3.7), and the refusal stays. A crude ca
 
 ## Viscosity
 
-| liquid | 300 K, mPa s | 350 K | 650 K |
-|---|---|---|---|
-| HYSYS | 44.2 | 11.3 | 0.971 |
-| Lindeloff et al. 2004 (V073, D162) | 84 | 13 | |
-| Pedersen et al. 2024 (V073, D162) | 224 | 24.6 | |
-| engine, corresponding states by default | refused | refused | 2.68 |
-| the same on HYSYS's constants and M | refused | refused | 1.47 |
+With D166 (main 25c4bce, 2026-12-23), PR78, the engine's own ten cuts, mPa s:
 
-By default the engine gives no corresponding-states value for this crude at 300 and 350 K: its API of 19.4 is below the limit of 20 (D162). The
-measured viscosity is 969 mPa s at 60 F ([R05] Table 4.3); neither program is near it there (V073). To be repeated when D166 is on main.
+| method of the engine | 288.71 K (60 F) | 300 K | 350 K | 650 K |
+|---|---|---|---|---|
+| default (`pedersenCs`) | refused | refused | refused | 2.68, corresponding states |
+| `pedersenCsPedersen2024` | 412 | 224 | 24.6 | 2.68, corresponding states |
+| `pedersenCsTwu1985` (cut by cut, D166) | 363 | 182 | 18.6 | 0.590 |
+| `pedersenCsLindeloff2004` | 141 | 84.3 | 13.1 | 2.68, corresponding states |
+| `lbc` | 0.250 | 0.236 | 0.187 | 0.0601 |
+| **HYSYS** (its method is not named in the readout) | not run | 44.2 | 11.3 | 0.971 |
+| **measured** ([R05] Table 4.3) | **969** | | | |
+
+- **Which method, and why.** Hondo's API is 19.4, just below the limit of 20 from which D166's cut-by-cut method is the default. At 300 and 350 K the methane reference
+  temperature (36.4 and 43.4 K) is also below 61.37 K, where corresponding states has no base equation. At 650 K it is 62.6 K, so the default gives plain
+  corresponding states. By name, the 2004 and 2024 forms give the same value there, because their heavy-oil equation ends at 564.49 K.
+- **What the refusal means.** Not that nothing can be calculated: no method in hand is reliable for an oil this heavy. On 16 measured crudes below API 20 none was
+  within a factor of 2 on more than 31 % of them (D162, D166). The refusal says so and lists the three methods to ask for by name, each with a warning.
+- **Against the measurement** at 60 F the three heavy-oil methods are 2.3 (2024), 2.7 (Twu 1985) and 6.9 (2004) times too low.
+- **HYSYS** is 2 to 5 times lower than them at 300 K. Their values fall by 40 to 50 % between 60 F and 300 K; if the crude's does too, it is several hundred mPa s
+  at 300 K, and HYSYS's 44.2 is about ten times too low. There is no measurement at 300, 350 or 650 K.
+- LBC is not made for such liquids: some 4000 times too low at 60 F. It is never the default for them.
