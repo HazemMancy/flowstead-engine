@@ -21,6 +21,7 @@ pub mod hydrate;
 pub mod identities;
 pub mod parallel;
 pub mod pna86;
+pub mod pseudo_density;
 pub mod targets;
 pub mod transport;
 pub mod transport_liquid;

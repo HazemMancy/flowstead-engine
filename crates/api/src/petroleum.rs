@@ -4,6 +4,7 @@
 //! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use crate::contract::{AssayPoint, DistillationCurveResult, PetroleumPropertiesRequest, PetroleumPropertiesResult};
+use crate::{RHO_WATER_60F, T_60F};
 use fs_components::assay::bulk::{WATSON_K_MEABP, watson_k};
 use fs_components::assay::cut::{CO2_ONE_ATM_K, M_LIGHT_END_SG, table_2_1_sg};
 use fs_components::assay::interconvert as ic;
@@ -15,10 +16,6 @@ use fs_components::{Compound, Database, Family};
 use fs_thermo::density::{costald_constants, costald_saturated};
 use std::collections::BTreeMap;
 
-/// 60 F, K.
-const T_60F: f64 = (60.0 - 32.0) / 1.8 + 273.15;
-/// Water at 60 F, kg/m3 (IAPWS-95; the divisor of SG 60 F / 60 F, D152).
-const RHO_WATER_60F: f64 = 999.016;
 /// The composition may miss 1 by this much (rounded inputs); it is then normalised.
 const SUM_TOL: f64 = 1e-6;
 const ATM: f64 = 101_325.0;

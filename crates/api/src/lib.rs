@@ -149,6 +149,62 @@ struct Model {
     transport: fs_transport::TransportConfig,
     /// The component data the transport methods take, in the order of `names` (D143).
     transport_components: Vec<fs_transport::TransportComponent>,
+    /// What the user should know about the density of heavy pseudo-components (D164).
+    density_warnings: Vec<String>,
+}
+
+/// 60 F, K, and the density of water there, kg/m3 (IAPWS-95): SG 60 F / 60 F times it is a density.
+pub(crate) const T_60F: f64 = (60.0 - 32.0) / 1.8 + 273.15;
+pub(crate) const RHO_WATER_60F: f64 = 999.016;
+
+/// Each hypothetical's density at 15 C for the Pedersen shift, given or 1000 SG (D156 Q-G3); `None` for database
+/// compounds.
+fn flowsheet_rho15(fs: &Flowsheet, set: &ComponentSet) -> Vec<Option<f64>> {
+    let key = |s: &str| s.trim().to_ascii_lowercase();
+    set.iter()
+        .map(|c| {
+            let h = fs.hypotheticals.iter().find(|h| key(&h.name) == key(&c.name))?;
+            Some(
+                h.density_15c
+                    .unwrap_or_else(|| h.specific_gravity.unwrap_or(0.0) * fs_components::fluid::SG_DIVISOR),
+            )
+        })
+        .collect()
+}
+
+/// End of the stated range of the density constants' correlation, kg/mol (Riazi 2005, Table 2.16, p. 83).
+const DENSITY_CONSTANTS_M_MAX: f64 = 0.700;
+
+/// D164: the pressure effect is too weak for very heavy pseudo-components, and their constants are extrapolated.
+fn heavy_density_warning(set: &ComponentSet, data: &[Option<fs_thermo::DensityDatum>]) -> Option<String> {
+    let names = |test: &dyn Fn(&fs_components::Compound, f64) -> bool| -> Vec<&str> {
+        set.iter()
+            .zip(data)
+            .filter(|(c, d)| d.is_some_and(|d| test(c, d.constants.map_or(c.omega.value, |k| k.omega))))
+            .map(|(c, _)| &*c.name)
+            .collect()
+    };
+    let heavy = names(&|_, omega| omega > fs_thermo::pseudo_density::OMEGA_WARNING);
+    if heavy.is_empty() {
+        return None;
+    }
+    let mut text = format!(
+        "liquid density: {} {} an acentric factor above 1. A liquid rich in such heavy components becomes denser \
+         with pressure more slowly here than it really does: on two measured bitumens the method gave 55 to 79 % \
+         of the real increase, a density up to 1.5 % low at 10 MPa. At low pressure it follows the given density \
+         (D164)",
+        heavy.join(", "),
+        if heavy.len() == 1 { "has" } else { "have" }
+    );
+    let beyond = names(&|c, _| c.molar_mass.value > DENSITY_CONSTANTS_M_MAX);
+    if !beyond.is_empty() {
+        text += &format!(
+            ". The critical constants behind its temperature and pressure effect (Kesler-Lee) are extrapolated for {}: \
+             their stated range ends at a molar mass of 700",
+            beyond.join(", ")
+        );
+    }
+    Some(text)
 }
 
 /// The reason text of the free-water aqueous phase's dissolved gas (owner's ruling, D105).
@@ -163,7 +219,7 @@ pub fn package(fs: &Flowsheet) -> Result<CubicPackage, String> {
 
 fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> {
     let family = family_of(fs.property_package.as_deref())?;
-    let (set, rho15) = flowsheet_set(fs, family)?;
+    let (set, data) = flowsheet_set(fs, family)?;
     let consts: Vec<CubicConstants> = set
         .iter()
         .map(|c| CubicConstants {
@@ -260,14 +316,33 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
     cfg.kij = table.matrix;
     let eos = CubicEos::new(consts, cfg).map_err(|e| e.to_string())?;
     let mut pkg = CubicPackage::new(set, eos, Basis::default());
+    let mut density_warnings = Vec::new();
+    if data.iter().any(Option::is_some) {
+        let d = fs_thermo::PseudoDensity::new(pkg.set.iter(), &data).map_err(|e| e.to_string())?;
+        pkg.liquid_density = LiquidDensityMethod::Costald(d.constants(&pkg.set));
+        pkg.pseudo_density = Some(d);
+    }
     match fs.liquid_density.as_deref() {
-        None | Some("costald") => info.push(
-            "liquid density: COSTALD (Hankinson-Thomson 1979), pressure correction Chueh-Prausnitz 1969 with V* \
+        None | Some("costald") => {
+            info.push(
+                "liquid density: COSTALD (Hankinson-Thomson 1979), pressure correction Chueh-Prausnitz 1969 with V* \
                  and omega_SRK from the liquid's bubble pressure (HYSYS parity, D70)"
-                .into(),
-        ),
+                    .into(),
+            );
+            if pkg.pseudo_density.is_some() {
+                info.push(
+                    "phases with pseudo-components: COSTALD with each one's characteristic volume from its own \
+                     density and the pressure effect of Thomson et al. 1982, in every phase denser than the EOS \
+                     critical volume; critical constants for density from its boiling point and SG, not the EOS's \
+                     (D164)"
+                        .into(),
+                );
+                density_warnings.extend(heavy_density_warning(&pkg.set, &data));
+            }
+        }
         Some("eos") => {
             pkg.liquid_density = LiquidDensityMethod::Eos;
+            pkg.pseudo_density = None;
             info.push("liquid density: from the equation of state".into());
         }
         Some(o) => return Err(format!("liquid density method '{o}' is not available (costald, eos)")),
@@ -286,7 +361,7 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
                 family != EosFamily::Srk,
                 &consts,
                 &mw,
-                &rho15,
+                &flowsheet_rho15(fs, &pkg.set),
                 m == "pedersenT",
             )
             .map_err(|e| format!("volume shift '{m}': {e}"))?;
@@ -362,13 +437,17 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
             .iter()
             .map(fs_transport::TransportComponent::from_compound)
             .collect(),
+        density_warnings,
         pkg,
     })
 }
 
 /// The flowsheet's compounds in the request's order, database compounds and hypotheticals (D156 Q-G1), with each
-/// hypothetical's density at 15 C for the Pedersen shift (`None` for database compounds).
-fn flowsheet_set(fs: &Flowsheet, family: EosFamily) -> Result<(ComponentSet, Vec<Option<f64>>), String> {
+/// hypothetical's density datum: at 15 C, or its SG at 60 F (`None` for database compounds).
+fn flowsheet_set(
+    fs: &Flowsheet,
+    family: EosFamily,
+) -> Result<(ComponentSet, Vec<Option<fs_thermo::DensityDatum>>), String> {
     let db = Database::builtin();
     if fs.compounds.is_empty() {
         return Err(fs_components::ComponentError::Empty.to_string());
@@ -389,29 +468,62 @@ fn flowsheet_set(fs: &Flowsheet, family: EosFamily) -> Result<(ComponentSet, Vec
         }
     }
     let mut set = ComponentSet::new_empty();
-    let mut rho15 = Vec::with_capacity(fs.compounds.len());
+    let mut data = Vec::with_capacity(fs.compounds.len());
     let mut index = 0u32;
     for name in &fs.compounds {
         match fs.hypotheticals.iter().find(|h| key(&h.name) == key(name)) {
             Some(h) => {
                 let c = hypothetical_compound(h, name, index, family)?;
                 index += 1;
-                rho15.push(Some(h.density_15c.unwrap_or_else(|| {
-                    h.specific_gravity.unwrap_or(0.0) * fs_components::fluid::SG_DIVISOR
-                })));
+                let constants = density_constants(h);
+                data.push(Some(match h.density_15c {
+                    Some(rho) => fs_thermo::DensityDatum {
+                        rho,
+                        t: 288.15,
+                        constants,
+                    },
+                    None => fs_thermo::DensityDatum {
+                        rho: h.specific_gravity.unwrap_or(0.0) * RHO_WATER_60F,
+                        t: T_60F,
+                        constants,
+                    },
+                }));
                 set.push_hypothetical(c).map_err(|e| e.to_string())?;
             }
             None => {
                 set.push_database(db, name).map_err(|e| e.to_string())?;
-                rho15.push(None);
+                data.push(None);
             }
         }
     }
-    Ok((set, rho15))
+    Ok((set, data))
 }
 
 /// Source id of a flowsheet hypothetical's carbon number (D156 Q-G1).
 const CARBON_NUMBER_GIVEN: &str = "flowsheet-hypothetical-given-d156";
+
+/// Tc, Pc and omega of a hypothetical for the density method only: from its boiling point and SG by Kesler-Lee and
+/// Lee-Kesler, whatever constants it was given or characterised with (D164). `None` when the two do not give any: the
+/// density then uses its own, with a note.
+fn density_constants(h: &contract::Hypothetical) -> Option<fs_thermo::DensityConstants> {
+    let spec = fs_components::HypotheticalSpec {
+        name: h.name.trim().to_owned(),
+        nbp: Some(h.normal_boiling_point?),
+        molar_mass: h.molecular_weight,
+        sg: Some(h.specific_gravity?),
+        ..Default::default()
+    };
+    let how = fs_components::Characterisation {
+        critical: fs_components::PseudoMethod::LeeKesler,
+        omega: fs_components::OmegaMethod::LeeKesler,
+    };
+    let c = fs_components::characterise(&spec, how, 0).ok()?.compound;
+    Some(fs_thermo::DensityConstants {
+        tc: c.tc.value,
+        pc: c.pc.value,
+        omega: c.omega.value,
+    })
+}
 
 /// A flowsheet hypothetical as a compound: every property given (D156 Q-G1, coordinator: "refused, with the
 /// property named; never defaulted"), the pseudo-component conventions of D150 Q-A17 and the given carbon number.
@@ -513,6 +625,12 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
         Err(e) => return invalid(Vec::new(), e),
     };
     let mut messages: Vec<SolverMessage> = info.into_iter().map(|t| message(MessageLevel::Info, t, None)).collect();
+    messages.extend(
+        model
+            .density_warnings
+            .iter()
+            .map(|t| message(MessageLevel::Warning, t.clone(), None)),
+    );
     let fed: std::collections::BTreeSet<&str> = fs.connections.iter().map(|c| c.to_object.as_str()).collect();
     let mut objects = BTreeMap::new();
     let mut solved: BTreeMap<String, Solved> = BTreeMap::new();
@@ -950,7 +1068,8 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
             Some(&o.id),
         ));
     }
-    for n in &sp.notes {
+    // The density warnings among the notes come with the stream's own warnings (`stream_result`).
+    for n in sp.notes.iter().filter(|n| !fs_thermo::pseudo_density::is_warning(n)) {
         messages.push(message(MessageLevel::Info, n.clone(), Some(&o.id)));
     }
     let mw = sp.overall.molar_mass;
@@ -1371,7 +1490,12 @@ fn stream_result(
     }
     let mut phases = BTreeMap::new();
     // Transport warnings, "<phase> <property>: <text>" (D143 Q8); the caller reports them against the stream.
-    let mut transport_warnings = Vec::new();
+    let mut transport_warnings: Vec<String> = sp
+        .notes
+        .iter()
+        .filter(|n| fs_thermo::pseudo_density::is_warning(n))
+        .cloned()
+        .collect();
     // Overall.
     let mut op = PhaseResult {
         composition: comp(z),

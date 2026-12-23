@@ -1,0 +1,5391 @@
+{
+ "id": "V074",
+ "part": "Canadian crudes",
+ "title": "53 crude oils and bitumen blends from their distillation and density at 15 C, against their measured density at 0 C (one at 5 C)",
+ "milestone": 5,
+ "target": "density.pseudo",
+ "input": {
+  "fluids": [
+   {
+    "name": "EC00506",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 2.3,
+       "value": 313.15
+      },
+      {
+       "percent": 3.0,
+       "value": 333.15
+      },
+      {
+       "percent": 5.4,
+       "value": 353.15
+      },
+      {
+       "percent": 7.1,
+       "value": 373.15
+      },
+      {
+       "percent": 9.0,
+       "value": 393.15
+      },
+      {
+       "percent": 11.2,
+       "value": 413.15
+      },
+      {
+       "percent": 13.8,
+       "value": 433.15
+      },
+      {
+       "percent": 16.5,
+       "value": 453.15
+      },
+      {
+       "percent": 18.9,
+       "value": 473.15
+      },
+      {
+       "percent": 25.6,
+       "value": 523.15
+      },
+      {
+       "percent": 33.1,
+       "value": 573.15
+      },
+      {
+       "percent": 41.1,
+       "value": 623.15
+      },
+      {
+       "percent": 48.9,
+       "value": 673.15
+      },
+      {
+       "percent": 57.2,
+       "value": 723.15
+      },
+      {
+       "percent": 64.3,
+       "value": 773.15
+      },
+      {
+       "percent": 70.4,
+       "value": 823.15
+      },
+      {
+       "percent": 75.5,
+       "value": 873.15
+      },
+      {
+       "percent": 80.0,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8714,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      892.1
+     ]
+    ]
+   },
+   {
+    "name": "EC00507",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 2.5,
+       "value": 313.15
+      },
+      {
+       "percent": 3.9,
+       "value": 333.15
+      },
+      {
+       "percent": 6.5,
+       "value": 353.15
+      },
+      {
+       "percent": 10.0,
+       "value": 373.15
+      },
+      {
+       "percent": 13.4,
+       "value": 393.15
+      },
+      {
+       "percent": 16.6,
+       "value": 413.15
+      },
+      {
+       "percent": 19.8,
+       "value": 433.15
+      },
+      {
+       "percent": 22.6,
+       "value": 453.15
+      },
+      {
+       "percent": 25.2,
+       "value": 473.15
+      },
+      {
+       "percent": 32.6,
+       "value": 523.15
+      },
+      {
+       "percent": 40.7,
+       "value": 573.15
+      },
+      {
+       "percent": 49.5,
+       "value": 623.15
+      },
+      {
+       "percent": 57.7,
+       "value": 673.15
+      },
+      {
+       "percent": 66.0,
+       "value": 723.15
+      },
+      {
+       "percent": 72.8,
+       "value": 773.15
+      },
+      {
+       "percent": 79.0,
+       "value": 823.15
+      },
+      {
+       "percent": 84.1,
+       "value": 873.15
+      },
+      {
+       "percent": 88.4,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8663,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      877.7
+     ]
+    ]
+   },
+   {
+    "name": "EC00511",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 342.15
+      },
+      {
+       "percent": 10.0,
+       "value": 372.15
+      },
+      {
+       "percent": 15.0,
+       "value": 399.15
+      },
+      {
+       "percent": 20.0,
+       "value": 429.15
+      },
+      {
+       "percent": 25.0,
+       "value": 456.15
+      },
+      {
+       "percent": 30.0,
+       "value": 487.15
+      },
+      {
+       "percent": 35.0,
+       "value": 515.15
+      },
+      {
+       "percent": 40.0,
+       "value": 542.15
+      },
+      {
+       "percent": 45.0,
+       "value": 571.15
+      },
+      {
+       "percent": 50.0,
+       "value": 597.15
+      },
+      {
+       "percent": 55.0,
+       "value": 626.15
+      },
+      {
+       "percent": 60.0,
+       "value": 659.15
+      },
+      {
+       "percent": 65.0,
+       "value": 693.15
+      },
+      {
+       "percent": 70.0,
+       "value": 730.15
+      },
+      {
+       "percent": 75.0,
+       "value": 775.15
+      },
+      {
+       "percent": 80.0,
+       "value": 838.15
+      },
+      {
+       "percent": 85.0,
+       "value": 920.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8439,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      856.4000000000001
+     ]
+    ]
+   },
+   {
+    "name": "EC00512",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 2.4,
+       "value": 313.15
+      },
+      {
+       "percent": 3.8,
+       "value": 333.15
+      },
+      {
+       "percent": 6.5,
+       "value": 353.15
+      },
+      {
+       "percent": 10.2,
+       "value": 373.15
+      },
+      {
+       "percent": 13.6,
+       "value": 393.15
+      },
+      {
+       "percent": 17.4,
+       "value": 413.15
+      },
+      {
+       "percent": 21.5,
+       "value": 433.15
+      },
+      {
+       "percent": 25.9,
+       "value": 453.15
+      },
+      {
+       "percent": 29.7,
+       "value": 473.15
+      },
+      {
+       "percent": 39.4,
+       "value": 523.15
+      },
+      {
+       "percent": 49.5,
+       "value": 573.15
+      },
+      {
+       "percent": 59.5,
+       "value": 623.15
+      },
+      {
+       "percent": 68.0,
+       "value": 673.15
+      },
+      {
+       "percent": 76.0,
+       "value": 723.15
+      },
+      {
+       "percent": 82.2,
+       "value": 773.15
+      },
+      {
+       "percent": 86.6,
+       "value": 823.15
+      },
+      {
+       "percent": 90.4,
+       "value": 873.15
+      },
+      {
+       "percent": 93.1,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8404,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      853.6
+     ]
+    ]
+   },
+   {
+    "name": "EC00515",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 402.15
+      },
+      {
+       "percent": 10.0,
+       "value": 431.15
+      },
+      {
+       "percent": 15.0,
+       "value": 455.15
+      },
+      {
+       "percent": 20.0,
+       "value": 477.15
+      },
+      {
+       "percent": 25.0,
+       "value": 496.15
+      },
+      {
+       "percent": 30.0,
+       "value": 511.15
+      },
+      {
+       "percent": 35.0,
+       "value": 534.15
+      },
+      {
+       "percent": 40.0,
+       "value": 537.15
+      },
+      {
+       "percent": 45.0,
+       "value": 551.15
+      },
+      {
+       "percent": 50.0,
+       "value": 566.15
+      },
+      {
+       "percent": 55.0,
+       "value": 580.15
+      },
+      {
+       "percent": 60.0,
+       "value": 596.15
+      },
+      {
+       "percent": 65.0,
+       "value": 615.15
+      },
+      {
+       "percent": 70.0,
+       "value": 637.15
+      },
+      {
+       "percent": 75.0,
+       "value": 661.15
+      },
+      {
+       "percent": 80.0,
+       "value": 688.15
+      },
+      {
+       "percent": 85.0,
+       "value": 710.15
+      },
+      {
+       "percent": 90.0,
+       "value": 747.15
+      },
+      {
+       "percent": 95.0,
+       "value": 816.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8833,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      893.8000000000001
+     ]
+    ]
+   },
+   {
+    "name": "EC00517",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 2.2,
+       "value": 373.15
+      },
+      {
+       "percent": 4.9,
+       "value": 393.15
+      },
+      {
+       "percent": 7.5,
+       "value": 413.15
+      },
+      {
+       "percent": 10.7,
+       "value": 433.15
+      },
+      {
+       "percent": 14.1,
+       "value": 453.15
+      },
+      {
+       "percent": 17.4,
+       "value": 473.15
+      },
+      {
+       "percent": 27.4,
+       "value": 523.15
+      },
+      {
+       "percent": 38.2,
+       "value": 573.15
+      },
+      {
+       "percent": 49.0,
+       "value": 623.15
+      },
+      {
+       "percent": 58.5,
+       "value": 673.15
+      },
+      {
+       "percent": 67.4,
+       "value": 723.15
+      },
+      {
+       "percent": 74.5,
+       "value": 773.15
+      },
+      {
+       "percent": 79.9,
+       "value": 823.15
+      },
+      {
+       "percent": 83.8,
+       "value": 873.15
+      },
+      {
+       "percent": 86.4,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8507,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      861.8
+     ]
+    ]
+   },
+   {
+    "name": "EC00523",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 1.1,
+       "value": 313.15
+      },
+      {
+       "percent": 1.3,
+       "value": 333.15
+      },
+      {
+       "percent": 1.7,
+       "value": 353.15
+      },
+      {
+       "percent": 4.7,
+       "value": 373.15
+      },
+      {
+       "percent": 6.8,
+       "value": 393.15
+      },
+      {
+       "percent": 9.6,
+       "value": 413.15
+      },
+      {
+       "percent": 12.6,
+       "value": 433.15
+      },
+      {
+       "percent": 15.9,
+       "value": 453.15
+      },
+      {
+       "percent": 19.1,
+       "value": 473.15
+      },
+      {
+       "percent": 26.8,
+       "value": 523.15
+      },
+      {
+       "percent": 35.1,
+       "value": 573.15
+      },
+      {
+       "percent": 43.7,
+       "value": 623.15
+      },
+      {
+       "percent": 51.4,
+       "value": 673.15
+      },
+      {
+       "percent": 58.9,
+       "value": 723.15
+      },
+      {
+       "percent": 65.5,
+       "value": 773.15
+      },
+      {
+       "percent": 71.4,
+       "value": 823.15
+      },
+      {
+       "percent": 76.2,
+       "value": 873.15
+      },
+      {
+       "percent": 80.1,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8641,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      877.6
+     ]
+    ]
+   },
+   {
+    "name": "EC00527",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 365.15
+      },
+      {
+       "percent": 10.0,
+       "value": 400.15
+      },
+      {
+       "percent": 15.0,
+       "value": 434.15
+      },
+      {
+       "percent": 20.0,
+       "value": 472.15
+      },
+      {
+       "percent": 25.0,
+       "value": 502.15
+      },
+      {
+       "percent": 30.0,
+       "value": 529.15
+      },
+      {
+       "percent": 35.0,
+       "value": 554.15
+      },
+      {
+       "percent": 40.0,
+       "value": 578.15
+      },
+      {
+       "percent": 45.0,
+       "value": 603.15
+      },
+      {
+       "percent": 50.0,
+       "value": 629.15
+      },
+      {
+       "percent": 55.0,
+       "value": 653.15
+      },
+      {
+       "percent": 60.0,
+       "value": 677.15
+      },
+      {
+       "percent": 65.0,
+       "value": 700.15
+      },
+      {
+       "percent": 70.0,
+       "value": 724.15
+      },
+      {
+       "percent": 75.0,
+       "value": 755.15
+      },
+      {
+       "percent": 80.0,
+       "value": 791.15
+      },
+      {
+       "percent": 85.0,
+       "value": 835.15
+      },
+      {
+       "percent": 90.0,
+       "value": 885.15
+      },
+      {
+       "percent": 95.0,
+       "value": 939.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9103,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      920.5
+     ]
+    ]
+   },
+   {
+    "name": "EC00552",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 1.1,
+       "value": 313.15
+      },
+      {
+       "percent": 2.6,
+       "value": 353.15
+      },
+      {
+       "percent": 5.4,
+       "value": 373.15
+      },
+      {
+       "percent": 9.8,
+       "value": 393.15
+      },
+      {
+       "percent": 14.0,
+       "value": 413.15
+      },
+      {
+       "percent": 18.4,
+       "value": 433.15
+      },
+      {
+       "percent": 23.0,
+       "value": 453.15
+      },
+      {
+       "percent": 27.2,
+       "value": 473.15
+      },
+      {
+       "percent": 39.9,
+       "value": 523.15
+      },
+      {
+       "percent": 52.8,
+       "value": 573.15
+      },
+      {
+       "percent": 64.6,
+       "value": 623.15
+      },
+      {
+       "percent": 73.2,
+       "value": 673.15
+      },
+      {
+       "percent": 80.4,
+       "value": 723.15
+      },
+      {
+       "percent": 85.2,
+       "value": 773.15
+      },
+      {
+       "percent": 88.0,
+       "value": 823.15
+      },
+      {
+       "percent": 89.6,
+       "value": 873.15
+      },
+      {
+       "percent": 90.4,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8345,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      847.0999999999999
+     ]
+    ]
+   },
+   {
+    "name": "EC00593",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 1.8,
+       "value": 313.15
+      },
+      {
+       "percent": 2.8,
+       "value": 333.15
+      },
+      {
+       "percent": 5.9,
+       "value": 353.15
+      },
+      {
+       "percent": 9.1,
+       "value": 373.15
+      },
+      {
+       "percent": 12.0,
+       "value": 393.15
+      },
+      {
+       "percent": 15.4,
+       "value": 413.15
+      },
+      {
+       "percent": 19.4,
+       "value": 433.15
+      },
+      {
+       "percent": 23.3,
+       "value": 453.15
+      },
+      {
+       "percent": 26.7,
+       "value": 473.15
+      },
+      {
+       "percent": 35.3,
+       "value": 523.15
+      },
+      {
+       "percent": 44.2,
+       "value": 573.15
+      },
+      {
+       "percent": 53.2,
+       "value": 623.15
+      },
+      {
+       "percent": 61.1,
+       "value": 673.15
+      },
+      {
+       "percent": 68.7,
+       "value": 723.15
+      },
+      {
+       "percent": 75.0,
+       "value": 773.15
+      },
+      {
+       "percent": 80.2,
+       "value": 823.15
+      },
+      {
+       "percent": 84.3,
+       "value": 873.15
+      },
+      {
+       "percent": 87.6,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8501000000000001,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      861.1999999999999
+     ]
+    ]
+   },
+   {
+    "name": "EC00616",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 388.15
+      },
+      {
+       "percent": 10.0,
+       "value": 420.15
+      },
+      {
+       "percent": 15.0,
+       "value": 445.15
+      },
+      {
+       "percent": 20.0,
+       "value": 468.15
+      },
+      {
+       "percent": 25.0,
+       "value": 488.15
+      },
+      {
+       "percent": 30.0,
+       "value": 503.15
+      },
+      {
+       "percent": 35.0,
+       "value": 518.15
+      },
+      {
+       "percent": 40.0,
+       "value": 528.15
+      },
+      {
+       "percent": 45.0,
+       "value": 542.15
+      },
+      {
+       "percent": 50.0,
+       "value": 555.15
+      },
+      {
+       "percent": 55.0,
+       "value": 569.15
+      },
+      {
+       "percent": 60.0,
+       "value": 580.15
+      },
+      {
+       "percent": 65.0,
+       "value": 595.15
+      },
+      {
+       "percent": 70.0,
+       "value": 614.15
+      },
+      {
+       "percent": 75.0,
+       "value": 633.15
+      },
+      {
+       "percent": 80.0,
+       "value": 656.15
+      },
+      {
+       "percent": 85.0,
+       "value": 683.15
+      },
+      {
+       "percent": 90.0,
+       "value": 709.15
+      },
+      {
+       "percent": 95.0,
+       "value": 757.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8573,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      870.0
+     ]
+    ]
+   },
+   {
+    "name": "EC00648",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 2.1,
+       "value": 373.15
+      },
+      {
+       "percent": 4.2,
+       "value": 393.15
+      },
+      {
+       "percent": 6.3,
+       "value": 413.15
+      },
+      {
+       "percent": 8.8,
+       "value": 433.15
+      },
+      {
+       "percent": 11.3,
+       "value": 453.15
+      },
+      {
+       "percent": 13.5,
+       "value": 473.15
+      },
+      {
+       "percent": 19.6,
+       "value": 523.15
+      },
+      {
+       "percent": 26.3,
+       "value": 573.15
+      },
+      {
+       "percent": 33.5,
+       "value": 623.15
+      },
+      {
+       "percent": 40.5,
+       "value": 673.15
+      },
+      {
+       "percent": 47.9,
+       "value": 723.15
+      },
+      {
+       "percent": 54.7,
+       "value": 773.15
+      },
+      {
+       "percent": 61.2,
+       "value": 823.15
+      },
+      {
+       "percent": 67.0,
+       "value": 873.15
+      },
+      {
+       "percent": 72.2,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8996,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      911.1
+     ]
+    ]
+   },
+   {
+    "name": "EC00654",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 311.15
+      },
+      {
+       "percent": 10.0,
+       "value": 327.15
+      },
+      {
+       "percent": 15.0,
+       "value": 376.15
+      },
+      {
+       "percent": 20.0,
+       "value": 394.15
+      },
+      {
+       "percent": 25.0,
+       "value": 415.15
+      },
+      {
+       "percent": 30.0,
+       "value": 434.15
+      },
+      {
+       "percent": 35.0,
+       "value": 454.15
+      },
+      {
+       "percent": 40.0,
+       "value": 477.15
+      },
+      {
+       "percent": 45.0,
+       "value": 499.15
+      },
+      {
+       "percent": 50.0,
+       "value": 523.15
+      },
+      {
+       "percent": 55.0,
+       "value": 550.15
+      },
+      {
+       "percent": 60.0,
+       "value": 578.15
+      },
+      {
+       "percent": 65.0,
+       "value": 608.15
+      },
+      {
+       "percent": 70.0,
+       "value": 641.15
+      },
+      {
+       "percent": 75.0,
+       "value": 676.15
+      },
+      {
+       "percent": 80.0,
+       "value": 712.15
+      },
+      {
+       "percent": 85.0,
+       "value": 756.15
+      },
+      {
+       "percent": 90.0,
+       "value": 811.15
+      },
+      {
+       "percent": 95.0,
+       "value": 885.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8375,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      848.9
+     ]
+    ]
+   },
+   {
+    "name": "EC00658",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 1.1,
+       "value": 313.15
+      },
+      {
+       "percent": 3.5,
+       "value": 333.15
+      },
+      {
+       "percent": 6.2,
+       "value": 353.15
+      },
+      {
+       "percent": 10.0,
+       "value": 373.15
+      },
+      {
+       "percent": 16.2,
+       "value": 393.15
+      },
+      {
+       "percent": 21.9,
+       "value": 413.15
+      },
+      {
+       "percent": 27.2,
+       "value": 433.15
+      },
+      {
+       "percent": 33.0,
+       "value": 453.15
+      },
+      {
+       "percent": 38.0,
+       "value": 473.15
+      },
+      {
+       "percent": 51.5,
+       "value": 523.15
+      },
+      {
+       "percent": 63.4,
+       "value": 573.15
+      },
+      {
+       "percent": 73.7,
+       "value": 623.15
+      },
+      {
+       "percent": 81.2,
+       "value": 673.15
+      },
+      {
+       "percent": 87.5,
+       "value": 723.15
+      },
+      {
+       "percent": 91.9,
+       "value": 773.15
+      },
+      {
+       "percent": 94.8,
+       "value": 823.15
+      },
+      {
+       "percent": 96.6,
+       "value": 873.15
+      },
+      {
+       "percent": 97.7,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8556,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      869.7
+     ]
+    ]
+   },
+   {
+    "name": "EC00668",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 2.1,
+       "value": 373.15
+      },
+      {
+       "percent": 4.9,
+       "value": 393.15
+      },
+      {
+       "percent": 7.4,
+       "value": 413.15
+      },
+      {
+       "percent": 10.5,
+       "value": 433.15
+      },
+      {
+       "percent": 13.7,
+       "value": 453.15
+      },
+      {
+       "percent": 16.6,
+       "value": 473.15
+      },
+      {
+       "percent": 25.0,
+       "value": 523.15
+      },
+      {
+       "percent": 34.4,
+       "value": 573.15
+      },
+      {
+       "percent": 44.1,
+       "value": 623.15
+      },
+      {
+       "percent": 52.8,
+       "value": 673.15
+      },
+      {
+       "percent": 61.4,
+       "value": 723.15
+      },
+      {
+       "percent": 68.6,
+       "value": 773.15
+      },
+      {
+       "percent": 74.7,
+       "value": 823.15
+      },
+      {
+       "percent": 79.8,
+       "value": 873.15
+      },
+      {
+       "percent": 84.0,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8713,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      884.0
+     ]
+    ]
+   },
+   {
+    "name": "EC00690",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 0.4,
+       "value": 313.15
+      },
+      {
+       "percent": 1.5,
+       "value": 353.15
+      },
+      {
+       "percent": 3.3,
+       "value": 373.15
+      },
+      {
+       "percent": 5.1,
+       "value": 393.15
+      },
+      {
+       "percent": 7.1,
+       "value": 413.15
+      },
+      {
+       "percent": 9.2,
+       "value": 433.15
+      },
+      {
+       "percent": 11.3,
+       "value": 453.15
+      },
+      {
+       "percent": 13.2,
+       "value": 473.15
+      },
+      {
+       "percent": 18.9,
+       "value": 523.15
+      },
+      {
+       "percent": 24.7,
+       "value": 573.15
+      },
+      {
+       "percent": 30.9,
+       "value": 623.15
+      },
+      {
+       "percent": 36.8,
+       "value": 673.15
+      },
+      {
+       "percent": 43.3,
+       "value": 723.15
+      },
+      {
+       "percent": 50.1,
+       "value": 773.15
+      },
+      {
+       "percent": 57.3,
+       "value": 823.15
+      },
+      {
+       "percent": 63.5,
+       "value": 873.15
+      },
+      {
+       "percent": 69.2,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9354,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      946.5
+     ]
+    ]
+   },
+   {
+    "name": "EC00696",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 1.2,
+       "value": 313.15
+      },
+      {
+       "percent": 1.6,
+       "value": 333.15
+      },
+      {
+       "percent": 2.1,
+       "value": 353.15
+      },
+      {
+       "percent": 5.6,
+       "value": 373.15
+      },
+      {
+       "percent": 8.2,
+       "value": 393.15
+      },
+      {
+       "percent": 11.1,
+       "value": 413.15
+      },
+      {
+       "percent": 14.1,
+       "value": 433.15
+      },
+      {
+       "percent": 17.5,
+       "value": 453.15
+      },
+      {
+       "percent": 20.6,
+       "value": 473.15
+      },
+      {
+       "percent": 29.8,
+       "value": 523.15
+      },
+      {
+       "percent": 39.9,
+       "value": 573.15
+      },
+      {
+       "percent": 49.7,
+       "value": 623.15
+      },
+      {
+       "percent": 58.1,
+       "value": 673.15
+      },
+      {
+       "percent": 65.8,
+       "value": 723.15
+      },
+      {
+       "percent": 72.0,
+       "value": 773.15
+      },
+      {
+       "percent": 77.1,
+       "value": 823.15
+      },
+      {
+       "percent": 80.9,
+       "value": 873.15
+      },
+      {
+       "percent": 83.8,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8562,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      866.8000000000001
+     ]
+    ]
+   },
+   {
+    "name": "EC00736",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 0.7,
+       "value": 313.15
+      },
+      {
+       "percent": 1.0,
+       "value": 353.15
+      },
+      {
+       "percent": 5.5,
+       "value": 373.15
+      },
+      {
+       "percent": 8.9,
+       "value": 393.15
+      },
+      {
+       "percent": 12.6,
+       "value": 413.15
+      },
+      {
+       "percent": 16.2,
+       "value": 433.15
+      },
+      {
+       "percent": 20.0,
+       "value": 453.15
+      },
+      {
+       "percent": 23.5,
+       "value": 473.15
+      },
+      {
+       "percent": 32.4,
+       "value": 523.15
+      },
+      {
+       "percent": 41.2,
+       "value": 573.15
+      },
+      {
+       "percent": 50.0,
+       "value": 623.15
+      },
+      {
+       "percent": 57.5,
+       "value": 673.15
+      },
+      {
+       "percent": 64.6,
+       "value": 723.15
+      },
+      {
+       "percent": 70.7,
+       "value": 773.15
+      },
+      {
+       "percent": 75.8,
+       "value": 823.15
+      },
+      {
+       "percent": 79.8,
+       "value": 873.15
+      },
+      {
+       "percent": 82.8,
+       "value": 923.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8474,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      859.4000000000001
+     ]
+    ]
+   },
+   {
+    "name": "EC01172",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 332.15
+      },
+      {
+       "percent": 10.0,
+       "value": 366.15
+      },
+      {
+       "percent": 15.0,
+       "value": 392.15
+      },
+      {
+       "percent": 20.0,
+       "value": 424.15
+      },
+      {
+       "percent": 25.0,
+       "value": 464.15
+      },
+      {
+       "percent": 30.0,
+       "value": 512.15
+      },
+      {
+       "percent": 35.0,
+       "value": 551.15
+      },
+      {
+       "percent": 40.0,
+       "value": 583.15
+      },
+      {
+       "percent": 45.0,
+       "value": 613.15
+      },
+      {
+       "percent": 50.0,
+       "value": 638.15
+      },
+      {
+       "percent": 55.0,
+       "value": 660.15
+      },
+      {
+       "percent": 60.0,
+       "value": 678.15
+      },
+      {
+       "percent": 65.0,
+       "value": 694.15
+      },
+      {
+       "percent": 70.0,
+       "value": 709.15
+      },
+      {
+       "percent": 75.0,
+       "value": 722.15
+      },
+      {
+       "percent": 80.0,
+       "value": 735.15
+      },
+      {
+       "percent": 85.0,
+       "value": 749.15
+      },
+      {
+       "percent": 90.0,
+       "value": 762.15
+      },
+      {
+       "percent": 95.0,
+       "value": 777.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9371,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      945.6999999999999
+     ]
+    ]
+   },
+   {
+    "name": "EC01456",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 429.15
+      },
+      {
+       "percent": 10.0,
+       "value": 462.15
+      },
+      {
+       "percent": 15.0,
+       "value": 486.15
+      },
+      {
+       "percent": 20.0,
+       "value": 504.15
+      },
+      {
+       "percent": 25.0,
+       "value": 516.15
+      },
+      {
+       "percent": 30.0,
+       "value": 527.15
+      },
+      {
+       "percent": 35.0,
+       "value": 536.15
+      },
+      {
+       "percent": 40.0,
+       "value": 545.15
+      },
+      {
+       "percent": 45.0,
+       "value": 555.15
+      },
+      {
+       "percent": 50.0,
+       "value": 567.15
+      },
+      {
+       "percent": 55.0,
+       "value": 578.15
+      },
+      {
+       "percent": 60.0,
+       "value": 590.15
+      },
+      {
+       "percent": 65.0,
+       "value": 603.15
+      },
+      {
+       "percent": 70.0,
+       "value": 619.15
+      },
+      {
+       "percent": 75.0,
+       "value": 638.15
+      },
+      {
+       "percent": 80.0,
+       "value": 661.15
+      },
+      {
+       "percent": 85.0,
+       "value": 688.15
+      },
+      {
+       "percent": 90.0,
+       "value": 713.15
+      },
+      {
+       "percent": 95.0,
+       "value": 728.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9153,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      925.5
+     ]
+    ]
+   },
+   {
+    "name": "EC01459",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 376.15
+      },
+      {
+       "percent": 10.0,
+       "value": 411.15
+      },
+      {
+       "percent": 15.0,
+       "value": 446.15
+      },
+      {
+       "percent": 20.0,
+       "value": 480.15
+      },
+      {
+       "percent": 25.0,
+       "value": 506.15
+      },
+      {
+       "percent": 30.0,
+       "value": 530.15
+      },
+      {
+       "percent": 35.0,
+       "value": 552.15
+      },
+      {
+       "percent": 40.0,
+       "value": 574.15
+      },
+      {
+       "percent": 45.0,
+       "value": 594.15
+      },
+      {
+       "percent": 50.0,
+       "value": 615.15
+      },
+      {
+       "percent": 55.0,
+       "value": 634.15
+      },
+      {
+       "percent": 60.0,
+       "value": 653.15
+      },
+      {
+       "percent": 65.0,
+       "value": 673.15
+      },
+      {
+       "percent": 70.0,
+       "value": 691.15
+      },
+      {
+       "percent": 75.0,
+       "value": 708.15
+      },
+      {
+       "percent": 80.0,
+       "value": 724.15
+      },
+      {
+       "percent": 85.0,
+       "value": 741.15
+      },
+      {
+       "percent": 90.0,
+       "value": 759.15
+      },
+      {
+       "percent": 95.0,
+       "value": 778.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9244,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      935.4
+     ]
+    ]
+   },
+   {
+    "name": "EC01464",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 366.15
+      },
+      {
+       "percent": 10.0,
+       "value": 398.15
+      },
+      {
+       "percent": 15.0,
+       "value": 425.15
+      },
+      {
+       "percent": 20.0,
+       "value": 454.15
+      },
+      {
+       "percent": 25.0,
+       "value": 482.15
+      },
+      {
+       "percent": 30.0,
+       "value": 506.15
+      },
+      {
+       "percent": 35.0,
+       "value": 531.15
+      },
+      {
+       "percent": 40.0,
+       "value": 555.15
+      },
+      {
+       "percent": 45.0,
+       "value": 578.15
+      },
+      {
+       "percent": 50.0,
+       "value": 601.15
+      },
+      {
+       "percent": 55.0,
+       "value": 624.15
+      },
+      {
+       "percent": 60.0,
+       "value": 646.15
+      },
+      {
+       "percent": 65.0,
+       "value": 669.15
+      },
+      {
+       "percent": 70.0,
+       "value": 690.15
+      },
+      {
+       "percent": 75.0,
+       "value": 709.15
+      },
+      {
+       "percent": 80.0,
+       "value": 727.15
+      },
+      {
+       "percent": 85.0,
+       "value": 746.15
+      },
+      {
+       "percent": 90.0,
+       "value": 766.15
+      },
+      {
+       "percent": 95.0,
+       "value": 785.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9591,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      970.0
+     ]
+    ]
+   },
+   {
+    "name": "EC01465",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 395.15
+      },
+      {
+       "percent": 10.0,
+       "value": 431.15
+      },
+      {
+       "percent": 15.0,
+       "value": 457.15
+      },
+      {
+       "percent": 20.0,
+       "value": 485.15
+      },
+      {
+       "percent": 25.0,
+       "value": 507.15
+      },
+      {
+       "percent": 30.0,
+       "value": 528.15
+      },
+      {
+       "percent": 35.0,
+       "value": 551.15
+      },
+      {
+       "percent": 40.0,
+       "value": 573.15
+      },
+      {
+       "percent": 45.0,
+       "value": 592.15
+      },
+      {
+       "percent": 50.0,
+       "value": 613.15
+      },
+      {
+       "percent": 55.0,
+       "value": 634.15
+      },
+      {
+       "percent": 60.0,
+       "value": 654.15
+      },
+      {
+       "percent": 65.0,
+       "value": 674.15
+      },
+      {
+       "percent": 70.0,
+       "value": 692.15
+      },
+      {
+       "percent": 75.0,
+       "value": 709.15
+      },
+      {
+       "percent": 80.0,
+       "value": 725.15
+      },
+      {
+       "percent": 85.0,
+       "value": 742.15
+      },
+      {
+       "percent": 90.0,
+       "value": 760.15
+      },
+      {
+       "percent": 95.0,
+       "value": 777.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9787,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      989.0
+     ]
+    ]
+   },
+   {
+    "name": "EC01466",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 385.15
+      },
+      {
+       "percent": 10.0,
+       "value": 420.15
+      },
+      {
+       "percent": 15.0,
+       "value": 452.15
+      },
+      {
+       "percent": 20.0,
+       "value": 481.15
+      },
+      {
+       "percent": 25.0,
+       "value": 505.15
+      },
+      {
+       "percent": 30.0,
+       "value": 527.15
+      },
+      {
+       "percent": 35.0,
+       "value": 551.15
+      },
+      {
+       "percent": 40.0,
+       "value": 574.15
+      },
+      {
+       "percent": 45.0,
+       "value": 594.15
+      },
+      {
+       "percent": 50.0,
+       "value": 616.15
+      },
+      {
+       "percent": 55.0,
+       "value": 636.15
+      },
+      {
+       "percent": 60.0,
+       "value": 657.15
+      },
+      {
+       "percent": 65.0,
+       "value": 677.15
+      },
+      {
+       "percent": 70.0,
+       "value": 697.15
+      },
+      {
+       "percent": 75.0,
+       "value": 714.15
+      },
+      {
+       "percent": 80.0,
+       "value": 731.15
+      },
+      {
+       "percent": 85.0,
+       "value": 750.15
+      },
+      {
+       "percent": 90.0,
+       "value": 769.15
+      },
+      {
+       "percent": 95.0,
+       "value": 785.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9709,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      981.4000000000001
+     ]
+    ]
+   },
+   {
+    "name": "EC01467",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 392.15
+      },
+      {
+       "percent": 10.0,
+       "value": 427.15
+      },
+      {
+       "percent": 15.0,
+       "value": 452.15
+      },
+      {
+       "percent": 20.0,
+       "value": 477.15
+      },
+      {
+       "percent": 25.0,
+       "value": 500.15
+      },
+      {
+       "percent": 30.0,
+       "value": 520.15
+      },
+      {
+       "percent": 35.0,
+       "value": 538.15
+      },
+      {
+       "percent": 40.0,
+       "value": 557.15
+      },
+      {
+       "percent": 45.0,
+       "value": 576.15
+      },
+      {
+       "percent": 50.0,
+       "value": 593.15
+      },
+      {
+       "percent": 55.0,
+       "value": 614.15
+      },
+      {
+       "percent": 60.0,
+       "value": 632.15
+      },
+      {
+       "percent": 65.0,
+       "value": 652.15
+      },
+      {
+       "percent": 70.0,
+       "value": 673.15
+      },
+      {
+       "percent": 75.0,
+       "value": 694.15
+      },
+      {
+       "percent": 80.0,
+       "value": 713.15
+      },
+      {
+       "percent": 85.0,
+       "value": 733.15
+      },
+      {
+       "percent": 90.0,
+       "value": 755.15
+      },
+      {
+       "percent": 95.0,
+       "value": 779.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8996,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      912.4
+     ]
+    ]
+   },
+   {
+    "name": "EC01482",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 385.15
+      },
+      {
+       "percent": 10.0,
+       "value": 420.15
+      },
+      {
+       "percent": 15.0,
+       "value": 455.15
+      },
+      {
+       "percent": 20.0,
+       "value": 488.15
+      },
+      {
+       "percent": 25.0,
+       "value": 513.15
+      },
+      {
+       "percent": 30.0,
+       "value": 538.15
+      },
+      {
+       "percent": 35.0,
+       "value": 560.15
+      },
+      {
+       "percent": 40.0,
+       "value": 580.15
+      },
+      {
+       "percent": 45.0,
+       "value": 600.15
+      },
+      {
+       "percent": 50.0,
+       "value": 621.15
+      },
+      {
+       "percent": 55.0,
+       "value": 641.15
+      },
+      {
+       "percent": 60.0,
+       "value": 660.15
+      },
+      {
+       "percent": 65.0,
+       "value": 679.15
+      },
+      {
+       "percent": 70.0,
+       "value": 696.15
+      },
+      {
+       "percent": 75.0,
+       "value": 711.15
+      },
+      {
+       "percent": 80.0,
+       "value": 725.15
+      },
+      {
+       "percent": 85.0,
+       "value": 740.15
+      },
+      {
+       "percent": 90.0,
+       "value": 757.15
+      },
+      {
+       "percent": 95.0,
+       "value": 776.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9587,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      969.4000000000001
+     ]
+    ]
+   },
+   {
+    "name": "EC01483",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 411.15
+      },
+      {
+       "percent": 10.0,
+       "value": 456.15
+      },
+      {
+       "percent": 15.0,
+       "value": 494.15
+      },
+      {
+       "percent": 20.0,
+       "value": 520.15
+      },
+      {
+       "percent": 25.0,
+       "value": 543.15
+      },
+      {
+       "percent": 30.0,
+       "value": 566.15
+      },
+      {
+       "percent": 35.0,
+       "value": 584.15
+      },
+      {
+       "percent": 40.0,
+       "value": 603.15
+      },
+      {
+       "percent": 45.0,
+       "value": 622.15
+      },
+      {
+       "percent": 50.0,
+       "value": 640.15
+      },
+      {
+       "percent": 55.0,
+       "value": 657.15
+      },
+      {
+       "percent": 60.0,
+       "value": 675.15
+      },
+      {
+       "percent": 65.0,
+       "value": 691.15
+      },
+      {
+       "percent": 70.0,
+       "value": 705.15
+      },
+      {
+       "percent": 75.0,
+       "value": 717.15
+      },
+      {
+       "percent": 80.0,
+       "value": 728.15
+      },
+      {
+       "percent": 85.0,
+       "value": 742.15
+      },
+      {
+       "percent": 90.0,
+       "value": 758.15
+      },
+      {
+       "percent": 95.0,
+       "value": 775.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.979,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      988.9
+     ]
+    ]
+   },
+   {
+    "name": "EC01499",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 399.15
+      },
+      {
+       "percent": 10.0,
+       "value": 429.15
+      },
+      {
+       "percent": 15.0,
+       "value": 458.15
+      },
+      {
+       "percent": 20.0,
+       "value": 488.15
+      },
+      {
+       "percent": 25.0,
+       "value": 510.15
+      },
+      {
+       "percent": 30.0,
+       "value": 534.15
+      },
+      {
+       "percent": 35.0,
+       "value": 555.15
+      },
+      {
+       "percent": 40.0,
+       "value": 576.15
+      },
+      {
+       "percent": 45.0,
+       "value": 593.15
+      },
+      {
+       "percent": 50.0,
+       "value": 615.15
+      },
+      {
+       "percent": 55.0,
+       "value": 632.15
+      },
+      {
+       "percent": 60.0,
+       "value": 650.15
+      },
+      {
+       "percent": 65.0,
+       "value": 668.15
+      },
+      {
+       "percent": 70.0,
+       "value": 685.15
+      },
+      {
+       "percent": 75.0,
+       "value": 701.15
+      },
+      {
+       "percent": 80.0,
+       "value": 715.15
+      },
+      {
+       "percent": 85.0,
+       "value": 729.15
+      },
+      {
+       "percent": 90.0,
+       "value": 744.15
+      },
+      {
+       "percent": 95.0,
+       "value": 759.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9922,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      1003.2
+     ]
+    ]
+   },
+   {
+    "name": "EC01500",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 405.15
+      },
+      {
+       "percent": 10.0,
+       "value": 438.15
+      },
+      {
+       "percent": 15.0,
+       "value": 470.15
+      },
+      {
+       "percent": 20.0,
+       "value": 499.15
+      },
+      {
+       "percent": 25.0,
+       "value": 524.15
+      },
+      {
+       "percent": 30.0,
+       "value": 545.15
+      },
+      {
+       "percent": 35.0,
+       "value": 569.15
+      },
+      {
+       "percent": 40.0,
+       "value": 589.15
+      },
+      {
+       "percent": 45.0,
+       "value": 610.15
+      },
+      {
+       "percent": 50.0,
+       "value": 630.15
+      },
+      {
+       "percent": 55.0,
+       "value": 649.15
+      },
+      {
+       "percent": 60.0,
+       "value": 668.15
+      },
+      {
+       "percent": 65.0,
+       "value": 687.15
+      },
+      {
+       "percent": 70.0,
+       "value": 704.15
+      },
+      {
+       "percent": 75.0,
+       "value": 720.15
+      },
+      {
+       "percent": 80.0,
+       "value": 735.15
+      },
+      {
+       "percent": 85.0,
+       "value": 752.15
+      },
+      {
+       "percent": 90.0,
+       "value": 768.15
+      },
+      {
+       "percent": 95.0,
+       "value": 783.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9859,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      997.3
+     ]
+    ]
+   },
+   {
+    "name": "EC01598",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 326.15
+      },
+      {
+       "percent": 10.0,
+       "value": 358.15
+      },
+      {
+       "percent": 15.0,
+       "value": 372.15
+      },
+      {
+       "percent": 20.0,
+       "value": 390.15
+      },
+      {
+       "percent": 25.0,
+       "value": 412.15
+      },
+      {
+       "percent": 30.0,
+       "value": 431.15
+      },
+      {
+       "percent": 35.0,
+       "value": 452.15
+      },
+      {
+       "percent": 40.0,
+       "value": 479.15
+      },
+      {
+       "percent": 45.0,
+       "value": 505.15
+      },
+      {
+       "percent": 50.0,
+       "value": 534.15
+      },
+      {
+       "percent": 55.0,
+       "value": 563.15
+      },
+      {
+       "percent": 60.0,
+       "value": 592.15
+      },
+      {
+       "percent": 65.0,
+       "value": 627.15
+      },
+      {
+       "percent": 70.0,
+       "value": 665.15
+      },
+      {
+       "percent": 75.0,
+       "value": 702.15
+      },
+      {
+       "percent": 80.0,
+       "value": 746.15
+      },
+      {
+       "percent": 85.0,
+       "value": 796.15
+      },
+      {
+       "percent": 90.0,
+       "value": 861.15
+      },
+      {
+       "percent": 95.0,
+       "value": 949.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8379,
+     "cuts": 10
+    },
+    "density": [
+     [
+      278.15,
+      0.101325,
+      845.6
+     ]
+    ]
+   },
+   {
+    "name": "EC01822",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 381.15
+      },
+      {
+       "percent": 10.0,
+       "value": 410.15
+      },
+      {
+       "percent": 15.0,
+       "value": 439.15
+      },
+      {
+       "percent": 20.0,
+       "value": 464.15
+      },
+      {
+       "percent": 25.0,
+       "value": 490.15
+      },
+      {
+       "percent": 30.0,
+       "value": 511.15
+      },
+      {
+       "percent": 35.0,
+       "value": 532.15
+      },
+      {
+       "percent": 40.0,
+       "value": 553.15
+      },
+      {
+       "percent": 45.0,
+       "value": 575.15
+      },
+      {
+       "percent": 50.0,
+       "value": 591.15
+      },
+      {
+       "percent": 55.0,
+       "value": 613.15
+      },
+      {
+       "percent": 60.0,
+       "value": 634.15
+      },
+      {
+       "percent": 65.0,
+       "value": 656.15
+      },
+      {
+       "percent": 70.0,
+       "value": 678.15
+      },
+      {
+       "percent": 75.0,
+       "value": 699.15
+      },
+      {
+       "percent": 80.0,
+       "value": 716.15
+      },
+      {
+       "percent": 85.0,
+       "value": 734.15
+      },
+      {
+       "percent": 90.0,
+       "value": 756.15
+      },
+      {
+       "percent": 95.0,
+       "value": 778.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9074,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      918.5
+     ]
+    ]
+   },
+   {
+    "name": "EC01823",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 368.15
+      },
+      {
+       "percent": 10.0,
+       "value": 391.15
+      },
+      {
+       "percent": 15.0,
+       "value": 412.15
+      },
+      {
+       "percent": 20.0,
+       "value": 435.15
+      },
+      {
+       "percent": 25.0,
+       "value": 457.15
+      },
+      {
+       "percent": 30.0,
+       "value": 483.15
+      },
+      {
+       "percent": 35.0,
+       "value": 505.15
+      },
+      {
+       "percent": 40.0,
+       "value": 526.15
+      },
+      {
+       "percent": 45.0,
+       "value": 548.15
+      },
+      {
+       "percent": 50.0,
+       "value": 573.15
+      },
+      {
+       "percent": 55.0,
+       "value": 591.15
+      },
+      {
+       "percent": 60.0,
+       "value": 615.15
+      },
+      {
+       "percent": 65.0,
+       "value": 639.15
+      },
+      {
+       "percent": 70.0,
+       "value": 663.15
+      },
+      {
+       "percent": 75.0,
+       "value": 687.15
+      },
+      {
+       "percent": 80.0,
+       "value": 709.15
+      },
+      {
+       "percent": 85.0,
+       "value": 729.15
+      },
+      {
+       "percent": 90.0,
+       "value": 754.15
+      },
+      {
+       "percent": 95.0,
+       "value": 782.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8785,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      890.2
+     ]
+    ]
+   },
+   {
+    "name": "EC01950",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 359.15
+      },
+      {
+       "percent": 10.0,
+       "value": 384.15
+      },
+      {
+       "percent": 15.0,
+       "value": 406.15
+      },
+      {
+       "percent": 20.0,
+       "value": 424.15
+      },
+      {
+       "percent": 25.0,
+       "value": 447.15
+      },
+      {
+       "percent": 30.0,
+       "value": 473.15
+      },
+      {
+       "percent": 35.0,
+       "value": 497.15
+      },
+      {
+       "percent": 40.0,
+       "value": 520.15
+      },
+      {
+       "percent": 45.0,
+       "value": 540.15
+      },
+      {
+       "percent": 50.0,
+       "value": 560.15
+      },
+      {
+       "percent": 55.0,
+       "value": 581.15
+      },
+      {
+       "percent": 60.0,
+       "value": 602.15
+      },
+      {
+       "percent": 65.0,
+       "value": 624.15
+      },
+      {
+       "percent": 70.0,
+       "value": 645.15
+      },
+      {
+       "percent": 75.0,
+       "value": 667.15
+      },
+      {
+       "percent": 80.0,
+       "value": 690.15
+      },
+      {
+       "percent": 85.0,
+       "value": 712.15
+      },
+      {
+       "percent": 90.0,
+       "value": 735.15
+      },
+      {
+       "percent": 95.0,
+       "value": 761.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8754,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      887.0
+     ]
+    ]
+   },
+   {
+    "name": "EC01951",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 472.15
+      },
+      {
+       "percent": 10.0,
+       "value": 512.15
+      },
+      {
+       "percent": 15.0,
+       "value": 537.15
+      },
+      {
+       "percent": 20.0,
+       "value": 557.15
+      },
+      {
+       "percent": 25.0,
+       "value": 579.15
+      },
+      {
+       "percent": 30.0,
+       "value": 599.15
+      },
+      {
+       "percent": 35.0,
+       "value": 617.15
+      },
+      {
+       "percent": 40.0,
+       "value": 634.15
+      },
+      {
+       "percent": 45.0,
+       "value": 651.15
+      },
+      {
+       "percent": 50.0,
+       "value": 668.15
+      },
+      {
+       "percent": 55.0,
+       "value": 683.15
+      },
+      {
+       "percent": 60.0,
+       "value": 697.15
+      },
+      {
+       "percent": 65.0,
+       "value": 710.15
+      },
+      {
+       "percent": 70.0,
+       "value": 723.15
+      },
+      {
+       "percent": 75.0,
+       "value": 735.15
+      },
+      {
+       "percent": 80.0,
+       "value": 747.15
+      },
+      {
+       "percent": 85.0,
+       "value": 760.15
+      },
+      {
+       "percent": 90.0,
+       "value": 772.15
+      },
+      {
+       "percent": 95.0,
+       "value": 785.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9271,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      942.3000000000001
+     ]
+    ]
+   },
+   {
+    "name": "EC01952",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 393.15
+      },
+      {
+       "percent": 10.0,
+       "value": 427.15
+      },
+      {
+       "percent": 15.0,
+       "value": 458.15
+      },
+      {
+       "percent": 20.0,
+       "value": 488.15
+      },
+      {
+       "percent": 25.0,
+       "value": 511.15
+      },
+      {
+       "percent": 30.0,
+       "value": 534.15
+      },
+      {
+       "percent": 35.0,
+       "value": 554.15
+      },
+      {
+       "percent": 40.0,
+       "value": 575.15
+      },
+      {
+       "percent": 45.0,
+       "value": 593.15
+      },
+      {
+       "percent": 50.0,
+       "value": 613.15
+      },
+      {
+       "percent": 55.0,
+       "value": 632.15
+      },
+      {
+       "percent": 60.0,
+       "value": 651.15
+      },
+      {
+       "percent": 65.0,
+       "value": 670.15
+      },
+      {
+       "percent": 70.0,
+       "value": 689.15
+      },
+      {
+       "percent": 75.0,
+       "value": 707.15
+      },
+      {
+       "percent": 80.0,
+       "value": 725.15
+      },
+      {
+       "percent": 85.0,
+       "value": 745.15
+      },
+      {
+       "percent": 90.0,
+       "value": 766.15
+      },
+      {
+       "percent": 95.0,
+       "value": 789.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9023,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      915.0
+     ]
+    ]
+   },
+   {
+    "name": "EC01953",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 383.15
+      },
+      {
+       "percent": 10.0,
+       "value": 411.15
+      },
+      {
+       "percent": 15.0,
+       "value": 436.15
+      },
+      {
+       "percent": 20.0,
+       "value": 459.15
+      },
+      {
+       "percent": 25.0,
+       "value": 482.15
+      },
+      {
+       "percent": 30.0,
+       "value": 503.15
+      },
+      {
+       "percent": 35.0,
+       "value": 524.15
+      },
+      {
+       "percent": 40.0,
+       "value": 544.15
+      },
+      {
+       "percent": 45.0,
+       "value": 566.15
+      },
+      {
+       "percent": 50.0,
+       "value": 585.15
+      },
+      {
+       "percent": 55.0,
+       "value": 605.15
+      },
+      {
+       "percent": 60.0,
+       "value": 626.15
+      },
+      {
+       "percent": 65.0,
+       "value": 646.15
+      },
+      {
+       "percent": 70.0,
+       "value": 682.15
+      },
+      {
+       "percent": 75.0,
+       "value": 705.15
+      },
+      {
+       "percent": 80.0,
+       "value": 726.15
+      },
+      {
+       "percent": 85.0,
+       "value": 748.15
+      },
+      {
+       "percent": 90.0,
+       "value": 771.15
+      },
+      {
+       "percent": 95.0,
+       "value": 793.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9456,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      958.8
+     ]
+    ]
+   },
+   {
+    "name": "EC01956",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 366.15
+      },
+      {
+       "percent": 10.0,
+       "value": 386.15
+      },
+      {
+       "percent": 15.0,
+       "value": 407.15
+      },
+      {
+       "percent": 20.0,
+       "value": 428.15
+      },
+      {
+       "percent": 25.0,
+       "value": 448.15
+      },
+      {
+       "percent": 30.0,
+       "value": 471.15
+      },
+      {
+       "percent": 35.0,
+       "value": 493.15
+      },
+      {
+       "percent": 40.0,
+       "value": 513.15
+      },
+      {
+       "percent": 45.0,
+       "value": 533.15
+      },
+      {
+       "percent": 50.0,
+       "value": 552.15
+      },
+      {
+       "percent": 55.0,
+       "value": 574.15
+      },
+      {
+       "percent": 60.0,
+       "value": 591.15
+      },
+      {
+       "percent": 65.0,
+       "value": 615.15
+      },
+      {
+       "percent": 70.0,
+       "value": 638.15
+      },
+      {
+       "percent": 75.0,
+       "value": 662.15
+      },
+      {
+       "percent": 80.0,
+       "value": 689.15
+      },
+      {
+       "percent": 85.0,
+       "value": 717.15
+      },
+      {
+       "percent": 90.0,
+       "value": 747.15
+      },
+      {
+       "percent": 95.0,
+       "value": 783.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8571,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      868.3
+     ]
+    ]
+   },
+   {
+    "name": "EC01957",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 415.15
+      },
+      {
+       "percent": 10.0,
+       "value": 458.15
+      },
+      {
+       "percent": 15.0,
+       "value": 490.15
+      },
+      {
+       "percent": 20.0,
+       "value": 514.15
+      },
+      {
+       "percent": 25.0,
+       "value": 536.15
+      },
+      {
+       "percent": 30.0,
+       "value": 557.15
+      },
+      {
+       "percent": 35.0,
+       "value": 577.15
+      },
+      {
+       "percent": 40.0,
+       "value": 595.15
+      },
+      {
+       "percent": 45.0,
+       "value": 615.15
+      },
+      {
+       "percent": 50.0,
+       "value": 633.15
+      },
+      {
+       "percent": 55.0,
+       "value": 652.15
+      },
+      {
+       "percent": 60.0,
+       "value": 670.15
+      },
+      {
+       "percent": 65.0,
+       "value": 688.15
+      },
+      {
+       "percent": 70.0,
+       "value": 705.15
+      },
+      {
+       "percent": 75.0,
+       "value": 721.15
+      },
+      {
+       "percent": 80.0,
+       "value": 736.15
+      },
+      {
+       "percent": 85.0,
+       "value": 753.15
+      },
+      {
+       "percent": 90.0,
+       "value": 770.15
+      },
+      {
+       "percent": 95.0,
+       "value": 786.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9674,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      977.6
+     ]
+    ]
+   },
+   {
+    "name": "EC01958",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 370.15
+      },
+      {
+       "percent": 10.0,
+       "value": 397.15
+      },
+      {
+       "percent": 15.0,
+       "value": 423.15
+      },
+      {
+       "percent": 20.0,
+       "value": 447.15
+      },
+      {
+       "percent": 25.0,
+       "value": 471.15
+      },
+      {
+       "percent": 30.0,
+       "value": 496.15
+      },
+      {
+       "percent": 35.0,
+       "value": 519.15
+      },
+      {
+       "percent": 40.0,
+       "value": 540.15
+      },
+      {
+       "percent": 45.0,
+       "value": 560.15
+      },
+      {
+       "percent": 50.0,
+       "value": 581.15
+      },
+      {
+       "percent": 55.0,
+       "value": 602.15
+      },
+      {
+       "percent": 60.0,
+       "value": 624.15
+      },
+      {
+       "percent": 65.0,
+       "value": 645.15
+      },
+      {
+       "percent": 70.0,
+       "value": 667.15
+      },
+      {
+       "percent": 75.0,
+       "value": 689.15
+      },
+      {
+       "percent": 80.0,
+       "value": 710.15
+      },
+      {
+       "percent": 85.0,
+       "value": 730.15
+      },
+      {
+       "percent": 90.0,
+       "value": 752.15
+      },
+      {
+       "percent": 95.0,
+       "value": 776.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8624,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      875.1999999999999
+     ]
+    ]
+   },
+   {
+    "name": "EC02152",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 372.15
+      },
+      {
+       "percent": 10.0,
+       "value": 397.15
+      },
+      {
+       "percent": 15.0,
+       "value": 421.15
+      },
+      {
+       "percent": 20.0,
+       "value": 448.15
+      },
+      {
+       "percent": 25.0,
+       "value": 480.15
+      },
+      {
+       "percent": 30.0,
+       "value": 508.15
+      },
+      {
+       "percent": 35.0,
+       "value": 536.15
+      },
+      {
+       "percent": 40.0,
+       "value": 564.15
+      },
+      {
+       "percent": 45.0,
+       "value": 588.15
+      },
+      {
+       "percent": 50.0,
+       "value": 615.15
+      },
+      {
+       "percent": 55.0,
+       "value": 642.15
+      },
+      {
+       "percent": 60.0,
+       "value": 670.15
+      },
+      {
+       "percent": 65.0,
+       "value": 697.15
+      },
+      {
+       "percent": 70.0,
+       "value": 727.15
+      },
+      {
+       "percent": 75.0,
+       "value": 762.15
+      },
+      {
+       "percent": 80.0,
+       "value": 801.15
+      },
+      {
+       "percent": 85.0,
+       "value": 846.15
+      },
+      {
+       "percent": 90.0,
+       "value": 893.15
+      },
+      {
+       "percent": 95.0,
+       "value": 953.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8649,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      876.4
+     ]
+    ]
+   },
+   {
+    "name": "EC02234",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 308.15
+      },
+      {
+       "percent": 10.0,
+       "value": 325.15
+      },
+      {
+       "percent": 15.0,
+       "value": 343.15
+      },
+      {
+       "percent": 20.0,
+       "value": 361.15
+      },
+      {
+       "percent": 25.0,
+       "value": 379.15
+      },
+      {
+       "percent": 30.0,
+       "value": 411.15
+      },
+      {
+       "percent": 35.0,
+       "value": 480.15
+      },
+      {
+       "percent": 40.0,
+       "value": 533.15
+      },
+      {
+       "percent": 45.0,
+       "value": 567.15
+      },
+      {
+       "percent": 50.0,
+       "value": 592.15
+      },
+      {
+       "percent": 55.0,
+       "value": 616.15
+      },
+      {
+       "percent": 60.0,
+       "value": 638.15
+      },
+      {
+       "percent": 65.0,
+       "value": 658.15
+      },
+      {
+       "percent": 70.0,
+       "value": 678.15
+      },
+      {
+       "percent": 75.0,
+       "value": 697.15
+      },
+      {
+       "percent": 80.0,
+       "value": 715.15
+      },
+      {
+       "percent": 85.0,
+       "value": 732.15
+      },
+      {
+       "percent": 90.0,
+       "value": 751.15
+      },
+      {
+       "percent": 95.0,
+       "value": 772.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9252999999999999,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      939.9
+     ]
+    ]
+   },
+   {
+    "name": "EC02235",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 312.15
+      },
+      {
+       "percent": 10.0,
+       "value": 343.15
+      },
+      {
+       "percent": 15.0,
+       "value": 369.15
+      },
+      {
+       "percent": 20.0,
+       "value": 393.15
+      },
+      {
+       "percent": 25.0,
+       "value": 433.15
+      },
+      {
+       "percent": 30.0,
+       "value": 486.15
+      },
+      {
+       "percent": 35.0,
+       "value": 522.15
+      },
+      {
+       "percent": 40.0,
+       "value": 550.15
+      },
+      {
+       "percent": 45.0,
+       "value": 575.15
+      },
+      {
+       "percent": 50.0,
+       "value": 597.15
+      },
+      {
+       "percent": 55.0,
+       "value": 618.15
+      },
+      {
+       "percent": 60.0,
+       "value": 639.15
+      },
+      {
+       "percent": 65.0,
+       "value": 660.15
+      },
+      {
+       "percent": 70.0,
+       "value": 681.15
+      },
+      {
+       "percent": 75.0,
+       "value": 701.15
+      },
+      {
+       "percent": 80.0,
+       "value": 719.15
+      },
+      {
+       "percent": 85.0,
+       "value": 738.15
+      },
+      {
+       "percent": 90.0,
+       "value": 758.15
+      },
+      {
+       "percent": 95.0,
+       "value": 778.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9249,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      937.6
+     ]
+    ]
+   },
+   {
+    "name": "EC02427",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 322.15
+      },
+      {
+       "percent": 10.0,
+       "value": 371.15
+      },
+      {
+       "percent": 15.0,
+       "value": 494.15
+      },
+      {
+       "percent": 20.0,
+       "value": 554.15
+      },
+      {
+       "percent": 25.0,
+       "value": 597.15
+      },
+      {
+       "percent": 30.0,
+       "value": 637.15
+      },
+      {
+       "percent": 35.0,
+       "value": 675.15
+      },
+      {
+       "percent": 40.0,
+       "value": 710.15
+      },
+      {
+       "percent": 45.0,
+       "value": 746.15
+      },
+      {
+       "percent": 50.0,
+       "value": 784.15
+      },
+      {
+       "percent": 55.0,
+       "value": 825.15
+      },
+      {
+       "percent": 60.0,
+       "value": 864.15
+      },
+      {
+       "percent": 65.0,
+       "value": 896.15
+      },
+      {
+       "percent": 70.0,
+       "value": 921.15
+      },
+      {
+       "percent": 75.0,
+       "value": 950.15
+      },
+      {
+       "percent": 80.0,
+       "value": 983.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9379,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      948.8
+     ]
+    ]
+   },
+   {
+    "name": "EC02664",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 384.15
+      },
+      {
+       "percent": 10.0,
+       "value": 447.15
+      },
+      {
+       "percent": 15.0,
+       "value": 491.15
+      },
+      {
+       "percent": 20.0,
+       "value": 524.15
+      },
+      {
+       "percent": 25.0,
+       "value": 553.15
+      },
+      {
+       "percent": 30.0,
+       "value": 579.15
+      },
+      {
+       "percent": 35.0,
+       "value": 604.15
+      },
+      {
+       "percent": 40.0,
+       "value": 620.15
+      },
+      {
+       "percent": 45.0,
+       "value": 657.15
+      },
+      {
+       "percent": 50.0,
+       "value": 687.15
+      },
+      {
+       "percent": 55.0,
+       "value": 718.15
+      },
+      {
+       "percent": 60.0,
+       "value": 755.15
+      },
+      {
+       "percent": 65.0,
+       "value": 802.15
+      },
+      {
+       "percent": 70.0,
+       "value": 857.15
+      },
+      {
+       "percent": 75.0,
+       "value": 901.15
+      },
+      {
+       "percent": 80.0,
+       "value": 936.15
+      },
+      {
+       "percent": 85.0,
+       "value": 980.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9314,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      941.6999999999999
+     ]
+    ]
+   },
+   {
+    "name": "EC02695",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 345.15
+      },
+      {
+       "percent": 10.0,
+       "value": 393.15
+      },
+      {
+       "percent": 15.0,
+       "value": 427.15
+      },
+      {
+       "percent": 20.0,
+       "value": 453.15
+      },
+      {
+       "percent": 25.0,
+       "value": 477.15
+      },
+      {
+       "percent": 30.0,
+       "value": 495.15
+      },
+      {
+       "percent": 35.0,
+       "value": 512.15
+      },
+      {
+       "percent": 40.0,
+       "value": 528.15
+      },
+      {
+       "percent": 45.0,
+       "value": 543.15
+      },
+      {
+       "percent": 50.0,
+       "value": 557.15
+      },
+      {
+       "percent": 55.0,
+       "value": 571.15
+      },
+      {
+       "percent": 60.0,
+       "value": 585.15
+      },
+      {
+       "percent": 65.0,
+       "value": 598.15
+      },
+      {
+       "percent": 70.0,
+       "value": 612.15
+      },
+      {
+       "percent": 75.0,
+       "value": 628.15
+      },
+      {
+       "percent": 80.0,
+       "value": 644.15
+      },
+      {
+       "percent": 85.0,
+       "value": 663.15
+      },
+      {
+       "percent": 90.0,
+       "value": 687.15
+      },
+      {
+       "percent": 95.0,
+       "value": 724.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8514,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      862.4000000000001
+     ]
+    ]
+   },
+   {
+    "name": "EC02709",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 309.15
+      },
+      {
+       "percent": 10.0,
+       "value": 363.15
+      },
+      {
+       "percent": 15.0,
+       "value": 445.15
+      },
+      {
+       "percent": 20.0,
+       "value": 518.15
+      },
+      {
+       "percent": 25.0,
+       "value": 563.15
+      },
+      {
+       "percent": 30.0,
+       "value": 598.15
+      },
+      {
+       "percent": 35.0,
+       "value": 631.15
+      },
+      {
+       "percent": 40.0,
+       "value": 664.15
+      },
+      {
+       "percent": 45.0,
+       "value": 697.15
+      },
+      {
+       "percent": 50.0,
+       "value": 728.15
+      },
+      {
+       "percent": 55.0,
+       "value": 765.15
+      },
+      {
+       "percent": 60.0,
+       "value": 806.15
+      },
+      {
+       "percent": 65.0,
+       "value": 850.15
+      },
+      {
+       "percent": 70.0,
+       "value": 888.15
+      },
+      {
+       "percent": 75.0,
+       "value": 917.15
+      },
+      {
+       "percent": 80.0,
+       "value": 945.15
+      },
+      {
+       "percent": 85.0,
+       "value": 981.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9241,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      934.6999999999999
+     ]
+    ]
+   },
+   {
+    "name": "EC02712",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 309.15
+      },
+      {
+       "percent": 10.0,
+       "value": 336.15
+      },
+      {
+       "percent": 15.0,
+       "value": 373.15
+      },
+      {
+       "percent": 20.0,
+       "value": 495.15
+      },
+      {
+       "percent": 25.0,
+       "value": 558.15
+      },
+      {
+       "percent": 30.0,
+       "value": 602.15
+      },
+      {
+       "percent": 35.0,
+       "value": 643.15
+      },
+      {
+       "percent": 40.0,
+       "value": 682.15
+      },
+      {
+       "percent": 45.0,
+       "value": 717.15
+      },
+      {
+       "percent": 50.0,
+       "value": 755.15
+      },
+      {
+       "percent": 55.0,
+       "value": 795.15
+      },
+      {
+       "percent": 60.0,
+       "value": 838.15
+      },
+      {
+       "percent": 65.0,
+       "value": 878.15
+      },
+      {
+       "percent": 70.0,
+       "value": 908.15
+      },
+      {
+       "percent": 75.0,
+       "value": 933.15
+      },
+      {
+       "percent": 80.0,
+       "value": 966.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9186,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      929.3000000000001
+     ]
+    ]
+   },
+   {
+    "name": "EC02713",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 333.15
+      },
+      {
+       "percent": 10.0,
+       "value": 365.15
+      },
+      {
+       "percent": 15.0,
+       "value": 392.15
+      },
+      {
+       "percent": 20.0,
+       "value": 421.15
+      },
+      {
+       "percent": 25.0,
+       "value": 454.15
+      },
+      {
+       "percent": 30.0,
+       "value": 489.15
+      },
+      {
+       "percent": 35.0,
+       "value": 521.15
+      },
+      {
+       "percent": 40.0,
+       "value": 551.15
+      },
+      {
+       "percent": 45.0,
+       "value": 581.15
+      },
+      {
+       "percent": 50.0,
+       "value": 612.15
+      },
+      {
+       "percent": 55.0,
+       "value": 644.15
+      },
+      {
+       "percent": 60.0,
+       "value": 677.15
+      },
+      {
+       "percent": 65.0,
+       "value": 709.15
+      },
+      {
+       "percent": 70.0,
+       "value": 746.15
+      },
+      {
+       "percent": 75.0,
+       "value": 789.15
+      },
+      {
+       "percent": 80.0,
+       "value": 841.15
+      },
+      {
+       "percent": 85.0,
+       "value": 896.15
+      },
+      {
+       "percent": 90.0,
+       "value": 953.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8639,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      875.1
+     ]
+    ]
+   },
+   {
+    "name": "EC03288",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 302.15
+      },
+      {
+       "percent": 10.0,
+       "value": 481.15
+      },
+      {
+       "percent": 15.0,
+       "value": 538.15
+      },
+      {
+       "percent": 20.0,
+       "value": 576.15
+      },
+      {
+       "percent": 25.0,
+       "value": 609.15
+      },
+      {
+       "percent": 30.0,
+       "value": 642.15
+      },
+      {
+       "percent": 35.0,
+       "value": 675.15
+      },
+      {
+       "percent": 40.0,
+       "value": 705.15
+      },
+      {
+       "percent": 45.0,
+       "value": 736.15
+      },
+      {
+       "percent": 50.0,
+       "value": 769.15
+      },
+      {
+       "percent": 55.0,
+       "value": 805.15
+      },
+      {
+       "percent": 60.0,
+       "value": 845.15
+      },
+      {
+       "percent": 65.0,
+       "value": 884.15
+      },
+      {
+       "percent": 70.0,
+       "value": 919.15
+      },
+      {
+       "percent": 75.0,
+       "value": 951.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9509,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      960.8
+     ]
+    ]
+   },
+   {
+    "name": "EC04016",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 345.15
+      },
+      {
+       "percent": 10.0,
+       "value": 390.15
+      },
+      {
+       "percent": 15.0,
+       "value": 427.15
+      },
+      {
+       "percent": 20.0,
+       "value": 450.15
+      },
+      {
+       "percent": 25.0,
+       "value": 475.15
+      },
+      {
+       "percent": 30.0,
+       "value": 498.15
+      },
+      {
+       "percent": 35.0,
+       "value": 520.15
+      },
+      {
+       "percent": 40.0,
+       "value": 537.15
+      },
+      {
+       "percent": 45.0,
+       "value": 562.15
+      },
+      {
+       "percent": 50.0,
+       "value": 582.15
+      },
+      {
+       "percent": 55.0,
+       "value": 602.15
+      },
+      {
+       "percent": 60.0,
+       "value": 625.15
+      },
+      {
+       "percent": 65.0,
+       "value": 648.15
+      },
+      {
+       "percent": 70.0,
+       "value": 673.15
+      },
+      {
+       "percent": 75.0,
+       "value": 699.15
+      },
+      {
+       "percent": 80.0,
+       "value": 727.15
+      },
+      {
+       "percent": 85.0,
+       "value": 760.15
+      },
+      {
+       "percent": 90.0,
+       "value": 803.15
+      },
+      {
+       "percent": 95.0,
+       "value": 859.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.853,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      866.1
+     ]
+    ]
+   },
+   {
+    "name": "EC04028",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 359.15
+      },
+      {
+       "percent": 10.0,
+       "value": 391.15
+      },
+      {
+       "percent": 15.0,
+       "value": 429.15
+      },
+      {
+       "percent": 20.0,
+       "value": 452.15
+      },
+      {
+       "percent": 25.0,
+       "value": 476.15
+      },
+      {
+       "percent": 30.0,
+       "value": 499.15
+      },
+      {
+       "percent": 35.0,
+       "value": 520.15
+      },
+      {
+       "percent": 40.0,
+       "value": 539.15
+      },
+      {
+       "percent": 45.0,
+       "value": 557.15
+      },
+      {
+       "percent": 50.0,
+       "value": 575.15
+      },
+      {
+       "percent": 55.0,
+       "value": 592.15
+      },
+      {
+       "percent": 60.0,
+       "value": 614.15
+      },
+      {
+       "percent": 65.0,
+       "value": 635.15
+      },
+      {
+       "percent": 70.0,
+       "value": 656.15
+      },
+      {
+       "percent": 75.0,
+       "value": 679.15
+      },
+      {
+       "percent": 80.0,
+       "value": 702.15
+      },
+      {
+       "percent": 85.0,
+       "value": 724.15
+      },
+      {
+       "percent": 90.0,
+       "value": 751.15
+      },
+      {
+       "percent": 95.0,
+       "value": 782.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.857,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      870.8000000000001
+     ]
+    ]
+   },
+   {
+    "name": "EC04029",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 474.15
+      },
+      {
+       "percent": 10.0,
+       "value": 512.15
+      },
+      {
+       "percent": 15.0,
+       "value": 538.15
+      },
+      {
+       "percent": 20.0,
+       "value": 561.15
+      },
+      {
+       "percent": 25.0,
+       "value": 580.15
+      },
+      {
+       "percent": 30.0,
+       "value": 598.15
+      },
+      {
+       "percent": 35.0,
+       "value": 616.15
+      },
+      {
+       "percent": 40.0,
+       "value": 634.15
+      },
+      {
+       "percent": 45.0,
+       "value": 653.15
+      },
+      {
+       "percent": 50.0,
+       "value": 672.15
+      },
+      {
+       "percent": 55.0,
+       "value": 691.15
+      },
+      {
+       "percent": 60.0,
+       "value": 710.15
+      },
+      {
+       "percent": 65.0,
+       "value": 730.15
+      },
+      {
+       "percent": 70.0,
+       "value": 752.15
+      },
+      {
+       "percent": 75.0,
+       "value": 778.15
+      },
+      {
+       "percent": 80.0,
+       "value": 809.15
+      },
+      {
+       "percent": 85.0,
+       "value": 844.15
+      },
+      {
+       "percent": 90.0,
+       "value": 881.15
+      },
+      {
+       "percent": 95.0,
+       "value": 913.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.9318,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      940.6999999999999
+     ]
+    ]
+   },
+   {
+    "name": "EC04030",
+    "package": "PR",
+    "datum15c": true,
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0.0,
+       "value": 293.15
+      },
+      {
+       "percent": 5.0,
+       "value": 359.15
+      },
+      {
+       "percent": 10.0,
+       "value": 391.15
+      },
+      {
+       "percent": 15.0,
+       "value": 427.15
+      },
+      {
+       "percent": 20.0,
+       "value": 457.15
+      },
+      {
+       "percent": 25.0,
+       "value": 487.15
+      },
+      {
+       "percent": 30.0,
+       "value": 512.15
+      },
+      {
+       "percent": 35.0,
+       "value": 537.15
+      },
+      {
+       "percent": 40.0,
+       "value": 560.15
+      },
+      {
+       "percent": 45.0,
+       "value": 583.15
+      },
+      {
+       "percent": 50.0,
+       "value": 606.15
+      },
+      {
+       "percent": 55.0,
+       "value": 632.15
+      },
+      {
+       "percent": 60.0,
+       "value": 657.15
+      },
+      {
+       "percent": 65.0,
+       "value": 682.15
+      },
+      {
+       "percent": 70.0,
+       "value": 705.15
+      },
+      {
+       "percent": 75.0,
+       "value": 729.15
+      },
+      {
+       "percent": 80.0,
+       "value": 757.15
+      },
+      {
+       "percent": 85.0,
+       "value": 791.15
+      },
+      {
+       "percent": 90.0,
+       "value": 831.15
+      },
+      {
+       "percent": 95.0,
+       "value": 877.15
+      },
+      {
+       "percent": 100.0,
+       "value": 1088.706
+      }
+     ],
+     "basis": "mass",
+     "bulkSpecificGravity": 0.8609,
+     "cuts": 10
+    },
+    "density": [
+     [
+      273.15,
+      0.101325,
+      875.7
+     ]
+    ]
+   }
+  ],
+  "group": "Canadian crudes"
+ },
+ "checks": [
+  {
+   "path": "rms_kg_m3(Canadian crudes)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 2.84
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "Environment and Climate Change Canada, Crude Oil and Petroleum Product Database (2021), Open Government Licence - Canada",
+   "tolReason": "regression lock, 1.5 x the measured 1.89; no accuracy claim"
+  },
+  {
+   "path": "max_kg_m3(Canadian crudes)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 13.8
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "Environment and Climate Change Canada, Crude Oil and Petroleum Product Database (2021), Open Government Licence - Canada",
+   "tolReason": "regression lock, 1.5 x the measured 9.22; no accuracy claim"
+  },
+  {
+   "path": "n(Canadian crudes)",
+   "expected": 53.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "Environment and Climate Change Canada, Crude Oil and Petroleum Product Database (2021), Open Government Licence - Canada",
+   "tolReason": "every oil compared"
+  }
+ ]
+}

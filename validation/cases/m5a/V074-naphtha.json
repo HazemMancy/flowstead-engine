@@ -1,0 +1,67 @@
+{
+ "id": "V074",
+ "part": "naphtha",
+ "title": "A naphtha of 0.7507 g/ml at 60 F and Watson K 11.9 at 362 F and 500 F (reduced temperature 0.79 and 0.92), measured",
+ "milestone": 5,
+ "target": "density.pseudo",
+ "input": {
+  "fluids": [
+   {
+    "name": "naphtha",
+    "package": "PR",
+    "single": {
+     "tbK": 397.2375504442141,
+     "molarMass": 113.45229406357996,
+     "sg": 0.7514394163857236
+    },
+    "density": [
+     [
+      456.48333333333335,
+      0.49642252510812196,
+      593.1
+     ],
+     [
+      533.15,
+      2.688955344335661,
+      494.8
+     ]
+    ]
+   }
+  ]
+ },
+ "checks": [
+  {
+   "path": "aad_pct(naphtha)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 2.45
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "API Technical Data Book (1966), Procedure 6A3.2, p. 6-42, page image",
+   "tolReason": "regression lock, 1.5 x the measured 1.64; no accuracy claim"
+  },
+  {
+   "path": "max_pct(naphtha)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 4.08
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "API Technical Data Book (1966), Procedure 6A3.2, p. 6-42, page image",
+   "tolReason": "regression lock, 1.5 x the measured 2.72; no accuracy claim"
+  },
+  {
+   "path": "n(naphtha)",
+   "expected": 2.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "API Technical Data Book (1966), Procedure 6A3.2, p. 6-42, page image",
+   "tolReason": "every point compared"
+  }
+ ]
+}

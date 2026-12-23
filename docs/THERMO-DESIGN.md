@@ -472,6 +472,15 @@ Outside the valid range (`Tr_m >= 0.95`) COSTALD is not extrapolated: the liquid
 (translated if a shift is on) and a note says so. To avoid a jump, blend linearly in `Tr_m` between 0.90 and 0.95
 (decision D9; revisit when validated against data near the critical point).
 
+**Phases with pseudo-components** (D164, `pseudo_density.rs`): Tc, Pc and omega of each pseudo-component, for density
+only, from its boiling point and SG (Kesler-Lee, Lee-Kesler), whatever its EOS or the user gives; V* solved from its own density at
+its datum and 1 atm; one factor on their V* so that at 60 F they add their own volumes; the pressure effect of [T82];
+above `Tr_m` 0.90 the stretch `v = v_c - (v_c - v_EOS) (v_c - V_90) / (v_c - v_EOS,90)`, with `V_90` COSTALD's and
+`v_EOS,90` the EOS volume at `0.90 Tcm` and the same pressure, and `v_c` the EOS critical volume (3.951 b PR, 3.847 b SRK).
+It applies to every phase with `v_EOS < v_c` whatever its label, except aqueous ones; the blend below is not used there. Hydrogen,
+helium, methanol and ethanol take their constants from [HT79] Table 6; other components without constants add `x_i` times
+their EOS partial molar volume to COSTALD of the rest, up to half of the phase (above, the EOS volume; a warning from a quarter on).
+
 COSTALD changes only the reported liquid volume and density (and what depends on density: volume flow, velocities).
 It does not change fugacities, enthalpy or entropy.
 

@@ -1,0 +1,307 @@
+{
+ "id": "V074",
+ "part": "given SG",
+ "title": "An assay's liquid at 60 F and 1 atm has the SG it was given (Hondo, Riazi (2005) Table 4.3; synthetic kerosene)",
+ "milestone": 5,
+ "target": "density.pseudo",
+ "input": {
+  "fluids": [
+   {
+    "name": "Hondo PR",
+    "package": "PR",
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0,
+       "value": 293.15
+      },
+      {
+       "percent": 15.1245,
+       "value": 448.15
+      },
+      {
+       "percent": 30.119,
+       "value": 568.15
+      },
+      {
+       "percent": 36.2809,
+       "value": 616.483
+      },
+      {
+       "percent": 61.3084,
+       "value": 838.15
+      },
+      {
+       "percent": 100,
+       "value": 1088.706
+      }
+     ],
+     "basis": "volume",
+     "bulkSpecificGravity": 0.9377,
+     "cuts": 10
+    }
+   },
+   {
+    "name": "Hondo PR78",
+    "package": "PR78",
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0,
+       "value": 293.15
+      },
+      {
+       "percent": 15.1245,
+       "value": 448.15
+      },
+      {
+       "percent": 30.119,
+       "value": 568.15
+      },
+      {
+       "percent": 36.2809,
+       "value": 616.483
+      },
+      {
+       "percent": 61.3084,
+       "value": 838.15
+      },
+      {
+       "percent": 100,
+       "value": 1088.706
+      }
+     ],
+     "basis": "volume",
+     "bulkSpecificGravity": 0.9377,
+     "cuts": 10
+    }
+   },
+   {
+    "name": "Hondo SRK",
+    "package": "SRK",
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0,
+       "value": 293.15
+      },
+      {
+       "percent": 15.1245,
+       "value": 448.15
+      },
+      {
+       "percent": 30.119,
+       "value": 568.15
+      },
+      {
+       "percent": 36.2809,
+       "value": 616.483
+      },
+      {
+       "percent": 61.3084,
+       "value": 838.15
+      },
+      {
+       "percent": 100,
+       "value": 1088.706
+      }
+     ],
+     "basis": "volume",
+     "bulkSpecificGravity": 0.9377,
+     "cuts": 10
+    }
+   },
+   {
+    "name": "kerosene PR",
+    "package": "PR",
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0,
+       "value": 420.0
+      },
+      {
+       "percent": 10,
+       "value": 440.0
+      },
+      {
+       "percent": 30,
+       "value": 465.0
+      },
+      {
+       "percent": 50,
+       "value": 485.0
+      },
+      {
+       "percent": 70,
+       "value": 505.0
+      },
+      {
+       "percent": 90,
+       "value": 530.0
+      },
+      {
+       "percent": 100,
+       "value": 545.0
+      }
+     ],
+     "basis": "volume",
+     "bulkSpecificGravity": 0.8,
+     "cuts": 10
+    }
+   },
+   {
+    "name": "kerosene PR78",
+    "package": "PR78",
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0,
+       "value": 420.0
+      },
+      {
+       "percent": 10,
+       "value": 440.0
+      },
+      {
+       "percent": 30,
+       "value": 465.0
+      },
+      {
+       "percent": 50,
+       "value": 485.0
+      },
+      {
+       "percent": 70,
+       "value": 505.0
+      },
+      {
+       "percent": 90,
+       "value": 530.0
+      },
+      {
+       "percent": 100,
+       "value": 545.0
+      }
+     ],
+     "basis": "volume",
+     "bulkSpecificGravity": 0.8,
+     "cuts": 10
+    }
+   },
+   {
+    "name": "kerosene SRK",
+    "package": "SRK",
+    "assay": {
+     "name": "a",
+     "points": [
+      {
+       "percent": 0,
+       "value": 420.0
+      },
+      {
+       "percent": 10,
+       "value": 440.0
+      },
+      {
+       "percent": 30,
+       "value": 465.0
+      },
+      {
+       "percent": 50,
+       "value": 485.0
+      },
+      {
+       "percent": 70,
+       "value": 505.0
+      },
+      {
+       "percent": 90,
+       "value": 530.0
+      },
+      {
+       "percent": 100,
+       "value": 545.0
+      }
+     ],
+     "basis": "volume",
+     "bulkSpecificGravity": 0.8,
+     "cuts": 10
+    }
+   }
+  ]
+ },
+ "checks": [
+  {
+   "path": "sg_dev(Hondo PR)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1e-06
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "D164: an assay's bulk SG is its input",
+   "tolReason": "exact anchor (coordinator's limit)"
+  },
+  {
+   "path": "sg_dev(Hondo PR78)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1e-06
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "D164: an assay's bulk SG is its input",
+   "tolReason": "exact anchor (coordinator's limit)"
+  },
+  {
+   "path": "sg_dev(Hondo SRK)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1e-06
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "D164: an assay's bulk SG is its input",
+   "tolReason": "exact anchor (coordinator's limit)"
+  },
+  {
+   "path": "sg_dev(kerosene PR)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1e-06
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "D164: an assay's bulk SG is its input",
+   "tolReason": "exact anchor (coordinator's limit)"
+  },
+  {
+   "path": "sg_dev(kerosene PR78)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1e-06
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "D164: an assay's bulk SG is its input",
+   "tolReason": "exact anchor (coordinator's limit)"
+  },
+  {
+   "path": "sg_dev(kerosene SRK)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1e-06
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "D164: an assay's bulk SG is its input",
+   "tolReason": "exact anchor (coordinator's limit)"
+  }
+ ]
+}

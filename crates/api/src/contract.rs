@@ -326,7 +326,8 @@ pub struct EngineError {
 }
 
 /// A hypothetical (pseudo) component (Flowstead `Model.cs` `Hypothetical`): SI, K, Pa; molecular weight kg/kmol; SG
-/// at 60 F / 60 F. Structure fields (`smiles`, `jobackGroups`) are not declared yet.
+/// at 60 F / 60 F. The critical constants and acentric factor are the equation of state's: liquid density uses its own,
+/// from the boiling point and SG, whatever is given here (D164). Structure fields (`smiles`, `jobackGroups`) are not declared yet.
 #[derive(Debug, Clone, PartialEq, Default, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Hypothetical {

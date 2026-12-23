@@ -1,0 +1,927 @@
+{
+ "id": "V074",
+ "part": "reservoir fluids",
+ "title": "A live oil at 97.5 C and 200 to 351 bar, and a gas condensate at 155 C above its dew point (388 to 597 bar), against measured densities and Z-factors",
+ "milestone": 5,
+ "target": "density.pseudo",
+ "input": {
+  "fluids": [
+   {
+    "name": "live oil, Table 3.13, PR",
+    "package": "PR",
+    "characterizeFluid": {
+     "propertyPackage": "PR",
+     "fluids": [
+      {
+       "name": "oil",
+       "defined": [
+        {
+         "compound": "nitrogen",
+         "amount": 0.39
+        },
+        {
+         "compound": "carbon dioxide",
+         "amount": 0.3
+        },
+        {
+         "compound": "methane",
+         "amount": 40.2
+        },
+        {
+         "compound": "ethane",
+         "amount": 7.61
+        },
+        {
+         "compound": "propane",
+         "amount": 7.95
+        },
+        {
+         "compound": "isobutane",
+         "amount": 1.19
+        },
+        {
+         "compound": "n-butane",
+         "amount": 4.08
+        },
+        {
+         "compound": "isopentane",
+         "amount": 1.39
+        },
+        {
+         "compound": "n-pentane",
+         "amount": 2.15
+        },
+        {
+         "compound": "n-hexane",
+         "amount": 2.79
+        }
+       ],
+       "carbonNumbers": [
+        {
+         "carbonNumber": 7,
+         "amount": 4.28,
+         "molecularWeight": 95.0,
+         "density15c": 729.0
+        },
+        {
+         "carbonNumber": 8,
+         "amount": 4.31,
+         "molecularWeight": 106.0,
+         "density15c": 749.0
+        },
+        {
+         "carbonNumber": 9,
+         "amount": 3.08,
+         "molecularWeight": 121.0,
+         "density15c": 770.0
+        },
+        {
+         "carbonNumber": 10,
+         "amount": 2.47,
+         "molecularWeight": 135.0,
+         "density15c": 786.0
+        },
+        {
+         "carbonNumber": 11,
+         "amount": 1.91,
+         "molecularWeight": 148.0,
+         "density15c": 792.0
+        },
+        {
+         "carbonNumber": 12,
+         "amount": 1.69,
+         "molecularWeight": 161.0,
+         "density15c": 804.0
+        },
+        {
+         "carbonNumber": 13,
+         "amount": 1.59,
+         "molecularWeight": 175.0,
+         "density15c": 819.0
+        },
+        {
+         "carbonNumber": 14,
+         "amount": 1.22,
+         "molecularWeight": 196.0,
+         "density15c": 833.0
+        },
+        {
+         "carbonNumber": 15,
+         "amount": 1.25,
+         "molecularWeight": 206.0,
+         "density15c": 836.0
+        },
+        {
+         "carbonNumber": 16,
+         "amount": 1.0,
+         "molecularWeight": 224.0,
+         "density15c": 843.0
+        },
+        {
+         "carbonNumber": 17,
+         "amount": 0.99,
+         "molecularWeight": 236.0,
+         "density15c": 840.0
+        },
+        {
+         "carbonNumber": 18,
+         "amount": 0.92,
+         "molecularWeight": 245.0,
+         "density15c": 846.0
+        },
+        {
+         "carbonNumber": 19,
+         "amount": 0.6,
+         "molecularWeight": 265.0,
+         "density15c": 857.0
+        }
+       ],
+       "plus": {
+        "carbonNumber": 20,
+        "amount": 6.64,
+        "molecularWeight": 453.0,
+        "density15c": 918.0
+       }
+      }
+     ],
+     "groups": 6
+    },
+    "density": [
+     [
+      370.65,
+      35.14,
+      670.0
+     ],
+     [
+      370.65,
+      32.32,
+      667.0
+     ],
+     [
+      370.65,
+      30.15,
+      664.0
+     ],
+     [
+      370.65,
+      27.589999999999996,
+      660.0
+     ],
+     [
+      370.65,
+      25.009999999999998,
+      656.0
+     ],
+     [
+      370.65,
+      22.61,
+      652.0
+     ],
+     [
+      370.65,
+      20.59,
+      649.0
+     ],
+     [
+      370.65,
+      20.0,
+      645.0
+     ]
+    ]
+   },
+   {
+    "name": "gas condensate, Table 3.9, PR",
+    "package": "PR",
+    "characterizeFluid": {
+     "fluids": [
+      {
+       "name": "c",
+       "defined": [
+        {
+         "compound": "nitrogen",
+         "amount": 0.6
+        },
+        {
+         "compound": "carbon dioxide",
+         "amount": 3.34
+        },
+        {
+         "compound": "methane",
+         "amount": 74.16
+        },
+        {
+         "compound": "ethane",
+         "amount": 7.9
+        },
+        {
+         "compound": "propane",
+         "amount": 4.15
+        },
+        {
+         "compound": "isobutane",
+         "amount": 0.71
+        },
+        {
+         "compound": "n-butane",
+         "amount": 1.44
+        },
+        {
+         "compound": "isopentane",
+         "amount": 0.53
+        },
+        {
+         "compound": "n-pentane",
+         "amount": 0.66
+        },
+        {
+         "compound": "n-hexane",
+         "amount": 0.81
+        }
+       ],
+       "carbonNumbers": [
+        {
+         "carbonNumber": 7,
+         "amount": 1.2,
+         "molecularWeight": 91,
+         "density15c": 746
+        },
+        {
+         "carbonNumber": 8,
+         "amount": 1.15,
+         "molecularWeight": 104,
+         "density15c": 770
+        },
+        {
+         "carbonNumber": 9,
+         "amount": 0.63,
+         "molecularWeight": 119,
+         "density15c": 788
+        },
+        {
+         "carbonNumber": 10,
+         "amount": 0.5,
+         "molecularWeight": 133,
+         "density15c": 795
+        },
+        {
+         "carbonNumber": 11,
+         "amount": 0.29,
+         "molecularWeight": 144,
+         "density15c": 790
+        },
+        {
+         "carbonNumber": 12,
+         "amount": 0.27,
+         "molecularWeight": 155,
+         "density15c": 802
+        },
+        {
+         "carbonNumber": 13,
+         "amount": 0.28,
+         "molecularWeight": 168,
+         "density15c": 814
+        },
+        {
+         "carbonNumber": 14,
+         "amount": 0.22,
+         "molecularWeight": 181,
+         "density15c": 824
+        },
+        {
+         "carbonNumber": 15,
+         "amount": 0.17,
+         "molecularWeight": 195,
+         "density15c": 833
+        },
+        {
+         "carbonNumber": 16,
+         "amount": 0.15,
+         "molecularWeight": 204,
+         "density15c": 836
+        },
+        {
+         "carbonNumber": 17,
+         "amount": 0.14,
+         "molecularWeight": 224,
+         "density15c": 837
+        },
+        {
+         "carbonNumber": 18,
+         "amount": 0.09,
+         "molecularWeight": 234,
+         "density15c": 839
+        },
+        {
+         "carbonNumber": 19,
+         "amount": 0.13,
+         "molecularWeight": 248,
+         "density15c": 844
+        }
+       ],
+       "plus": {
+        "carbonNumber": 20,
+        "amount": 0.47,
+        "molecularWeight": 362,
+        "density15c": 877
+       }
+      }
+     ],
+     "propertyPackage": "PR",
+     "groups": 6
+    },
+    "zFactor": [
+     [
+      428.15,
+      59.71,
+      1.3729
+     ],
+     [
+      428.15,
+      57.779999999999994,
+      1.345
+     ],
+     [
+      428.15,
+      56.089999999999996,
+      1.3208
+     ],
+     [
+      428.15,
+      54.05,
+      1.2902
+     ],
+     [
+      428.15,
+      51.95,
+      1.2596
+     ],
+     [
+      428.15,
+      49.510000000000005,
+      1.2244
+     ],
+     [
+      428.15,
+      47.980000000000004,
+      1.2027
+     ],
+     [
+      428.15,
+      46.269999999999996,
+      1.1779
+     ],
+     [
+      428.15,
+      44.989999999999995,
+      1.1589
+     ],
+     [
+      428.15,
+      43.480000000000004,
+      1.1367
+     ],
+     [
+      428.15,
+      41.2,
+      1.1043
+     ],
+     [
+      428.15,
+      39.3,
+      1.0793
+     ],
+     [
+      428.15,
+      38.8,
+      1.074
+     ]
+    ]
+   },
+   {
+    "name": "live oil, Table 3.13, SRK",
+    "package": "SRK",
+    "characterizeFluid": {
+     "propertyPackage": "SRK",
+     "fluids": [
+      {
+       "name": "oil",
+       "defined": [
+        {
+         "compound": "nitrogen",
+         "amount": 0.39
+        },
+        {
+         "compound": "carbon dioxide",
+         "amount": 0.3
+        },
+        {
+         "compound": "methane",
+         "amount": 40.2
+        },
+        {
+         "compound": "ethane",
+         "amount": 7.61
+        },
+        {
+         "compound": "propane",
+         "amount": 7.95
+        },
+        {
+         "compound": "isobutane",
+         "amount": 1.19
+        },
+        {
+         "compound": "n-butane",
+         "amount": 4.08
+        },
+        {
+         "compound": "isopentane",
+         "amount": 1.39
+        },
+        {
+         "compound": "n-pentane",
+         "amount": 2.15
+        },
+        {
+         "compound": "n-hexane",
+         "amount": 2.79
+        }
+       ],
+       "carbonNumbers": [
+        {
+         "carbonNumber": 7,
+         "amount": 4.28,
+         "molecularWeight": 95.0,
+         "density15c": 729.0
+        },
+        {
+         "carbonNumber": 8,
+         "amount": 4.31,
+         "molecularWeight": 106.0,
+         "density15c": 749.0
+        },
+        {
+         "carbonNumber": 9,
+         "amount": 3.08,
+         "molecularWeight": 121.0,
+         "density15c": 770.0
+        },
+        {
+         "carbonNumber": 10,
+         "amount": 2.47,
+         "molecularWeight": 135.0,
+         "density15c": 786.0
+        },
+        {
+         "carbonNumber": 11,
+         "amount": 1.91,
+         "molecularWeight": 148.0,
+         "density15c": 792.0
+        },
+        {
+         "carbonNumber": 12,
+         "amount": 1.69,
+         "molecularWeight": 161.0,
+         "density15c": 804.0
+        },
+        {
+         "carbonNumber": 13,
+         "amount": 1.59,
+         "molecularWeight": 175.0,
+         "density15c": 819.0
+        },
+        {
+         "carbonNumber": 14,
+         "amount": 1.22,
+         "molecularWeight": 196.0,
+         "density15c": 833.0
+        },
+        {
+         "carbonNumber": 15,
+         "amount": 1.25,
+         "molecularWeight": 206.0,
+         "density15c": 836.0
+        },
+        {
+         "carbonNumber": 16,
+         "amount": 1.0,
+         "molecularWeight": 224.0,
+         "density15c": 843.0
+        },
+        {
+         "carbonNumber": 17,
+         "amount": 0.99,
+         "molecularWeight": 236.0,
+         "density15c": 840.0
+        },
+        {
+         "carbonNumber": 18,
+         "amount": 0.92,
+         "molecularWeight": 245.0,
+         "density15c": 846.0
+        },
+        {
+         "carbonNumber": 19,
+         "amount": 0.6,
+         "molecularWeight": 265.0,
+         "density15c": 857.0
+        }
+       ],
+       "plus": {
+        "carbonNumber": 20,
+        "amount": 6.64,
+        "molecularWeight": 453.0,
+        "density15c": 918.0
+       }
+      }
+     ],
+     "groups": 6
+    },
+    "density": [
+     [
+      370.65,
+      35.14,
+      670.0
+     ],
+     [
+      370.65,
+      32.32,
+      667.0
+     ],
+     [
+      370.65,
+      30.15,
+      664.0
+     ],
+     [
+      370.65,
+      27.589999999999996,
+      660.0
+     ],
+     [
+      370.65,
+      25.009999999999998,
+      656.0
+     ],
+     [
+      370.65,
+      22.61,
+      652.0
+     ],
+     [
+      370.65,
+      20.59,
+      649.0
+     ],
+     [
+      370.65,
+      20.0,
+      645.0
+     ]
+    ]
+   },
+   {
+    "name": "gas condensate, Table 3.9, SRK",
+    "package": "SRK",
+    "characterizeFluid": {
+     "fluids": [
+      {
+       "name": "c",
+       "defined": [
+        {
+         "compound": "nitrogen",
+         "amount": 0.6
+        },
+        {
+         "compound": "carbon dioxide",
+         "amount": 3.34
+        },
+        {
+         "compound": "methane",
+         "amount": 74.16
+        },
+        {
+         "compound": "ethane",
+         "amount": 7.9
+        },
+        {
+         "compound": "propane",
+         "amount": 4.15
+        },
+        {
+         "compound": "isobutane",
+         "amount": 0.71
+        },
+        {
+         "compound": "n-butane",
+         "amount": 1.44
+        },
+        {
+         "compound": "isopentane",
+         "amount": 0.53
+        },
+        {
+         "compound": "n-pentane",
+         "amount": 0.66
+        },
+        {
+         "compound": "n-hexane",
+         "amount": 0.81
+        }
+       ],
+       "carbonNumbers": [
+        {
+         "carbonNumber": 7,
+         "amount": 1.2,
+         "molecularWeight": 91,
+         "density15c": 746
+        },
+        {
+         "carbonNumber": 8,
+         "amount": 1.15,
+         "molecularWeight": 104,
+         "density15c": 770
+        },
+        {
+         "carbonNumber": 9,
+         "amount": 0.63,
+         "molecularWeight": 119,
+         "density15c": 788
+        },
+        {
+         "carbonNumber": 10,
+         "amount": 0.5,
+         "molecularWeight": 133,
+         "density15c": 795
+        },
+        {
+         "carbonNumber": 11,
+         "amount": 0.29,
+         "molecularWeight": 144,
+         "density15c": 790
+        },
+        {
+         "carbonNumber": 12,
+         "amount": 0.27,
+         "molecularWeight": 155,
+         "density15c": 802
+        },
+        {
+         "carbonNumber": 13,
+         "amount": 0.28,
+         "molecularWeight": 168,
+         "density15c": 814
+        },
+        {
+         "carbonNumber": 14,
+         "amount": 0.22,
+         "molecularWeight": 181,
+         "density15c": 824
+        },
+        {
+         "carbonNumber": 15,
+         "amount": 0.17,
+         "molecularWeight": 195,
+         "density15c": 833
+        },
+        {
+         "carbonNumber": 16,
+         "amount": 0.15,
+         "molecularWeight": 204,
+         "density15c": 836
+        },
+        {
+         "carbonNumber": 17,
+         "amount": 0.14,
+         "molecularWeight": 224,
+         "density15c": 837
+        },
+        {
+         "carbonNumber": 18,
+         "amount": 0.09,
+         "molecularWeight": 234,
+         "density15c": 839
+        },
+        {
+         "carbonNumber": 19,
+         "amount": 0.13,
+         "molecularWeight": 248,
+         "density15c": 844
+        }
+       ],
+       "plus": {
+        "carbonNumber": 20,
+        "amount": 0.47,
+        "molecularWeight": 362,
+        "density15c": 877
+       }
+      }
+     ],
+     "propertyPackage": "SRK",
+     "groups": 6
+    },
+    "zFactor": [
+     [
+      428.15,
+      59.71,
+      1.3729
+     ],
+     [
+      428.15,
+      57.779999999999994,
+      1.345
+     ],
+     [
+      428.15,
+      56.089999999999996,
+      1.3208
+     ],
+     [
+      428.15,
+      54.05,
+      1.2902
+     ],
+     [
+      428.15,
+      51.95,
+      1.2596
+     ],
+     [
+      428.15,
+      49.510000000000005,
+      1.2244
+     ],
+     [
+      428.15,
+      47.980000000000004,
+      1.2027
+     ],
+     [
+      428.15,
+      46.269999999999996,
+      1.1779
+     ],
+     [
+      428.15,
+      44.989999999999995,
+      1.1589
+     ],
+     [
+      428.15,
+      43.480000000000004,
+      1.1367
+     ],
+     [
+      428.15,
+      41.2,
+      1.1043
+     ],
+     [
+      428.15,
+      39.3,
+      1.0793
+     ],
+     [
+      428.15,
+      38.8,
+      1.074
+     ]
+    ]
+   }
+  ]
+ },
+ "checks": [
+  {
+   "path": "aad_pct(live oil, Table 3.13, PR)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1.2
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "regression lock, 1.5 x the measured 0.8; no accuracy claim"
+  },
+  {
+   "path": "max_pct(live oil, Table 3.13, PR)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 2.03
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "regression lock, 1.5 x the measured 1.35; no accuracy claim"
+  },
+  {
+   "path": "n(live oil, Table 3.13, PR)",
+   "expected": 8.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "every point compared"
+  },
+  {
+   "path": "aad_pct(gas condensate, Table 3.9, PR)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 4.69
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "regression lock, 1.5 x the measured 3.13; no accuracy claim"
+  },
+  {
+   "path": "max_pct(gas condensate, Table 3.9, PR)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 6.31
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "regression lock, 1.5 x the measured 4.2; no accuracy claim"
+  },
+  {
+   "path": "n(gas condensate, Table 3.9, PR)",
+   "expected": 13.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "every point compared"
+  },
+  {
+   "path": "aad_pct(live oil, Table 3.13, SRK)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1.2
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "regression lock, 1.5 x the measured 0.8; no accuracy claim"
+  },
+  {
+   "path": "max_pct(live oil, Table 3.13, SRK)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 2.03
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "regression lock, 1.5 x the measured 1.35; no accuracy claim"
+  },
+  {
+   "path": "n(live oil, Table 3.13, SRK)",
+   "expected": 8.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "every point compared"
+  },
+  {
+   "path": "aad_pct(gas condensate, Table 3.9, SRK)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1.25
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "regression lock, 1.5 x the measured 0.834; no accuracy claim"
+  },
+  {
+   "path": "max_pct(gas condensate, Table 3.9, SRK)",
+   "expected": 0.0,
+   "tol": {
+    "abs": 2.26
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "regression lock, 1.5 x the measured 1.51; no accuracy claim"
+  },
+  {
+   "path": "n(gas condensate, Table 3.9, SRK)",
+   "expected": 13.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images",
+   "tolReason": "every point compared"
+  }
+ ]
+}

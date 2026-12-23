@@ -15,6 +15,7 @@ pub mod kij;
 pub mod label;
 pub mod model;
 pub mod phase;
+pub mod pseudo_density;
 
 pub use cubic::{
     CubicConstants, CubicEos, CubicState, EosConfig, EosFamily, HYSYS_SQRT_TR_SWITCH, KijMatrix, Mixture,
@@ -29,6 +30,7 @@ pub use kij::{
 pub use label::{LabelConvention, LabelRule, PhaseLabel, Prop, ReasonCode};
 pub use model::{Critical, ThermoModel};
 pub use phase::{CubicPackage, Derived, OverallProps, PhaseEval, PhaseProps, Residual, derived, overall};
+pub use pseudo_density::{DensityConstants, DensityDatum, PseudoDensity};
 
 use core::fmt;
 
