@@ -1288,7 +1288,7 @@ pub(crate) fn transport_reasons(
     reasons: &mut BTreeMap<String, Reason>,
     cfg: &fs_transport::TransportConfig,
     ph: TransportPhase,
-    state: Option<&fs_transport::PhaseState>,
+    state: Option<(&fs_transport::PhaseState, Option<f64>)>,
     warnings: &mut Vec<TransportMessage>,
 ) {
     use fs_transport::PhaseKind;
@@ -1305,7 +1305,7 @@ pub(crate) fn transport_reasons(
                 PhaseKind::Liquid
             };
             match state {
-                Some(st) => match fs_transport::viscosity(cfg, kind, st) {
+                Some((st, w)) => match fs_transport::viscosity_by_density(cfg, kind, st, w) {
                     Ok(v) => {
                         // Pa s (D142 Q-B).
                         properties.insert("viscosity".into(), v.value);
@@ -1329,9 +1329,10 @@ pub(crate) fn transport_reasons(
             }
             // M5-3 (D146): the chosen method on the vapour and the hydrocarbon liquids, W/(m K); warnings as the
             // viscosity's. Vapour default Chung, liquid default Rice-Teja (D148); a Rice-Teja refusal is outOfRange.
+            // A dense fluid by its density, whatever its name (D171).
             // Without a state (the Steam Tables package) it is filled from its own IF97 phase (steam.rs, D146).
-            if let Some(st) = state {
-                match fs_transport::thermal_conductivity(cfg, kind, st) {
+            if let Some((st, w)) = state {
+                match fs_transport::thermal_conductivity_by_density(cfg, kind, st, w) {
                     Ok(v) => {
                         properties.insert("thermalConductivity".into(), v.value);
                         warnings
@@ -1356,7 +1357,7 @@ pub(crate) fn transport_reasons(
             );
         }
         TransportPhase::WaterVapour => {
-            if let Some(st) = state {
+            if let Some((st, _)) = state {
                 use fs_transport::water_iapws as w;
                 put_water(
                     properties,
@@ -1385,7 +1386,7 @@ pub(crate) fn transport_reasons(
             // Viscosity and surface tension of pure water at the phase's T and P (M5-4, D145); the Steam Tables pass no
             // state and fill both from their own IF97 phase (steam.rs).
             // Thermal conductivity by IAPWS 2011 (M5-3, D146) likewise.
-            if let Some(st) = state {
+            if let Some((st, _)) = state {
                 aqueous_transport(properties, reasons, st.t, st.p);
             }
         }
@@ -1698,7 +1699,10 @@ fn stream_result(
                 _ if is_water(k) => TransportPhase::Aqueous,
                 _ => TransportPhase::Liquid,
             },
-            Some(&state),
+            Some((
+                &state,
+                fs_thermo::dense::liquid_weight(&model.pkg.eos, &ph.x, q.eos_volume),
+            )),
             &mut phase_warnings,
         );
         transport_warnings.extend(phase_warnings.into_iter().map(|(l, w)| (l, format!("{key} {w}"))));

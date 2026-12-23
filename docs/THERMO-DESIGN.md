@@ -1645,6 +1645,15 @@ coordinator's limit, not from a source), the scheme of [PCS24] sect. 10.1.2, pp.
 
 Ely and Hanley 1983 [EH83] is in DATA_SOURCES but not in the M5 plan; Q12 asks whether it stays out.
 
+**Dense fluids (D171, built; viscosity and conductivity).** By the density of the phase, whatever its name: `ln y = w ln y(liquid method) + (1 - w) ln y(Chung)`.
+
+- `w` is linear in the EOS density (untranslated): 0 at the EOS critical volume, 1 at the saturated liquid at 0.90 of the critical temperature, of the
+  mixture as one fluid with its own a(T) and b (`fs_thermo::dense`).
+- Liquid method, viscosity: 12A.3's default. Conductivity: Rice-Teja (D148); outside its temperatures and pressures Pedersen times Rice-Teja / Pedersen at the
+  nearest state it covers; for carbon dioxide, nitrogen and methane alone, which it refuses, Pedersen with a note; refused for every other composition it refuses.
+- When one of the two refuses, and for methods chosen explicitly other than these: by the name of the phase.
+- Known: a step at a trace of a component Rice-Teja refuses; conductivity up to 49 % low beside the critical point.
+
 ### 12A.5 Surface tension (M5-4)
 
 | Item | Macleod-Sugden with Weinaug-Katz mixing [M23; S24; WK43] | Water: IAPWS R1-76(2014) [IAPWS14] |

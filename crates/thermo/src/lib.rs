@@ -7,6 +7,7 @@
 
 pub mod characterised;
 pub mod cubic;
+pub mod dense;
 pub mod density;
 pub mod helmholtz;
 pub mod ideal;

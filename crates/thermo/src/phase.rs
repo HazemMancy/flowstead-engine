@@ -182,6 +182,8 @@ pub struct PhaseProps {
     pub molar_mass: f64,
     /// m3/mol.
     pub molar_volume: f64,
+    /// Molar volume of the EOS root, untranslated, m3/mol.
+    pub eos_volume: f64,
     /// kg/m3.
     pub density: f64,
     /// J/mol and J/(mol K): ideal gas on the basis plus residual.
@@ -422,6 +424,7 @@ impl CubicPackage {
             n_roots: s.n_roots,
             molar_mass: mw,
             molar_volume: v_rep,
+            eos_volume: s.v,
             density: mw / v_rep,
             h,
             s: sv,

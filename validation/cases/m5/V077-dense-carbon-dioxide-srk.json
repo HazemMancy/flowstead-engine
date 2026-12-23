@@ -1,0 +1,150 @@
+{
+ "id": "V077",
+ "part": "carbon-dioxide, SRK",
+ "title": "Viscosity and conductivity of dense carbon-dioxide on both sides of the critical temperature, SRK, through the API, 12 states",
+ "milestone": 5,
+ "target": "transport.dense_fluid",
+ "input": {
+  "package": "srk",
+  "compounds": [
+   "Carbon dioxide"
+  ],
+  "gases": {
+   "pure": [
+    1.0
+   ]
+  },
+  "points": [
+   [
+    "pure",
+    280.0,
+    11000000.0,
+    0.0001053275487,
+    0.113240014
+   ],
+   [
+    "pure",
+    292.0,
+    11000000.0,
+    8.676473699e-05,
+    0.09982670255
+   ],
+   [
+    "pure",
+    301.0,
+    11000000.0,
+    7.343953798e-05,
+    0.08943150309
+   ],
+   [
+    "pure",
+    307.0,
+    11000000.0,
+    6.432665043e-05,
+    0.08222542636
+   ],
+   [
+    "pure",
+    320.0,
+    11000000.0,
+    4.160626419e-05,
+    0.06694872621
+   ],
+   [
+    "pure",
+    350.0,
+    11000000.0,
+    2.344794869e-05,
+    0.03725004916
+   ],
+   [
+    "pure",
+    280.0,
+    22000000.0,
+    0.0001243563446,
+    0.1267973944
+   ],
+   [
+    "pure",
+    292.0,
+    22000000.0,
+    0.00010730285,
+    0.1157235348
+   ],
+   [
+    "pure",
+    301.0,
+    22000000.0,
+    9.618479232e-05,
+    0.1077570525
+   ],
+   [
+    "pure",
+    307.0,
+    22000000.0,
+    8.942574475e-05,
+    0.1026186253
+   ],
+   [
+    "pure",
+    320.0,
+    22000000.0,
+    7.625528456e-05,
+    0.09199625913
+   ],
+   [
+    "pure",
+    350.0,
+    22000000.0,
+    5.228686643e-05,
+    0.07094574438
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "aad_viscosity",
+   "expected": 0.0,
+   "tol": {
+    "abs": 9.19
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_dense_fluid.py)",
+   "tolReason": "Chung et al. (1988) Table VII: 9.19 % AAD, dense nonpolar mixtures, the limit of V056; fixed before any result"
+  },
+  {
+   "path": "aad_conductivity",
+   "expected": 0.0,
+   "tol": {
+    "abs": 8.9269
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "CoolProp 8.0.0 (pinned; validation/reference/coolprop_dense_fluid.py)",
+   "tolReason": "sqrt(8.7^2 + 2.0^2) = 8.9269 %: Pedersen and Fredenslund (1987) p. 185, AAD 8.7 %, with the reference's stated 2 % (Huber et al. 2016 p. 013102-14 Fig. 19; Friend et al. 1991 p. 333, dense states), as V059; fixed before any result"
+  },
+  {
+   "path": "n_viscosity",
+   "expected": 12.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "every state has a value",
+   "tolReason": "a count"
+  },
+  {
+   "path": "n_conductivity",
+   "expected": 12.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "every state has a value",
+   "tolReason": "a count"
+  }
+ ]
+}

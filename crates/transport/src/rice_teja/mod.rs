@@ -220,8 +220,8 @@ pub fn rice_teja_leave_one_out(st: &PhaseState) -> Result<Transported, Transport
     phase(st, true)
 }
 
-fn phase(st: &PhaseState, leave_one_out: bool) -> Result<Transported, TransportError> {
-    let lib = members()?;
+/// The components present with their mole fractions, and the sum of these.
+fn present<'a>(st: &PhaseState<'a>) -> Result<(Vec<(Component<'a>, f64)>, f64), TransportError> {
     let mut comps = Vec::new();
     for (c, &x) in st.components.iter().zip(st.x) {
         if x > 0.0 {
@@ -232,6 +232,12 @@ fn phase(st: &PhaseState, leave_one_out: bool) -> Result<Transported, TransportE
     if comps.is_empty() || total <= 0.0 {
         return Err(refused("the phase has no components".to_string()));
     }
+    Ok((comps, total))
+}
+
+fn phase(st: &PhaseState, leave_one_out: bool) -> Result<Transported, TransportError> {
+    let lib = members()?;
+    let (comps, total) = present(st)?;
     let value = if comps.len() == 1 {
         let c = &comps[0].0;
         let (tr, pr) = (st.t / c.fluid.tc, st.p / c.fluid.pc);
@@ -253,9 +259,21 @@ fn phase(st: &PhaseState, leave_one_out: bool) -> Result<Transported, TransportE
     })
 }
 
-/// Mixtures (D148 (ii)): eqs 7-12 with psi = 1, omega and M mole-averaged, Pcm one-fluid (Q-RT10); the references are
-/// the two key components (largest mole fractions); every component must be representable.
-fn mixture(lib: &[Member], comps: &[(Component, f64)], total: f64, t: f64, p: f64) -> Result<f64, TransportError> {
+/// The one fluid of a mixture (D148 (ii)): eqs 7-12 with psi = 1, omega and M mole-averaged, Pcm one-fluid (Q-RT10); the
+/// references are the two key components (largest mole fractions); every component must be representable.
+struct OneFluid<'a> {
+    tcm: f64,
+    pcm: f64,
+    omega: f64,
+    phi: f64,
+    keys: [&'a Component<'a>; 2],
+}
+
+fn one_fluid<'a>(
+    lib: &[Member],
+    comps: &'a [(Component<'a>, f64)],
+    total: f64,
+) -> Result<OneFluid<'a>, TransportError> {
     for (c, _) in comps {
         let member = lib.iter().any(|m| m.cas.eq_ignore_ascii_case(c.cas));
         if !member {
@@ -289,12 +307,72 @@ fn mixture(lib: &[Member], comps: &[(Component, f64)], total: f64, t: f64, p: f6
             k1.name, k2.name
         )));
     }
+    let phi = math::pow(mm, 0.5) * math::pow(vcm, 2.0 / 3.0) / math::pow(tcm, 0.5);
+    Ok(OneFluid {
+        tcm,
+        pcm,
+        omega,
+        phi,
+        keys: [k1, k2],
+    })
+}
+
+fn mixture(lib: &[Member], comps: &[(Component, f64)], total: f64, t: f64, p: f64) -> Result<f64, TransportError> {
+    let OneFluid {
+        tcm,
+        pcm,
+        omega,
+        phi,
+        keys: [k1, k2],
+    } = one_fluid(lib, comps, total)?;
     let (tr, pr) = (t / tcm, p / pcm);
     let l1 = key_lphi(lib, k1, tr, pr)?;
     let l2 = key_lphi(lib, k2, tr, pr)?;
     let lphi = l1 + (omega - k1.fluid.omega) / (k2.fluid.omega - k1.fluid.omega) * (l2 - l1);
-    let phim = math::pow(mm, 0.5) * math::pow(vcm, 2.0 / 3.0) / math::pow(tcm, 0.5);
-    Ok(lphi / phim)
+    Ok(lphi / phi)
+}
+
+/// The states this composition can be calculated at (D171): temperatures `t_min` to `t_max`, K, and pressures up to
+/// `p_max`, Pa. An error when the composition itself is refused.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Range {
+    pub t_min: f64,
+    pub t_max: f64,
+    pub p_max: f64,
+}
+
+pub(crate) fn range(st: &PhaseState) -> Result<Range, TransportError> {
+    let lib = members()?;
+    let (comps, total) = present(st)?;
+    let (tc, pc, keys) = if comps.len() == 1 {
+        let c = &comps[0].0;
+        (c.fluid.tc, c.fluid.pc, vec![c])
+    } else {
+        let f = one_fluid(&lib, &comps, total)?;
+        (f.tcm, f.pcm, f.keys.to_vec())
+    };
+    let mut out = Range {
+        t_min: 0.0,
+        t_max: TR_MAX * tc,
+        p_max: f64::INFINITY,
+    };
+    for c in keys {
+        let refs = match lib.iter().find(|m| m.cas.eq_ignore_ascii_case(c.cas)) {
+            Some(m) => vec![*m],
+            None => {
+                let (a, b) = pair(&lib, c.family, c.fluid.omega, c.cas, c.name)?;
+                vec![a, b]
+            }
+        };
+        for m in refs {
+            let r = m
+                .reference
+                .ok_or_else(|| refused(format!("the reference {} is not built yet", m.name)))?;
+            out.t_min = out.t_min.max(r.t_min / m.fluid.tc * tc);
+            out.p_max = out.p_max.min(r.p_max / m.fluid.pc * pc);
+        }
+    }
+    Ok(out)
 }
 
 #[cfg(test)]

@@ -7,6 +7,7 @@
 //! viscosity (D144), M5-3 thermal conductivity (D146), M5-4 surface tension and water (D145).
 
 pub mod cut_viscosity;
+mod dense;
 pub mod gas_viscosity;
 pub mod liquid_viscosity;
 pub mod rice_teja;
@@ -304,6 +305,8 @@ fn conductivity_raw(cfg: &TransportConfig, kind: PhaseKind, state: &PhaseState) 
         },
     }
 }
+
+pub use dense::{thermal_conductivity_by_density, viscosity_by_density};
 
 /// Why a liquid with no vapour phase has no surface tension (D142 Q-B; D145 Q3c).
 pub const NO_VAPOUR: &str =

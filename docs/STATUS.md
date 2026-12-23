@@ -890,8 +890,10 @@ coordinator's ruling under the owner's delegation; Q-H2 band ruled (per fluid an
 the alpha function's zero (6e4 to 1e5 K at 1000 MPa) are refused. D168: beside a
 critical point a collapsed solution is no longer accepted by the P-VF and T-VF flashes. D163 with
 D170 (amend D91): the vapour is the loosest packed phase, by v / b, if it is a gas, and a dense fluid above its critical
-temperature is a gas, beside a liquid and alone; a vapour fraction of two liquids is refused. Next: D171, the step
-between the vapour and liquid transport methods at the critical temperature of a dense fluid (a report first).
+temperature is a gas, beside a liquid and alone; a vapour fraction of two liquids is refused. D171: viscosity and
+conductivity of a dense fluid go by its density, whatever its name; no step at the critical temperature. Known limit of D166:
+a step of 0.15 to 0.18 % at 343 K on the Gulf of Mexico oils, the upper end of n-hexane's range in `cut_viscosity.rs`. Next: D172, the
+references of Rice-Teja, whose value steps where the second most abundant component changes (a proposal first).
 
 Handoff (M5A-4 PR 2, 2026-12-10): D156. Paused by the owner after PR 2 (coordinator, 2026-12-10). Next, on a new
 branch ([Opus]): **k_ij (a)**, approved by the owner 2026-12-10 ("Yes go ahead"); the moved-output list is ruled by the
@@ -910,7 +912,8 @@ re-measured on the new k_ij, max |dT| metric (band 1.5 x max, K). Then make the 
 cricondenbar checks blocking and run Table 5.4 lumped against unlumped. R17a/R17b: recorded since (report-only
 commit later). Follow-ups: the `phaseEnvelope` API (Q-G4); three-phase envelopes (the
 Table 5.4 envelopes meet a three-phase region at 146-173 K); COSTALD had no characteristic volume for hypotheticals
-(EOS liquid density used): done, D164; serde_json `float_roundtrip` (would move 801 numbers); Hondo split into two liquids at
+(EOS liquid density used): done, D164; serde_json `float_roundtrip` (would move 801 numbers); after M5, measured
+conductivities of hydrocarbon liquids with dissolved N2 or CO2, which would settle D171's step at a trace; Hondo split into two liquids at
 300 K, 1 atm: solved, D165.
 
 Handoff (M5A-2b, 2026-12-10): D155. Open: D152 Q-B8 also assigned flowsheet hypotheticals and

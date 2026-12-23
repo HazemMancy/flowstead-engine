@@ -1,0 +1,218 @@
+{
+ "id": "V077",
+ "part": "mixtures, SRK",
+ "title": "Viscosity and conductivity of dense mixtures without a reference, SRK, through the API",
+ "milestone": 5,
+ "target": "transport.dense_fluid",
+ "input": {
+  "package": "srk",
+  "compounds": [
+   "Carbon dioxide",
+   "Nitrogen",
+   "Methane",
+   "Ethane",
+   "Propane",
+   "N-butane",
+   "N-pentane",
+   "N-hexane"
+  ],
+  "gases": {
+   "co2_n2": [
+    0.95,
+    0.05,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "c1_nc6": [
+    0,
+    0,
+    0.1,
+    0,
+    0,
+    0,
+    0,
+    0.9
+   ],
+   "rich": [
+    0,
+    0,
+    0.7,
+    0.12,
+    0.08,
+    0.05,
+    0.03,
+    0.02
+   ]
+  },
+  "points": [
+   [
+    "co2_n2",
+    280.0,
+    13000000.0,
+    null,
+    null
+   ],
+   [
+    "co2_n2",
+    295.0,
+    13000000.0,
+    null,
+    null
+   ],
+   [
+    "co2_n2",
+    305.0,
+    13000000.0,
+    null,
+    null
+   ],
+   [
+    "co2_n2",
+    330.0,
+    13000000.0,
+    null,
+    null
+   ],
+   [
+    "co2_n2",
+    280.0,
+    25000000.0,
+    null,
+    null
+   ],
+   [
+    "co2_n2",
+    295.0,
+    25000000.0,
+    null,
+    null
+   ],
+   [
+    "co2_n2",
+    305.0,
+    25000000.0,
+    null,
+    null
+   ],
+   [
+    "co2_n2",
+    330.0,
+    25000000.0,
+    null,
+    null
+   ],
+   [
+    "c1_nc6",
+    440.0,
+    6000000.0,
+    null,
+    null
+   ],
+   [
+    "c1_nc6",
+    460.0,
+    6000000.0,
+    null,
+    null
+   ],
+   [
+    "c1_nc6",
+    480.0,
+    6000000.0,
+    null,
+    null
+   ],
+   [
+    "c1_nc6",
+    500.0,
+    6000000.0,
+    null,
+    null
+   ],
+   [
+    "rich",
+    240.0,
+    25000000.0,
+    null,
+    null
+   ],
+   [
+    "rich",
+    280.0,
+    25000000.0,
+    null,
+    null
+   ],
+   [
+    "rich",
+    320.0,
+    25000000.0,
+    null,
+    null
+   ],
+   [
+    "rich",
+    360.0,
+    25000000.0,
+    null,
+    null
+   ],
+   [
+    "rich",
+    240.0,
+    40000000.0,
+    null,
+    null
+   ],
+   [
+    "rich",
+    280.0,
+    40000000.0,
+    null,
+    null
+   ],
+   [
+    "rich",
+    320.0,
+    40000000.0,
+    null,
+    null
+   ],
+   [
+    "rich",
+    360.0,
+    40000000.0,
+    null,
+    null
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n_viscosity",
+   "expected": 20.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "every state has a value",
+   "tolReason": "a count"
+  },
+  {
+   "path": "n_conductivity",
+   "expected": 20.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "every state has a value",
+   "tolReason": "a count"
+  }
+ ]
+}
