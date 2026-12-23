@@ -7001,8 +7001,12 @@ class is judged on the phase without its dissolved components, as the crudes wer
 **Result.** Measured on main 6174c66: 17 outputs move, none disappears, no blocking failure in 543 cases; hash 2ff17a6f395c2730. All are in V068 transport, Table 5.4 PR and SRK: fifteen LBC over
 Pedersen ratios and two counts of warned liquids, 1 to 3 and 1 to 4. In states 2, 3 and 7 the same liquid, with the same viscosity to the bit, was liquid2 before D163 and D170, which
 the case does not read. A dense petroleum fluid above its critical temperature is a gas since D170 and takes the gas viscosity method, not this one.
-D165's constants change no value of this method, which uses boiling point and gravity only. The scores of the other methods above are with the constants before it; with them, on the same
+D165's constants change no value of this method, which uses boiling point and gravity only. The scores of the other methods above are with the constants before it; with them, on
 138 crudes: this 1.97, the 2004 form 2.27, corresponding states 3.00 (2.53 before).
+
+**How many crudes were run.** Of the 165 with a measurement at 30 C or above, 162 were run before D165 and 161 after it. The 161 are 145 of API 20 or above (138 with a state below T0 75 K, the
+scored set, and 7 only above it) and 16 below API 20. Not run: Hoops Blend, Medanito and Cruz del Sur, whose curves the assay step refuses, and since the last rebase Escalante, a failure of the
+density code (`invalid COSTALD Tait B + P`, D173). Escalante left the 138 and Badak joined them, by a changed T0; on the 137 in both sets the scores are the same, 1.97 and 2.27.
 
 
 ## D168. Beside a critical point a saturation solution counts only if its two phases can be told apart (2026-12-23; built by [Opus]; ruled by the M5 coordinator)
