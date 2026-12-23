@@ -445,18 +445,24 @@ fn heavy_oil_scope_by_pseudo_component_mass() {
         };
         viscosity(&TransportConfig::default(), PhaseKind::Liquid, &st)
     };
-    // Same molar mass: the mass fraction is the mole fraction. T0 is about 68 K at 298.15 K.
-    let (none, below, at) = (
-        run(0.0, 298.15).unwrap(),
-        run(0.499, 298.15).unwrap(),
-        run(0.5, 298.15).unwrap(),
+    // Same molar mass: the mass fraction is the mole fraction. Corresponding states to 30 %, the cuts from 50 %, no step (D166).
+    let at = |share: f64| run(share, 298.15).unwrap();
+    let (none, full) = (at(0.0).value, at(0.5).value);
+    assert!((at(0.299).value / none - 1.0).abs() < 1e-12);
+    assert!((at(0.301).value / none - 1.0).abs() < 1e-2);
+    assert!((full / none - 1.0).abs() > 1e-3);
+    assert!((at(0.4).value / (none * full).sqrt() - 1.0).abs() < 2e-2);
+    assert!((at(0.499).value / full - 1.0).abs() < 1e-2);
+    assert!(
+        at(0.4)
+            .info
+            .iter()
+            .any(|w| w.contains("Twu 1985") && w.contains("averaged with corresponding states"))
     );
-    assert!((below.value / none.value - 1.0).abs() < 1e-12);
-    assert!((at.value / none.value - 1.0).abs() > 0.1);
-    assert!(at.warnings[0].contains("average of corresponding states"));
+    assert!(at(0.5).info[0].contains("Twu 1985") && !at(0.5).info[0].contains("averaged"));
     // Colder than the validated range: refused for the defined compound, computed for the cut.
     assert!(run(0.0, 260.0).unwrap_err().text().contains("at least 50 % by mass"));
-    assert!(run(1.0, 260.0).unwrap().warnings[0].contains("heavy-oil correlation"));
+    assert!(run(1.0, 260.0).unwrap().info[0].contains("Twu 1985"));
 }
 
 /// [R93] Eq. 13 with Table V's constants gives the paper's own statistics on its Table I (oil 21 left out, as there):
@@ -536,7 +542,7 @@ fn heavy_oil_forms_and_classes() {
     }
 }
 
-/// The default method by API of the petroleum part (D162, final ruling): from 20 up the 2004 form; below it, corresponding states
+/// The default method by API of the petroleum part (D162, final ruling): from 20 up cut by cut (D166); below it, corresponding states
 /// bit for bit down to T0 = 61.37 K, then a refusal in plain words. The named forms are not limited.
 #[test]
 fn heavy_oil_default_by_api_gravity() {
@@ -568,8 +574,9 @@ fn heavy_oil_default_by_api_gravity() {
         };
         viscosity(&cfg, PhaseKind::Liquid, &st)
     };
-    let (def, l04, p24) = (
+    let (def, twu, l04, p24) = (
         LiquidViscosity::PedersenCs,
+        LiquidViscosity::PedersenCsTwu1985,
         LiquidViscosity::PedersenCsLindeloff2004,
         LiquidViscosity::PedersenCsPedersen2024,
     );
@@ -579,7 +586,9 @@ fn heavy_oil_default_by_api_gravity() {
     let (mut refused, mut computed) = (0, 0);
     for k in 0..60 {
         let t = 290.0 + 5.0 * f64::from(k);
-        assert_eq!(run(def, light, t).unwrap(), run(l04, light, t).unwrap());
+        // Gas-free, API 20 and above: cut by cut (D166).
+        assert_eq!(run(def, light, t).unwrap(), run(twu, light, t).unwrap());
+        assert!(run(twu, heavy, t).is_ok());
         for named in [l04, p24] {
             assert!(run(named, heavy, t).is_ok());
             assert_eq!(
@@ -598,6 +607,7 @@ fn heavy_oil_default_by_api_gravity() {
                     "no viscosity method here is reliable",
                     "API 20.0, below 20",
                     "factor of 8 and too low",
+                    "pedersenCsTwu1985",
                     "pedersenCsLindeloff2004",
                     "pedersenCsPedersen2024",
                 ] {
@@ -639,7 +649,7 @@ fn heavy_oil_low_side_is_always_said() {
                     "{t} {:?}",
                     r.warnings
                 );
-                assert_eq!(r.warnings[1].contains("pedersenCsPedersen2024"), form == L04);
+                assert_eq!(r.warnings[1].contains("pedersenCsTwu1985"), form == L04);
             }
             assert!(!v[0].warnings[1].contains("Watson K"));
             assert!(

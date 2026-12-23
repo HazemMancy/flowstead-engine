@@ -1,0 +1,431 @@
+{
+  "id": "V076",
+  "part": "gulf-of-mexico-n2-0",
+  "title": "Default liquid viscosity and the cut-by-cut method (D166): Gulf of Mexico reservoir fluid with 0 mol of nitrogen added per 100, 94 C, as one liquid",
+  "milestone": 5,
+  "target": "transport.petroleum_viscosity",
+  "input": {
+    "fluid": {
+      "characterizeFluid": {
+        "propertyPackage": "srk",
+        "fluids": [
+          {
+            "name": "gulf-of-mexico-n2-0",
+            "defined": [
+              {
+                "compound": "nitrogen",
+                "amount": 0.123
+              },
+              {
+                "compound": "carbon dioxide",
+                "amount": 0.066
+              },
+              {
+                "compound": "methane",
+                "amount": 37.769
+              },
+              {
+                "compound": "ethane",
+                "amount": 5.435
+              },
+              {
+                "compound": "propane",
+                "amount": 5.88
+              },
+              {
+                "compound": "isobutane",
+                "amount": 0.726
+              },
+              {
+                "compound": "n-butane",
+                "amount": 3.285
+              },
+              {
+                "compound": "isopentane",
+                "amount": 0.728
+              },
+              {
+                "compound": "n-pentane",
+                "amount": 2.232
+              },
+              {
+                "compound": "n-hexane",
+                "amount": 2.669
+              }
+            ],
+            "carbonNumbers": [
+              {
+                "carbonNumber": 7,
+                "amount": 4.025,
+                "molecularWeight": 92.9,
+                "density15c": 718.8
+              },
+              {
+                "carbonNumber": 8,
+                "amount": 4.029,
+                "molecularWeight": 106.6,
+                "density15c": 741.6
+              },
+              {
+                "carbonNumber": 9,
+                "amount": 3.355,
+                "molecularWeight": 120.5,
+                "density15c": 761.9
+              },
+              {
+                "carbonNumber": 10,
+                "amount": 2.719,
+                "molecularWeight": 139.2,
+                "density15c": 785.2
+              },
+              {
+                "carbonNumber": 11,
+                "amount": 2.719,
+                "molecularWeight": 139.2,
+                "density15c": 785.2
+              },
+              {
+                "carbonNumber": 12,
+                "amount": 1.814666667,
+                "molecularWeight": 175,
+                "density15c": 815.4
+              },
+              {
+                "carbonNumber": 13,
+                "amount": 1.814666667,
+                "molecularWeight": 175,
+                "density15c": 815.4
+              },
+              {
+                "carbonNumber": 14,
+                "amount": 1.814666667,
+                "molecularWeight": 175,
+                "density15c": 815.4
+              },
+              {
+                "carbonNumber": 15,
+                "amount": 1.529666667,
+                "molecularWeight": 212.2,
+                "density15c": 846.1
+              },
+              {
+                "carbonNumber": 16,
+                "amount": 1.529666667,
+                "molecularWeight": 212.2,
+                "density15c": 846.1
+              },
+              {
+                "carbonNumber": 17,
+                "amount": 1.529666667,
+                "molecularWeight": 212.2,
+                "density15c": 846.1
+              },
+              {
+                "carbonNumber": 18,
+                "amount": 1.012666667,
+                "molecularWeight": 254.5,
+                "density15c": 864.5
+              },
+              {
+                "carbonNumber": 19,
+                "amount": 1.012666667,
+                "molecularWeight": 254.5,
+                "density15c": 864.5
+              },
+              {
+                "carbonNumber": 20,
+                "amount": 1.012666667,
+                "molecularWeight": 254.5,
+                "density15c": 864.5
+              },
+              {
+                "carbonNumber": 21,
+                "amount": 0.5676,
+                "molecularWeight": 313.7,
+                "density15c": 888.4
+              },
+              {
+                "carbonNumber": 22,
+                "amount": 0.5676,
+                "molecularWeight": 313.7,
+                "density15c": 888.4
+              },
+              {
+                "carbonNumber": 23,
+                "amount": 0.5676,
+                "molecularWeight": 313.7,
+                "density15c": 888.4
+              },
+              {
+                "carbonNumber": 24,
+                "amount": 0.5676,
+                "molecularWeight": 313.7,
+                "density15c": 888.4
+              },
+              {
+                "carbonNumber": 25,
+                "amount": 0.5676,
+                "molecularWeight": 313.7,
+                "density15c": 888.4
+              },
+              {
+                "carbonNumber": 26,
+                "amount": 0.3388,
+                "molecularWeight": 350,
+                "density15c": 903.5
+              },
+              {
+                "carbonNumber": 27,
+                "amount": 0.3388,
+                "molecularWeight": 350,
+                "density15c": 903.5
+              },
+              {
+                "carbonNumber": 28,
+                "amount": 0.3388,
+                "molecularWeight": 350,
+                "density15c": 903.5
+              },
+              {
+                "carbonNumber": 29,
+                "amount": 0.3388,
+                "molecularWeight": 350,
+                "density15c": 903.5
+              },
+              {
+                "carbonNumber": 30,
+                "amount": 0.3388,
+                "molecularWeight": 350,
+                "density15c": 903.5
+              },
+              {
+                "carbonNumber": 31,
+                "amount": 0.3526,
+                "molecularWeight": 434.2,
+                "density15c": 924.0
+              },
+              {
+                "carbonNumber": 32,
+                "amount": 0.3526,
+                "molecularWeight": 434.2,
+                "density15c": 924.0
+              },
+              {
+                "carbonNumber": 33,
+                "amount": 0.3526,
+                "molecularWeight": 434.2,
+                "density15c": 924.0
+              },
+              {
+                "carbonNumber": 34,
+                "amount": 0.3526,
+                "molecularWeight": 434.2,
+                "density15c": 924.0
+              },
+              {
+                "carbonNumber": 35,
+                "amount": 0.3526,
+                "molecularWeight": 434.2,
+                "density15c": 924.0
+              }
+            ],
+            "plus": {
+              "carbonNumber": 36,
+              "amount": 4.872,
+              "molecularWeight": 808,
+              "density15c": 1009.3
+            }
+          }
+        ],
+        "cMax": 95
+      }
+    },
+    "package": "srk",
+    "singleLiquid": true,
+    "points": [
+      {
+        "t": 367.15,
+        "p": 103400000.0,
+        "measured": 2.026
+      },
+      {
+        "t": 367.15,
+        "p": 94000000.0,
+        "measured": 1.865
+      },
+      {
+        "t": 367.15,
+        "p": 84000000.0,
+        "measured": 1.706
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(default)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Tables 10.14 and 10.15 p. 298",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "rms_factor(twu1985)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Tables 10.14 and 10.15 p. 298",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "default(T 367.15 K, P 103400000 Pa)",
+      "expected": 2.2248422163217625,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 367.15 K, P 84000000 Pa)",
+      "expected": 1.8460785638484842,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 367.15 K, P 94000000 Pa)",
+      "expected": 2.0324882036231102,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 367.15 K, P 103400000 Pa)",
+      "expected": 0.43393867876055714,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 367.15 K, P 84000000 Pa)",
+      "expected": 0.43393867876055714,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 367.15 K, P 94000000 Pa)",
+      "expected": 0.43393867876055714,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 367.15 K, P 103400000 Pa)",
+      "expected": 0.1154012865899755,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 367.15 K, P 84000000 Pa)",
+      "expected": 0.1154012865899755,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 367.15 K, P 94000000 Pa)",
+      "expected": 0.1154012865899755,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 367.15 K, P 103400000 Pa)",
+      "expected": 2.2248422163217625,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 367.15 K, P 84000000 Pa)",
+      "expected": 1.8460785638484842,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 367.15 K, P 94000000 Pa)",
+      "expected": 2.0324882036231102,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

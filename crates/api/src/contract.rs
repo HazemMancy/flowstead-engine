@@ -116,8 +116,9 @@ pub struct TransportSelection {
     /// "chung" (default) | "leeGonzalezEakin".
     #[serde(default)]
     pub vapour_viscosity: Option<String>,
-    /// "pedersenCs" (default) | "lbc" | "pedersenCsPedersen2024" | "pedersenCsLindeloff2004": Pedersen with that form of
-    /// the heavy-oil correlation; "pedersenCs" takes the default form (D162).
+    /// "pedersenCs" (default) | "lbc" | "pedersenCsTwu1985" (petroleum phases cut by cut, D166) | "pedersenCsPedersen2024" |
+    /// "pedersenCsLindeloff2004" (with that form of the heavy-oil correlation, D162). "pedersenCs" takes the cut-by-cut method for
+    /// petroleum phases from API 20 up.
     #[serde(default)]
     pub liquid_viscosity: Option<String>,
     /// Vapour thermal conductivity: "chung" (default).

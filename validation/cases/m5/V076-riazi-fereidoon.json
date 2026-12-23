@@ -1,0 +1,123 @@
+{
+  "id": "V076",
+  "part": "riazi-fereidoon",
+  "title": "Default liquid viscosity and the cut-by-cut method (D166): the oil of V073: Fereidoon crude (Riazi 2005 Table 4.3, p. 158 crude 5) as one liquid, 10 cuts; 50 vol % is one residue cut of estimated molar mass",
+  "milestone": 5,
+  "target": "transport.petroleum_viscosity",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "Fereidoon",
+        "curveType": "tbp",
+        "basis": "volume",
+        "points": [
+          {
+            "percent": 10.133060388945754,
+            "value": 366.4833333333333
+          },
+          {
+            "percent": 20.880245649948822,
+            "value": 433.15
+          },
+          {
+            "percent": 38.996929375639716,
+            "value": 544.2611111111111
+          },
+          {
+            "percent": 50.05117707267144,
+            "value": 616.4833333333333
+          }
+        ],
+        "bulkSpecificGravity": 0.8749485709860815,
+        "cuts": 10,
+        "residueSpecificGravity": 0.9751895244658856,
+        "lightEnds": {
+          "n-pentane": 0.01
+        },
+        "lightEndsBasis": "volume",
+        "startAtLightEnds": true
+      }
+    },
+    "package": "pr",
+    "singleLiquid": true,
+    "points": [
+      {
+        "t": 293.15,
+        "p": 101325.0,
+        "measured": 13.311235804054053
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(default)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 158 crude 5",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "rms_factor(twu1985)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 158 crude 5",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "default(T 293.15 K, P 101325 Pa)",
+      "expected": 40.12692341110868,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 293.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 293.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 293.15 K, P 101325 Pa)",
+      "expected": 40.12692341110868,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

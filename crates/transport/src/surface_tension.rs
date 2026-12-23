@@ -71,6 +71,7 @@ pub fn macleod_sugden(liquid: &PhaseState, vapour: &PhaseState) -> Result<Transp
     }
     if s <= 0.0 {
         return Ok(Transported {
+            info: Vec::new(),
             value: 0.0,
             warnings: vec![format!(
                 "{METHOD}: the Weinaug-Katz sum is {s:.3e} <= 0 (the liquid and vapour are not distinguishable,                  near-critical); surface tension set to 0"
@@ -78,6 +79,7 @@ pub fn macleod_sugden(liquid: &PhaseState, vapour: &PhaseState) -> Result<Transp
         });
     }
     Ok(Transported {
+        info: Vec::new(),
         value: sigma_from_sum(s),
         warnings: Vec::new(),
     })

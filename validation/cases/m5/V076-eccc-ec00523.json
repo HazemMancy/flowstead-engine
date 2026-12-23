@@ -1,0 +1,176 @@
+{
+  "id": "V076",
+  "part": "eccc-ec00523",
+  "title": "Default liquid viscosity and the cut-by-cut method (D166): the oil of V073: Arabian Light [2002] crude (ESTS 5.10/x.x/M) of the Environment and Climate Change Canada database, 2021; curve entered as TBP by mass, ends by Riazi Eq. 3.35; 15 C, below the base equation's data",
+  "milestone": 5,
+  "target": "transport.petroleum_viscosity",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "EC00523",
+        "curveType": "tbp",
+        "basis": "mass",
+        "points": [
+          {
+            "percent": 1.1,
+            "value": 313.15
+          },
+          {
+            "percent": 1.3,
+            "value": 333.15
+          },
+          {
+            "percent": 1.7,
+            "value": 353.15
+          },
+          {
+            "percent": 4.7,
+            "value": 373.15
+          },
+          {
+            "percent": 6.8,
+            "value": 393.15
+          },
+          {
+            "percent": 9.6,
+            "value": 413.15
+          },
+          {
+            "percent": 12.6,
+            "value": 433.15
+          },
+          {
+            "percent": 15.9,
+            "value": 453.15
+          },
+          {
+            "percent": 19.1,
+            "value": 473.15
+          },
+          {
+            "percent": 26.8,
+            "value": 523.15
+          },
+          {
+            "percent": 35.1,
+            "value": 573.15
+          },
+          {
+            "percent": 43.7,
+            "value": 623.15
+          },
+          {
+            "percent": 51.4,
+            "value": 673.15
+          },
+          {
+            "percent": 58.9,
+            "value": 723.15
+          },
+          {
+            "percent": 65.5,
+            "value": 773.15
+          },
+          {
+            "percent": 71.4,
+            "value": 823.15
+          },
+          {
+            "percent": 76.2,
+            "value": 873.15
+          },
+          {
+            "percent": 80.1,
+            "value": 923.15
+          }
+        ],
+        "cuts": 10,
+        "methods": {
+          "ends": "riazi"
+        },
+        "bulkSpecificGravity": 0.8641
+      }
+    },
+    "package": "pr",
+    "singleLiquid": true,
+    "points": [
+      {
+        "t": 288.1,
+        "p": 101325.0,
+        "measured": 13.0
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(default)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "ECCC 2021, record EC00523",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "rms_factor(twu1985)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "ECCC 2021, record EC00523",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "default(T 288.1 K, P 101325 Pa)",
+      "expected": 33.0551022084924,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 288.1 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 288.1 K, P 101325 Pa)",
+      "expected": 0.08927305804700168,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 288.1 K, P 101325 Pa)",
+      "expected": 33.0551022084924,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

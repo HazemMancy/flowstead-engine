@@ -162,6 +162,7 @@ pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
         )));
     }
     Ok(Transported {
+        info: Vec::new(),
         value: CAL_CM_S_K * cal,
         warnings,
     })
@@ -504,6 +505,7 @@ pub fn pedersen_phase(
         ));
     }
     Ok(Transported {
+        info: Vec::new(),
         value: parts.value,
         warnings,
     })

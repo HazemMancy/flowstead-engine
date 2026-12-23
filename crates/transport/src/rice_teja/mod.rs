@@ -247,6 +247,7 @@ fn phase(st: &PhaseState, leave_one_out: bool) -> Result<Transported, TransportE
         mixture(&lib, &comps, total, st.t, st.p)?
     };
     Ok(Transported {
+        info: Vec::new(),
         value,
         warnings: Vec::new(),
     })
