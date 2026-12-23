@@ -188,3 +188,25 @@ engine constants, engine z                   380.92 530.72 669.18 882.85 980.88 
 engine constants, HYSYS z                    383.28 535.26 676.17 891.28 992.86 1010.84
 HYSYS constants, engine z                    383.73 534.29 672.13 881.35 979.44 997.01
 engine constants, engine volumes at HYSYS M  380.89 531.36 670.87 894.19 996.15 1014.48
+
+VISCOSITY with D166 in, main 25c4bce, PR78, engine cuts (default and by name)
+default 288.706: refused mPa s SG-density 936.8 liquid viscosity (Pedersen): no viscosity method here is rel 
+default 300: refused mPa s SG-density 928.1 liquid viscosity (Pedersen): no viscosity method here is rel 
+default 350: refused mPa s SG-density 889.3 liquid viscosity (Pedersen): no viscosity method here is rel 
+default 650: 2.6776 mPa s SG-density 741.0  liquid1 viscosity: liquid viscosity (Pedersen corresponding states): methane reference temperature 62.6 K below 65 K, where Pedersen et al. 2024 p. 285 swit
+pedersenCsTwu1985 288.706: 362.5912 mPa s SG-density 936.8  liquid1 viscosity: liquid viscosity (petroleum cuts): each cut from its boiling point and specific gravity (Twu 1985), blended by the Chevro
+pedersenCsTwu1985 300: 181.6797 mPa s SG-density 928.1  liquid1 viscosity: liquid viscosity (petroleum cuts): each cut from its boiling point and specific gravity (Twu 1985), blended by the Chevron in
+pedersenCsTwu1985 350: 18.5666 mPa s SG-density 889.3  liquid1 viscosity: liquid viscosity (petroleum cuts): each cut from its boiling point and specific gravity (Twu 1985), blended by the Chevron ind
+pedersenCsTwu1985 650: 0.5897 mPa s SG-density 741.0  liquid1 viscosity: liquid viscosity (petroleum cuts): each cut from its boiling point and specific gravity (Twu 1985), blended by the Chevron inde
+pedersenCsLindeloff2004 288.706: 140.6133 mPa s SG-density 936.8  liquid1 viscosity: liquid viscosity (Pedersen, heavy-oil part): heavy-oil correlation of Lindeloff et al. 2004 (Eqs. 15 to 18), methan
+pedersenCsLindeloff2004 300: 84.2538 mPa s SG-density 928.1  liquid1 viscosity: liquid viscosity (Pedersen, heavy-oil part): heavy-oil correlation of Lindeloff et al. 2004 (Eqs. 15 to 18), methane ref
+pedersenCsLindeloff2004 350: 13.0815 mPa s SG-density 889.3  liquid1 viscosity: liquid viscosity (Pedersen, heavy-oil part): heavy-oil correlation of Lindeloff et al. 2004 (Eqs. 15 to 18), methane ref
+pedersenCsLindeloff2004 650: 2.6776 mPa s SG-density 741.0  liquid1 viscosity: liquid viscosity (Pedersen corresponding states): methane reference temperature 62.6 K is below 75 K, where the heavy-oil
+pedersenCsPedersen2024 288.706: 411.9175 mPa s SG-density 936.8  liquid1 viscosity: liquid viscosity (Pedersen, heavy-oil part): heavy-oil correlation of Pedersen et al. 2024 (Eqs. 10.33 to 10.37), me
+pedersenCsPedersen2024 300: 224.0308 mPa s SG-density 928.1  liquid1 viscosity: liquid viscosity (Pedersen, heavy-oil part): heavy-oil correlation of Pedersen et al. 2024 (Eqs. 10.33 to 10.37), methan
+pedersenCsPedersen2024 350: 24.5585 mPa s SG-density 889.3  liquid1 viscosity: liquid viscosity (Pedersen, heavy-oil part): heavy-oil correlation of Pedersen et al. 2024 (Eqs. 10.33 to 10.37), methane
+pedersenCsPedersen2024 650: 2.6776 mPa s SG-density 741.0  liquid1 viscosity: liquid viscosity (Pedersen corresponding states): methane reference temperature 62.6 K is below 75 K, where the heavy-oil 
+lbc 288.706: 0.2499 mPa s SG-density 936.8  liquid1 viscosity: liquid viscosity (Lohrenz-Bray-Clark): 288.7 K, 0.10 MPa outside the range Lohrenz, Bray and Clark              1964 evaluated (73 to 262
+lbc 300: 0.2362 mPa s SG-density 928.1  
+lbc 350: 0.1865 mPa s SG-density 889.3  
+lbc 650: 0.0601 mPa s SG-density 741.0  liquid1 viscosity: liquid viscosity (Lohrenz-Bray-Clark): 650.0 K, 0.20 MPa outside the range Lohrenz, Bray and Clark              1964 evaluated (73 to 262 F, 
