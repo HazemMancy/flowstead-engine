@@ -868,9 +868,12 @@ Handoff (M5A-4 k_ij (a), 2026-12-22): D156, merged (#94). Pedersen et al.'s k_ij
 coordinator's ruling under the owner's delegation; Q-H2 band ruled (per fluid and branch, flash-refined). Next: Table
 5.4 lumped against unlumped (out of sample, under the ruled band method); the tracer follow-up is done
 (D159); R17a pending, coordinator (R17b recorded, `validation/hysys/2026-12-15-R17/`). D160: saturation solutions past
-the alpha function's zero (6e4 to 1e5 K at 1000 MPa) are refused. Follow-up from it: close to a critical point the P-VF
-search can miss a root by round-off (N2 + heavy component, 30 MPa; D160). Next: D163, phase labels at high pressure
-(the larger-Z phase is called the vapour, so a heavy oil can be labelled one).
+the alpha function's zero (6e4 to 1e5 K at 1000 MPa) are refused. D168: beside a
+critical point a collapsed solution is no longer accepted by the P-VF and T-VF flashes. Next, after D164, as one PR:
+D163, the vapour of a flash is the loosest packed phase (today the one of larger Z, so a heavy oil can be labelled
+vapour and vapour fractions of 0.02 to 0.2 refused; work in progress in `D:\flowstead\support\d163-step1-wip.patch`), with
+D170, above its critical temperature a phase is a gas, beside a liquid and alone (amends D91; today a single lean gas is
+called liquid from 150 to 200 bar and gets no conductivity). Then D171, the step between the transport methods there.
 
 Handoff (M5A-4 PR 2, 2026-12-10): D156. Paused by the owner after PR 2 (coordinator, 2026-12-10). Next, on a new
 branch ([Opus]): **k_ij (a)**, approved by the owner 2026-12-10 ("Yes go ahead"); the moved-output list is ruled by the

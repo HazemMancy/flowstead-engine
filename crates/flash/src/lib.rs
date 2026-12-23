@@ -93,6 +93,15 @@ pub enum FlashError {
         t: f64,
         limit: AlphaLimit,
     },
+    /// The specified state is so close to the mixture's critical point (`t` K, `p` Pa) that its two phases cannot be told
+    /// apart at the precision of the solver: whether it exists is not known (D168).
+    NearCritical {
+        spec: &'static str,
+        value: f64,
+        vf: f64,
+        t: f64,
+        p: f64,
+    },
     /// A compound of the feed is in the incomplete tier (D81): energy calculations are refused for it.
     IncompleteCompound { compound: String, property: &'static str },
     /// The calculation was refused for this feed or state, with the reason (free-water mode, D93).
@@ -113,6 +122,13 @@ impl fmt::Display for FlashError {
                 f,
                 "a state with vapour fraction {vf} was asked for at {spec} {value} {}. No physical saturation state was \
                  found there",
+                if *spec == "pressure" { "Pa" } else { "K" }
+            ),
+            Self::NearCritical { spec, value, vf, t, p } => write!(
+                f,
+                "a state with vapour fraction {vf} was asked for at {spec} {value} {}. That is too close to the critical \
+                 point of this fluid ({t:.4} K, {p:.6e} Pa) to resolve: the two phases cannot be told apart, so \
+                 whether the state exists is not known",
                 if *spec == "pressure" { "Pa" } else { "K" }
             ),
             Self::Refused { reason } => write!(f, "{reason}"),

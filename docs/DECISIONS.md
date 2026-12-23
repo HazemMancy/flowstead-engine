@@ -6549,12 +6549,14 @@ message.
 - PH and PS at 1 and 2 GPa (R17b and methane / n-decane): one phase up to the 3000 K cap; from 20,000 and 120,000 K
   refused. Nothing to fix there. Free-water mode gives the same refusal for these feeds (no water in them); with water
   its search stops at 3000 K.
-- A physical and an unphysical solution at one pressure: ethane with a heavy component (Tc 900 K) at 300 MPa,
-  vapour fraction 0.5, 250.2 K and 19,240 K; the second found from a warm start. 250.2 K is returned.
+- A physical and an unphysical solution at one pressure: nitrogen with 10 % of a heavy component (Tc 900 K), SRK, at 100 MPa,
+  vapour fraction 0.881, 747.6 K and about 13,130 K; the second found from a warm start. 747.6 K is returned. (Corrected
+  2026-12-23: the pair first given, ethane at 19,240 K, was a collapsed solution, D168.)
 
-**Found, not changed.** Near a critical point the search can miss a root by round-off: nitrogen with 10 % of the same heavy
-component, SRK, 30 MPa (critical point 881.73 K, 29.65 MPa), vapour fraction 1, is 881.494 K with the feed 1 - 0.9 and refused
-with 0.1. It is the same without D160.
+**Found, not changed** (corrected 2026-12-23: this first said that a real root was missed; see D168). Near a critical point a
+collapsed solution can be accepted: nitrogen with 10 % of the same heavy component, SRK, 30 MPa (critical point 881.73 K,
+29.65 MPa), vapour fraction 1, gives 881.494 K with the feed 1 - 0.9 and is refused with 0.1. The refusal is right. It is the
+same without D160.
 
 **Tests.** `crates/flash/tests/alpha_limit.rs`, `crates/api/tests/alpha_limit.rs`.
 
@@ -6879,3 +6881,65 @@ low density hid it.
 Ruling on the step at a trace: merged with it, because crudes gain far more than trace mixtures near the critical region lose,
 and D167 follows before M5 closes.
 
+## D168. Beside a critical point a saturation solution counts only if its two phases can be told apart (2026-12-23; built by [Opus]; ruled by the M5 coordinator)
+
+**Fault.** The P-VF and T-VF flashes stopped at a residual of 1e-10. Beside a critical point the residual falls as the cube of
+ln K, so with |ln K| of 1e-4 to 1e-3 it passes whether or not there is a second phase. Nitrogen with 10 % of a heavy component
+(Tc 900 K, Pc 0.7 MPa, omega 1.2; SRK, k_ij 0; critical point 881.7295 K, 29.6525 MPa) at 30 MPa and vapour fraction 1 gave
+881.494 K for the feed 1 - 0.9, with nitrogen 0.89999 and 0.90000 in the two phases, and a refusal for 0.1. There is no dew
+point there: up the isobar the vapour fraction falls, to the bubble point at 881.502 K. D160 first recorded the refusal as
+the error.
+
+**Rule** (THERMO-DESIGN 8.4). The Newton step J^-1 F, the error left in ln K, must also be at most 1 % of the largest |ln K|
+(`SaturationOptions::resolved`), and so must the step after it. Else the iteration goes on, and a collapsed solution shrinks
+to the trivial one: at a triple root each step is a third of the distance. The first state that passes is returned, so an
+ordinary result keeps its bits. The residual tolerance is unchanged.
+- The 1 % is a control parameter without a source. On two fluids at 10 to 15 pressures around the critical one the step was at
+  most 0.02 of |ln K| at real roots (mostly below 1e-5) and 0.065 to 4 at unresolved ones.
+- The second step is needed: by one step alone a false root passed.
+
+**Refusal.** `FlashError::NearCritical`: too close to the critical point to resolve, with its T and P; whether the state exists
+is not known. Given where the traced line says that the phases must be about as
+alike there: |ln K| estimated from the line at most twice the largest one the solver could not resolve, or the cube root of
+the residual tolerance (4.6e-4). If another state is returned, a note says that one beside the critical point may be
+missing. Elsewhere the refusal is as before and adds that a collapsed solution was not accepted. If no critical point
+was traced, none is named.
+
+**Price.** Next to the critical point a real root is refused too, where |ln K| is below about 1.0e-3 to 1.4e-3. The largest
+|P / Pc - 1| refused, on steps of 12 %:
+
+| fluid, line | limit 0.5 % | 1 % | 2 % |
+|---|---|---|---|
+| N2 / heavy, SRK, dew | 8.3e-4 (25 kPa) | 8.3e-4 (25 kPa) | 7.4e-4 (22 kPa) |
+| C1 / C2 / C3, PR, bubble | 9.6e-5 (0.7 kPa) | 9.6e-5 (0.7 kPa) | 8.6e-5 (0.6 kPa) |
+| C1 / C2 / C3, PR, dew | 1.2e-4 (0.9 kPa) | 1.1e-4 (0.8 kPa) | 7.7e-5 (0.6 kPa) |
+| C1 / C2 / C3, PR, vapour fraction 0.5 | 7.7e-5 (0.6 kPa) | 7.7e-5 (0.6 kPa) | 7.7e-5 (0.6 kPa) |
+
+The design gave 3e-4 (9 kPa) for the first fluid, from a coarse grid; the coordinator approved the corrected figure.
+
+**Rejected.**
+- The coordinator's square root of the distance for the smallest ln K: at the end of a line of a fixed feed |ln K| is
+  proportional to |P / Pc - 1| (0.0016 at 1e-3, 0.016 at 1e-2).
+- The coordinator's check by a PT flash just inside the boundary: real roots fail it. At 1 % below the critical pressure
+  the flash 0.05 K inside the dew point gives a vapour fraction of 0.62.
+
+**Until D163** the bubble point at 881.502 K is refused: beside this critical point the liquid has the larger Z, so the PT flash
+calls it the vapour and the vapour fraction does not fit. With the order by v / b it is found; its test comes with D163.
+
+**Not affected.** The envelope tracer: its corrector is its own (`envelope.rs`), and takes only the Wilson start from this
+module. Pure compounds: their own route (tested at 0.999 and 0.9999 of Pc).
+
+**The PT flash's one-phase strip** inside a boundary is its resolution limit, not changed: tm there is about -5e-10 or
+smaller. For the fluid above it is 0.02 K wide at 0.02 K from the critical temperature, 0.010 K at 0.19 K, 0.0003 K at 2.2 K.
+
+**Existing results.** No output of the validation cases moves: 28,549 of main 2897383, also with the limit at 0.5 % and 2 %. No
+reported saturation point there has a sum of (ln K)^2 within a factor of 1e4 of the triviality limit of 1e-8. Before this
+rule 70 collapsed candidates passed Newton in the cases, all dropped afterwards by the stability test.
+
+**Tests.** `crates/flash/tests/near_critical.rs`. D160's test of a physical beside an unphysical root used a collapsed solution;
+it now uses a real pair.
+
+**Check.** The full `tools/check-local.sh` passes on main 2897383 (hash cb322dfb2bb9830e unchanged, native and wasm32). After
+the rebase onto 84e585b (D164, only documents shared), by the coordinator's merge rule: fmt, clippy, 558 debug tests, native
+determinism (e96c5869220ef43b unchanged), `fs-validate --check` (468 cases, 13570 checks, 0 blocking failures) and the dump of every
+output (28590 lines) identical to main's; wasm32 not repeated.
