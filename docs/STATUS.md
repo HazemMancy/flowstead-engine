@@ -874,6 +874,14 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | M5A-5 | [Opus] | **Done 2026-12-22 (D157; new cases only).** `petroleumProperties`: a stream's TBP (volume, mass, mole), D86, D2887 and D1160 (10 mmHg) curves, MW, SG, API, Watson K and MeABP from its composition (`fs_components::assay::stream`; the D151 methods inverted; no fit). V071 passes at bands ruled before the run. A gap between neighbouring pseudo-components is drawn as a slope and warned (D157). No EFV curve or product-quality properties |
 | D164 | [Opus] | **Built 2026-12-22.** Density of phases with pseudo-components from their own SG (COSTALD, solved V*, Thomson 1982 pressure effect, stretch to the EOS critical volume): was 5 to 17 % low. V074. Open: the step at a trace (D167) |
 | D165 | [Opus] | **Built 2026-12-23.** Critical constants of cuts: Twu 1984 and Lee-Kesler 1975 omega by default, continued above 1060 K; most crudes were split into false second liquids at 300 K. Open: four crudes with cuts above 1112 K still drop a small heavy phase. R17a recorded 2026-12-23 (`validation/hysys/2026-12-22-R17a/`), its viscosity comparison with D166 in |
+| D174 | [Opus] | **Built 2026-12-23.** `assay` refusals name the cut (Tb, SG, Watson K), the cause and what to check; a cut whose Pc is below 1 atm is refused; warning on a bulk Watson K outside 8.5 to 13.5. No output moved |
+
+Handoff (D157, D164, D165, R17a, D174; 2026-12-23): all merged, nothing open in M5. For whoever continues:
+- **Known limits, recorded:** four crudes with cuts extrapolated to 1250-1384 K drop a small heavy liquid, from the EOS and the assumed curve end (D165; warned). Above
+  922 K no molar mass of a cut is measured. The pressure effect on the density of very heavy cuts is too weak (D164; warned).
+- **Ruled:** curves ending between 99 and 100 % stay refused (D174); assay molar mass stays Riazi Eq. 2.51 (R17a, 99 measured cuts).
+- **Two NOAA records are faulty** and not to be used as they are: AD02616 (degrees F converted twice) and AD02547 (degrees F labelled C); AD02217 holds one temperature of 2108 C (D174).
+- **Evidence and programs** (outside the repository): `D:\flowstead\support\` d164-draft, d165-evidence.md with d165-draft, r17a-draft, d174.
 
 Handoff (M5A-4 k_ij (a), 2026-12-22): D156, merged (#94). Pedersen et al.'s k_ij for characterised fluids, ruled and merged by the
 coordinator's ruling under the owner's delegation; Q-H2 band ruled (per fluid and branch, flash-refined). Next: Table
@@ -899,7 +907,7 @@ do not merge before the ruling: (1) the dump-diff file and a table of every move
 every moved case is a characterised fluid or derived from one (assay cuts, ordinary mixtures unmoved); (3) consistency:
 H, S, Cp against numerical derivatives, no isotherm crossing, Table 4.2 read back from the engine; (4) the Q-H2 band
 re-measured on the new k_ij, max |dT| metric (band 1.5 x max, K). Then make the Table 5.4 critical-point and
-cricondenbar checks blocking and run Table 5.4 lumped against unlumped. R17a/R17b pending, coordinator (report-only
+cricondenbar checks blocking and run Table 5.4 lumped against unlumped. R17a/R17b: recorded since (report-only
 commit later). Follow-ups: the `phaseEnvelope` API (Q-G4); three-phase envelopes (the
 Table 5.4 envelopes meet a three-phase region at 146-173 K); COSTALD had no characteristic volume for hypotheticals
 (EOS liquid density used): done, D164; serde_json `float_roundtrip` (would move 801 numbers); Hondo split into two liquids at

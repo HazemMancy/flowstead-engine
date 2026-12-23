@@ -7386,6 +7386,7 @@ Of the 39, 38 lie beyond the last given point: curves that stop at 486 to 1270 K
 
 **Left out.** The single hypothetical (`estimateHypotheticals`) keeps its rules: it may be given a boiling point and constants of its own.
 
-**Open.** Whether a curve that ends between 99 and 100 % should be closed at its last point (46 records); today it needs a 100 % point.
+**Ruled (coordinator, 2026-12-23).** A curve that ends between 99 and 100 % (46 records) stays refused until a 100 % point is given. Closing it at its last point
+would put an end point into the user's data without their knowing, and the end point sets the heaviest cut.
 
 **Tests.** `crates/api/tests/assay_refusals.rs`, made-up curves; the limit at 1 atm in `assay/cut.rs`.
