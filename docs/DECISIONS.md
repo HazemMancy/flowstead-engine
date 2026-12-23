@@ -7353,3 +7353,39 @@ constants; no other V074 value moves.
 **Check.** The full `tools/check-local.sh` passed on main fd70a32 (hash 69f26ef056bfa107, native and wasm32). After the rebases onto eeaf81d (D167) and
 db8e616 (D163, D170), by the coordinator's merge rule: the dump of every output against each main gives the same 78 and one, with the same new
 values; then fmt, clippy, the debug tests, the data tests, native determinism and `fs-validate --check`. wasm32 not repeated.
+
+## D174. A refusal of an assay names the cut, the cause and what to check; no cut without a normal boiling point (2026-12-23; built by [Opus]; ruled by the M5 coordinator)
+
+**Fault.** AD02616 (NOAA ADIOS) was refused with "the correlations give an unphysical critical temperature (not above Tb): 1148.9": no boiling point, no
+SG, no advice. D165 was first suspected. It is not the cause: the record's degrees F were converted a second time as if they were degrees C. Undone, its cut points are
+round and end at the limits its own method line gives (698 and 1022 F), and it passes. A second record, AD02547, has degrees F labelled C, shown by its twin
+EX00026. The refusal is right; the message was not.
+
+**Where D165's constants end.** Its continuation above 1060 K has Tc rise more slowly than Tb. First Tb in K along constant Watson K: Pc below 1 atm
+at 1703 (Kw 11), 1519 (12), 1345 (13), 1269 (13.5); Tc not above Tb at 1960, 1643, 1385, 1284. Pc is never zero or negative, and Tc, Pc and M never step the wrong way.
+
+**Built.** No number changes, nothing is converted, capped or fitted.
+1. A refused cut is named with its Tb, SG and Watson K, the reason, and advice by its place: inside the given curve, check the unit of the
+   temperatures and the bulk SG; beyond the last given point (named), the Eq. 3.35 end is an extrapolation, so give a 100 % point, or a 0 % point and the residue's SG;
+   the residue; a blend.
+2. A cut whose Pc is below 1 atm is refused, wherever it lies, with every critical method: it has no normal boiling point, so its Tb contradicts it. At exactly 1 atm
+   it passes. Before, only Tc not above Tb was refused.
+3. The refusals before any cut say which they are and the way out: the points do not follow Eq. 3.35; the curve has no 100 % point; no Watson K gives
+   the bulk SG. A curve that ends at 99 % or above was told to turn on the ends option, which does not extend it; now it is not.
+4. Warning `watson-k-outside-range`: the bulk Watson K is outside 8.5 to 13.5, the rough range of petroleum by Whitson and Brule, SPE Monograph 20 (2000), ch. 5 p. 10, at
+   Eq. 5.34 (read on the page image). Never a refusal.
+
+**On 882 records** (571 AD, 135 NO, 67 EC, 58 EX, 30 IM, 11 LS and 9 GN records of the NOAA repository, and Hondo; statistics only):
+
+| setting | refused before | now | why |
+|---|---|---|---|
+| 100 % point set at 1088.7 K | 1 | 1 | AD02616 |
+| measured curve, `ends: riazi` | 232 | 245 | 158 Eq. 3.35 does not fit, 46 end at 99 % or above, 2 no Watson K, 39 in the constants (25 Pc below 1 atm, 14 Tc) |
+
+Of the 39, 38 lie beyond the last given point: curves that stop at 486 to 1270 K and are put at 1300 K and more. No accepted record changed.
+
+**Left out.** The single hypothetical (`estimateHypotheticals`) keeps its rules: it may be given a boiling point and constants of its own.
+
+**Open.** Whether a curve that ends between 99 and 100 % should be closed at its last point (46 records); today it needs a 100 % point.
+
+**Tests.** `crates/api/tests/assay_refusals.rs`, made-up curves; the limit at 1 atm in `assay/cut.rs`.

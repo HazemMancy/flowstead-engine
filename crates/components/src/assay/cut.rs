@@ -26,12 +26,13 @@
 //!
 //! All SI at the edges: K, kg/kmol; SG 60 F / 60 F; fractions 0-1, percents 0-100 on the curve.
 
-use super::curve::WorkingCurve;
+use super::bulk::watson_k;
+use super::curve::{OPEN_END_FRACTION, WorkingCurve};
 use super::{AssayError, Basis, Warning};
-use crate::hypo::{RD_MW_API, riazi_daubert_api_mw};
+use crate::hypo::{ATM, RD_MW_API, TC_NOT_ABOVE_TB, riazi_daubert_api_mw};
 use crate::{
-    Characterisation, Compound, Database, Grade, HypotheticalSpec, OMEGA_TB_MAX, OmegaMethod, PseudoMethod, Sourced,
-    TWU_TB_MAX, characterise,
+    Characterisation, Characterised, Compound, Database, Grade, HypotheticalError, HypotheticalSpec, OMEGA_TB_MAX,
+    OmegaMethod, PseudoMethod, Sourced, TWU_TB_MAX, characterise,
 };
 use fs_numerics::{RootTol, brent, math};
 
@@ -793,6 +794,14 @@ pub fn cut_curve(curve: &WorkingCurve, basis: Basis, req: &CutRequest) -> Result
     }
     let residue_sg = match (open, req.residue_sg) {
         (true, Some(sg)) => Some(sg),
+        (true, None) if p_end >= OPEN_END_FRACTION * 100.0 => {
+            return Err(AssayError::Refused {
+                what: "cutting",
+                reason: "the curve has no end point (100 %). It ends at 99 % or above, where the Eq. 3.35 ends option \
+                         does not extend it (D151 Q-C11): give a 100 % point, or the residue's SG (the residue above \
+                         the last point becomes one pseudo-component, D154 Q-E1)",
+            });
+        }
         (true, None) => {
             return Err(AssayError::Refused {
                 what: "cutting",
@@ -957,7 +966,9 @@ pub fn cut_curve(curve: &WorkingCurve, basis: Basis, req: &CutRequest) -> Result
                     return Err(cut_err(format!(
                         "no Watson K between {KW_LO} and {KW_HI} reproduces bulk SG {bulk_sg} (D150 Q-A9){}",
                         if req.sg_curve.is_empty() {
-                            ""
+                            ": the curve and the bulk SG contradict each other. Check the unit of both (degrees F entered as \
+                             degrees C make the curve too hot), and the curve's end: give a 100 % point if it is \
+                             extrapolated"
                         } else {
                             ": with the SG curve's cuts fixed, the bulk SG is inconsistent with the SG curve (D154 Q-E12)"
                         }
@@ -1128,8 +1139,15 @@ pub fn cut_curve(curve: &WorkingCurve, basis: Basis, req: &CutRequest) -> Result
             sg: Some(sp.sg),
             ..Default::default()
         };
-        let ch =
-            characterise(&spec, req.methods, k as u32).map_err(|e| AssayError::Cutting { reason: e.to_string() })?;
+        let (last_p, last_t) = curve.last_given();
+        let place = if s.residue {
+            CutPlace::Residue
+        } else if curve.end_extrapolated && s.p1 > last_p + PCT_TOL {
+            CutPlace::Beyond { last_p, last_t }
+        } else {
+            CutPlace::Inside
+        };
+        let ch = characterise_cut(&spec, (s.tb, sp.sg), req.methods, k as u32, place).map_err(cut_err)?;
         let mut c = ch.compound;
         let (tb_id, tb_note) = match (s.residue, res_tb_given.is_some()) {
             (false, _) => (
@@ -1338,6 +1356,7 @@ pub fn cut_curve(curve: &WorkingCurve, basis: Basis, req: &CutRequest) -> Result
         });
     }
     cut_warnings(&cuts, req.methods, &mut warnings);
+    watson_k_warning(bulk_watson_k, &mut warnings);
     Ok(CutResult {
         cuts,
         light_ends,
@@ -1406,6 +1425,95 @@ pub(crate) fn cut_bulk(cuts: &[Cut]) -> Result<CutBulk, AssayError> {
         },
         bulk_watson_k,
     })
+}
+
+/// The range of the Watson K of petroleum: Whitson and Brule, SPE Monograph 20 (2000), ch. 5 p. 10, at Eq. 5.34 ("varies
+/// roughly from 8.5 to 13.5"; read on the page image, D174).
+const KW_PETROLEUM: (f64, f64) = (8.5, 13.5);
+
+/// Where a cut lies on its curve, for the advice in a refusal (D174).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum CutPlace {
+    Inside,
+    /// Beyond the last given point (percent, K).
+    Beyond {
+        last_p: f64,
+        last_t: f64,
+    },
+    Residue,
+    Blend,
+}
+
+/// Why a cut has no valid critical constants, if so: a normal boiling point needs a critical pressure of at least 1 atm
+/// (D174).
+fn no_boiling_point(pc: f64) -> Option<String> {
+    (pc < ATM).then(|| {
+        format!(
+            "its critical pressure, {:.3} atm, is below 1 atm, so it has no normal boiling point",
+            pc / ATM
+        )
+    })
+}
+
+/// Characterises a cut of (Tb, SG), or refuses it with its data, the reason and what to check (D174).
+pub(crate) fn characterise_cut(
+    spec: &HypotheticalSpec,
+    (tb, sg): (f64, f64),
+    methods: Characterisation,
+    index: u32,
+    place: CutPlace,
+) -> Result<Characterised, String> {
+    let why = match characterise(spec, methods, index) {
+        Ok(ch) => match no_boiling_point(ch.compound.pc.value) {
+            None => return Ok(ch),
+            Some(why) => why,
+        },
+        Err(HypotheticalError::Unphysical {
+            what: TC_NOT_ABOVE_TB,
+            value,
+            ..
+        }) => format!("its critical temperature, {value:.1} K, is not above its boiling point"),
+        Err(HypotheticalError::Unphysical { what, value, .. }) => {
+            format!("the correlations give no valid constants for it: {what} {value:.1}")
+        }
+        Err(e) => return Err(e.to_string()),
+    };
+    let units =
+        "check the unit of the temperatures (degrees F entered as degrees C make a curve too hot) and the bulk SG";
+    let advice = match place {
+        CutPlace::Inside => format!("The cut lies inside the given curve: {units}"),
+        CutPlace::Beyond { last_p, last_t } => format!(
+            "The cut lies beyond the last given point ({last_p:.1} %, {last_t:.1} K), where the Eq. 3.35 end is an \
+             extrapolation: give a 100 % point; or set the ends option to asGiven and give a 0 % point and the \
+             residue's SG"
+        ),
+        CutPlace::Residue => "This is the residue above the last point: check its SG and molecular weight".into(),
+        CutPlace::Blend => format!("The cut is part of a blend: for each of its assays, {units}"),
+    };
+    Err(format!(
+        "'{}' boils at {tb:.1} K ({:.0} C) with SG {sg:.4}, Watson K {:.2} (petroleum: roughly {} to {}), and {why}. \
+         {advice} (D174)",
+        spec.name,
+        tb - 273.15,
+        watson_k(tb, sg),
+        KW_PETROLEUM.0,
+        KW_PETROLEUM.1
+    ))
+}
+
+/// Warns when the Watson K of the whole oil is outside the range published for petroleum (D174).
+pub(crate) fn watson_k_warning(kw: f64, warnings: &mut Vec<Warning>) {
+    if !(KW_PETROLEUM.0..=KW_PETROLEUM.1).contains(&kw) {
+        warnings.push(Warning {
+            code: "watson-k-outside-range",
+            message: format!(
+                "the bulk Watson K, {kw:.2}, is outside the rough range of petroleum, {} to {} (Whitson and Brule 2000, \
+                 at Eq. 5.34): the curve and the bulk SG may contradict each other; check the unit of the \
+                 temperatures (degrees F entered as degrees C make a curve too hot) and the SG (D174)",
+                KW_PETROLEUM.0, KW_PETROLEUM.1
+            ),
+        });
+    }
 }
 
 /// The per-cut range warnings of a cut result (shared by the assay route and the blend, D156 Q-G7).
@@ -1526,6 +1634,14 @@ mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
     use crate::assay::curve::Ends;
+
+    /// The limit is 1 atm itself: at it the boiling point is the critical point, below it there is none (D174).
+    #[test]
+    fn a_critical_pressure_of_one_atmosphere_is_the_limit() {
+        assert!(no_boiling_point(ATM).is_none());
+        assert!(no_boiling_point(ATM.next_up()).is_none());
+        assert!(no_boiling_point(ATM.next_down()).is_some());
+    }
 
     /// D154 round 3, item 9: the cut integrals (5-point Gauss-Legendre, exact to degree 9, on 8 sub-intervals of each
     /// piece between the curve's knots) against analytic integrals. A straight curve through three knots stays

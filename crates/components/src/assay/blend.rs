@@ -23,11 +23,12 @@
 use super::bulk::watson_k;
 use super::curve::WorkingCurve;
 use super::cut::{
-    CUT_COUNT_MAX, CUT_COUNT_MIN, Cut, CutBy, CutRequest, CutResult, LightEnd, M_PNA_NONE, assay_pseudo_conventions,
-    cut_bulk, cut_carbon_number, cut_curve, cut_warnings, pna,
+    CUT_COUNT_MAX, CUT_COUNT_MIN, Cut, CutBy, CutPlace, CutRequest, CutResult, LightEnd, M_PNA_NONE,
+    assay_pseudo_conventions, characterise_cut, cut_bulk, cut_carbon_number, cut_curve, cut_warnings, pna,
+    watson_k_warning,
 };
 use super::{AssayError, Basis, Warning};
-use crate::{Characterisation, Grade, HypotheticalSpec, Sourced, characterise};
+use crate::{Characterisation, Grade, HypotheticalSpec, Sourced};
 use fs_numerics::{math, sum};
 
 /// Method ids of a blend's pseudo-components.
@@ -248,7 +249,7 @@ fn blended_cut(
         sg: Some(sg),
         ..Default::default()
     };
-    let ch = characterise(&spec, methods, index).map_err(|e| err(e.to_string()))?;
+    let ch = characterise_cut(&spec, (tb, sg), methods, index, CutPlace::Blend).map_err(err)?;
     let mut c = ch.compound;
     let (tb_id, tb_note) = if residue {
         (
@@ -381,6 +382,7 @@ fn finish(
     let all_sg = sum(&species.iter().zip(&vol).map(|(s, v)| v * s.1).collect::<Vec<_>>());
     let all_mw = 1.0 / sum(&species.iter().zip(&mass).map(|(s, w)| w / s.2).collect::<Vec<_>>());
     cut_warnings(&cuts, methods, &mut warnings);
+    watson_k_warning(b.bulk_watson_k, &mut warnings);
     Ok(CutResult {
         cuts,
         light_ends,
