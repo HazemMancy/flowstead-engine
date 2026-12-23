@@ -7108,7 +7108,7 @@ them moves the density by less than 0.001 %).
 - Monoethanolamine, methyl diethanolamine, propylene glycol, R134a: V* solved from one density of the pure liquid at 298.15 K (`ONE_DENSITY`, each cited; three measured, R134a's
   from its reference equation), with the compound's true acentric factor. Nothing is fitted.
 - A user's component that is no liquid at 60 F keeps D164's rule in phases with other pseudo-components. One near its critical temperature there (boiling point 170 K, SG 0.35)
-  stopped the calculation ("invalid COSTALD Tait B + P"); it now has no constants, as intended.
+  stopped the calculation ("invalid COSTALD Tait B + P"); cured, and since D173 it has a volume.
 
 **Choice.** First built with EOS partial molar volumes for the last four, up to half of the phase (D164's cure). Against it, over the seven measured mixtures and three pure liquids that hold them:
 
@@ -7147,6 +7147,11 @@ water, 2.7 to 3.3, 4.6 to 6.3, 2.1 to 4.3 %, and for pure ethanol to 1000 bar, 2
 **HYSYS** (R19, V15, the coordinator, 66 of the points) uses COSTALD for all of them, with constants of its own for methanol (omega 0.115, V* 0.110 L/mol), ethanol, amines and glycol. Against the measured densities it is 0.0 to -2.6 % off for
 methanol + water, -1.0 to +2.2 % for ethanol + hydrocarbons, +2 to +15 % for hydrogen and helium. Its PR splits the aqueous ethanol, amine and glycol liquids in two, so
 they cannot be compared. Its constants are not used.
+
+**Moved outputs.** 74 values of V077 "Lee et al. 1966" (D171), 37 each with PR and SRK; approved by the coordinator. Gases 2 and 3 of that paper hold 0.03 % helium, which sent the whole gas to the
+EOS volume; gas 2 alone has points in the case (gas 3 has none denser than the EOS critical volume). Mean viscosity error 2.54 to 1.92 % (PR), 2.16 to 2.18 % (SRK). Conductivity, without a measured
+value, changes by up to -12.9 % (PR) and +1.1 % (SRK), and the two equations of state come closer: 0.128 against 0.107 W/(m K) at the farthest point, now 0.112 against 0.108. No other
+value moves.
 
 **Tests.** `crates/flash/tests/density_without_constants.rs` (traces, T, P, critical points), `amine_density.rs`; V075: 60 cited points of ten mixtures and 12 of hydrogen and helium,
 regression locks.
@@ -7553,3 +7558,51 @@ output moves; V077 (8 cases, through the API) is new, so that the determinism ha
 fmt, clippy, 601 debug tests, native determinism, `fs-validate --check` (551 cases, 14,687 checks, 0 blocking failures) and the dump against main: 0 of 30,386 values moved, 338 new. After D174
 (messages of assay refusals): the dump, the hash and the tests of its files again. wasm32 not repeated.
 Hash 2ff17a6f395c2730 to **d4a37e6601e7b073**.
+
+## D173. A density that cannot be computed never stops a calculation, and is never silent; the volume of a very light cut (2026-12-23; built by [Opus]; ruled by the M5 coordinator)
+
+**Fault.** A crude whose distillation curve was extended to 133 K (found by the D166 session) stopped with "invalid COSTALD Tait B + P" at every temperature and
+pressure, because the property package could not be built. D164 brought it; D163, D165, D167 and D170 have no part in it.
+
+**Cause.** D164 solves V* of each cut from its density at 60 F and 1 atm, with the pressure term of Thomson et al. 1982. The curve's cold start makes a first cut boiling near
+181 K, whose critical temperature by Kesler-Lee puts it above Tr 0.93 at 60 F, and 1 atm far below its vapour pressure. Thomson's B passes zero there, B + P is negative and
+its logarithm does not exist.
+
+**Built.**
+1. The volume of a pseudo-component at its datum is that at 1 atm or at its vapour pressure, whichever is higher: the saturated COSTALD volume, without a pressure term. This is what
+   the specific gravity of a light end means.
+2. From Tr 0.98 at 60 F on a cut has no liquid volume there: no constants, and it adds its EOS partial molar volume (D164, D169). The 0.98 is a choice without a source.
+3. No error of a density method leaves a phase. A volume that is an error, not finite or not positive is replaced by the EOS volume; a cut whose V* cannot be solved enters by its EOS
+   partial molar volume. Both give a warning that begins "density method failed:", names the component or the phase, the cause, and the properties affected.
+4. Such a replacement is counted (`fs_thermo::density::fallbacks`). The validation harness fails a case that has one, unless the case says `expectsDensityFallback`, and fails that case when
+   there is none.
+
+**The join between 1 and 2.** A made-up crude of SG 0.90 with a first cut of 170 to 191 K: V* falls from 89.6 (Tr 0.918) to 74.3 cm3/mol at Tr 0.98, and there is none beyond. The
+density of the crude steps there, over 289 to 500 K and 1 to 300 bar, by at most:
+
+| light cut, mole fraction | PR | SRK |
+|---|---|---|
+| 0.11 | 0.37 % | 0.19 % |
+| 0.03 | 0.09 % | |
+
+It is a step between crudes with different curves, not along T, P or composition of one.
+
+**Rejected.** Holding a lighter cut at its volume at Tr 0.98 has no step and gives every SG back, but is wrong for a real gas: methane entered as a cut in n-decane, 231 measured points, RMS 7.2 %
+(PR) against 2.5 % with rule 2 (SRK 6.9 against 8.7).
+
+**Measured mixtures** with the light component entered as a cut (PR, RMS): ethane + n-decane 2.29 % (38 points), propane + n-decane 1.44 % (281), as before.
+
+**Sweep** (PR, PR78, SRK; 250 to 500 K by 25 K; 1, 10, 50, 100, 300 bar; `D:\flowstead\support\d173`; no ADIOS value is in the repository). Failures counted: any error, any missing density, any
+fallback, density rising with T or falling with P in one phase.
+
+| Set | states | failures before | failures now | the crude's own SG at 60 F |
+|---|---|---|---|---|
+| 881 ADIOS records with a usable curve (67 of ECCC) and Hondo | 145365 | 0 | 0 | within 0.00001 % |
+| 1115 curves of these started at 230, 190 or 150 K | 183975 | 825, five curves | 0 | within 0.00001 %, but four curves |
+
+One more ADIOS record, AD02616, is refused by `assay`: its temperatures are faulty, as are those of AD02547 and one of AD02217 among the 881 (D174). The four curves have a cut above Tr 0.98 at 60 F (rule 2) and give their SG to 0.05, 0.08, 0.15 and 0.22 %.
+
+**Existing results.** None of the 30706 validation numbers moves.
+
+**Tests.** `crates/thermo/tests/density_fallback.rs`, two in `crates/api/tests/pseudo_density.rs` (a made-up crude with a curve from 140, 133 and 100 K; a component whose density data give nothing usable),
+two in `crates/validation/src/parallel.rs` (fallbacks counted across threads, and a case failed by one).

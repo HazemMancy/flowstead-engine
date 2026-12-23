@@ -779,9 +779,37 @@ pub const CO2_NOTICE: f64 = 0.30;
 pub const NOTE_DENSE_CO2: &str = "phase density: more than 30 % carbon dioxide by mole beside other components. On measured mixtures \
      of that kind the calculated density is mostly 3 to 9 % too high, at most 12 % (CO2 with n-decane to n-hexadecane); near the \
      critical point of CO2 + n-pentane or methane it is up to 13 % too low (D167)";
+/// Start of every note that says the density method failed and what stands in its place (D173). The validation harness and
+/// any sweep count these as failures.
+pub const FALLBACK: &str = "density method failed: ";
+
+/// The note of a failure: `who` the component or the phase, `cause` what failed, `instead` what is used.
+pub(crate) fn fallback_note(who: &str, cause: &str, instead: &str) -> String {
+    format!(
+        "{FALLBACK}{who}: {cause}. {instead}. The density, the volume flow and every property calculated from the density \
+         (viscosity, thermal conductivity and surface tension of some methods) are affected; the phase equilibrium is \
+         not (D173)"
+    )
+}
+
+thread_local! {
+    static FALLBACKS: core::cell::Cell<usize> = const { core::cell::Cell::new(0) };
+}
+
+/// Number of phase densities on this thread that carry a [`FALLBACK`] note, for the validation harness: a failure must be
+/// counted, not only replaced (D173). No result depends on it.
+pub fn fallbacks() -> usize {
+    FALLBACKS.get()
+}
+
+/// Adds `n` to [`fallbacks`] of this thread.
+pub fn add_fallbacks(n: usize) {
+    FALLBACKS.set(FALLBACKS.get().wrapping_add(n));
+}
+
 /// Whether a note of a phase density is a warning to the user, not information.
 pub fn is_warning(note: &str) -> bool {
-    note == NOTE_DENSE_CO2
+    note == NOTE_DENSE_CO2 || note.starts_with(FALLBACK)
 }
 
 /// EOS critical volume over `b` of a van der Waals one-fluid cubic, Zc / Omega_b.

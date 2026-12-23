@@ -832,6 +832,8 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 - **Done (D167, 2026-12-23):** the density of dense phases is HYSYS's up to Tr_m 0.95 (0.04 % on 573 points; D70 had misread its rule) and above it follows the measured
   data, where HYSYS's density rises with temperature (`costaldHysys` selects that). Error on 30 measured mixtures 4.0 to 2.4 %. No step where a bubble point is not found, and one
   volume at a critical point. Open: CO2-rich liquids 4 to 12 % too dense.
+- **Done (D173, 2026-12-23):** a density that cannot be computed no longer stops a calculation: the EOS volume stands, with a warning that names the cause, and the
+  validation harness counts it as a failure. Crudes with a very light first cut calculate; 882 crudes swept without a failure.
 - **Petroleum liquid viscosity: built (D162, D166).** A characterised petroleum phase (at least 50 % by mass pseudo-components) of API 20 or above is computed cut by cut
   (Twu 1985, Chevron blending index, dissolved gas by Riazi 2005 Eq. 8.23); on 138 measured crudes the RMS error is a factor of 2.0, 91 % within a factor of 2, on six live
   oils 1.2. Corresponding states come in only for liquids with more than 70 mol % dissolved gas or less petroleum. **Below API 20 the default still refuses** (T0 below
@@ -885,7 +887,7 @@ Handoff (D157, D164, D165, R17a, D174; 2026-12-23): all merged, nothing open in 
 - **Two NOAA records are faulty** and not to be used as they are: AD02616 (degrees F converted twice) and AD02547 (degrees F labelled C); AD02217 holds one temperature of 2108 C (D174).
 - **Evidence and programs** (outside the repository): `D:\flowstead\support\` d164-draft, d165-evidence.md with d165-draft, r17a-draft, d174.
 
-Handoff (density and critical-point session, 2026-12-23): D159, D161 (#98), D167 and D169 are done; D167 and D169 are the density record. The default density
+Handoff (density and critical-point session, 2026-12-23): D159, D161 (#98), D167, D169 and D173 are done; the last three are the density record. The default density
 is `fs_thermo::density::dense_volume` (HYSYS's rule up to Tr_m 0.95, stretched EOS volume above), D70's bubble-pressure correction for phases of more than half water, D164 with
 pseudo-components. HYSYS's densities are in `validation/hysys/2026-12-23-R18/`; measured sets and generator: `validation/literature/mixture-density/`,
 `validation/tools/make_cases_d167.py`. Open, none started:

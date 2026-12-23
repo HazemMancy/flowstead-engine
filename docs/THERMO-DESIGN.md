@@ -474,7 +474,7 @@ Outside the valid range (`Tr_m >= 0.95`) COSTALD is not extrapolated: the liquid
 
 **Phases with pseudo-components** (D164, `pseudo_density.rs`): Tc, Pc and omega of each pseudo-component, for density
 only, from its boiling point and SG (Kesler-Lee, Lee-Kesler with the Watson-K omega above Tb/Tc 0.8; not the EOS's set, D165), whatever its EOS or the user gives; V* solved from its own density at
-its datum and 1 atm; one factor on their V* so that at 60 F they add their own volumes; the pressure effect of [T82];
+its datum and 1 atm, or its vapour pressure there if higher (no V* from Tr 0.98 on, D173); one factor on their V* so that at 60 F they add their own volumes; the pressure effect of [T82];
 above `Tr_m` 0.90 the stretch `v = v_c - (v_c - v_EOS) (v_c - V_90) / (v_c - v_EOS,90)`, with `V_90` COSTALD's and
 `v_EOS,90` the EOS volume at `0.90 Tcm` and the same pressure, and `v_c` the EOS critical volume (3.951 b PR, 3.847 b SRK).
 It applies to every phase with `v_EOS < v_c` whatever its label, except aqueous ones; the blend below is not used there. Hydrogen,

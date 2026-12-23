@@ -595,7 +595,7 @@ fn messages() {
         let mut f = fluid(&kerosene(), "PR").flowsheet;
         f["compounds"].as_array_mut().unwrap().push(json!("X"));
         f["hypotheticals"].as_array_mut().unwrap().push(
-            json!({"name": "X", "normalBoilingPoint": 170.0, "molecularWeight": 28.0, "criticalTemperature": 270.0,
+            json!({"name": "X", "normalBoilingPoint": 140.0, "molecularWeight": 28.0, "criticalTemperature": 270.0,
             "criticalPressure": 5e6, "acentricFactor": 0.1, "specificGravity": 0.35, "criticalVolume": 1.3e-4, "carbonNumber": 2.0}),
         );
         let w = texts(&solve(&f, &json!(comp), 300.0, 5e6), level);
@@ -695,4 +695,87 @@ fn hondo_is_one_liquid_and_heavier_crudes_are_accepted() {
             assert_eq!(r.phases.len(), 1, "{p} at {t} K");
         }
     }
+}
+
+/// D173: a curve that starts far below ambient gives a first cut that is close to its critical temperature at 60 F, where the
+/// pressure term of Thomson et al. 1982 has no value at 1 atm. Such a crude (made up) calculates everywhere, falls in density with
+/// T and rises with P, and gives its SG back. A start still colder gives a cut without a liquid volume at 60 F.
+#[test]
+fn a_crude_with_a_very_light_first_cut_calculates() {
+    let crude = |start: f64| {
+        assay(
+            &[
+                (0.0, start),
+                (3.0, 290.0),
+                (6.0, 375.0),
+                (14.0, 475.0),
+                (30.0, 600.0),
+                (60.0, 805.0),
+                (100.0, 1088.706),
+            ],
+            0.91,
+        )
+    };
+    for (start, exact) in [(140.0, true), (133.0, true), (100.0, false)] {
+        let r = crude(start);
+        for pk in ["PR", "PR78", "SRK"] {
+            let f = fluid(&r, pk);
+            let p = pkg_of(&f.flowsheet);
+            let light = p.pseudo_density.as_ref().unwrap().constants(&p.set)[0];
+            assert_eq!(light.is_some(), exact, "{start} {pk}: {light:?}");
+            let rho = |t: f64, p_: f64| {
+                let q = p
+                    .phase_props_without_energy(t, p_, &f.z, RootChoice::Liquid, None, None)
+                    .unwrap();
+                assert!(
+                    !q.notes.iter().any(|n| n.starts_with(fs_thermo::density::FALLBACK)),
+                    "{:?}",
+                    q.notes
+                );
+                q.density
+            };
+            let sg = rho(T_60F, ATM) / RHO_W;
+            assert!(
+                (sg / 0.91 - 1.0).abs() < if exact { 1e-6 } else { 5e-3 },
+                "{start} {pk}: SG {sg}"
+            );
+            for q in [5e6, 1e7, 3e7] {
+                let row: Vec<f64> = (0..=25).map(|k| rho(250.0 + 10.0 * f64::from(k), q)).collect();
+                assert!(row.windows(2).all(|w| w[1] < w[0]), "{start} {pk} {q}: {row:?}");
+                assert!(row[5] > rho(300.0, 1e6), "{start} {pk} {q}");
+            }
+            for (t, q) in [(250.0, 1e5), (300.0, 1e5), (400.0, 1e6), (500.0, 3e7)] {
+                let s = solve(&f.flowsheet, &r["composition"], t, q);
+                assert!(texts(&s, "error").is_empty(), "{start} {pk} {t} {q}: {s}");
+            }
+        }
+    }
+}
+
+/// D173: a component whose density data give nothing usable is warned about by name, and the stream still solves.
+#[test]
+fn a_failing_density_warns_and_does_not_stop_the_stream() {
+    let mut f = fluid(&kerosene(), "PR").flowsheet;
+    // The correlation gives a critical temperature below this boiling point, so the given constants are used; the acentric factor makes COSTALD's volume
+    // negative.
+    f["hypotheticals"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"name": "X", "normalBoilingPoint": 900.0,
+        "molecularWeight": 110.0, "specificGravity": 0.6, "criticalTemperature": 1000.0, "criticalPressure": 2.8e6,
+        "acentricFactor": 9.0, "criticalVolume": 4e-4, "carbonNumber": 8.0}));
+    f["compounds"].as_array_mut().unwrap().push(json!("X"));
+    let mut comp = kerosene()["composition"].as_object().unwrap().clone();
+    for v in comp.values_mut() {
+        *v = json!(v.as_f64().unwrap() * 0.95);
+    }
+    comp.insert("X".into(), json!(0.05));
+    let s = solve(&f, &json!(comp), 300.0, 1e6);
+    assert!(texts(&s, "error").is_empty(), "{s}");
+    let w = texts(&s, "warning");
+    assert!(
+        w.iter()
+            .any(|t| t.contains("density method failed: X:") && t.contains("volume flow")),
+        "{w:?}"
+    );
 }

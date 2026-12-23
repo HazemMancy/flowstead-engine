@@ -17,6 +17,9 @@ pub struct Case {
     pub target: String,
     pub input: serde_json::Value,
     pub checks: Vec<Check>,
+    /// The case is about a density method that fails (D173); without this such a failure fails the case.
+    #[serde(default, rename = "expectsDensityFallback")]
+    pub expects_density_fallback: bool,
     /// Repository-relative path of the file, filled by the loader.
     #[serde(skip)]
     pub file: String,
