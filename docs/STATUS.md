@@ -832,7 +832,7 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
   class the RMS error is a factor of 2.3, 82 % within a factor of 2. **Below API 20 the default still refuses** (T0 below 61.37 K): no form is reliable there;
   the 2004 and 2024 forms can be chosen by name. Cases V073; Hondo and Boscan stay refused. Open:
   - An input for a measured viscosity: the engine has none.
-  - Hondo splits into two liquids at 300 K, 1 atm (HYSYS gives one): for D163 and R17a. The lighter one gets a value, the heavier none.
+  - Hondo split into two liquids at 300 K, 1 atm (HYSYS gives one): solved, D165.
   - Oil phases labelled vapour at high pressure did not reach the method: fixed by D163.
   - No carbon number above about C113 can be characterised: a factor of 2.6 to 3 on oils with C7+ molar mass above 500.
   - Conductivity stays refused below 42.58 K: no heavy-oil counterpart in PCS24 chapter 10.
@@ -868,12 +868,12 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | M5A-4 | [Opus] | **PR 1 merged 2026-12-10 (D156; #92, bd6a159, hash unchanged):** flowsheet hypotheticals, Pedersen volume shift, assay blending, bulk sulfur and viscosity. **PR 2 (D156):** V068 (characterised fluids through PT/PH/PS, envelope, transport counts; 3.6 min), V070 (Riazi-Daubert 1986 Table III reproduced, A max known failure), V064 blend part; Q-H3 transport refusals at the cause (no output moves); envelope tracer root-continuity fix (nothing moves). **k_ij (a) and the Q-H2 band merged 2026-12-22 (#94, 9aa295c, hash 1bf3682f21dd0d24);** check-local sped up (D158, #95); R17b recorded. Open: Table 5.4 lumped against unlumped; R17a pending, coordinator |
 | M5A-5 | [Opus] | **Done 2026-12-22 (D157; new cases only).** `petroleumProperties`: a stream's TBP (volume, mass, mole), D86, D2887 and D1160 (10 mmHg) curves, MW, SG, API, Watson K and MeABP from its composition (`fs_components::assay::stream`; the D151 methods inverted; no fit). V071 passes at bands ruled before the run. A gap between neighbouring pseudo-components is drawn as a slope and warned (D157). No EFV curve or product-quality properties |
 | D164 | [Opus] | **Built 2026-12-22.** Density of phases with pseudo-components from their own SG (COSTALD, solved V*, Thomson 1982 pressure effect, stretch to the EOS critical volume): was 5 to 17 % low. V074. Open: the step at a trace (D167) |
-| D165 | [Opus] | **Built 2026-12-23.** Critical constants of cuts: Twu 1984 and Lee-Kesler 1975 omega by default, continued above 1060 K; most crudes were split into false second liquids at 300 K. Open: four crudes with cuts above 1112 K still drop a small heavy phase. Next: the R17a record |
+| D165 | [Opus] | **Built 2026-12-23.** Critical constants of cuts: Twu 1984 and Lee-Kesler 1975 omega by default, continued above 1060 K; most crudes were split into false second liquids at 300 K. Open: four crudes with cuts above 1112 K still drop a small heavy phase. R17a recorded 2026-12-23 (`validation/hysys/2026-12-22-R17a/`); its viscosity comparison is to be repeated after D166 |
 
 Handoff (M5A-4 k_ij (a), 2026-12-22): D156, merged (#94). Pedersen et al.'s k_ij for characterised fluids, ruled and merged by the
 coordinator's ruling under the owner's delegation; Q-H2 band ruled (per fluid and branch, flash-refined). Next: Table
 5.4 lumped against unlumped (out of sample, under the ruled band method); the tracer follow-up is done
-(D159); R17a pending, coordinator (R17b recorded, `validation/hysys/2026-12-15-R17/`). D160: saturation solutions past
+(D159); R17b and R17a recorded (`validation/hysys/2026-12-15-R17/`, `2026-12-22-R17a/`). D160: saturation solutions past
 the alpha function's zero (6e4 to 1e5 K at 1000 MPa) are refused. D168: beside a
 critical point a collapsed solution is no longer accepted by the P-VF and T-VF flashes. D163 with
 D170 (amend D91): the vapour is the loosest packed phase, by v / b, if it is a gas, and a dense fluid above its critical

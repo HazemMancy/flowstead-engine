@@ -1,0 +1,190 @@
+Engine side of HYSYS R17a, 2026-12-23, D164 and D165 in. Columns: engine|HYSYS|difference for the cuts; saturation: (VF, MPa, engine - HYSYS in K).
+CUTS engine | HYSYS: vol% Tb SG MW Tc Pc(kPa) w
+1 7.556|7.11|+0.446 332.8|334.7|-1.92 0.7321|0.7331|-0.0011 81.52|76.61|+4.92 516.3|515.5|+0.861 3744|3393|+351 0.2087|0.2071|+0.0016
+2 8.022|8.484|-0.462 413.5|414.2|-0.655 0.787|0.7864|+0.00061 120.9|115|+5.86 606.1|606.8|-0.646 2851|2843|+7.49 0.3291|0.3311|-0.00202
+3 9.837|9.81|+0.0266 493.2|493.1|+0.1 0.8346|0.8332|+0.00148 169.9|162.6|+7.3 689.3|689|+0.285 2274|2270|+3.75 0.4615|0.4611|+0.000432
+4 10.25|10.22|+0.0266 571.4|571.3|+0.138 0.8766|0.8761|+0.000492 230.7|226.2|+4.46 766.3|766.3|-0.0423 1864|1868|-4.03 0.6092|0.6061|+0.00306
+5 8.987|9.794|-0.807 650.4|650.4|-0.0302 0.9153|0.9153|-2.58e-05 308.4|302|+6.42 840.5|841|-0.41 1554|1561|-6.14 0.7773|0.7725|+0.00472
+6 8.623|8.74|-0.117 730.9|728.6|+2.26 0.9516|0.9507|+0.000929 409.7|390.3|+19.4 913.9|912.3|+1.59 1312|1324|-12.2 0.9658|0.9542|+0.0116
+7 9.608|8.668|+0.939 811.6|812.1|-0.499 0.9854|0.9859|-0.000489 540.4|489.8|+50.6 986.2|987.3|-1.04 1119|1125|-5.83 1.165|1.159|+0.00621
+8 11.5|12.03|-0.531 890.8|892.3|-1.48 1.016|1.019|-0.00271 705.9|603|+103 1057|1060|-2.84 961.2|973.5|-12.3 1.361|1.353|+0.00778
+9 12.82|13.67|-0.854 969.8|968.9|+0.933 1.046|1.048|-0.00255 918.9|713.8|+205 1127|1128|-1.1 825.1|843.2|-18.1 1.54|1.525|+0.0144
+10 12.81|11.47|+1.33 1049|1046|+2.44 1.073|1.076|-0.00302 1194|822.2|+372 1198|1198|+0.673 703.7|725.1|-21.5 1.676|1.676|-9.86e-05
+bulk MW 298.4327384265732 276.0073 SG 0.9377 0.9377000076795947
+edges E [293.1, 372.7, 452.3, 531.8, 611.4, 690.9, 770.5, 850.0, 929.6, 1009.2] 1088.706
+HYSYS edges width 79.53645
+
+CURVES
+curves/engine-cuts {'apiGravity': 19.401141089900875, 'meanAverageBoilingPoint': 621.408432297785, 'molecularWeight': 298.43273842657317, 'specificGravity': 0.9376999999999996, 'watsonK': 11.0701277600344}
+['tbp-ends-estimated: the composition gives only the mean boiling point of the first and last pseudo-component; inside them the curve is an estimate: 0 % 291.9 K (below 373.7 K, no lower bound); 5 % 346.0 K (between 311.8 and 373.7 ', 'd86-left-out: the d86 curve is not given: Daubert 1994 D86 (Riazi 2005 Eqs. 3.20-3.22, Table 3.7, inverted): D86 50 % temperature, C = 450.0 is outside -inf to 315', 'd2887-left-out: the d2887 curve is not given: Daubert 1994 D2887 (Riazi 2005 Eqs. 3.23-3.25, Table 3.9, inverted): TBP 50 % temperature, C = 467.4 is outside 120 to 370', 'd1160-points-left-out: D1160 at 10 mmHg (Riazi 2005 Eqs. 3.30, 3.34, inverted): 10 %: the boiling point is at or below 478 K, where the two sources of the Maxwell-Bonnell Watson-K correction disagree (D151 Q-C2)', 'not-reported: the engine has no method giving these from a composition: density15C, kinematicViscosity40C, kinematicViscosity100C, flashPointClosedCup, flashPointOpenCup, pourPoint, cloudPoint, freezingPoint, anilinePoint, smokePo']
+daubert tbp [(0.0, 291.9), (5.0, 346.0), (10.0, 398.6), (20.0, 489.8), (30.0, 566.8), (40.0, 648.4), (50.0, 740.6), (60.0, 827.9), (70.0, 900.8), (80.0, 964.9), (90.0, 1026.8), (95.0, 1057.0), (100.0, 1087.1)]
+daubert d1160 [(30.0, 433.0), (50.0, 575.2), (70.0, 721.2), (90.0, 842.6), (100.0, 902.7)]
+riaziDaubert tbp [(0.0, 291.9), (5.0, 346.0), (10.0, 398.6), (20.0, 489.8), (30.0, 566.8), (40.0, 648.4), (50.0, 740.6), (60.0, 827.9), (70.0, 900.8), (80.0, 964.9), (90.0, 1026.8), (95.0, 1057.0), (100.0, 1087.1)]
+riaziDaubert d86 [(0.0, 314.6), (10.0, 416.3), (30.0, 568.3)]
+riaziDaubert d1160 [(30.0, 433.0), (50.0, 575.2), (70.0, 721.2), (90.0, 842.6), (100.0, 902.7)]
+curves/hysys-default-oil {'apiGravity': 19.401141686384676, 'meanAverageBoilingPoint': 625.903043326662, 'molecularWeight': 276.0073206734065, 'specificGravity': 0.937699996293448, 'watsonK': 11.096753575780411}
+['tbp-ends-estimated: the composition gives only the mean boiling point of the first and last pseudo-component; inside them the curve is an estimate: 0 % 293.2 K (below 307.2 K, no lower bound); 95 % 1051.5 K (between 1033.3 and 107', 'd86-left-out: the d86 curve is not given: Daubert 1994 D86 (Riazi 2005 Eqs. 3.20-3.22, Table 3.7, inverted): D86 50 % temperature, C = 440.5 is outside -inf to 315', 'd2887-left-out: the d2887 curve is not given: Daubert 1994 D2887 (Riazi 2005 Eqs. 3.23-3.25, Table 3.9, inverted): TBP 50 % temperature, C = 457.3 is outside 120 to 370', 'd1160-points-left-out: D1160 at 10 mmHg (Riazi 2005 Eqs. 3.30, 3.34, inverted): 10 %: the boiling point is at or below 478 K, where the two sources of the Maxwell-Bonnell Watson-K correction disagree (D151 Q-C2)', 'not-reported: the engine has no method giving these from a composition: density15C, kinematicViscosity40C, kinematicViscosity100C, flashPointClosedCup, flashPointOpenCup, pourPoint, cloudPoint, freezingPoint, anilinePoint, smokePo']
+daubert tbp [(0.0, 293.2), (5.0, 350.5), (10.0, 401.4), (20.0, 489.0), (30.0, 567.3), (40.0, 646.2), (50.0, 730.5), (60.0, 826.2), (70.0, 899.8), (80.0, 959.4), (90.0, 1017.9), (95.0, 1051.5), (100.0, 1085.6)]
+daubert d1160 [(30.0, 431.0), (50.0, 566.2), (70.0, 720.2), (90.0, 833.6), (100.0, 901.1)]
+riaziDaubert tbp [(0.0, 293.2), (5.0, 350.5), (10.0, 401.4), (20.0, 489.0), (30.0, 567.3), (40.0, 646.2), (50.0, 730.5), (60.0, 826.2), (70.0, 899.8), (80.0, 959.4), (90.0, 1017.9), (95.0, 1051.5), (100.0, 1085.6)]
+riaziDaubert d86 [(0.0, 316.1), (10.0, 419.0), (30.0, 568.7)]
+riaziDaubert d1160 [(30.0, 431.0), (50.0, 566.2), (70.0, 720.2), (90.0, 833.6), (100.0, 901.1)]
+blend_10_equal_width
+TrueBPTemperatureValue [(0.0, 294.7), (1.0, 306.2), (5.0, 350.3), (10.0, 401.2), (20.0, 489.0), (30.0, 567.3), (40.0, 646.2), (50.0, 730.6), (60.0, 825.0), (70.0, 899.9), (80.0, 959.3), (90.0, 1019.8), (95.0, 1050.6), (99.0, 1075.2), (100.0, 1081.3)]
+D86TemperatureValue [(0.0, 329.3), (1.0, 337.1), (5.0, 369.1), (10.0, 409.7), (20.0, 486.9), (30.0, 554.9), (40.0, 616.3), (50.0, 666.9), (60.0, 705.2), (70.0, 726.7), (80.0, 741.2), (90.0, 749.5), (95.0, 751.5), (99.0, 752.6), (100.0, 752.8)]
+blend_default_cutting
+TrueBPTemperatureValue [(0.0, 300.2), (1.0, 305.2), (5.0, 350.5), (10.0, 401.4), (20.0, 489.0), (30.0, 567.3), (40.0, 646.2), (50.0, 730.6), (60.0, 826.0), (70.0, 899.7), (80.0, 959.2), (90.0, 1018.7), (95.0, 1051.7), (99.0, 1078.1), (100.0, 1084.6)]
+D86TemperatureValue [(0.0, 334.7), (1.0, 337.9), (5.0, 369.9), (10.0, 409.9), (20.0, 486.6), (30.0, 554.9), (40.0, 616.3), (50.0, 666.8), (60.0, 705.6), (70.0, 726.7), (80.0, 741.3), (90.0, 749.4), (95.0, 751.5), (99.0, 752.6), (100.0, 752.8)]
+
+STATES
+== engine-cuts/PR
+300.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.11, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.069911, 'viscosity': 0.00023621} 
+    overall {'density': 928.11, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+300.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.11, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0}
+    overall {'density': 928.11, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0}
+350.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 889.29, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.07343, 'viscosity': 0.00018646} 
+    overall {'density': 889.29, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+350.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 889.29, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+    overall {'density': 889.29, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+650.0 lbc_chung None {'vapourFraction': 0.67912}
+    liquid1 {'density': 741.16, 'molecularWeight': 602.17, 'phaseMoleFraction': 0.32088, 'thermalConductivity': 0.06535, 'viscosity': 6.0135e-05} 
+    overall {'density': 16.578, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.9302, 'molecularWeight': 154.92, 'phaseMoleFraction': 0.67912, 'thermalConductivity': 0.047141, 'viscosity': 1.1731e-05} 
+650.0 pedersen None {'vapourFraction': 0.67912}
+    liquid1 {'density': 741.16, 'molecularWeight': 602.17, 'phaseMoleFraction': 0.32088, 'viscosity': 0.0026949} 
+    overall {'density': 16.578, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.9302, 'molecularWeight': 154.92, 'phaseMoleFraction': 0.67912, 'thermalConductivity': 0.047141, 'viscosity': 1.1731e-05} 
+stable300 True [('VapourLike', 'Trivial', 0.000258), ('LiquidLike', 'Trivial', 0.000833), ('IdealGas', 'Trivial', 0.000263)]
+env {'complete': True, 'cricondenbar': [872.235425873703, 5253038.11072646], 'cricondentherm': [990.6094192164584, 2361043.4853892075], 'critical': [[920.9822457446695, 4998342.945342831]], 'heidemann_khalil': [[920.9822457441622, 4998342.945348563]]}
+sat [(1.0, 0.05, -26.23), (1.0, 0.101325, -25.41), (1.0, 0.2, -24.54), (1.0, 0.5, -23.33), (1.0, 1.0, -22.57), (1.0, 1.5, -22.31), (1.0, 2.0, -22.29), (1.0, 2.2, -22.33), (1.0, 2.3, -22.36), (1.0, 2.4, -22.4), (1.0, 2.5, -22.44), (1.0, 2.6, -22.49), (1.0, 2.8, -22.61), (1.0, 3.0, -22.76), (1.0, 3.5, -23.3), (1.0, 4.0, -24.25), (1.0, 4.5, -26.16), (1.0, 5.0, ('pressure 5000000: no state with vapour fraction 1 at this pr', None)), (1.0, 6.0, ('pressure 6000000: no state with vapour fraction 1 at this pr', None)), (1.0, 8.0, ('pressure 8000000: no state with vapour fraction 1 at this pr', None)), (0.0, 0.05, -4.06), (0.0, 0.101325, -4.51), (0.0, 0.2, -4.96), (0.0, 0.5, -5.47), (0.0, 1.0, -5.56), (0.0, 1.5, -5.3), (0.0, 2.0, -4.82), (0.0, 2.5, -4.17), (0.0, 3.0, -3.3), (0.0, 4.0, -0.58), (0.0, 5.0, 8.6), (0.0, 6.0, ('pressure 6000000: no state with vapour fraction 0 at this pr', None)), (0.0, 7.0, ('pressure 7000000: no state with vapour fraction 0 at this pr', None)), (0.0, 8.0, ('pressure 8000000: no state with vapour fraction 0 at this pr', None)), (0.0, 10.0, ('pressure 10000000: no state with vapour fraction 0 at this p', None))]
+== engine-cuts/PR78
+300.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.11, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.069911, 'viscosity': 0.00023621} 
+    overall {'density': 928.11, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+300.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.11, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0}
+    overall {'density': 928.11, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0}
+350.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 889.29, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.07343, 'viscosity': 0.00018646} 
+    overall {'density': 889.29, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+350.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 889.29, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+    overall {'density': 889.29, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+650.0 lbc_chung None {'vapourFraction': 0.67739}
+    liquid1 {'density': 741.02, 'molecularWeight': 601.72, 'phaseMoleFraction': 0.32261, 'thermalConductivity': 0.065398, 'viscosity': 6.014e-05} 
+    overall {'density': 16.614, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.8931, 'molecularWeight': 153.99, 'phaseMoleFraction': 0.67739, 'thermalConductivity': 0.047253, 'viscosity': 1.1753e-05} 
+650.0 pedersen None {'vapourFraction': 0.67739}
+    liquid1 {'density': 741.02, 'molecularWeight': 601.72, 'phaseMoleFraction': 0.32261, 'viscosity': 0.0026776} 
+    overall {'density': 16.614, 'molecularWeight': 298.43, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.8931, 'molecularWeight': 153.99, 'phaseMoleFraction': 0.67739, 'thermalConductivity': 0.047253, 'viscosity': 1.1753e-05} 
+stable300 True [('VapourLike', 'Trivial', 0.000285), ('LiquidLike', 'Trivial', 0.000522), ('IdealGas', 'Trivial', 0.000291)]
+env {'complete': True, 'cricondenbar': [876.221750013296, 5538341.310734798], 'cricondentherm': [1000.9728346584595, 2359453.693690097], 'critical': [[927.096501767083, 5258136.627858482]], 'heidemann_khalil': [[927.0965017671451, 5258136.627857751]]}
+sat [(1.0, 0.05, -6.13), (1.0, 0.101325, -6.89), (1.0, 0.2, -7.77), (1.0, 0.5, -9.24), (1.0, 1.0, -10.55), (1.0, 1.5, -11.34), (1.0, 2.0, -11.82), (1.0, 2.2, -11.95), (1.0, 2.3, -12.0), (1.0, 2.4, -12.04), (1.0, 2.5, -12.07), (1.0, 2.6, -12.09), (1.0, 2.8, -12.12), (1.0, 3.0, -12.1), (1.0, 3.5, -11.89), (1.0, 4.0, -11.38), (1.0, 4.5, -10.39), (1.0, 5.0, ([944.7136294505345], None)), (1.0, 6.0, ('pressure 6000000: no state with vapour fraction 1 at this pr', None)), (1.0, 8.0, ('pressure 8000000: no state with vapour fraction 1 at this pr', None)), (0.0, 0.05, -4.41), (0.0, 0.101325, -5.05), (0.0, 0.2, -5.78), (0.0, 0.5, -6.89), (0.0, 1.0, -7.8), (0.0, 1.5, -8.33), (0.0, 2.0, -8.71), (0.0, 2.5, -9.06), (0.0, 3.0, -9.39), (0.0, 4.0, -10.47), (0.0, 5.0, -13.79), (0.0, 6.0, ('pressure 6000000: no state with vapour fraction 0 at this pr', None)), (0.0, 7.0, ('pressure 7000000: no state with vapour fraction 0 at this pr', None)), (0.0, 8.0, ('pressure 8000000: no state with vapour fraction 0 at this pr', None)), (0.0, 10.0, ('pressure 10000000: no state with vapour fraction 0 at this p', None))]
+== hysys-constants-engine-kij/PR
+300.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.10607, 'viscosity': 0.00086776} 
+    overall {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+300.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0}
+    overall {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0}
+350.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.10564, 'viscosity': 0.00057987} 
+    overall {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+350.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    overall {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+650.0 lbc_chung None {'vapourFraction': 0.65022}
+    liquid1 {'density': 743.64, 'molecularWeight': 513.06, 'phaseMoleFraction': 0.34978, 'thermalConductivity': 0.089895, 'viscosity': 0.00010534} 
+    overall {'density': 16.029, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.6869, 'molecularWeight': 148.49, 'phaseMoleFraction': 0.65022, 'thermalConductivity': 0.045567, 'viscosity': 1.1289e-05} 
+650.0 pedersen None {'vapourFraction': 0.65022}
+    liquid1 {'density': 743.64, 'molecularWeight': 513.06, 'phaseMoleFraction': 0.34978, 'viscosity': 0.0014686} 
+    overall {'density': 16.029, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.6869, 'molecularWeight': 148.49, 'phaseMoleFraction': 0.65022, 'thermalConductivity': 0.045567, 'viscosity': 1.1289e-05} 
+stable300 True [('VapourLike', 'Trivial', 0.000663), ('LiquidLike', 'Trivial', 8.12e-06), ('IdealGas', 'Trivial', 0.00067)]
+env {'complete': True, 'cricondenbar': [883.3754598166987, 5183888.493720698], 'cricondentherm': [1003.3532319365801, 2380468.314362549], 'critical': [[939.7885138055236, 4857094.6895296145]], 'heidemann_khalil': [[939.7885138056295, 4857094.689528267]]}
+sat [(1.0, 0.05, -19.66), (1.0, 0.101325, -18.02), (1.0, 0.2, -16.22), (1.0, 0.5, -13.46), (1.0, 1.0, -11.32), (1.0, 1.5, -10.25), (1.0, 2.0, -9.74), (1.0, 2.2, -9.66), (1.0, 2.3, -9.65), (1.0, 2.4, -9.65), (1.0, 2.5, -9.66), (1.0, 2.6, -9.7), (1.0, 2.8, -9.81), (1.0, 3.0, -10.0), (1.0, 3.5, -10.84), (1.0, 4.0, -12.47), (1.0, 4.5, -15.83), (1.0, 5.0, ('pressure 5000000: no state with vapour fraction 1 at this pr', None)), (1.0, 6.0, ('pressure 6000000: no state with vapour fraction 1 at this pr', None)), (1.0, 8.0, ('pressure 8000000: no state with vapour fraction 1 at this pr', None)), (0.0, 0.05, 0.81), (0.0, 0.101325, 1.03), (0.0, 0.2, 1.33), (0.0, 0.5, 1.97), (0.0, 1.0, 2.85), (0.0, 1.5, 3.71), (0.0, 2.0, 4.65), (0.0, 2.5, 5.74), (0.0, 3.0, 7.1), (0.0, 4.0, 11.38), (0.0, 5.0, 26.87), (0.0, 6.0, ('pressure 6000000: no state with vapour fraction 0 at this pr', None)), (0.0, 7.0, ('pressure 7000000: no state with vapour fraction 0 at this pr', None)), (0.0, 8.0, ('pressure 8000000: no state with vapour fraction 0 at this pr', None)), (0.0, 10.0, ('pressure 10000000: no state with vapour fraction 0 at this p', None))]
+== hysys-constants-engine-kij/PR78
+300.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.10607, 'viscosity': 0.00086776} 
+    overall {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+300.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0}
+    overall {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0}
+350.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.10564, 'viscosity': 0.00057987} 
+    overall {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+350.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    overall {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+650.0 lbc_chung None {'vapourFraction': 0.64916}
+    liquid1 {'density': 743.62, 'molecularWeight': 513.31, 'phaseMoleFraction': 0.35084, 'thermalConductivity': 0.089868, 'viscosity': 0.0001052} 
+    overall {'density': 16.051, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.6575, 'molecularWeight': 147.75, 'phaseMoleFraction': 0.64916, 'thermalConductivity': 0.045662, 'viscosity': 1.1307e-05} 
+650.0 pedersen None {'vapourFraction': 0.64916}
+    liquid1 {'density': 743.62, 'molecularWeight': 513.31, 'phaseMoleFraction': 0.35084, 'viscosity': 0.0014664} 
+    overall {'density': 16.051, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.6575, 'molecularWeight': 147.75, 'phaseMoleFraction': 0.64916, 'thermalConductivity': 0.045662, 'viscosity': 1.1307e-05} 
+stable300 True [('VapourLike', 'Trivial', 3.5e-06), ('LiquidLike', 'Trivial', 8.24e-06), ('IdealGas', 'Trivial', 3.56e-06)]
+env {'complete': True, 'cricondenbar': [886.4088048186447, 5469326.231354123], 'cricondentherm': [1013.0036189266328, 2383766.2222511694], 'critical': [[946.295320604032, 5097327.622431019]], 'heidemann_khalil': [[946.2953206042608, 5097327.622427898]]}
+sat [(1.0, 0.05, 0.01), (1.0, 0.101325, 0.01), (1.0, 0.2, 0.01), (1.0, 0.5, 0.01), (1.0, 1.0, 0.01), (1.0, 1.5, 0.0), (1.0, 2.0, 0.0), (1.0, 2.2, 0.0), (1.0, 2.3, 0.0), (1.0, 2.4, 0.0), (1.0, 2.5, 0.0), (1.0, 2.6, 0.0), (1.0, 2.8, 0.0), (1.0, 3.0, 0.0), (1.0, 3.5, 0.0), (1.0, 4.0, 0.0), (1.0, 4.5, 0.0), (1.0, 5.0, ([952.9306912512955], None)), (1.0, 6.0, ('pressure 6000000: no state with vapour fraction 1 at this pr', None)), (1.0, 8.0, ('pressure 8000000: no state with vapour fraction 1 at this pr', None)), (0.0, 0.05, 0.0), (0.0, 0.101325, 0.0), (0.0, 0.2, 0.0), (0.0, 0.5, 0.0), (0.0, 1.0, 0.0), (0.0, 1.5, 0.0), (0.0, 2.0, 0.0), (0.0, 2.5, -0.01), (0.0, 3.0, 0.0), (0.0, 4.0, 0.0), (0.0, 5.0, -0.04), (0.0, 6.0, ('pressure 6000000: no state with vapour fraction 0 at this pr', None)), (0.0, 7.0, ('pressure 7000000: no state with vapour fraction 0 at this pr', None)), (0.0, 8.0, ('pressure 8000000: no state with vapour fraction 0 at this pr', None)), (0.0, 10.0, ('pressure 10000000: no state with vapour fraction 0 at this p', None))]
+== hysys-constants-hysys-kij/PR
+300.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.10607, 'viscosity': 0.00086776} 
+    overall {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+300.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0}
+    overall {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0}
+350.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.10564, 'viscosity': 0.00057987} 
+    overall {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+350.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    overall {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+650.0 lbc_chung None {'vapourFraction': 0.65022}
+    liquid1 {'density': 743.64, 'molecularWeight': 513.06, 'phaseMoleFraction': 0.34978, 'thermalConductivity': 0.089895, 'viscosity': 0.00010534} 
+    overall {'density': 16.029, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.6869, 'molecularWeight': 148.49, 'phaseMoleFraction': 0.65022, 'thermalConductivity': 0.045567, 'viscosity': 1.1289e-05} 
+650.0 pedersen None {'vapourFraction': 0.65022}
+    liquid1 {'density': 743.64, 'molecularWeight': 513.06, 'phaseMoleFraction': 0.34978, 'viscosity': 0.0014686} 
+    overall {'density': 16.029, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.6869, 'molecularWeight': 148.49, 'phaseMoleFraction': 0.65022, 'thermalConductivity': 0.045567, 'viscosity': 1.1289e-05} 
+stable300 True [('VapourLike', 'Trivial', 0.000663), ('LiquidLike', 'Trivial', 8.12e-06), ('IdealGas', 'Trivial', 0.00067)]
+env {'complete': True, 'cricondenbar': [883.3754606238924, 5183888.442341218], 'cricondentherm': [1003.3532324914161, 2380468.2871782286], 'critical': [[939.7885140586314, 4857094.64826148]], 'heidemann_khalil': [[939.7885140584875, 4857094.64826332]]}
+sat [(1.0, 0.05, -19.66), (1.0, 0.101325, -18.02), (1.0, 0.2, -16.22), (1.0, 0.5, -13.46), (1.0, 1.0, -11.32), (1.0, 1.5, -10.25), (1.0, 2.0, -9.74), (1.0, 2.2, -9.66), (1.0, 2.3, -9.65), (1.0, 2.4, -9.65), (1.0, 2.5, -9.66), (1.0, 2.6, -9.7), (1.0, 2.8, -9.81), (1.0, 3.0, -10.0), (1.0, 3.5, -10.84), (1.0, 4.0, -12.47), (1.0, 4.5, -15.83), (1.0, 5.0, ('pressure 5000000: no state with vapour fraction 1 at this pr', None)), (1.0, 6.0, ('pressure 6000000: no state with vapour fraction 1 at this pr', None)), (1.0, 8.0, ('pressure 8000000: no state with vapour fraction 1 at this pr', None)), (0.0, 0.05, 0.81), (0.0, 0.101325, 1.03), (0.0, 0.2, 1.33), (0.0, 0.5, 1.97), (0.0, 1.0, 2.85), (0.0, 1.5, 3.71), (0.0, 2.0, 4.65), (0.0, 2.5, 5.74), (0.0, 3.0, 7.1), (0.0, 4.0, 11.38), (0.0, 5.0, 26.87), (0.0, 6.0, ('pressure 6000000: no state with vapour fraction 0 at this pr', None)), (0.0, 7.0, ('pressure 7000000: no state with vapour fraction 0 at this pr', None)), (0.0, 8.0, ('pressure 8000000: no state with vapour fraction 0 at this pr', None)), (0.0, 10.0, ('pressure 10000000: no state with vapour fraction 0 at this p', None))]
+== hysys-constants-hysys-kij/PR78
+300.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.10607, 'viscosity': 0.00086776} 
+    overall {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+300.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0}
+    overall {'density': 928.31, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0}
+350.0 lbc_chung None {'vapourFraction': 0.0}
+    liquid1 {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0, 'thermalConductivity': 0.10564, 'viscosity': 0.00057987} 
+    overall {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+350.0 pedersen None {'vapourFraction': 0.0}
+    liquid1 {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    overall {'density': 890.42, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+650.0 lbc_chung None {'vapourFraction': 0.64916}
+    liquid1 {'density': 743.62, 'molecularWeight': 513.31, 'phaseMoleFraction': 0.35084, 'thermalConductivity': 0.089868, 'viscosity': 0.0001052} 
+    overall {'density': 16.051, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.6575, 'molecularWeight': 147.75, 'phaseMoleFraction': 0.64916, 'thermalConductivity': 0.045662, 'viscosity': 1.1307e-05} 
+650.0 pedersen None {'vapourFraction': 0.64916}
+    liquid1 {'density': 743.62, 'molecularWeight': 513.31, 'phaseMoleFraction': 0.35084, 'viscosity': 0.0014664} 
+    overall {'density': 16.051, 'molecularWeight': 276.01, 'phaseMoleFraction': 1.0} 
+    vapour {'density': 5.6575, 'molecularWeight': 147.75, 'phaseMoleFraction': 0.64916, 'thermalConductivity': 0.045662, 'viscosity': 1.1307e-05} 
+stable300 True [('VapourLike', 'Trivial', 3.5e-06), ('LiquidLike', 'Trivial', 8.24e-06), ('IdealGas', 'Trivial', 3.56e-06)]
+env {'complete': True, 'cricondenbar': [886.4088059705873, 5469326.172067176], 'cricondentherm': [1013.0036196167457, 2383766.194955056], 'critical': [[946.2953207250808, 5097327.580125858]], 'heidemann_khalil': [[946.2953207248319, 5097327.580129244]]}
+sat [(1.0, 0.05, 0.01), (1.0, 0.101325, 0.01), (1.0, 0.2, 0.01), (1.0, 0.5, 0.01), (1.0, 1.0, 0.01), (1.0, 1.5, 0.0), (1.0, 2.0, 0.0), (1.0, 2.2, 0.0), (1.0, 2.3, 0.0), (1.0, 2.4, 0.0), (1.0, 2.5, 0.0), (1.0, 2.6, 0.0), (1.0, 2.8, 0.0), (1.0, 3.0, 0.0), (1.0, 3.5, 0.0), (1.0, 4.0, 0.0), (1.0, 4.5, 0.0), (1.0, 5.0, ([952.9306888525768], None)), (1.0, 6.0, ('pressure 6000000: no state with vapour fraction 1 at this pr', None)), (1.0, 8.0, ('pressure 8000000: no state with vapour fraction 1 at this pr', None)), (0.0, 0.05, 0.0), (0.0, 0.101325, 0.0), (0.0, 0.2, 0.0), (0.0, 0.5, 0.0), (0.0, 1.0, 0.0), (0.0, 1.5, 0.0), (0.0, 2.0, 0.0), (0.0, 2.5, -0.01), (0.0, 3.0, 0.0), (0.0, 4.0, 0.0), (0.0, 5.0, -0.04), (0.0, 6.0, ('pressure 6000000: no state with vapour fraction 0 at this pr', None)), (0.0, 7.0, ('pressure 7000000: no state with vapour fraction 0 at this pr', None)), (0.0, 8.0, ('pressure 8000000: no state with vapour fraction 0 at this pr', None)), (0.0, 10.0, ('pressure 10000000: no state with vapour fraction 0 at this p', None))]
+
+INPUTS SWAPPED, PR78: bubble T at 0.101325, 1, 3 MPa, dew T at the same, K
+HYSYS constants, HYSYS z                     385.97 538.52 678.57 889.75 991.43 1010.04
+engine constants, engine z                   380.92 530.72 669.18 882.85 980.88 997.93
+engine constants, HYSYS z                    383.28 535.26 676.17 891.28 992.86 1010.84
+HYSYS constants, engine z                    383.73 534.29 672.13 881.35 979.44 997.01
+engine constants, engine volumes at HYSYS M  380.89 531.36 670.87 894.19 996.15 1014.48
