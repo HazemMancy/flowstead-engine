@@ -499,7 +499,8 @@ It does not change fugacities, enthalpy or entropy.
 
 ### 4.5 Vapour or liquid label of a single phase
 
-Needed because the contract reports a vapour fraction and phase keys. No number other than the label depends on it.
+Needed because the contract reports a vapour fraction and phase keys. The density of a mostly aqueous phase, the reported Z and the
+transport methods are chosen by it (D163); h, s, u and the equilibrium itself do not depend on it.
 
 1. Three real roots at `(T, P, x)`: the selected root tells: largest -> vapour, smallest -> liquid.
 2. One real root: use the criterion of Venkatarathnam and Oellrich [VO11]:
@@ -522,8 +523,19 @@ when `Z < 0.3` and `P kappa_T < 0.1`, else vapour. This is HYSYS's documented co
 p. 226. It is not a physical criterion: dense CO2 at 320 K, 10 MPa (Z 0.39) becomes vapour. Rules 1 and 3 are
 unchanged.
 
-3. A phase from a converged two-phase flash keeps the label the flash gave it (the one with the larger `Z` is the
-   vapour), whatever rule 2 would say.
+3. A phase from a converged two-phase flash keeps the label the flash gave it (the one with the larger `v / b` is the
+   vapour, D163; Pedersen et al. (2024) p. 194 tell a gas from a liquid by `V / b`), whatever rule 2 would say.
+
+4. A dense fluid that rule 2 calls a liquid is a gas above its critical temperature (D170). Expand it at constant `T` from
+   its volume to its limit of stability, where the scaled Hessian of section 10 stops being positive definite. The sign
+   of Heidemann and Khalil's cubic form there tells which way the new phase lies: looser, it boils and is a liquid;
+   tighter, it condenses and is a gas; no limit, a gas. The form is 0 at a critical point, so the name changes exactly at
+   the critical temperature, which need not be found. A cold liquid can drop a heavy second liquid before it boils, so
+   below the mole-fraction average of the critical temperatures an exact critical temperature below `T` is required as
+   well: the nearest one, solved from where the fluid begins to boil on cooling. A fluid without one keeps rule 2.
+
+Of several phases only the first of the flash, the one with the largest `v / b`, can be the vapour: it is, if it is a gas by
+rules 1, 2 or 4 (D163). A state at a given vapour fraction needs such a phase; a split into two liquids is refused.
 
 A fluid above its cricondenbar and cricondentherm gets a label from rule 2 and a note "supercritical / dense phase:
 the vapour or liquid label is a convention here". As built (D50): for a pure component (Tc, Pc); for mixtures the
@@ -848,7 +860,7 @@ Convergence: `max_i |g_i| < 1e-10`. Limit 50 Newton iterations. If the limit is 
 `FlashError::NotConverged` with the residual; never return the last iterate as an answer.
 
 Step 6. Resolve the result.
-- `0 < beta < 1` and phases distinct -> two phases. The phase with the larger `Z` is the vapour.
+- `0 < beta < 1` and phases distinct -> two phases. The phase with the larger `v / b` is the vapour (D163).
 - A phase amount reaching zero during iteration (`beta <= 0` or `>= 1` in three consecutive iterations, or a
   Newton step pinned at the bound): the two-phase solution does not exist at these conditions (negative-flash
   region). Evaluate the feed as single phase. Because step 3 or step 2 had found instability this should not
@@ -868,7 +880,7 @@ the design precise or departs from it:
 1. **Both phases at their lower-Gibbs root**, not "liquid: smallest root, vapour: largest root". The Gibbs
    surface a flash minimises is the lower of the two roots at every composition; forcing the largest root on the
    second phase gives a false equilibrium for a liquid-liquid split, and it disagrees with the stability analysis
-   (which uses the lower root). The labels come afterwards, from the larger Z (step 6).
+   (which uses the lower root). The labels come afterwards, from the larger v / b (step 6).
 2. Step 3: the trial is "lighter than the feed" when its molar volume is larger. The model interface has no
    molar masses, and density is what the test is for.
 3. Newton carries the mole numbers of both phases, `l_i` and `v_i`, and updates both by the step. `l_i = z_i - v_i`
@@ -1103,18 +1115,18 @@ As built (M4-1, D100): `flash_pt` with `FlashOptions::max_phases` (3 by default)
 flagged by `EosConfig::multiphase_trial`. Q is minimised by Newton with an active set, 30 successive-substitution
 steps at most. The Newton on G makes each component's dependent amount the one in the phase that holds most of it
 (never a trace as the remainder of large amounts). A phase is removed at zero amount or on merging. A new state
-replaces the old only if it lowers G by more than 1e-12 RT. Phases come out by decreasing Z.
+replaces the old only if it lowers G by more than 1e-12 RT. Phases come out by decreasing v / b (D163).
 
-Phase labelling (owner's ruling L2, D91; one rule for one, two and three phases):
-- Every phase is labelled on its own by section 4.5 rules 1 and 2 (the package's convention), as a single phase is.
+Phase labelling (owner's ruling L2, D91, amended by D163; one rule for one, two and three phases):
+- Only the first phase, the loosest packed, can be the vapour. It is, if it is a gas by section 4.5 rules 1, 2 (the
+  package's convention) or 4, as a single phase is. The others are liquids.
 - Liquid-like phases are `liquid1`, the hydrocarbon-rich one, and `liquid2`, the aqueous one (water mole fraction
   above 0.5; if neither, the denser).
-- At most one vapour: of two vapour-like phases the denser is reported as a liquid, with a note naming both
-  densities. Never refused.
+- Another phase that is vapour-like by itself is reported as a liquid, with a note naming both densities. Never refused.
 - `vapourFraction` is the vapour phase's fraction, 0 for a liquid-liquid split, and every phase's fraction is
   reported. The contract keys are `vapour`, `liquid1`, `liquid2`.
 - As built for two phases (D91): the label is applied where results are reported (`stream_props`, `solve`). The
-  flash keeps its internal split (8.2 step 6, the larger Z as vapour) for K-values and warm starts, and each phase's
+  flash keeps its internal split (8.2 step 6, the larger v / b as vapour) for K-values and warm starts, and each phase's
   properties (Z reported, liquid density method) still follow that split.
 - Owner's ruling (D99), built in M4-1: a relabelled phase gets the properties of its new label. Liquid: the liquid
   density method, Z not reported. Vapour: Z reported. Every case and test whose numbers change is listed; a changed

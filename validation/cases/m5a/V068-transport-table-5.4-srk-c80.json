@@ -204,7 +204,7 @@
     },
     {
       "path": "computed[thermalConductivity.liquid.chung]",
-      "expected": 12.0,
+      "expected": 8.0,
       "tol": {
         "abs": 0.0
       },
@@ -215,7 +215,7 @@
     },
     {
       "path": "computed[thermalConductivity.liquid.pedersenCs]",
-      "expected": 11.0,
+      "expected": 7.0,
       "tol": {
         "abs": 0.0
       },
@@ -226,7 +226,7 @@
     },
     {
       "path": "computed[thermalConductivity.vapour.chung]",
-      "expected": 4.0,
+      "expected": 8.0,
       "tol": {
         "abs": 0.0
       },
@@ -237,7 +237,7 @@
     },
     {
       "path": "computed[thermalConductivity.vapour.pedersenCs]",
-      "expected": 4.0,
+      "expected": 8.0,
       "tol": {
         "abs": 0.0
       },
@@ -248,7 +248,7 @@
     },
     {
       "path": "computed[viscosity.liquid.lbc]",
-      "expected": 12.0,
+      "expected": 8.0,
       "tol": {
         "abs": 0.0
       },
@@ -259,7 +259,7 @@
     },
     {
       "path": "computed[viscosity.liquid.pedersenCs]",
-      "expected": 12.0,
+      "expected": 8.0,
       "tol": {
         "abs": 0.0
       },
@@ -270,7 +270,7 @@
     },
     {
       "path": "computed[viscosity.vapour.chung]",
-      "expected": 4.0,
+      "expected": 8.0,
       "tol": {
         "abs": 0.0
       },
@@ -281,7 +281,7 @@
     },
     {
       "path": "computed[viscosity.vapour.leeGonzalezEakin]",
-      "expected": 4.0,
+      "expected": 8.0,
       "tol": {
         "abs": 0.0
       },
@@ -293,17 +293,6 @@
     {
       "path": "n_states",
       "expected": 8.0,
-      "tol": {
-        "abs": 0.0
-      },
-      "tier": "identity",
-      "blocking": true,
-      "source": "D156 Q-H3",
-      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
-    },
-    {
-      "path": "reason[surfaceTension.liquid.macleodSugden.notApplicable]",
-      "expected": 4.0,
       "tol": {
         "abs": 0.0
       },
@@ -325,18 +314,7 @@
     },
     {
       "path": "reason[thermalConductivity.liquid.riceTeja.outOfRange]",
-      "expected": 12.0,
-      "tol": {
-        "abs": 0.0
-      },
-      "tier": "identity",
-      "blocking": true,
-      "source": "D156 Q-H3",
-      "tolReason": "count of computed, warned or refused transport values, measured under the ruled bounds"
-    },
-    {
-      "path": "refused[surfaceTension.liquid.macleodSugden]",
-      "expected": 4.0,
+      "expected": 8.0,
       "tol": {
         "abs": 0.0
       },
@@ -358,7 +336,7 @@
     },
     {
       "path": "refused[thermalConductivity.liquid.riceTeja]",
-      "expected": 12.0,
+      "expected": 8.0,
       "tol": {
         "abs": 0.0
       },
@@ -424,7 +402,7 @@
     },
     {
       "path": "warned[viscosity.vapour.leeGonzalezEakin]",
-      "expected": 3.0,
+      "expected": 4.0,
       "tol": {
         "abs": 0.0
       },

@@ -10,6 +10,7 @@
 pub mod envelope;
 pub mod free_water;
 pub mod free_water_flash;
+pub mod gas_or_liquid;
 pub mod hydrate;
 mod multiphase;
 pub mod ph;
@@ -30,6 +31,7 @@ pub use free_water::{FREE_WATER_NOTE, NO_WATER_NOTE, SOUR_WARNING, WaterHandling
 pub use free_water_flash::{
     DENSE_GAS_NOTE, FREE_WATER_VF_NOTE, FREE_WATER_VF_OTHERS_NOTE, flash_p_vf_free_water, flash_t_vf_free_water,
 };
+pub use gas_or_liquid::{DenseFluid, Expansion, critical_temperature_below, dense_fluid, expansion, name_phase};
 pub use hydrate::{
     FREE_WATER_PRESENT_NOTE, HydrateOptions, HydrateResult, METHANOL_HC_KIJ_WARNING, METHANOL_ICE_NOTE,
     METHANOL_REFUSAL, MSR88_RANGE_NOTE, MSR88_SI, MSR88_SII, MethanolSplit, Occupancy, QUADRUPLE_NOTE, SH_WARNING,

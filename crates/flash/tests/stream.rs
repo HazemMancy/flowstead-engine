@@ -262,7 +262,7 @@ fn water_pair_split_warned() {
         assert_eq!(warned, split, "{other} {t} K {p} Pa");
         if split {
             assert_eq!(r.phases.len(), 2);
-            // D91 (L2): the flash's own split keeps "the larger Z is the vapour"; the reported labels follow the
+            // D91 (L2): the flash's own split keeps "the larger v / b is the vapour"; the reported labels follow the
             // phase identification parameter: two liquids, with a note.
             assert_eq!(r.phases[0].label, PhaseLabel::Vapour);
             assert!(
@@ -272,7 +272,7 @@ fn water_pair_split_warned() {
             assert!(
                 sp.notes
                     .iter()
-                    .any(|n| n.contains("is reported as Liquid by the phase identification parameter"))
+                    .any(|n| n.contains("is reported as Liquid by its phase identification parameter"))
             );
         }
     }

@@ -525,6 +525,11 @@ impl CubicEos {
         (ac * s * s, -ac * b0 * s / stc, ac * b0 * (a0 + b0) / (2.0 * t * stc))
     }
 
+    /// Covolume of the mixture, sum_i x_i b_i, m3/mol (THERMO-DESIGN 1.3).
+    pub fn covolume(&self, x: &[f64]) -> f64 {
+        self.b.iter().zip(x).map(|(b, xi)| b * xi).sum()
+    }
+
     /// Where the alpha function of component `i` reaches zero, K (D160): sqrt(alpha) = 1 + m (1 - sqrt(Tr)) is zero at
     /// Tr = (1 + 1 / m)^2, and past it alpha rises again without limit, so the attraction the model gives there is
     /// not physical. `None` when there is no such temperature (m <= 0) or the component has another alpha form

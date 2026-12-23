@@ -708,7 +708,7 @@ fn flash_stability(input: &Value) -> Result<Outputs, String> {
 /// `molar_density_costald_sat_l`, the Thomson 1982 option as `density_thomson_l`, and for two phases
 /// the stream's `density` and `molar_density` from the vapour's EOS volume and that liquid volume
 /// (THERMO-DESIGN 4.2).
-/// Three phases (THERMO-DESIGN 9): phase k (0 the largest Z) as `beta_k`, `z_k`, `x_k[i]`, `ln_phi_k[i]`; the
+/// Three phases (THERMO-DESIGN 9): phase k (0 the largest v / b) as `beta_k`, `z_k`, `x_k[i]`, `ln_phi_k[i]`; the
 /// identities of V030 as `balance` (largest |sum_k beta_k x_ik - z_i|), `fugacity_residual` (largest |ln f_ik -
 /// ln f_i0|), and `aqueous_water` (the largest water mole fraction of a phase, when water is a component); `beta`
 /// the vapour fraction (phase 0) and `y_water` the water mole fraction of phase 0.

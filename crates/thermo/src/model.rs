@@ -43,8 +43,10 @@ pub trait ThermoModel: Send + Sync {
     /// The reduced residual Helmholtz energy F(T, V, n) and its derivatives (THERMO-DESIGN 3.2), for the criticality
     /// conditions of Heidemann and Khalil.
     fn helmholtz(&self, t: f64, v: f64, n: &[f64]) -> Result<Helmholtz, ThermoError>;
-    /// Vapour or liquid label of a single phase (THERMO-DESIGN 4.5, rules 1 and 2). Cosmetic: no number depends
-    /// on it.
+    /// Covolume b of the mixture, m3/mol: v / b measures how loosely a phase is packed (THERMO-DESIGN 4.5 rule 3).
+    fn covolume(&self, x: &[f64]) -> f64;
+    /// Vapour or liquid label of a single phase (THERMO-DESIGN 4.5, rules 1 and 2). Not cosmetic: the liquid density
+    /// method, the reported Z and the transport methods are chosen by it, and a vapour fraction is counted by it.
     fn label(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseLabel, ThermoError>;
     /// Where the alpha function of component `i` reaches zero, K, past which the model's attraction rises again and
     /// is not physical (D160); `None` when it has no such temperature.
@@ -70,6 +72,10 @@ impl ThermoModel for CubicEos {
             pc: c.pc,
             omega: c.omega,
         }
+    }
+
+    fn covolume(&self, x: &[f64]) -> f64 {
+        CubicEos::covolume(self, x)
     }
 
     fn alpha_zero(&self, i: usize) -> Option<f64> {

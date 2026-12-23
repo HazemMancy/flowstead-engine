@@ -74,6 +74,10 @@ fn a_collapsed_dew_point_is_not_a_solution() {
     let m = heavy();
     for z in [[0.9, 0.1], [0.9, 1.0 - 0.9]] {
         assert!(beside(&m, &z, 881.73, 3.0e7, 1.0).is_empty());
+        // The bubble point that ends the isobar: beside this critical point the liquid has the larger Z (D163).
+        let bubble = beside(&m, &z, 881.73, 3.0e7, 0.0);
+        assert_eq!(bubble.len(), 1);
+        assert!((bubble[0].t - 881.502_06).abs() < 1e-4, "{}", bubble[0].t);
     }
 }
 

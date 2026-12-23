@@ -833,7 +833,7 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
   the 2004 and 2024 forms can be chosen by name. Cases V073; Hondo and Boscan stay refused. Open:
   - An input for a measured viscosity: the engine has none.
   - Hondo splits into two liquids at 300 K, 1 atm (HYSYS gives one): for D163 and R17a. The lighter one gets a value, the heavier none.
-  - Oil phases labelled vapour at high pressure do not reach the method (D163).
+  - Oil phases labelled vapour at high pressure did not reach the method: fixed by D163.
   - No carbon number above about C113 can be characterised: a factor of 2.6 to 3 on oils with C7+ molar mass above 500.
   - Conductivity stays refused below 42.58 K: no heavy-oil counterpart in PCS24 chapter 10.
 - M5-3b (D148 stage 2): liquid critical enhancement with the Rust Olchowy-Sengers crossover and the Span-Wagner
@@ -874,11 +874,10 @@ coordinator's ruling under the owner's delegation; Q-H2 band ruled (per fluid an
 5.4 lumped against unlumped (out of sample, under the ruled band method); the tracer follow-up is done
 (D159); R17a pending, coordinator (R17b recorded, `validation/hysys/2026-12-15-R17/`). D160: saturation solutions past
 the alpha function's zero (6e4 to 1e5 K at 1000 MPa) are refused. D168: beside a
-critical point a collapsed solution is no longer accepted by the P-VF and T-VF flashes. Next, after D164, as one PR:
-D163, the vapour of a flash is the loosest packed phase (today the one of larger Z, so a heavy oil can be labelled
-vapour and vapour fractions of 0.02 to 0.2 refused; work in progress in `D:\flowstead\support\d163-step1-wip.patch`), with
-D170, above its critical temperature a phase is a gas, beside a liquid and alone (amends D91; today a single lean gas is
-called liquid from 150 to 200 bar and gets no conductivity). Then D171, the step between the transport methods there.
+critical point a collapsed solution is no longer accepted by the P-VF and T-VF flashes. D163 with
+D170 (amend D91): the vapour is the loosest packed phase, by v / b, if it is a gas, and a dense fluid above its critical
+temperature is a gas, beside a liquid and alone; a vapour fraction of two liquids is refused. Next: D171, the step
+between the vapour and liquid transport methods at the critical temperature of a dense fluid (a report first).
 
 Handoff (M5A-4 PR 2, 2026-12-10): D156. Paused by the owner after PR 2 (coordinator, 2026-12-10). Next, on a new
 branch ([Opus]): **k_ij (a)**, approved by the owner 2026-12-10 ("Yes go ahead"); the moved-output list is ruled by the
