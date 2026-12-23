@@ -7662,3 +7662,32 @@ Thermophys. 29, doi 10.1007/s10765-008-0482-1; both from NIST's ThermoML archive
 **Check.** On main eef673e (D173), by the coordinator's merge rule: fmt, clippy, 622 debug tests, native determinism, `fs-validate --check` (575 cases, 14,807 checks, 0 blocking failures) and the dump: 29 of 31,044 values
 move, 16 of them the conductivity of V077's rich gas by +1.3 to +2.8 %, the others by rounding. wasm32: the coordinator's complete check on main.
 Hash 2006af3685379490 to **a14da22862d94377**.
+
+## D175. Milestones 5 and 5A closed: every row checked, the complete check on the final main (2026-12-23; closed by the M5 coordinator under the owner's delegation; docs only)
+
+Docs only. Every task is merged; each merge from PR #94 on was checked on `main` by the coordinator (tree equal to the branch's, no proprietary file, hash, blocking failures).
+
+| Row | Decisions | PRs |
+|---|---|---|
+| M5-0, M5-0b | D140, D141, D142 | #68 |
+| M5-1 gas viscosity | D143 | #69, #72, #76, #79 |
+| M5-2 liquid viscosity | D144 | #71, #74, #77 |
+| M5-3 thermal conductivity | D146, D148 | #80, #82, #83 |
+| M5-4 surface tension | D145 | #70, #73, #75, #78 |
+| Component data: critical constants, dipole moments | D149, D153 | #85, #88 |
+| M5A-0 to M5A-3 assays and characterisation | D150, D151, D152, D154, D155 | #84, #86, #87, #89, #90, #91 |
+| M5A-4 characterised fluids in use | D156 | #92, #93, #94 |
+| M5A-5 a stream's distillation curves | D157 | #97 |
+| Envelopes and critical points | D159, D160, D161, D168 | #98, #99, #102 |
+| Petroleum viscosity | D162, D166 | #100, #108 |
+| Density of petroleum and dense phases, traces | D164, D167, D169, D173 | #101, #103, #104, #113, #114 |
+| Phase names; dense-fluid transport | D163, D170 (one entry), D171, D172 | #105, #112, #115 |
+| Critical constants of cuts, assay refusals | D165, D174 | #106, #110 |
+| HYSYS records R17a, R17b (report-only) | in `validation/hysys/` | #96, #107, #109 |
+| Tools and upkeep | D147, D158 | #81, #95, #111, #116 |
+
+**The complete check** (`tools/check-local.sh`) on main c67903c, 2026-12-23: all 16 steps passed in 1205 s; 575 cases, 14,807 checks, 0 blocking failures; hash **a14da22862d94377** over 31,044
+numbers, the same on x86_64 and wasm32. It is the first wasm32 run with D172 and serde 1.0.230. The non-blocking failures (956 checks outside their tolerance: black-box comparisons with HYSYS and
+accuracy against measurements) are listed in `validation/REPORT.md`; closing the milestone does not mean that they are solved.
+
+**What stays open** is in STATUS, "Open limits and follow-ups of milestones 5 and 5A". The first follow-up is an input for a measured viscosity. Next: milestone 6 (D110).
