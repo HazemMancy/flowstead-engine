@@ -201,33 +201,33 @@ def identity_checks(envelope, open_line=False, critical=True):
 # Counts that changed for a reason of their own, stated in the case.
 COUNT_REASONS = {
     ("hondo-assay-pr", "warned[thermalConductivity.liquid.chung]"):
-        "count, 1 before D164: with its right density (881, not 787 kg/m3) the lighter liquid at 300 K, 1 atm has a reduced "
-        "density of 2.705, above the 2.5 of Chung et al. 1988, p. 673",
+        "count, 2 before D165: at 300 K, 1 atm Hondo is now one liquid, as in HYSYS (R17a); the second, lighter liquid "
+        "that was past Chung et al.'s reduced density of 2.5 (1988, p. 673) is gone",
 }
 # The Table 5.4 counts re-measured 2026-12-23 (D163 with D170): the gases above their critical temperature, called liquids
 # before, are vapours. The Pedersen viscosity counts of all three also hold D162's change.
 TRANSPORT_COUNTS = {
     "hondo-assay-pr": {
-        "computed[surfaceTension.liquid.macleodSugden]": 5.0,
-        "computed[thermalConductivity.liquid.chung]": 7.0,
+        "computed[surfaceTension.liquid.macleodSugden]": 4.0,
+        "computed[thermalConductivity.liquid.chung]": 6.0,
         "computed[thermalConductivity.liquid.pedersenCs]": 2.0,
         "computed[thermalConductivity.vapour.chung]": 4.0,
         "computed[thermalConductivity.vapour.pedersenCs]": 4.0,
-        "computed[viscosity.liquid.lbc]": 7.0,
-        "computed[viscosity.liquid.pedersenCs]": 4.0,
+        "computed[viscosity.liquid.lbc]": 6.0,
+        "computed[viscosity.liquid.pedersenCs]": 3.0,
         "computed[viscosity.vapour.chung]": 4.0,
         "computed[viscosity.vapour.leeGonzalezEakin]": 4.0,
         "n_states": 6.0,
         "non_positive": 0.0,
         "reason[surfaceTension.liquid.macleodSugden.notApplicable]": 2.0,
-        "reason[thermalConductivity.liquid.pedersenCs.outOfRange]": 5.0,
-        "reason[thermalConductivity.liquid.riceTeja.outOfRange]": 7.0,
+        "reason[thermalConductivity.liquid.pedersenCs.outOfRange]": 4.0,
+        "reason[thermalConductivity.liquid.riceTeja.outOfRange]": 6.0,
         "reason[viscosity.liquid.pedersenCs.outOfRange]": 3.0,
         "refused[surfaceTension.liquid.macleodSugden]": 2.0,
-        "refused[thermalConductivity.liquid.pedersenCs]": 5.0,
-        "refused[thermalConductivity.liquid.riceTeja]": 7.0,
+        "refused[thermalConductivity.liquid.pedersenCs]": 4.0,
+        "refused[thermalConductivity.liquid.riceTeja]": 6.0,
         "refused[viscosity.liquid.pedersenCs]": 3.0,
-        "warned[thermalConductivity.liquid.chung]": 2.0,  # 1 before D164, see COUNT_REASONS
+        "warned[thermalConductivity.liquid.chung]": 1.0,  # D165, see COUNT_REASONS
         "warned[thermalConductivity.liquid.pedersenCs]": 2.0,
         "warned[viscosity.liquid.lbc]": 5.0,
         "warned[viscosity.vapour.leeGonzalezEakin]": 4.0

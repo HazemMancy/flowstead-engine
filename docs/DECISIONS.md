@@ -7164,3 +7164,81 @@ approved (2026-12-23):
 eeaf81d (D167; `stream.rs`, one of its tests and `targets.rs` shared), by the coordinator's merge rule: fmt, clippy, 575 debug tests,
 native determinism, `fs-validate --check` (498 cases, 13,720 checks, 0 blocking failures) and the dump above; wasm32 not repeated.
 Hash 29c5069b5a10aa53 to **079e4675f05da86c**.
+
+## D165. Critical constants of cuts: Twu 1984 with the Lee-Kesler 1975 omega by default, continued above 1060 K (2026-12-23; built by [Opus]; rulings by the M5 coordinator under the owner's delegation; amends D48 and D150 Q-A11)
+
+**The defect.** With the defaults of D48 (Kesler-Lee Tc and Pc, a Watson-K omega above Tb/Tc 0.8) the EOS split 16 (PR), 13 (PR78) and 14 (SRK)
+of the 21 assays in the validation cases into two or three liquids at 300 K and 1 atm. A stable crude is one liquid there. Hondo Monterey was one
+of them; HYSYS gives one (R17a). Its cause is Kesler-Lee's Pc of heavy cuts, 0.66 of HYSYS's for the last cut: with HYSYS's Pc alone put in,
+the engine gives one liquid; with its Tc, omega, k_ij or composition alone it does not. The EOS also boiled the cuts up to 24 K too low.
+
+**Built.**
+1. The default is Twu 1984 (Tc, Pc, Vc, M) with Lee and Kesler's 1975 omega ([R05] Eq. 2.105) at every Tb/Tc. An assay's M stays
+   Eq. 2.51's (D150 Q-A10). `leeKesler`, `riaziDaubert` and `edmister` stay selectable; the Watson-K omega no longer applies to any of them.
+2. Twu's n-alkane reference ends at 1112.2 K, where its Tc meets Tb. Above `TWU_TB_MAX` = 1060 K, Tc = Kesler-Lee's (Tb, SG) times Twu / Kesler-Lee at
+   1060 K on the cut's own Watson K line; Pc the same. Published formulas and one joining point; continuous. Vc and M stay
+   Twu's, which run on (the solve for his M0 now goes past 3000). Source id `twu-1984-continued-by-kesler-lee-1976`, assay warning
+   `critical-constants-continued`.
+3. Above `OMEGA_TB_MAX` = 1150 K omega keeps its value at 1150 K on the same Watson K line: warning `acentric-factor-held`.
+4. The density of phases with pseudo-components keeps the constants it was tested with (D164): `OmegaMethod::LeeKeslerWatson`, not in the API.
+5. Solver: the boiling point of a pure heavy cut was refused when the first probe, at 0.5 Tc, had a pressure too small to tell from rounding
+   (about 1e-6 Pa). The search now goes on upward. It failed for 78 of 600 trial cuts with the new omega and for 4 with the old.
+
+**Joining point** (ruled: the smaller boiling-point error with a smooth trend). Boiling-point error in K, RMS, PR / PR78 / SRK, omega held from 1150 K:
+
+| join | 25 real cuts above 1000 K | grid to 1400 K, Kw 10.5-12.5 | HYSYS R18: largest Tc, Pc difference |
+|---|---|---|---|
+| 1000 K | 15.99 / 5.74 / 9.80 | 17.8 / 7.5 / 11.6 | 0.61 %, 12.7 % |
+| **1060 K** | 15.84 / 5.64 / 9.66 | 18.0 / 7.6 / 11.6 | 0.21 %, 8.1 % |
+
+**Omega above the join.** On the continued constants Lee-Kesler's form turns down at 1160 K (Kw 13) to 1349 K (Kw 10.5), as its denominator goes
+to zero with Tb/Tc going to 1. Holding it from 1060, 1105, 1150, 1200 K or not at all gives, on the real cuts and PR78, 6.9, 6.1, 5.6, 5.6, 5.7 K;
+1150 K is below every turning point. HYSYS's omega goes on rising (2.27 at 1346 K, here 1.8 to 1.9): its constants boil the cut better on PR78,
+0 to -7 K; no published form for it is in hand.
+
+**Pure compounds** (48 of C5 to C22, [R05] Table 2.1 and IUPAC; ruled limit: not worse than Kesler-Lee by more than 10 % in RMS over those of M
+below 300). RMS, before to now: Tc 1.09 to 0.75 %, Pc 6.35 to 6.83 % (ratio 1.08; 1.09 below M 300), omega 0.054 to 0.030. By class the Pc ratio is
+0.46 for n-alkanes, 0.61 for alkylbenzenes, 1.32 for naphthenes (many of their heavy Pc values are API estimates) and 1.19 for the three diaromatics.
+Riazi-Daubert fails the limit on omega (1.22). Kesler-Lee with the 1975 omega passes it, but still splits 14, 12 and 12 of the 21 crudes.
+
+**Crudes at 300 K, 1 atm, more than one liquid of 21:** PR 5, PR78 4, SRK 4; at 350 K 4, 4, 4. Hondo is one liquid at both, on all three.
+**Known limit:** the four that split on every EOS (ECCC EC00506, 511, 517, 523) end in cuts of M 1600 to 3800 at 1126 to 1384 K, extrapolated by
+Riazi's Eq. 3.35 from curves that stop at 923 K. They leave as one or two phases, together 0.7 to 1.5 mol % and 3.7 to 8.5 % by mass (PR). The fifth, EC00552,
+splits on PR only (0.15 mol %). What decides it, at 300 K:
+- the end of the curve: with 100 % at 1088.7 K (last cut 1047 K) all five are one liquid on all three EOS; at 1150 K (last cut 1105 K)
+  five split on PR and four on PR78 and SRK; from 1200 K on, all on all;
+- not a few percent in Pc: the cuts above 1060 K would need 1.5 to 2.8 times theirs, and no change of their omega up to 1.5 does it.
+  EC00552 alone needs 2 %.
+
+It is a limit of the EOS and of the extrapolated curve end, not of the constants (coordinator). HYSYS V15 (R18, PR, two test crudes of 20 cuts
+ending at 1300 and 1400 K) gives one liquid at 300 and 350 K, but vapour and two liquids at 400, 450 and 500 K. Its composition and constants in this
+engine, 1 atm, moles of the second liquid per mole of feed (PR):
+
+| crude | 300 K | 400 K | 450 K | 500 K |
+|---|---|---|---|---|
+| dense: HYSYS | none | 0.043 | 0.037 | 0.033 |
+| dense: here, k_ij 0 / estimated | two, 0.055 / 0.111 in all | 0.043 / 0.054 | 0.038 / 0.047 | 0.032 / 0.040 |
+| waxy: HYSYS | none | 0.044 | 0.037 | 0.031 |
+| waxy: here, k_ij 0 / estimated | two, 0.048 / 0.108 in all | 0.041 / 0.052 | 0.035 / 0.044 | 0.027 / 0.038 |
+
+HYSYS's k_ij are not in the file: zero, or estimated here from Vc = 0.26 R Tc / Pc. The vapour at 400 K (HYSYS 0.057 and 0.047) appears
+with k_ij only (0.070 and 0.059). So at 300 K HYSYS may not look for the split. A solved stream with such a liquid, more than half its mass in
+pseudo-components boiling above 1060 K, carries a warning that no measurement confirms it.
+
+**Range.** Boiling points on all three EOS are found for Kw 9.5 to 12.5 to 1400 K. At Kw 13 Pc falls below 1 atm from 1345 K (no normal boiling
+point), and from 1385 K the cut is refused, its Tc below its Tb.
+
+**HYSYS** (R17a, R18; test reference only, D25): its default is this set to within 0.5 K and 0.6 % on nine of Hondo's ten cuts.
+
+**Moved outputs** (approved by the coordinator): 78 of 28,993, one gone; no value of the Pedersen route. V068 Hondo 35 (envelope, critical point 910.4 to 921.0 K and 4.20
+to 5.00 MPa, false three-phase states 2 to 0, transport counts one lower for the second liquid that is gone, 3 LBC / Pedersen ratios);
+V073 41 locks of the corresponding-states temperature T0 (at most 2.8 %; no viscosity moves); V074 2 (naphtha: average error 1.64 to
+1.51 %). The naphtha's point at 533 K is above Tr_m 0.90, where D164 stretches to the EOS critical volume and so follows the EOS
+constants; no other V074 value moves.
+
+**Tests.** `default_constants_are_smooth_to_1380_k`, `a_heavy_cut_boils_whatever_is_lost_far_below_tc`,
+`hondo_is_one_liquid_and_heavier_crudes_are_accepted`; the pinned comparison of D154 Q-E3 has new omega columns.
+
+**Check.** The full `tools/check-local.sh` passed on main fd70a32 (hash 69f26ef056bfa107, native and wasm32). After the rebases onto eeaf81d (D167) and
+db8e616 (D163, D170), by the coordinator's merge rule: the dump of every output against each main gives the same 78 and one, with the same new
+values; then fmt, clippy, the debug tests, the data tests, native determinism and `fs-validate --check`. wasm32 not repeated.

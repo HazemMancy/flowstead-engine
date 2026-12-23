@@ -30,7 +30,8 @@ use super::curve::WorkingCurve;
 use super::{AssayError, Basis, Warning};
 use crate::hypo::{RD_MW_API, riazi_daubert_api_mw};
 use crate::{
-    Characterisation, Compound, Database, Grade, HypotheticalSpec, OmegaMethod, PseudoMethod, Sourced, characterise,
+    Characterisation, Compound, Database, Grade, HypotheticalSpec, OMEGA_TB_MAX, OmegaMethod, PseudoMethod, Sourced,
+    TWU_TB_MAX, characterise,
 };
 use fs_numerics::{RootTol, brent, math};
 
@@ -454,12 +455,7 @@ fn table_2_16_ranges(how: Characterisation) -> Vec<(&'static str, f64, f64)> {
         ],
     };
     if how.omega == OmegaMethod::LeeKesler {
-        // Above Tbr 0.8 the engine takes Kesler-Lee Eq. 2.107, which Table 2.16 does not list.
-        out.push((
-            "Lee-Kesler omega (Eq. 2.105; Kesler-Lee Eq. 2.107 above Tbr 0.8 is not listed)",
-            70.0,
-            300.0,
-        ));
+        out.push(("Lee-Kesler omega (Eq. 2.105)", 70.0, 300.0));
     }
     out
 }
@@ -1437,6 +1433,28 @@ pub(crate) fn cut_warnings(cuts: &[Cut], methods: Characterisation, warnings: &m
                     c.name,
                     c.molar_mass,
                     outside.join(", ")
+                ),
+            });
+        }
+        if methods.critical == PseudoMethod::Twu && c.tb > TWU_TB_MAX {
+            warnings.push(Warning {
+                code: "critical-constants-continued",
+                message: format!(
+                    "{}: Tb {:.1} K is above {TWU_TB_MAX:.0} K, near the end of Twu's (1984) n-alkane reference: Tc and Pc \
+                     follow Kesler-Lee from there, scaled to Twu at {TWU_TB_MAX:.0} K; no measured constants support \
+                     any method here (D165)",
+                    c.name, c.tb
+                ),
+            });
+        }
+        if methods.omega == OmegaMethod::LeeKesler && c.tb > OMEGA_TB_MAX {
+            warnings.push(Warning {
+                code: "acentric-factor-held",
+                message: format!(
+                    "{}: Tb {:.1} K is above {OMEGA_TB_MAX:.0} K, where the Lee-Kesler acentric factor is no longer \
+                     sound (it falls with Tb): the value at {OMEGA_TB_MAX:.0} K and the \
+                     same Watson K is used (D165)",
+                    c.name, c.tb
                 ),
             });
         }

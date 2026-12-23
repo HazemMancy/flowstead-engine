@@ -7,9 +7,10 @@
 //!
 //! - Riazi and Daubert (1987), Ind. Eng. Chem. Res. 26, 755: Tc, Pc, MW, exponential form, Tb in K.
 //! - Riazi and Daubert (1980), Hydrocarbon Process. 59(3), 115: Vc, power-law form, Tb in degR.
-//! - Kesler and Lee (1976), Hydrocarbon Process. 55(3), 153: Tc, Pc, MW, and omega (Lee-Kesler vapour pressure
-//!   below Tbr = 0.8, the Kesler-Lee Watson-K form above).
-//! - Lee and Kesler (1975), AIChE J. 21, 510: the vapour-pressure form behind that omega.
+//! - Lee and Kesler (1975), AIChE J. 21, 510: omega from the vapour-pressure equation, the default at every Tbr,
+//!   held above Tb 1150 K (D165).
+//! - Kesler and Lee (1976), Hydrocarbon Process. 55(3), 153: Tc, Pc, MW, and the Watson-K omega above Tbr = 0.8,
+//!   since D165 for the density method only.
 //! - Twu (1984), Fluid Phase Equilib. 16, 137: n-alkane reference and SG perturbation for Tc, Pc, Vc, MW.
 //! - Edmister (1958), Petroleum Refiner 37(4), 173: omega from Tb, Tc, Pc.
 //!
@@ -77,18 +78,23 @@ pub enum PseudoMethod {
     /// Riazi-Daubert 1987 for Tc, Pc, MW; Riazi-Daubert 1980 for Vc.
     RiaziDaubert,
     /// Kesler-Lee 1976 for Tc, Pc, MW; Riazi-Daubert 1980 for Vc.
-    #[default]
     LeeKesler,
-    /// Twu 1984 for Tc, Pc, MW and Vc.
+    /// Twu 1984 for Tc, Pc, MW and Vc, the default (D165); above Tb [`TWU_TB_MAX`] Tc and Pc continued by the
+    /// shape of Kesler-Lee.
+    #[default]
     Twu,
 }
 
 /// Correlation for the acentric factor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum OmegaMethod {
-    /// Lee-Kesler 1975 vapour pressure (Tbr <= 0.8), Kesler-Lee 1976 Watson-K form above.
+    /// Lee-Kesler 1975 vapour pressure at every Tb/Tc; above Tb [`OMEGA_TB_MAX`] the value of that Tb on the same
+    /// Watson K line (D165).
     #[default]
     LeeKesler,
+    /// Lee-Kesler 1975 for Tbr <= 0.8, the Kesler-Lee 1976 Watson-K form above: the engine's omega before D165, kept
+    /// for the density method, which was tested with it (D164).
+    LeeKeslerWatson,
     Edmister,
 }
 
@@ -180,6 +186,10 @@ pub const RD_MW_API: &str = "riazi-daubert-api-form-riazi-2005-eq-2.51";
 const RD80: &str = "riazi-daubert-1980";
 const KL76: &str = "kesler-lee-1976";
 const LK75: &str = "lee-kesler-1975";
+/// The Lee-Kesler omega above [`OMEGA_TB_MAX`] (D165).
+pub const LK75_HELD: &str = "lee-kesler-1975-held-above-tb-1150-k";
+/// Twu's Tc and Pc above [`TWU_TB_MAX`] (D165).
+pub const TWU84_CONTINUED: &str = "twu-1984-continued-by-kesler-lee-1976";
 const TWU84: &str = "twu-1984";
 const ED58: &str = "edmister-1958";
 const WATSON: &str = "watson-k-12";
@@ -249,18 +259,41 @@ fn watson_k(tb: f64, sg: f64) -> f64 {
     math::cbrt(tb * RANKINE) / sg
 }
 
+/// Normal boiling point, K, above which the default omega ([`OmegaMethod::LeeKesler`]) is held (D165). Below it
+/// omega rises with Tb at every constant Watson K from 9.5 to 13; above it the form turns down (first at 1160 K, for
+/// Kw 13), because its denominator goes to zero as Tb/Tc goes to 1. Nothing is measured there.
+pub const OMEGA_TB_MAX: f64 = 1150.0;
+
+/// Normal boiling point, K, above which Twu's Tc and Pc are continued (D165). His n-alkane reference ends at 1112.2 K,
+/// where its Tc meets Tb, and bends towards that end from about 1063 K.
+pub const TWU_TB_MAX: f64 = 1060.0;
+
+/// Lee and Kesler 1975 omega from the vapour-pressure equation at Tb ([R05] Eq. 2.105).
+fn lk75_omega(tb: f64, tc: f64, pc: f64) -> f64 {
+    let tbr = tb / tc;
+    let t6 = {
+        let t2 = tbr * tbr;
+        t2 * t2 * t2
+    };
+    let num = -math::ln(pc / ATM) - 5.927_14 + 6.096_48 / tbr + 1.288_62 * math::ln(tbr) - 0.169_347 * t6;
+    let den = 15.2518 - 15.6875 / tbr - 13.4721 * math::ln(tbr) + 0.435_77 * t6;
+    num / den
+}
+
+/// The Lee-Kesler omega held above [`OMEGA_TB_MAX`]: the value at that Tb and the same Watson K, with Tc and Pc of
+/// `method` there. `None` if the method has no Tc above that Tb.
+fn held_omega(method: PseudoMethod, kw: f64) -> Option<f64> {
+    let tb = OMEGA_TB_MAX;
+    let (tc, pc, _, _) = critical(method, tb, math::cbrt(tb * RANKINE) / kw)?;
+    (tc > tb).then(|| lk75_omega(tb, tc, pc))
+}
+
 /// Lee-Kesler omega: vapour-pressure form for Tbr <= 0.8 (Lee and Kesler 1975), Watson-K form above (Kesler and
 /// Lee 1976). Returns the value and the method id.
 fn lk_omega(tb: f64, tc: f64, pc: f64, kw: f64) -> (f64, &'static str) {
     let tbr = tb / tc;
     if tbr <= 0.8 {
-        let t6 = {
-            let t2 = tbr * tbr;
-            t2 * t2 * t2
-        };
-        let num = -math::ln(pc / ATM) - 5.927_14 + 6.096_48 / tbr + 1.288_62 * math::ln(tbr) - 0.169_347 * t6;
-        let den = 15.2518 - 15.6875 / tbr - 13.4721 * math::ln(tbr) + 0.435_77 * t6;
-        (num / den, LK75)
+        (lk75_omega(tb, tc, pc), LK75)
     } else {
         let w = -7.904 + 0.1352 * kw - 0.007_465 * kw * kw + 8.359 * tbr + (1.408 - 0.010_63 * kw) / tbr;
         (w, KL76)
@@ -356,15 +389,18 @@ fn twu_reference(tb: f64) -> Option<TwuRef> {
             + 35.3155 * th * th
             - t
     };
-    let th = brent(
-        |x| Ok::<_, ()>(tb_of(x)),
-        math::ln(16.0),
-        math::ln(3000.0),
-        RootTol::x(1e-14, 0.0),
-        200,
-    )
-    .ok()?
-    .x;
+    // M0 to 3000 (Tb 1182 K); a second bracket above it, so that a root in the first keeps its bits.
+    let solve = |m: (f64, f64)| {
+        brent(
+            |x| Ok::<_, ()>(tb_of(x)),
+            math::ln(m.0),
+            math::ln(m.1),
+            RootTol::x(1e-14, 0.0),
+            200,
+        )
+        .ok()
+    };
+    let th = solve((16.0, 3000.0)).or_else(|| solve((3000.0, 100_000.0)))?.x;
     Some(TwuRef {
         tc: tc0 / RANKINE,
         pc: pc0 * PSI,
@@ -402,11 +438,37 @@ fn twu(tb: f64, sg: f64) -> Option<(f64, f64, f64, f64)> {
 
 // ---- Characterisation ------------------------------------------------------------------------------------------
 
+/// Tc (K), Pc (Pa), Vc (m3/kmol, where the method has one) and M (kg/kmol) of `method` at Tb and SG. `None` outside
+/// Twu's n-alkane reference.
+fn critical(method: PseudoMethod, tb: f64, sg: f64) -> Option<(f64, f64, Option<f64>, f64)> {
+    Some(match method {
+        PseudoMethod::RiaziDaubert => (rd87_tc(tb, sg), rd87_pc(tb, sg), None, rd87_mw(tb, sg)),
+        PseudoMethod::LeeKesler => (kl76_tc(tb, sg), kl76_pc(tb, sg), None, kl76_mw(tb, sg)),
+        PseudoMethod::Twu if tb > TWU_TB_MAX => {
+            // Tc and Pc follow Kesler-Lee in Tb and SG, times the ratio of the two methods at the join on the cut's own
+            // Watson K line: continuous, and no new constant. Vc and M stay Twu's, which run on smoothly.
+            let (t0, s0) = (TWU_TB_MAX, math::cbrt(TWU_TB_MAX * RANKINE) / watson_k(tb, sg));
+            let (tc, pc, _, _) = twu(t0, s0)?;
+            let (_, _, vc, mw) = twu(tb, sg)?;
+            (
+                tc * (kl76_tc(tb, sg) / kl76_tc(t0, s0)),
+                pc * (kl76_pc(tb, sg) / kl76_pc(t0, s0)),
+                Some(vc),
+                mw,
+            )
+        }
+        PseudoMethod::Twu => {
+            let (tc, pc, vc, mw) = twu(tb, sg)?;
+            (tc, pc, Some(vc), mw)
+        }
+    })
+}
+
 fn mw_of(method: PseudoMethod, tb: f64, sg: f64) -> Option<f64> {
     match method {
         PseudoMethod::RiaziDaubert => Some(rd87_mw(tb, sg)),
         PseudoMethod::LeeKesler => Some(kl76_mw(tb, sg)),
-        PseudoMethod::Twu => twu(tb, sg).map(|v| v.3),
+        PseudoMethod::Twu => critical(method, tb, sg).map(|v| v.3),
     }
 }
 
@@ -514,24 +576,11 @@ pub fn characterise(
         (None, _, None) => return Err(HypotheticalError::NeedNbpOrMolarMass { name }),
     };
 
-    let (tc_e, pc_e, vc_e, mw_e) = match how.critical {
-        PseudoMethod::RiaziDaubert => {
-            let mw = rd87_mw(tb, sg);
-            (rd87_tc(tb, sg), rd87_pc(tb, sg), None, mw)
-        }
-        PseudoMethod::LeeKesler => {
-            let mw = kl76_mw(tb, sg);
-            (kl76_tc(tb, sg), kl76_pc(tb, sg), None, mw)
-        }
-        PseudoMethod::Twu => {
-            let (tc, pc, vc, mw) = twu(tb, sg).ok_or_else(|| HypotheticalError::Unphysical {
-                name: name.clone(),
-                what: "Twu n-alkane reference",
-                value: tb,
-            })?;
-            (tc, pc, Some(vc), mw)
-        }
-    };
+    let (tc_e, pc_e, vc_e, mw_e) = critical(how.critical, tb, sg).ok_or_else(|| HypotheticalError::Unphysical {
+        name: name.clone(),
+        what: "Twu 1984 critical constants at the boiling point",
+        value: tb,
+    })?;
     let pick =
         |given: Option<f64>, value: f64, property: &'static str, method: &'static str, est: &mut Vec<Estimated>| {
             given.unwrap_or_else(|| {
@@ -539,6 +588,15 @@ pub fn characterise(
                 value
             })
         };
+    // Twu's values above the join carry their own source id.
+    let named = |id: &'static str| {
+        if id == TWU84 && tb > TWU_TB_MAX {
+            TWU84_CONTINUED
+        } else {
+            id
+        }
+    };
+    let crit_id = named(crit_id);
     let mw = pick(spec.molar_mass, mw_e, "molar mass", mw_id, &mut est);
     let tc = pick(spec.tc, tc_e, "critical temperature", crit_id, &mut est);
     let pc = pick(spec.pc, pc_e, "critical pressure", crit_id, &mut est);
@@ -555,7 +613,11 @@ pub fn characterise(
         Some(w) => w,
         None => {
             let (w, id) = match how.omega {
-                OmegaMethod::LeeKesler => lk_omega(tb, tc, pc, kw),
+                OmegaMethod::LeeKesler if tb > OMEGA_TB_MAX => {
+                    (held_omega(how.critical, kw).unwrap_or(f64::NAN), LK75_HELD)
+                }
+                OmegaMethod::LeeKesler => (lk75_omega(tb, tc, pc), LK75),
+                OmegaMethod::LeeKeslerWatson => lk_omega(tb, tc, pc, kw),
                 OmegaMethod::Edmister => (edmister_omega(tb, tc, pc), ED58),
             };
             est.push(Estimated {

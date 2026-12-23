@@ -57,10 +57,10 @@ fn options(req: &AssayRequest) -> Result<(ConvertOptions, Ends, Characterisation
         Some(o) => return Err(format!("assay: methods.ends '{o}' (asGiven, riazi)")),
     };
     let critical = match m.critical.as_deref() {
-        None | Some("leeKesler") => PseudoMethod::LeeKesler,
+        Some("leeKesler") => PseudoMethod::LeeKesler,
         Some("riaziDaubert") => PseudoMethod::RiaziDaubert,
-        Some("twu") => PseudoMethod::Twu,
-        Some(o) => return Err(format!("assay: methods.critical '{o}' (leeKesler, riaziDaubert, twu)")),
+        None | Some("twu") => PseudoMethod::Twu,
+        Some(o) => return Err(format!("assay: methods.critical '{o}' (twu, leeKesler, riaziDaubert)")),
     };
     let omega = match m.acentric.as_deref() {
         None | Some("leeKesler") => OmegaMethod::LeeKesler,

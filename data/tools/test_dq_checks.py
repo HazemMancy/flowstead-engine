@@ -92,10 +92,10 @@ class Omega(unittest.TestCase):
         DECISIONS D53); neither copy may drift."""
         with open(os.path.join(ROOT, "crates", "components", "src", "hypo.rs"), encoding="utf-8") as f:
             rust = f.read()
-        body = rust[rust.index("fn lk_omega"):]
-        body = body[:body.index("LK75)")]
+        body = rust[rust.index("fn lk75_omega"):]
+        body = body[:body.index("num / den")]
         floats = lambda s: sorted(set(re.findall(r"\d+\.\d+", s.replace("_", ""))))  # noqa: E731
-        rust_consts = [x for x in floats(body) if x not in ("0.8",)]
+        rust_consts = floats(body)
         py_body = inspect.getsource(dq.lee_kesler_omega).split('"""')[2]
         self.assertEqual(floats(py_body), rust_consts)
         self.assertEqual(len(rust_consts), 8)

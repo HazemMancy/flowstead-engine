@@ -207,6 +207,40 @@ fn heavy_density_warning(set: &ComponentSet, data: &[Option<fs_thermo::DensityDa
     Some(text)
 }
 
+/// D165: a further hydrocarbon liquid that is mainly, by mass, pseudo-components boiling above
+/// [`fs_components::TWU_TB_MAX`]. Such cuts come from the assumed end of a distillation curve, and the EOS separates them
+/// from the crude (HYSYS does too, from 400 K, R18). `liquids`: the key and composition of each non-aqueous liquid.
+fn heavy_liquid_warnings(set: &ComponentSet, liquids: &[(&str, &[f64])]) -> Vec<String> {
+    if liquids.len() < 2 {
+        return Vec::new();
+    }
+    let share = |x: &[f64]| {
+        let (mut heavy, mut all) = (0.0, 0.0);
+        for (c, &xi) in set.iter().zip(x) {
+            let m = xi * c.molar_mass.value;
+            all += m;
+            if c.origin == fs_components::Origin::Hypothetical
+                && c.tb.as_ref().is_some_and(|t| t.value > fs_components::TWU_TB_MAX)
+            {
+                heavy += m;
+            }
+        }
+        heavy / all
+    };
+    liquids
+        .iter()
+        .filter(|(_, x)| share(x) > 0.5)
+        .map(|(key, _)| {
+            format!(
+                "{key}: this separate liquid is mainly pseudo-components boiling above {:.0} K. Their constants are \
+                 extrapolated, and often their amounts too (from the assumed end of the distillation curve): no \
+                 measurement confirms that it separates (D165)",
+                fs_components::TWU_TB_MAX
+            )
+        })
+        .collect()
+}
+
 /// The reason text of the free-water aqueous phase's dissolved gas (owner's ruling, D105).
 const FREE_WATER_REASON: &str = "dissolved gas not calculated: free-water mode";
 
@@ -522,8 +556,9 @@ fn flowsheet_set(
 const CARBON_NUMBER_GIVEN: &str = "flowsheet-hypothetical-given-d156";
 
 /// Tc, Pc and omega of a hypothetical for the density method only: from its boiling point and SG by Kesler-Lee and
-/// Lee-Kesler, whatever constants it was given or characterised with (D164). `None` when the two do not give any: the
-/// density then uses its own, with a note.
+/// Lee-Kesler (Watson-K omega above Tbr 0.8, with which the density was tested; D165 changed the EOS default only),
+/// whatever constants it was given or characterised with (D164). `None` when the two do not give any: the density
+/// then uses its own, with a note.
 fn density_constants(h: &contract::Hypothetical) -> Option<fs_thermo::DensityConstants> {
     let spec = fs_components::HypotheticalSpec {
         name: h.name.trim().to_owned(),
@@ -534,7 +569,7 @@ fn density_constants(h: &contract::Hypothetical) -> Option<fs_thermo::DensityCon
     };
     let how = fs_components::Characterisation {
         critical: fs_components::PseudoMethod::LeeKesler,
-        omega: fs_components::OmegaMethod::LeeKesler,
+        omega: fs_components::OmegaMethod::LeeKeslerWatson,
     };
     let c = fs_components::characterise(&spec, how, 0).ok()?.compound;
     Some(fs_thermo::DensityConstants {
@@ -610,7 +645,12 @@ fn hypothetical_compound(
         pc: Some(pc),
         omega: Some(omega),
     };
-    let mut c = fs_components::characterise(&spec, fs_components::Characterisation::default(), index)
+    // Every constant is given, so the method estimates none of them; Kesler-Lee has values at every boiling point.
+    let given = fs_components::Characterisation {
+        critical: fs_components::PseudoMethod::LeeKesler,
+        ..Default::default()
+    };
+    let mut c = fs_components::characterise(&spec, given, index)
         .map_err(|e| e.to_string())?
         .compound;
     c.vc = Some(fs_components::Sourced {
@@ -1654,6 +1694,12 @@ fn stream_result(
         keys.push((k, key.clone()));
         phases.insert(key, pr);
     }
+    let oils: Vec<(&str, &[f64])> = keys
+        .iter()
+        .filter(|(k, key)| key != "vapour" && !is_water(*k))
+        .map(|(k, key)| (key.as_str(), sp.phases[*k].x.as_slice()))
+        .collect();
+    transport_warnings.extend(heavy_liquid_warnings(&model.pkg.set, &oils));
     // Surface tension of each non-aqueous phase against the lighter coexisting one, the vapour if present (task M5-4,
     // D145, ruling (b)): it needs both phases, so it is filled here, after every phase has its keys. Aqueous phases
     // have their water values from `transport_reasons`.

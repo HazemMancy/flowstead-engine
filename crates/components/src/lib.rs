@@ -263,8 +263,9 @@ pub use pedersen::{
 };
 
 pub use hypo::{
-    Characterisation, Characterised, Estimated, HypotheticalError, HypotheticalProperties, HypotheticalSpec,
-    OmegaMethod, PseudoMethod, RD_MW_API, characterise, estimate_hypotheticals, riazi_daubert_api_mw,
+    Characterisation, Characterised, Estimated, HypotheticalError, HypotheticalProperties, HypotheticalSpec, LK75_HELD,
+    OMEGA_TB_MAX, OmegaMethod, PseudoMethod, RD_MW_API, TWU_TB_MAX, TWU84_CONTINUED, characterise,
+    estimate_hypotheticals, riazi_daubert_api_mw,
 };
 
 mod generated {

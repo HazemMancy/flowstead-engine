@@ -176,3 +176,19 @@ fn a_pure_compound_near_its_critical_pressure() {
         }
     }
 }
+
+/// D165: far below Tc a heavy cut's saturation pressure is lost in rounding. That must not hide the states above:
+/// the boiling point at 1 atm is found for every omega, and the saturation pressure there is 1 atm.
+#[test]
+fn a_heavy_cut_boils_whatever_is_lost_far_below_tc() {
+    for family in [EosFamily::PengRobinson, EosFamily::PengRobinson78, EosFamily::Srk] {
+        for k in 0..400 {
+            let omega = 2.0 + 0.0025 * f64::from(k);
+            let e = eos(family, &[(1305.4, 1.792e5, omega)]);
+            let s = flash_p_vf(&e, 101_325.0, 0.0, &[1.0], &SaturationOptions::default())
+                .unwrap_or_else(|x| panic!("{family:?} omega {omega}: {x:?}"));
+            let p = pure_saturation(&e, s.primary.t, 0).unwrap().unwrap().p;
+            assert!((p / 101_325.0 - 1.0).abs() < 1e-9, "{family:?} omega {omega}: {p}");
+        }
+    }
+}

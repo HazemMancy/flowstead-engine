@@ -569,10 +569,12 @@ pub struct AssayMethods {
     /// Curve ends: "asGiven" (default) or "riazi" (Eq. 3.35, D151 Q-C11).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ends: Option<String>,
-    /// Tc, Pc, MW (single hypotheticals) and Vc: "leeKesler" (default, D48), "riaziDaubert", "twu" (D150 Q-A11).
+    /// Tc, Pc, MW (single hypotheticals) and Vc: "twu" (default, D165; continued by Kesler-Lee above a
+    /// boiling point of 1060 K, with a warning), "leeKesler" (the default before), "riaziDaubert" (D150 Q-A11).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub critical: Option<String>,
-    /// Acentric factor: "leeKesler" (default) or "edmister".
+    /// Acentric factor: "leeKesler" (default; Lee-Kesler 1975, held above a boiling point of 1150 K with a warning,
+    /// D165) or "edmister".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub acentric: Option<String>,
 }

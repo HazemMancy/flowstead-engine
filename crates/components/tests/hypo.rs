@@ -6,6 +6,7 @@ use fs_components::{
     Characterisation, ComponentSet, Database, HypotheticalError, HypotheticalSpec, OmegaMethod, Origin, PseudoMethod,
     characterise, estimate_hypotheticals,
 };
+use fs_numerics::math;
 
 /// n-decane SG at 60 F / 60 F: density of n-decane (Lemmon and Span 2006) over that of water (IAPWS-95) at
 /// 288.7056 K and 101.325 kPa, both via CoolProp 8.0.0 (733.86371 / 999.01708 kg/m3), 2026-11-13.
@@ -159,8 +160,8 @@ fn given_values_override_and_sources_are_recorded() {
     assert_eq!(c.compound.tc.value, 620.0);
     assert_eq!(c.compound.tc.source, "user");
     assert_eq!(c.compound.omega.value, 0.5);
-    assert_eq!(c.compound.pc.source, "kesler-lee-1976");
-    assert_eq!(c.compound.vc.unwrap().source, "riazi-daubert-1980");
+    assert_eq!(c.compound.pc.source, "twu-1984");
+    assert_eq!(c.compound.vc.unwrap().source, "twu-1984");
     assert_eq!(c.compound.origin, Origin::Hypothetical);
     assert_eq!(c.compound.id.0, u32::MAX - 3);
     assert!(c.estimated.iter().all(|e| e.property != "critical temperature"));
@@ -354,4 +355,67 @@ fn hypothetical_values_are_graded() {
         assert_ne!(v.source, "user");
     }
     assert_eq!(k.cp_ig.unwrap().grade, Grade::Estimated);
+}
+
+/// D165: along a constant Watson K the default constants run smoothly from 345 K to 1380 K, across the join at 1060 K:
+/// Tc, Vc and M rise, Pc falls, omega rises to 1150 K and holds. No step, no refusal, and Tc and Pc above the
+/// join carry their own source id.
+#[test]
+fn default_constants_are_smooth_to_1380_k() {
+    for kw in [9.5, 10.5, 11.0, 11.5, 12.0, 12.5, 13.0] {
+        let at = |tb: f64| {
+            let sg = math::cbrt(tb * 1.8) / kw;
+            let spec = HypotheticalSpec {
+                name: "cut".into(),
+                nbp: Some(tb),
+                sg: Some(sg),
+                ..Default::default()
+            };
+            let c = characterise(&spec, Characterisation::default(), 0).unwrap().compound;
+            let v = [
+                c.tc.value,
+                -math::ln(c.pc.value),
+                math::ln(c.vc.unwrap().value),
+                math::ln(c.molar_mass.value),
+                c.omega.value,
+            ];
+            (
+                v,
+                [
+                    c.tc.source,
+                    c.pc.source,
+                    c.vc.unwrap().source,
+                    c.molar_mass.source,
+                    c.omega.source,
+                ],
+            )
+        };
+        let (mut last, _) = at(345.0);
+        for tb in 346..=1380 {
+            let (v, src) = at(f64::from(tb));
+            for i in 0..5 {
+                // Twu's Vc stops rising at 1374 K for Kw 12.5.
+                if i == 2 && tb > 1300 {
+                    continue;
+                }
+                let d = v[i] - last[i];
+                let held = i == 4 && tb > 1150;
+                let most = if i == 0 { 2.0 } else { 0.03 };
+                assert!(
+                    d > if held { -1e-9 } else { 0.0 } && d < most,
+                    "Kw {kw}, Tb {tb}, value {i}: step {d}"
+                );
+            }
+            for (i, s) in src.iter().enumerate() {
+                let want = match (i, tb) {
+                    (4, 1151..) => fs_components::LK75_HELD,
+                    (4, _) => "lee-kesler-1975",
+                    (0 | 1, 1061..) => fs_components::TWU84_CONTINUED,
+                    _ => "twu-1984",
+                };
+                assert_eq!(*s, want, "Kw {kw}, Tb {tb}, value {i}");
+            }
+            last = v;
+        }
+    }
 }

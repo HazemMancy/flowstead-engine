@@ -34,23 +34,23 @@
    "path": "aad_pct(naphtha)",
    "expected": 0.0,
    "tol": {
-    "abs": 2.45
+    "abs": 2.27
    },
    "tier": "accuracy",
    "blocking": true,
    "source": "API Technical Data Book (1966), Procedure 6A3.2, p. 6-42, page image",
-   "tolReason": "regression lock, 1.5 x the measured 1.64; no accuracy claim"
+   "tolReason": "regression lock, 1.5 x the measured 1.51; no accuracy claim"
   },
   {
    "path": "max_pct(naphtha)",
    "expected": 0.0,
    "tol": {
-    "abs": 4.08
+    "abs": 3.71
    },
    "tier": "accuracy",
    "blocking": true,
    "source": "API Technical Data Book (1966), Procedure 6A3.2, p. 6-42, page image",
-   "tolReason": "regression lock, 1.5 x the measured 2.72; no accuracy claim"
+   "tolReason": "regression lock, 1.5 x the measured 2.47; no accuracy claim"
   },
   {
    "path": "n(naphtha)",

@@ -12111,7 +12111,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (eccc-ec00506) | viscosity(pedersen2024, T 288.1 K, P 101325 Pa) | identity | 208.8642026016366 | 208.8642026016366 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00506) | factor(lindeloff2004, T 288.1 K, P 101325 Pa) | accuracy | 2.6053530381418843 | 1 | 1.6e0 (1.6e0 rel) | 2e0 abs | pass | ECCC 2021, record EC00506 |
 | V073 (eccc-ec00506) | viscosity(lindeloff2004, T 288.1 K, P 101325 Pa) | identity | 78.16059114425653 | 78.16059114425653 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (eccc-ec00506) | t0(T 288.1 K, P 101325 Pa) | identity | 38.194498683148254 | 38.194498683148254 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (eccc-ec00506) | t0(T 288.1 K, P 101325 Pa) | identity | 38.11592353027704 | 38.11592353027704 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00506) | cs_weight(T 288.1 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00506) | mn(T 288.1 K, P 101325 Pa) | identity | 259.1005727873173 | 259.1005727873173 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00506) | pseudo_watson_k(T 288.1 K, P 101325 Pa) | identity | 11.630670845349096 | 11.630670845349096 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -12120,7 +12120,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (eccc-ec00511) | viscosity(pedersen2024, T 288.1 K, P 101325 Pa) | identity | 43.11048706418999 | 43.11048706418999 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00511) | ratio(lindeloff2004, T 288.1 K, P 101325 Pa) | accuracy | 2.552433901781389 | 1 | 1.6e0 (1.6e0 rel) | 2.5e-1 abs | **fail** (non-blocking) | ECCC 2021, record EC00511 |
 | V073 (eccc-ec00511) | viscosity(lindeloff2004, T 288.1 K, P 101325 Pa) | identity | 20.41947121425111 | 20.41947121425111 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (eccc-ec00511) | t0(T 288.1 K, P 101325 Pa) | identity | 44.60772755561813 | 44.60772755561813 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (eccc-ec00511) | t0(T 288.1 K, P 101325 Pa) | identity | 44.53662660370497 | 44.53662660370497 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00511) | cs_weight(T 288.1 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00511) | mn(T 288.1 K, P 101325 Pa) | identity | 213.148342056356 | 213.148342056356 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00511) | pseudo_watson_k(T 288.1 K, P 101325 Pa) | identity | 11.66941381279177 | 11.66941381279177 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -12129,7 +12129,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (eccc-ec00512) | viscosity(pedersen2024, T 288.1 K, P 101325 Pa) | identity | 9.947533993692955 | 9.947533993692955 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00512) | ratio(lindeloff2004, T 288.1 K, P 101325 Pa) | accuracy | 1.0475464989074545 | 1 | 4.8e-2 (4.8e-2 rel) | 2.5e-1 abs | pass | ECCC 2021, record EC00512 |
 | V073 (eccc-ec00512) | viscosity(lindeloff2004, T 288.1 K, P 101325 Pa) | identity | 6.285278993444727 | 6.285278993444727 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (eccc-ec00512) | t0(T 288.1 K, P 101325 Pa) | identity | 49.86857643176895 | 49.86857643176895 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (eccc-ec00512) | t0(T 288.1 K, P 101325 Pa) | identity | 49.61885256007152 | 49.61885256007152 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00512) | cs_weight(T 288.1 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00512) | mn(T 288.1 K, P 101325 Pa) | identity | 198.64909370585613 | 198.64909370585613 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00512) | pseudo_watson_k(T 288.1 K, P 101325 Pa) | identity | 11.613134199131265 | 11.613134199131265 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -12138,7 +12138,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (eccc-ec00515) | viscosity(pedersen2024, T 288.1 K, P 101325 Pa) | identity | 11.672445522545452 | 11.672445522545452 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00515) | ratio(lindeloff2004, T 288.1 K, P 101325 Pa) | accuracy | 0.6010530101663579 | 1 | -4.0e-1 (-4.0e-1 rel) | 2.5e-1 abs | **fail** (non-blocking) | ECCC 2021, record EC00515 |
 | V073 (eccc-ec00515) | viscosity(lindeloff2004, T 288.1 K, P 101325 Pa) | identity | 7.212636121996296 | 7.212636121996296 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (eccc-ec00515) | t0(T 288.1 K, P 101325 Pa) | identity | 48.390525773548305 | 48.390525773548305 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (eccc-ec00515) | t0(T 288.1 K, P 101325 Pa) | identity | 47.93734631797099 | 47.93734631797099 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00515) | cs_weight(T 288.1 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00515) | mn(T 288.1 K, P 101325 Pa) | identity | 210.9912829654337 | 210.9912829654337 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00515) | pseudo_watson_k(T 288.1 K, P 101325 Pa) | identity | 11.250701173865892 | 11.250701173865892 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -12147,7 +12147,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (eccc-ec00517) | viscosity(pedersen2024, T 288.1 K, P 101325 Pa) | identity | 71.0614503189265 | 71.0614503189265 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00517) | ratio(lindeloff2004, T 288.1 K, P 101325 Pa) | accuracy | 2.918118695018204 | 1 | 1.9e0 (1.9e0 rel) | 2.5e-1 abs | **fail** (non-blocking) | ECCC 2021, record EC00517 |
 | V073 (eccc-ec00517) | viscosity(lindeloff2004, T 288.1 K, P 101325 Pa) | identity | 32.099305645200246 | 32.099305645200246 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (eccc-ec00517) | t0(T 288.1 K, P 101325 Pa) | identity | 41.700550136786696 | 41.700550136786696 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (eccc-ec00517) | t0(T 288.1 K, P 101325 Pa) | identity | 41.49532199453644 | 41.49532199453644 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00517) | cs_weight(T 288.1 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00517) | mn(T 288.1 K, P 101325 Pa) | identity | 257.36569011946693 | 257.36569011946693 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00517) | pseudo_watson_k(T 288.1 K, P 101325 Pa) | identity | 11.929647457314966 | 11.929647457314966 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -12156,7 +12156,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (eccc-ec00523) | viscosity(pedersen2024, T 288.1 K, P 101325 Pa) | identity | 167.89075955662753 | 167.89075955662753 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00523) | ratio(lindeloff2004, T 288.1 K, P 101325 Pa) | accuracy | 5.049217725788816 | 1 | 4.0e0 (4.0e0 rel) | 2.5e-1 abs | **fail** (non-blocking) | ECCC 2021, record EC00523 |
 | V073 (eccc-ec00523) | viscosity(lindeloff2004, T 288.1 K, P 101325 Pa) | identity | 65.63983043525461 | 65.63983043525461 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (eccc-ec00523) | t0(T 288.1 K, P 101325 Pa) | identity | 38.911351953402914 | 38.911351953402914 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (eccc-ec00523) | t0(T 288.1 K, P 101325 Pa) | identity | 38.807186976302226 | 38.807186976302226 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00523) | cs_weight(T 288.1 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00523) | mn(T 288.1 K, P 101325 Pa) | identity | 265.55794217725077 | 265.55794217725077 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00523) | pseudo_watson_k(T 288.1 K, P 101325 Pa) | identity | 11.782108296487074 | 11.782108296487074 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -12165,7 +12165,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (eccc-ec00527) | viscosity(pedersen2024, T 288.1 K, P 101325 Pa) | identity | 18.78575948423704 | 18.78575948423704 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00527) | factor(lindeloff2004, T 288.1 K, P 101325 Pa) | accuracy | 5.432770863008059 | 1 | 4.4e0 (4.4e0 rel) | 2e0 abs | **fail** (non-blocking) | ECCC 2021, record EC00527 |
 | V073 (eccc-ec00527) | viscosity(lindeloff2004, T 288.1 K, P 101325 Pa) | identity | 10.675951823207598 | 10.675951823207598 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (eccc-ec00527) | t0(T 288.1 K, P 101325 Pa) | identity | 44.66139259851211 | 44.66139259851211 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (eccc-ec00527) | t0(T 288.1 K, P 101325 Pa) | identity | 44.40550138038082 | 44.40550138038082 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00527) | cs_weight(T 288.1 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00527) | mn(T 288.1 K, P 101325 Pa) | identity | 227.11574853383314 | 227.1157485338331 | 2.8e-14 (1.3e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00527) | pseudo_watson_k(T 288.1 K, P 101325 Pa) | identity | 11.021592686046468 | 11.021592686046468 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -12174,7 +12174,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (eccc-ec00552) | viscosity(pedersen2024, T 288.1 K, P 101325 Pa) | identity | 10.74470984736687 | 10.74470984736687 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00552) | ratio(lindeloff2004, T 288.1 K, P 101325 Pa) | accuracy | 1.681046014166586 | 1 | 6.8e-1 (6.8e-1 rel) | 2.5e-1 abs | **fail** (non-blocking) | ECCC 2021, record EC00552 |
 | V073 (eccc-ec00552) | viscosity(lindeloff2004, T 288.1 K, P 101325 Pa) | identity | 6.724184056666344 | 6.724184056666344 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (eccc-ec00552) | t0(T 288.1 K, P 101325 Pa) | identity | 49.28917025688932 | 49.28917025688932 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (eccc-ec00552) | t0(T 288.1 K, P 101325 Pa) | identity | 49.02668588082724 | 49.02668588082724 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00552) | cs_weight(T 288.1 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00552) | mn(T 288.1 K, P 101325 Pa) | identity | 205.4122620187666 | 205.4122620187666 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (eccc-ec00552) | pseudo_watson_k(T 288.1 K, P 101325 Pa) | identity | 11.766826000544118 | 11.766826000544118 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -12183,7 +12183,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (hondo-hysys) | viscosity(pedersen2024, T 300 K, P 101325 Pa) | identity | 224.02994812534496 | 224.02994812534496 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (hondo-hysys) | factor(lindeloff2004, T 300 K, P 101325 Pa) | black-box | 1.905387981066804 | 1 | 9.1e-1 (9.1e-1 rel) | 2e0 abs | pass | HYSYS V15, run 2026-12-22 (r17a_hondo.json) |
 | V073 (hondo-hysys) | viscosity(lindeloff2004, T 300 K, P 101325 Pa) | identity | 84.25349553937399 | 84.25349553937399 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (hondo-hysys) | t0(T 300 K, P 101325 Pa) | identity | 36.47375797104763 | 36.47375797104763 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (hondo-hysys) | t0(T 300 K, P 101325 Pa) | identity | 36.424871500698494 | 36.424871500698494 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (hondo-hysys) | cs_weight(T 300 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (hondo-hysys) | mn(T 300 K, P 101325 Pa) | identity | 298.4326169503831 | 298.4326169503831 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (hondo-hysys) | pseudo_watson_k(T 300 K, P 101325 Pa) | identity | 11.07012702932192 | 11.07012702932192 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -12192,7 +12192,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (hondo-hysys) | viscosity(pedersen2024, T 350 K, P 200000 Pa) | identity | 24.55842270914949 | 24.55842270914949 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (hondo-hysys) | factor(lindeloff2004, T 350 K, P 200000 Pa) | black-box | 1.1587797130099706 | 1 | 1.6e-1 (1.6e-1 rel) | 2e0 abs | pass | HYSYS V15, run 2026-12-22 (r17a_hondo.json) |
 | V073 (hondo-hysys) | viscosity(lindeloff2004, T 350 K, P 200000 Pa) | identity | 13.081503648206583 | 13.081503648206583 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (hondo-hysys) | t0(T 350 K, P 200000 Pa) | identity | 43.50422281309267 | 43.50422281309267 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (hondo-hysys) | t0(T 350 K, P 200000 Pa) | identity | 43.44574691005528 | 43.44574691005528 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (hondo-hysys) | cs_weight(T 350 K, P 200000 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (hondo-hysys) | mn(T 350 K, P 200000 Pa) | identity | 298.4326169503831 | 298.4326169503831 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (hondo-hysys) | pseudo_watson_k(T 350 K, P 200000 Pa) | identity | 11.07012702932192 | 11.07012702932192 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13479,7 +13479,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-arabian-light-1049) | heavy_only(pedersen2024, T 333.15 K, P 101325 Pa) | identity | 5804119.001523089 | 5804119.001523089 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-1049) | factor(lindeloff2004, T 333.15 K, P 101325 Pa) | accuracy | 12.290591106279177 | 1 | 1.1e1 (1.1e1 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 158 crude 3 |
 | V073 (residue-arabian-light-1049) | heavy_only(lindeloff2004, T 333.15 K, P 101325 Pa) | identity | 405589.5065072128 | 405589.5065072128 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-arabian-light-1049) | t0(T 333.15 K, P 101325 Pa) | identity | 24.359516587499332 | 24.359516587499332 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-arabian-light-1049) | t0(T 333.15 K, P 101325 Pa) | identity | 23.73651751708772 | 23.73651751708772 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-1049) | refused(T 333.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-1049) | mn(T 333.15 K, P 101325 Pa) | identity | 889.9697548494845 | 889.9697548494845 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-1049) | pseudo_watson_k(T 333.15 K, P 101325 Pa) | identity | 11.885803257077448 | 11.885803257077448 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13488,7 +13488,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-arabian-light-1049) | heavy_only(pedersen2024, T 373.15 K, P 101325 Pa) | identity | 61240.276469319266 | 61240.276469319266 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-1049) | factor(lindeloff2004, T 373.15 K, P 101325 Pa) | accuracy | 7.11252382906144 | 1 | 6.1e0 (6.1e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 158 crude 3 |
 | V073 (residue-arabian-light-1049) | heavy_only(lindeloff2004, T 373.15 K, P 101325 Pa) | identity | 8871.407250934506 | 8871.407250934506 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-arabian-light-1049) | t0(T 373.15 K, P 101325 Pa) | identity | 27.722488013623494 | 27.722488013623497 | -3.6e-15 (-1.3e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-arabian-light-1049) | t0(T 373.15 K, P 101325 Pa) | identity | 27.00457326649668 | 27.00457326649668 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-1049) | refused(T 373.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-1049) | mn(T 373.15 K, P 101325 Pa) | identity | 889.9697548494845 | 889.9697548494845 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-1049) | pseudo_watson_k(T 373.15 K, P 101325 Pa) | identity | 11.885803257077448 | 11.885803257077448 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13497,7 +13497,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-arabian-light-650) | viscosity(pedersen2024, T 333.15 K, P 101325 Pa) | identity | 1233.7688167403649 | 1233.7688167403649 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-650) | factor(lindeloff2004, T 333.15 K, P 101325 Pa) | accuracy | 3.4923603949298494 | 1 | 2.5e0 (2.5e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 158 crude 3 |
 | V073 (residue-arabian-light-650) | viscosity(lindeloff2004, T 333.15 K, P 101325 Pa) | identity | 342.9175166978869 | 342.9175166978869 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-arabian-light-650) | t0(T 333.15 K, P 101325 Pa) | identity | 33.901605747890834 | 33.901605747890834 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-arabian-light-650) | t0(T 333.15 K, P 101325 Pa) | identity | 33.433322606916 | 33.433322606916 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-650) | cs_weight(T 333.15 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-650) | mn(T 333.15 K, P 101325 Pa) | identity | 488.03484586937725 | 488.0348458693773 | -5.7e-14 (-1.2e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-650) | pseudo_watson_k(T 333.15 K, P 101325 Pa) | identity | 11.809580334302202 | 11.809580334302202 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13506,7 +13506,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-arabian-light-761) | heavy_only(pedersen2024, T 333.15 K, P 101325 Pa) | identity | 7643.360853763797 | 7643.360853763797 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-761) | factor(lindeloff2004, T 333.15 K, P 101325 Pa) | accuracy | 5.63817163825713 | 1 | 4.6e0 (4.6e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 158 crude 3 |
 | V073 (residue-arabian-light-761) | heavy_only(lindeloff2004, T 333.15 K, P 101325 Pa) | identity | 1573.0498870737392 | 1573.0498870737392 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-arabian-light-761) | t0(T 333.15 K, P 101325 Pa) | identity | 30.82478418307089 | 30.82478418307089 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-arabian-light-761) | t0(T 333.15 K, P 101325 Pa) | identity | 30.31799208455717 | 30.31799208455717 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-761) | refused(T 333.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-761) | mn(T 333.15 K, P 101325 Pa) | identity | 574.5659503467964 | 574.5659503467964 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-761) | pseudo_watson_k(T 333.15 K, P 101325 Pa) | identity | 11.831688566909765 | 11.831688566909763 | 1.8e-15 (1.5e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13515,7 +13515,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-arabian-light-761) | heavy_only(pedersen2024, T 373.15 K, P 101325 Pa) | identity | 455.50994294877205 | 455.5099429487721 | -5.7e-14 (-1.2e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-761) | factor(lindeloff2004, T 373.15 K, P 101325 Pa) | accuracy | 3.2984618311522236 | 1 | 2.3e0 (2.3e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 158 crude 3 |
 | V073 (residue-arabian-light-761) | heavy_only(lindeloff2004, T 373.15 K, P 101325 Pa) | identity | 147.0212768512842 | 147.0212768512842 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-arabian-light-761) | t0(T 373.15 K, P 101325 Pa) | identity | 35.094692404908955 | 35.094692404908955 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-arabian-light-761) | t0(T 373.15 K, P 101325 Pa) | identity | 34.508807395906864 | 34.508807395906864 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-761) | refused(T 373.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-761) | mn(T 373.15 K, P 101325 Pa) | identity | 574.5659503467964 | 574.5659503467964 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-761) | pseudo_watson_k(T 373.15 K, P 101325 Pa) | identity | 11.831688566909765 | 11.831688566909763 | 1.8e-15 (1.5e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13524,7 +13524,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-arabian-light-878) | heavy_only(pedersen2024, T 333.15 K, P 101325 Pa) | identity | 95889.94431029225 | 95889.94431029224 | 1.5e-11 (1.5e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-878) | factor(lindeloff2004, T 333.15 K, P 101325 Pa) | accuracy | 11.477206594791058 | 1 | 1.0e1 (1.0e1 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 158 crude 3 |
 | V073 (residue-arabian-light-878) | heavy_only(lindeloff2004, T 333.15 K, P 101325 Pa) | identity | 13049.583898277433 | 13049.583898277431 | 1.8e-12 (1.4e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-arabian-light-878) | t0(T 333.15 K, P 101325 Pa) | identity | 27.69726401927342 | 27.69726401927342 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-arabian-light-878) | t0(T 333.15 K, P 101325 Pa) | identity | 27.142970020586862 | 27.142970020586866 | -3.6e-15 (-1.3e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-878) | refused(T 333.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-878) | mn(T 333.15 K, P 101325 Pa) | identity | 694.7520683793681 | 694.7520683793681 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-878) | pseudo_watson_k(T 333.15 K, P 101325 Pa) | identity | 11.855339971053043 | 11.855339971053043 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13533,7 +13533,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-arabian-light-878) | heavy_only(pedersen2024, T 373.15 K, P 101325 Pa) | identity | 2953.7983975685443 | 2953.7983975685443 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-878) | factor(lindeloff2004, T 373.15 K, P 101325 Pa) | accuracy | 6.020750233712201 | 1 | 5.0e0 (5.0e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 158 crude 3 |
 | V073 (residue-arabian-light-878) | heavy_only(lindeloff2004, T 373.15 K, P 101325 Pa) | identity | 701.279229117519 | 701.279229117519 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-arabian-light-878) | t0(T 373.15 K, P 101325 Pa) | identity | 31.529201789342657 | 31.529201789342657 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-arabian-light-878) | t0(T 373.15 K, P 101325 Pa) | identity | 30.88934426559662 | 30.88934426559662 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-878) | refused(T 373.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-878) | mn(T 373.15 K, P 101325 Pa) | identity | 694.7520683793681 | 694.7520683793681 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-arabian-light-878) | pseudo_watson_k(T 373.15 K, P 101325 Pa) | identity | 11.855339971053043 | 11.855339971053043 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13542,7 +13542,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-boscan-650) | heavy_only(pedersen2024, T 323.15 K, P 101325 Pa) | identity | 342829.27692994685 | 342829.27692994685 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-boscan-650) | factor(lindeloff2004, T 323.15 K, P 101325 Pa) | accuracy | 1.641613722591204 | 1 | 6.4e-1 (6.4e-1 rel) | 2e0 abs | pass | Riazi 2005 Table 4.3 p. 159 crude 7 |
 | V073 (residue-boscan-650) | heavy_only(lindeloff2004, T 323.15 K, P 101325 Pa) | identity | 37949.34486019313 | 37949.34486019313 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-boscan-650) | t0(T 323.15 K, P 101325 Pa) | identity | 27.23325049578406 | 27.23325049578406 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-boscan-650) | t0(T 323.15 K, P 101325 Pa) | identity | 26.5516496373593 | 26.5516496373593 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-boscan-650) | refused(T 323.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-boscan-650) | mn(T 323.15 K, P 101325 Pa) | identity | 706.5570114766458 | 706.5570114766458 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-boscan-650) | pseudo_watson_k(T 323.15 K, P 101325 Pa) | identity | 11.397089828184752 | 11.397089828184752 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13551,7 +13551,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-brent-blend-350) | viscosity(pedersen2024, T 323.15 K, P 101325 Pa) | identity | 2025.2479771198946 | 2025.2479771198944 | 2.3e-13 (1.1e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | factor(lindeloff2004, T 323.15 K, P 101325 Pa) | accuracy | 4.414029945888905 | 1 | 3.4e0 (3.4e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 157 crude 1 |
 | V073 (residue-brent-blend-350) | viscosity(lindeloff2004, T 323.15 K, P 101325 Pa) | identity | 519.6805188432952 | 519.6805188432952 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-brent-blend-350) | t0(T 323.15 K, P 101325 Pa) | identity | 34.16801855639981 | 34.16801855639981 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-brent-blend-350) | t0(T 323.15 K, P 101325 Pa) | identity | 33.65084935361806 | 33.65084935361806 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | cs_weight(T 323.15 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | mn(T 323.15 K, P 101325 Pa) | identity | 479.9281899013591 | 479.9281899013591 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | pseudo_watson_k(T 323.15 K, P 101325 Pa) | identity | 11.861651211596852 | 11.861651211596852 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13560,7 +13560,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-brent-blend-350) | viscosity(pedersen2024, T 333.15 K, P 101325 Pa) | identity | 1039.8260153210704 | 1039.8260153210704 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | factor(lindeloff2004, T 333.15 K, P 101325 Pa) | accuracy | 4.138105329270048 | 1 | 3.1e0 (3.1e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 157 crude 1 |
 | V073 (residue-brent-blend-350) | viscosity(lindeloff2004, T 333.15 K, P 101325 Pa) | identity | 297.3118191668238 | 297.3118191668238 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-brent-blend-350) | t0(T 333.15 K, P 101325 Pa) | identity | 35.364426477884685 | 35.364426477884685 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-brent-blend-350) | t0(T 333.15 K, P 101325 Pa) | identity | 34.82720427245583 | 34.82720427245583 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | cs_weight(T 333.15 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | mn(T 333.15 K, P 101325 Pa) | identity | 479.9281899013591 | 479.9281899013591 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | pseudo_watson_k(T 333.15 K, P 101325 Pa) | identity | 11.861651211596852 | 11.861651211596852 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13569,7 +13569,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-brent-blend-350) | viscosity(pedersen2024, T 353.15 K, P 101325 Pa) | identity | 307.85645985366904 | 307.85645985366904 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | factor(lindeloff2004, T 353.15 K, P 101325 Pa) | accuracy | 3.6158001855545794 | 1 | 2.6e0 (2.6e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 157 crude 1 |
 | V073 (residue-brent-blend-350) | viscosity(lindeloff2004, T 353.15 K, P 101325 Pa) | identity | 106.9962099518003 | 106.9962099518003 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-brent-blend-350) | t0(T 353.15 K, P 101325 Pa) | identity | 37.786086501690804 | 37.7860865016908 | 7.1e-15 (1.9e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-brent-blend-350) | t0(T 353.15 K, P 101325 Pa) | identity | 37.20760603488776 | 37.20760603488776 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | cs_weight(T 353.15 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | mn(T 353.15 K, P 101325 Pa) | identity | 479.9281899013591 | 479.9281899013591 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | pseudo_watson_k(T 353.15 K, P 101325 Pa) | identity | 11.861651211596852 | 11.861651211596852 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13578,7 +13578,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-brent-blend-350) | viscosity(pedersen2024, T 373.15 K, P 101325 Pa) | identity | 104.2304314538625 | 104.2304314538625 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | factor(lindeloff2004, T 373.15 K, P 101325 Pa) | accuracy | 2.7543015049737227 | 1 | 1.8e0 (1.8e0 rel) | 2e0 abs | pass | Riazi 2005 Table 4.3 p. 157 crude 1 |
 | V073 (residue-brent-blend-350) | viscosity(lindeloff2004, T 373.15 K, P 101325 Pa) | identity | 42.96379831578411 | 42.96379831578411 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-brent-blend-350) | t0(T 373.15 K, P 101325 Pa) | identity | 40.24834585607972 | 40.24834585607972 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-brent-blend-350) | t0(T 373.15 K, P 101325 Pa) | identity | 39.626943270529225 | 39.626943270529225 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | cs_weight(T 373.15 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | mn(T 373.15 K, P 101325 Pa) | identity | 479.9281899013591 | 479.9281899013591 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-350) | pseudo_watson_k(T 373.15 K, P 101325 Pa) | identity | 11.861651211596852 | 11.861651211596852 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13587,7 +13587,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-brent-blend-550) | heavy_only(pedersen2024, T 353.15 K, P 101325 Pa) | identity | 67334.25086473975 | 67334.25086473975 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-550) | factor(lindeloff2004, T 353.15 K, P 101325 Pa) | accuracy | 10.034391718420101 | 1 | 9.0e0 (9.0e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 157 crude 1 |
 | V073 (residue-brent-blend-550) | heavy_only(lindeloff2004, T 353.15 K, P 101325 Pa) | identity | 9666.180115688345 | 9666.180115688345 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-brent-blend-550) | t0(T 353.15 K, P 101325 Pa) | identity | 29.451340497743974 | 29.451340497743978 | -3.6e-15 (-1.2e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-brent-blend-550) | t0(T 353.15 K, P 101325 Pa) | identity | 28.738145737738428 | 28.738145737738428 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-550) | refused(T 353.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-550) | mn(T 353.15 K, P 101325 Pa) | identity | 776.7804427176404 | 776.7804427176404 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-550) | pseudo_watson_k(T 353.15 K, P 101325 Pa) | identity | 11.933142540218856 | 11.933142540218856 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13596,7 +13596,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-brent-blend-550) | heavy_only(pedersen2024, T 373.15 K, P 101325 Pa) | identity | 10564.862590368193 | 10564.862590368191 | 1.8e-12 (1.7e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-550) | factor(lindeloff2004, T 373.15 K, P 101325 Pa) | accuracy | 6.8047971594357834 | 1 | 5.8e0 (5.8e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 157 crude 1 |
 | V073 (residue-brent-blend-550) | heavy_only(lindeloff2004, T 373.15 K, P 101325 Pa) | identity | 2036.9585971890763 | 2036.9585971890765 | -2.3e-13 (-1.1e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-brent-blend-550) | t0(T 373.15 K, P 101325 Pa) | identity | 31.360624724671077 | 31.360624724671077 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-brent-blend-550) | t0(T 373.15 K, P 101325 Pa) | identity | 30.596151814909643 | 30.596151814909643 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-550) | refused(T 373.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-550) | mn(T 373.15 K, P 101325 Pa) | identity | 776.7804427176404 | 776.7804427176404 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-brent-blend-550) | pseudo_watson_k(T 373.15 K, P 101325 Pa) | identity | 11.933142540218856 | 11.933142540218856 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13605,7 +13605,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-fereidoon-650) | heavy_only(pedersen2024, T 323.15 K, P 101325 Pa) | identity | 1442629.6008113595 | 1442629.6008113597 | -2.3e-10 (-1.6e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-fereidoon-650) | factor(lindeloff2004, T 323.15 K, P 101325 Pa) | accuracy | 166.4592822893037 | 1 | 1.7e2 (1.7e2 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 158 crude 5 |
 | V073 (residue-fereidoon-650) | heavy_only(lindeloff2004, T 323.15 K, P 101325 Pa) | identity | 126419.53931977907 | 126419.53931977908 | -1.5e-11 (-1.2e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-fereidoon-650) | t0(T 323.15 K, P 101325 Pa) | identity | 26.975247450391254 | 26.975247450391254 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-fereidoon-650) | t0(T 323.15 K, P 101325 Pa) | identity | 26.355299164419176 | 26.355299164419176 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-fereidoon-650) | refused(T 323.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-fereidoon-650) | mn(T 323.15 K, P 101325 Pa) | identity | 770.1151086519947 | 770.1151086519947 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-fereidoon-650) | pseudo_watson_k(T 323.15 K, P 101325 Pa) | identity | 12.0621374772102 | 12.0621374772102 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13614,7 +13614,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-hondo-monterey-1049) | heavy_only(pedersen2024, T 333.15 K, P 101325 Pa) | identity | 6036924.663939804 | 6036924.663939804 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-1049) | factor(lindeloff2004, T 333.15 K, P 101325 Pa) | accuracy | 155.19008271704064 | 1 | 1.5e2 (1.5e2 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 159 crude 6 |
 | V073 (residue-hondo-monterey-1049) | heavy_only(lindeloff2004, T 333.15 K, P 101325 Pa) | identity | 419178.8473920114 | 419178.8473920114 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-hondo-monterey-1049) | t0(T 333.15 K, P 101325 Pa) | identity | 23.836067160045094 | 23.836067160045097 | -3.6e-15 (-1.5e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-hondo-monterey-1049) | t0(T 333.15 K, P 101325 Pa) | identity | 23.1775049733794 | 23.1775049733794 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-1049) | refused(T 333.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-1049) | mn(T 333.15 K, P 101325 Pa) | identity | 891.8418492062708 | 891.8418492062708 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-1049) | pseudo_watson_k(T 333.15 K, P 101325 Pa) | identity | 11.489852517999687 | 11.489852517999688 | -1.8e-15 (-1.5e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13623,7 +13623,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-hondo-monterey-1049) | heavy_only(pedersen2024, T 373.15 K, P 101325 Pa) | identity | 63045.66978193774 | 63045.66978193774 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-1049) | factor(lindeloff2004, T 373.15 K, P 101325 Pa) | accuracy | 21.91171704130124 | 1 | 2.1e1 (2.1e1 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 159 crude 6 |
 | V073 (residue-hondo-monterey-1049) | heavy_only(lindeloff2004, T 373.15 K, P 101325 Pa) | identity | 9089.948569278247 | 9089.948569278247 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-hondo-monterey-1049) | t0(T 373.15 K, P 101325 Pa) | identity | 27.116757435117083 | 27.116757435117083 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-hondo-monterey-1049) | t0(T 373.15 K, P 101325 Pa) | identity | 26.3584842023526 | 26.3584842023526 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-1049) | refused(T 373.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-1049) | mn(T 373.15 K, P 101325 Pa) | identity | 891.8418492062708 | 891.8418492062708 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-1049) | pseudo_watson_k(T 373.15 K, P 101325 Pa) | identity | 11.489852517999687 | 11.489852517999688 | -1.8e-15 (-1.5e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13632,7 +13632,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-hondo-monterey-650) | heavy_only(pedersen2024, T 333.15 K, P 101325 Pa) | identity | 16534.977770248952 | 16534.977770248952 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-650) | factor(lindeloff2004, T 333.15 K, P 101325 Pa) | accuracy | 5.750769452749175 | 1 | 4.8e0 (4.8e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 159 crude 6 |
 | V073 (residue-hondo-monterey-650) | heavy_only(lindeloff2004, T 333.15 K, P 101325 Pa) | identity | 2998.6380391932103 | 2998.6380391932103 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-hondo-monterey-650) | t0(T 333.15 K, P 101325 Pa) | identity | 28.32051984099044 | 28.32051984099044 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-hondo-monterey-650) | t0(T 333.15 K, P 101325 Pa) | identity | 27.817909455458906 | 27.817909455458903 | 3.6e-15 (1.3e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-650) | refused(T 333.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-650) | mn(T 333.15 K, P 101325 Pa) | identity | 611.2136949149132 | 611.2136949149132 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-650) | pseudo_watson_k(T 333.15 K, P 101325 Pa) | identity | 11.401654909061506 | 11.401654909061506 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13641,7 +13641,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-hondo-monterey-761) | heavy_only(pedersen2024, T 333.15 K, P 101325 Pa) | identity | 82871.9989256161 | 82871.9989256161 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-761) | factor(lindeloff2004, T 333.15 K, P 101325 Pa) | accuracy | 6.433194374049319 | 1 | 5.4e0 (5.4e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 159 crude 6 |
 | V073 (residue-hondo-monterey-761) | heavy_only(lindeloff2004, T 333.15 K, P 101325 Pa) | identity | 11549.472265243014 | 11549.472265243014 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-hondo-monterey-761) | t0(T 333.15 K, P 101325 Pa) | identity | 26.79963988666807 | 26.79963988666807 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-hondo-monterey-761) | t0(T 333.15 K, P 101325 Pa) | identity | 26.240099444404038 | 26.24009944440404 | -3.6e-15 (-1.4e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-761) | refused(T 333.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-761) | mn(T 333.15 K, P 101325 Pa) | identity | 687.8151531040568 | 687.8151531040568 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-761) | pseudo_watson_k(T 333.15 K, P 101325 Pa) | identity | 11.43603423764983 | 11.43603423764983 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13650,7 +13650,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-hondo-monterey-761) | heavy_only(pedersen2024, T 373.15 K, P 101325 Pa) | identity | 2651.882058477566 | 2651.882058477566 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-761) | factor(lindeloff2004, T 373.15 K, P 101325 Pa) | accuracy | 3.2242486268081514 | 1 | 2.2e0 (2.2e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 159 crude 6 |
 | V073 (residue-hondo-monterey-761) | heavy_only(lindeloff2004, T 373.15 K, P 101325 Pa) | identity | 640.8090218319687 | 640.8090218319687 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-hondo-monterey-761) | t0(T 373.15 K, P 101325 Pa) | identity | 30.502400448859515 | 30.502400448859515 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-hondo-monterey-761) | t0(T 373.15 K, P 101325 Pa) | identity | 29.85687137031562 | 29.85687137031562 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-761) | refused(T 373.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-761) | mn(T 373.15 K, P 101325 Pa) | identity | 687.8151531040568 | 687.8151531040568 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-761) | pseudo_watson_k(T 373.15 K, P 101325 Pa) | identity | 11.43603423764983 | 11.43603423764983 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13659,7 +13659,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-hondo-monterey-878) | heavy_only(pedersen2024, T 333.15 K, P 101325 Pa) | identity | 442531.44119150593 | 442531.44119150593 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-878) | factor(lindeloff2004, T 333.15 K, P 101325 Pa) | accuracy | 17.100140681287233 | 1 | 1.6e1 (1.6e1 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 159 crude 6 |
 | V073 (residue-hondo-monterey-878) | heavy_only(lindeloff2004, T 333.15 K, P 101325 Pa) | identity | 46952.83009446919 | 46952.83009446919 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-hondo-monterey-878) | t0(T 333.15 K, P 101325 Pa) | identity | 25.501205263697386 | 25.501205263697383 | 3.6e-15 (1.4e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-hondo-monterey-878) | t0(T 333.15 K, P 101325 Pa) | identity | 24.8948757544086 | 24.8948757544086 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-878) | refused(T 333.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-878) | mn(T 333.15 K, P 101325 Pa) | identity | 767.4853805383059 | 767.4853805383059 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-878) | pseudo_watson_k(T 333.15 K, P 101325 Pa) | identity | 11.462827859332672 | 11.462827859332672 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13668,7 +13668,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-hondo-monterey-878) | heavy_only(pedersen2024, T 373.15 K, P 101325 Pa) | identity | 9144.621148679076 | 9144.621148679076 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-878) | factor(lindeloff2004, T 373.15 K, P 101325 Pa) | accuracy | 5.792589341530728 | 1 | 4.8e0 (4.8e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 159 crude 6 |
 | V073 (residue-hondo-monterey-878) | heavy_only(lindeloff2004, T 373.15 K, P 101325 Pa) | identity | 1805.1235153961125 | 1805.1235153961125 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-hondo-monterey-878) | t0(T 373.15 K, P 101325 Pa) | identity | 29.01832623840165 | 29.01832623840165 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-hondo-monterey-878) | t0(T 373.15 K, P 101325 Pa) | identity | 28.319459183897116 | 28.319459183897116 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-878) | refused(T 373.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-878) | mn(T 373.15 K, P 101325 Pa) | identity | 767.4853805383059 | 767.4853805383059 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-hondo-monterey-878) | pseudo_watson_k(T 373.15 K, P 101325 Pa) | identity | 11.462827859332672 | 11.462827859332672 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13677,7 +13677,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (residue-pennington-650) | viscosity(pedersen2024, T 323.15 K, P 101325 Pa) | identity | 205.21469029488233 | 205.21469029488233 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-pennington-650) | factor(lindeloff2004, T 323.15 K, P 101325 Pa) | accuracy | 1.7238174211930624 | 1 | 7.2e-1 (7.2e-1 rel) | 2e0 abs | pass | Riazi 2005 Table 4.3 p. 157 crude 2 |
 | V073 (residue-pennington-650) | viscosity(lindeloff2004, T 323.15 K, P 101325 Pa) | identity | 77.09415839429576 | 77.09415839429576 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (residue-pennington-650) | t0(T 323.15 K, P 101325 Pa) | identity | 40.221086357407586 | 40.221086357407586 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (residue-pennington-650) | t0(T 323.15 K, P 101325 Pa) | identity | 39.549143258767586 | 39.549143258767586 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-pennington-650) | cs_weight(T 323.15 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-pennington-650) | mn(T 323.15 K, P 101325 Pa) | identity | 379.1426054603029 | 379.1426054603029 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (residue-pennington-650) | pseudo_watson_k(T 323.15 K, P 101325 Pa) | identity | 11.723842674491369 | 11.723842674491369 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13686,7 +13686,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (riazi-arabian-light) | viscosity(pedersen2024, T 288.705556 K, P 101325 Pa) | identity | 24.356131578550578 | 24.356131578550578 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-arabian-light) | ratio(lindeloff2004, T 288.705556 K, P 101325 Pa) | accuracy | 1.2536735685471532 | 1 | 2.5e-1 (2.5e-1 rel) | 2.5e-1 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 158 crude 3 |
 | V073 (riazi-arabian-light) | viscosity(lindeloff2004, T 288.705556 K, P 101325 Pa) | identity | 13.100873704334218 | 13.100873704334218 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (riazi-arabian-light) | t0(T 288.705556 K, P 101325 Pa) | identity | 45.8565029233411 | 45.8565029233411 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (riazi-arabian-light) | t0(T 288.705556 K, P 101325 Pa) | identity | 45.685936039808574 | 45.685936039808574 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-arabian-light) | cs_weight(T 288.705556 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-arabian-light) | mn(T 288.705556 K, P 101325 Pa) | identity | 219.95817254396331 | 219.95817254396331 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-arabian-light) | pseudo_watson_k(T 288.705556 K, P 101325 Pa) | identity | 11.545253818876212 | 11.545253818876212 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13695,7 +13695,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (riazi-boscan) | viscosity(pedersen2024, T 310.927778 K, P 101325 Pa) | identity | 7449.317951109191 | 7449.317951109191 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-boscan) | factor(lindeloff2004, T 310.927778 K, P 101325 Pa) | accuracy | 12.564173432933313 | 1 | 1.2e1 (1.2e1 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 159 crude 7 |
 | V073 (riazi-boscan) | viscosity(lindeloff2004, T 310.927778 K, P 101325 Pa) | identity | 1543.7248777106017 | 1543.7248777106015 | 2.3e-13 (1.5e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (riazi-boscan) | t0(T 310.927778 K, P 101325 Pa) | identity | 29.67358708070363 | 29.67358708070363 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (riazi-boscan) | t0(T 310.927778 K, P 101325 Pa) | identity | 29.259954778251767 | 29.259954778251767 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-boscan) | cs_weight(T 310.927778 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-boscan) | mn(T 310.927778 K, P 101325 Pa) | identity | 497.217110507172 | 497.217110507172 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-boscan) | pseudo_watson_k(T 310.927778 K, P 101325 Pa) | identity | 11.186422198243209 | 11.186422198243209 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13704,14 +13704,14 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (riazi-brent-blend) | viscosity(pedersen2024, T 293.15 K, P 101325 Pa) | identity | 8.648238613649719 | 8.648238613649719 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-brent-blend) | ratio(lindeloff2004, T 293.15 K, P 101325 Pa) | accuracy | 1.1060256598170473 | 1 | 1.1e-1 (1.1e-1 rel) | 2.5e-1 abs | pass | Riazi 2005 Table 4.3 p. 157 crude 1 |
 | V073 (riazi-brent-blend) | viscosity(lindeloff2004, T 293.15 K, P 101325 Pa) | identity | 5.589163709041241 | 5.589163709041241 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (riazi-brent-blend) | t0(T 293.15 K, P 101325 Pa) | identity | 50.97382833309495 | 50.97382833309495 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (riazi-brent-blend) | t0(T 293.15 K, P 101325 Pa) | identity | 50.74515252084365 | 50.74515252084365 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-brent-blend) | cs_weight(T 293.15 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-brent-blend) | mn(T 293.15 K, P 101325 Pa) | identity | 197.4705431806399 | 197.4705431806399 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-brent-blend) | pseudo_watson_k(T 293.15 K, P 101325 Pa) | identity | 11.592021139815238 | 11.592021139815238 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-brent-blend) | default_gives_a_value(T 293.15 K, P 101325 Pa) | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-brent-blend) | viscosity(pedersen2024, T 303.15 K, P 101325 Pa) | identity | 6.514783829371916 | 6.514783829371916 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-brent-blend) | viscosity(lindeloff2004, T 303.15 K, P 101325 Pa) | identity | 4.41949281306266 | 4.41949281306266 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (riazi-brent-blend) | t0(T 303.15 K, P 101325 Pa) | identity | 52.924237114358256 | 52.924237114358256 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (riazi-brent-blend) | t0(T 303.15 K, P 101325 Pa) | identity | 52.68569674002169 | 52.68569674002169 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-brent-blend) | cs_weight(T 303.15 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-brent-blend) | mn(T 303.15 K, P 101325 Pa) | identity | 197.4705431806399 | 197.4705431806399 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-brent-blend) | pseudo_watson_k(T 303.15 K, P 101325 Pa) | identity | 11.592021139815238 | 11.592021139815238 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13720,7 +13720,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (riazi-fereidoon) | viscosity(pedersen2024, T 293.15 K, P 101325 Pa) | identity | 91.8260873382923 | 91.8260873382923 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-fereidoon) | ratio(lindeloff2004, T 293.15 K, P 101325 Pa) | accuracy | 2.958569370870819 | 1 | 2.0e0 (2.0e0 rel) | 2.5e-1 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 158 crude 5 |
 | V073 (riazi-fereidoon) | viscosity(lindeloff2004, T 293.15 K, P 101325 Pa) | identity | 39.38221453831332 | 39.38221453831332 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (riazi-fereidoon) | t0(T 293.15 K, P 101325 Pa) | identity | 41.02703555016539 | 41.02703555016539 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (riazi-fereidoon) | t0(T 293.15 K, P 101325 Pa) | identity | 40.99483313444216 | 40.99483313444216 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-fereidoon) | cs_weight(T 293.15 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-fereidoon) | mn(T 293.15 K, P 101325 Pa) | identity | 252.09176501294812 | 252.09176501294812 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-fereidoon) | pseudo_watson_k(T 293.15 K, P 101325 Pa) | identity | 11.55063167617378 | 11.55063167617378 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13729,7 +13729,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (riazi-hondo-monterey) | viscosity(pedersen2024, T 288.705556 K, P 101325 Pa) | identity | 411.9260335452294 | 411.9260335452294 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-hondo-monterey) | factor(lindeloff2004, T 288.705556 K, P 101325 Pa) | accuracy | 6.888501156066197 | 1 | 5.9e0 (5.9e0 rel) | 2e0 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 159 crude 6 |
 | V073 (riazi-hondo-monterey) | viscosity(lindeloff2004, T 288.705556 K, P 101325 Pa) | identity | 140.61572871814028 | 140.61572871814028 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (riazi-hondo-monterey) | t0(T 288.705556 K, P 101325 Pa) | identity | 34.927790202343246 | 34.927790202343246 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (riazi-hondo-monterey) | t0(T 288.705556 K, P 101325 Pa) | identity | 34.8811482564058 | 34.8811482564058 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-hondo-monterey) | cs_weight(T 288.705556 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-hondo-monterey) | mn(T 288.705556 K, P 101325 Pa) | identity | 298.4326169503831 | 298.4326169503831 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-hondo-monterey) | pseudo_watson_k(T 288.705556 K, P 101325 Pa) | identity | 11.07012702932192 | 11.07012702932192 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13738,7 +13738,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (riazi-kuwait-export) | viscosity(pedersen2024, T 310.927778 K, P 101325 Pa) | identity | 37.52672059889369 | 37.52672059889369 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-kuwait-export) | ratio(lindeloff2004, T 310.927778 K, P 101325 Pa) | accuracy | 2.191767436127439 | 1 | 1.2e0 (1.2e0 rel) | 2.5e-1 abs | **fail** (non-blocking) | Riazi 2005 Table 4.3 p. 158 crude 4 |
 | V073 (riazi-kuwait-export) | viscosity(lindeloff2004, T 310.927778 K, P 101325 Pa) | identity | 18.61592097641135 | 18.61592097641135 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (riazi-kuwait-export) | t0(T 310.927778 K, P 101325 Pa) | identity | 44.42001544191467 | 44.42001544191467 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (riazi-kuwait-export) | t0(T 310.927778 K, P 101325 Pa) | identity | 44.3461027232376 | 44.3461027232376 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-kuwait-export) | cs_weight(T 310.927778 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-kuwait-export) | mn(T 310.927778 K, P 101325 Pa) | identity | 250.23726556928193 | 250.23726556928193 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-kuwait-export) | pseudo_watson_k(T 310.927778 K, P 101325 Pa) | identity | 11.561786218319961 | 11.56178621831996 | 1.8e-15 (1.5e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -13747,7 +13747,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V073 (riazi-pennington) | viscosity(pedersen2024, T 313.15 K, P 101325 Pa) | identity | 2.8638330256663815 | 2.8638330256663815 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-pennington) | ratio(lindeloff2004, T 313.15 K, P 101325 Pa) | accuracy | 0.8807913794497559 | 1 | -1.2e-1 (-1.2e-1 rel) | 2.5e-1 abs | pass | Riazi 2005 Table 4.3 p. 157 crude 2 |
 | V073 (riazi-pennington) | viscosity(lindeloff2004, T 313.15 K, P 101325 Pa) | identity | 2.2665087031870885 | 2.2665087031870885 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
-| V073 (riazi-pennington) | t0(T 313.15 K, P 101325 Pa) | identity | 58.784336046297405 | 58.784336046297405 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
+| V073 (riazi-pennington) | t0(T 313.15 K, P 101325 Pa) | identity | 58.24576789633933 | 58.24576789633933 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-pennington) | cs_weight(T 313.15 K, P 101325 Pa) | identity | 0 | 0 | 0.0e0 | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-pennington) | mn(T 313.15 K, P 101325 Pa) | identity | 183.6199452652734 | 183.6199452652734 | 0.0e0 (0.0e0 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
 | V073 (riazi-pennington) | pseudo_watson_k(T 313.15 K, P 101325 Pa) | identity | 11.513702325784955 | 11.513702325784957 | -1.8e-15 (-1.5e-16 rel) | 1e-6 rel, 1e-9 abs | pass | the engine's own value (D162) |
@@ -14637,25 +14637,25 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V067 (weave) | C27-C80 [oil].tcK | exact | 952.7990320838974 | 952.8 | -9.7e-4 (-1.0e-6 rel) | 1e-1 abs | pass | Pedersen, Christensen and Shaikh (2024) Table 5.12, p. 145 |
 | V067 (weave) | C27-C80 [oil].pcBar | exact | 13.319245779550029 | 13.32 | -7.5e-4 (-5.7e-5 rel) | 1e-2 abs | pass | Pedersen, Christensen and Shaikh (2024) Table 5.12, p. 145 |
 | V067 (weave) | C27-C80 [oil].omega | exact | 1.2555503750142787 | 1.256 | -4.5e-4 (-3.6e-4 rel) | 1e-3 abs | pass | Pedersen, Christensen and Shaikh (2024) Table 5.12, p. 145 |
-| V068 (identities, Hondo Monterey assay, PR) | max_ph_dt | identity | 4.843059286940843e-10 | 0 | 4.8e-10 | 1e-8 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
-| V068 (identities, Hondo Monterey assay, PR) | max_ps_dt | identity | 3.093418854405172e-10 | 0 | 3.1e-10 | 1e-8 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
-| V068 (identities, Hondo Monterey assay, PR) | max_ph_dbeta | identity | 3.6564085093004906e-12 | 0 | 3.7e-12 | 1e-10 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
-| V068 (identities, Hondo Monterey assay, PR) | max_ps_dbeta | identity | 4.5927706082693476e-12 | 0 | 4.6e-12 | 1e-10 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
+| V068 (identities, Hondo Monterey assay, PR) | max_ph_dt | identity | 1.0743406164692715e-10 | 0 | 1.1e-10 | 1e-8 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
+| V068 (identities, Hondo Monterey assay, PR) | max_ps_dt | identity | 2.900151230278425e-10 | 0 | 2.9e-10 | 1e-8 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
+| V068 (identities, Hondo Monterey assay, PR) | max_ph_dbeta | identity | 2.5408564141571333e-12 | 0 | 2.5e-12 | 1e-10 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
+| V068 (identities, Hondo Monterey assay, PR) | max_ps_dbeta | identity | 5.0797699380211725e-12 | 0 | 5.1e-12 | 1e-10 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
 | V068 (identities, Hondo Monterey assay, PR) | complete | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
-| V068 (identities, Hondo Monterey assay, PR) | max_incipient_tm | identity | 1.6344564590653476e-11 | 0 | 1.6e-11 | 1e-9 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
-| V068 (identities, Hondo Monterey assay, PR) | min_stability_tm | identity | -2.4017338635496743e-12 | 0 | -2.4e-12 | 1e-10 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
-| V068 (identities, Hondo Monterey assay, PR) | d_critical.t | identity | -1.226680979016237e-10 | 0 | -1.2e-10 | 5e-2 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
-| V068 (identities, Hondo Monterey assay, PR) | d_critical.p | identity | 1.5916302800178528e-6 | 0 | 1.6e-6 | 5e2 abs | pass | D161 (the coordinator's rulings, 2026-12-22) |
+| V068 (identities, Hondo Monterey assay, PR) | max_incipient_tm | identity | 6.389000439810388e-12 | 0 | 6.4e-12 | 1e-9 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
+| V068 (identities, Hondo Monterey assay, PR) | min_stability_tm | identity | -4.976463685579802e-12 | 0 | -5.0e-12 | 1e-10 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
+| V068 (identities, Hondo Monterey assay, PR) | d_critical.t | identity | -1.509761204943061e-10 | 0 | -1.5e-10 | 5e-2 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
+| V068 (identities, Hondo Monterey assay, PR) | d_critical.p | identity | 1.7061829566955566e-6 | 0 | 1.7e-6 | 5e2 abs | pass | D161 (the coordinator's rulings, 2026-12-22) |
 | V068 (identities, Hondo Monterey assay, PR) | critical.heidemann_khalil | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D161 (the coordinator's rulings, 2026-12-22) |
-| V068 (identities, Hondo Monterey assay, PR) | d_crossing.t | identity | 5.679422656612587e-7 | 0 | 5.7e-7 | 5e-2 abs | pass | D161 (the coordinator's rulings, 2026-12-22) |
-| V068 (identities, Hondo Monterey assay, PR) | d_crossing.p | identity | -0.006318292580544949 | 0 | -6.3e-3 | 5e2 abs | pass | D161 (the coordinator's rulings, 2026-12-22) |
+| V068 (identities, Hondo Monterey assay, PR) | d_crossing.t | identity | 4.273847719105106e-5 | 0 | 4.3e-5 | 5e-2 abs | pass | D161 (the coordinator's rulings, 2026-12-22) |
+| V068 (identities, Hondo Monterey assay, PR) | d_crossing.p | identity | -0.43198852986097336 | 0 | -4.3e-1 | 5e2 abs | pass | D161 (the coordinator's rulings, 2026-12-22) |
 | V068 (identities, Hondo Monterey assay, PR) | basis_d_duty | identity | 0 | 0 | 0.0e0 | 1e-9 abs | pass | D150 Q-A17 on assay cuts (D156) |
 | V068 (identities, Hondo Monterey assay, PR) | basis_d_split | identity | 0 | 0 | 0.0e0 | 0e0 abs | pass | D150 Q-A17 on assay cuts (D156) |
-| V068 (identities, Hondo Monterey assay, PR) | cricondentherm.t | black-box | 970.8525040314128 | 0 | 9.7e2 | 1e12 abs | pass | Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a) |
-| V068 (identities, Hondo Monterey assay, PR) | cricondenbar.p | black-box | 4555536.137590322 | 0 | 4.6e6 | 1e12 abs | pass | Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a) |
-| V068 (identities, Hondo Monterey assay, PR) | critical.t | black-box | 910.4438299673409 | 0 | 9.1e2 | 1e12 abs | pass | Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a) |
-| V068 (identities, Hondo Monterey assay, PR) | critical.p | black-box | 4199640.878990638 | 0 | 4.2e6 | 1e12 abs | pass | Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a) |
-| V068 (identities, Hondo Monterey assay, PR) | heater_duty | black-box | 240752.51622210516 | 0 | 2.4e5 | 1e12 abs | pass | Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a) |
+| V068 (identities, Hondo Monterey assay, PR) | cricondentherm.t | black-box | 990.6092851429756 | 0 | 9.9e2 | 1e12 abs | pass | Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a) |
+| V068 (identities, Hondo Monterey assay, PR) | cricondenbar.p | black-box | 5253043.808074332 | 0 | 5.3e6 | 1e12 abs | pass | Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a) |
+| V068 (identities, Hondo Monterey assay, PR) | critical.t | black-box | 920.9822654021287 | 0 | 9.2e2 | 1e12 abs | pass | Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a) |
+| V068 (identities, Hondo Monterey assay, PR) | critical.p | black-box | 4998346.163992496 | 0 | 5.0e6 | 1e12 abs | pass | Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a) |
+| V068 (identities, Hondo Monterey assay, PR) | heater_duty | black-box | 241309.96228914065 | 0 | 2.4e5 | 1e12 abs | pass | Riazi (2005) Table 4.3 (V069), D156 Q-G5 (a) |
 | V068 (identities, Table 5.4 condensate, PR, unlumped) | max_ph_dt | identity | 8.009237717487849e-11 | 0 | 8.0e-11 | 1e-8 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
 | V068 (identities, Table 5.4 condensate, PR, unlumped) | max_ps_dt | identity | 1.2789769243681803e-11 | 0 | 1.3e-11 | 1e-8 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
 | V068 (identities, Table 5.4 condensate, PR, unlumped) | max_ph_dbeta | identity | 1.1111334075053492e-11 | 0 | 1.1e-11 | 1e-10 abs | pass | D156 Q-G5 (a): identities, ruled before the run |
@@ -14800,25 +14800,25 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V068 (lumping band measurement, V067 oil, SRK) | hot_bracket.n | identity | 20 | 20 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 (the coordinator's) |
 | V068 (lumping band measurement, V067 oil, SRK) | hot_bracket.n_fail | identity | 0 | 0 | 0.0e0 | 0e0 abs | pass | D156 (the coordinator's) |
 | V068 (transport, hondo-assay-pr) | non_positive | identity | 0 | 0 | 0.0e0 | 0e0 abs | pass | D156 Q-G6 (a) |
-| V068 (transport, hondo-assay-pr) | computed[surfaceTension.liquid.macleodSugden] | identity | 5 | 5 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
-| V068 (transport, hondo-assay-pr) | computed[thermalConductivity.liquid.chung] | identity | 7 | 7 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
+| V068 (transport, hondo-assay-pr) | computed[surfaceTension.liquid.macleodSugden] | identity | 4 | 4 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
+| V068 (transport, hondo-assay-pr) | computed[thermalConductivity.liquid.chung] | identity | 6 | 6 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
 | V068 (transport, hondo-assay-pr) | computed[thermalConductivity.liquid.pedersenCs] | identity | 2 | 2 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
 | V068 (transport, hondo-assay-pr) | computed[thermalConductivity.vapour.chung] | identity | 4 | 4 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
 | V068 (transport, hondo-assay-pr) | computed[thermalConductivity.vapour.pedersenCs] | identity | 4 | 4 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
-| V068 (transport, hondo-assay-pr) | computed[viscosity.liquid.lbc] | identity | 7 | 7 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
-| V068 (transport, hondo-assay-pr) | computed[viscosity.liquid.pedersenCs] | identity | 4 | 4 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3, D162 |
+| V068 (transport, hondo-assay-pr) | computed[viscosity.liquid.lbc] | identity | 6 | 6 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
+| V068 (transport, hondo-assay-pr) | computed[viscosity.liquid.pedersenCs] | identity | 3 | 3 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3, D162 |
 | V068 (transport, hondo-assay-pr) | computed[viscosity.vapour.chung] | identity | 4 | 4 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
 | V068 (transport, hondo-assay-pr) | computed[viscosity.vapour.leeGonzalezEakin] | identity | 4 | 4 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
 | V068 (transport, hondo-assay-pr) | n_states | identity | 6 | 6 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
 | V068 (transport, hondo-assay-pr) | reason[surfaceTension.liquid.macleodSugden.notApplicable] | identity | 2 | 2 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
-| V068 (transport, hondo-assay-pr) | reason[thermalConductivity.liquid.pedersenCs.outOfRange] | identity | 5 | 5 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
-| V068 (transport, hondo-assay-pr) | reason[thermalConductivity.liquid.riceTeja.outOfRange] | identity | 7 | 7 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
+| V068 (transport, hondo-assay-pr) | reason[thermalConductivity.liquid.pedersenCs.outOfRange] | identity | 4 | 4 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
+| V068 (transport, hondo-assay-pr) | reason[thermalConductivity.liquid.riceTeja.outOfRange] | identity | 6 | 6 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
 | V068 (transport, hondo-assay-pr) | reason[viscosity.liquid.pedersenCs.outOfRange] | identity | 3 | 3 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3, D162 |
 | V068 (transport, hondo-assay-pr) | refused[surfaceTension.liquid.macleodSugden] | identity | 2 | 2 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
-| V068 (transport, hondo-assay-pr) | refused[thermalConductivity.liquid.pedersenCs] | identity | 5 | 5 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
-| V068 (transport, hondo-assay-pr) | refused[thermalConductivity.liquid.riceTeja] | identity | 7 | 7 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
+| V068 (transport, hondo-assay-pr) | refused[thermalConductivity.liquid.pedersenCs] | identity | 4 | 4 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
+| V068 (transport, hondo-assay-pr) | refused[thermalConductivity.liquid.riceTeja] | identity | 6 | 6 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
 | V068 (transport, hondo-assay-pr) | refused[viscosity.liquid.pedersenCs] | identity | 3 | 3 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3, D162 |
-| V068 (transport, hondo-assay-pr) | warned[thermalConductivity.liquid.chung] | identity | 2 | 2 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
+| V068 (transport, hondo-assay-pr) | warned[thermalConductivity.liquid.chung] | identity | 1 | 1 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
 | V068 (transport, hondo-assay-pr) | warned[thermalConductivity.liquid.pedersenCs] | identity | 2 | 2 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
 | V068 (transport, hondo-assay-pr) | warned[viscosity.liquid.lbc] | identity | 5 | 5 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
 | V068 (transport, hondo-assay-pr) | warned[viscosity.vapour.leeGonzalezEakin] | identity | 4 | 4 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | D156 Q-H3 |
@@ -15186,8 +15186,8 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V074 (jet fuels) | aad_pct(S-8) | accuracy | 0.5378679355531119 | 0 | 5.4e-1 | 8.07e-1 abs | pass | NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24 |
 | V074 (jet fuels) | max_pct(S-8) | accuracy | 1.593251348224245 | 0 | 1.6e0 | 2.39e0 abs | pass | NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24 |
 | V074 (jet fuels) | n(S-8) | identity | 20 | 20 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | NISTIR 6659 (Bruno, Huber, Laesecke, Lemmon et al.), Tables 13, 15, 20-24 |
-| V074 (naphtha) | aad_pct(naphtha) | accuracy | 1.636254885649946 | 0 | 1.6e0 | 2.45e0 abs | pass | API Technical Data Book (1966), Procedure 6A3.2, p. 6-42, page image |
-| V074 (naphtha) | max_pct(naphtha) | accuracy | 2.7178652763646283 | 0 | 2.7e0 | 4.08e0 abs | pass | API Technical Data Book (1966), Procedure 6A3.2, p. 6-42, page image |
+| V074 (naphtha) | aad_pct(naphtha) | accuracy | 1.5140078820703506 | 0 | 1.5e0 | 2.27e0 abs | pass | API Technical Data Book (1966), Procedure 6A3.2, p. 6-42, page image |
+| V074 (naphtha) | max_pct(naphtha) | accuracy | 2.4733712692054377 | 0 | 2.5e0 | 3.71e0 abs | pass | API Technical Data Book (1966), Procedure 6A3.2, p. 6-42, page image |
 | V074 (naphtha) | n(naphtha) | identity | 2 | 2 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | API Technical Data Book (1966), Procedure 6A3.2, p. 6-42, page image |
 | V074 (reservoir fluids) | aad_pct(live oil, Table 3.13, PR) | accuracy | 0.8002893993406424 | 0 | 8.0e-1 | 1.2e0 abs | pass | Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images |
 | V074 (reservoir fluids) | max_pct(live oil, Table 3.13, PR) | accuracy | 1.354431835986758 | 0 | 1.4e0 | 2.03e0 abs | pass | Pedersen, Christensen and Shaikh (2024), Tables 3.6 and 3.13 (pp. 56, 64), 3.8 and 3.9 (pp. 58-59), page images |

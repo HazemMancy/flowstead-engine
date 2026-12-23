@@ -82,7 +82,7 @@
     },
     {
       "path": "computed[surfaceTension.liquid.macleodSugden]",
-      "expected": 5.0,
+      "expected": 4.0,
       "tol": {
         "abs": 0.0
       },
@@ -93,7 +93,7 @@
     },
     {
       "path": "computed[thermalConductivity.liquid.chung]",
-      "expected": 7.0,
+      "expected": 6.0,
       "tol": {
         "abs": 0.0
       },
@@ -137,7 +137,7 @@
     },
     {
       "path": "computed[viscosity.liquid.lbc]",
-      "expected": 7.0,
+      "expected": 6.0,
       "tol": {
         "abs": 0.0
       },
@@ -148,7 +148,7 @@
     },
     {
       "path": "computed[viscosity.liquid.pedersenCs]",
-      "expected": 4.0,
+      "expected": 3.0,
       "tol": {
         "abs": 0.0
       },
@@ -203,7 +203,7 @@
     },
     {
       "path": "reason[thermalConductivity.liquid.pedersenCs.outOfRange]",
-      "expected": 5.0,
+      "expected": 4.0,
       "tol": {
         "abs": 0.0
       },
@@ -214,7 +214,7 @@
     },
     {
       "path": "reason[thermalConductivity.liquid.riceTeja.outOfRange]",
-      "expected": 7.0,
+      "expected": 6.0,
       "tol": {
         "abs": 0.0
       },
@@ -247,7 +247,7 @@
     },
     {
       "path": "refused[thermalConductivity.liquid.pedersenCs]",
-      "expected": 5.0,
+      "expected": 4.0,
       "tol": {
         "abs": 0.0
       },
@@ -258,7 +258,7 @@
     },
     {
       "path": "refused[thermalConductivity.liquid.riceTeja]",
-      "expected": 7.0,
+      "expected": 6.0,
       "tol": {
         "abs": 0.0
       },
@@ -280,14 +280,14 @@
     },
     {
       "path": "warned[thermalConductivity.liquid.chung]",
-      "expected": 2.0,
+      "expected": 1.0,
       "tol": {
         "abs": 0.0
       },
       "tier": "identity",
       "blocking": true,
       "source": "D156 Q-H3",
-      "tolReason": "count, 1 before D164: with its right density (881, not 787 kg/m3) the lighter liquid at 300 K, 1 atm has a reduced density of 2.705, above the 2.5 of Chung et al. 1988, p. 673"
+      "tolReason": "count, 2 before D165: at 300 K, 1 atm Hondo is now one liquid, as in HYSYS (R17a); the second, lighter liquid that was past Chung et al.'s reduced density of 2.5 (1988, p. 673) is gone"
     },
     {
       "path": "warned[thermalConductivity.liquid.pedersenCs]",
