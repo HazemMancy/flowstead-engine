@@ -53,7 +53,9 @@ const PSI: f64 = 6_894.757_293_168_361;
 const FT3_PER_LB: f64 = 0.028_316_846_592 / 0.453_592_37;
 /// m3/kmol per ft3/lbmol (same ratio).
 const FT3_PER_LBMOL: f64 = FT3_PER_LB;
-const ATM: f64 = 101_325.0;
+pub(crate) const ATM: f64 = 101_325.0;
+/// The `what` of [`HypotheticalError::Unphysical`] for a critical temperature not above the boiling point.
+pub(crate) const TC_NOT_ABOVE_TB: &str = "critical temperature (not above Tb)";
 /// Watson K assumed when SG is not given.
 const WATSON_K_DEFAULT: f64 = 12.0;
 /// Upper end of the boiling-point search from MW, K.
@@ -640,7 +642,7 @@ pub fn characterise(
     if !(tc > tb) {
         return Err(HypotheticalError::Unphysical {
             name,
-            what: "critical temperature (not above Tb)",
+            what: TC_NOT_ABOVE_TB,
             value: tc,
         });
     }

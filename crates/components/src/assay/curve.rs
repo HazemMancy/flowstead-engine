@@ -162,7 +162,10 @@ pub fn riazi_fit(points: &[(f64, f64)], fixed_b: Option<f64>) -> Result<RiaziFit
     }
     if best_i == 1 {
         return Err(AssayError::EndFit {
-            reason: "the best To lies at the lower end of the search (0.5 T of the first point)",
+            reason: "the given points do not follow the equation (the best To lies at the lower end of the search, 0.5 T of \
+                     the first point), so it cannot give the ends. Give a 0 % and a 100 % point; or give a 0 % point, \
+                     set the ends option to asGiven and give the residue's SG (what boils above the last point becomes \
+                     one pseudo-component)",
         });
     }
     // Golden section on the bracket around the best grid point.
@@ -394,6 +397,12 @@ impl WorkingCurve {
     /// Lowest percent of the curve.
     pub fn start(&self) -> f64 {
         self.start
+    }
+
+    /// The last given point (percent, K): above it the curve is an extrapolation.
+    pub fn last_given(&self) -> (f64, f64) {
+        let k = self.cubic.x.len() - 1;
+        (self.cubic.x[k], self.cubic.y[k])
     }
 
     /// Highest percent of the curve.

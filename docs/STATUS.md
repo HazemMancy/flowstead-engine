@@ -835,6 +835,8 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
   oils 1.2. Corresponding states come in only for liquids with more than 70 mol % dissolved gas or less petroleum. **Below API 20 the default still refuses** (T0 below
   61.37 K): no method is reliable there; three can be chosen by name. Cases V073, V076; Hondo and Boscan stay refused. Open:
   - An input for a measured viscosity: the engine has none.
+  - Oils below API 20: the methods spread widely. Hondo (API 19.4) at 650 K: 2.68 mPa s by default (plain corresponding states, D162, with its warning), 0.59 by Twu 1985, 0.97 in HYSYS;
+    at 300 K 84 to 224 by name, 44 in HYSYS. Nothing is measured at either (R17a).
   - Hondo split into two liquids at 300 K, 1 atm (HYSYS gives one): solved, D165.
   - Oil phases labelled vapour at high pressure did not reach the method: fixed by D163.
   - No carbon number above about C113 can be characterised: a factor of 2.6 to 3 on oils with C7+ molar mass above 500.
