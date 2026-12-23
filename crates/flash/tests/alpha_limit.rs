@@ -107,21 +107,21 @@ fn a_solution_past_the_limit_is_refused() {
     ));
 }
 
-/// Nitrogen and a heavy component at 100 MPa, vapour fraction 0.881: a state at 747.6 K and a solution near 13,130 K with
-/// distinct phases (|ln K| 3.1). As the hotter, the second would be the primary (D11); it is not returned.
+/// Nitrogen and a heavy component at 20 MPa, vapour fraction 0.965: a state at 883.0 K and a solution near 14,115 K with
+/// distinct phases (|ln K| 2.6). As the hotter, the second would be the primary (D11); it is not returned.
 #[test]
 fn the_physical_root_is_returned_when_there_is_one() {
     let m = eos(EosFamily::Srk, &[N2, (900.0, 7.0e5, 1.2)]);
     for heavy in [0.1, 1.0 - 0.9, 0.101] {
         let z = [1.0 - heavy, heavy];
         let o = SaturationOptions {
-            warm: Some((vec![0.9782, -3.1273], 13_129.6, 1.0e8)),
+            warm: Some((vec![2.5081, -2.5819], 14_133.2, 2.0e7)),
             ..SaturationOptions::default()
         };
-        let r = flash_p_vf(&m, 1.0e8, 0.881, &z, &o).unwrap();
-        let plain = flash_p_vf(&m, 1.0e8, 0.881, &z, &SaturationOptions::default()).unwrap();
+        let r = flash_p_vf(&m, 2.0e7, 0.965, &z, &o).unwrap();
+        let plain = flash_p_vf(&m, 2.0e7, 0.965, &z, &SaturationOptions::default()).unwrap();
         assert!((r.primary.t - plain.primary.t).abs() < 1e-6, "{}", r.primary.t);
-        assert!((r.primary.t - 747.6).abs() < 5.0, "{}", r.primary.t);
+        assert!((r.primary.t - 883.0).abs() < 1.0, "{}", r.primary.t);
         assert!(r.others.iter().all(|s| s.t < r.primary.t));
         assert!(r.notes.iter().any(|n| n.contains("D160")), "{:?}", r.notes);
     }

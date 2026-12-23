@@ -8,7 +8,7 @@
 //! rules of 4.1 ([`fs_thermo::overall`]). Notes of the flash and of every phase are kept, each once.
 
 use crate::{FlashError, PtFlash};
-use fs_thermo::{CubicPackage, OverallProps, PhaseLabel, PhaseProps, overall};
+use fs_thermo::{CubicPackage, LabelConvention, OverallProps, PhaseLabel, PhaseProps, overall};
 
 /// One phase of a stream.
 #[derive(Debug, Clone, PartialEq)]
@@ -95,7 +95,16 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
             } else {
                 pkg.phase_props_without_energy(t, p, &ph.x, ph.eval.root, None, None)?
             };
-            if pp.label == PhaseLabel::Liquid && pkg.needs_bubble_pressure(&ph.x) {
+            if pp.label == PhaseLabel::Liquid && dense_gas(pkg, t, &ph.x, ph.eval.v) {
+                let mut gas = if energy {
+                    pkg.phase_props_as(t, p, &ph.x, ph.eval.root, PhaseLabel::Vapour)?
+                } else {
+                    pkg.phase_props_without_energy(t, p, &ph.x, ph.eval.root, Some(PhaseLabel::Vapour), None)?
+                };
+                // The notes of the label by itself, among them that of a supercritical pure component.
+                push_unique(&mut gas.notes, &pp.notes);
+                gas
+            } else if pp.label == PhaseLabel::Liquid && pkg.needs_bubble_pressure(&ph.x) {
                 single_liquid(pkg, t, p, &ph.x, ph.eval.root, pp, energy)?
             } else {
                 pp
@@ -127,7 +136,8 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
         push_unique(
             &mut notes,
             &[format!(
-                "two vapour-like phases: labelled by density, vapour {:.4} kg/m3 and liquid {:.4} kg/m3 (D91)",
+                "two vapour-like phases: the more loosely packed (v/b) is the vapour, {:.4} kg/m3, the other the \
+                 liquid, {:.4} kg/m3 (D91, D163)",
                 props[light].density, props[dense].density
             )],
         );
@@ -163,10 +173,16 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
 /// For every phase demoted to liquid: (the vapour, the demoted phase).
 type Demoted = Vec<(usize, usize)>;
 
-/// The reported label of every phase of a multiphase result (owner's ruling L2, D91): each phase on its own by
-/// THERMO-DESIGN 4.5 rules 1 and 2 (the package's label convention), as a single phase always was. At most one
-/// vapour: of several vapour-like phases the least dense stays vapour (by the EOS density, M / v) and the others
-/// are reported as liquid. Each phase then gets the properties of its label (owner's ruling, D99): a liquid the
+/// A dense fluid the phase identification parameter calls a liquid, but above its critical temperature: a gas (D170). Not
+/// with the HYSYS-style labels, which are that program's rule.
+fn dense_gas(pkg: &CubicPackage, t: f64, x: &[f64], v: f64) -> bool {
+    pkg.label_convention == LabelConvention::PhaseIdentification
+        && crate::dense_fluid(&pkg.eos, x, t, v) == crate::DenseFluid::Gas
+}
+
+/// The reported label of every phase of a multiphase result (D91, amended by D163). Only the loosest packed phase, by
+/// v / b, can be the vapour. It is, if it is a gas on its own: by THERMO-DESIGN 4.5 rules 1 and 2 (the package's label
+/// convention), or because it is above its critical temperature. The others are liquids. Each phase then gets the properties of its label (owner's ruling, D99): a liquid the
 /// liquid density method and no Z, a vapour its Z.
 fn labels(pkg: &CubicPackage, r: &PtFlash, notes: &mut Vec<String>) -> Result<(Vec<PhaseLabel>, Demoted), FlashError> {
     let mut out = Vec::with_capacity(r.phases.len());
@@ -174,18 +190,19 @@ fn labels(pkg: &CubicPackage, r: &PtFlash, notes: &mut Vec<String>) -> Result<(V
         let s = pkg.eos.solve(r.t, r.p, &ph.x, ph.eval.root)?;
         out.push(pkg.eos.phase_label_with(r.t, r.p, &ph.x, &s, pkg.label_convention)?.0);
     }
-    let vapours: Vec<usize> = (0..out.len()).filter(|&k| out[k] == PhaseLabel::Vapour).collect();
+    let loose = |k: usize| crate::pt::looseness(&pkg.eos, &r.phases[k].eval, &r.phases[k].x);
+    let light = (0..out.len())
+        .max_by(|&a, &b| loose(a).total_cmp(&loose(b)))
+        .unwrap_or(0);
+    if out[light] == PhaseLabel::Liquid && dense_gas(pkg, r.t, &r.phases[light].x, r.phases[light].eval.v) {
+        out[light] = PhaseLabel::Vapour;
+    }
+    let gas = out[light] == PhaseLabel::Vapour;
     let mut demoted = Vec::new();
-    if vapours.len() > 1 {
-        let density = |k: usize| eos_density(pkg, r, k);
-        let light = vapours
-            .iter()
-            .copied()
-            .min_by(|&a, &b| density(a).total_cmp(&density(b)))
-            .unwrap_or(vapours[0]);
-        for &k in &vapours {
-            if k != light {
-                out[k] = PhaseLabel::Liquid;
+    for (k, label) in out.iter_mut().enumerate() {
+        if k != light && *label == PhaseLabel::Vapour {
+            *label = PhaseLabel::Liquid;
+            if gas {
                 demoted.push((light, k));
             }
         }
@@ -201,8 +218,8 @@ fn labels(pkg: &CubicPackage, r: &PtFlash, notes: &mut Vec<String>) -> Result<(V
             push_unique(
                 notes,
                 &[format!(
-                    "phase {} of the flash ({:?} by the larger Z) is reported as {:?} by the phase identification \
-                     parameter (D91), with the properties of a {:?} phase (D99)",
+                    "phase {} of the flash ({:?} by the larger v/b) is reported as {:?} by its phase identification \
+                     parameter and critical temperature (D91, D163), with the properties of a {:?} phase (D99)",
                     k + 1,
                     ph.label,
                     l,
@@ -212,13 +229,6 @@ fn labels(pkg: &CubicPackage, r: &PtFlash, notes: &mut Vec<String>) -> Result<(V
         }
     }
     Ok((out, demoted))
-}
-
-/// EOS mass density of phase `k`, M / v with the untranslated EOS volume: only compared between phases.
-fn eos_density(pkg: &CubicPackage, r: &PtFlash, k: usize) -> f64 {
-    let ph = &r.phases[k];
-    let m: f64 = pkg.set.iter().zip(&ph.x).map(|(c, x)| x * c.molar_mass.value).sum();
-    m / ph.eval.v
 }
 
 /// Compounds that are miscible with water but split from it into two liquids with k_ij = 0 (D84, D86): water-pair

@@ -171,18 +171,21 @@ fn aqueous_liquid_of_a_mixture() {
 }
 
 /// A `liquid2` that is the denser of two hydrocarbon liquids (D91) is not aqueous: no pure-water values (D145).
-/// Methane / n-decane at 100 F, 3000 psia splits into two phases the engine labels liquid.
+/// Carbon dioxide / n-hexadecane at 290 K, 120 bar splits into two liquids, both below their critical temperatures; the
+/// one with more n-hexadecane has the higher reported density. (Methane / n-decane at 100 F, 3000 psia, used here before D163, is a gas
+/// above its critical temperature beside a liquid.)
 #[test]
 fn hydrocarbon_liquid2_is_not_water() {
     let r = solve(&stream(
         "Peng-Robinson (PR)",
-        &["Methane", "N-decane"],
-        &[0.7, 0.3],
-        310.927_777_777_777_8,
-        3000.0 * 6_894.757_293_168_361,
+        &["Carbon dioxide", "N-hexadecane"],
+        &[0.8, 0.2],
+        290.0,
+        1.2e7,
     ));
+    assert!(r["objects"]["s"]["phases"].get("vapour").is_none(), "{r}");
     let l2 = phase(&r, "liquid2");
-    assert!(l2["composition"]["N-decane"].as_f64().unwrap() > 0.3, "{l2}");
+    assert!(l2["composition"]["N-hexadecane"].as_f64().unwrap() > 0.2, "{l2}");
     // No vapour: the denser phase has its surface tension against the lighter (ruling (b)), Weinaug-Katz, never
     // IAPWS water's 0.07 N/m; the lighter phase has a reason.
     let l1 = phase(&r, "liquid1");
@@ -201,7 +204,7 @@ fn hydrocarbon_liquid2_is_not_water() {
     let mu = l2["properties"]["viscosity"]
         .as_f64()
         .expect("liquid2 viscosity is a value");
-    let water = water_iapws::aqueous_liquid_viscosity(310.927_777_777_777_8, 3000.0 * 6_894.757_293_168_361).unwrap();
+    let water = water_iapws::aqueous_liquid_viscosity(290.0, 1.2e7).unwrap();
     assert!((mu - water).abs() > 0.1 * water, "{mu} vs water {water}");
     assert!(l2["reasons"].get("viscosity").is_none(), "{l2}");
 }

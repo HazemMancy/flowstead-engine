@@ -957,9 +957,10 @@ fn free_water(
         dg -= zn[i] * (math::ln(zn[i]) + feed.ln_phi[i]);
     }
 
-    // EOS phases by decreasing Z, then the aqueous phase.
+    // EOS phases by decreasing v / b (D163), then the aqueous phase.
     let mut order: Vec<usize> = (0..sol.x.len()).collect();
-    order.sort_by(|&a, &b| sol.ev[b].z.total_cmp(&sol.ev[a].z));
+    let loose = |k: usize| crate::pt::looseness(model, &sol.ev[k], &sol.x[k]);
+    order.sort_by(|&a, &b| loose(b).total_cmp(&loose(a)));
     let mut phases = Vec::with_capacity(order.len() + 1);
     for &k in &order {
         phases.push(FlashPhase {

@@ -1079,7 +1079,13 @@ fn min_eigen(a: &DenseMatrix) -> (f64, Vec<f64>) {
 }
 
 /// The scaled Hessian `B_ij = sqrt(n_i n_j) d2(A/RT)/dn_i dn_j` at T, V (for the present components only).
-fn hessian(eos: &dyn ThermoModel, t: f64, v: f64, z: &[f64], idx: &[usize]) -> Result<DenseMatrix, FlashError> {
+pub(crate) fn hessian(
+    eos: &dyn ThermoModel,
+    t: f64,
+    v: f64,
+    z: &[f64],
+    idx: &[usize],
+) -> Result<DenseMatrix, FlashError> {
     let h = eos.helmholtz(t, v, z)?;
     let m = idx.len();
     let mut b = DenseMatrix::zeros(m);
@@ -1195,7 +1201,7 @@ fn eigen_near_zero(a: &DenseMatrix) -> Option<(f64, Vec<f64>)> {
 /// The cubic form of the criticality conditions at a point (T, v) of the stability limit: the derivative of the
 /// quadratic form along the eigenvector of the eigenvalue nearest 0, signed so that it raises the mixture's b.
 /// Central difference; the largest relative change of a mole number is 1e-4, whatever the trace components.
-fn cubic_form(model: &dyn ThermoModel, t: f64, v: f64, z: &[f64], idx: &[usize]) -> Option<f64> {
+pub(crate) fn cubic_form(model: &dyn ThermoModel, t: f64, v: f64, z: &[f64], idx: &[usize]) -> Option<f64> {
     let n = z.len();
     let (_, u) = eigen_near_zero(&hessian(model, t, v, z, idx).ok()?)?;
     let mut dn = vec![0.0; n];

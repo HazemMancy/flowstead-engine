@@ -448,6 +448,34 @@ fn bulk_tm(model: &dyn ThermoModel, z: &[f64], t: f64, p: f64, o: &StabilityOpti
     })
 }
 
+/// What the phase of fraction vf of a solution is.
+enum VapourSide {
+    /// The loosest packed phase, and a gas: the solution has the vapour fraction asked for.
+    Gas,
+    /// The tighter packed phase: the solution has the vapour fraction 1 - vf.
+    Swapped,
+    /// The looser packed phase, but a liquid: two liquids.
+    Liquid,
+    /// The same, where the fluid has no critical point to tell by (D170).
+    NoCriticalPoint,
+}
+
+fn vapour_side(model: &dyn ThermoModel, s: &SaturationPoint) -> Result<VapourSide, FlashError> {
+    let gas = model.eval(s.t, s.p, &s.y, RootChoice::Vapour)?;
+    let liquid = model.eval(s.t, s.p, &s.x, RootChoice::Liquid)?;
+    Ok(
+        if crate::pt::looseness(model, &gas, &s.y) < crate::pt::looseness(model, &liquid, &s.x) {
+            VapourSide::Swapped
+        } else {
+            match crate::name_phase(model, s.t, s.p, &s.y, &gas)? {
+                crate::DenseFluid::Gas => VapourSide::Gas,
+                crate::DenseFluid::Liquid => VapourSide::Liquid,
+                crate::DenseFluid::NoCriticalPoint => VapourSide::NoCriticalPoint,
+            }
+        },
+    )
+}
+
 /// One component present (THERMO-DESIGN 8.6): every vapour fraction is the saturation state, K = 1 (which the
 /// mixture system would take for the trivial solution). Temperature given: [`pure_saturation`]; pressure given:
 /// the temperature at which it equals that pressure, by bisection in T on [`pure_saturation`].
@@ -801,6 +829,8 @@ fn solve(
             }
         ));
     }
+    // Solutions at which the phase of fraction vf is not a gas (D163).
+    let (mut two_liquids, mut no_critical_point) = (0, 0);
     let mut kept = Vec::with_capacity(found.len());
     for mut s in found {
         let ok = if vf <= 0.0 || vf >= 1.0 {
@@ -819,7 +849,31 @@ fn solve(
             })
         };
         if ok {
-            kept.push(s);
+            match vapour_side(model, &s)? {
+                VapourSide::Gas => kept.push(s),
+                VapourSide::Swapped => notes.push(format!(
+                    "a solution of the equations at {:.6} K, {:.6} Pa has the phase of fraction {vf} as the tighter packed \
+                     one, the liquid, and is not reported (D163)",
+                    s.t, s.p
+                )),
+                VapourSide::NoCriticalPoint => {
+                    no_critical_point += 1;
+                    notes.push(format!(
+                        "the state at {:.6} K, {:.6} Pa is not reported: this fluid has no critical point with this equation \
+                         of state, and below the average critical temperature of its components its dense phase cannot be \
+                         called a vapour (D170)",
+                        s.t, s.p
+                    ));
+                }
+                VapourSide::Liquid => {
+                    two_liquids += 1;
+                    notes.push(format!(
+                        "the state at {:.6} K, {:.6} Pa is a split into two liquids, without a vapour, and is not reported \
+                         (D163)",
+                        s.t, s.p
+                    ));
+                }
+            }
         } else {
             notes.push(format!(
                 "a solution of the equations at {:.6} K, {:.6} Pa is not the stable equilibrium (metastable branch) \
@@ -836,6 +890,24 @@ fn solve(
         };
         if let Some(e) = no_physical(what, value) {
             return Err(e);
+        }
+        let why = if two_liquids > 0 {
+            Some("the only solution at this {what} is a split into two liquids, and neither has a vapour fraction")
+        } else if no_critical_point > 0 {
+            Some("the only solution at this {what} is between dense phases that cannot be called a vapour")
+        } else {
+            None
+        };
+        if let Some(why) = why {
+            return Err(FlashError::SpecNotReachable {
+                spec: what,
+                value,
+                reason: format!(
+                    "no state with vapour fraction {vf}: {} ({})",
+                    why.replace("{what}", what),
+                    notes.join("; ")
+                ),
+            });
         }
         return Err(FlashError::SpecNotReachable {
             spec: what,

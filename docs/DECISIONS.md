@@ -2619,6 +2619,10 @@ wasm32 under wasmtime agree on the new value.
 
 ## D91. M4-0 step 2: phase labels by the phase identification parameter, L2 (owner's ruling, 2026-11-16; built by [Opus]; closes D88's labelling question)
 
+**Amended 2026-12-23 by D163 (with D170), by the M5 coordinator under the owner's delegation; the owner has been told.** Of
+several phases only the loosest packed can be the vapour, and a phase above its critical temperature is a gas, beside a
+liquid and alone. Below it the ruling stands.
+
 **Ruling (L2):** every phase, in one-, two- and three-phase results, is labelled on its own by THERMO-DESIGN 4.5
 rules 1 and 2.
 - Liquid-like phases are liquid1 (hydrocarbon-rich) and liquid2 (aqueous: water mole fraction above 0.5, else the
@@ -6553,9 +6557,10 @@ message.
 - PH and PS at 1 and 2 GPa (R17b and methane / n-decane): one phase up to the 3000 K cap; from 20,000 and 120,000 K
   refused. Nothing to fix there. Free-water mode gives the same refusal for these feeds (no water in them); with water
   its search stops at 3000 K.
-- A physical and an unphysical solution at one pressure: nitrogen with 10 % of a heavy component (Tc 900 K), SRK, at 100 MPa,
-  vapour fraction 0.881, 747.6 K and about 13,130 K; the second found from a warm start. 747.6 K is returned. (Corrected
-  2026-12-23: the pair first given, ethane at 19,240 K, was a collapsed solution, D168.)
+- A physical and an unphysical solution at one pressure: nitrogen with 10 % of a heavy component (Tc 900 K), SRK, at 20 MPa,
+  vapour fraction 0.965, 883.0 K and about 14,115 K; the second found from a warm start. 883.0 K is returned. (Corrected
+  2026-12-23: the pair first given, ethane at 19,240 K, was a collapsed solution, D168; the next, at 100 MPa, had the
+  phases' names swapped, D163.)
 
 **Found, not changed** (corrected 2026-12-23: this first said that a real root was missed; see D168). Near a critical point a
 collapsed solution can be accepted: nitrogen with 10 % of the same heavy component, SRK, 30 MPa (critical point 881.73 K,
@@ -7072,3 +7077,90 @@ the points that move:
 **Tests.** `crates/flash/tests/dense_density.rs`: falls with T, rises with P, no jump at Tr_m 0.34 and 0.95, one volume at critical points, `costaldHysys` equal to the
 default up to 0.95, warnings. Outside the suite, 32 fluids with PR and SRK: joins below 1.2e-8; at every critical point found (12 or so compositions of each of 7 binaries)
 the liquid and vapour volumes are the same bits. V075: 573 HYSYS points (blocking, 0.05 %), 69 cited measured points in 12 systems and 17 saturated liquids (regression locks).
+
+## D163. Which phase is the vapour: the loosest packed one, if it is a gas; with D170, a dense fluid above its critical temperature is a gas (2026-12-23; built by [Opus]; rulings by the M5 coordinator under the owner's delegation; amends D91)
+
+**Faults.** Found by D162 on oil 1 of Lindeloff et al. 2004 (SRK, 328.15 K), and by D170's measurement on a lean gas:
+- The flash called the phase of larger Z the vapour. At one T and P that is the larger molar volume, so from about 115 bar the
+  oil was the "vapour" and `beta` its fraction. The reported labels (D91) corrected the names up to 160 bar.
+- The vapour-fraction flashes accept a state only if the PT flash gives the same fraction there, so 0.02 to 0.2 were refused
+  as "no stable state". They exist.
+- From about 200 bar the gas has a phase identification parameter Pi above 1: reported as a second liquid, vapour fraction 0.
+- Alone, a lean gas (88 % methane) was a liquid from 150 bar at 280 K. The default conductivity method then refuses it, and
+  the viscosity moved by -16 to +5 % with the name alone (Table 5.4 gases up to +74 %; density not at all).
+
+**Rule**, one for single phases, the phases of a split and the vapour-fraction flashes (THERMO-DESIGN 4.5):
+1. The flash orders its phases by v / b, EOS molar volume over covolume, the largest first. Pedersen et al. (2024), p. 194,
+   tell a gas from a liquid by V / b; only the order is used, not their constant 1.75.
+2. Only that first phase can be the vapour. It is, if it is a gas by D91 (roots, or Pi <= 1), or if it is above its critical
+   temperature (their p. 193 criterion). All others are liquids.
+3. Above or below is told by expanding the fluid at its temperature to its limit of stability: if the new phase is the looser
+   one it boils, a liquid; if the tighter, it condenses, a gas; if there is no limit, a gas. The sign is that of Heidemann
+   and Khalil's cubic form, 0 at a critical point (`fs_flash::expansion`).
+4. Guard: T must be above the mole-fraction average of the critical temperatures, or above an exact critical temperature
+   (`critical_temperature_below`: the nearest one, solved exactly from where the fluid begins to boil on cooling). Without it
+   the Table 5.12 gas with SRK is a "gas" at 120 K and 500 bar, because a heavy liquid drops out before it boils.
+5. A vapour fraction with no vapour is refused: two liquids, or, below the average, a fluid without a critical point. The text
+   says which.
+
+Supercritical carbon dioxide beside water is then the vapour, also at 310 K and 1000 bar: the usual convention above the
+critical temperature.
+
+**The test against the exact critical temperature.** 13 fluid and EOS pairs (lean, rich and condensate gases, live and heavy
+oils, PR and SRK), 88 states each at 500 bar from 120 to 990 K: no disagreement with Heidemann and Khalil's scan. The exact
+temperature of rule 4 equals the scan's to 1e-11, and there is none where the scan finds none. Of several critical points the
+nearest below T is taken; the fluids tried have one or none.
+
+**Cost.** Expansion 0.2 to 1 ms (13 components or fewer), 20 to 45 ms (84), for a dense phase only. The exact temperature,
+needed only below the average: 3 to 25 ms, and about 0.4 s with 84 components; the full scan took 60 to 280 ms, and with 84
+did not end in 45 s. It is asked once per reported phase and per solution of a vapour-fraction flash, so no cache was built.
+The envelope tracer does not use it.
+
+**Rejected**, with tables in `D:\flowstead\support\d163-moved-outputs.md`, `d170-critical-temperature.md`, `d163-d170-moved.md`:
+- The larger Z: wrong for heavy oils, for nitrogen or hydrogen with a heavy oil, for liquid carbon dioxide with an oil.
+- The lower mass density (Pedersen et al. p. 192, "usually"): wrong for carbon dioxide with water (300 K, 200 bar, PR: 913
+  against 848 kg/m3).
+- The mole-fraction average alone: it calls live oils a gas at reservoir conditions (Table 5.12 and Table 3.6 oils, SRK, 400 K,
+  300 bar), and the light liquid of methane / propane / n-hexane / water at 313 K, 300 bar.
+- V / b against 1.75: the book's constant "of convenience".
+- **HYSYS's rule** (V15, PR, read by the coordinator, `D:\flowstead\support\hysys-R18\`). At 300 bar and more a dense phase is a
+  vapour above the EOS pseudo-critical temperature, a_mix / (b_mix R T) = Omega_a / Omega_b (535 of 547 states; not pure
+  n-heptane at 300 bar). At 80 to 200 bar the same gas is a liquid when dense, up to 1.3 times that temperature. So
+  along one isotherm the name goes gas, liquid, gas, and the transport properties jump with it (carbon dioxide at 305 K:
+  0.059 cP at 300 bar, 0.147 at 500). Not followed: a fault there, not measured behaviour. Of 238 one-phase states (lean and rich gas, carbon
+  dioxide, carbon dioxide with 5 % nitrogen) 179 have the same name. Where not: dense gas above its critical temperature,
+  HYSYS liquid (80 to 200 bar, carbon dioxide to 300); and just below the critical temperature at 300 and 500 bar, HYSYS
+  vapour (rich gas 250 to 270 K, lean gas 210 K, carbon dioxide with nitrogen 298 and 300 K).
+
+**What depends on a label.** Density only of a phase of more than half water (else by state: D164, D167), reported Z, transport methods, surface tension,
+phase keys, `vapourFraction`, the vapour-fraction flashes, the free-water lever. Not h, s, u nor the equilibrium. The comment of
+`ThermoModel::label` ("cosmetic") and THERMO-DESIGN 4.5 said otherwise and are corrected.
+
+**Tests.** `crates/api/tests/phase_order.rs` (both sides of the swap; the refused vapour fractions; nine hard cases; the lean gas
+and its conductivity; the gas beside an oil; the name at the critical temperature; two liquids; rule 4 on both sides),
+`crates/flash/tests/near_critical.rs` (the 881.502 K bubble point of D168). Changed because they held the old names: `pt.rs` (order by
+v / b), D164's `reported_vapours_keep_the_eos_density` (a vapour can now be denser than the critical volume: its density is
+that of the state, its Z that of the volume), `hydrocarbon_liquid2_is_not_water` (now carbon dioxide / n-hexadecane), D160's
+pair of roots (now at 20 MPa).
+
+**Density keeps to the state.** With D164 and D167 a name does not change a density: 379 renamed phases (Table 5.4 PR and SRK, lean gas, carbon
+dioxide, with water, methane / n-decane, water; 250 to 700 K, 50 to 600 bar) have the same one, bit for bit, under both names.
+
+**Open.** At T = Tc a dense fluid changes from the liquid to the vapour transport methods: a step there remains, D171.
+
+**Moved outputs.** Main eeaf81d to this: 49 moved, 5 removed, none added, of 28,998 (the same as
+against 6459fec, before D167), all V068, inside the list the coordinator
+approved (2026-12-23):
+- 34 in the two Table 5.4 transport cases: eight states with a vapour instead of four, in each. 22 blocking counts
+  re-measured, four checks of refused surface tensions dropped, as they are computed now. Every phase that changed its name is a gas:
+  with PR at 1.30 to 1.87 times its exact critical temperature; with SRK unlumped these gases have no critical point, do not boil on
+  expansion and are at 1.2 to 1.7 times the average. The average names them all the same. The fractions sum to 1.
+- 7 in V067 gas SRK, lumping: 12 dew points at vapour fraction 1 are refused now, at 171 to 217 K, where this fluid is dense, below the
+  average (221 K) and without a critical point. The case bisects instead: at most 0.0003 K.
+- 3 in V067 oil PR, lumping: at 21.6 MPa the flash finds the point that needed bisection.
+- 10 round-trip residuals of PH and PS, changed by less than 1e-12: the order of summation.
+
+**Check.** The full `tools/check-local.sh` passes on main fd70a32 (hash 3e1b4a94c4d78a34, native and wasm32). After the rebase onto
+eeaf81d (D167; `stream.rs`, one of its tests and `targets.rs` shared), by the coordinator's merge rule: fmt, clippy, 575 debug tests,
+native determinism, `fs-validate --check` (498 cases, 13,720 checks, 0 blocking failures) and the dump above; wasm32 not repeated.
+Hash 29c5069b5a10aa53 to **079e4675f05da86c**.

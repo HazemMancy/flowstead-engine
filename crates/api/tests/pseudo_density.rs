@@ -312,12 +312,12 @@ fn merging_phases_meet() {
     assert!(n >= 6, "{n}");
 }
 
-/// Streams label by the phase identification parameter (D91). Over the fluids' flashes, 250 to 600 K and 20 to 400 bar,
-/// no phase reported as vapour is denser than the EOS critical volume, so a reported vapour keeps the EOS density and
-/// its Z.
+/// Over the fluids' flashes, 250 to 600 K and 20 to 400 bar: a phase reported as vapour keeps the EOS volume up to the EOS
+/// critical density (3.951 b on PR, 3.847 b on SRK). A denser one, which a gas above its critical temperature can be since
+/// D170, has the density of its state, the same as with the name liquid. Its Z is that of the reported volume.
 #[test]
-fn reported_vapours_keep_the_eos_density() {
-    let mut n = 0;
+fn reported_vapours_have_the_density_of_their_state() {
+    let (mut light, mut dense) = (0, 0);
     for (name, f) in fluids() {
         let p = pkg_of(&f.flowsheet);
         for t in [250.0, 350.0, 450.0, 600.0] {
@@ -326,17 +326,32 @@ fn reported_vapours_keep_the_eos_density() {
                     continue;
                 };
                 let s = stream_props(&p, &r).unwrap();
-                for (k, ph) in s.phases.iter().enumerate() {
-                    if ph.props.label == PhaseLabel::Vapour {
-                        n += 1;
-                        assert_eq!(ph.props.molar_volume, r.phases[k].eval.v, "{name} {t} K {q} Pa");
-                        assert!(matches!(ph.props.z, Prop::Value(_)));
+                for (ph, flashed) in s.phases.iter().zip(&r.phases) {
+                    if ph.props.label != PhaseLabel::Vapour {
+                        continue;
                     }
+                    let (v, b) = (flashed.eval.v, p.eos.covolume(&ph.x));
+                    let what = format!("{name} {t} K {q} Pa");
+                    if v > 3.96 * b {
+                        light += 1;
+                        assert_eq!(ph.props.molar_volume, v, "{what}");
+                    } else if v < 3.84 * b {
+                        dense += 1;
+                        let as_liquid = p
+                            .phase_props_as(t, q, &ph.x, flashed.eval.root, PhaseLabel::Liquid)
+                            .unwrap();
+                        assert_eq!(ph.props.molar_volume, as_liquid.molar_volume, "{what}");
+                    }
+                    let Prop::Value(z) = ph.props.z else {
+                        panic!("{what}: no Z")
+                    };
+                    let expected = q * ph.props.molar_volume / (fs_numerics::consts::R * t);
+                    assert!((z / expected - 1.0).abs() < 1e-12, "{what}: {z} against {expected}");
                 }
             }
         }
     }
-    assert!(n > 25, "{n}");
+    assert!(light > 25 && dense > 0, "{light} {dense}");
 }
 
 /// The stretch above `Tr_m` 0.90 needs COSTALD's volume there below the EOS critical volume. Pseudo-components of the

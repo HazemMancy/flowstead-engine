@@ -733,9 +733,10 @@ pub(crate) fn add_phases(
     diag.route = Route::Multiphase;
     diag.residual = s.gmax;
     diag.dg = s.dg;
-    // Larger Z first; the first is labelled vapour by the flash's own split (8.2 step 6), the others liquid.
+    // The loosest packed first (D163); the first is labelled vapour by the flash's own split (8.2 step 6), the others liquid.
     let mut idx: Vec<usize> = (0..s.x.len()).collect();
-    idx.sort_by(|&a, &b| s.ev[b].z.total_cmp(&s.ev[a].z));
+    let loose = |k: usize| crate::pt::looseness(model, &s.ev[k], &s.x[k]);
+    idx.sort_by(|&a, &b| loose(b).total_cmp(&loose(a)));
     let phases: Vec<FlashPhase> = idx
         .iter()
         .enumerate()

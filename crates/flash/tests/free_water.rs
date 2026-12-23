@@ -44,7 +44,7 @@ fn opts() -> FlashOptions {
     FlashOptions::default()
 }
 
-/// Phases of a result split into (non-aqueous by decreasing Z, aqueous), the aqueous one by water above 0.5.
+/// Phases of a result split into (non-aqueous by decreasing v / b, aqueous), the aqueous one by water above 0.5.
 fn split(r: &PtFlash, w: usize) -> (Vec<usize>, Option<usize>) {
     let mut eos: Vec<usize> = (0..r.phases.len()).filter(|&k| r.phases[k].x[w] <= 0.5).collect();
     eos.sort_by(|&a, &b| r.phases[b].eval.z.total_cmp(&r.phases[a].eval.z));

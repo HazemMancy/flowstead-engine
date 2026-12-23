@@ -42,7 +42,7 @@ fn check_two_phase(e: &CubicEos, z: &[f64], r: &PtFlash) {
     assert_eq!(r.phases.len(), 2);
     let (v, l) = (&r.phases[0], &r.phases[1]);
     assert_eq!((v.label, l.label), (PhaseLabel::Vapour, PhaseLabel::Liquid));
-    assert!(v.eval.z >= l.eval.z);
+    assert!(v.eval.v / e.covolume(&v.x) >= l.eval.v / e.covolume(&l.x)); // D163
     assert!(v.fraction > 0.0 && l.fraction > 0.0);
     close(v.fraction + l.fraction, 1.0, 1e-14, "fractions");
     assert_eq!(r.beta, v.fraction);

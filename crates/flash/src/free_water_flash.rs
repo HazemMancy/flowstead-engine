@@ -72,7 +72,7 @@ impl LeverSpec {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Kind {
     Vapour,
-    /// The n-th non-aqueous liquid (by decreasing Z, as the free-water flash orders them).
+    /// The n-th non-aqueous liquid (by decreasing v / b, as the free-water flash orders them).
     Liquid(usize),
     Aqueous,
 }
@@ -191,11 +191,12 @@ pub(crate) fn lever_state(
     for (ph, v) in phases.iter_mut().zip(&b) {
         ph.fraction = v.max(0.0);
     }
-    // EOS phases by decreasing Z, then the aqueous phase; phases with no amount dropped.
+    // EOS phases by decreasing v / b (D163), then the aqueous phase; phases with no amount dropped.
     let mut order: Vec<usize> = (0..n)
         .filter(|&k| union[k].0 != Kind::Aqueous && phases[k].fraction > 0.0)
         .collect();
-    order.sort_by(|&x, &y| phases[y].eval.z.total_cmp(&phases[x].eval.z));
+    let loose = |k: usize| crate::pt::looseness(model, &phases[k].eval, &phases[k].x);
+    order.sort_by(|&x, &y| loose(y).total_cmp(&loose(x)));
     let aq = (0..n).find(|&k| union[k].0 == Kind::Aqueous && phases[k].fraction > 0.0);
     let mut out: Vec<FlashPhase> = order.iter().map(|&k| phases[k].clone()).collect();
     let free_water = aq.map(|k| {

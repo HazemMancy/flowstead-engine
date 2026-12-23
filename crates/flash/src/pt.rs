@@ -117,7 +117,8 @@ pub struct FlashPhase {
     pub eval: PhaseEval,
 }
 
-/// Result of a PT flash: one, two or three phases, the largest Z first (labelled vapour by the flash's split).
+/// Result of a PT flash: one, two or three phases, the loosest packed first ([`looseness`]; labelled vapour by the
+/// flash's split).
 #[derive(Debug, Clone, PartialEq)]
 pub struct PtFlash {
     pub t: f64,
@@ -645,6 +646,13 @@ impl Ctx<'_> {
     }
 }
 
+/// How loosely a phase is packed: its EOS molar volume over its covolume, v / b (D163). Of phases in equilibrium the
+/// largest is the vapour candidate. Not the largest Z: at one T and P that is the largest molar volume, which a heavy
+/// oil has beside a gas. Not the lowest mass density: dense carbon dioxide is heavier than the water beside it.
+pub(crate) fn looseness(model: &dyn ThermoModel, ev: &PhaseEval, x: &[f64]) -> f64 {
+    ev.v / model.covolume(x)
+}
+
 fn single_phase(
     model: &dyn ThermoModel,
     (t, p): (f64, f64),
@@ -874,8 +882,8 @@ fn flash_two(model: &dyn ThermoModel, t: f64, p: f64, z: &[f64], o: &FlashOption
     diag.route = route;
     diag.residual = s.gmax;
     diag.dg = s.dg;
-    // Step 6: the phase with the larger Z is the vapour.
-    let (vap, liq) = if s.v.z >= s.l.z {
+    // Step 6: the more loosely packed phase is the vapour (D163).
+    let (vap, liq) = if looseness(model, &s.v, &s.y) >= looseness(model, &s.l, &s.x) {
         ((s.beta, s.y, s.v), (s.lfrac, s.x, s.l))
     } else {
         ((s.lfrac, s.x, s.l), (s.beta, s.y, s.v))
