@@ -28,3 +28,20 @@ Calgary, 2012, Appendix A (ethane and propane + n-decane; compositions printed i
 (1/rho quadratic in ln(P + B); the spread is half the range over B = 5, 20 and 60 MPa). The gap extended over is 39 to 189 bar. Bubble pressures at
 0.4520 and 0.7085 methane are interpolated linearly between the compositions measured. A second extrapolation (another form, from the raw file)
 gives the same densities within 0.5 kg/m3 at 0.6017.
+
+## Components without COSTALD constants (D169 part 2)
+
+`subset-without-constants.csv`: 60 of 2,966 measured points of ten mixtures with ethanol, methanol, monoethanolamine, methyl diethanolamine or
+propylene glycol, spread evenly over composition, and six points each of hydrogen and helium from their reference equations (CoolProp 8.0.0). From the ThermoML Archive:
+
+| DOI | Paper |
+|---|---|
+| 10.1016/j.fluid.2004.11.019 | Pecar, Dolecek 2005, Fluid Phase Equilib. 230, 36: ethanol + water |
+| 10.1021/je049691v | Coquelet, Valtz, Richon 2005, J. Chem. Eng. Data 50, 412: methanol + water, + monoethanolamine |
+| 10.1021/je2010038 | Han, Jin, Eimer, Melaaen 2012, J. Chem. Eng. Data 57, 1095: monoethanolamine + water |
+| 10.1021/je800416y | Muhammad, Mutalib, Murugesan, Shafeeq 2008, J. Chem. Eng. Data 53, 2217: methyl diethanolamine + water |
+| 10.1016/j.jct.2008.07.005 | Romero, Paez, Perez 2008, J. Chem. Thermodyn. 40, 1645: propylene glycol + water |
+| 10.1021/je050261u | Watson, Zeberg-Mikkelsen, Baylaucq, Boned 2006, J. Chem. Eng. Data 51, 112: ethanol + n-heptane |
+| 10.1016/j.fluid.2005.05.023 | Zeberg-Mikkelsen, Lugo, Garcia, Fernandez 2005, Fluid Phase Equilib. 235, 139: ethanol + toluene |
+| 10.1016/j.jct.2005.03.016 | Zeberg-Mikkelsen, Lugo, Fernandez 2005, J. Chem. Thermodyn. 37, 1294: ethanol + methylcyclohexane |
+| 10.1016/j.jct.2004.12.010 | Peleteiro et al. 2005, J. Chem. Thermodyn. 37, 935: ethanol + n-decane |

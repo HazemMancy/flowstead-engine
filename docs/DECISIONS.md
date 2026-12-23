@@ -7072,7 +7072,7 @@ the rebase onto 84e585b (D164, only documents shared), by the coordinator's merg
 determinism (e96c5869220ef43b unchanged), `fs-validate --check` (468 cases, 13570 checks, 0 blocking failures) and the dump of every
 output (28590 lines) identical to main's; wasm32 not repeated.
 
-## D169. A compound listed with an amount of zero changes nothing; part 1 (2026-12-23; built by [Opus]; ruled by the M5 coordinator)
+## D169. A compound listed with an amount of zero changes nothing; traces of compounds without COSTALD constants (2026-12-23; built by [Opus]; ruled by the M5 coordinator)
 
 **Fault.** A compound that is only listed, at x = 0, changed results of streams without it, or stopped them. Found by the D164 session in the
 liquid density; the rest by comparing whole `solve` results with and without such a compound.
@@ -7097,7 +7097,59 @@ valve, every transport method selection of V068, and `petroleumProperties`: no n
 `crates/flash/tests/zero_amounts.rs`: PT, PH, PS, TV, UV, saturation, envelope, critical points, water dew point and hydrate point, 7 compounds
 first and last in the list. One wording stays different on purpose: the water dew point says whether water is a listed compound.
 
-**Part 2**, traces of compounds without COSTALD constants, follows D164.
+**Part 2: compounds without COSTALD constants** (built on D167; rulings by the coordinator).
+
+**Fault.** Any amount of one, down to a trace, sent the whole phase to the EOS volume: 5 to 25 % off for aqueous methanol, ethanol, glycol and amines.
+
+**Built.** Every compound of the database now has constants; no phase of database compounds falls back to the EOS volume, and nothing steps with composition (1e-6 of any of
+them moves the density by less than 0.001 %).
+- Hydrogen, helium, methanol and ethanol: V* and omega_SRK of Hankinson and Thomson 1979, Table 6 (p. 660), hydrogen and helium with the paper's temperature-dependent
+  critical temperature. D164 had them for phases with pseudo-components only.
+- Monoethanolamine, methyl diethanolamine, propylene glycol, R134a: V* solved from one density of the pure liquid at 298.15 K (`ONE_DENSITY`, each cited; three measured, R134a's
+  from its reference equation), with the compound's true acentric factor. Nothing is fitted.
+- A user's component that is no liquid at 60 F keeps D164's rule in phases with other pseudo-components. One near its critical temperature there (boiling point 170 K, SG 0.35)
+  stopped the calculation ("invalid COSTALD Tait B + P"); it now has no constants, as intended.
+
+**Choice.** First built with EOS partial molar volumes for the last four, up to half of the phase (D164's cure). Against it, over the seven measured mixtures and three pure liquids that hold them:
+
+| RMS error %, mixtures weighted equally, PR and SRK averaged | partial volumes | one density |
+|---|---|---|
+| seven mixtures | 5.2 | 2.4 |
+| pure monoethanolamine / methyl diethanolamine / propylene glycol | 5.7 / 11.9 / 7.9 | 1.1 / 0.3 / 0.4 |
+| largest step at half of the phase | 15 % | none |
+
+Worse in one place: monoethanolamine + water with PR, 0.4 to 1.8 % before, now 4.0 to 5.3 % too light: the mixture contracts, and no COSTALD mixing rule shows that. SRK there improves (4.9 to 11.8, now
+the same 4.0 to 5.3 %).
+
+**Out of sample.** 140 densities of monoethanolamine of Scholz and Span 2021 (293 to 423 K, to 90 MPa): mean -1.7 %, worst -3.5 %; the PR volume used before +3.7 and +5.4 %.
+
+**Measured** (NIST ThermoML, 2966 points of the ten mixtures of V075; RMS error %, by mole fraction of the alcohol, amine or glycol to 0.25 / 0.5 / above; now the same with PR and SRK where no EOS volume enters):
+
+| | PR, main | SRK, main | now |
+|---|---|---|---|
+| methanol + water | 16.5 / 17.3 / 16.2 | 25.6 / 26.4 / 25.6 | 2.3 / 4.2 / 2.8 |
+| ethanol + water | 15.5 / 12.7 / 9.1 | 24.7 / 22.2 / 19.1 | 2.7 / 4.6 / 2.1 |
+| monoethanolamine + water | 10.5 / 6.0 / 1.8 | 20.4 / 16.3 / 11.8 | 4.0 / 5.3 / 4.6 |
+| methyl diethanolamine + water | 15.0 / 12.3 / 9.1 | 24.2 / 21.8 / 18.8 | 1.9 / 3.2 / 2.3 |
+| propylene glycol + water, to 0.25 | 11.2 | 20.6 | 2.5 |
+| ethanol + n-heptane | 1.4 / 2.7 / 4.9 | 12.0 / 13.1 / 15.1 | 1.9 / 3.7 / 3.9 |
+| ethanol + toluene | 0.8 / 2.3 / 4.9 | 11.3 / 12.8 / 15.2 | 1.6 / 2.5 / 2.4 |
+| ethanol + methylcyclohexane | 3.5 / 1.2 / 3.2 | 7.9 / 10.1 / 13.5 | 1.9 / 3.7 / 3.6 |
+| ethanol + n-decane | 8.0 / 8.4 / 7.9 | 18.0 / 18.4 / 18.0 | 2.4 / 5.8 / 6.8 |
+| pure ethanol / methanol | 7.7 / 17.0 | 17.7 / 26.1 | 2.9 / 5 |
+| pure hydrogen / helium (reference equations) | 21.0 / 22.0 | 8.9 / 10.4 | 2 / 3 |
+
+Worse than main, with PR: monoethanolamine + water above 0.5, and ethanol + hydrocarbons in part (at most 1.2 to 3.7 %), where the EOS volume's errors cancel.
+
+**Ethanol from its own density** (298.15 K; V* 0.1806 L/mol, Table 6 0.1752; tested, not built). Better with hydrocarbons, RMS above 0.5 ethanol 3.6 to 2.1, 3.9 to 2.3, 2.4 to 1.2, 6.8 to 5.1 %; worse with
+water, 2.7 to 3.3, 4.6 to 6.3, 2.1 to 4.3 %, and for pure ethanol to 1000 bar, 2.7 to 3.6 %. The choice of omega (true or Table 6) makes no difference. Methanol the same. Table 6 stays.
+
+**HYSYS** (R19, V15, the coordinator, 66 of the points) uses COSTALD for all of them, with constants of its own for methanol (omega 0.115, V* 0.110 L/mol), ethanol, amines and glycol. Against the measured densities it is 0.0 to -2.6 % off for
+methanol + water, -1.0 to +2.2 % for ethanol + hydrocarbons, +2 to +15 % for hydrogen and helium. Its PR splits the aqueous ethanol, amine and glycol liquids in two, so
+they cannot be compared. Its constants are not used.
+
+**Tests.** `crates/flash/tests/density_without_constants.rs` (traces, T, P, critical points), `amine_density.rs`; V075: 60 cited points of ten mixtures and 12 of hydrogen and helium,
+regression locks.
 
 ## D167. The density of dense phases: HYSYS's rule up to Tr_m 0.95, the EOS volume stretched to it above, by state (2026-12-23; built by [Opus]; rulings by the M5 coordinator)
 
@@ -7152,7 +7204,7 @@ The method before is dropped: it matched neither.
   measured compressibilities (propane at Tr 0.25, 500 bar: effect of pressure 5.4 % too strong, held 1.7 %). Accepted by the coordinator.
 - Water's vapour pressure takes its real acentric factor: its omega_SRK (-0.654) is fitted to volumes and gives about 2000 times its vapour pressure at 300 K. What HYSYS does
   with water in a hydrocarbon phase is not known. Accepted by the coordinator.
-- Phases of more than half water keep the bubble pressure (D70); a phase with a component without COSTALD constants keeps the EOS volume (D169 part 2);
+- Phases of more than half water keep the bubble pressure (D70); components without COSTALD constants: D169;
   phases with pseudo-components keep D164.
 
 **Distance from HYSYS above Tr_m 0.95** (R18, PR): RMS 3.3 % at 0.95 to 1.0, 5.4 % at 1.0 to 1.05, 4.1 % at 1.05 to 1.2, 2.2 % above; largest 8.4 %, methane at 300 bar.

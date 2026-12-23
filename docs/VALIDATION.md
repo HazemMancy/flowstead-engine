@@ -921,7 +921,8 @@ critical point), Table 5.4 SRK and PR in three groups (ordinary crossings).
 - Target `density.mixture`: 69 measured points of 12 systems (methane, ethane, CO2 and H2S with propane to n-eicosane) and 17 densities of methane + n-decane at
   its bubble pressure (derived from measured isotherms, 39 to 189 bar of extrapolation), PR and SRK, against the default; data and sources in
   `validation/literature/mixture-density/`. Blocking: the RMS error at most 1.5 times the one measured when the method was built (0.4 to 7.4 %), a
-  regression lock and not an accuracy claim. Reported: bias, largest error, and the same of `costaldHysys`.
+  regression lock and not an accuracy claim. With D169 part 2 also ten mixtures with ethanol, methanol,
+  amines or propylene glycol (60 points), hydrogen and helium. Reported: bias, largest error, and the same of `costaldHysys`.
 
 **V073. Heavy-oil liquid viscosity** (D162, built). `validation/cases/m5/V073-*`, targets
 `transport.heavy_oil_viscosity` and `transport.heavy_oil_stabilised`, generator
@@ -1531,7 +1532,7 @@ others (D66).
 |---|---|---|---|
 | `test_q12_omega.py` (8 checks) | the papers' printed points and omegas; the database's reference-EOS omega for the method check | the papers' rounding; 0.001 for the method check | all pass |
 | `q12_compounds::acentric_factors_of_digest_v2` | each paper's equation, coded again in Rust | 1e-5 (stored to 6 decimals); 0.001 against the plain Antoine extrapolation | all pass; MCP 0.00031, MCH 0.00038 |
-| `amine_density::monoethanolamine_against_scholz_span_2021` | Scholz and Span 2021, 140 points | reported, pinned at the measured size | mean +3.73 %, worst +5.35 % (PR volume: no COSTALD constants for MEA) |
+| `amine_density::monoethanolamine_against_scholz_span_2021` | Scholz and Span 2021, 140 points | reported, pinned at the measured size | mean -1.73 %, worst -3.52 % since D169 (V* from one density of another paper); before +3.73 and +5.35 % (PR volume) |
 | `amine_density::diethanolamine_against_scholz_span_2021` | the same, 120 points | 2 % | ignored: DEA has no critical constants |
 | V020 pure-fluid limit (amended, THERMO-DESIGN 12 item 7) | the pure component | 1e-9, after linear extrapolation of the 1e-13 and 2e-13 traces | 6.4e-15 |
 

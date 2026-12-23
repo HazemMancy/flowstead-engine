@@ -580,7 +580,8 @@ fn messages() {
     f["liquidDensity"] = json!("eos");
     let e = solve(&f, &kerosene()["composition"], 300.0, 1e5);
     assert!(!texts(&e, "info").iter().any(|t| t.contains("D164")));
-    // Components without COSTALD constants: named as such, and a warning when they are most of the liquid.
+    // A user's gas with a critical temperature below 60 F: its density at 60 F is no liquid's, so it has no COSTALD constants. It is
+    // named as such, with a warning when it is most of the liquid.
     for (x, level, text) in [
         (0.1, "info", "adds its partial molar volume"),
         (0.3, "warning", "more than a quarter of this phase"),
@@ -590,9 +591,13 @@ fn messages() {
         for v in comp.values_mut() {
             *v = json!(v.as_f64().unwrap() * (1.0 - x));
         }
-        comp.insert("R134a".into(), json!(x));
+        comp.insert("X".into(), json!(x));
         let mut f = fluid(&kerosene(), "PR").flowsheet;
-        f["compounds"].as_array_mut().unwrap().push(json!("R134a"));
+        f["compounds"].as_array_mut().unwrap().push(json!("X"));
+        f["hypotheticals"].as_array_mut().unwrap().push(
+            json!({"name": "X", "normalBoilingPoint": 170.0, "molecularWeight": 28.0, "criticalTemperature": 270.0,
+            "criticalPressure": 5e6, "acentricFactor": 0.1, "specificGravity": 0.35, "criticalVolume": 1.3e-4, "carbonNumber": 2.0}),
+        );
         let w = texts(&solve(&f, &json!(comp), 300.0, 5e6), level);
         assert!(w.iter().any(|t| t.contains(text)), "{x}: {w:?}");
         // The notice of the coming limit is given between a quarter and a half only.

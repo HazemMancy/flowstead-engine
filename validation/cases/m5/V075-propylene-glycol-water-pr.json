@@ -1,0 +1,127 @@
+{
+  "id": "V075",
+  "part": "propylene glycol + water, PR",
+  "title": "Measured densities of propylene glycol + water against the default density method (PR)",
+  "milestone": 5,
+  "target": "density.mixture",
+  "input": {
+    "package": "pr",
+    "compounds": [
+      "propylene glycol",
+      "water"
+    ],
+    "points": [
+      {
+        "t": 293.15,
+        "p": 98930.0,
+        "rho": 999.55,
+        "x": [
+          0.005,
+          0.995
+        ]
+      },
+      {
+        "t": 303.15,
+        "p": 98930.0,
+        "rho": 1000.73,
+        "x": [
+          0.019,
+          0.981
+        ]
+      },
+      {
+        "t": 293.15,
+        "p": 98930.0,
+        "rho": 1012.66,
+        "x": [
+          0.05,
+          0.95
+        ]
+      },
+      {
+        "t": 303.15,
+        "p": 98930.0,
+        "rho": 1015.78,
+        "x": [
+          0.08,
+          0.92
+        ]
+      },
+      {
+        "t": 293.15,
+        "p": 98930.0,
+        "rho": 1033.34,
+        "x": [
+          0.1526,
+          0.8474
+        ]
+      },
+      {
+        "t": 303.15,
+        "p": 98930.0,
+        "rho": 1031.1,
+        "x": [
+          0.18,
+          0.82
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1.2
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "regression lock: 1.5 times the RMS error measured, 0.77 %, on this subset; not an accuracy claim"
+    },
+    {
+      "path": "n_two_phase",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: points the EOS splits, left out; no band"
+    },
+    {
+      "path": "bias",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: mean error, %; no band"
+    },
+    {
+      "path": "max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: largest error, %; no band"
+    },
+    {
+      "path": "rms_hysys",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: RMS error of HYSYS's rule at every temperature (costaldHysys), %; no band"
+    }
+  ]
+}

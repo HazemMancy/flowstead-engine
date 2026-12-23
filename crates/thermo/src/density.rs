@@ -31,7 +31,7 @@
 //! - V*, the COSTALD acentric factor and Z_RA of a compound: [HT79] Table 6, in `data/compounds` (D51).
 
 use crate::ThermoError;
-use crate::cubic::{CubicEos, EosFamily, RootChoice};
+use crate::cubic::{CubicEos, EosFamily, QuantumGas, RootChoice, quantum_gas};
 use fs_components::{Compound, Family};
 use fs_numerics::{consts::R, math};
 
@@ -79,7 +79,38 @@ pub struct CostaldConstants {
     pub estimated: bool,
     /// True for a polar compound: COSTALD was developed for nonpolar and slightly polar liquids ([T82]).
     pub polar: bool,
+    /// Hydrogen and helium: the temperature-dependent critical constants [HT79] correlated them with (p. 658).
+    pub quantum: Option<QuantumGas>,
 }
+
+impl CostaldConstants {
+    /// The constants at `t`: the critical temperature of hydrogen and helium is the effective one.
+    pub fn at(mut self, t: f64) -> Self {
+        if let Some(q) = self.quantum {
+            self.tc = q.effective(t).0;
+        }
+        self
+    }
+}
+
+/// [HT79] Table 6 (p. 660, page image): CAS, omega_SRK, V* (m3/mol) of the compounds the database has no COSTALD
+/// constants for (D164, D169): hydrogen, helium (with [`QuantumGas`]), methanol, ethanol.
+const TABLE_6_MORE: [(&str, f64, f64); 4] = [
+    ("1333-74-0", -0.2324, 0.064_23e-3),
+    ("7440-59-7", -0.4766, 0.054_57e-3),
+    ("67-56-1", 0.5536, 0.1198e-3),
+    ("64-17-5", 0.6378, 0.1752e-3),
+];
+/// Compounds [HT79] has nothing for: CAS and one density of the pure liquid at 298.15 K, kg/m3, from which V* is solved with
+/// the compound's acentric factor (D169). At 1 atm: monoethanolamine, Han et al. 2012 (doi 10.1021/je2010038); methyl
+/// diethanolamine, Muhammad et al. 2008 (10.1021/je800416y); propylene glycol, Li et al. 2007 (10.1021/je060496l); all three from NIST's
+/// ThermoML archive. R134a: saturated liquid, reference equation of Tillner-Roth and Baehr 1994 by CoolProp 8.0.0.
+const ONE_DENSITY: [(&str, f64); 4] = [
+    ("141-43-5", 1011.9),
+    ("105-59-9", 1038.224),
+    ("57-55-6", 1032.5),
+    ("811-97-2", 1206.71),
+];
 
 /// [HT79] Eq. 26 rows of Table 8: V* = (R Tc / Pc) (a + b w + c w^2).
 const HT_GEN_HYDROCARBON: [f64; 3] = [0.285_168_6, -0.063_791_10, 0.013_791_73];
@@ -95,20 +126,31 @@ fn is_polar(c: &Compound) -> bool {
         || c.dipole.is_some_and(|d| d.value >= 3.335_64e-30)
 }
 
-/// Hydrogen and helium: [HT79] correlated them with temperature-dependent critical constants, which the engine
-/// does not use, so they get no COSTALD constants (the liquid volume then comes from the EOS, with a note).
-fn is_quantum_gas(c: &Compound) -> bool {
-    ["1333-74-0", "7440-59-7"].contains(&c.cas)
-}
-
 /// COSTALD constants of a compound: V* and the acentric factor of [HT79] Table 6 from the database; without
 /// them, V* from [HT79] Eq. 26 with the database acentric factor, marked estimated (hydrocarbon families: "All
-/// hydrocarbons"; acid gases and inerts: "Condensable gases"). `None` for hydrogen, helium and the families
-/// [HT79] gives no generalization for.
+/// hydrocarbons"; acid gases and inerts: "Condensable gases"); hydrogen, helium, methanol and ethanol from [HT79]
+/// Table 6 ([`TABLE_6_MORE`]); four compounds from one measured density ([`ONE_DENSITY`]). `None` for the rest.
 pub fn costald_constants(c: &Compound) -> Option<CostaldConstants> {
     let (tc, pc, w) = (c.tc.value, c.pc.value, c.omega.value);
-    if is_quantum_gas(c) {
-        return None;
+    let own = |vstar, omega_srk| CostaldConstants {
+        tc,
+        pc,
+        vstar,
+        omega_srk,
+        omega_ps: omega_srk,
+        estimated: false,
+        polar: is_polar(c),
+        quantum: quantum_gas(c.cas, c.molar_mass.value * 1e3),
+    };
+    if let Some((_, omega, vstar)) = TABLE_6_MORE.into_iter().find(|r| r.0 == c.cas) {
+        return Some(own(vstar, omega));
+    }
+    // The volume is proportional to V*; the effect of 1 atm against the vapour pressure, below 0.01 %, is left out.
+    if let Some((_, rho)) = ONE_DENSITY.into_iter().find(|r| r.0 == c.cas) {
+        return Some(own(
+            c.molar_mass.value / rho / costald_saturated(298.15 / tc, 1.0, w),
+            w,
+        ));
     }
     if let (Some(v), Some(wc)) = (c.costald_vstar, c.costald_omega) {
         return Some(CostaldConstants {
@@ -119,6 +161,7 @@ pub fn costald_constants(c: &Compound) -> Option<CostaldConstants> {
             omega_ps: if c.family == Family::Water { w } else { wc.value },
             estimated: false,
             polar: is_polar(c),
+            quantum: None,
         });
     }
     let k = match c.family {
@@ -134,6 +177,7 @@ pub fn costald_constants(c: &Compound) -> Option<CostaldConstants> {
         omega_ps: w,
         estimated: true,
         polar: is_polar(c),
+        quantum: None,
     })
 }
 
@@ -769,6 +813,9 @@ const PS_CAP: f64 = 5.0;
 /// further down the polynomial turns away from measured compressibilities (propane at 0.25: 5 % against 1.7 % when held).
 const DENSE_CP69_TR_MIN: f64 = 0.34;
 
+/// Fixed-point passes for a temperature that sets hydrogen's or helium's effective critical temperature.
+const QUANTUM_PASSES: usize = 60;
+
 /// The pressure the correction starts from: `sum x_i min(Psat_i(T), 5 Pc_i)`, each Psat_i by the generalized vapour
 /// pressure of [T82] (Eqs. 19 to 23) with the component's own Tc, Pc, used above its Tc as well (D167).
 fn sum_of_vapour_pressures(k: &[CostaldConstants], x: &[f64], t: f64) -> f64 {
@@ -809,12 +856,29 @@ pub fn dense_volume(
     let Some(k) = k.into_iter().collect::<Option<Vec<_>>>() else {
         return Ok(None);
     };
-    let m = costald_mixture(&k, &y);
+    let mixture = |t: f64| {
+        let k: Vec<_> = k.iter().map(|k| k.at(t)).collect();
+        (costald_mixture(&k, &y), k)
+    };
+    let tcm = mixture(t).0.tcm;
+    // The temperature of `Tr_m` 0.95: Tcm depends on T through hydrogen and helium only.
+    let mut t95 = COSTALD_TR_MAX * tcm;
+    if k.iter().any(|k| k.quantum.is_some()) {
+        for _ in 0..QUANTUM_PASSES {
+            let next = COSTALD_TR_MAX * mixture(t95).0.tcm;
+            let done = (next - t95).abs() <= 1e-14 * t95;
+            t95 = next;
+            if done {
+                break;
+            }
+        }
+    }
     let v_t = v - shift(t);
-    if end == DenseEnd::Hysys && t >= m.tcm {
+    if end == DenseEnd::Hysys && t >= tcm {
         return Ok(Some((v_t, vec![NOTE_DENSE_HYSYS.into()])));
     }
     let costald = |t: f64| {
+        let (m, k) = mixture(t);
         let tr = t / m.tcm;
         let sat = costald_saturated(tr, m.vstar_m, m.omega_m);
         let beta = cp69_eq6(tr.max(DENSE_CP69_TR_MIN), m.omega_m.max(0.0)) * m.vstar_m / (R * m.tcm);
@@ -827,27 +891,29 @@ pub fn dense_volume(
     if k.iter().any(|k| k.polar) {
         notes.push(NOTE_POLAR.into());
     }
-    if t <= COSTALD_TR_MAX * m.tcm {
-        if t < COSTALD_TR_MIN * m.tcm {
+    if t <= t95 {
+        if t < COSTALD_TR_MIN * tcm {
             notes.push(format!("COSTALD extrapolated below Tr_m {COSTALD_TR_MIN}"));
         }
         return Ok(Some((costald(t), notes)));
     }
     if end == DenseEnd::Hysys {
-        let f = (t / m.tcm - COSTALD_TR_MAX) / (1.0 - COSTALD_TR_MAX);
+        let f = (t / tcm - COSTALD_TR_MAX) / (1.0 - COSTALD_TR_MAX);
         notes.push(NOTE_DENSE_HYSYS.into());
         return Ok(Some(((1.0 - f) * costald(t) + f * v_t, notes)));
     }
-    let t0 = COSTALD_TR_MAX * m.tcm;
-    let e0 = eos.solve(t0, p, x, RootChoice::Liquid)?.v;
+    let e0 = eos.solve(t95, p, x, RootChoice::Liquid)?.v;
     let end = v_crit - shift(t);
-    let v0 = costald(t0);
+    let v0 = costald(t95);
     // Not reached on any fluid scanned (D167): the two volumes could then not be joined.
     if !(e0 < v_crit && v0 < end) {
         return Ok(None);
     }
     notes.push(NOTE_DENSE_STRETCH.into());
-    Ok(Some((end - (end - v_t) * (end - v0) / (end - (e0 - shift(t0))), notes)))
+    Ok(Some((
+        end - (end - v_t) * (end - v0) / (end - (e0 - shift(t95))),
+        notes,
+    )))
 }
 
 /// Note of a polar component.
@@ -934,6 +1000,7 @@ pub fn liquid_volume_at(
                     vec!["COSTALD: a component has no characteristic volume; liquid volume from the EOS".into()],
                 ));
             };
+            let consts: Vec<_> = consts.iter().map(|k| k.at(t)).collect();
             let mut notes = Vec::new();
             if consts.iter().any(|k| k.estimated) {
                 notes.push("COSTALD: characteristic volume estimated (Hankinson-Thomson Eq. 26)".into());
