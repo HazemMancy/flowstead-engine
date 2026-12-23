@@ -700,8 +700,8 @@ Update it at the end of every session.
 
 ## Next step
 
-**Milestone 5**, owned by the M5 coordinator: see the Milestone 5 table and the M5-0 handoff (D140, D141; next
-M5-0b). Order (D110): M5, then M5A, then M6. Milestone 4 is closed (D135). Standalone, outside that order: the
+**Milestone 6** (D110: M5, then M5A, then M6). Milestones 5 and 5A are built and merged (2026-12-23); their open limits and the follow-ups, in order, are in one list: "Open limits and follow-ups of
+milestones 5 and 5A". The first is an input for a measured viscosity. Milestone 4 is closed (D135). Standalone, outside that order: the
 glycol data task (item 3 of the M4 deferred list) and the review of D127's lumping rule (item 10).
 
 ## Data quality tasks (D37)
@@ -817,6 +817,50 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 | M5-3a | [Opus] | **Done 2026-12-07 (D146; hash cd3e695b25cf05f8, new cases only).** Thermal conductivity: water and aqueous by IAPWS 2011 (Huber et al. 2012, industrial form, default); Chung 1988 and Pedersen CS (methane lightest BWR root for vapour, Setzmann-Wagner cp0 below 200 K) as explicit choices; no hydrocarbon default yet (`notImplemented`, "default method pending M5-3b (D146)"). V053 exact, pass 88/88; V059 report-only; V061 conductivity identities blocking |
 | M5-3b | [Opus] | **Stage 1 done 2026-12-07 (D148; hash b2a8a70010b5de1c, new cases only).** Chung is the vapour default (replaces ruling B); NBSIR 85-3024 cases are report-only; the V059 RSS limits block Chung and CS on the 6 gases. **Stage 2 done 2026-12-07 (D148 stage 2; hash 4cf000ba80774651, new cases only):** the Rice-Teja reference library (16 members; rule R-L, leave-one-out validation) is the hydrocarbon-liquid default; `V059-riceteja-*` blocking, all pass |
 | M5-4 | [Opus] | **Done 2026-11-25 (D145; PRs #70, #73, #75, #78).** Surface tension: Macleod-Sugden / Weinaug-Katz (parachors `data/transport/parachor.toml`), against the lighter coexisting non-aqueous phase; water by IAPWS R1-76(2014); water viscosity by IAPWS R12-08 (mu2 = 1, IF97 density); reason codes `notApplicable`, `outOfRange`. V052, V054 exact, pass; V060 (a) to (c) report-only (Stegemeier 1962 supplied). Deferred items in the M5 list |
+
+### Open limits and follow-ups of milestones 5 and 5A (closing list, 2026-12-23)
+
+Milestones 5 and 5A are built and merged. This list replaces the "Open" and "Known limits" notes of the handoffs above and below; each item names its decision.
+
+**Known limits, open**
+
+| Property | Limit | Where |
+|---|---|---|
+| Petroleum viscosity | Below API 20 the default refuses under T0 = 61.37 K; methods by name spread widely and nothing is measured for Hondo. | D162, D166, R17a |
+| | A step of 0.15 to 0.18 % at 343 K on the Gulf of Mexico oils: the end of n-hexane's range. | D166 |
+| | Liquids with more than 70 mol % dissolved gas and dense petroleum fluids named vapour have no measurement behind them (warned). | D166, D171 |
+| | No carbon number above about C113: a factor of 2.6 to 3 on oils with a C7+ molar mass above 500. | D162 |
+| Viscosity, dense fluids | Worse than before D171: n-octane (19 to 23 %), propane at T / Tc 1.5 to 2 up to 20 Pc (2.6 to 7.8 %), ethane above 20 Pc (4.9 to 22.4 %). | D171 |
+| Viscosity, gas | Chung on propane near its critical point 3.3 % (V055, known failure). MDEA and sulfolane have no Vc. | D143, D149 |
+| Conductivity | No value for liquids with N2, CO2, a pseudo-component or another component Rice-Teja has no reference for, except CO2, N2 and methane alone. | D148, D171 |
+| | A trace changes the method: CO2 with 1e-6 of ethane up to 28 % in dense gas; up to 63 % in dense methane / n-dodecane with a trace of N2 or CO2. | D171, D172 |
+| | No critical peak: up to 49 % low beside the critical point (methane, 1.1 Pc). | D146, D171 |
+| | It falls by 0.4 to 0.8 % with pressure in four windows of hot dense methane with n-decane or n-dodecane, 638 K and above. | D172 |
+| | Mixtures of three and more: no measurement behind the weighting by mole fraction. | D172 |
+| | Refused for polar components, H2S and water among them. Pedersen's method refuses below 42.58 K of its reference. | D153, D156 |
+| | Water in IF97 Regions 3 and 5 refused. | D125 |
+| Surface tension | 19 to 49 % low at Tr 0.95, 50 to 90 % low near a mixture's critical point. None for He, Ar, O2, CO, SO2, NH3, N2O, COS, CS2. | D145 |
+| Density | CO2-rich liquids 4 to 12 % too dense, monoethanolamine + water 4 to 5 % too light. | D167, D169 |
+| | The pressure effect on very heavy cuts is too weak (warned). | D164 |
+| Phases | Four crudes with cuts extrapolated to 1250 to 1384 K drop a small heavy liquid (warned). | D165 |
+| | Measured natural gases at 260 K are two-phase in the flash, at most 0.06 mol % liquid, dew temperature 0.6 to 16 K too high. | D171 |
+| | Three-phase envelopes are not traced (Table 5.4 meets one at 146 to 173 K). | D156 |
+| Assays | Above 922 K no molar mass of a cut is measured. Open-ended curves, and those ending at 99 to 100 %, are refused. | D151, D165, D174 |
+
+**Follow-ups, in order**
+
+1. An input for a measured viscosity: the engine has none, and it is the cure for heavy oils.
+2. A gas relation for carbon dioxide above 70 mol % in oil; then measured crudes with dissolved water; then oils below API 20 (D166).
+3. Measured conductivities: Gilmore and Comings 1966 (AIChE J. 12; CO2, N2 and ethane, dense gas; paper not in hand) for the step at a trace of ethane; hydrocarbon liquids with dissolved N2 or CO2;
+   mixtures of three and more hydrocarbons (D171, D172).
+4. Densities of CO2-rich liquids and of amines with water: COSTALD's mixing rule, no published cure found (D167, D169).
+5. Conductivity of polar phases: Chung's polar beta and a reference for H2S (D153). The critical peak: Olchowy-Sengers crossover with the Span-Wagner fluids' cp0 (D148).
+6. Rice-Teja references from C13 up, for pseudo-components (D148).
+7. The `phaseEnvelope` API (Q-G4) and three-phase envelopes (D156). A per-component m override in `EosConfig` for PR78 characterised fluids (D152 Q-B10b).
+8. Open-ended assays: a residue lump by mass and volume balance (D151). Papers wanted: API TDB 6th or later, 3A1.1, 3A2.1, 3A3.1, 3A3.2; Riazi and Daubert 1986 for the suspected misprint of Eqs. 3.81 and 3.82 (D154).
+9. serde_json `float_roundtrip`, which would move 801 numbers (D156).
+
+The order of 1 and 2 is ruled; that of 3 to 9 is a proposal.
 
 ### Milestone 5 deferred and open items
 

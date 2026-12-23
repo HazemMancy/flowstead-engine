@@ -370,7 +370,7 @@ converts identically in the app and in the engine. Two units are added: "J/kg.K"
 app `Units.si(Quantity.MassEntropy)` and `Units.si(Quantity.MassHeatCapacity)` would throw; reported to the owner.
 Display decimals stay in the app (the engine formats nothing). Standard volumes use the ideal-gas molar volume with
 R = 8.314462618, as the app does.
-**Dependencies added.** `serde` 1.0.229 and `serde_json` 1.0.154 (both MIT OR Apache-2.0), exact versions; in
+**Dependencies added.** `serde` 1.0.229 (1.0.230 since 2026-12-23: 1.0.229 was yanked) and `serde_json` 1.0.154 (both MIT OR Apache-2.0), exact versions; in
 `fs-units` only as dev-dependencies, to read the shared vector file.
 **Check.** VALIDATION V001: all 85 vectors of `reference/flowstead/shared/units/test-vectors.json`, both
 directions, at the file's 1e-9 relative tolerance, native and wasm32. Every quantity has its SI unit; ids unique;
