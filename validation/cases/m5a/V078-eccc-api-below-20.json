@@ -1,0 +1,288 @@
+{
+  "id": "V078",
+  "part": "eccc-api-below-20",
+  "title": "Measured viscosities correct the pseudo-components (D176): crudes below API 20, each viscosity from the other",
+  "milestone": 5,
+  "target": "assay.measured_viscosity",
+  "input": {
+    "oils": [
+      {
+        "assay": {
+          "name": "EC02427",
+          "curveType": "tbp",
+          "basis": "mass",
+          "points": [
+            {
+              "percent": 0.0,
+              "value": 301.15
+            },
+            {
+              "percent": 5.0,
+              "value": 322.15
+            },
+            {
+              "percent": 10.0,
+              "value": 371.15
+            },
+            {
+              "percent": 15.0,
+              "value": 494.15
+            },
+            {
+              "percent": 20.0,
+              "value": 554.15
+            },
+            {
+              "percent": 25.0,
+              "value": 597.15
+            },
+            {
+              "percent": 30.0,
+              "value": 637.15
+            },
+            {
+              "percent": 35.0,
+              "value": 675.15
+            },
+            {
+              "percent": 40.0,
+              "value": 710.15
+            },
+            {
+              "percent": 45.0,
+              "value": 746.15
+            },
+            {
+              "percent": 50.0,
+              "value": 784.15
+            },
+            {
+              "percent": 55.0,
+              "value": 825.15
+            },
+            {
+              "percent": 60.0,
+              "value": 864.15
+            },
+            {
+              "percent": 65.0,
+              "value": 896.15
+            },
+            {
+              "percent": 70.0,
+              "value": 921.15
+            },
+            {
+              "percent": 75.0,
+              "value": 950.15
+            },
+            {
+              "percent": 80.0,
+              "value": 983.15
+            },
+            {
+              "percent": 100.0,
+              "value": 1088.7056
+            }
+          ],
+          "bulkSpecificGravity": 0.9379,
+          "cuts": 10
+        },
+        "measured": [
+          [
+            273.1,
+            0.00201514
+          ],
+          [
+            288.1,
+            0.000607741
+          ]
+        ]
+      },
+      {
+        "assay": {
+          "name": "EC03288",
+          "curveType": "tbp",
+          "basis": "mass",
+          "points": [
+            {
+              "percent": 0.0,
+              "value": 301.15
+            },
+            {
+              "percent": 5.0,
+              "value": 302.15
+            },
+            {
+              "percent": 10.0,
+              "value": 481.15
+            },
+            {
+              "percent": 15.0,
+              "value": 538.15
+            },
+            {
+              "percent": 20.0,
+              "value": 576.15
+            },
+            {
+              "percent": 25.0,
+              "value": 609.15
+            },
+            {
+              "percent": 30.0,
+              "value": 642.15
+            },
+            {
+              "percent": 35.0,
+              "value": 675.15
+            },
+            {
+              "percent": 40.0,
+              "value": 705.15
+            },
+            {
+              "percent": 45.0,
+              "value": 736.15
+            },
+            {
+              "percent": 50.0,
+              "value": 769.15
+            },
+            {
+              "percent": 55.0,
+              "value": 805.15
+            },
+            {
+              "percent": 60.0,
+              "value": 845.15
+            },
+            {
+              "percent": 65.0,
+              "value": 884.15
+            },
+            {
+              "percent": 70.0,
+              "value": 919.15
+            },
+            {
+              "percent": 75.0,
+              "value": 951.15
+            },
+            {
+              "percent": 100.0,
+              "value": 1088.7056
+            }
+          ],
+          "bulkSpecificGravity": 0.9509,
+          "cuts": 10
+        },
+        "measured": [
+          [
+            273.1,
+            0.0067515
+          ],
+          [
+            288.1,
+            0.00145126
+          ]
+        ]
+      }
+    ],
+    "sweep": [
+      250.0,
+      260.0,
+      270.0,
+      280.0,
+      290.0,
+      300.0,
+      310.0,
+      320.0,
+      330.0,
+      340.0,
+      350.0,
+      360.0,
+      370.0,
+      380.0,
+      390.0,
+      400.0,
+      410.0,
+      420.0,
+      430.0,
+      440.0,
+      450.0,
+      460.0,
+      470.0,
+      480.0,
+      490.0,
+      500.0,
+      510.0,
+      520.0,
+      530.0,
+      540.0,
+      550.0,
+      560.0,
+      570.0,
+      580.0,
+      590.0,
+      600.0,
+      610.0,
+      620.0,
+      630.0,
+      640.0,
+      650.0,
+      660.0,
+      670.0,
+      680.0,
+      690.0,
+      700.0
+    ],
+    "sweep_pressure": 20000000.0
+  },
+  "checks": [
+    {
+      "path": "returned",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the measured values",
+      "tolReason": "every used point is returned"
+    },
+    {
+      "path": "rises",
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "physics",
+      "tolReason": "the viscosity falls with temperature, 250 to 700 K, 200 bar"
+    },
+    {
+      "path": "rms_one_point_factor",
+      "expected": 1.3399999999999999,
+      "tol": {
+        "abs": 0.33999999999999997
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "ECCC 2021; the database of Environment and Climate Change Canada, 0 and 15 C",
+      "tolReason": "at most the RMS factor of the 18 ADIOS crudes below API 20 (D176)"
+    },
+    {
+      "path": "worst_one_point_factor",
+      "expected": 1.25,
+      "tol": {
+        "abs": 0.25
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "ECCC 2021; the database of Environment and Climate Change Canada, 0 and 15 C",
+      "tolReason": "every ADIOS prediction 5 to 15 K away was within 1.5 (D176)"
+    }
+  ]
+}

@@ -308,40 +308,21 @@ fn sulfur_echoed_and_blended_on_mass() {
     assert!(refused(&bad).contains("bulkSulfurWeightPercent"));
 }
 
+/// The echo and the input checks; the use of the values is in `measured_viscosity.rs` (D176).
 #[test]
-fn viscosity_compared_report_only() {
+fn viscosities_are_echoed_and_checked() {
     let mut a = kerosene();
     a["kinematicViscosities"] =
-        json!([{ "temperature": 313.15, "value": 1.5e-6 }, { "temperature": 373.15, "value": 1.0 }]);
+        json!([{ "temperature": 313.15, "value": 1.5e-6 }, { "temperature": 373.15, "value": 0.7e-6 }]);
     let r = ok(&a);
     assert_eq!(r.properties["kinematicViscosity40C"], 1.5e-6);
-    assert_eq!(r.properties["kinematicViscosity100C"], 1.0);
-    assert_eq!(r.viscosity_checks.len(), 2);
-    for c in &r.viscosity_checks {
-        let nu = c.engine.unwrap_or_else(|| panic!("{c:?}"));
-        assert!(nu > 1e-7 && nu < 1e-4, "{nu}");
-        assert_eq!(c.liquid_fraction, Some(1.0));
-    }
-    assert_eq!(
-        r.warnings
-            .iter()
-            .filter(|w| w.starts_with("bulk-viscosity-compared"))
-            .count(),
-        2
-    );
-    // 1 m2/s is far off: warned as a mismatch, never tuned.
-    assert!(
-        r.warnings
-            .iter()
-            .any(|w| w.starts_with("bulk-viscosity-mismatch") && w.contains("373.15"))
-    );
-    let mut three = kerosene();
-    three["kinematicViscosities"] = json!([
-        { "temperature": 300.0, "value": 1e-6 }, { "temperature": 310.0, "value": 1e-6 }, { "temperature": 320.0, "value": 1e-6 }
-    ]);
-    assert!(refused(&three).contains("one or two"));
-    let mut inner = kerosene();
-    inner["kinematicViscosities"] = json!([{ "temperature": 313.15, "value": 1.5e-6 }]);
-    let p = json!([{ "assay": crude("a", 0.85, 0.0), "fraction": 0.5 }, { "assay": inner, "fraction": 0.5 }]);
-    assert!(refused(&blend(p, json!({}))).contains("do not blend linearly"));
+    assert_eq!(r.properties["kinematicViscosity100C"], 0.7e-6);
+    assert!(r.viscosity_checks.iter().all(|c| c.liquid_fraction == Some(1.0)));
+    let one = |t: f64, v: f64| json!({ "temperature": t, "value": v });
+    a["kinematicViscosities"] = json!([one(300.0, 1e-6), one(300.0, 2e-6)]);
+    assert!(refused(&a).contains("two kinematic viscosities at 300"));
+    a["kinematicViscosities"] = json!([one(300.0, -1e-6)]);
+    assert!(refused(&a).contains("is not valid"));
+    let p = json!([{ "assay": crude("a", 0.85, 0.0), "fraction": 0.5 }, { "assay": a, "fraction": 0.5 }]);
+    assert!(refused(&blend(p, json!({}))).contains("kero"));
 }

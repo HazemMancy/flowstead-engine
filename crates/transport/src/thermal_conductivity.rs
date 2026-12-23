@@ -640,6 +640,7 @@ mod tests {
             parachor: None,
             cp_ig,
             cp_ig_strict: strict,
+            viscosity_correction: Vec::new(),
             tb: None,
             sg: None,
         }

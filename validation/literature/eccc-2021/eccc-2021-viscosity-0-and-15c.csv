@@ -1,0 +1,23 @@
+record,name,density_15c_kg_per_m3,t_k,viscosity_mpa_s,distillation_method
+EC00506,"Alaminos Canyon Block 25",871.4,273.1,55,ESTS 5.10/x.x/M
+EC00506,"Alaminos Canyon Block 25",871.4,288.1,30,ESTS 5.10/x.x/M
+EC00511,"Alberta Sweet Mixed Blend #4",843.9,273.1,26,Merged ASTM D7169 & ASTM D6730 mod.
+EC00511,"Alberta Sweet Mixed Blend #4",843.9,288.1,8,Merged ASTM D7169 & ASTM D6730 mod.
+EC00512,"Alberta Sweet Mixed Blend #5",840.4,273.1,24,ESTS 5.10/x.x/M
+EC00512,"Alberta Sweet Mixed Blend #5",840.4,288.1,6,ESTS 5.10/x.x/M
+EC00515,"Amauligak",883.3,273.1,21,ASTM D7169
+EC00515,"Amauligak",883.3,288.1,12,ASTM D7169
+EC00517,"Anadarko HIA-376",850.7,273.1,18,ESTS 5.10/x.x/M
+EC00517,"Anadarko HIA-376",850.7,288.1,11,ESTS 5.10/x.x/M
+EC00523,"Arabian Light [2002]",864.1,273.1,33,ESTS 5.10/x.x/M
+EC00523,"Arabian Light [2002]",864.1,288.1,13,ESTS 5.10/x.x/M
+EC00527,"Atkinson",910.3,273.1,131,ASTM D7169
+EC00527,"Atkinson",910.3,288.1,58,ASTM D7169
+EC00552,"Chayvo",834.5,273.1,19,ESTS 5.10/x.x/M
+EC00552,"Chayvo",834.5,288.1,4,ESTS 5.10/x.x/M
+EC00647,"Mississippi Canyon Block 807 [2002]",956.2,273.1,90,ESTS 5.10/x.x/M
+EC00647,"Mississippi Canyon Block 807 [2002]",956.2,288.1,5,ESTS 5.10/x.x/M
+EC02427,"Cold Lake Blend Summer [2014]",937.9,273.1,1890,Merged ASTM D7169 & ASTM D6730 mod.
+EC02427,"Cold Lake Blend Summer [2014]",937.9,288.1,570,Merged ASTM D7169 & ASTM D6730 mod.
+EC03288,"Husky Energy SGS",950.9,273.1,6420,Merged ASTM D7169 & ASTM D6730 mod.
+EC03288,"Husky Energy SGS",950.9,288.1,1380,Merged ASTM D7169 & ASTM D6730 mod.

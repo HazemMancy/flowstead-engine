@@ -72,6 +72,10 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("transport.heavy_oil_viscosity", crate::heavy_oil::viscosity_of_oil),
     ("transport.petroleum_viscosity", crate::heavy_oil::petroleum_viscosity),
     ("transport.heavy_oil_stabilised", crate::heavy_oil::stabilised_oils),
+    (
+        "assay.measured_viscosity",
+        crate::measured_viscosity::measured_viscosity,
+    ),
     ("transport.lbc_residual", crate::transport_liquid::lbc_residual),
     (
         "transport.methane_reference",

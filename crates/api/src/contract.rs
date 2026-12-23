@@ -362,6 +362,19 @@ pub struct Hypothetical {
     /// "pr78"); null for constants that are not EOS-specific (assay cuts). A flowsheet must use that package.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub eos_set: Option<String>,
+    /// Engine addition (D176): the correction of its viscosity from the measured ones of the `assay`, temperatures K rising; empty: none.
+    /// The `assay` result gives it; a caller sends it back with the hypothetical, or the correction is lost.
+    #[serde(default, deserialize_with = "null_is_empty", skip_serializing_if = "Vec::is_empty")]
+    pub viscosity_correction: Vec<ViscosityCorrectionPoint>,
+}
+
+/// One knot of a viscosity correction (D176): what is added to ln ln Z of Twu 1985 at `temperature`, K; linear in ln T between the
+/// knots, constant outside them.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ViscosityCorrectionPoint {
+    pub temperature: f64,
+    pub value: f64,
 }
 
 /// One point of a distillation curve (Flowstead `Petroleum.cs` `AssayPoint`): percent 0-100, value in SI.
@@ -660,8 +673,8 @@ pub struct AssayRequest {
     /// Engine addition (D150 Q-A21, D156 Q-G9): bulk sulfur, weight percent; echoed, never used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bulk_sulfur_weight_percent: Option<f64>,
-    /// Engine addition (D150 Q-A21, D156 Q-G9): measured kinematic viscosities of the whole sample, m2/s, at one or
-    /// two temperatures; echoed and compared with the engine (report only, never tuned).
+    /// Engine addition (D150 Q-A21, D156 Q-G9, D176): measured kinematic viscosities of the whole sample, m2/s, each temperature once.
+    /// The pseudo-components are corrected to return them (`viscosityCorrection`), and `viscosityChecks` says so for each.
     #[serde(default, deserialize_with = "null_is_empty", skip_serializing_if = "Vec::is_empty")]
     pub kinematic_viscosities: Vec<KinematicViscosityPoint>,
 }
@@ -691,9 +704,9 @@ pub struct KinematicViscosityPoint {
     pub value: f64,
 }
 
-/// The engine's check of a measured kinematic viscosity (D156 Q-G9, report only): the liquid of a PT flash of the
-/// whole sample at the temperature and 101.325 kPa (Peng-Robinson, no volume shift), Pedersen corresponding-states
-/// viscosity over the COSTALD density. `engine` and `relativeDifference` null with `reason` when not computed.
+/// The engine's check of a measured kinematic viscosity (D156 Q-G9, D176): the liquid of a PT flash of the whole sample at the
+/// temperature and 101.325 kPa (Peng-Robinson, no volume shift), its viscosity over its density, as `solve` gives them with the
+/// result's hypotheticals. `engine` and `relativeDifference` null with `reason` when not computed; `reason` also when not `used`.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ViscosityCheck {
@@ -707,6 +720,15 @@ pub struct ViscosityCheck {
     /// Liquid mole fraction of the sample at the state (1 when it is all liquid).
     #[serde(default)]
     pub liquid_fraction: Option<f64>,
+    /// The cut-by-cut method without this measurement, m2/s (D176).
+    #[serde(default)]
+    pub untuned: Option<f64>,
+    /// The pseudo-components are corrected to return it (D176).
+    #[serde(default)]
+    pub used: bool,
+    /// The assay of a blend it was given with; absent for the request's own (D176).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub assay: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }

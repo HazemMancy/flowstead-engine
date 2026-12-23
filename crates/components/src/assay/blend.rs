@@ -66,6 +66,18 @@ pub struct BlendResult {
     pub tbp: Vec<(f64, f64)>,
     /// Mass of each assay's whole sample in the blend (relative), in the order given.
     pub part_masses: Vec<f64>,
+    /// Each assay as it was cut for the blend.
+    pub parts: Vec<CutResult>,
+    /// What each cut of `result` is made of (D176).
+    pub pieces: Vec<Vec<BlendPiece>>,
+}
+
+/// A cut of one assay in a cut of the blend: the indices in [`BlendResult::parts`] and its ideal volume (relative).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BlendPiece {
+    pub part: usize,
+    pub cut: usize,
+    pub volume: f64,
 }
 
 fn err(reason: String) -> AssayError {
@@ -77,6 +89,19 @@ fn err(reason: String) -> AssayError {
 struct Piece<'a> {
     cut: &'a Cut,
     mass: f64,
+    /// The assay's index, and the cut's in it.
+    at: (usize, usize),
+}
+
+fn made_of(pieces: &[Piece]) -> Vec<BlendPiece> {
+    pieces
+        .iter()
+        .map(|p| BlendPiece {
+            part: p.at.0,
+            cut: p.at.1,
+            volume: p.mass / p.cut.sg,
+        })
+        .collect()
 }
 
 /// Masses of each part's light ends and cuts in the blend.
@@ -412,14 +437,22 @@ fn mixed(
         };
         let r = cut_curve(&only.curve, only.basis, &req).map_err(|e| err(format!("assay '{}': {e}", only.req.name)))?;
         let masses = part_masses(parts, std::slice::from_ref(&r), basis);
-        let mut result = r;
+        let mut result = r.clone();
         rename(&mut result.cuts, name)?;
+        let alone = |cut| BlendPiece {
+            part: 0,
+            cut,
+            volume: 1.0,
+        };
+        let pieces = (0..r.cuts.len()).map(|k| vec![alone(k)]).collect();
         let t0 = result.cuts.first().map_or(0.0, |c| c.start_temperature);
         let tbp = tbp_of(&result.cuts, t0);
         return Ok(BlendResult {
             result,
             tbp,
             part_masses: masses,
+            parts: vec![r],
+            pieces,
         });
     }
     let ranges: Vec<(f64, f64, bool)> = parts.iter().map(range_of).collect::<Result<_, _>>()?;
@@ -493,11 +526,12 @@ fn mixed(
     let mut slices: Vec<Vec<Piece>> = vec![Vec::new(); n_slices];
     let mut lump: Vec<Piece> = Vec::new();
     let tol = 1e-12 * t_hi;
-    for (r, m) in results.iter().zip(&masses) {
-        for c in &r.cuts {
+    for (i, (r, m)) in results.iter().zip(&masses).enumerate() {
+        for (k, c) in r.cuts.iter().enumerate() {
             let piece = Piece {
                 cut: c,
                 mass: m * c.mass_fraction,
+                at: (i, k),
             };
             if c.residue || (open && c.start_temperature >= t_hi - tol) {
                 lump.push(piece);
@@ -512,6 +546,7 @@ fn mixed(
     part_warnings(parts, &results, &mut warnings);
     let mut out = Vec::new();
     let mut out_mass = Vec::new();
+    let mut out_pieces = Vec::new();
     for (j, pieces) in slices.iter().enumerate() {
         if pieces.is_empty() {
             warnings.push(Warning {
@@ -534,6 +569,7 @@ fn mixed(
             out.len() as u32,
         )?;
         out_mass.push(sum(&pieces.iter().map(|p| p.mass).collect::<Vec<_>>()));
+        out_pieces.push(made_of(pieces));
         out.push(c);
     }
     if !lump.is_empty() {
@@ -555,6 +591,7 @@ fn mixed(
             ),
         });
         out_mass.push(sum(&lump.iter().map(|p| p.mass).collect::<Vec<_>>()));
+        out_pieces.push(made_of(&lump));
         out.push(c);
     }
     rename(&mut out, name)?;
@@ -565,6 +602,8 @@ fn mixed(
         result,
         tbp,
         part_masses: masses,
+        parts: results,
+        pieces: out_pieces,
     })
 }
 
@@ -623,8 +662,10 @@ fn weave(
     let masses = part_masses(parts, &results, basis);
     let mut out = Vec::new();
     let mut out_mass = Vec::new();
-    for (r, m) in results.iter().zip(&masses) {
-        for c in &r.cuts {
+    let mut pieces = Vec::new();
+    for (part, (r, m)) in results.iter().zip(&masses).enumerate() {
+        for (cut, c) in r.cuts.iter().enumerate() {
+            pieces.push(vec![BlendPiece { part, cut, volume: 1.0 }]);
             if out.iter().any(|o: &Cut| o.name == c.name) {
                 return Err(err(format!("two woven pseudo-components share the name {}", c.name)));
             }
@@ -645,5 +686,7 @@ fn weave(
         result,
         tbp: Vec::new(),
         part_masses: masses,
+        parts: results,
+        pieces: order.iter().map(|&k| pieces[k].clone()).collect(),
     })
 }

@@ -1631,6 +1631,13 @@ coordinator's limit, not from a source), the scheme of [PCS24] sect. 10.1.2, pp.
   no part: a weight in T0 made crudes more viscous on heating.
 - Information: accuracy inside its class, dissolved gas and water. Warned: outside the class, low Watson K, over 25 % of the volume above 1000 K, over 70 mol % dissolved, T outside 303 to 437 K, P above 138 MPa (35 MPa with gas), Kouzel's slope above 1 Pa s.
 
+**Measured viscosities (D176, built).** `cut_viscosity/tuning.rs`. A pseudo-component may carry a correction dW(T) of its line W = ln ln Z against ln T ([T85] Eqs. 17 to 22), as knots, linear in ln T between
+them and constant outside.
+
+- `tune`: one point, the same dW for all cuts; more, between neighbours W(T) = W(T1) + f (Wo(T) - Wo(T1)), Wo the line before, f > 0 common to all cuts. Solved by bisection on the viscosity of the phase given with each point.
+- `merged`: a cut made of several takes W(blend with corrections) - W(blend without) at their knots. W is the numerical inverse of Eq. 19: Eqs. 18 and 19 are inverse to about 1e-3 only.
+- Below API 20 the default method answers by it (`Measured::answers_heavy_oil`): at least 90 % of the petroleum volume corrected, not more than 60 K colder than its points.
+
 ### 12A.4 Thermal conductivity (M5-3)
 
 | Item | Chung et al. 1988 [C88] | Water: IAPWS R15-11 [IAPWS11] |

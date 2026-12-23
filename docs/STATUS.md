@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **D176 (2026-12-23, [Opus]; rulings by the M5 coordinator):** a user's measured viscosities (`assay.kinematicViscosities`, any number) correct the pseudo-components, and streams of the oil have them. Out of sample, RMS factor: below API 20
+  one point 5.34 to 1.68, two points 3.59 to 1.10; API 20 and above two points 1.50 to 1.25. **Failed limits:** API 20 and above with one point (2.52 to 2.64 on the set as fixed; 1.78 to 1.29 without gelled states), live oils of API 20 and
+  above (1.19 to 1.29), V078 at 0 to 15 C (1.78, limit 1.29). Oils below API 20 answer by default from 60 K below their points upwards. No existing output moves; hash a14da22862d94377 to 004d6a78e1b132cb (V078 only). **Flowstead must send `viscosityCorrection` back.**
 - **Milestones 5 and 5A closed (2026-12-23; D175; docs only):** every row checked against its decisions and merged PRs. Complete check on main c67903c
   green on x86_64 and wasm32: 575 cases, 0 blocking failures, hash a14da22862d94377. Open limits and follow-ups: one list under milestone 5. Next:
   milestone 6.
@@ -704,7 +707,7 @@ Update it at the end of every session.
 ## Next step
 
 **Milestone 6** (D110: M5, then M5A, then M6). Milestones 5 and 5A are closed (2026-12-23, D175); their open limits and the follow-ups, in order, are in one list: "Open limits and follow-ups of
-milestones 5 and 5A". The first is an input for a measured viscosity. Milestone 4 is closed (D135). Standalone, outside that order: the
+milestones 5 and 5A". The first, an input for a measured viscosity, is done (D176). Milestone 4 is closed (D135). Standalone, outside that order: the
 glycol data task (item 3 of the M4 deferred list) and the review of D127's lumping rule (item 10).
 
 ## Data quality tasks (D37)
@@ -829,7 +832,9 @@ Milestones 5 and 5A are built and merged. This list replaces the "Open" and "Kno
 
 | Property | Limit | Where |
 |---|---|---|
-| Petroleum viscosity | Below API 20 the default refuses under T0 = 61.37 K; methods by name spread widely and nothing is measured for Hondo. | D162, D166, R17a |
+| Petroleum viscosity | Below API 20 without a measured viscosity the default refuses under T0 = 61.37 K; methods by name spread widely. | D162, D166, D176 |
+| | One measured point below 15 C of an oil of API 20 or above does not predict other temperatures better than none (V078: 1.78 against 1.71; warned). Colder than the points, below API 20, nothing is measured between 33 and 60 K. | D176 |
+| | With a measured gas-free viscosity, live oils of API 20 and above come out at 0.5 to 0.85 of the measured value: the gas relation. | D176 |
 | | A step of 0.15 to 0.18 % at 343 K on the Gulf of Mexico oils: the end of n-hexane's range. | D166 |
 | | Liquids with more than 70 mol % dissolved gas and dense petroleum fluids named vapour have no measurement behind them (warned). | D166, D171 |
 | | No carbon number above about C113: a factor of 2.6 to 3 on oils with a C7+ molar mass above 500. | D162 |
@@ -852,8 +857,8 @@ Milestones 5 and 5A are built and merged. This list replaces the "Open" and "Kno
 
 **Follow-ups, in order**
 
-1. An input for a measured viscosity: the engine has none, and it is the cure for heavy oils.
-2. A gas relation for carbon dioxide above 70 mol % in oil; then measured crudes with dissolved water; then oils below API 20 (D166).
+1. Done (D176): an input for a measured viscosity. Left: viscosities of cuts and of the residue as input; a set of light crudes that may be committed, with two temperatures at 15 C and above; the field `viscosityCorrection` in the Flowstead app.
+2. A gas relation for light oils, whose viscosity it lowers too much (D176), and for carbon dioxide above 70 mol % in oil; then measured crudes with dissolved water; then oils below API 20 (D166).
 3. Measured conductivities: Gilmore and Comings 1966 (AIChE J. 12; CO2, N2 and ethane, dense gas; paper not in hand) for the step at a trace of ethane; hydrocarbon liquids with dissolved N2 or CO2;
    mixtures of three and more hydrocarbons (D171, D172).
 4. Densities of CO2-rich liquids and of amines with water: COSTALD's mixing rule, no published cure found (D167, D169).
@@ -885,7 +890,7 @@ The order of 1 and 2 is ruled; that of 3 to 9 is a proposal.
   (Twu 1985, Chevron blending index, dissolved gas by Riazi 2005 Eq. 8.23); on 138 measured crudes the RMS error is a factor of 2.0, 91 % within a factor of 2, on six live
   oils 1.2. Corresponding states come in only for liquids with more than 70 mol % dissolved gas or less petroleum. **Below API 20 the default still refuses** (T0 below
   61.37 K): no method is reliable there; three can be chosen by name. Cases V073, V076; Hondo and Boscan stay refused. Open:
-  - An input for a measured viscosity: the engine has none.
+  - An input for a measured viscosity: done, D176.
   - Oils below API 20: the methods spread widely. Hondo (API 19.4) at 650 K: 2.68 mPa s by default (plain corresponding states, D162, with its warning), 0.59 by Twu 1985, 0.97 in HYSYS;
     at 300 K 84 to 224 by name, 44 in HYSYS. Nothing is measured at either (R17a).
   - Hondo split into two liquids at 300 K, 1 atm (HYSYS gives one): solved, D165.
