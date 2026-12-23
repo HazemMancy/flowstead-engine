@@ -1,0 +1,117 @@
+{
+  "id": "V076",
+  "part": "residue-fereidoon-650",
+  "title": "Default liquid viscosity and the cut-by-cut method (D166): the oil of V073: Residue of Fereidoon boiling above 650 F (Riazi 2005 Table 4.3): the correlation beyond its range, not a value the engine gives where it is refused",
+  "milestone": 5,
+  "target": "transport.petroleum_viscosity",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "Fereidoon",
+        "curveType": "tbp",
+        "basis": "volume",
+        "points": [
+          {
+            "percent": 10.133060388945754,
+            "value": 366.4833333333333
+          },
+          {
+            "percent": 20.880245649948822,
+            "value": 433.15
+          },
+          {
+            "percent": 38.996929375639716,
+            "value": 544.2611111111111
+          },
+          {
+            "percent": 50.05117707267144,
+            "value": 616.4833333333333
+          }
+        ],
+        "bulkSpecificGravity": 0.8749485709860815,
+        "cutTemperatures": [
+          366.4833333333333,
+          433.15,
+          544.2611111111111
+        ],
+        "residueSpecificGravity": 0.9751895244658856,
+        "lightEnds": {
+          "n-pentane": 0.01
+        },
+        "lightEndsBasis": "volume",
+        "startAtLightEnds": true
+      }
+    },
+    "package": "pr",
+    "singleLiquid": true,
+    "residueFrom": 616.473333,
+    "points": [
+      {
+        "t": 323.15,
+        "p": 101325.0,
+        "measured": 759.4622395407415
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(twu1985)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 158 crude 5",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "default_refused(T 323.15 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 323.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 323.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 323.15 K, P 101325 Pa)",
+      "expected": 13260.448112936394,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

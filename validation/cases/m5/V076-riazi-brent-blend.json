@@ -1,0 +1,179 @@
+{
+  "id": "V076",
+  "part": "riazi-brent-blend",
+  "title": "Default liquid viscosity and the cut-by-cut method (D166): the oil of V073: Brent Blend crude (Riazi 2005 Table 4.3, p. 157 crude 1) as one liquid, 10 cuts; the printed 20 C (6.07 cSt) and 30 C (14.673 cSt) values contradict each other: 30 C computed, not compared",
+  "milestone": 5,
+  "target": "transport.petroleum_viscosity",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "Brent Blend",
+        "curveType": "tbp",
+        "basis": "volume",
+        "points": [
+          {
+            "percent": 24.63768115942029,
+            "value": 423.15
+          },
+          {
+            "percent": 39.02691511387164,
+            "value": 503.15
+          },
+          {
+            "percent": 62.00828157349897,
+            "value": 623.15
+          },
+          {
+            "percent": 65.94202898550724,
+            "value": 648.15
+          },
+          {
+            "percent": 87.37060041407867,
+            "value": 823.15
+          }
+        ],
+        "bulkSpecificGravity": 0.8423579710144928,
+        "cuts": 10,
+        "residueSpecificGravity": 0.9876,
+        "lightEnds": {
+          "n-pentane": 0.01
+        },
+        "lightEndsBasis": "volume",
+        "startAtLightEnds": true
+      }
+    },
+    "package": "pr",
+    "singleLiquid": true,
+    "points": [
+      {
+        "t": 293.15,
+        "p": 101325.0,
+        "measured": 5.053376166666666
+      },
+      {
+        "t": 303.15,
+        "p": 101325.0
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(default)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 157 crude 1",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "rms_factor(twu1985)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 157 crude 1",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "default(T 293.15 K, P 101325 Pa)",
+      "expected": 6.5188503693274855,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 303.15 K, P 101325 Pa)",
+      "expected": 4.918812942581574,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 293.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 303.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 293.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 303.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 293.15 K, P 101325 Pa)",
+      "expected": 6.5188503693274855,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 303.15 K, P 101325 Pa)",
+      "expected": 4.918812942581574,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

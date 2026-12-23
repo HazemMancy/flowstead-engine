@@ -1,0 +1,127 @@
+{
+  "id": "V076",
+  "part": "riazi-kuwait-export",
+  "title": "Default liquid viscosity and the cut-by-cut method (D166): the oil of V073: Kuwait Export crude (Riazi 2005 Table 4.3, p. 158 crude 4) as one liquid, 10 cuts; 46 vol % is one residue cut of estimated molar mass",
+  "milestone": 5,
+  "target": "transport.petroleum_viscosity",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "Kuwait Export",
+        "curveType": "tbp",
+        "basis": "volume",
+        "points": [
+          {
+            "percent": 3.911074516261836,
+            "value": 333.15
+          },
+          {
+            "percent": 6.23713462330177,
+            "value": 349.81666666666666
+          },
+          {
+            "percent": 18.49526554137505,
+            "value": 427.59444444444443
+          },
+          {
+            "percent": 37.46397694524496,
+            "value": 544.2611111111111
+          },
+          {
+            "percent": 52.7892136681762,
+            "value": 633.15
+          }
+        ],
+        "bulkSpecificGravity": 0.87396258190225,
+        "cuts": 10,
+        "residueSpecificGravity": 0.9753680833152643,
+        "lightEnds": {
+          "n-butane": 0.01
+        },
+        "lightEndsBasis": "volume",
+        "startAtLightEnds": true
+      }
+    },
+    "package": "pr",
+    "singleLiquid": true,
+    "points": [
+      {
+        "t": 310.927778,
+        "p": 101325.0,
+        "measured": 8.493565817960686
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(default)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 158 crude 4",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "rms_factor(twu1985)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 158 crude 4",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "default(T 310.927778 K, P 101325 Pa)",
+      "expected": 18.06532193824944,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 310.927778 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 310.927778 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 310.927778 K, P 101325 Pa)",
+      "expected": 18.06532193824944,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

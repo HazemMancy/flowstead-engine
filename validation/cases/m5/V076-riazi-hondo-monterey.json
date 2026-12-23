@@ -1,0 +1,114 @@
+{
+  "id": "V076",
+  "part": "riazi-hondo-monterey",
+  "title": "Default liquid viscosity and the cut-by-cut method (D166): the oil of V073: Hondo Monterey crude (Riazi 2005 Table 4.3, p. 159 crude 6) as one liquid, 10 cuts",
+  "milestone": 5,
+  "target": "transport.petroleum_viscosity",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "Hondo Monterey",
+        "curveType": "tbp",
+        "basis": "volume",
+        "points": [
+          {
+            "percent": 0.0,
+            "value": 293.15
+          },
+          {
+            "percent": 15.124537361208363,
+            "value": 448.15
+          },
+          {
+            "percent": 30.119035710713213,
+            "value": 568.15
+          },
+          {
+            "percent": 36.28088426527958,
+            "value": 616.4833333333333
+          },
+          {
+            "percent": 61.308392517755316,
+            "value": 838.15
+          },
+          {
+            "percent": 100.0,
+            "value": 1088.7055555555555
+          }
+        ],
+        "bulkSpecificGravity": 0.9377,
+        "cuts": 10
+      }
+    },
+    "package": "pr",
+    "singleLiquid": true,
+    "points": [
+      {
+        "t": 288.705556,
+        "p": 101325.0,
+        "measured": 968.6316098359999
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(twu1985)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 159 crude 6",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "default_refused(T 288.705556 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 288.705556 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 288.705556 K, P 101325 Pa)",
+      "expected": 0.12806620972444335,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 288.705556 K, P 101325 Pa)",
+      "expected": 362.6016560777313,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

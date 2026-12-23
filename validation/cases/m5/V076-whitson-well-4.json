@@ -1,0 +1,626 @@
+{
+  "id": "V076",
+  "part": "whitson-well-4",
+  "title": "Default liquid viscosity and the cut-by-cut method (D166): Good Oil Co. Well 4 at 220 F, flashed at each pressure (measured by differential liberation)",
+  "milestone": 5,
+  "target": "transport.petroleum_viscosity",
+  "input": {
+    "fluid": {
+      "characterizeFluid": {
+        "propertyPackage": "srk",
+        "fluids": [
+          {
+            "name": "whitson-well-4",
+            "defined": [
+              {
+                "compound": "nitrogen",
+                "amount": 0.16
+              },
+              {
+                "compound": "carbon dioxide",
+                "amount": 0.91
+              },
+              {
+                "compound": "methane",
+                "amount": 36.47
+              },
+              {
+                "compound": "ethane",
+                "amount": 9.67
+              },
+              {
+                "compound": "propane",
+                "amount": 6.95
+              },
+              {
+                "compound": "isobutane",
+                "amount": 1.44
+              },
+              {
+                "compound": "n-butane",
+                "amount": 3.93
+              },
+              {
+                "compound": "isopentane",
+                "amount": 1.44
+              },
+              {
+                "compound": "n-pentane",
+                "amount": 1.41
+              },
+              {
+                "compound": "n-hexane",
+                "amount": 4.33
+              }
+            ],
+            "carbonNumbers": [],
+            "plus": {
+              "carbonNumber": 7,
+              "amount": 33.29,
+              "molecularWeight": 218,
+              "density15c": 851.5
+            }
+          }
+        ]
+      }
+    },
+    "package": "srk",
+    "singleLiquid": false,
+    "points": [
+      {
+        "t": 377.5944,
+        "p": 34575111.5,
+        "measured": 0.45
+      },
+      {
+        "t": 377.5944,
+        "p": 27680354.2,
+        "measured": 0.418
+      },
+      {
+        "t": 377.5944,
+        "p": 20785596.9,
+        "measured": 0.385
+      },
+      {
+        "t": 377.5944,
+        "p": 18165589.1,
+        "measured": 0.373
+      },
+      {
+        "t": 377.5944,
+        "p": 14580315.3,
+        "measured": 0.417
+      },
+      {
+        "t": 377.5944,
+        "p": 11132936.7,
+        "measured": 0.469
+      },
+      {
+        "t": 377.5944,
+        "p": 7685558.0,
+        "measured": 0.542
+      },
+      {
+        "t": 377.5944,
+        "p": 4238179.4,
+        "measured": 0.654
+      },
+      {
+        "t": 377.5944,
+        "p": 1197591.4,
+        "measured": 0.855
+      },
+      {
+        "t": 377.5944,
+        "p": 101325.0,
+        "measured": 1.286
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(default)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Whitson and Brule 2000 Tables 6.4 and 6.11 pp. 91, 101",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "rms_factor(twu1985)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Whitson and Brule 2000 Tables 6.4 and 6.11 pp. 91, 101",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "default(T 377.5944 K, P 101325 Pa)",
+      "expected": 1.7936666343410768,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 377.5944 K, P 11132936.7 Pa)",
+      "expected": 0.45270810470874645,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 377.5944 K, P 1197591.4 Pa)",
+      "expected": 1.0149457386148197,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 377.5944 K, P 14580315.3 Pa)",
+      "expected": 0.38285810035804585,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 377.5944 K, P 18165589.1 Pa)",
+      "expected": 0.33551906347282867,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 377.5944 K, P 20785596.9 Pa)",
+      "expected": 0.342088068143354,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 377.5944 K, P 27680354.2 Pa)",
+      "expected": 0.35999604576368827,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 377.5944 K, P 34575111.5 Pa)",
+      "expected": 0.37884148859346684,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 377.5944 K, P 4238179.4 Pa)",
+      "expected": 0.6962299535104435,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "default(T 377.5944 K, P 7685558 Pa)",
+      "expected": 0.5470257224491342,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 377.5944 K, P 101325 Pa)",
+      "expected": 0.003258618421604243,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 377.5944 K, P 11132936.7 Pa)",
+      "expected": 0.34674589789346166,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 377.5944 K, P 1197591.4 Pa)",
+      "expected": 0.04539211167597922,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 377.5944 K, P 14580315.3 Pa)",
+      "expected": 0.41841466260595467,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 377.5944 K, P 18165589.1 Pa)",
+      "expected": 0.4721,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 377.5944 K, P 20785596.9 Pa)",
+      "expected": 0.4721,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 377.5944 K, P 27680354.2 Pa)",
+      "expected": 0.4721,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 377.5944 K, P 34575111.5 Pa)",
+      "expected": 0.4721,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 377.5944 K, P 4238179.4 Pa)",
+      "expected": 0.15731849552318267,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 377.5944 K, P 7685558 Pa)",
+      "expected": 0.2614785850602797,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 377.5944 K, P 101325 Pa)",
+      "expected": 0.0038623385613854337,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 377.5944 K, P 11132936.7 Pa)",
+      "expected": 0.002818123492324051,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 377.5944 K, P 1197591.4 Pa)",
+      "expected": 0.003146759603110688,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 377.5944 K, P 14580315.3 Pa)",
+      "expected": 0.002785029692654704,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 377.5944 K, P 18165589.1 Pa)",
+      "expected": 0.0027530748491927043,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 377.5944 K, P 20785596.9 Pa)",
+      "expected": 0.0027530748491927043,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 377.5944 K, P 27680354.2 Pa)",
+      "expected": 0.0027530748491927043,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 377.5944 K, P 34575111.5 Pa)",
+      "expected": 0.0027530748491927043,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 377.5944 K, P 4238179.4 Pa)",
+      "expected": 0.0029288280125878926,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 377.5944 K, P 7685558 Pa)",
+      "expected": 0.00285735484706217,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 377.5944 K, P 101325 Pa)",
+      "expected": 1.7936666343410768,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 377.5944 K, P 11132936.7 Pa)",
+      "expected": 0.45270810470874645,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 377.5944 K, P 1197591.4 Pa)",
+      "expected": 1.0149457386148197,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 377.5944 K, P 14580315.3 Pa)",
+      "expected": 0.38285810035804585,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 377.5944 K, P 18165589.1 Pa)",
+      "expected": 0.33551906347282867,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 377.5944 K, P 20785596.9 Pa)",
+      "expected": 0.342088068143354,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 377.5944 K, P 27680354.2 Pa)",
+      "expected": 0.35999604576368827,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 377.5944 K, P 34575111.5 Pa)",
+      "expected": 0.37884148859346684,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 377.5944 K, P 4238179.4 Pa)",
+      "expected": 0.6962299535104435,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 377.5944 K, P 7685558 Pa)",
+      "expected": 0.5470257224491342,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

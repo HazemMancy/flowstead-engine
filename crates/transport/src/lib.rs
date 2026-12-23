@@ -6,6 +6,7 @@
 //! The method selection and the dispatch (M5-0b, D142); the methods: M5-1 vapour viscosity (D143), M5-2 liquid
 //! viscosity (D144), M5-3 thermal conductivity (D146), M5-4 surface tension and water (D145).
 
+pub mod cut_viscosity;
 pub mod gas_viscosity;
 pub mod liquid_viscosity;
 pub mod rice_teja;
@@ -27,6 +28,7 @@ pub enum VapourViscosity {
 pub enum LiquidViscosity {
     #[default]
     PedersenCs,
+    PedersenCsTwu1985,
     PedersenCsPedersen2024,
     PedersenCsLindeloff2004,
     Lbc,
@@ -201,6 +203,8 @@ impl PhaseState<'_> {
 pub struct Transported {
     pub value: f64,
     pub warnings: Vec<String>,
+    /// What is known of the method inside its class (its measured accuracy, say): information, not a warning (D166).
+    pub info: Vec<String>,
 }
 
 /// Why a transport value is not given.

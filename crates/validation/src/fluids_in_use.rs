@@ -59,6 +59,20 @@ pub(crate) fn api_fluid(src: &Source, package: &str) -> Result<ApiFluid, String>
     Ok(ApiFluid { flowsheet, names, z })
 }
 
+impl ApiFluid {
+    /// The same fluid with `solute` in its list, at zero where it was not, and the solute's place.
+    pub(crate) fn with_solute(mut self, solute: &str) -> (Self, usize) {
+        if let Some(k) = self.names.iter().position(|n| n.eq_ignore_ascii_case(solute)) {
+            return (self, k);
+        }
+        self.names.push(solute.into());
+        self.z.push(0.0);
+        self.flowsheet["compounds"] = json!(self.names);
+        let last = self.names.len() - 1;
+        (self, last)
+    }
+}
+
 pub(crate) fn package_of(f: &ApiFluid) -> Result<CubicPackage, String> {
     let fs: Flowsheet = serde_json::from_value(f.flowsheet.clone()).map_err(|e| e.to_string())?;
     fs_api::package(&fs)
@@ -968,8 +982,9 @@ pub fn transport(input: &Value) -> Result<Outputs, String> {
                         bump(&mut out, format!("computed[{key}]"));
                         let head = format!("{label} {prop}:");
                         let warned = doc["result"]["messages"].as_array().is_some_and(|m| {
-                            m.iter()
-                                .any(|x| x["text"].as_str().is_some_and(|t| t.starts_with(&head)))
+                            m.iter().any(|x| {
+                                x["level"] == "warning" && x["text"].as_str().is_some_and(|t| t.starts_with(&head))
+                            })
                         });
                         if warned {
                             bump(&mut out, format!("warned[{key}]"));

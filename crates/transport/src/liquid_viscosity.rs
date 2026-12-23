@@ -44,6 +44,8 @@ pub struct LiquidComponent {
 pub struct ViscosityValue {
     pub value: f64,
     pub warnings: Vec<String>,
+    /// As [`crate::Transported::info`].
+    pub info: Vec<String>,
 }
 
 /// Why a liquid viscosity could not be computed.
@@ -62,6 +64,8 @@ pub enum LiquidViscosityError {
     HeavyOilOutOfRange { t0: f64, why: String },
     /// As above, for the default method on a petroleum part below [`HEAVY_OIL_DEFAULT_API_MIN`] (D162, final ruling).
     TooHeavyForDefault { t0: f64, api: f64 },
+    /// The cut-by-cut method cannot take the phase (D166).
+    CutsNotPossible { why: String },
 }
 
 impl LiquidViscosityError {
@@ -90,9 +94,13 @@ impl LiquidViscosityError {
                 "liquid viscosity (Pedersen): no viscosity method here is reliable for an oil this heavy: its petroleum part has API \
                  {api:.1}, below {HEAVY_OIL_DEFAULT_API_MIN}, and the methane reference temperature is {t0:.1} K, below \
                  {PEDERSEN_T0_VALIDATED_MIN} K. On 16 measured crudes this heavy, the 2004 heavy-oil correlation was typically \
-                 off by a factor of 8 and too low, the 2024 one by a factor of 6 and mostly too low. To get a value anyway, choose one by name: \
-                 pedersenCsLindeloff2004 or pedersenCsPedersen2024 (D162)"
+                 off by a factor of 8 and too low, the 2024 one by a factor of 6 and mostly too low, and the cut-by-cut method was within a factor \
+                 of 2 on a quarter of them and 4 times too low on average. To get a value anyway, choose one by name: pedersenCsTwu1985, \
+                 pedersenCsLindeloff2004 or pedersenCsPedersen2024 (D162, D166)"
             ),
+            Self::CutsNotPossible { why } => {
+                format!("liquid viscosity (petroleum cuts): not possible for this phase: {why} (D166)")
+            }
         }
     }
 }
@@ -229,6 +237,7 @@ pub fn lbc(
     }
     let mu_cp = mu_star + jst_residual(rho_r) / xi_mix;
     Ok(ViscosityValue {
+        info: Vec::new(),
         value: mu_cp * 1e-3,
         warnings,
     })
@@ -549,7 +558,11 @@ pub fn pedersen_cs(
         ));
     }
     warnings.extend(r.range_warning());
-    Ok(ViscosityValue { value, warnings })
+    Ok(ViscosityValue {
+        value,
+        warnings,
+        info: Vec::new(),
+    })
 }
 
 /// Corresponding states alone with no bound on T0, for comparisons only (V073, D162): never a reported value.
@@ -564,8 +577,8 @@ pub fn pedersen_cs_unbounded(
 
 /// The methane reference state of a phase and the factor of [PCS24] Eq. 10.12 (steps 1 to 5 of its scheme, p. 282).
 #[derive(Debug, Clone, Copy)]
-struct CsReference {
-    t0: f64,
+pub(crate) struct CsReference {
+    pub(crate) t0: f64,
     /// atm.
     p0: f64,
     tc_mix: f64,
@@ -577,7 +590,7 @@ struct CsReference {
 
 impl CsReference {
     /// Step 6: Eq. 10.12, Pa s.
-    fn viscosity(&self) -> Result<f64, LiquidViscosityError> {
+    pub(crate) fn viscosity(&self) -> Result<f64, LiquidViscosityError> {
         let rho0 = methane::density(self.t0, self.p0)?;
         let rho0_g = rho0 * methane::M * 1e-3;
         let eta_o = methane::viscosity_pf87(rho0_g, self.t0);
@@ -590,7 +603,7 @@ impl CsReference {
         Ok(eta * 1e-7)
     }
 
-    fn range_warning(&self) -> Option<String> {
+    pub(crate) fn range_warning(&self) -> Option<String> {
         (self.t0 > PEDERSEN_T0_MAX || self.p0 * ATM > PEDERSEN_P0_MAX_PA).then(|| {
             format!(
                 "liquid viscosity (Pedersen corresponding states): methane reference state {:.1} K, \
@@ -602,7 +615,12 @@ impl CsReference {
     }
 }
 
-fn cs_reference(t: f64, p: f64, x: &[f64], comps: &[LiquidComponent]) -> Result<CsReference, LiquidViscosityError> {
+pub(crate) fn cs_reference(
+    t: f64,
+    p: f64,
+    x: &[f64],
+    comps: &[LiquidComponent],
+) -> Result<CsReference, LiquidViscosityError> {
     check(x, comps)?;
     if !(t > 0.0 && p > 0.0 && t.is_finite() && p.is_finite()) {
         return Err(LiquidViscosityError::BadInput("temperature or pressure not positive"));
@@ -657,6 +675,8 @@ pub const HEAVY_OIL_MN_WARN_MIN: f64 = 115.0;
 pub const HEAVY_OIL_MN_WARN_MAX: f64 = 315.0;
 /// Highest measured pressure of [L04] Table 2, 345.8 bar.
 pub const HEAVY_OIL_P_WARN_MAX: f64 = 34.58e6;
+/// About 30 C: wax ([L04] p. 49, [R93] p. 571).
+pub const HEAVY_OIL_T_WAX: f64 = 303.15;
 /// Highest measured viscosity of [L04] Table 2, Pa s.
 pub const HEAVY_OIL_MU_WARN_MAX: f64 = 8.5;
 
@@ -752,7 +772,7 @@ impl HeavyOilForm {
         };
         let start = "it can also be far too low, the unsafe side for pumps and lines, above all for asphaltic or biodegraded oils";
         let compare = match self {
-            Self::Lindeloff2004 => "; compare with pedersenCsPedersen2024",
+            Self::Lindeloff2004 => "; compare with pedersenCsTwu1985",
             Self::Pedersen2024 => "",
         };
         match watson_k {
@@ -785,7 +805,7 @@ fn api_gravity(sg: f64) -> f64 {
 
 /// The classes of fluid the accuracy was measured on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum FluidClass {
+pub(crate) enum FluidClass {
     /// Inside the base equation's molar masses, Mw / Mn at most 1.5: a stabilised crude like those it was fitted to.
     Ordinary,
     /// Inside them, Mw / Mn above 1.5: a live oil, or a crude with a heavy residue.
@@ -797,7 +817,7 @@ enum FluidClass {
 }
 
 impl FluidClass {
-    fn of(mn: f64, mw: f64, sg: Option<f64>) -> Self {
+    pub(crate) fn of(mn: f64, mw: f64, sg: Option<f64>) -> Self {
         if sg.is_some_and(|sg| api_gravity(sg) < HEAVY_OIL_DEFAULT_API_MIN) {
             Self::Heavy
         } else if !(HEAVY_OIL_MN_WARN_MIN..=HEAVY_OIL_MN_WARN_MAX).contains(&mn) {
@@ -811,7 +831,7 @@ impl FluidClass {
 }
 
 /// Number and weight average molar masses, g/mol ([PCS24] Eqs. 10.24, 10.25).
-fn average_molar_masses(x: &[f64], comps: &[LiquidComponent]) -> (f64, f64) {
+pub(crate) fn average_molar_masses(x: &[f64], comps: &[LiquidComponent]) -> (f64, f64) {
     let m = |c: &LiquidComponent| c.molar_mass * 1e3;
     let mn: f64 = x.iter().zip(comps).map(|(a, c)| a * m(c)).sum();
     let mw = x.iter().zip(comps).map(|(a, c)| a * m(c) * m(c)).sum::<f64>() / mn;
@@ -975,7 +995,7 @@ pub fn pedersen_characterised(
         };
         if at(t + dt)? > at(t - dt)? {
             warnings.push(format!(
-                "{NAME}: here the averaged value rises with temperature, which a real oil does not do"
+                "{NAME}: here the averaged value rises with temperature, which a real oil does not do; seen between about 400 and 512 K (D166)"
             ));
         }
         warnings.extend(r.range_warning());
@@ -1014,7 +1034,7 @@ pub fn pedersen_characterised(
 }
 
 /// Mass fraction of petroleum pseudo-components in a phase.
-fn pseudo_mass_fraction(state: &crate::PhaseState) -> f64 {
+pub(crate) fn pseudo_mass_fraction(state: &crate::PhaseState) -> f64 {
     let (mut pseudo, mut all) = (0.0, 0.0);
     for (x, c) in state.x.iter().zip(state.components) {
         let m = x * c.molar_mass;
@@ -1036,15 +1056,26 @@ pub(crate) fn dispatch(
     state: &crate::PhaseState,
 ) -> Result<crate::Transported, crate::TransportError> {
     use crate::{LiquidViscosity, TransportError};
-    // `form`: the heavy-oil form by name, or `None` for the default method.
-    let pedersen = |form: Option<HeavyOilForm>, comps: &[LiquidComponent]| {
+    // The petroleum methods; other phases take corresponding states alone.
+    #[derive(Clone, Copy, PartialEq)]
+    enum Petroleum {
+        /// Cut by cut from API 20 up, the 2004 form where that is not possible, corresponding states or a refusal below.
+        Default,
+        Cuts,
+        Form(HeavyOilForm),
+    }
+    let pedersen = |choice: Petroleum, comps: &[LiquidComponent]| {
         let (t, p, x) = (state.t, state.p, state.x);
-        if pseudo_mass_fraction(state) < HEAVY_OIL_MIN_MASS_FRACTION {
+        let least = match choice {
+            Petroleum::Form(_) => HEAVY_OIL_MIN_MASS_FRACTION,
+            Petroleum::Default | Petroleum::Cuts => crate::cut_viscosity::PSEUDO_MASS_MIN,
+        };
+        if pseudo_mass_fraction(state) < least {
             return pedersen_cs(t, p, x, comps);
         }
         let gravity = state.pseudo_gravity_and_watson_k();
         let api = gravity.map(|g| api_gravity(g.0));
-        if form.is_none() && api.is_none_or(|a| a < HEAVY_OIL_DEFAULT_API_MIN) {
+        if choice == Petroleum::Default && api.is_none_or(|a| a < HEAVY_OIL_DEFAULT_API_MIN) {
             return pedersen_cs(t, p, x, comps).map_err(|e| match (e, api) {
                 (LiquidViscosityError::ReferenceBelowRange { t0 }, Some(api)) => {
                     LiquidViscosityError::TooHeavyForDefault { t0, api }
@@ -1052,9 +1083,29 @@ pub(crate) fn dispatch(
                 (e, _) => e,
             });
         }
-        pedersen_characterised(form.unwrap_or_default(), t, p, x, comps, gravity).map(|v| ViscosityValue {
+        let form = match choice {
+            Petroleum::Form(f) => f,
+            Petroleum::Default | Petroleum::Cuts => {
+                match crate::cut_viscosity::petroleum(state, comps) {
+                    Ok(v) => {
+                        return Ok(ViscosityValue {
+                            value: v.value,
+                            warnings: v.warnings,
+                            info: v.info,
+                        });
+                    }
+                    // A component without boiling point or specific gravity: the 2004 form needs neither.
+                    Err(LiquidViscosityError::CutsNotPossible { .. }) if choice == Petroleum::Default => {
+                        HeavyOilForm::default()
+                    }
+                    Err(e) => return Err(e),
+                }
+            }
+        };
+        pedersen_characterised(form, t, p, x, comps, gravity).map(|v| ViscosityValue {
             value: v.value,
             warnings: v.warnings,
+            info: Vec::new(),
         })
     };
     const PEDERSEN: &str = "liquid viscosity (Pedersen corresponding states)";
@@ -1069,9 +1120,14 @@ pub(crate) fn dispatch(
         })
         .collect();
     let (name, r) = match method {
-        LiquidViscosity::PedersenCs => (PEDERSEN, pedersen(None, &comps)),
-        LiquidViscosity::PedersenCsPedersen2024 => (PEDERSEN, pedersen(Some(HeavyOilForm::Pedersen2024), &comps)),
-        LiquidViscosity::PedersenCsLindeloff2004 => (PEDERSEN, pedersen(Some(HeavyOilForm::Lindeloff2004), &comps)),
+        LiquidViscosity::PedersenCs => (PEDERSEN, pedersen(Petroleum::Default, &comps)),
+        LiquidViscosity::PedersenCsTwu1985 => (PEDERSEN, pedersen(Petroleum::Cuts, &comps)),
+        LiquidViscosity::PedersenCsPedersen2024 => {
+            (PEDERSEN, pedersen(Petroleum::Form(HeavyOilForm::Pedersen2024), &comps))
+        }
+        LiquidViscosity::PedersenCsLindeloff2004 => {
+            (PEDERSEN, pedersen(Petroleum::Form(HeavyOilForm::Lindeloff2004), &comps))
+        }
         LiquidViscosity::Lbc => (
             "liquid viscosity (Lohrenz-Bray-Clark)",
             lbc(state.t, state.p, state.x, &comps, state.molar_density()),
@@ -1081,6 +1137,7 @@ pub(crate) fn dispatch(
         Ok(v) => Ok(crate::Transported {
             value: v.value,
             warnings: v.warnings,
+            info: v.info,
         }),
         Err(LiquidViscosityError::MissingVc { index }) => Err(TransportError::MissingData {
             method: name,

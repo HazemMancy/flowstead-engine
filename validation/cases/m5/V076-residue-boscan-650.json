@@ -1,0 +1,131 @@
+{
+  "id": "V076",
+  "part": "residue-boscan-650",
+  "title": "Default liquid viscosity and the cut-by-cut method (D166): the oil of V073: Residue of Boscan boiling above 650 F (Riazi 2005 Table 4.3): the correlation beyond its range, not a value the engine gives where it is refused",
+  "milestone": 5,
+  "target": "transport.petroleum_viscosity",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "Boscan",
+        "curveType": "tbp",
+        "basis": "volume",
+        "points": [
+          {
+            "percent": 0.0,
+            "value": 300.92777777777775
+          },
+          {
+            "percent": 0.5499450054994501,
+            "value": 366.4833333333333
+          },
+          {
+            "percent": 1.86981301869813,
+            "value": 422.0388888888889
+          },
+          {
+            "percent": 2.74972502749725,
+            "value": 449.8166666666666
+          },
+          {
+            "percent": 4.02959704029597,
+            "value": 477.59444444444443
+          },
+          {
+            "percent": 7.989201079892011,
+            "value": 533.15
+          },
+          {
+            "percent": 10.64893510648935,
+            "value": 560.9277777777777
+          },
+          {
+            "percent": 17.10828917108289,
+            "value": 616.4833333333333
+          }
+        ],
+        "bulkSpecificGravity": 0.9992937853107345,
+        "cutTemperatures": [
+          366.4833333333333,
+          422.0388888888889,
+          449.8166666666666,
+          477.59444444444443,
+          533.15,
+          560.9277777777777
+        ],
+        "residueSpecificGravity": 1.028343023255814
+      }
+    },
+    "package": "pr",
+    "singleLiquid": true,
+    "residueFrom": 616.473333,
+    "points": [
+      {
+        "t": 323.15,
+        "p": 101325.0,
+        "measured": 23117.097730087207
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(twu1985)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 159 crude 7",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "default_refused(T 323.15 K, P 101325 Pa)",
+      "expected": 1.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 323.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 323.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 323.15 K, P 101325 Pa)",
+      "expected": 144402.9022705102,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

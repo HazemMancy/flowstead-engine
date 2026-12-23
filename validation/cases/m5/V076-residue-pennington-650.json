@@ -1,0 +1,128 @@
+{
+  "id": "V076",
+  "part": "residue-pennington-650",
+  "title": "Default liquid viscosity and the cut-by-cut method (D166): the oil of V073: Residue of Pennington boiling above 650 F (Riazi 2005 Table 4.3): the correlation beyond its range, not a value the engine gives where it is refused",
+  "milestone": 5,
+  "target": "transport.petroleum_viscosity",
+  "input": {
+    "fluid": {
+      "assay": {
+        "name": "Pennington",
+        "curveType": "tbp",
+        "basis": "volume",
+        "points": [
+          {
+            "percent": 7.5126903553299496,
+            "value": 366.483333
+          },
+          {
+            "percent": 22.436548223350254,
+            "value": 422.038889
+          },
+          {
+            "percent": 40.71065989847716,
+            "value": 516.483333
+          },
+          {
+            "percent": 72.89340101522842,
+            "value": 616.483333
+          }
+        ],
+        "bulkSpecificGravity": 0.8417608566329566,
+        "cutTemperatures": [
+          366.483333,
+          422.038889,
+          516.483333
+        ],
+        "residueSpecificGravity": 0.9230267449445531,
+        "lightEnds": {
+          "n-butane": 0.01
+        },
+        "lightEndsBasis": "volume",
+        "startAtLightEnds": true
+      }
+    },
+    "package": "pr",
+    "singleLiquid": true,
+    "residueFrom": 616.473333,
+    "points": [
+      {
+        "t": 323.15,
+        "p": 101325.0,
+        "measured": 44.72292566862361
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(default)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 157 crude 2",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "rms_factor(twu1985)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Riazi 2005 Table 4.3 p. 157 crude 2",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "default(T 323.15 K, P 101325 Pa)",
+      "expected": 28.825224865865245,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 323.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 323.15 K, P 101325 Pa)",
+      "expected": 0.0,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 323.15 K, P 101325 Pa)",
+      "expected": 28.825224865865245,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

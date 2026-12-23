@@ -1,0 +1,149 @@
+{
+  "id": "V076",
+  "part": "pcs24-reservoir-1",
+  "title": "Default liquid viscosity and the cut-by-cut method (D166): North Sea reservoir 1 at its reference depth, 94 C",
+  "milestone": 5,
+  "target": "transport.petroleum_viscosity",
+  "input": {
+    "fluid": {
+      "characterizeFluid": {
+        "propertyPackage": "srk",
+        "fluids": [
+          {
+            "name": "pcs24-reservoir-1",
+            "defined": [
+              {
+                "compound": "nitrogen",
+                "amount": 0.42
+              },
+              {
+                "compound": "carbon dioxide",
+                "amount": 0.71
+              },
+              {
+                "compound": "methane",
+                "amount": 49.88
+              },
+              {
+                "compound": "ethane",
+                "amount": 7.77
+              },
+              {
+                "compound": "propane",
+                "amount": 6.74
+              },
+              {
+                "compound": "isobutane",
+                "amount": 1.03
+              },
+              {
+                "compound": "n-butane",
+                "amount": 3.21
+              },
+              {
+                "compound": "isopentane",
+                "amount": 1.16
+              },
+              {
+                "compound": "n-pentane",
+                "amount": 1.55
+              },
+              {
+                "compound": "n-hexane",
+                "amount": 1.88
+              }
+            ],
+            "carbonNumbers": [],
+            "plus": {
+              "carbonNumber": 7,
+              "amount": 25.64,
+              "molecularWeight": 197,
+              "density15c": 848.0
+            }
+          }
+        ]
+      }
+    },
+    "package": "srk",
+    "singleLiquid": false,
+    "points": [
+      {
+        "t": 367.15,
+        "p": 28600000.0,
+        "measured": 0.204
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms_factor(default)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Tables 14.8 and 14.9 p. 405",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "rms_factor(twu1985)",
+      "expected": 1.0,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "PCS24 Tables 14.8 and 14.9 p. 405",
+      "tolReason": "report-only (D166); band: a factor of 2; absent where the default refuses every state"
+    },
+    {
+      "path": "default(T 367.15 K, P 28600000 Pa)",
+      "expected": 0.22888417562295899,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "gas(T 367.15 K, P 28600000 Pa)",
+      "expected": 0.5878587858785879,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "share_above_1000_k(T 367.15 K, P 28600000 Pa)",
+      "expected": 0.0015676649122046335,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    },
+    {
+      "path": "twu1985(T 367.15 K, P 28600000 Pa)",
+      "expected": 0.22888417562295899,
+      "tol": {
+        "rel": 1e-06,
+        "abs": 1e-09
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the engine's own value (D166)",
+      "tolReason": "regression lock, not an accuracy claim"
+    }
+  ]
+}

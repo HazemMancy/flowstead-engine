@@ -6898,6 +6898,117 @@ low density hid it.
 Ruling on the step at a trace: merged with it, because crudes gain far more than trace mixtures near the critical region lose,
 and D167 follows before M5 closes.
 
+## D166. Petroleum liquid viscosity cut by cut, from boiling point and specific gravity (Twu 1985, Chevron blending index): the default from API 20 up; case V076 (2026-12-22; built by [Opus]; rulings by the M5 coordinator under the owner's delegation)
+
+D162's forms see essentially the molar mass of the phase, which cannot tell an asphaltic oil from a paraffinic one. Sources, page images only: [T85] Twu, Ind. Eng.
+Chem. Process Des. Dev. 24 (1985) 1287-1293; [R05] Riazi 2005 pp. 335-338 and 157; [PCS24] Eq. 5.7.
+
+**The method.**
+- Each pseudo-component: kinematic viscosity at 100 and 210 F by [T85] Eqs. 3 to 8 and 12 to 16, at T by Eqs. 17 to 22 (Wright's form of the ASTM chart).
+- Defined compounds: [R05] Eq. 8.17 with Table 8.2 inside its temperatures, else [T85] Eq. 9; propane and the butanes keep the table's last value above it.
+  n-Dodecane's row is misprinted (A) and not used, nor 2-methylpentane's (B).
+- Blend: Chevron index by volume, [R05] Eq. 8.20. To mPa s with SG by ideal volume and [PCS24] Eq. 5.7.
+- Dissolved gas (methane, ethane, nitrogen, carbon dioxide, hydrogen sulfide and the like): [R05] Eq. 8.23, first line, with the content of Eq. 8.24. The line is
+  printed for 100 F, with a second line to other temperatures; it is used here at T itself, on the gas-free viscosity at T (this module's arrangement). Its value
+  then rises with the gas-free viscosity at any content, so it falls with T, and it falls with gas above 0.0385 mPa s: both follow from the equation. Pressure:
+  Kouzel, [R05] Eq. 8.22, from 1 atm.
+- Dissolved water, methanol and other components with no SG in hand: left out at any content, with a warning that gives their share. No measured crude with dissolved water
+  is in hand; the sign expected is a small fall, and the 2004 form's ratio gave a median of 0.81 for 10 mol %, which is not evidence.
+- No hand-over by T0. Corresponding states come in by composition alone, averaged in ln viscosity: from 70 to 90 mol % dissolved components, and from 50 down to 30 % by
+  mass of petroleum pseudo-components (the builder's choice, so that the class limit of D162 is no step).
+- Viscosities are carried as logarithms. The first run of the prototype gave non-finite values, because trace cuts far beyond the range pass 1e200 cSt by the
+  printed equations; no finite value moved by more than 6e-11, and no score had been seen.
+
+**Rulings.** The adoption rule was fixed before the scores: a lower RMS factor than the present default in a class, at least 95 % of resamplings, and the
+consistency tests.
+- **Default** (`pedersenCs`) for petroleum phases of API 20 and above. The class passes; its ordinary sub-class alone reached 94.6 %. By name:
+  `pedersenCsTwu1985`, for any petroleum phase. Below API 20 the refusal of D162 stays: within a factor of 2 on 25 % of 16 crudes, 4 times too low on average.
+- Propane and butanes are liquids, not gas: 0.2 to 3.4 % for 2 to 10 mol % at 311 K. Holding the table's last value above its range makes no fluid rise with T.
+- **Second ruling (coordinator, 2026-12-23)**: no hand-over by T0, and one by gas content for very gas-rich liquids. It replaced the form first approved.
+
+**Rejected forms.**
+- The hand-over by T0, 65 to 75 K, as D162, first approved here: corresponding states often read higher there, so gas-free crudes became more viscous on heating between about
+  400 and 512 K: 143 of the crudes run, up to 18 % in 8 K. An earlier test of continuity had missed it. The 2004 form by name, and D162's default, do the same on 44 (8.5 %).
+- For live oils, the lower of this and the 2004 form from 4 to 8 mol % gas: rose with methane on 172 of 1180 states, by up to 70 %.
+- This on the gas-free oil times the 2004 form's ratio live / gas-free: 2.2 times too low on the Gulf of Mexico oil, and rising with T.
+- Eq. 8.23's second line as a ratio: rose with T near 70 mol % gas below 300 K. Chew and Connally's form (Whitson and Brule Eq. 3.127): 1.31 on the six live oils.
+- A linear average in the gas hand-over: with carbon dioxide it rose on 76 of 264 fluids, by up to 21 %, against 54 and 13 % for the average in ln viscosity.
+
+**Scores** (RMS factor by crude, bias in brackets; ADIOS as D162, 30 C and above; not blind for [T85], since the coordinator had run it in an exploratory form).
+
+| class | crudes | as first approved | 2004 form | 2024 form | corresponding states | beats the 2004 form in |
+|---|---|---|---|---|---|---|
+| API 20 and above | 138 | **1.99** (0.85) | 2.26 (0.87) | 2.60 (1.36) | 2.53 (1.26) | 100 % |
+| ordinary | 52 | 2.87 (0.69) | 2.98 (0.70) | 2.94 (0.96) | 2.94 (0.82) | 94.6 % |
+| broad | 80 | 1.35 (0.97) | 1.58 (0.92) | 1.85 (1.50) | 1.89 (1.47) | 100 % |
+| extrapolated | 6 | 1.36 (0.81) | 4.28 (2.78) | 11.2 (8.0) | 8.1 (7.1) | 99.9 % |
+| below API 20 | 16 | 4.84 (0.26) | 11.1 (0.12) | 5.6 (0.29) | 4.1 (1.12) | 100 % |
+
+The final form on the same states: **1.98** (0.85) for the class, 2.84 / 1.35 / 1.36 for its three sub-classes; better than the form first approved in 95.6 % of
+resamplings and than the 2004 form in 100 %. With the states of T0 above 75 K too: 1.95 against 1.97 and 2.22 (146 crudes).
+
+**Live oils** (RMS factor; six of API 24 to 35, sources in V076 and V073).
+
+| oil | this | 2004 form | corresponding states |
+|---|---|---|---|
+| Whitson and Brule, Well 4 | 1.14 | 1.17 | 1.15 |
+| [PCS24] Table 10.5 | 1.23 | 1.26 | 1.29 |
+| [PCS24] Table 14.8, reservoir 1 | 1.12 | 1.04 | 1.04 |
+| [PCS24] Table 10.14, Gulf of Mexico | 1.09 | 1.13 | 1.13 |
+| [L04] oil 3 | 1.39 | 1.33 | 2.29 |
+| [PCS24] Table 10.6 | 1.13 | 1.78 | 1.08 |
+| **the six** | **1.20** | 1.34 | 1.44 |
+
+Two condensate-type fluids ([PCS24] Table 10.12, C7 to C11 properties assumed): 1.77 and 1.73, corresponding states 1.95 and 1.87. Lindeloff's oils below API 20 stay outside the default.
+
+**Light liquids, hot and under pressure.** Jet A 3638 and 4658 and JP-8 3773 (NISTIR 6659 Tables 25 to 27, 263 to 373 K, near 1 atm): 1.06, 1.02, 1.10; corresponding states 1.24, 1.17,
+1.23. That report has no viscosity under pressure and none for S-8. RP-1 to 68 MPa (NISTIR 6646 Table 12; its boiling range is not given, so 485 K was assumed): 1.07 against 1.48,
+and the rise with pressure at 400 K is 1.72 times, measured 1.89, corresponding states 2.95.
+
+Blind sets, this against the 2004 form: ADIOS 15 to 30 C without ASTM D2887 curves 3.40 / 4.53 (253 crudes); Canadian subset 1.74 / 2.88 (8); Riazi's crudes the default answers
+1.86 / 1.84 (5); [R93] Table I 1.26 / 1.23 (34) and oils 36 to 38 1.17 / 1.22 (3). So the gain is clear on ADIOS and there is no real difference on Riazi and
+Ronningsen. Without the crudes named in [T85]'s fit 2.30 / 3.02 (149). The coordinator recomputed the main score with separate code: 2.00 against 2.26.
+
+**Other evidence.**
+- Blending rule, on measured cuts, not on crudes: residues rebuilt from their own cuts, Brent ([R05] Table 4.3) and Oman and Lapa (TotalEnergies' public assay sheets,
+  read once, values not kept), 12 comparisons: Chevron within 1.03 RMS, Walther by mass 1.02, by volume 1.11, ln v 1.72. On ADIOS, beside the candidate and
+  not used to choose: 2.28, 2.23, 2.62.
+- Pure liquids at 100 F, Eq. 9 against Table 8.2: n-alkanes and alkylbenzenes 2.4 % on average (limit 6.8 %, the paper's own). A stated weakness: benzene -23 %,
+  cyclohexane -49 %, methylcyclohexane -27 %, methylcyclopentane -14 %; as defined compounds these take their measured viscosity.
+- The last cut split in two changes the result by at most 1.3 %; 10, 20 or 40 cuts give the same score. No loss with up to 25 % of the volume above 1800 R.
+- Kouzel's slope: 0.0015 to 0.0062 per atm against 0.0016 to 0.0045 measured on Lindeloff's oils; up to 1.5 times too steep on the heaviest (warned).
+- Live oils: Lindeloff's oils 5 to 7 are 3 to 26 times too high even at their lowest pressure, so the heavy cuts are the main cause, not the gas relation.
+
+**No rise on heating.** Swept on 264 fluids (crudes of API 20 and above, the live oils, the jet fuels): 280 to 520 K, 1 to 500 bar, 0 to 99 mol % of methane, carbon dioxide or
+nitrogen; tolerance 0.1 %, each grid also at half steps.
+- The cuts, to 70 mol % dissolved: none rises with T or gas, none falls with P, on 6.4 million states, with those that no liquid can reach.
+- The hand-over, 70 to 90 mol %, on the states that the engine's flash finds to be one liquid: no fall with P. With T, 2 fluids for methane and 2 for nitrogen rise by up to
+  0.6 % per 8 K at 520 K and 200 bar, where corresponding states alone, near-critical, does the same. With methane none rises.
+- **Not met: carbon dioxide.** Between 70 and 85 mol % it raises the viscosity of 70 fluids, 3 % in the median, 1.7 times at worst (API 61, 280 K, 500 bar), because corresponding states
+  read about twice the cuts there. Corresponding states are not
+  too high for pure carbon dioxide: against the NIST WebBook at 280 to 330 K and 100 to 500 bar (25 states) they are 7 % high on average, -2 to +23 %, and 2 % low at the worst
+  state. The cause is the gas relation, which lets a light oil rich in it fall below the viscosity of liquid carbon dioxide itself. Accepted as a limit (coordinator). An end at 95 or 100 mol % changes little (51 and 54 fluids against 54 on the first grid). Warned.
+- The end of the hand-over: 80 mol % also rises with methane, 90 to 100 do not; the two condensate-type fluids change by 0.004 at most in the RMS factor.
+
+A step stays at API 20: from a value to a refusal where T0 is below 61.37 K, to corresponding states above. API 20 to 23 scores 1.39 (10 crudes), 17 to 20 scores 4.06 (7).
+
+**Hondo** at 300 K is one liquid since D165, of API below 20: refused by default (its false lighter liquid, which had a value, is gone).
+
+**Messages (coordinator, 2026-12-23).** Inside its class the accuracy of the method is information (`Transported::info`, level info in the API), not a warning. Warned: a class without
+good accuracy, Watson K below 11.2, outside 303.15 to 437.15 K (the measured oils), more than 25 % of the volume above 1000 K, more than 70 mol % dissolved, and the pressure limits. The
+class is judged on the phase without its dissolved components, as the crudes were. The fade from 50 to 30 % petroleum by mass is accepted as a choice without a source.
+
+**Result.** Measured on main 6174c66: 17 outputs move, none disappears, no blocking failure in 543 cases; hash 2ff17a6f395c2730. All are in V068 transport, Table 5.4 PR and SRK: fifteen LBC over
+Pedersen ratios and two counts of warned liquids, 1 to 3 and 1 to 4. In states 2, 3 and 7 the same liquid, with the same viscosity to the bit, was liquid2 before D163 and D170, which
+the case does not read. A dense petroleum fluid above its critical temperature is a gas since D170 and takes the gas viscosity method, not this one.
+D165's constants change no value of this method, which uses boiling point and gravity only. The scores of the other methods above are with the constants before it; with them, on
+138 crudes: this 1.97, the 2004 form 2.27, corresponding states 3.00 (2.53 before).
+
+**How many crudes were run.** Of the 165 with a measurement at 30 C or above, 162 were run before D165 and 161 after it. The 161 are 145 of API 20 or above (138 with a state below T0 75 K, the
+scored set, and 7 only above it) and 16 below API 20. Not run: Hoops Blend, Medanito and Cruz del Sur, whose curves the assay step refuses, and since the last rebase Escalante, a failure of the
+density code (`invalid COSTALD Tait B + P`, D173). Escalante left the 138 and Badak joined them, by a changed T0; on the 137 in both sets the scores are the same, 1.97 and 2.27.
+
+
 ## D168. Beside a critical point a saturation solution counts only if its two phases can be told apart (2026-12-23; built by [Opus]; ruled by the M5 coordinator)
 
 **Fault.** The P-VF and T-VF flashes stopped at a residual of 1e-10. Beside a critical point the residual falls as the cube of

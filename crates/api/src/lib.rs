@@ -730,8 +730,8 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
                         messages.push(message(MessageLevel::Info, n, Some(&id)));
                     }
                 }
-                for w in transport_warnings {
-                    messages.push(message(MessageLevel::Warning, w, Some(&id)));
+                for (level, w) in transport_warnings {
+                    messages.push(message(level, w, Some(&id)));
                 }
                 objects.insert(id.clone(), sr);
                 solved.insert(id, st);
@@ -866,7 +866,7 @@ const ENERGY_UNITS: &[&str] = &["valve", "heater", "cooler", "heat_exchanger", "
 /// An isenthalpic valve (D71): outlet pressure from `outletPressure` or `pressureDrop`; the outlet stream by a PH
 /// flash at that pressure with the inlet's composition and molar enthalpy; the molar flow is conserved.
 /// The outlet part is (result, state, free-water notes, transport warnings).
-type ValveOutlet = (ObjectResult, Solved, Vec<String>, Vec<String>);
+type ValveOutlet = (ObjectResult, Solved, Vec<String>, Vec<TransportMessage>);
 
 fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<ValveOutlet>) {
     let spec = |k: &str| o.specs.get(k).map(|s| s.si);
@@ -1156,8 +1156,8 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
         flow,
     };
     let (out, transport_warnings) = stream_result(model, &sp, &z, flow, missing.as_deref(), r.free_water);
-    for w in transport_warnings {
-        messages.push(message(MessageLevel::Warning, w, Some(&o.id)));
+    for (level, w) in transport_warnings {
+        messages.push(message(level, w, Some(&o.id)));
     }
     (out, Some(st))
 }
@@ -1209,12 +1209,13 @@ fn transport_config(sel: Option<&contract::TransportSelection>) -> Result<fs_tra
     match s.liquid_viscosity.as_deref() {
         None | Some("pedersenCs") => cfg.liquid_viscosity = LiquidViscosity::PedersenCs,
         // The heavy-oil form by name (D162); "pedersenCs" takes the default one.
+        Some("pedersenCsTwu1985") => cfg.liquid_viscosity = LiquidViscosity::PedersenCsTwu1985,
         Some("pedersenCsPedersen2024") => cfg.liquid_viscosity = LiquidViscosity::PedersenCsPedersen2024,
         Some("pedersenCsLindeloff2004") => cfg.liquid_viscosity = LiquidViscosity::PedersenCsLindeloff2004,
         Some("lbc") => cfg.liquid_viscosity = LiquidViscosity::Lbc,
         Some(o) => {
             return Err(format!(
-                "transport liquidViscosity '{o}' is not available (pedersenCs, pedersenCsPedersen2024, pedersenCsLindeloff2004, lbc)"
+                "transport liquidViscosity '{o}' is not available (pedersenCs, pedersenCsTwu1985, pedersenCsPedersen2024, pedersenCsLindeloff2004, lbc)"
             ));
         }
     }
@@ -1288,7 +1289,7 @@ pub(crate) fn transport_reasons(
     cfg: &fs_transport::TransportConfig,
     ph: TransportPhase,
     state: Option<&fs_transport::PhaseState>,
-    warnings: &mut Vec<String>,
+    warnings: &mut Vec<TransportMessage>,
 ) {
     use fs_transport::PhaseKind;
     match ph {
@@ -1309,7 +1310,7 @@ pub(crate) fn transport_reasons(
                         // Pa s (D142 Q-B).
                         properties.insert("viscosity".into(), v.value);
                         // D143 Q8: reported as solver warnings of the stream (the caller names the phase).
-                        warnings.extend(v.warnings.into_iter().map(|w| format!("viscosity: {w}")));
+                        warnings.extend(leveled(v.warnings, v.info).map(|(l, w)| (l, format!("viscosity: {w}"))));
                     }
                     Err(e) => {
                         reasons.insert("viscosity".into(), transport_error_reason(&e));
@@ -1333,7 +1334,8 @@ pub(crate) fn transport_reasons(
                 match fs_transport::thermal_conductivity(cfg, kind, st) {
                     Ok(v) => {
                         properties.insert("thermalConductivity".into(), v.value);
-                        warnings.extend(v.warnings.into_iter().map(|w| format!("thermalConductivity: {w}")));
+                        warnings
+                            .extend(leveled(v.warnings, v.info).map(|(l, w)| (l, format!("thermalConductivity: {w}"))));
                     }
                     Err(e) => {
                         reasons.insert("thermalConductivity".into(), transport_error_reason(&e));
@@ -1395,19 +1397,28 @@ const NOT_APPLICABLE: ReasonCode = ReasonCode::NotApplicable;
 /// Reason code of a refusal outside a method's or release's range (D141 Q10; D145 Q4).
 const OUT_OF_RANGE: ReasonCode = ReasonCode::OutOfRange;
 
+/// A message of a transport method with its level, for `SolveResult.messages`.
+type TransportMessage = (MessageLevel, String);
+
+/// The warnings of a transport result, then its information (D166).
+fn leveled(warnings: Vec<String>, info: Vec<String>) -> impl Iterator<Item = TransportMessage> {
+    let level = |l: MessageLevel| move |w| (l, w);
+    (warnings.into_iter().map(level(MessageLevel::Warning))).chain(info.into_iter().map(level(MessageLevel::Info)))
+}
+
 /// A transport result into a phase: the value, or the reason (task M5-4, D145). The warnings are returned for
 /// `SolveResult.messages` (D143 Q8).
 fn put_transport(
     pr: &mut PhaseResult,
     key: &str,
     r: Result<fs_transport::Transported, fs_transport::TransportError>,
-) -> Vec<String> {
+) -> Vec<TransportMessage> {
     use fs_transport::TransportError as E;
     match r {
         Ok(v) => {
             pr.reasons.remove(key);
             pr.properties.insert(key.into(), v.value);
-            v.warnings
+            leveled(v.warnings, v.info).collect()
         }
         Err(e) => {
             let code = match &e {
@@ -1488,7 +1499,7 @@ fn stream_result(
     flow: Option<f64>,
     missing: Option<&str>,
     free_water: Option<usize>,
-) -> (ObjectResult, Vec<String>) {
+) -> (ObjectResult, Vec<TransportMessage>) {
     let o = &sp.overall;
     let energy =
         |props: &mut BTreeMap<String, f64>, reasons: &mut BTreeMap<String, Reason>, key: &str, v: f64| match missing {
@@ -1549,11 +1560,11 @@ fn stream_result(
     }
     let mut phases = BTreeMap::new();
     // Transport warnings, "<phase> <property>: <text>" (D143 Q8); the caller reports them against the stream.
-    let mut transport_warnings: Vec<String> = sp
+    let mut transport_warnings: Vec<TransportMessage> = sp
         .notes
         .iter()
         .filter(|n| fs_thermo::pseudo_density::is_warning(n))
-        .cloned()
+        .map(|n| (MessageLevel::Warning, n.clone()))
         .collect();
     // Overall.
     let mut op = PhaseResult {
@@ -1690,7 +1701,7 @@ fn stream_result(
             Some(&state),
             &mut phase_warnings,
         );
-        transport_warnings.extend(phase_warnings.into_iter().map(|w| format!("{key} {w}")));
+        transport_warnings.extend(phase_warnings.into_iter().map(|(l, w)| (l, format!("{key} {w}"))));
         keys.push((k, key.clone()));
         phases.insert(key, pr);
     }
@@ -1699,7 +1710,7 @@ fn stream_result(
         .filter(|(k, key)| key != "vapour" && !is_water(*k))
         .map(|(k, key)| (key.as_str(), sp.phases[*k].x.as_slice()))
         .collect();
-    transport_warnings.extend(heavy_liquid_warnings(&model.pkg.set, &oils));
+    transport_warnings.extend(leveled(heavy_liquid_warnings(&model.pkg.set, &oils), Vec::new()));
     // Surface tension of each non-aqueous phase against the lighter coexisting one, the vapour if present (task M5-4,
     // D145, ruling (b)): it needs both phases, so it is filled here, after every phase has its keys. Aqueous phases
     // have their water values from `transport_reasons`.
@@ -1729,7 +1740,7 @@ fn stream_result(
             R::NotPaired => Err(fs_transport::TransportError::Refused(fs_transport::NOT_PAIRED.into())),
         };
         let w = put_transport(pr, "surfaceTension", r);
-        transport_warnings.extend(w.into_iter().map(|w| format!("{key} surfaceTension: {w}")));
+        transport_warnings.extend(w.into_iter().map(|(l, w)| (l, format!("{key} surfaceTension: {w}"))));
     }
     (
         ObjectResult {

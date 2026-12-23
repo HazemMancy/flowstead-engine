@@ -426,6 +426,7 @@ pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
         )));
     }
     Ok(Transported {
+        info: Vec::new(),
         value: 0.1 * poise,
         warnings,
     })
@@ -471,6 +472,7 @@ pub fn lge_phase(st: &PhaseState) -> Result<Transported, TransportError> {
         ));
     }
     Ok(Transported {
+        info: Vec::new(),
         value: lge(LgeSet::Eq7To9, st.t, st.density, st.molar_mass),
         warnings,
     })

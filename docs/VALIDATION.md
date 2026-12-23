@@ -949,6 +949,11 @@ Canadian crudes from their density at 15 C against 0 C (RMS 1.9 kg/m3). **Known 
 a pseudo-component goes from a trace to nothing, by up to 7.3 % (PR) and 7.5 % (SRK) up to Tr 0.89 (before D164: 10.5 and
 19.6 %), and 8.5 and 20.2 % at Tr 0.92 to 1.05 (before: 3.3 and 8.7 %); warned below 10 mass % of pseudo-components.
 
+**V076. Petroleum liquid viscosity cut by cut** (D166, built). `validation/cases/m5/V076-*`, target `transport.petroleum_viscosity`, generator
+`validation/reference/v076_petroleum_cases.py`: the oils of V073, five live reservoir fluids and two jet fuels through the default method and `pedersenCsTwu1985`; accuracy report-only, locks blocking. Unit tests, blocking:
+[T85]'s worked example, Brent's residue from its cuts, pure liquids against [R05] Table 8.2 (average 2.4 %, limit 6.8 %), no rise with T or dissolved gas,
+no fall with pressure, the hand-overs by composition without a step, warnings. The scores on ADIOS are in D166, by `validation/reference/v076_cut_scoring.py`.
+
 **V064, blend part** (M5A-4, D156). `fluids.blend` on Arabian Light and Hondo Monterey ([R05] Table 4.3): a blend
 of one is the assay; a blend with itself is the assay within 1e-12; the two on the volume, mass and mole bases
 conserve fractions (1e-13), bulk SG and MW (round-off) with cuts rising inside their slices.

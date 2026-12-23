@@ -1603,7 +1603,8 @@ program's code, D1, D17). The full citation list is 12A.8.
 **Heavy oils (D162, built).** For a liquid phase with at least 50 % by mass petroleum pseudo-components (the
 coordinator's limit, not from a source), the scheme of [PCS24] sect. 10.1.2, pp. 284-285, by the methane reference temperature T0:
 
-- Default method: only where the petroleum part has API 20 or above (its pseudo-components' SG, ideal volume addition). Below that, corresponding
+- Default method: only where the petroleum part has API 20 or above (its pseudo-components' SG, ideal volume addition), and since D166 only by name or where the
+  cut-by-cut method has no boiling point or gravity to work on. Its average over T0 65 to 75 K can rise with temperature, seen between about 400 and 512 K (warned). Below API 20, corresponding
   states down to T0 = 61.37 K and a refusal, as for other phases. The two forms by name are not limited by API.
 - T0 >= 75 K: corresponding states, unchanged. T0 <= 65 K: the heavy-oil correlation. Between: the average weighted
   linearly in T0, w = (T0 - 65)/10 on corresponding states (the source prints no weight). Continuous at both ends; it
@@ -1620,6 +1621,15 @@ coordinator's limit, not from a source), the scheme of [PCS24] sect. 10.1.2, pp.
   where the petroleum part's Watson K is below 11.2); T outside 40 to 80 C or Mn outside 115 to 315 (the base equation's data); P above
   34.58 MPa; a result above 8.5 Pa s; the two averaged values more than a factor of 2 apart; a value rising with temperature.
 - Every other phase keeps corresponding states and its refusal below T0 = 61.37 K.
+
+**Petroleum phases cut by cut (D166, built).** The default for a phase in the scope above with API 20 or above; by name (`pedersenCsTwu1985`) for any. `cut_viscosity.rs`:
+
+- Each cut's kinematic viscosity at 100 and 210 F from Tb and SG ([T85] Eqs. 3 to 8, 12 to 16), at T by the ASTM line (Eqs. 17 to 22); defined compounds by [R05] Table 8.2 or Eq. 9.
+- Blend by volume: BI = log v / (3 + log v), v in cSt ([R05] Eq. 8.20). Density: SG by ideal volume, [PCS24] Eq. 5.7.
+- Dissolved gas (lighter than propane) by [R05] Eq. 8.23, first line, at T, content by Eq. 8.24; pressure by Kouzel, Eq. 8.22. Water and other components without SG are left out.
+- Corresponding states by composition only, averaged in ln viscosity: weight 0 to 1 from 70 to 90 mol % dissolved, and from 50 to 30 % by mass of pseudo-components. T0 plays
+  no part: a weight in T0 made crudes more viscous on heating.
+- Information: accuracy inside its class, dissolved gas and water. Warned: outside the class, low Watson K, over 25 % of the volume above 1000 K, over 70 mol % dissolved, T outside 303 to 437 K, P above 138 MPa (35 MPa with gas), Kouzel's slope above 1 Pa s.
 
 ### 12A.4 Thermal conductivity (M5-3)
 

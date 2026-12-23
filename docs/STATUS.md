@@ -476,6 +476,9 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-12-23): petroleum liquid viscosity cut by cut** (D166), branch `claude/d166-cut-by-cut-viscosity`; approved by the coordinator; merged (merge commit).
+  Hash 2ff17a6f395c2730 (was 86ed37ac3ea92679); 17 of 28992 numbers moved, 1394 new. Cases V076.
+  - Follow-ups, in order: an input for a measured viscosity; a gas relation for carbon dioxide above 70 mol %; measured crudes with dissolved water; oils below API 20.
 - **Done (2026-12-10): dipole moments** (D153), branch `claude/dipole-moments-d153-266bb5`, PR #88. Rulings by the
   coordinator under the owner's delegation of 2026-12-08; moved outputs approved (owner 2026-12-10, coordinator);
   merged (merge commit). Hash 611a4d3c2cf344db (was 1fa0032bf2423544); 69 of 24675 numbers moved in 12 case parts, 21 new.
@@ -827,10 +830,10 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
 - **Done (D167, 2026-12-23):** the density of dense phases is HYSYS's up to Tr_m 0.95 (0.04 % on 573 points; D70 had misread its rule) and above it follows the measured
   data, where HYSYS's density rises with temperature (`costaldHysys` selects that). Error on 30 measured mixtures 4.0 to 2.4 %. No step where a bubble point is not found, and one
   volume at a critical point. Open: CO2-rich liquids 4 to 12 % too dense; traces of compounds without constants (D169 part 2).
-- **Heavy-oil liquid viscosity: built (D162).** A characterised petroleum phase (at least 50 % by mass pseudo-components) of API 20
-  or above, with a methane reference temperature below 75 K, takes Lindeloff et al. 2004's correlation by default. On 138 measured crudes of that
-  class the RMS error is a factor of 2.3, 82 % within a factor of 2. **Below API 20 the default still refuses** (T0 below 61.37 K): no form is reliable there;
-  the 2004 and 2024 forms can be chosen by name. Cases V073; Hondo and Boscan stay refused. Open:
+- **Petroleum liquid viscosity: built (D162, D166).** A characterised petroleum phase (at least 50 % by mass pseudo-components) of API 20 or above is computed cut by cut
+  (Twu 1985, Chevron blending index, dissolved gas by Riazi 2005 Eq. 8.23); on 138 measured crudes the RMS error is a factor of 2.0, 91 % within a factor of 2, on six live
+  oils 1.2. Corresponding states come in only for liquids with more than 70 mol % dissolved gas or less petroleum. **Below API 20 the default still refuses** (T0 below
+  61.37 K): no method is reliable there; three can be chosen by name. Cases V073, V076; Hondo and Boscan stay refused. Open:
   - An input for a measured viscosity: the engine has none.
   - Hondo split into two liquids at 300 K, 1 atm (HYSYS gives one): solved, D165.
   - Oil phases labelled vapour at high pressure did not reach the method: fixed by D163.

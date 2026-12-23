@@ -361,8 +361,8 @@ fn pure_water_vapour_is_iapws() {
     assert_eq!(v["reasons"]["thermalConductivity"]["code"], "outOfRange");
 }
 
-/// D162: a heavy oil through the API. Each form by name gives its own value and says so; `pedersenCs` equals one of the
-/// two; a flowsheet of database compounds does not depend on the form.
+/// D162: a heavy oil through the API. Each form by name gives its own value and says so; `pedersenCs` equals the
+/// cut-by-cut one (D166); a flowsheet of database compounds does not depend on the form.
 #[test]
 fn heavy_oil_form_by_name() {
     let req = json!({ "propertyPackage": "srk", "groups": 6, "fluids": [{
@@ -384,12 +384,26 @@ fn heavy_oil_form_by_name() {
     let (p24, p24_text) = run("pedersenCsPedersen2024");
     let (l04, l04_text) = run("pedersenCsLindeloff2004");
     let (default, _) = run("pedersenCs");
+    let (twu, twu_text) = run("pedersenCsTwu1985");
+    assert!(twu_text.contains("Twu 1985"));
+    // Inside its class the accuracy is information, not a warning (D166).
+    let messages: Vec<Value> = serde_json::from_str(&twu_text).unwrap();
+    let level = messages
+        .iter()
+        .find(|m| {
+            m["text"].as_str().unwrap().contains("liquid1 viscosity: ")
+                && m["text"].as_str().unwrap().contains("Twu 1985")
+        })
+        .unwrap();
+    assert_eq!(level["level"], "info");
     assert!(p24 > 0.0 && l04 > 0.0 && (p24 / l04 - 1.0).abs() > 0.05, "{p24} {l04}");
-    assert!(default.to_bits() == p24.to_bits() || default.to_bits() == l04.to_bits());
+    // API 22 and gas-free: cut by cut (D166).
+    assert_eq!(default.to_bits(), twu.to_bits());
     assert!(p24_text.contains("heavy-oil correlation of Pedersen et al. 2024") && p24_text.contains("an estimate"));
     assert!(l04_text.contains("heavy-oil correlation of Lindeloff et al. 2004"));
     let defined = |m: &str| liquid_viscosity(&solve(&flowsheet(Some(json!({ "liquidViscosity": m })))));
     let d = defined("pedersenCs").to_bits();
+    assert_eq!(d, defined("pedersenCsTwu1985").to_bits());
     assert_eq!(d, defined("pedersenCsPedersen2024").to_bits());
     assert_eq!(d, defined("pedersenCsLindeloff2004").to_bits());
 }
