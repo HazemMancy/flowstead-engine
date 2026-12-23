@@ -130,6 +130,8 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("assay.stream_gap", crate::assay_stream::stream_gap),
     ("density.pseudo", crate::pseudo_density::pseudo_density),
     ("fluids.identities", crate::fluids_in_use::identities),
+    ("density.mixture", crate::mixture_density::measured),
+    ("density.hysys", density_hysys),
     ("fluids.critical_step", crate::fluids_in_use::critical_step),
     ("fluids.lumping", crate::fluids_in_use::lumping),
     ("fluids.transport", crate::fluids_in_use::transport),
@@ -842,16 +844,8 @@ fn flash_pt(input: &Value) -> Result<Outputs, String> {
     let pl = props(liq, "_l", &mut out)?;
     if let Some(c) = &costald {
         let consts = case_costald(&inp, c)?;
-        // The default COSTALD (D65): the flash's liquid is at its bubble pressure, P.
-        let (vl, _) = fs_thermo::density::liquid_volume_at(
-            &fs_thermo::LiquidDensityMethod::Costald(consts.clone()),
-            t,
-            p,
-            &liq.x,
-            liq.eval.v,
-            Some(p),
-        )
-        .map_err(|e| e.to_string())?;
+        // The default method (D167).
+        let vl = default_liquid_volume(&b.eos, &consts, t, p, &liq.x, Some(p))?;
         let (vth, _) = fs_thermo::density::liquid_volume(
             &fs_thermo::LiquidDensityMethod::CostaldThomson1982(consts.clone()),
             t,
@@ -1320,11 +1314,48 @@ fn case_costald(inp: &CubicInput, c: &[CaseCostald]) -> Result<Vec<Option<fs_the
                 pc,
                 vstar: c.vstar * 1e-3,
                 omega_srk: c.omega_srk,
+                omega_ps: c.omega_srk,
                 estimated: false,
                 polar: false,
             }))
         })
         .collect()
+}
+
+/// The liquid volume of the default method (D167), untranslated, for a composition without water.
+fn default_liquid_volume(
+    eos: &fs_thermo::CubicEos,
+    c: &[Option<fs_thermo::CostaldConstants>],
+    t: f64,
+    p: f64,
+    x: &[f64],
+    bubble: Option<f64>,
+) -> Result<f64, String> {
+    dense_liquid_volume(eos, c, t, p, x, bubble, fs_thermo::density::DenseEnd::Stretch)
+}
+
+/// As [`default_liquid_volume`], with the choice of the volume above `Tr_m` 0.95.
+fn dense_liquid_volume(
+    eos: &fs_thermo::CubicEos,
+    c: &[Option<fs_thermo::CostaldConstants>],
+    t: f64,
+    p: f64,
+    x: &[f64],
+    bubble: Option<f64>,
+    end: fs_thermo::density::DenseEnd,
+) -> Result<f64, String> {
+    let s = eos
+        .solve(t, p, x, fs_thermo::RootChoice::Liquid)
+        .map_err(|e| e.to_string())?;
+    if let Some((v, _)) = fs_thermo::density::dense_volume(eos, c, |_| 0.0, (t, p), x, (s.v, s.mixture.b), end)
+        .map_err(|e| e.to_string())?
+    {
+        return Ok(v);
+    }
+    let method = fs_thermo::LiquidDensityMethod::Costald(c.to_vec());
+    fs_thermo::density::liquid_volume_at(&method, t, p, x, s.v, bubble)
+        .map(|v| v.0)
+        .map_err(|e| e.to_string())
 }
 
 #[derive(Deserialize)]
@@ -1394,8 +1425,14 @@ fn thermo_compressed_liquid(input: &Value) -> Result<Outputs, String> {
             .map_err(|e| e.to_string())?
             .v;
         for (name, method) in &methods {
-            let (v, _) = fs_thermo::density::liquid_volume_at(method, inp.t, *p, x, v_eos, Some(pb))
-                .map_err(|e| e.to_string())?;
+            let v = match method {
+                L::Costald(c) => default_liquid_volume(&b.eos, c, inp.t, *p, x, Some(pb))?,
+                _ => {
+                    fs_thermo::density::liquid_volume_at(method, inp.t, *p, x, v_eos, Some(pb))
+                        .map_err(|e| e.to_string())?
+                        .0
+                }
+            };
             out.insert(format!("{name}[{k}]"), m / v);
         }
     }
@@ -1408,6 +1445,65 @@ fn thermo_compressed_liquid(input: &Value) -> Result<Outputs, String> {
         let r = d(hi)? / d(lo)?;
         out.insert("density_ratio".into(), r);
     }
+    Ok(out)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct HysysDensityInput {
+    model: CubicModel,
+    components: Vec<CaseComponent>,
+    costald: Vec<CaseCostald>,
+    /// Mole fractions, K, Pa, HYSYS's kg/m3.
+    points: Vec<(Vec<f64>, f64, f64, f64)>,
+}
+
+/// V075 (R18, D167): HYSYS's densities of dense phases with its own constants as inputs. Outputs in % of HYSYS's:
+/// `max` and `rms` of `costaldHysys` over all points; `default_max_below` of the default up to `Tr_m` 0.95; above it
+/// `default_rms_above` and `default_max_above`; `n`, `n_above`.
+fn density_hysys(input: &Value) -> Result<Outputs, String> {
+    use fs_thermo::density::DenseEnd;
+    let inp: HysysDensityInput = parse(input)?;
+    let first = inp.points.first().ok_or("no points")?;
+    let cubic = CubicInput {
+        model: inp.model,
+        components: inp.components,
+        composition: first.0.clone(),
+        state: State { t: first.1, p: 1e5 },
+        root: Some("liquid".into()),
+        cp0: None,
+    };
+    let consts = case_costald(&cubic, &inp.costald)?;
+    let b = build(&cubic)?;
+    let mw = b.mw.as_ref().ok_or("every component needs a molar mass")?;
+    let (mut hysys, mut below, mut above) = (Vec::new(), Vec::new(), Vec::new());
+    for (x, t, p, rho) in &inp.points {
+        let m: f64 = mw.iter().zip(x).map(|(m, x)| m * x).sum();
+        let (k, y): (Vec<_>, Vec<_>) = consts
+            .iter()
+            .zip(x)
+            .filter(|(_, x)| **x > 0.0)
+            .filter_map(|(k, x)| k.map(|k| (k, *x)))
+            .unzip();
+        let tcm = fs_thermo::density::costald_mixture(&k, &y).tcm;
+        let error = |end| -> Result<f64, String> {
+            Ok(100.0 * (m / dense_liquid_volume(&b.eos, &consts, *t, *p, x, None, end)? / rho - 1.0))
+        };
+        hysys.push(error(DenseEnd::Hysys)?);
+        let e = error(DenseEnd::Stretch)?;
+        if *t <= 0.95 * tcm { &mut below } else { &mut above }.push(e);
+    }
+    let max = |v: &[f64]| v.iter().fold(0.0, |m: f64, e| m.max(e.abs()));
+    let rms =
+        |v: &[f64]| (fs_numerics::sum(&v.iter().map(|e| e * e).collect::<Vec<_>>()) / v.len().max(1) as f64).sqrt();
+    let mut out = Outputs::new();
+    out.insert("max".into(), max(&hysys));
+    out.insert("rms".into(), rms(&hysys));
+    out.insert("default_max_below".into(), max(&below));
+    out.insert("default_rms_above".into(), rms(&above));
+    out.insert("default_max_above".into(), max(&above));
+    out.insert("n".into(), hysys.len() as f64);
+    out.insert("n_above".into(), above.len() as f64);
     Ok(out)
 }
 

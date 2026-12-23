@@ -19,6 +19,7 @@ pub mod gas_viscosity;
 pub mod heavy_oil;
 pub mod hydrate;
 pub mod identities;
+pub mod mixture_density;
 pub mod parallel;
 pub mod pna86;
 pub mod pseudo_density;

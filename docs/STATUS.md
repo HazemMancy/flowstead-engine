@@ -824,6 +824,9 @@ The "Open items" bullets under Handoff for D122 to D124 (hydrates, R16) are supe
   within 0.05 K and 0.5 kPa; the Heidemann-Khalil scan no longer returns spurious critical points on trace components.
 - **Done (D169 part 1, 2026-12-23):** a compound listed with an amount of zero changes no bit of any result; before, it changed liquid densities
   by up to 23 % and stopped valves with a two-phase outlet. Part 2 (traces of compounds without COSTALD constants) after D164.
+- **Done (D167, 2026-12-23):** the density of dense phases is HYSYS's up to Tr_m 0.95 (0.04 % on 573 points; D70 had misread its rule) and above it follows the measured
+  data, where HYSYS's density rises with temperature (`costaldHysys` selects that). Error on 30 measured mixtures 4.0 to 2.4 %. No step where a bubble point is not found, and one
+  volume at a critical point. Open: CO2-rich liquids 4 to 12 % too dense; traces of compounds without constants (D169 part 2).
 - **Heavy-oil liquid viscosity: built (D162).** A characterised petroleum phase (at least 50 % by mass pseudo-components) of API 20
   or above, with a methane reference temperature below 75 K, takes Lindeloff et al. 2004's correlation by default. On 138 measured crudes of that
   class the RMS error is a factor of 2.3, 82 % within a factor of 2. **Below API 20 the default still refuses** (T0 below 61.37 K): no form is reliable there;

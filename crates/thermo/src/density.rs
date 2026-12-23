@@ -31,7 +31,7 @@
 //! - V*, the COSTALD acentric factor and Z_RA of a compound: [HT79] Table 6, in `data/compounds` (D51).
 
 use crate::ThermoError;
-use crate::cubic::{CubicEos, RootChoice};
+use crate::cubic::{CubicEos, EosFamily, RootChoice};
 use fs_components::{Compound, Family};
 use fs_numerics::{consts::R, math};
 
@@ -72,6 +72,9 @@ pub struct CostaldConstants {
     pub vstar: f64,
     /// SRK acentric factor (for water the value [HT79] fitted with V*).
     pub omega_srk: f64,
+    /// Acentric factor for the vapour pressure in the pressure correction (D167): omega_SRK, but for water the database's,
+    /// because its omega_SRK (-0.654) is a parameter fitted to volumes and gives about 2000 times its vapour pressure at 300 K.
+    pub omega_ps: f64,
     /// True when V* or omega_SRK is an estimate ([HT79] Eq. 26), not a Table 6 value.
     pub estimated: bool,
     /// True for a polar compound: COSTALD was developed for nonpolar and slightly polar liquids ([T82]).
@@ -113,6 +116,7 @@ pub fn costald_constants(c: &Compound) -> Option<CostaldConstants> {
             pc,
             vstar: v.value,
             omega_srk: wc.value,
+            omega_ps: if c.family == Family::Water { w } else { wc.value },
             estimated: false,
             polar: is_polar(c),
         });
@@ -127,6 +131,7 @@ pub fn costald_constants(c: &Compound) -> Option<CostaldConstants> {
         pc,
         vstar: R * tc / pc * (k[0] + k[1] * w + k[2] * w * w),
         omega_srk: w,
+        omega_ps: w,
         estimated: true,
         polar: is_polar(c),
     })
@@ -248,8 +253,13 @@ pub fn cp69_reduced_compressibility(tr: f64, omega: f64) -> Option<f64> {
     if !(CP69_TR_MIN..=CP69_TR_MAX).contains(&tr) || !(omega >= 0.0) {
         return None;
     }
+    Some(cp69_eq6(tr, omega))
+}
+
+/// Eq. 6 without its range.
+fn cp69_eq6(tr: f64, omega: f64) -> f64 {
     let [a, b, c, d, e] = CP69_E;
-    Some((1.0 - 0.89 * omega.sqrt()) * math::exp(a + tr * (b + tr * (c + tr * (d + tr * e)))))
+    (1.0 - 0.89 * omega.sqrt()) * math::exp(a + tr * (b + tr * (c + tr * (d + tr * e))))
 }
 
 /// [CP69] Eq. 6 solved for the compressibility of the saturated liquid, 1/Pa (T, Tc in K; vc in m3/mol).
@@ -394,13 +404,17 @@ pub enum LiquidDensityMethod {
     /// The EOS volume (translated when a shift is on).
     Eos,
     /// COSTALD (default, D8), one entry per component; a component without constants makes the EOS volume be
-    /// used, with a note. Pressure correction (D65, HYSYS parity D25, identified from R11): Chueh-Prausnitz 1969
-    /// Eqs. 5, 6 (n = 9) with COSTALD's V* in place of vc and omega_SRK in place of omega, for a mixture the
-    /// [HT79] mixture values (Tcm, V*m, omega_SRK,m); Ps the liquid's bubble pressure. Using V* and omega_SRK is
-    /// the engine's reading of HYSYS results, not a statement of the 1969 paper. A liquid of a two-phase flash is
-    /// at its bubble pressure, so it gets the saturated volume; a single-phase liquid needs its bubble pressure
-    /// from the caller (`liquid_volume_at`), else it gets the saturated volume with a note.
+    /// used, with a note. Every dense phase takes [`dense_volume`] (D167): HYSYS's rule up to `Tr_m` 0.95, above it the
+    /// EOS volume stretched to meet it.
+    ///
+    /// Phases of more than half water do not: [`liquid_volume_at`], Chueh-Prausnitz 1969 Eqs. 5, 6 (n = 9) with COSTALD's
+    /// V* and omega_SRK from the liquid's bubble pressure (D65, D70). A liquid of a two-phase flash is at its bubble
+    /// pressure, so it gets the saturated volume; a single-phase liquid needs its bubble pressure from the caller, else
+    /// it gets the saturated volume with a note.
     Costald(Vec<Option<CostaldConstants>>),
+    /// HYSYS parity at every temperature (D25, D167): as the default up to `Tr_m` 0.95, then a linear blend to the plain EOS
+    /// volume at `Tr_m` 1.0. Known to be unphysical there: the density rises with T, with Peng-Robinson by up to 14 %.
+    CostaldHysys(Vec<Option<CostaldConstants>>),
     /// COSTALD saturated volume with Chueh-Prausnitz 1969 as published: the critical volume and the Pitzer acentric
     /// factor (an option, D65 ruling of R11). The second vector is (Tc K, Vc m3/mol, omega) per component; for a
     /// mixture the paper gives no rule, and the engine uses mole-fraction averages of the three (Kay), its own
@@ -690,13 +704,13 @@ fn cp69_constants(
             }
             Some((tc, vc, w, NOTE_CP69_PUBLISHED))
         }
-        _ => Some((m.tcm, m.vstar_m, m.omega_m, NOTE_CP69_HYSYS)),
+        _ => Some((m.tcm, m.vstar_m, m.omega_m, NOTE_CP69_BUBBLE)),
     }
 }
 
-/// Note of the default pressure correction (D65 as ruled on R11).
-pub const NOTE_CP69_HYSYS: &str = "COSTALD pressure correction: Chueh-Prausnitz 1969 with COSTALD's V* and \
-     omega_SRK, Ps the bubble pressure (HYSYS parity, D25, identified from R11; D65)";
+/// Note of the pressure correction from the bubble pressure (D65, D70; phases of more than half water since D167).
+pub const NOTE_CP69_BUBBLE: &str = "COSTALD pressure correction: Chueh-Prausnitz 1969 with COSTALD's V* and \
+     omega_SRK, Ps the bubble pressure (D70)";
 /// Note of the as-published option.
 pub const NOTE_CP69_PUBLISHED: &str = "COSTALD pressure correction: Chueh-Prausnitz 1969 as published (critical \
      volume and Pitzer acentric factor; for a mixture, mole-fraction averages of Tc, Vc, omega: the engine's \
@@ -704,6 +718,141 @@ pub const NOTE_CP69_PUBLISHED: &str = "COSTALD pressure correction: Chueh-Prausn
 /// Note when a single-phase liquid's bubble pressure is not known (D65 item 3).
 pub const NOTE_CP69_NO_BUBBLE: &str = "compressed liquid: saturated COSTALD density reported; the Chueh-Prausnitz \
      1969 pressure correction needs the liquid's bubble pressure, not supplied for this phase (D65)";
+
+/// Note of a phase whose density came from [`dense_volume`].
+pub const NOTE_DENSE: &str = "phase density: COSTALD, pressure effect Chueh-Prausnitz 1969 with V* and omega_SRK from the \
+     mole-fraction sum of the components' vapour pressures (HYSYS's rule, D167)";
+/// Note of [`dense_volume`] above `Tr_m` 0.95.
+pub const NOTE_DENSE_STRETCH: &str = "phase density: above Tr_m 0.95 the EOS volume, stretched to meet COSTALD at Tr_m 0.95 and \
+     unchanged at the EOS critical volume (D167)";
+/// The same of the HYSYS option.
+pub const NOTE_DENSE_HYSYS: &str = "phase density: HYSYS's rule above Tr_m 0.95, a blend to the plain EOS volume at Tr_m 1.0; \
+     the density can rise with temperature there (D167)";
+/// Mole fraction of carbon dioxide from which COSTALD's mixing rule is known to be off beside other components: on
+/// measured CO2 + n-decane and n-dodecane the error is 3.6 % at 0.20 to 0.24 and 6.3 to 6.7 % at 0.40 to 0.45 (D167).
+pub const CO2_NOTICE: f64 = 0.30;
+/// Note of such a phase.
+pub const NOTE_DENSE_CO2: &str = "phase density: more than 30 % carbon dioxide by mole beside other components. On measured mixtures \
+     of that kind the calculated density is mostly 3 to 9 % too high, at most 12 % (CO2 with n-decane to n-hexadecane); near the \
+     critical point of CO2 + n-pentane or methane it is up to 13 % too low (D167)";
+/// Whether a note of a phase density is a warning to the user, not information.
+pub fn is_warning(note: &str) -> bool {
+    note == NOTE_DENSE_CO2
+}
+
+/// EOS critical volume over `b` of a van der Waals one-fluid cubic, Zc / Omega_b.
+pub(crate) fn critical_volume_ratio(family: EosFamily) -> f64 {
+    match family {
+        // 1 / (2^(1/3) - 1).
+        EosFamily::Srk => 1.0 / (math::cbrt(2.0) - 1.0),
+        // 1 + (4 + 2 sqrt 2)^(1/3) + (4 - 2 sqrt 2)^(1/3).
+        EosFamily::PengRobinson | EosFamily::PengRobinson78 => {
+            let s = 2.0 * core::f64::consts::SQRT_2;
+            1.0 + math::cbrt(4.0 + s) + math::cbrt(4.0 - s)
+        }
+    }
+}
+
+/// The volume above `Tr_m` 0.95 of [`dense_volume`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DenseEnd {
+    /// The default: the EOS volume stretched linearly along the isobar, its value at `Tr_m` 0.95 mapped to COSTALD's
+    /// there, the EOS critical volume to itself.
+    Stretch,
+    /// HYSYS: a blend of the two volumes, linear in `Tr_m`, to the EOS volume at `Tr_m` 1.0 and above.
+    Hysys,
+}
+
+/// Cap of a component's vapour pressure in the pressure correction, in units of its Pc (D167, identified from HYSYS).
+const PS_CAP: f64 = 5.0;
+/// `Tr_m` below which Eq. 6 is held. HYSYS has no limit at the paper's 0.40; its rule is confirmed down to 0.346, and
+/// further down the polynomial turns away from measured compressibilities (propane at 0.25: 5 % against 1.7 % when held).
+const DENSE_CP69_TR_MIN: f64 = 0.34;
+
+/// The pressure the correction starts from: `sum x_i min(Psat_i(T), 5 Pc_i)`, each Psat_i by the generalized vapour
+/// pressure of [T82] (Eqs. 19 to 23) with the component's own Tc, Pc, used above its Tc as well (D167).
+fn sum_of_vapour_pressures(k: &[CostaldConstants], x: &[f64], t: f64) -> f64 {
+    let p: Vec<f64> = k
+        .iter()
+        .zip(x)
+        .map(|(k, x)| x * k.pc * riedel_reduced_vp(t / k.tc, k.omega_ps).min(PS_CAP))
+        .collect();
+    fs_numerics::sum(&p)
+}
+
+/// The molar volume of a dense phase (D167), by its state and not its label: `v` the EOS volume (untranslated), `b` the
+/// co-volume of the phase, `shift(t)` its volume translation. `None` when the phase is not denser than the EOS critical
+/// volume of its composition, or a component present has no COSTALD constants: the caller's other rules then apply.
+///
+/// - Up to `Tr_m` 0.95 ([HT79] Eq. 17's upper limit) HYSYS's rule, identified from its results to 0.04 %: COSTALD's
+///   saturated volume, corrected by Chueh-Prausnitz 1969 (Eqs. 5, 6 with V* and omega_SRK, D70) from
+///   [`sum_of_vapour_pressures`]; none at a pressure below that. A negative acentric factor (argon, -0.002) counts as 0.
+/// - Above, `end`.
+///
+/// With [`DenseEnd::Stretch`] the result has no jump, never rises with T nor falls with P where the EOS volume does not.
+/// Both are functions of the state, so that a liquid and a vapour that become equal at a critical point have the same
+/// volume there.
+pub fn dense_volume(
+    eos: &CubicEos,
+    c: &[Option<CostaldConstants>],
+    shift: impl Fn(f64) -> f64,
+    (t, p): (f64, f64),
+    x: &[f64],
+    (v, b): (f64, f64),
+    end: DenseEnd,
+) -> Result<Option<(f64, Vec<String>)>, ThermoError> {
+    let v_crit = b * critical_volume_ratio(eos.config().family);
+    if !(v < v_crit) {
+        return Ok(None);
+    }
+    let (k, y) = present(c, x);
+    let Some(k) = k.into_iter().collect::<Option<Vec<_>>>() else {
+        return Ok(None);
+    };
+    let m = costald_mixture(&k, &y);
+    let v_t = v - shift(t);
+    if end == DenseEnd::Hysys && t >= m.tcm {
+        return Ok(Some((v_t, vec![NOTE_DENSE_HYSYS.into()])));
+    }
+    let costald = |t: f64| {
+        let tr = t / m.tcm;
+        let sat = costald_saturated(tr, m.vstar_m, m.omega_m);
+        let beta = cp69_eq6(tr.max(DENSE_CP69_TR_MIN), m.omega_m.max(0.0)) * m.vstar_m / (R * m.tcm);
+        sat / cp69_density(1.0, beta, p, sum_of_vapour_pressures(&k, &y, t))
+    };
+    let mut notes = vec![NOTE_DENSE.to_string()];
+    if k.iter().any(|k| k.estimated) {
+        notes.push("COSTALD: characteristic volume estimated (Hankinson-Thomson Eq. 26)".into());
+    }
+    if k.iter().any(|k| k.polar) {
+        notes.push(NOTE_POLAR.into());
+    }
+    if t <= COSTALD_TR_MAX * m.tcm {
+        if t < COSTALD_TR_MIN * m.tcm {
+            notes.push(format!("COSTALD extrapolated below Tr_m {COSTALD_TR_MIN}"));
+        }
+        return Ok(Some((costald(t), notes)));
+    }
+    if end == DenseEnd::Hysys {
+        let f = (t / m.tcm - COSTALD_TR_MAX) / (1.0 - COSTALD_TR_MAX);
+        notes.push(NOTE_DENSE_HYSYS.into());
+        return Ok(Some(((1.0 - f) * costald(t) + f * v_t, notes)));
+    }
+    let t0 = COSTALD_TR_MAX * m.tcm;
+    let e0 = eos.solve(t0, p, x, RootChoice::Liquid)?.v;
+    let end = v_crit - shift(t);
+    let v0 = costald(t0);
+    // Not reached on any fluid scanned (D167): the two volumes could then not be joined.
+    if !(e0 < v_crit && v0 < end) {
+        return Ok(None);
+    }
+    notes.push(NOTE_DENSE_STRETCH.into());
+    Ok(Some((end - (end - v_t) * (end - v0) / (end - (e0 - shift(t0))), notes)))
+}
+
+/// Note of a polar component.
+const NOTE_POLAR: &str = "COSTALD: polar component present; the correlation is for nonpolar and slightly polar liquids \
+     (Thomson et al. 1982: 2.6 % average error for polar liquids)";
 
 /// The components present (mole fraction above 0) with their fractions: a compound that is only listed has no part in
 /// the density, nor its missing constants (D169).
@@ -773,6 +922,7 @@ pub fn liquid_volume_at(
             Ok((v, notes))
         }
         LiquidDensityMethod::Costald(c)
+        | LiquidDensityMethod::CostaldHysys(c)
         | LiquidDensityMethod::CostaldThomson1982(c)
         | LiquidDensityMethod::CostaldCp69Published(c, _) => {
             let thomson = matches!(method, LiquidDensityMethod::CostaldThomson1982(_));
@@ -789,10 +939,7 @@ pub fn liquid_volume_at(
                 notes.push("COSTALD: characteristic volume estimated (Hankinson-Thomson Eq. 26)".into());
             }
             if consts.iter().any(|k| k.polar) {
-                notes.push(
-                    "COSTALD: polar component present; the correlation is for nonpolar and slightly polar liquids                      (Thomson et al. 1982: 2.6 % average error for polar liquids)"
-                        .into(),
-                );
+                notes.push(NOTE_POLAR.into());
             }
             let m = costald_mixture(&consts, &x);
             let tr = t / m.tcm;

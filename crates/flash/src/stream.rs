@@ -95,7 +95,7 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
             } else {
                 pkg.phase_props_without_energy(t, p, &ph.x, ph.eval.root, None, None)?
             };
-            if pp.label == PhaseLabel::Liquid && pkg.needs_bubble_pressure() {
+            if pp.label == PhaseLabel::Liquid && pkg.needs_bubble_pressure(&ph.x) {
                 single_liquid(pkg, t, p, &ph.x, ph.eval.root, pp, energy)?
             } else {
                 pp
@@ -331,7 +331,7 @@ fn solid_co2_warning(pkg: &CubicPackage, r: &PtFlash) -> bool {
     })
 }
 
-/// A single-phase liquid with the default COSTALD (D65, D70 ruling 6): its bubble pressure at T by
+/// A single-phase liquid whose density method needs it (water-rich with the default, D167): its bubble pressure at T by
 /// `flash_t_vf` at vapour fraction 0, then the Chueh-Prausnitz correction from it. When no bubble point exists at
 /// T (above the mixture's critical region, for example) the saturated density stays, with the note of D65 and
 /// the reason.

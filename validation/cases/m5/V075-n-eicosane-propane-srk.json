@@ -1,0 +1,118 @@
+{
+  "id": "V075",
+  "part": "n-eicosane + propane, SRK",
+  "title": "Measured densities of n-eicosane + propane against the default density method (SRK)",
+  "milestone": 5,
+  "target": "density.mixture",
+  "input": {
+    "package": "srk",
+    "compounds": [
+      "n-eicosane",
+      "propane"
+    ],
+    "points": [
+      {
+        "t": 322.9,
+        "p": 36800000.0,
+        "rho": 592.0,
+        "x": [
+          0.069,
+          0.931
+        ]
+      },
+      {
+        "t": 325.1,
+        "p": 105300000.0,
+        "rho": 749.0,
+        "x": [
+          0.3517,
+          0.6483
+        ]
+      },
+      {
+        "t": 421.0,
+        "p": 119400000.0,
+        "rho": 670.0,
+        "x": [
+          0.1633,
+          0.8367
+        ]
+      },
+      {
+        "t": 424.5,
+        "p": 17500000.0,
+        "rho": 593.0,
+        "x": [
+          0.2625,
+          0.7375
+        ]
+      },
+      {
+        "t": 521.5,
+        "p": 105400000.0,
+        "rho": 633.0,
+        "x": [
+          0.2625,
+          0.7375
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "path": "rms",
+      "expected": 0.0,
+      "tol": {
+        "abs": 3.5
+      },
+      "tier": "black-box",
+      "blocking": true,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "regression lock: 1.5 times the RMS error measured, 2.32 %, on this subset; not an accuracy claim"
+    },
+    {
+      "path": "n_two_phase",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: points the EOS splits, left out; no band"
+    },
+    {
+      "path": "bias",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: mean error, %; no band"
+    },
+    {
+      "path": "max",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: largest error, %; no band"
+    },
+    {
+      "path": "rms_hysys",
+      "expected": 0.0,
+      "tol": {
+        "abs": 1000000000000.0
+      },
+      "tier": "black-box",
+      "blocking": false,
+      "source": "D167; sources in validation/literature/mixture-density/README.md",
+      "tolReason": "report-only: RMS error of HYSYS's rule at every temperature (costaldHysys), %; no band"
+    }
+  ]
+}
