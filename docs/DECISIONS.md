@@ -6943,3 +6943,30 @@ it now uses a real pair.
 the rebase onto 84e585b (D164, only documents shared), by the coordinator's merge rule: fmt, clippy, 558 debug tests, native
 determinism (e96c5869220ef43b unchanged), `fs-validate --check` (468 cases, 13570 checks, 0 blocking failures) and the dump of every
 output (28590 lines) identical to main's; wasm32 not repeated.
+
+## D169. A compound listed with an amount of zero changes nothing; part 1 (2026-12-23; built by [Opus]; ruled by the M5 coordinator)
+
+**Fault.** A compound that is only listed, at x = 0, changed results of streams without it, or stopped them. Found by the D164 session in the
+liquid density; the rest by comparing whole `solve` results with and without such a compound.
+- **Liquid density.** One listed compound without COSTALD constants (hydrogen, helium, methanol, ethanol, a glycol, an amine, R134a) sent every
+  liquid to the EOS volume: -14 to +6 % (PR), -23 to -6 % (SRK) at 300 K, 100 bar; liquid water at 300 K, 5 bar 1006 to 846 kg/m3.
+  Volume flow, viscosity by LBC, liquid conductivity by Chung and surface tension followed. The same for Rackett.
+- **Energy and volume flashes.** A PH, PS, TV or UV flash that met two phases failed ("invalid warm-start K-values"): the K-value of the
+  absent compound is 0 / 0. A valve with a two-phase outlet did not solve.
+- **LBC viscosity** was refused for a listed compound without a critical volume (sulfolane).
+- **Saturation points** moved by up to 1e-10 relative: the absent compound's K-value counted in the convergence test and the step limits.
+- **Phase envelopes** could stop: the absent compound's ln K was extrapolated from point to point without bound (methane + n-decane with
+  hydrogen at 0 stopped at 304 K instead of closing).
+
+**Ruling.** Such a compound must leave every result bit-identical to the feed without it.
+
+**Built.** Density: the components present only (`density::present`). Saturation Newton and envelope tracer: the row of an absent component is
+the identity, its ln K is not an unknown (0 in `EnvelopePoint::ln_k`). Warm-start K-values: 1 for an absent component, not used. LBC: no critical
+volume needed at x = 0. No method, constant or tolerance changed.
+
+**Tests.** `crates/api/tests/zero_amounts.rs`: 12 compounds at 0 in five feeds at three states, PR and SRK, rigorous and free-water, a stream and a
+valve, every transport method selection of V068, and `petroleumProperties`: no number or status differs (9540 differed before).
+`crates/flash/tests/zero_amounts.rs`: PT, PH, PS, TV, UV, saturation, envelope, critical points, water dew point and hydrate point, 7 compounds
+first and last in the list. One wording stays different on purpose: the water dew point says whether water is a listed compound.
+
+**Part 2**, traces of compounds without COSTALD constants, follows D164.

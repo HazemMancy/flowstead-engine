@@ -200,13 +200,16 @@ fn phase_state(r: &PtFlash) -> Vec<PhaseLabel> {
 
 /// K-values of a two-phase result (vapour over liquid), for a warm start; none from a result with free water (its
 /// pure-water phase gives no K-values).
-fn k_values(r: &PtFlash) -> Option<Vec<f64>> {
+pub(crate) fn k_values(r: &PtFlash) -> Option<Vec<f64>> {
     if r.free_water.is_some() {
         return None;
     }
     let v = r.phases.iter().find(|ph| ph.label == PhaseLabel::Vapour)?;
     let l = r.phases.iter().find(|ph| ph.label == PhaseLabel::Liquid)?;
-    (r.phases.len() == 2).then(|| v.x.iter().zip(&l.x).map(|(y, x)| y / x).collect())
+    // An absent component has no K-value; 1 stands in for it and is not used (D169: 0 / 0 stopped every PH, PS and TV
+    // flash of a feed with a compound listed at zero as soon as it had two phases).
+    let k = |(y, x): (&f64, &f64)| if *y == 0.0 && *x == 0.0 { 1.0 } else { y / x };
+    (r.phases.len() == 2).then(|| v.x.iter().zip(&l.x).map(k).collect())
 }
 
 struct Solver<'a> {
