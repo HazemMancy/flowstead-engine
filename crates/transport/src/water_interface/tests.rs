@@ -58,6 +58,10 @@ fn the_curve_against_the_paper() {
 fn never_above_pure_water() {
     let r = against(&["Propane"], &[1.0], 329.0, 3e6, 437.0).unwrap();
     assert!(r.value <= water_iapws::surface_tension(329.0).unwrap() * (1.0 + 1e-12));
+    // Nothing is measured there, so it is a warning although the change is small; a thin vapour is no more than a note.
+    assert!(r.warnings[0].contains("probably too high"), "{r:?}");
+    let thin = against(&["Propane"], &[1.0], 329.0, 5e5, 9.0).unwrap();
+    assert!(thin.warnings.is_empty() && thin.info.len() == 1);
 }
 
 /// A trace of gas in steam, and an oil as heavy as water or heavier.

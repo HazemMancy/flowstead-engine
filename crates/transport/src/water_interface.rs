@@ -77,6 +77,8 @@ pub const CO2_SHARE_FREE: f64 = 0.1;
 const T_MEASURED: f64 = 480.0;
 /// Shares below this are not named in a message, and a change below it is information, not a warning.
 const SMALL: f64 = 0.01;
+/// Densest gas, kg/m3, whose effect may be called small: 20 kg/m3 of methane lowers the tension by 1.6 %.
+const THIN: f64 = 20.0;
 
 /// Reduced temperatures between which the oil rule gives way to the gas rule: 1.4 is just below the lowest measured methane (1.43), which the gas rule
 /// fits at every density.
@@ -231,6 +233,12 @@ pub fn tension(other: &PhaseState, name: &str) -> Result<Transported, TransportE
             "its density is close to water's or above it, where nothing is measured: held at 0.12 g/cm3 of difference",
         );
     }
+    if hc > SMALL && w > 0.0 && m < 1.0 - SMALL && other.density > THIN && oil_rule(d, tr) > sw {
+        parts.push(
+            "the curve is above pure water's own tension here and is limited to it: nothing is measured, probably too high; methane as dense lowers \
+             it by 9 to 28 %",
+        );
+    }
     if co2 > SMALL {
         parts.push("carbon dioxide by Hebach: 8 % off on average, 8 of 100 measured points by more than 20 %");
     }
@@ -248,7 +256,7 @@ pub fn tension(other: &PhaseState, name: &str) -> Result<Transported, TransportE
     );
     if parts.is_empty() {
         done(value, Vec::new(), Vec::new())
-    } else if (value / sw - 1.0).abs() < SMALL && untested.is_empty() {
+    } else if (value / sw - 1.0).abs() < SMALL && untested.is_empty() && (other.density <= THIN || hc + co2 <= SMALL) {
         done(value, Vec::new(), vec![text])
     } else {
         done(value, vec![text], Vec::new())

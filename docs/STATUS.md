@@ -856,7 +856,7 @@ Milestones 5 and 5A are built and merged. This list replaces the "Open" and "Kno
 | | Refused above 5 mol % of polar components, H2S and water among them; below, up to 4 % off, estimated (D177, D178). Pedersen's method refuses below 42.58 K of its reference. | D153, D156 |
 | | Water in IF97 Regions 3 and 5 refused. | D125 |
 | Surface tension | 19 to 49 % low at Tr 0.95, 50 to 90 % low near a mixture's critical point. Refused above 0.5 mol % of He, Ar, O2, CO, SO2, NH3, N2O, COS or CS2. Ethane + nitrogen 23 % off, carbon dioxide + alkanes 26 to 43 % too high. | D145, D177, D178 |
-| Water beside gas or oil | Carbon dioxide: 8 % of measured points more than 20 % off (failed limit); refused outside 278 to 400 K and 200 bar. Crudes: half within 16 %, 9 of 10 within 50 %, surface-active components not modelled. A liquid with much dissolved methane: about 50 % too high at 296 K. Untested: hydrogen sulfide, ethane and heavier gases, LPG. | D178 |
+| Water beside gas or oil | Carbon dioxide: 8 % of measured points more than 20 % off (failed limit); refused outside 278 to 400 K and 200 bar. Crudes: half within 16 %, 9 of 10 within 50 %, surface-active components not modelled. A liquid with much dissolved methane: about 50 % too high at 296 K. Dense propane to n-pentane near and above their critical points: probably 10 to 30 % too high, nothing measured. Untested: hydrogen sulfide, ethane and heavier gases, LPG. | D178 |
 | Density | CO2-rich liquids 4 to 12 % too dense, monoethanolamine + water 4 to 5 % too light. | D167, D169 |
 | | The pressure effect on very heavy cuts is too weak (warned). | D164 |
 | Phases | Four crudes with cuts extrapolated to 1250 to 1384 K drop a small heavy liquid (warned). | D165 |
