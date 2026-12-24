@@ -120,6 +120,23 @@ fn compounds_without_a_dipole_moment_or_volume() {
     }
 }
 
+/// D178: carbon dioxide is left out of a liquid's conductivity up to 20 mol %, the other traces beside it up to 2; a phase of it with methane keeps its own
+/// method.
+#[test]
+fn carbon_dioxide_in_a_liquid_has_its_own_limit() {
+    let k = |z: &[(&str, f64)]| {
+        let r = stream(z, 313.15, 1e7);
+        phase(&r, "liquid1")["properties"]["thermalConductivity"].as_f64()
+    };
+    let pure = k(&[("N-decane", 1.0)]).unwrap();
+    // Kian and Scurto 2017: 124.5 mW/(m K) with 20.0 mol % at 40 C.
+    let with = k(&[("N-decane", 0.8), ("Carbon dioxide", 0.2)]).unwrap();
+    assert!((with / pure - 1.0).abs() < 1e-3 && (with / 0.1245 - 1.0).abs() < 0.05);
+    assert!(k(&[("N-decane", 0.795), ("Carbon dioxide", 0.205)]).is_none());
+    assert!(k(&[("N-decane", 0.8), ("Carbon dioxide", 0.185), ("Nitrogen", 0.015)]).is_some());
+    assert!(k(&[("N-decane", 0.87), ("Carbon dioxide", 0.1), ("Nitrogen", 0.03)]).is_none());
+}
+
 /// D178: water's tension is that against the phase beside it, the vapour first, and the message says which.
 #[test]
 fn water_against_gas_and_oil() {

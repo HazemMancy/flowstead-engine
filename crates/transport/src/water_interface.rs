@@ -4,12 +4,15 @@
 //!
 //! Sources, transcribed from the page images:
 //! - Whitson and Brule 2000, Phase Behavior, Eq. 9.26 with 15 mN/m at equal densities; pure water's tension at T stands for its 72.
-//! - Pedersen et al. 2024, Eqs. 16.31 and 16.32 with Table 16.21 (Firoozabadi and Ramey 1988). The printed exponent would make the tension
-//!   rise as the phases become alike; 1 + b1 is meant, and the measurements confirm it.
-//! - Whitson and Brule 2000, Eq. 9.27, their fit of Ramey's reservoir and stock-tank oils, for petroleum pseudo-components: Pedersen's is 2 to 2.7
+//! - Firoozabadi and Ramey 1988, J. Can. Pet. Technol. 27(3), 41: one curve of (tension^0.25 / d) Tr^0.3125 against d, printed as Fig. 9 (p. 46) with
+//!   parts of it magnified as Figs. 6 to 8 (pp. 44, 45). Read by tracing the pixels (D178): the tension is read to 1 to 3 % where magnified, 3 to 6 %
+//!   between. The three power laws that later books print for it (Pedersen 2024, Table 16.21) step by 23 % at 0.5 g/cm3 and are not used.
+//! - Whitson and Brule 2000, Eq. 9.27, their fit of Ramey's reservoir and stock-tank oils, for petroleum pseudo-components: the curve is 2 to 2.7
 //!   times too high on 333 measured points of crudes, this one 16 % off (median).
 //! - Hebach et al. 2002 for carbon dioxide, as printed by Cui and Li 2021 (Pet. Sci. 18, 509), Eqs. 50 and 51 and Table 13, original
 //!   values; its correction of the carbon dioxide density (Eq. 52), below 1e-6 g/cm3, is left out.
+//!
+//! No rule may give more than pure water's own tension: a gas or an oil at its surface lowers it. (Hot liquid propane would, by the curve.)
 //!
 //! The rule, written before its scores: each part of the other phase counts by its mole fraction. Water and what has no rule count as no
 //! change; carbon dioxide by Hebach; hydrocarbons and nitrogen between the gas and the oil rule by the density weight of D171. All use the
@@ -19,22 +22,50 @@
 use crate::water_iapws::{self, WaterRefusal};
 use crate::{PhaseState, TransportError, Transported};
 use fs_components::Family;
+use fs_components::assay::curve::MonotoneCubic;
 use fs_numerics::math;
+use std::sync::OnceLock;
 
 const METHOD: &str = "tension of water";
 const CARBON_DIOXIDE: &str = "124-38-9";
 const NITROGEN: &str = "7727-37-9";
 const HYDROGEN: &str = "1333-74-0";
+const METHANE: &str = "74-82-8";
 
 /// Whitson and Brule's tension at equal densities, mN/m.
 const GAS_INTERCEPT: f64 = 15.0;
-/// Pedersen Table 16.21: a1 and b1 below 0.2 and from 0.2 to 0.5 g/cm3. The third segment, from 0.5 up, starts 23 % higher and no
-/// measurement in hand lies in it, so the second is carried on.
-const OIL_LOW: (f64, f64) = (2.2062, -0.94716);
-const OIL_HIGH: (f64, f64) = (2.9150, -0.76852);
+/// The curve's points, d in g/cm3 and (tension^0.25 / d) Tr^0.3125: 0.12 to 0.15 from Fig. 8 (benzene), 0.25 to 0.32 from Fig. 7 (n-octane, n-dodecane),
+/// 0.70 up from Fig. 6 (methane), the rest from Fig. 9.
+const OIL_CURVE: [(f64, f64); 25] = [
+    (0.12, 16.333),
+    (0.13, 15.117),
+    (0.14, 14.053),
+    (0.15, 13.196),
+    (0.18, 11.103),
+    (0.20, 10.236),
+    (0.22, 9.474),
+    (0.25, 8.481),
+    (0.28, 7.754),
+    (0.30, 7.337),
+    (0.32, 6.941),
+    (0.35, 6.525),
+    (0.40, 6.057),
+    (0.45, 5.613),
+    (0.50, 5.355),
+    (0.55, 5.068),
+    (0.60, 4.792),
+    (0.65, 4.525),
+    (0.70, 4.299),
+    (0.75, 4.091),
+    (0.80, 3.900),
+    (0.85, 3.738),
+    (0.90, 3.592),
+    (0.95, 3.454),
+    (1.00, 3.306),
+];
 /// Smallest density difference of the measured liquids, g/cm3 (toluene and benzene): held below it, or an oil as heavy as water would have
 /// no tension.
-pub const OIL_DIFFERENCE_MIN: f64 = 0.12;
+pub const OIL_DIFFERENCE_MIN: f64 = OIL_CURVE[0].0;
 /// Carbon dioxide's range (278 to 400 K, to 200 bar), and the mole fraction above which it is refused outside it.
 pub const CO2_T: (f64, f64) = (278.0, 400.0);
 pub const CO2_P_MAX: f64 = 200e5;
@@ -54,12 +85,22 @@ pub fn gas_rule(sw: f64, d: f64) -> f64 {
     GAS_INTERCEPT + (sw - GAS_INTERCEPT) * d
 }
 
-/// The oil rule, mN/m, at the reduced temperature `tr` of the oil. The two segments are changed where they meet (0.2102 g/cm3), not at the
-/// printed 0.2, where they differ by 3.5 %.
+/// ln(d Y) over ln d, monotone between the points, so that the tension rises with the density difference everywhere.
+fn oil_curve() -> Option<&'static MonotoneCubic> {
+    static CURVE: OnceLock<Option<MonotoneCubic>> = OnceLock::new();
+    CURVE
+        .get_or_init(|| {
+            let (x, y): (Vec<f64>, Vec<f64>) = OIL_CURVE.iter().map(|&(d, y)| (math::ln(d), math::ln(d * y))).unzip();
+            MonotoneCubic::new(&x, &y).ok()
+        })
+        .as_ref()
+}
+
+/// The oil rule, mN/m, at the reduced temperature `tr` of the oil; not a number if the curve cannot be built (tested).
 pub fn oil_rule(d: f64, tr: f64) -> f64 {
-    let d = d.max(OIL_DIFFERENCE_MIN);
-    let segment = |(a, b): (f64, f64)| a * math::pow(d, 1.0 + b);
-    let r = segment(OIL_LOW).max(segment(OIL_HIGH)) / math::pow(tr, 0.3125);
+    let d = d.clamp(OIL_CURVE[0].0, OIL_CURVE[OIL_CURVE.len() - 1].0);
+    let root = oil_curve().and_then(|c| c.eval(math::ln(d).clamp(c.x_min(), c.x_max())));
+    let r = math::exp(root.unwrap_or(f64::NAN)) / math::pow(tr, 0.3125);
     let r2 = r * r;
     r2 * r2
 }
@@ -117,6 +158,9 @@ pub fn tension(other: &PhaseState, name: &str, weight: Option<f64>) -> Result<Tr
             }
         }
     }
+    let methane = (other.components.iter().zip(other.x))
+        .filter(|(c, _)| c.cas == METHANE)
+        .fold(0.0, |s, (_, x)| s + x);
     let dry = co2 + hc + rest;
     let done = |value: f64, warnings, info| {
         Ok(Transported {
@@ -152,7 +196,7 @@ pub fn tension(other: &PhaseState, name: &str, weight: Option<f64>) -> Result<Tr
     let m = petroleum / kg;
     let gas = gas_rule(sw, d);
     let hydrocarbon = if w > 0.0 {
-        let oil = (1.0 - m) * math::ln(oil_rule(d, tr)) + m * math::ln(petroleum_rule(d));
+        let oil = (1.0 - m) * math::ln(oil_rule(d, tr).min(sw)) + m * math::ln(petroleum_rule(d));
         math::exp(w * oil + (1.0 - w) * math::ln(gas))
     } else {
         gas
@@ -166,13 +210,17 @@ pub fn tension(other: &PhaseState, name: &str, weight: Option<f64>) -> Result<Tr
     }
     if hc > SMALL && w > 0.0 && m < 1.0 - SMALL {
         parts.push(
-            "hydrocarbon liquid by Pedersen: 3 % off on average and up to 28 % at 443 K against n-hexane to n-dodecane, benzene and toluene; \
-             lighter liquids untested",
+            "hydrocarbon liquid by Firoozabadi and Ramey: 3 % off on average and up to 28 % at 443 K against n-hexane to n-dodecane, benzene and \
+             toluene; propane to n-pentane are in the curve but were not tested",
         );
+    }
+    if w > 0.0 && m < 1.0 - SMALL && methane > CO2_SHARE_FREE && methane < 1.0 - CO2_SHARE_FREE {
+        parts.push("with much methane dissolved it was about 50 % too high at 296 K and 11 to 14 % at 373 to 450 K (methane + n-decane)");
     }
     if hc > SMALL && w > 0.0 && m > SMALL {
         parts.push(
-            "petroleum by Whitson and Brule: half of 333 measured points of crudes within 16 %, 9 of 10 within 50 %",
+            "petroleum by Whitson and Brule: half of 333 measured points of crudes within 16 %, 9 of 10 within 50 %; a real crude can be far lower, its \
+             surface-active components are not modelled",
         );
     }
     if w > 0.0 && m < 1.0 - SMALL && signed < OIL_DIFFERENCE_MIN {

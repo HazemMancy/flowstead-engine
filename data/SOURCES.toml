@@ -259,6 +259,14 @@ licence = "published correlation constants, cited (DATA_SOURCES section 5); the 
 obtained = "crates/transport/src/water_interface.rs, transcribed from the page image of the owner's copy, 2026-12-24 (D178)"
 accessed = "2026-12-24"
 
+[sources.firoozabadi-ramey-1988]
+citation = "Firoozabadi, A. and Ramey, H. J. Surface tension of water-hydrocarbon systems at reservoir conditions. J. Can. Pet. Technol. 27(3) (1988) 41-48: Fig. 9 (p. 46) and its magnified parts, Figs. 6 to 8 (pp. 44, 45) (task D178)"
+kind = "journal"
+licence_class = "A"
+licence = "published correlation, cited (DATA_SOURCES section 5); the owner's copy, not stored"
+obtained = "crates/transport/src/water_interface.rs, 25 points of the curve traced from the page images of the owner's copy, 2026-12-24 (D178)"
+accessed = "2026-12-24"
+
 [sources.cui-li-2021]
 citation = "Cui, Z. and Li, H. Toward accurate density and interfacial tension modeling for carbon dioxide/water mixtures. Pet. Sci. 18 (2021) 509-529, doi 10.1007/s12182-020-00526-x: Eqs. 50 and 51 and Table 13, the correlation of Hebach et al. 2002 with its original coefficients (task D178)"
 kind = "journal"

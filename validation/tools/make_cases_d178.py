@@ -50,10 +50,28 @@ for other, lock in LOCK.items():
           [check("aad[all]", 0.0, {"abs": lock}, "black-box",
                  "regression lock, mN/m: about 1.5 times the error measured on this subset; not an accuracy claim")])
 
+# Kian and Scurto 2017, Ind. Eng. Chem. Res., doi 10.1021/acs.iecr.7b03513, Tables 3 and 4: K, bar, mole fraction of carbon dioxide (the authors'
+# Peng-Robinson value, not measured), W/(m K). Computed 15 % and 3 bar above the measured pressure, so that no gas forms.
+KIAN = {"N-hexane": [(298.15, 11.0, 0.147, 0.1247), (313.15, 10.7, 0.119, 0.1197), (328.15, 11.7, 0.111, 0.1134), (328.15, 20.5, 0.195, 0.1116)],
+        "N-decane": [(298.15, 11.3, 0.136, 0.1291), (313.15, 9.5, 0.097, 0.1258), (313.15, 20.3, 0.200, 0.1245), (328.15, 10.5, 0.092, 0.1226),
+                     (328.15, 22.0, 0.187, 0.1201)]}
+names = ["Carbon dioxide", *KIAN]
+gases, points = {}, []
+for alkane, values in KIAN.items():
+    for t, bar, x, k in values:
+        label = f"{alkane}, {x} CO2, {t} K"
+        gases[label] = [x, *[(1.0 - x) if n == alkane else 0.0 for n in KIAN]]
+        points.append([label, t, round((bar * 1.15 + 3.0) * 1e5), None, k])
+write("carbon dioxide in liquid alkanes", "Conductivity of n-hexane and n-decane with up to 20 mol % carbon dioxide against measurement",
+      "transport.dense_fluid", {"package": "pr", "compounds": names, "gases": gases, "points": points},
+      [check("aad_conductivity", 0.0, {"abs": 5.0}, "accuracy", "limit of 5 % (section C of the rules); 1.5 % found, worst 3.2 %",
+             source="Kian and Scurto 2017, doi 10.1021/acs.iecr.7b03513, Tables 3 and 4, page images; compositions are the authors' equation of state"),
+       check("n_conductivity", float(len(points)), {"abs": 0.0}, "identity", "every state has a value")])
+
 FAMILIES = {
     "water, methane": (["Methane"], 10.0, True, "mean error limit of 10 %, fixed before scoring; 5.9 % on all 101 points"),
     "water, hydrocarbon liquids": (["N-octane", "N-nonane", "N-decane", "Benzene", "Toluene"], 10.0, True,
-                                   "mean error limit of 10 %, fixed before scoring; 2.8 % on all 131 points"),
+                                   "mean error limit of 10 %, fixed before scoring; 3.0 % on all 131 points"),
     "water, carbon dioxide": (["Carbon dioxide"], 10.0, True, "mean error limit of 10 %, fixed before scoring; 8.3 % on all 460 points of its range"),
     "water, nitrogen and hydrogen": (["Nitrogen", "Hydrogen"], 10.0, True, "mean error limit of 10 %; 6.1 % on 24 points, 1.1 % on 52"),
     "water, carbon dioxide + nitrogen": (["Carbon dioxide 0.512 + Nitrogen 0.488"], 10.0, True, "mean error limit of 10 %; a gas mixture, not blind"),

@@ -28,27 +28,43 @@ fn against(
     tension(&st, "the vapour", Some(weight))
 }
 
-/// The three rules by hand (Python): Pedersen's second segment at 0.3 g/cm3 and Tr 0.6; its first at 0.15; Hebach at a gas density of 0.
+/// The rules by hand (Python): the oil curve at two of its points, 0.30 g/cm3 at Tr 0.6 and 0.15 at 0.4; Hebach at a gas density of 0.
 #[test]
 fn rules_by_hand() {
     let near = |a: f64, b: f64| assert!((a / b - 1.0).abs() < 1e-9, "{a} {b}");
-    near(oil_rule(0.3, 0.6), 44.845_749_382_619);
-    near(oil_rule(0.15, 0.4), 49.872_734_421_717);
+    near(oil_rule(0.30, 0.6), 44.449_822_616_906);
+    near(oil_rule(0.15, 0.4), 48.256_883_883_281);
     near(gas_rule(72.0, 0.5), 43.5);
     near(petroleum_rule(0.15), 25.4);
     // Pure water's 72 mN/m at 298 K, within 2 %.
     assert!((carbon_dioxide_rule(0.9952) / 72.0 - 1.0).abs() < 0.02);
 }
 
-/// The printed table steps by 3.5 % at 0.2 g/cm3 and 23 % at 0.5; the rule nowhere.
+/// The power laws printed for the curve step by 3.5 % at 0.2 g/cm3 and 23 % at 0.5; the curve does not, and rises throughout.
 #[test]
 fn the_oil_rule_has_no_step() {
     let mut last = oil_rule(0.0, 0.7);
     for i in 1..=10_000 {
         let now = oil_rule(f64::from(i) * 1e-4, 0.7);
-        assert!(now >= last && now / last - 1.0 < 1.5e-3, "{i}: {last} {now}");
+        assert!(now >= last && now / last - 1.0 < 4e-3, "{i}: {last} {now}");
         last = now;
     }
+}
+
+/// The paper's own reading of its figure, 6.95 at 0.3174 g/cm3 (p. 45), within the error of reading; and its n-heptane, 50.41 mN/m measured.
+#[test]
+fn the_curve_against_the_paper() {
+    let tr = 298.15 / 540.2;
+    let y = fs_numerics::math::pow(oil_rule(0.3174, tr), 0.25) * fs_numerics::math::pow(tr, 0.3125) / 0.3174;
+    assert!((y / 6.95 - 1.0).abs() < 0.01, "{y}");
+    assert!((oil_rule(0.3174, tr) / 50.41 - 1.0).abs() < 0.02);
+}
+
+/// Hot liquid propane would have more than pure water's tension by the curve.
+#[test]
+fn never_above_pure_water() {
+    let r = against(&["Propane"], &[1.0], 329.0, 3e6, 437.0, 1.0).unwrap();
+    assert!(r.value <= water_iapws::surface_tension(329.0).unwrap() * (1.0 + 1e-12));
 }
 
 /// A trace of gas in steam, and an oil as heavy as water or heavier.

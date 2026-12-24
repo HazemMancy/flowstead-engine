@@ -966,7 +966,7 @@ no fall with pressure, the hand-overs by composition without a step, warnings. T
 
 **V080. Tensions with nitrogen; water against gas and oil** (D178, built). `validation/cases/m5/V080-*`, targets `transport.water_tension` (new, through `api.solve`), `transport.surface_tension_pure` and `_flash`; generator
 `validation/tools/make_cases_d178.py`; 96 measured points of NIST ThermoML in `validation/literature/tension-thermoml`, evenly spaced parts of the points scored in D178. Blocking: the mean error against water of methane, hydrocarbon liquids, carbon dioxide,
-nitrogen and hydrogen, and carbon dioxide + nitrogen (limit 10 %, fixed before scoring); at most 5 % of points beyond 20 %; pure nitrogen within 10 % of CoolProp; regression locks for methane, ethane and n-decane with nitrogen. **Failed, not blocking:** carbon dioxide has 2 of
+nitrogen and hydrogen, and carbon dioxide + nitrogen (limit 10 %, fixed before scoring); at most 5 % of points beyond 20 %; pure nitrogen within 10 % of CoolProp; regression locks for methane, ethane and n-decane with nitrogen; the conductivity of n-hexane and n-decane with carbon dioxide (nine points of Kian and Scurto 2017, limit 5 %). **Failed, not blocking:** carbon dioxide has 2 of
 20 points beyond 20 % (limit 1; on all 460 points 8 %, limit 5).
 
 **V079. Solvents and traces** (D177, built). `validation/cases/m5/V079-*`, target `transport.dense_fluid`, generator `validation/tools/make_cases_d177.py`, which also writes two parts of V062 (the API's D86 example with ends; the D1160 0 % point

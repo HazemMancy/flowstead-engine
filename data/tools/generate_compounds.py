@@ -379,6 +379,9 @@ def sources_toml(manifest):
     entries.append(('whitson-brule-2000', 'Whitson, C. H. and Brule, M. R. Phase Behavior, SPE Monograph 20, Society of Petroleum Engineers (2000): Eqs. 9.26 and 9.27 (tension of water against hydrocarbons, chapter 9) (task D178)',
                     'book', 'A', "published correlation constants, cited (DATA_SOURCES section 5); the owner's copy, not stored",
                     "crates/transport/src/water_interface.rs, transcribed from the page image of the owner's copy, 2026-12-24 (D178)", '2026-12-24', ''))
+    entries.append(('firoozabadi-ramey-1988', 'Firoozabadi, A. and Ramey, H. J. Surface tension of water-hydrocarbon systems at reservoir conditions. J. Can. Pet. Technol. 27(3) (1988) 41-48: Fig. 9 (p. 46) and its magnified parts, Figs. 6 to 8 (pp. 44, 45) (task D178)',
+                    'journal', 'A', "published correlation, cited (DATA_SOURCES section 5); the owner's copy, not stored",
+                    "crates/transport/src/water_interface.rs, 25 points of the curve traced from the page images of the owner's copy, 2026-12-24 (D178)", '2026-12-24', ''))
     entries.append(('cui-li-2021', 'Cui, Z. and Li, H. Toward accurate density and interfacial tension modeling for carbon dioxide/water mixtures. Pet. Sci. 18 (2021) 509-529, doi 10.1007/s12182-020-00526-x: Eqs. 50 and 51 and Table 13, the correlation of Hebach et al. 2002 with its original coefficients (task D178)',
                     'journal', 'A', "published correlation constants, cited (DATA_SOURCES section 5); open access, CC BY 4.0",
                     "crates/transport/src/water_interface.rs, transcribed from the page image, 2026-12-24 (D178)", '2026-12-24', ''))

@@ -118,10 +118,11 @@ fn blend(kind: PhaseKind, w: f64, liquid: impl Fn() -> Value, gas: impl Fn() -> 
     }
 }
 
+const CARBON_DIOXIDE: &str = "124-38-9";
 /// The components Pedersen's conductivity is given for without Rice-Teja beside it (D171): carbon dioxide, nitrogen and
 /// the alkanes up to the longest one where it stays within 10 % of Rice-Teja, pure and with methane. That is methane
 /// alone: pure ethane is 11 % off, methane with n-butane 16 %, with n-dodecane 65 %.
-const PEDERSEN_ALONE: [&str; 3] = ["124-38-9", "7727-37-9", "74-82-8"];
+const PEDERSEN_ALONE: [&str; 3] = [CARBON_DIOXIDE, "7727-37-9", "74-82-8"];
 
 /// Conductivity of the liquid end: Rice-Teja where it applies. Outside its temperatures or pressures, Pedersen
 /// corresponding states times the ratio of the two at the nearest state it covers, same composition, so that the
@@ -160,15 +161,40 @@ fn traces_out(st: &PhaseState) -> (Option<Vec<f64>>, Option<String>) {
         !c.hypothetical && c.molar_mass <= crate::solvents::TRACE_MOLAR_MASS_MAX && !rice_teja::has_reference(c)
     };
     let foreign = |c: &crate::TransportComponent| unknown(c) && !PEDERSEN_ALONE.contains(&c.cas.as_str());
-    let all = crate::solvents::without(st, unknown).filter(|w| w.2 <= limit);
+    let carbon_dioxide = |c: &crate::TransportComponent| unknown(c) && c.cas == CARBON_DIOXIDE;
+    let of = |f: &dyn Fn(&crate::TransportComponent) -> bool| {
+        (st.components.iter().zip(st.x))
+            .filter(|(c, _)| f(c))
+            .fold(0.0, |s, (_, x)| s + x)
+    };
+    let co2 = of(&carbon_dioxide);
+    // Carbon dioxide up to its own limit, but not from a phase of it, nitrogen and methane, which has a method of its own (D171).
+    let own_method = (st.components.iter().zip(st.x))
+        .all(|(c, x)| *x <= 0.0 || foreign(c) || PEDERSEN_ALONE.contains(&c.cas.as_str()));
+    let within = |share: f64| {
+        if own_method {
+            share <= limit
+        } else {
+            co2 <= crate::solvents::CARBON_DIOXIDE_LEFT_OUT_MAX && share - co2 <= limit
+        }
+    };
+    let all = crate::solvents::without(st, unknown).filter(|w| within(w.2));
     let Some((x, names, share)) = all.or_else(|| crate::solvents::without(st, foreign).filter(|w| w.2 <= limit)) else {
         return (None, None);
     };
-    let note = format!(
-        "liquid conductivity: {names} ({:.2} mol %) left out: no reference for the method; hiding as much of a light hydrocarbon changes a \
-         liquid by up to 0.8 % (D177)",
-        share * 100.0
-    );
+    let note = if co2 > crate::solvents::CONDUCTIVITY_TRACE_MAX {
+        format!(
+            "liquid conductivity: {names} ({:.1} mol %) left out: no reference for the method; carbon dioxide up to 20 mol % changes measured n-hexane \
+             and n-decane by up to about 5 %, other liquids untested (D178)",
+            share * 100.0
+        )
+    } else {
+        format!(
+            "liquid conductivity: {names} ({:.2} mol %) left out: no reference for the method; hiding as much of a light hydrocarbon changes a \
+             liquid by up to 0.8 % (D177)",
+            share * 100.0
+        )
+    };
     (Some(x), Some(note))
 }
 

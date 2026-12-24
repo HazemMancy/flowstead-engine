@@ -26,6 +26,9 @@ const SOLVENT_WARN: f64 = 1e-3;
 /// Mole fraction of components without a Rice-Teja reference left out of a liquid's conductivity: hiding methane, ethane or propane in
 /// four liquids costs at most 0.80 % at 2 mol % and 2.07 % at 5 (criterion 2 %).
 pub const CONDUCTIVITY_TRACE_MAX: f64 = 0.02;
+/// Mole fraction of carbon dioxide left out beside the others (D178): on n-hexane and n-decane with up to 20 mol % of it, 25 to 55 C, at most 3.2 % off
+/// the measured mixture (Kian and Scurto 2017, their compositions by an equation of state); its own effect there is at most 4.3 %.
+pub const CARBON_DIOXIDE_LEFT_OUT_MAX: f64 = 0.20;
 /// Heaviest component left out so, kg/mol: a choice, the components of the test above weigh 0.016 to 0.044.
 pub const TRACE_MOLAR_MASS_MAX: f64 = 0.1;
 /// Mole fraction of polar components that take Chung's non-polar beta in a gas. At 5 mol % water is 3.1 % off against Wassiljewa's mixture
