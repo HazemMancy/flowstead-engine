@@ -148,8 +148,15 @@ fn refusals_and_warnings() {
         fs_flash::hydrate_t_report_only(&pkg, 5e6, &dry, RIG, &with),
         "failed the out-of-sample test (D130)",
     );
-    assert!(fs_flash::inhibitor_refusal("Triethylene glycol").contains("Chouireb 2018 SI"));
-    assert!(fs_flash::inhibitor_refusal("Propylene glycol").contains("no water-pair data"));
+    for glycol in [
+        "Ethylene glycol",
+        "Diethylene glycol",
+        "Triethylene glycol",
+        "Propylene glycol",
+    ] {
+        assert!(fs_flash::inhibitor_refusal(glycol).contains("hydrate temperature is not validated"));
+    }
+    assert!(fs_flash::inhibitor_refusal("Diethanolamine").contains("no critical constants"));
     let (pkg, dry) = package(&[("N-hexane", 1.0)]);
     assert!(matches!(
         hydrate_t(&pkg, 5e6, &dry, FW, &o),

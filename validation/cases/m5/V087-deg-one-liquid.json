@@ -1,0 +1,27 @@
+{
+ "id": "V087",
+ "part": "DEG one liquid",
+ "title": "Water + diethylene glycol is one liquid",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "false_splits",
+  "compounds": [
+   "Water",
+   "Diethylene glycol"
+  ]
+ },
+ "checks": [
+  {
+   "path": "n_split",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "miscible in reality: 864 states from 250 to 480 K, 1 to 100 bar"
+  }
+ ]
+}

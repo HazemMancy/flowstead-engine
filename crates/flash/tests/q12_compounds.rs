@@ -20,8 +20,8 @@ fn psat(name: &str, t: f64) -> (f64, f64) {
     )
 }
 
-/// In the database with the papers' constants (D76, D77); not in it: acetylene, the two thiols and the three
-/// glycols (no acentric factor from a citable source yet) and diethanolamine (no critical constants).
+/// In the database with the papers' constants (D76, D77); the three glycols since D180. Not in it: acetylene and the
+/// two thiols (no acentric factor from a citable source yet) and diethanolamine (no measured critical pressure in hand).
 #[test]
 fn in_the_database() {
     for (name, tc, pc) in [
@@ -36,6 +36,9 @@ fn in_the_database() {
         ("Methylcyclopentane", 532.7, 3.79e6),
         ("Methylcyclohexane", 572.1, 3.48e6),
         ("Monoethanolamine", 671.4, 8.125e6),
+        ("Ethylene glycol", 720.0, 8.0e6),
+        ("Diethylene glycol", 753.0, 4.83e6),
+        ("Triethylene glycol", 788.0, 3.57e6),
     ] {
         let s = ComponentSet::from_names(Database::builtin(), &[name]).unwrap();
         let c = s.get(0).unwrap();
@@ -44,15 +47,7 @@ fn in_the_database() {
             "{name}"
         );
     }
-    for name in [
-        "Acetylene",
-        "Methyl mercaptan",
-        "Ethyl mercaptan",
-        "Ethylene glycol",
-        "Diethylene glycol",
-        "Triethylene glycol",
-        "Diethanolamine",
-    ] {
+    for name in ["Acetylene", "Methyl mercaptan", "Ethyl mercaptan", "Diethanolamine"] {
         assert!(
             ComponentSet::from_names(Database::builtin(), &[name]).is_err(),
             "{name}"

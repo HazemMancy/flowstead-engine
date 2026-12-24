@@ -1,0 +1,226 @@
+{
+ "id": "V092",
+ "part": "Ethane in Ethylene glycol",
+ "title": "Solubility of ethane in ethylene glycol against measurement",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "solubility",
+  "compounds": [
+   "Ethane",
+   "Ethylene glycol"
+  ],
+  "points": [
+   [
+    "0, 10.1016/j.fluid.2005.12.032",
+    298.15,
+    99600.0,
+    0.5,
+    0.000583
+   ],
+   [
+    "1, 10.1016/j.fluid.2005.12.032",
+    298.15,
+    577000.0,
+    0.5,
+    0.00312
+   ],
+   [
+    "2, 10.1016/j.fluid.2005.12.032",
+    298.15,
+    4210000.0,
+    0.5,
+    0.0164
+   ],
+   [
+    "3, 10.1016/j.fluid.2005.12.032",
+    323.15,
+    97200.0,
+    0.5,
+    0.000458
+   ],
+   [
+    "4, 10.1016/j.fluid.2005.12.032",
+    323.15,
+    816000.0,
+    0.5,
+    0.00343
+   ],
+   [
+    "5, 10.1016/j.fluid.2005.12.032",
+    323.15,
+    2690000.0,
+    0.5,
+    0.0102
+   ],
+   [
+    "6, 10.1016/j.fluid.2005.12.032",
+    323.15,
+    6400000.0,
+    0.5,
+    0.018
+   ],
+   [
+    "7, 10.1016/j.fluid.2005.12.032",
+    323.15,
+    15110000.0,
+    0.5,
+    0.0205
+   ],
+   [
+    "8, 10.1016/j.fluid.2005.12.032",
+    323.15,
+    19500000.0,
+    0.5,
+    0.0221
+   ],
+   [
+    "9, 10.1016/j.fluid.2005.12.032",
+    348.15,
+    133000.0,
+    0.5,
+    0.000487
+   ],
+   [
+    "10, 10.1016/j.fluid.2005.12.032",
+    348.15,
+    919000.0,
+    0.5,
+    0.00324
+   ],
+   [
+    "11, 10.1016/j.fluid.2005.12.032",
+    348.15,
+    3530000.0,
+    0.5,
+    0.0111
+   ],
+   [
+    "12, 10.1016/j.fluid.2005.12.032",
+    348.15,
+    13650000.0,
+    0.5,
+    0.0222
+   ],
+   [
+    "13, 10.1016/j.fluid.2005.12.032",
+    348.15,
+    19230000.0,
+    0.5,
+    0.0243
+   ],
+   [
+    "14, 10.1016/j.fluid.2005.12.032",
+    373.15,
+    100000.0,
+    0.5,
+    0.000334
+   ],
+   [
+    "15, 10.1016/j.fluid.2005.12.032",
+    373.15,
+    784000.0,
+    0.5,
+    0.00259
+   ],
+   [
+    "16, 10.1016/j.fluid.2005.12.032",
+    373.15,
+    2540000.0,
+    0.5,
+    0.00797
+   ],
+   [
+    "17, 10.1016/j.fluid.2005.12.032",
+    373.15,
+    10940000.0,
+    0.5,
+    0.0225
+   ],
+   [
+    "18, 10.1016/j.fluid.2005.12.032",
+    373.15,
+    14810000.0,
+    0.5,
+    0.0258
+   ],
+   [
+    "19, 10.1016/j.fluid.2005.12.032",
+    373.15,
+    18250000.0,
+    0.5,
+    0.028
+   ],
+   [
+    "20, 10.1016/j.fluid.2005.12.032",
+    398.15,
+    135000.0,
+    0.5,
+    0.000407
+   ],
+   [
+    "21, 10.1016/j.fluid.2005.12.032",
+    398.15,
+    666000.0,
+    0.5,
+    0.00214
+   ],
+   [
+    "22, 10.1016/j.fluid.2005.12.032",
+    398.15,
+    9270000.0,
+    0.5,
+    0.0214
+   ],
+   [
+    "23, 10.1016/j.fluid.2005.12.032",
+    398.15,
+    13950000.0,
+    0.5,
+    0.0288
+   ],
+   [
+    "24, 10.1016/j.fluid.2005.12.032",
+    398.15,
+    18250000.0,
+    0.5,
+    0.0308
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 25.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 26.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 26 %; k_ij fitted to these points and shipped below the 15 % standard on unseen data (coordinator's ruling after the scores)"
+  },
+  {
+   "path": "worst",
+   "expected": 0.0,
+   "tol": {
+    "abs": 65.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 65 %; k_ij fitted to these points and shipped below the 15 % standard on unseen data (coordinator's ruling after the scores)"
+  }
+ ]
+}

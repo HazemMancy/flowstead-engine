@@ -239,6 +239,8 @@ pub struct EosConfig {
     /// Per component: quantum-gas effective critical constants in place of its Tc, Pc in a and b (D75). Its Tc,
     /// Pc stay for everything else (Wilson K-values, phase labels).
     pub quantum: Vec<Option<QuantumGas>>,
+    /// Per component: the extra constant k1 of the alpha function, 0 for none ([`alpha_k1`], D180).
+    pub alpha_k1: Vec<f64>,
     /// Per component: true for the compounds that get a pure-component trial phase in the multiphase stability
     /// test (THERMO-DESIGN 7.2 item 4: water, CO2, H2S, alcohols, glycols). Missing entries count as false.
     pub multiphase_trial: Vec<bool>,
@@ -256,9 +258,41 @@ impl EosConfig {
             },
             kij: KijMatrix::zero(n),
             quantum: vec![None; n],
+            alpha_k1: vec![0.0; n],
             multiphase_trial: vec![false; n],
         }
     }
+}
+
+/// The extra alpha constant k1 of a compound (D180, coordinator's ruling Q2; D86 asked for a ruling): diethylene glycol
+/// only, the project's fit to its measured vapour pressures (validation/literature/glycols/). Without it Peng-Robinson is
+/// 18 % off above 1 kPa and 3.5 times too high at 300 K. 0 for every other compound.
+pub fn alpha_k1(cas: &str, family: EosFamily) -> f64 {
+    match (cas, family) {
+        ("111-46-6", EosFamily::PengRobinson) => 0.2721,
+        ("111-46-6", EosFamily::PengRobinson78) => 0.2534,
+        ("111-46-6", EosFamily::Srk) => 0.2000,
+        _ => 0.0,
+    }
+}
+
+/// Decay of the k1 term above the critical temperature (D180): a control parameter, not from a source.
+const K1_DECAY: f64 = 4.0;
+
+/// The k1 term of sqrt(alpha) divided by k1, with its first and second derivative in Tr. Up to Tr = 1 it is
+/// (1 - Tr) (0.7 - Tr), of the form of Stryjek and Vera, Can. J. Chem. Eng. 64 (1986) 323: zero at Tr = 0.7, so the
+/// acentric factor keeps its definition, and at Tr = 1. Stryjek and Vera stop it at Tr = 1, where its slope is not zero:
+/// the enthalpy would jump there. Above, with u = Tr - 1, it is u (0.3 + (1 + 0.3 g) u) exp(-g u), g = [`K1_DECAY`]: value,
+/// slope and second derivative go on without a step, and the term dies out, so alpha stays that of the family.
+fn k1_term(tr: f64) -> (f64, f64, f64) {
+    let u = tr - 1.0;
+    if u <= 0.0 {
+        return (u * (u + 0.3), 2.0 * u + 0.3, 2.0);
+    }
+    let (g, c) = (K1_DECAY, 1.0 + 0.3 * K1_DECAY);
+    let e = math::exp(-g * u);
+    let (p, dp) = (u * (0.3 + c * u), 0.3 + 2.0 * c * u);
+    (p * e, (dp - g * p) * e, (2.0 * c - 2.0 * g * dp + g * g * p) * e)
 }
 
 /// The components of `set` that get a pure-component trial phase in the multiphase stability test (THERMO-DESIGN
@@ -339,6 +373,12 @@ impl CubicEos {
                 value: config.quantum.len() as f64,
             });
         }
+        if config.alpha_k1.len() != consts.len() || config.alpha_k1.iter().any(|k| !k.is_finite()) {
+            return Err(ThermoError::InvalidInput {
+                what: "alpha constant k1 list",
+                value: config.alpha_k1.len() as f64,
+            });
+        }
         if config.kij.len() != consts.len() {
             return Err(ThermoError::InvalidInput {
                 what: "k_ij matrix size",
@@ -412,6 +452,7 @@ impl CubicEos {
         let n = consts.len();
         let mut config = EosConfig::new(family, n);
         config.multiphase_trial = multiphase_trial_flags(set);
+        config.alpha_k1 = set.iter().map(|c| alpha_k1(c.cas, family)).collect();
         if quantum {
             config.quantum = set
                 .iter()
@@ -476,6 +517,7 @@ impl CubicEos {
                 water_alpha: self.config.water_alpha,
                 kij,
                 quantum: order.iter().map(|&i| self.config.quantum[i]).collect(),
+                alpha_k1: order.iter().map(|&i| self.config.alpha_k1[i]).collect(),
                 multiphase_trial: order.iter().map(|&i| self.multiphase_trial(i)).collect(),
             },
         )
@@ -522,6 +564,15 @@ impl CubicEos {
         // sqrt(alpha) = a0 + b0 (1 - sqrt(Tr)); the general form is a0 = 1, b0 = m.
         let stc = (t * c.tc).sqrt();
         let s = a0 + b0 * (1.0 - (t / c.tc).sqrt());
+        let k1 = self.config.alpha_k1[i];
+        if k1 != 0.0 {
+            // The general form and the k1 term; the second derivative of sqrt(alpha) of the general form is b0 / (4 t stc).
+            let (f, df, d2f) = k1_term(t / c.tc);
+            let s = s + k1 * f;
+            let ds = -b0 / (2.0 * stc) + k1 * df / c.tc;
+            let d2s = b0 / (4.0 * t * stc) + k1 * d2f / (c.tc * c.tc);
+            return (ac * s * s, 2.0 * ac * s * ds, 2.0 * ac * (ds * ds + s * d2s));
+        }
         (ac * s * s, -ac * b0 * s / stc, ac * b0 * (a0 + b0) / (2.0 * t * stc))
     }
 
@@ -546,7 +597,17 @@ impl CubicEos {
             _ => self.m[i],
         };
         let s = 1.0 + 1.0 / m;
-        (m > 0.0).then_some(c.tc * s * s)
+        let mut tr = s * s;
+        let k1 = self.config.alpha_k1[i];
+        if k1 != 0.0 && m > 0.0 {
+            // The k1 term has nearly died out there: a few Newton steps from the zero of the general form.
+            for _ in 0..8 {
+                let (f, df, _) = k1_term(tr);
+                let r = tr.sqrt();
+                tr -= (1.0 + m * (1.0 - r) + k1 * f) / (-m / (2.0 * r) + k1 * df);
+            }
+        }
+        (m > 0.0).then_some(c.tc * tr)
     }
 
     /// Partial molar volumes (d(nV)/dn_i at T, P) of a solved state, m3/mol, from the EOS untranslated:

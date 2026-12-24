@@ -1,0 +1,10 @@
+# Steele et al. 2002 (J. Chem. Eng. Data 47, 689) as listed by the NIST WebBook (SRD 69).
+compound,t_k,h_kj_per_mol,uncertainty
+Diethylene glycol,420,66.9,0.3
+Diethylene glycol,460,63.1,0.3
+Diethylene glycol,500,59.2,0.3
+Diethylene glycol,540,55.1,0.5
+Triethylene glycol,440,72.2,0.3
+Triethylene glycol,480,68.5,0.3
+Triethylene glycol,520,64.6,0.3
+Triethylene glycol,560,60.8,0.5

@@ -126,6 +126,7 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
     }
     push_unique(&mut notes, &water_placeholder_warnings(pkg, r));
     push_unique(&mut notes, &water_below_standard_warnings(pkg, r));
+    push_unique(&mut notes, &crate::glycol_warnings::glycol_warnings(pkg, r, energy));
     if let Some(n) = sw92_alpha_warning(pkg, r) {
         push_unique(&mut notes, &[n]);
     }
@@ -232,8 +233,8 @@ fn labels(pkg: &CubicPackage, r: &PtFlash, notes: &mut Vec<String>) -> Result<(V
 }
 
 /// Compounds that are miscible with water but split from it into two liquids with k_ij = 0 (D84, D86): water-pair
-/// k_ij arrive with milestone 4 (owner's ruling, D88).
-const WATER_MISCIBLE: &[&str] = &["Propylene glycol", "Sulfolane"];
+/// k_ij arrive with milestone 4 (owner's ruling, D88). Propylene glycol left the list with its own k_ij (D180).
+const WATER_MISCIBLE: &[&str] = &["Sulfolane"];
 
 /// D88 (owner's ruling): a result with water and a compound of [`WATER_MISCIBLE`] that has two dense phases (both
 /// Z < 0.3) carries a warning; the split may be an artefact of the missing k_ij. The labels are not changed.

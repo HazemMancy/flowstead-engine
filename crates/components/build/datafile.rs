@@ -74,6 +74,10 @@ pub const OWNER_EXCEPTIONS: &[(&str, &[&str])] = &[
             "Ethanol",
             "R134a",
             "Propylene glycol",
+            // D180 (D66 item 4: the R7 values enter with their compound)
+            "Ethylene glycol",
+            "Diethylene glycol",
+            "Triethylene glycol",
             "Nitrous oxide",
             // D76: in the database since the owner's Q12 digest; HYSYS values by the D66 ruling (R7 compounds).
             "Methyl diethanolamine",
@@ -138,6 +142,10 @@ pub const OWNER_EXCEPTIONS: &[(&str, &[&str])] = &[
             "Ethanol",
             "R134a",
             "Propylene glycol",
+            // D180 (D66 item 4: the R7 values enter with their compound)
+            "Ethylene glycol",
+            "Diethylene glycol",
+            "Triethylene glycol",
             "Nitrous oxide",
             // D76: in the database since the owner's Q12 digest; HYSYS values by the D66 ruling (R7 compounds).
             "Methyl diethanolamine",
