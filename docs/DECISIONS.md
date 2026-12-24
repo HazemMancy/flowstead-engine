@@ -6102,13 +6102,14 @@ above, with the same before and after values, and nothing else.
 - H2S conductivity: no reference in hand (CoolProp 8.0.0 has none); validate when one is.
 - Hydrogen and the non-polar omega window [-0.364, -0.038] (G2 <= 0 at y <= 0.65): separate task.
 
-## D156. M5A-4: characterised fluids in use, assay blending, flowsheet hypotheticals, Pedersen volume shift, bulk sulfur and viscosity; Q-G1 to Q-G13 ruled (task M5A-4; 2026-12-10; built by [Opus]; rulings by the M5 coordinator under the owner's delegation of 2026-12-08)
+## D156. M5A-4: characterised fluids in use, assay blending, flowsheet hypotheticals, Pedersen volume shift, bulk sulfur and viscosity; Q-G1 to Q-G13 ruled (task M5A-4; 2026-12-10; built by [Opus]; rulings by the M5 coordinator under the owner's delegation of 2026-12-08; Q-G1 amended by D190)
 
 Questions and findings: the M5A-4 design pass (Q-G1 to Q-G13). Every ruling below is the **coordinator's**, under
 the owner's delegation of 2026-12-08: all (a), with the conditions recorded against each.
 
 **PR 1, contract and engine.**
 
+- **Amended by D190 (owner, 2026-12-24, O6): `solve` will estimate what is missing and name each estimate; the refusal below stands until M6-1A builds it.**
 - Q-G1 (a), condition: a hypothetical missing any property the package needs is refused with the property named,
   never defaulted. `Flowsheet.hypotheticals[]` takes Flowstead's NBP, MW, SG, Tc, Pc and omega plus
   `criticalVolume` (m3/mol), `carbonNumber`, `density15C` and `eosSet`; all eight are required. Each name must also
@@ -7895,3 +7896,58 @@ oil, and every liquid with nitrogen.
 hydrogen sulfide, ethane, propane and natural gas. Carbon dioxide with alkanes is 26 to 43 % too high in surface tension: its parachor or its density.
 
 **Check.** Hash 697bde77afdef2ec to **e29eb929c42022e5**; 593 cases, 14,856 checks, 0 blocking failures. 960 others fail, one more than before: carbon dioxide's limit above.
+
+## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
+
+**Status: approved by the owner on 2026-12-24 ("Approve all"), relayed by the M6 coordinator.** The design is `docs/M6-DESIGN.md`; no code, data or validation output changes (hash unchanged). Nothing is built yet.
+
+**The owner's answers**
+- O1: the design is approved.
+- O2 (a): the object types in no task, as section 5.8 has them: `air_cooler`, `controller`, `energy_stream`, `energy_recycle` are built; solids and relief are refused or left out with their reason.
+- O3 (a): a rated exchanger is given by UA, or U and area.
+- O4 (a): black oil at constant temperature in pipe, valve and splitter, with a warning; refused in every unit that needs an energy balance.
+- O5 (a): recycles by Broyden, then Wegstein.
+- O6 (b): `solve` estimates what a hypothetical lacks and names every estimate in a message. **This amends D156 Q-G1**, which refused such a hypothetical. A hypothetical that gives every property is unchanged to the last bit. Work: task **M6-1A**, case **V102** (design, 4.5): the rule belongs to
+  reading the request, needs no unit operation, and benchmark 18 tests it with feed streams alone.
+
+Numbers D191 and up are free for the build tasks; D178 to D189 belong to milestone 5's coordinator.
+
+**What it decides**
+- **One interface, `Fluid`, in `fs-unitops`**, through which every unit works with the cubic packages, IF97 and black oil. It replaces the `&dyn ThermoModel` of ARCHITECTURE 4.7, which cannot give an energy flash or a transport property. The two
+  valves of `fs-api` (D71, D125) become one unit; the gate is that no existing number moves.
+- **Specifications:** redundant ones must agree, or the unit is an error; nothing is preferred or dropped. Every field of a request is used or named in a message.
+- **Solver:** Tarjan's components; user recycles first, else the smallest tear set in request order; Broyden, then bounded Wegstein; the tear carries component flows, pressure and the enthalpy **without the heats of formation**. The convergence test also
+  bounds the correction the method still expects. Adjusts and controllers together, outside the recycles. Backward specifications as the app sends them.
+- **A recycle that does not converge** makes the solve `failed`; its loop is `not_solved` with the last pass under a key of its own, `lastPass`. No enum value of the contract is added.
+- **Compressors** integrate the definition of polytropic efficiency (4th-order Runge-Kutta) instead of using an averaged exponent. **Orifices** use the NEL equation of 1992, not ISO 5167; **valve coefficients** the Emerson handbook, not IEC 60534; **fittings**
+  Hooper's two-K method, not Crane.
+- **Order of the tasks:** M6-1 is split into 1A (contract) and 1B (interface); M6-2 follows alone, then the others in parallel; M6-8 last.
+
+**Evidence** (scripts in `D:\flowstead\support\m6\m6-0\`, not in the repository)
+- Polytropic efficiency of nine published cases (Taher and Evans 2021, Table A3): seven to all six printed digits, the others within 0.0001 and 0.0009 points.
+- Benchmark 08's duty 398742.4949 W, as recorded; benchmark 09's line 156.56 kPa against 156.60 by hand, its orifice 14.69 kPa against 14.87 (limit 3 %).
+- Recycle example with a two-phase tear: Wegstein 8 passes with the proposed enthalpy, 17 with the full one. A loop that returns 98 %: direct substitution stops at a residual of 3e-4 with an error of 1.4e-2; Broyden needs 4 passes.
+
+**Found on the way** (design, section 2): a valve given two pressures takes one without a word; specifications on a stream that a unit feeds are ignored without a word; benchmark 18 needs a hypothetical that D156 refuses; nine stream keys of the app are neither
+given nor explained; an expander's `pressureRatio` has no stated direction. The open-access witness for Beggs-Brill (Energies 13 (2020) 5677) has three misprints.
+
+**Beggs and Brill 1973**, supplied by the owner and read by the coordinator and this session from page images, confirms the holdup, inclination, uphill and friction equations and gives the downhill constants (Eq. 25). It does **not** have the flow-pattern map the design had taken from a 2025 paper: its own map is Eqs. 9 and 10, without a
+transition zone. The two maps differ in 23 % of 4200 states.
+**Payne et al. 1979** and **Hooper 1981**, supplied by the owner as well: the first gives measured holdup and pressure drop on a 2 inch steel line, the second fitted constants for fittings. Preliminary score of the coordinator on Payne's 70 pressure drops (text layer; M6-6 repeats it from the images): with the pipe's roughness -5 % on average, 22 %
+standard deviation, 18 % mean absolute error (19 % with the later map); with a smooth pipe -26 %, as Payne prints. Downhill holdup is about 60 % too high. The factors 0.924 and 0.685 that are often credited to that paper are not in it, and are not used.
+
+**Source needed:** the later map's constants in a proper second source; sudden contractions, foot and stop-check valves; an enthalpy for black oils. Section 17 of the design lists the papers.
+
+**Review and rulings of the M6 coordinator (2026-12-24).** The coordinator recomputed section 14 independently; since then also 14.16 and the pass counts of 14.13. Not recomputed: 14.15, the pass counts of 14.14, the surface tension of 14.12. Thirteen corrections, all confirmed by recomputation or in the code
+and made:
+- *Numbers:* 14.9 took T(p, h) from IF97's backward equation alone (0.010 K off); minimum approach 31.836244 K. [WB00]'s printed Rs for Standing is not the inverse of its pb: the exact inverse is used, and 14.12 recomputed.
+- *Rules:* a unit may be provisional outside its limits while a loop iterates, never in the final pass; an Adjust's first step is bounded by 5 % of its start; a product stream may give its unit VF, enthalpy, temperature, an efficiency or a split fraction; `efficiencyBasis` for compressors and expanders; the balance check
+  allows what a legal PH flash leaves (2e-7); the flowsheet's balance with the kinetic and potential energy of pipes; HL at most 1, and S at and below y = 1; the pump's two volume models as a known limit; rough or smooth friction factor left open.
+- *Other:* `elbow_90` is the long-radius elbow; `docs/SESSION_START.md` no longer asks for a CI result (D89).
+
+Rulings: C1 went to the owner (O6); C2 all optional keys; C3 D73 stays in M6; C4 expander ratio inlet over outlet; C5 acceleration inside the friction figure, with its own key; C6 `elbow_90` long radius, a source first, else L/D 30 with a warning, and the smaller bore; C7 radius taps refused; C8 error texts at
+level `error`, in M6-1A; C9 dynamic-only controllers `solved`; C10 (ruled again once the paper was in hand) two-phase pipes are in M6-6, level, uphill and downhill, with the pipe's roughness and both flow-pattern maps, the 1973 one as the default unless M6-6 shows a reason. C6 is closed with Hooper's long-radius elbow: no L/D 30 and no warning. A recycle whose only crossing lies inside a jump between flow regimes has no solution on that map: it is reported as not converged, never as solved (coordinator, PR 121). Task order accepted: M6-2 first and alone after M6-1B.
+
+**Consulted for behaviour (D17).** The Flowstead app at 425c183, read only: ports, result keys, validation rules, backward specifications, comments of its solver of several loops. DWSIM itself and its code: not opened. HYSYS V15, run on 2026-12-24 on a copy of
+an old case, instance closed afterwards: it assumes 75 % adiabatic efficiency, gives 131.361 C and 77.477 % polytropic for C1/C2/C3 0.90/0.07/0.03 from 30 C and 500 to 1500 kPa, and refuses a typed value for a temperature it has calculated. These are notes, not yet
+a stored batch (D25).
