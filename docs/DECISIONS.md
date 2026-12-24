@@ -6102,13 +6102,14 @@ above, with the same before and after values, and nothing else.
 - H2S conductivity: no reference in hand (CoolProp 8.0.0 has none); validate when one is.
 - Hydrogen and the non-polar omega window [-0.364, -0.038] (G2 <= 0 at y <= 0.65): separate task.
 
-## D156. M5A-4: characterised fluids in use, assay blending, flowsheet hypotheticals, Pedersen volume shift, bulk sulfur and viscosity; Q-G1 to Q-G13 ruled (task M5A-4; 2026-12-10; built by [Opus]; rulings by the M5 coordinator under the owner's delegation of 2026-12-08)
+## D156. M5A-4: characterised fluids in use, assay blending, flowsheet hypotheticals, Pedersen volume shift, bulk sulfur and viscosity; Q-G1 to Q-G13 ruled (task M5A-4; 2026-12-10; built by [Opus]; rulings by the M5 coordinator under the owner's delegation of 2026-12-08; Q-G1 amended by D190)
 
 Questions and findings: the M5A-4 design pass (Q-G1 to Q-G13). Every ruling below is the **coordinator's**, under
 the owner's delegation of 2026-12-08: all (a), with the conditions recorded against each.
 
 **PR 1, contract and engine.**
 
+- **Amended by D190 (owner, 2026-12-24, O6): `solve` will estimate what is missing and name each estimate; the refusal below stands until M6-1A builds it.**
 - Q-G1 (a), condition: a hypothetical missing any property the package needs is refused with the property named,
   never defaulted. `Flowsheet.hypotheticals[]` takes Flowstead's NBP, MW, SG, Tc, Pc and omega plus
   `criticalVolume` (m3/mol), `carbonNumber`, `density15C` and `eosSet`; all eight are required. Each name must also
@@ -7653,7 +7654,7 @@ flash and density, average error % (bias):
 - [Patek 2005], CO2 + methane, 180 points to 120 bar at 300 to 425 K: none is denser than the EOS critical volume, so it says nothing here.
 - **The pressures of [Mostert 2008] are calculated, not measured**: it gives density; the pressure is CoolProp 8.0.0's at the measured T and density (written down before scoring).
 - Not found: measured conductivities of N2 with ethane or heavier but one paper not in hand (Gilmore and Comings 1966, dense gas at 348 K, CO2, N2 and ethane), none of CO2 or N2 with propane or heavier or
-  dissolved in a liquid alkane.
+  dissolved in a liquid alkane. **Corrected by D178:** Kian and Scurto 2017 measured carbon dioxide dissolved in n-hexane, n-decane and n-tetradecane.
 
 [Kim 2021]: Kim, Lovseth, Arami-Niya, May, J. Chem. Eng. Data 66, 4018, doi 10.1021/acs.jced.1c00270, CC BY 4.0 (logos on its first page; Curtin University repository, record 31719973, read 2026-12-23), Table 7, transcribed from the page
 image and read twice. Its pure CO2 (Table 6) is no independent check: the instrument was fitted to the equation of Huber et al. [Patek 2005]: Int. J. Thermophys. 26, 577; [Mostert 2008]: Mostert and Sengers, Int. J.
@@ -7819,12 +7820,99 @@ D86 end point of a stream 4 to 9 K too high. No test saw it: the book's examples
 **Open.** A viscosity method for amine, glycol and alcohol solutions, on measured data; Chung's polar beta (D153 Q-D7); the published edition of the API's Chapter 3; nitrogen's parachor (41 against about 60 for pure nitrogen: its surface tension is about 80 % low).
 A polar compound without a dipole moment (amines, glycols, R134a) still refuses the gas viscosity and conductivity at any amount.
 
-## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver: a proposal awaiting the owner's approval (task M6-0; 2026-12-24; designed by [Opus]; plan only)
+## D178. Water's tension against gas and oil, nitrogen's parachor, and the limits of D177 on measured data (2026-12-24; built by [Opus]; rulings by the M5 coordinator under the owner's delegation; amends D141 Q5 and Q6, D145 Q2, D153 Q-D12 and D177)
 
-**Status: proposed.** Nothing is built and nothing is ruled. The design is `docs/M6-DESIGN.md`; no code, data or validation output changes (hash unchanged). No build session starts before the owner approves. Numbers
-D191 and up are free for the build tasks; D178 to D189 belong to milestone 5's coordinator.
+Findings 4, 10 and 11 of the audit of milestone 5, and one it did not see. The rules for every score were written before the scores, but where it says **not blind**. Data: measured points of NIST's ThermoML archive
+(doi 10.18434/mds2-2422) and CoolProp 8.0.0 for pure fluids. Nothing is fitted.
 
-**What it proposes**
+**1. Water beside a gas or an oil.** The engine gave pure water's tension at any pressure and beside any phase: 67.9 mN/m at 323 K under 100 bar of carbon dioxide, measured 31; 72 beside n-hexane, measured 51; no message under methane. Now, by class, average error on all
+points through the API (PR / SRK), and points within 20 %. Limits: 10 %, and 95 % of the points within 20 %.
+
+| Beside water | Points, papers | Before | Now | Within 20 % |
+|---|---|---|---|---|
+| Methane, to 898 bar | 101, 2 | 12.7 % | 5.9 / 6.1 % | 100 % |
+| n-Hexane to n-dodecane, benzene, toluene | 131, 13 | 58 % | 3.0 / 3.0 % | 98 % |
+| Carbon dioxide, 278 to 400 K, to 200 bar, more than 10 % off its saturation pressure (range not blind) | 460, 6 | 83 % | 8.3 / 8.4 % | **92 %, failed limit** |
+| Nitrogen | 24, 1 | 8.9 % | 6.1 / 5.6 % | 100 % |
+| Hydrogen (unchanged, a note) | 52, 2 | 1.2 % | 1.1 % | 100 % |
+| Argon (unchanged, warned) | 44, 1 | 11.3 % | 11.7 % | 86 % |
+| Crudes, water interface, ADIOS records, statistics only | 333 | - | median 16 %, bias +5 % | 60 % |
+
+- **Rule** (THERMO-DESIGN 12A.5): a sum over the mole fractions of the other phase. Hydrocarbon gas and nitrogen by Whitson and Brule Eq. 9.26 with pure water's tension at T for the printed 72 (with 72: 16.2 % on methane); hydrocarbon liquid by the curve of Firoozabadi and Ramey 1988, Fig. 9; petroleum by
+  Whitson and Brule Eq. 9.27; carbon dioxide by Hebach 2002 as Cui and Li 2021 print it; water, hydrogen and the rest leave water as it is. None may give more than pure water's own tension (not blind; it binds for liquid propane from about 320 K).
+- **Carbon dioxide's failed limit** is recorded as such. Three of its six papers (305 points) are met within 12 %; the others scatter, and papers disagree at the same state by up to 30 % (90 % of pairs). Cui and Li name parts of two of them as outliers; without those regions
+  94.0 % of 451 points (the coordinator's own code). It is given with a warning (coordinator).
+- **The oil curve** is read from the figures themselves: the pixels of Figs. 6, 7 and 8, which magnify three parts of Fig. 9, and of Fig. 9 between them; 25 points, a monotone cubic through the fourth root of the tension. Reading error of the tension 1 to 3 % on the magnified parts (0.12 to 0.15, 0.25 to 0.32, 0.70 to
+  1.0 g/cm3), 3 to 6 % between. The magnified figures agree with Fig. 9 within 2.5 %. Checks fixed before: the paper's own reading 6.95 at 0.3174, here 6.99; its Table 5, n-decane, which the authors did not use for the curve: 5.2 % on 31 values (theirs 1.5, 5.8 and 7.0 % at three temperatures). The three power laws that
+  Pedersen 2024 prints for the curve (Eq. 16.31) step by 23 % at 0.5 g/cm3, where they lie 6 % below it on one side and 3 % on the other; they were built first and dropped when the paper came. It also settles their misprinted exponent (1 + b1). Propane, n-butane and n-pentane are in the curve, so they are no independent test.
+- **From gas to oil by the reduced temperature alone:** the oil rule up to Tr 1, the gas rule from 1.4 (just below the lowest measured methane), linear between in the logarithm. No density and no name in it, so nothing steps where a name changes, and since both rules fall as the other phase gets denser the tension only falls with
+  pressure. Two earlier forms were dropped: D171's density weight failed for methane (89 % within 20 %), and with this fade on it, it passed every score but gave propane at 372 K a hump, 49.6 to 57.5 mN/m between 45 and 150 bar (**not blind**; the scores are the same without it). Sweeps of propane, n-butane, a rich gas, an LPG, a gas with
+  20 % carbon dioxide and methane, PR and SRK, 18,468 states, 280 to 450 K, 5 to 300 bar: at a change of name at most **0.001 %** without a change of density, over 1 K in one phase at most 0.7 %; along pressure, 1 to 300 bar, 6,893 pairs of states of the first four: no rise in one phase. Where a liquid boils the tension follows the density: at most
+  20 % (n-butane, 5 bar). **Weakness:** near and above the critical point of propane to n-pentane nothing is measured and the two rules differ by up to a half; the curve is at its limit there, pure
+  water's own tension (propane at 372 K: 59 mN/m to 100 bar), probably too high, since methane as dense lowers it by 9 to 28 % (12 measured points, 150 to 600 bar). It is warned with that size.
+- **Known weakness: much gas in a liquid.** The paper's Table 6, 46 mass % methane in n-decane: about 50 % too high at 296 K (the authors' own curve 30 %), 13 and 11 % at 373 and 450 K. The message says so.
+- **Mixtures.** Tr is on the mole-fraction average of the critical temperatures. Carbon dioxide's part takes the density of the mixture and not its own, although its own scores better with hydrogen (2.6 against 9.8 %; with nitrogen 3.6 and 3.9 %): pure carbon dioxide condenses below 304 K
+  where a gas with some of it does not, and that would step.
+- **Petroleum.** The curve is 2 to 2.7 times too high for crudes, whatever critical temperature is taken; Eq. 9.27 has half the points within 16 % and 89 % within 50 % (heavy crudes, 0.94 g/cm3 and up: 33 points, median 13 %; 0.98 and up: 9 points, median 25 %).
+  On the 56 points of real oils with distilled water in Firoozabadi and Ramey's Table 8 it is 11.1 % off on average (coordinator), but Eq. 9.27 was most likely fitted to them; of their three oils with brine two are within 5 % and one 35 to 45 % too high. **A real crude can be far lower: its surface-active
+  components are not modelled**, and the message says so. Oils as dense as water or denser give 20 to 22 mN/m. The pseudo-components' mass fraction joins the two rules.
+- The other phase is the vapour, or without one the lightest non-aqueous phase; **the message names it**, with the size of the error and what is untested (hydrogen sulfide, ethane and heavier gases, LPG).
+- **HYSYS** (V14, Peng-Robinson, 11 states, reference only) gives pure water's own tension everywhere: 66.4 mN/m where 31 is measured, 72.1 beside n-hexane. The engine differs on purpose: measurement decides.
+
+**2. Nitrogen's parachor**, 41, is that of nitrogen dissolved in oil; pure nitrogen needs 60.5 and was 79 % low. Average error, PR and SRK together:
+
+| | 41 | 60.5 | linear in the liquid's nitrogen share |
+|---|---|---|---|
+| Methane + nitrogen (99 points) | 19.6 % | 13.2 % | **4.8 %** |
+| Ethane + nitrogen (143) | 22.5 % | 23.9 % | 22.6 % |
+| n-Decane + nitrogen (90) | 9.0 % | 23.9 % | 11.1 % |
+| Six mixtures, mean | 16.6 % | 17.4 % | **14.5 %** |
+
+The linear rule is taken (coordinator). It is **our own form, without a source, and not blind**: methane and n-decane suggested it; ethane, n-heptane and the three with carbon dioxide are within 0.6 points of 41, no support and no contradiction. Ethane stays 22.6 % off and
+n-decane loses 2 points. Consistency: bubble points of methane + nitrogen at 95, 110 and 120 K, 0 to 100 % in 1 % steps, PR and SRK: falling throughout, no extremum, no step.
+
+**3. Limits of D177.**
+- Solvents in water: **1 mass %** for all three properties (2 % before). At 2 % ethanol is 12.0 % off in viscosity at 273.5 K and about 11 % in surface tension; at 1 % about 6 and 5 %. No solvent is measured below 5 %: slopes carried down.
+- Alcohols and sulfolane in hydrocarbons: a value and a warning to **10 mol %**, at most 10 % off on 31 measured points with ethanol; methanol and sulfolane rest on 4 and 5. Nearly pure sulfolane (90 mol % and up) has its viscosity again, 5 to 7 % low on 6 points.
+- Polar components in gas conductivity: stays **5 mol %** (coordinator: the first rules, written before any score, allow a warned effect of 5 %). Water is 3.1 % off there, hydrogen sulfide 3.9 % if its true value is twice Chung's: **D177's own 2 % criterion fails**, its stated 1.8 % was too low. The
+  message now says up to 4 %.
+- A polar compound without a dipole moment (amines, glycol, R134a) is taken with 0 up to 5 mol %, for viscosity and conductivity: at most 0.33 % on five compounds that have one, 0.5 % with an assumed 2 to 3.5 debye. Methyl diethanolamine and sulfolane, without Vc, are left out up to 0.5 mol %.
+- Holds as it was: 2 mol % left out of a liquid's conductivity, 0.5 mol % without a parachor (1.7 % at most).
+
+**4. Carbon dioxide in a liquid's conductivity** is left out up to **20 mol %** (2 % in D177), with a warning of up to about 5 %. Kian and Scurto 2017 (doi 10.1021/acs.iecr.7b03513) measured n-hexane, n-decane and n-tetradecane saturated with it at 25, 40 and 55 C; D172's sentence that no such
+measurement exists is corrected. On the nine points of n-hexane and n-decane up to 20 mol % the engine is 1.5 % off on average, 3.2 % at worst, PR and SRK alike; the measured effect of carbon dioxide itself there is at most 4.3 %. Chung reaches 10 % and Pedersen 17 % on these and two more points (coordinator's own
+code). The compositions are the authors' equation-of-state values, not measured. Nitrogen and the rest keep 2 mol % beside it; no measurement supports more. A phase of only carbon dioxide, nitrogen and methane keeps its own method (D171). Dense gas with 2 to 20 mol % carbon dioxide now takes D171's blend like the
+gas without it: 310 K and 150 to 300 bar, no step at 0 or 2 %, 1 % at 20 %. **n-Tetradecane has no conductivity by any method**: no Rice-Teja reference above n-dodecane, no ideal-gas heat capacity.
+
+**5. Densities.** The seven points of an unpublished thesis in V075's data are replaced by published ones, chosen before the engine's error was looked at. The lock of propane + n-decane widens from 2.8 to 5.3 % (one point is 7.1 % off); ethane + n-decane gives way to ethane + n-tetradecane.
+
+**6. Found on the way.** D177 had typed its API source into the generated `data/SOURCES.toml`; the next generation would have dropped it. It is in `generate_compounds.py` now.
+
+**Moved outputs.** 62 conductivities of V077, the natural gases of Lee et al. 1966 denser than their critical volume: they hold more than 2 mol % of carbon dioxide and nitrogen together, and take D171's blend now, as they do without them, instead of Chung alone. PR 0.8 % on average, -2.2 % at most; SRK 1.2 and +4.7 %. **No measurement stands behind either value.**
+No other value of the engine in an existing case moves. 23 numbers of V075's propane + n-decane move because its data changed, 24 of ethane + n-decane are gone. New: V080 and V075's ethane + n-tetradecane. V079's 1 mass % methanol is now 0.9 and its liquid with 3 % carbon dioxide has 21 % (one number). Outside the cases: every aqueous phase beside a gas or an
+oil, and every liquid with nitrogen.
+
+**Open.** A viscosity method for alcohol, glycol and amine solutions, the first follow-up: a trial (not blind) held on papers it had not seen for methanol, ethanol and monoethanolamine (2.4 to 7.4 %) and failed for propylene glycol (18.5 %) and methyl diethanolamine. Measured tensions of water with
+hydrogen sulfide, ethane, propane and natural gas. Carbon dioxide with alkanes is 26 to 43 % too high in surface tension: its parachor or its density.
+
+**Check.** Hash 697bde77afdef2ec to **e29eb929c42022e5**; 593 cases, 14,856 checks, 0 blocking failures. 960 others fail, one more than before: carbon dioxide's limit above.
+
+## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
+
+**Status: approved by the owner on 2026-12-24 ("Approve all"), relayed by the M6 coordinator.** The design is `docs/M6-DESIGN.md`; no code, data or validation output changes (hash unchanged). Nothing is built yet.
+
+**The owner's answers**
+- O1: the design is approved.
+- O2 (a): the object types in no task, as section 5.8 has them: `air_cooler`, `controller`, `energy_stream`, `energy_recycle` are built; solids and relief are refused or left out with their reason.
+- O3 (a): a rated exchanger is given by UA, or U and area.
+- O4 (a): black oil at constant temperature in pipe, valve and splitter, with a warning; refused in every unit that needs an energy balance.
+- O5 (a): recycles by Broyden, then Wegstein.
+- O6 (b): `solve` estimates what a hypothetical lacks and names every estimate in a message. **This amends D156 Q-G1**, which refused such a hypothetical. A hypothetical that gives every property is unchanged to the last bit. Work: task **M6-1A**, case **V102** (design, 4.5): the rule belongs to
+  reading the request, needs no unit operation, and benchmark 18 tests it with feed streams alone.
+
+Numbers D191 and up are free for the build tasks; D178 to D189 belong to milestone 5's coordinator.
+
+**What it decides**
 - **One interface, `Fluid`, in `fs-unitops`**, through which every unit works with the cubic packages, IF97 and black oil. It replaces the `&dyn ThermoModel` of ARCHITECTURE 4.7, which cannot give an energy flash or a transport property. The two
   valves of `fs-api` (D71, D125) become one unit; the gate is that no existing number moves.
 - **Specifications:** redundant ones must agree, or the unit is an error; nothing is preferred or dropped. Every field of a request is used or named in a message.
@@ -7845,16 +7933,14 @@ given nor explained; an expander's `pressureRatio` has no stated direction. The 
 
 **Source needed:** Beggs and Brill's downhill constants (refused until seen) and a second witness of the regime boundaries, the friction exponent and the uphill constants; Payne's corrections; Hooper's or Darby's tables; an enthalpy for black oils. Section 17 of the design lists the papers.
 
-**Questions for the owner:** O1 to O6, each with options and a recommendation (design, section 16).
-
-**Review and rulings of the M6 coordinator (2026-12-24).** The coordinator recomputed section 14 independently; the pass counts of Wegstein and Broyden, 14.15, 14.16 and the surface tension of 14.12 were not recomputed. Thirteen corrections, all confirmed by recomputation or in the code
+**Review and rulings of the M6 coordinator (2026-12-24).** The coordinator recomputed section 14 independently; since then also 14.16 and the pass counts of 14.13. Not recomputed: 14.15, the pass counts of 14.14, the surface tension of 14.12. Thirteen corrections, all confirmed by recomputation or in the code
 and made:
 - *Numbers:* 14.9 took T(p, h) from IF97's backward equation alone (0.010 K off); minimum approach 31.836244 K. [WB00]'s printed Rs for Standing is not the inverse of its pb: the exact inverse is used, and 14.12 recomputed.
 - *Rules:* a unit may be provisional outside its limits while a loop iterates, never in the final pass; an Adjust's first step is bounded by 5 % of its start; a product stream may give its unit VF, enthalpy, temperature, an efficiency or a split fraction; `efficiencyBasis` for compressors and expanders; the balance check
   allows what a legal PH flash leaves (2e-7); the flowsheet's balance with the kinetic and potential energy of pipes; HL at most 1, and S at and below y = 1; the pump's two volume models as a known limit; rough or smooth friction factor left open.
 - *Other:* `elbow_90` is the long-radius elbow; `docs/SESSION_START.md` no longer asks for a CI result (D89).
 
-Rulings: C1 goes to the owner (O6); C2 all optional keys; C3 D73 stays in M6; C4 expander ratio inlet over outlet; C5 acceleration inside the friction figure, with its own key; C6 `elbow_90` long radius, a source first, else L/D 30 with a warning, and the smaller bore; C7 radius taps refused; C8 error texts at
+Rulings: C1 went to the owner (O6); C2 all optional keys; C3 D73 stays in M6; C4 expander ratio inlet over outlet; C5 acceleration inside the friction figure, with its own key; C6 `elbow_90` long radius, a source first, else L/D 30 with a warning, and the smaller bore; C7 radius taps refused; C8 error texts at
 level `error`, in M6-1A; C9 dynamic-only controllers `solved`; C10 two-phase pipes wait for the original paper or second witnesses, one-phase pipes ship. Task order accepted: M6-2 first and alone after M6-1B.
 
 **Consulted for behaviour (D17).** The Flowstead app at 425c183, read only: ports, result keys, validation rules, backward specifications, comments of its solver of several loops. DWSIM itself and its code: not opened. HYSYS V15, run on 2026-12-24 on a copy of

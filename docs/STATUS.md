@@ -5,8 +5,11 @@ Update it at the end of every session.
 
 ## Now
 
-- **Milestone 6 designed, awaiting the owner's approval (D190; 2026-12-24, [Opus]; docs only):** `docs/M6-DESIGN.md` covers every unit operation, the black-oil package and the solver, with worked examples and case numbers V100 to V199. No code, hash unchanged. **No build
-  session starts before the approval.** Reviewed by the M6 coordinator: 13 corrections made, C1 to C10 ruled. Open: questions O1 to O6 (owner). **Two-phase pipes wait for the paper of Beggs and Brill 1973** (C10); one-phase pipes do not.
+- **Milestone 6 designed and approved by the owner (D190; 2026-12-24, "Approve all"; [Opus]; docs only):** `docs/M6-DESIGN.md` covers every unit operation, the black-oil package and the solver, with worked examples and case numbers V100 to V199. No code, hash unchanged. Reviewed by the M6 coordinator:
+  13 corrections made, C1 to C10 ruled; O1 to O6 answered by the owner. `solve` will estimate what a hypothetical lacks and name each estimate (O6, amends D156 Q-G1; task M6-1A). Next: M6-1A. **Two-phase pipes wait for the paper of Beggs and Brill 1973** (C10); one-phase pipes do not.
+- **D178 (2026-12-24, [Opus]; rulings by the M5 coordinator):** the tension of water is now that against the gas or oil beside it, not pure water's: error on measured points methane 12.7 to 5.9 %, hydrocarbon liquids 58 to 3.0 %, carbon dioxide 83 to 8.3 %
+  (**failed limit**: 92 % of points within 20 %, 95 asked; warned). Liquid nitrogen's surface tension is right (was 79 % low). D177's limits checked on data: solvents in water 1 mass %, alcohols in hydrocarbons 10 mol %; CO2 up to 20 mol % no longer takes the conductivity of a liquid (1.5 % off on nine measured points); traces of amines, glycol and R134a no longer take a gas's
+  viscosity. 62 dense-gas conductivities of V077 moved (4.7 % at most, carbon dioxide above 2 mol %); no other engine value of an existing case. Hash 697bde77afdef2ec to e29eb929c42022e5. V080. HYSYS gives pure water's tension everywhere; the engine differs on purpose.
 - **D177 (2026-12-24, [Opus]; the owner: "Fix all four"):** four faults found by an independent audit of M5 are fixed. The D86 to TBP constant for 100-90 % was a misprint (0.1403, now 0.1740): end points were 7 to 22 K too low. Complete D2887 and D1160
   curves are accepted; **D2887 is now taken as the TBP on mass by default** (API draft). Solvents above 2 mass % have no viscosity instead of a silent wrong one. Traces no longer remove conductivity or surface tension. Hash 004d6a78e1b132cb to 697bde77afdef2ec;
   15 existing numbers moved, all V071. Next: milestone 6.
@@ -487,8 +490,8 @@ Update it at the end of every session.
 
 ## Handoff
 
-- **Done (2026-12-24): design of milestone 6** (M6-0, D190), branch `claude/m6-0-design-9c0ef9`; docs only, not pushed.
-  - Next, after the approval: M6-1A (contract), then M6-1B (the `Fluid` interface; both valves moved, gate: no number moves), then M6-2 alone, then the others in parallel (design, section 15; ruled).
+- **Done (2026-12-24): design of milestone 6** (M6-0, D190), branch `claude/m6-0-design-9c0ef9`; docs only; approved by the owner; merged with main 3003d72 (D178).
+  - Next: M6-1A (contract, and the estimates of O6), then M6-1B (the `Fluid` interface; both valves moved, gate: no number moves), then M6-2 alone, then the others in parallel (design, section 15; ruled).
   - For the two-phase part of M6-6: the paper of Beggs and Brill 1973, or second sources (design, 10.1 lists what waits). For its fittings: a source for the long-radius elbow.
   - Scripts, page images and sources: `D:\flowstead\support\m6\m6-0\` (README there).
 - **Done (2026-12-23): petroleum liquid viscosity cut by cut** (D166), branch `claude/d166-cut-by-cut-viscosity`; approved by the coordinator; merged (merge commit).
@@ -848,16 +851,18 @@ Milestones 5 and 5A are built and merged. This list replaces the "Open" and "Kno
 | | Liquids with more than 70 mol % dissolved gas and dense petroleum fluids named vapour have no measurement behind them (warned). | D166, D171 |
 | | No carbon number above about C113: a factor of 2.6 to 3 on oils with a C7+ molar mass above 500. | D162 |
 | Viscosity, dense fluids | Worse than before D171: n-octane (19 to 23 %), propane at T / Tc 1.5 to 2 up to 20 Pc (2.6 to 7.8 %), ethane above 20 Pc (4.9 to 22.4 %). | D171 |
-| Viscosity, solvents | No value for amines, glycols, alcohols and sulfolane, pure or above 2 mass % in water. | D177 |
+| Viscosity, solvents | No value for amines, glycols and alcohols, pure or above 1 mass % in water, nor for alcohols above 10 mol % in hydrocarbons; sulfolane only from about 357 K. | D177, D178 |
 | Viscosity, gas | Chung on propane near its critical point 3.3 % (V055, known failure). MDEA and sulfolane have no Vc. | D143, D149 |
-| Conductivity | No value for liquids with N2, CO2, a pseudo-component or another component Rice-Teja has no reference for, except CO2, N2 and methane alone. | D148, D171 |
+| | Hydrogen by Chung: 42 % average error over its range, about 8 % low at 300 K and 1 bar. Refused for gas rich in hydrogen sulfide (a singular term). Gas mixtures with water or ammonia were never compared with a measurement. | D153 |
+| Conductivity | No value for liquids with more than 20 mol % CO2, more than 2 mol % N2 or other compounds without a Rice-Teja reference, or a pseudo-component, except CO2, N2 and methane alone. None for n-alkanes above n-dodecane by any method. | D148, D171, D177, D178 |
 | | A trace changes the method: CO2 with 1e-6 of ethane up to 28 % in dense gas; up to 63 % in dense methane / n-dodecane with a trace of N2 or CO2. | D171, D172 |
 | | No critical peak: up to 49 % low beside the critical point (methane, 1.1 Pc). | D146, D171 |
 | | It falls by 0.4 to 0.8 % with pressure in four windows of hot dense methane with n-decane or n-dodecane, 638 K and above. | D172 |
 | | Mixtures of three and more: no measurement behind the weighting by mole fraction. | D172 |
-| | Refused above 5 mol % of polar components, H2S and water among them; below, estimated (D177). Pedersen's method refuses below 42.58 K of its reference. | D153, D156 |
+| | Refused above 5 mol % of polar components, H2S and water among them; below, up to 4 % off, estimated (D177, D178). Pedersen's method refuses below 42.58 K of its reference. | D153, D156 |
 | | Water in IF97 Regions 3 and 5 refused. | D125 |
-| Surface tension | 19 to 49 % low at Tr 0.95, 50 to 90 % low near a mixture's critical point. Refused above 0.5 mol % of He, Ar, O2, CO, SO2, NH3, N2O, COS or CS2. **Nitrogen: about 80 % low** (its parachor is a mixture value, D177). | D145 |
+| Surface tension | 19 to 49 % low at Tr 0.95, 50 to 90 % low near a mixture's critical point. Refused above 0.5 mol % of He, Ar, O2, CO, SO2, NH3, N2O, COS or CS2. Ethane + nitrogen 23 % off, carbon dioxide + alkanes 26 to 43 % too high. | D145, D177, D178 |
+| Water beside gas or oil | Carbon dioxide: 8 % of measured points more than 20 % off (failed limit); refused outside 278 to 400 K and 200 bar. Crudes: half within 16 %, 9 of 10 within 50 %, surface-active components not modelled. A liquid with much dissolved methane: about 50 % too high at 296 K. Dense propane to n-pentane near and above their critical points: probably 10 to 30 % too high, nothing measured. Untested: hydrogen sulfide, ethane and heavier gases, LPG. | D178 |
 | Density | CO2-rich liquids 4 to 12 % too dense, monoethanolamine + water 4 to 5 % too light. | D167, D169 |
 | | The pressure effect on very heavy cuts is too weak (warned). | D164 |
 | Phases | Four crudes with cuts extrapolated to 1250 to 1384 K drop a small heavy liquid (warned). | D165 |
@@ -867,9 +872,10 @@ Milestones 5 and 5A are built and merged. This list replaces the "Open" and "Kno
 
 **Follow-ups, in order**
 
+0. First (D178): a viscosity method for alcohol, glycol and amine solutions. The measured data are in hand (NIST ThermoML, over 1,100 points with water); a published form is too (Teja and Rice 1981). Needed: carbon dioxide loaded amines, a safe extrapolation, no step at 0.5 mole fraction of water.
 1. Done (D176): an input for a measured viscosity. Left: viscosities of cuts and of the residue as input; a set of light crudes that may be committed, with two temperatures at 15 C and above; the field `viscosityCorrection` in the Flowstead app.
 2. A gas relation for light oils, whose viscosity it lowers too much (D176), and for carbon dioxide above 70 mol % in oil; then measured crudes with dissolved water; then oils below API 20 (D166).
-3. Measured conductivities: Gilmore and Comings 1966 (AIChE J. 12; CO2, N2 and ethane, dense gas; paper not in hand) for the step at a trace of ethane; hydrocarbon liquids with dissolved N2 or CO2;
+3. Measured conductivities: Gilmore and Comings 1966 (AIChE J. 12; CO2, N2 and ethane, dense gas; paper not in hand) for the step at a trace of ethane; hydrocarbon liquids with dissolved N2 or CO2 above 20 and 2 mol %;
    mixtures of three and more hydrocarbons (D171, D172).
 4. Densities of CO2-rich liquids and of amines with water: COSTALD's mixing rule, no published cure found (D167, D169).
 5. Conductivity of polar phases: Chung's polar beta and a reference for H2S (D153). The critical peak: Olchowy-Sengers crossover with the Span-Wagner fluids' cp0 (D148).
@@ -1020,12 +1026,12 @@ M5A-4's (V068).
 
 ## Milestone 6: unit operations, solver, contract
 
-Design: `docs/M6-DESIGN.md` (D190), **a proposal until the owner approves it**. Order (ruled): M6-1A, M6-1B, M6-2, then the others in parallel, M6-8 last.
+Design: `docs/M6-DESIGN.md` (D190), approved by the owner on 2026-12-24. Order (ruled): M6-1A, M6-1B, M6-2, then the others in parallel, M6-8 last.
 
 | Task | Tag | What | State |
 |---|---|---|---|
-| M6-0 | [Opus] | Design: every unit's equations and degrees of freedom, the solver, shared types, validation, task plan | done, awaiting approval |
-| M6-1A | [Opus] | The whole flowsheet contract; every field used or reported; missing stream keys; `plus` / `minus` in the case format | after the approval |
+| M6-0 | [Opus] | Design: every unit's equations and degrees of freedom, the solver, shared types, validation, task plan | done, approved |
+| M6-1A | [Opus] | The whole flowsheet contract; every field used or reported; missing stream keys; a hypothetical's missing properties estimated and named (O6); `plus` / `minus` in the case format | next |
 | M6-1B | [Opus] | `Fluid`, streams, notices, unit trait and registry in `fs-unitops`; both valves moved with no number moving; solver without loops | after M6-1A |
 | M6-2 | [Opus] | Mixer, splitter, component splitter, valve with Cv, heater, cooler, air cooler, energy streams | after M6-1B |
 | M6-3 | [Opus] | Separators (2- and 3-phase), tank | after M6-2 |

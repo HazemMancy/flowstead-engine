@@ -1,0 +1,62 @@
+{
+ "id": "V080",
+ "part": "pure nitrogen",
+ "title": "Macleod-Sugden on saturated nitrogen with its pure parachor against CoolProp 8.0.0",
+ "milestone": 5,
+ "target": "transport.surface_tension_pure",
+ "input": {
+  "component": "Nitrogen",
+  "t": [
+   65.0,
+   77.36,
+   90.0,
+   105.0
+  ]
+ },
+ "checks": [
+  {
+   "path": "sigma[0]",
+   "expected": 11.7607,
+   "tol": {
+    "rel": 0.1
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "CoolProp 8.0.0 surface tension of nitrogen at 65.0 K",
+   "tolReason": "10 %, V060's reporting band; before D178 the value was about 80 % low"
+  },
+  {
+   "path": "sigma[1]",
+   "expected": 8.8785,
+   "tol": {
+    "rel": 0.1
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "CoolProp 8.0.0 surface tension of nitrogen at 77.36 K",
+   "tolReason": "10 %, V060's reporting band; before D178 the value was about 80 % low"
+  },
+  {
+   "path": "sigma[2]",
+   "expected": 6.1129,
+   "tol": {
+    "rel": 0.1
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "CoolProp 8.0.0 surface tension of nitrogen at 90.0 K",
+   "tolReason": "10 %, V060's reporting band; before D178 the value was about 80 % low"
+  },
+  {
+   "path": "sigma[3]",
+   "expected": 3.1378,
+   "tol": {
+    "rel": 0.1
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "CoolProp 8.0.0 surface tension of nitrogen at 105.0 K",
+   "tolReason": "10 %, V060's reporting band; before D178 the value was about 80 % low"
+  }
+ ]
+}

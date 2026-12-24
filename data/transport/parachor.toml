@@ -1,5 +1,6 @@
 # Parachors, (mN/m)^(1/4) cm3/mol, for the Macleod-Sugden / Weinaug-Katz surface tension (task M5-4, D145;
 # owner's delegation 2026-11-25, rulings Q2 by the coordinator). Values transcribed from the page images.
+# Nitrogen: the value is for nitrogen dissolved in oil; the engine goes linearly in the liquid's mole fraction to 60.5 for pure nitrogen (D178).
 # Compounds absent here have no parachor; their surface tension is refused with the compound named:
 # Helium, Argon, Oxygen, Carbon monoxide, Sulfur dioxide, Ammonia, Nitrous oxide, Carbonyl sulfide, Carbon disulfide.
 

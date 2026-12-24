@@ -15,6 +15,7 @@ pub mod solvents;
 pub mod surface_tension;
 pub mod thermal_conductivity;
 pub mod water_iapws;
+pub mod water_interface;
 
 /// Vapour viscosity method (D141 Q2). Default Chung 1988.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

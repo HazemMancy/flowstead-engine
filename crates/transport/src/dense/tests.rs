@@ -129,13 +129,15 @@ fn where_rice_teja_refuses_the_composition() {
     let ethane = comps(&["ethane"]).remove(0);
     let co2 = comps(&["carbon dioxide"]).remove(0);
     let methanol = comps(&["methanol"]).remove(0);
-    for (c, named) in [
-        ([hexane.clone(), methanol], "methanol"),
-        ([hexane.clone(), co2.clone()], "carbon dioxide"),
-        ([ethane, co2], "carbon dioxide"),
-        ([hexane, cut], "cut"),
+    // Carbon dioxide is left out up to 20 mol % (D178).
+    for (c, named, x) in [
+        ([hexane.clone(), methanol], "methanol", 0.1),
+        ([hexane.clone(), co2.clone()], "carbon dioxide", 0.21),
+        ([ethane, co2], "carbon dioxide", 0.21),
+        ([hexane, cut], "cut", 0.1),
     ] {
-        let st = state(300.0, 1e7, &[0.9, 0.1], &c, 660.0);
+        let x = [1.0 - x, x];
+        let st = state(300.0, 1e7, &x, &c, 660.0);
         for w in [0.0, 0.5, 1.0] {
             let e = thermal_conductivity_by_density(&cfg, LIQUID, &st, Some(w)).unwrap_err();
             assert!(e.text().to_lowercase().contains(named), "{named}: {}", e.text());

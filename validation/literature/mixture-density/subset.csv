@@ -42,16 +42,16 @@ carbon dioxide + n-pentane,10.1021/je034087q,323.15,8.7e+06,420,0.939;0.061
 carbon dioxide + n-pentane,10.1021/je034087q,323.15,1.03e+07,628,0.916;0.084
 carbon dioxide + n-pentane,10.1021/je034087q,326.15,8.58e+06,469,0.901;0.099
 carbon dioxide + n-pentane,10.1021/je034087q,328.15,9.63e+06,542,0.901;0.099
-ethane + n-decane,Saryazdi 2012 thesis,294.85,4e+07,701.9,0.403333;0.596667
-ethane + n-decane,Saryazdi 2012 thesis,323.17,1e+07,697.2,0.23197;0.76803
-ethane + n-decane,Saryazdi 2012 thesis,348.16,4e+07,701.6,0.23197;0.76803
-ethane + n-decane,Saryazdi 2012 thesis,448.14,3e+07,575,0.403333;0.596667
-n-decane + propane,Saryazdi 2012 thesis,323.16,4e+07,681.2,0.481799;0.518201
+"ethane + n-tetradecane, saturated liquid",10.1021/je200575c,323.2,3.16e+06,661,0.572;0.428
+"ethane + n-tetradecane, saturated liquid",10.1021/je200575c,373.4,4.05e+06,647,0.449;0.551
+"ethane + n-tetradecane, saturated liquid",10.1021/je200575c,422.5,1.08e+06,660,0.102;0.898
+"ethane + n-tetradecane, saturated liquid",10.1021/je200575c,422.6,6.05e+06,604,0.47;0.53
 n-decane + propane,10.1016/j.jct.2014.12.015,344.2,1.762e+08,675,0.1844;0.8156
-n-decane + propane,Saryazdi 2012 thesis,398.13,2e+07,637.9,0.684485;0.315515
 n-decane + propane,10.1016/j.jct.2014.12.015,444.3,1.287e+08,711,0.8403;0.1597
-n-decane + propane,Saryazdi 2012 thesis,448.16,2e+07,557.1,0.481799;0.518201
 n-decane + propane,10.1016/j.jct.2014.12.015,511,2.328e+08,724,0.579;0.421
+n-decane + propane,10.1016/j.jct.2014.12.015,344.2,3.78e+07,677,0.579;0.421
+n-decane + propane,10.1016/j.jct.2014.12.015,444.4,1.76e+07,583,0.579;0.421
+n-decane + propane,10.1016/j.jct.2014.12.015,444.3,1.46e+07,537,0.3948;0.6052
 n-eicosane + propane,10.1016/j.jct.2014.12.015,322.9,3.68e+07,592,0.069;0.931
 n-eicosane + propane,10.1016/j.jct.2014.12.015,325.1,1.053e+08,749,0.3517;0.6483
 n-eicosane + propane,10.1016/j.jct.2014.12.015,421,1.194e+08,670,0.1633;0.8367

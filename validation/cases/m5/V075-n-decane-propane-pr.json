@@ -12,30 +12,12 @@
     ],
     "points": [
       {
-        "t": 323.16,
-        "p": 40000000.0,
-        "rho": 681.2,
-        "x": [
-          0.481799,
-          0.518201
-        ]
-      },
-      {
         "t": 344.2,
         "p": 176200000.0,
         "rho": 675.0,
         "x": [
           0.1844,
           0.8156
-        ]
-      },
-      {
-        "t": 398.13,
-        "p": 20000000.0,
-        "rho": 637.9,
-        "x": [
-          0.684485,
-          0.315515
         ]
       },
       {
@@ -48,21 +30,39 @@
         ]
       },
       {
-        "t": 448.16,
-        "p": 20000000.0,
-        "rho": 557.1,
-        "x": [
-          0.481799,
-          0.518201
-        ]
-      },
-      {
         "t": 511.0,
         "p": 232800000.0,
         "rho": 724.0,
         "x": [
           0.579,
           0.421
+        ]
+      },
+      {
+        "t": 344.2,
+        "p": 37800000.0,
+        "rho": 677.0,
+        "x": [
+          0.579,
+          0.421
+        ]
+      },
+      {
+        "t": 444.4,
+        "p": 17600000.0,
+        "rho": 583.0,
+        "x": [
+          0.579,
+          0.421
+        ]
+      },
+      {
+        "t": 444.3,
+        "p": 14600000.0,
+        "rho": 537.0,
+        "x": [
+          0.3948,
+          0.6052
         ]
       }
     ]
@@ -72,12 +72,12 @@
       "path": "rms",
       "expected": 0.0,
       "tol": {
-        "abs": 2.8
+        "abs": 5.3
       },
       "tier": "black-box",
       "blocking": true,
       "source": "D167; sources in validation/literature/mixture-density/README.md",
-      "tolReason": "regression lock: 1.5 times the RMS error measured, 1.85 %, on this subset; not an accuracy claim"
+      "tolReason": "regression lock: 1.5 times the RMS error measured, 3.51 %, on this subset; not an accuracy claim"
     },
     {
       "path": "n_two_phase",

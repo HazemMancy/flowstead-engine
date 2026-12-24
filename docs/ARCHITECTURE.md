@@ -586,8 +586,8 @@ Rules for the port:
   With no vapour, the denser of two non-aqueous phases has the value and the lighter a `notApplicable` reason; with
   three or more and no vapour, only the densest against the lightest (the others `notApplicable`, named); phase
   labels unchanged (D133). The aqueous phase (free water, or a liquid above 0.5 water) takes pure water's IAPWS
-  R1-76(2014) surface tension at T and R12-08 viscosity with the IF97 liquid density at T and P (dissolved components
-  neglected); the Steam Tables phases take R12-08 viscosity with their IF97 density and, for the liquid, R1-76(2014).
+  R12-08 viscosity with the IF97 liquid density at T and P (dissolved components neglected). Its surface tension is pure water's R1-76(2014) with
+  nothing beside it, and against the vapour, or without one the lightest other phase, by D178; the message names that phase; the Steam Tables phases take R12-08 viscosity with their IF97 density and, for the liquid, R1-76(2014).
 - Null options (D16): a null `volumeShift`, `liquidDensity`, `enthalpyBasis` or `waterHandling` means this engine's
   default: no volume shift, COSTALD, formation basis, the rigorous flash. The methods in force are listed in an info message of every solve.
 - Other simulators' files (D19): no vendor object model below `api`. Converters (HYSYS, PRO/II, UniSim, DWSIM) will

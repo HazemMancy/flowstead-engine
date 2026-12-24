@@ -84,11 +84,11 @@ SETS = {
         "liquid + 1 % N2": mix(OIL, n2=0.01), "liquid + 1 % CO2": mix(OIL, co2=0.01), "liquid + 1 % H2S": mix(OIL, h2s=0.01)},
         lambda g: (330.0, 3e6) if g.startswith("gas") else (300.0, 1.5e7), (9, 9)),
     "above-the-trace": ("above the limits the conductivity is refused, the viscosity stays", {
-        "gas + 6 % H2S": mix(GAS, h2s=0.06), "liquid + 3 % CO2": mix(OIL, co2=0.03)},
+        "gas + 6 % H2S": mix(GAS, h2s=0.06), "liquid + 21 % CO2": mix(OIL, co2=0.21)},
         lambda g: (330.0, 3e6) if g.startswith("gas") else (300.0, 1.5e7), (2, 0)),
-    "solvents": ("solvents and their solutions have no viscosity, water with 1 mass % of them has", {
+    "solvents": ("solvents and their solutions have no viscosity, water with 0.9 mass % of them has", {
         "methanol": of(meoh=1.0), "monoethanolamine": of(mea=1.0), "15 % amine": of(water=0.85, mea=0.15),
-        "40 % methanol": of(water=0.6, meoh=0.4), "1 mass % methanol": of(water=0.99435, meoh=0.00565)},
+        "40 % methanol": of(water=0.6, meoh=0.4), "0.9 mass % methanol": of(water=0.99492, meoh=0.00508)},
         lambda g: (298.15, 5e5), (1, 1)),
 }
 for part, (title, gases, state, (nv, nk)) in SETS.items():

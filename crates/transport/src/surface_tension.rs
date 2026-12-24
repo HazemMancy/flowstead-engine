@@ -35,6 +35,17 @@ pub fn sigma_from_sum(s: f64) -> f64 {
     s2 * s2 * 1e-3
 }
 
+const NITROGEN: &str = "7727-37-9";
+/// Parachor of pure nitrogen: the mean over 65 to 110 K of what CoolProp 8.0.0's surface tension and densities need (60.3 to 61.4), D178.
+pub const NITROGEN_PURE_PARACHOR: f64 = 60.5;
+
+/// Nitrogen's parachor in a liquid with the mole fraction `x` of it: the database value (41, for nitrogen dissolved in oil) at 0, the pure one at
+/// 1, linear between (D178). Our own form, no source: neither end serves both, and one value for both phases keeps the tension zero where
+/// they meet.
+pub fn nitrogen_parachor(dissolved: f64, x: f64) -> f64 {
+    dissolved + (NITROGEN_PURE_PARACHOR - dissolved) * x
+}
+
 const METHOD: &str = "surface tension (Macleod-Sugden, Weinaug-Katz mixing)";
 
 /// Surface tension, N/m, of a liquid phase against its equilibrium vapour by Weinaug-Katz Eq. 6, with each phase's
@@ -71,6 +82,11 @@ pub fn macleod_sugden(liquid: &PhaseState, vapour: &PhaseState) -> Result<Transp
                 compound: c.name.clone(),
                 item: "parachor",
             });
+        };
+        let parachor = if c.cas == NITROGEN {
+            nitrogen_parachor(parachor, x)
+        } else {
+            parachor
         };
         terms.push(ParachorTerm { parachor, x, y });
     }

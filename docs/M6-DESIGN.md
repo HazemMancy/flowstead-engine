@@ -1,12 +1,12 @@
 # Milestone 6: unit operations and the flowsheet solver, design (M6-0, D190)
 
-Status: **proposal, awaiting the owner's approval** (2026-12-24). Designed by [Opus]. Plan only: no engine code, no data,
-no validation output (hash unchanged). Nothing here is built. No build session starts before the approval.
-Reviewed by the M6 coordinator on 2026-12-24: section 14 recomputed independently, 13 corrections made, questions C1 to C10 ruled (section 16).
+Status: **approved by the owner on 2026-12-24** ("Approve all"; O1 to O6 in section 16). Designed by [Opus]. This document is the plan: no engine code, no data,
+no validation output (hash unchanged). A change of it needs a new entry in `docs/DECISIONS.md`.
+Reviewed by the M6 coordinator: 13 corrections made, questions C1 to C10 ruled. Recomputed independently: section 14, except 14.15, the pass counts of 14.14 and the surface tension of 14.12.
 
 How to read it. Sections 2 to 6 hold for every unit; read them once. A unit is then built from its own section (7 to 10) and
 its worked example (section 14). The solver is section 11. The four questions of the task are answered in section 12, the
-questions still to be ruled are in section 16.
+answers to its open questions are in section 16.
 
 Units are SI. `n` is a molar flow, `h` a molar enthalpy, `P` pressure, `T` temperature, `v` molar volume, `x`, `y`, `z`
 compositions. "Reported density" and "reported volume" are those of `PhaseProps` (COSTALD for a liquid by default), "EOS
@@ -63,14 +63,14 @@ by [LL24]. Crane TP-410: not used.
 | 2 | The valve exists twice in `fs-api` | both become one valve on `Fluid`; no number moves, 3.5 |
 | 3 | Fields of the contract are missing or ignored without a word; top-level `vapourViscosity: "lge"` has no effect | section 4 |
 | 4 | No status for a recycle that does not converge | 11.8: `failed`, no new enum value |
-| 5 | `air_cooler`, `controller`, `energy_stream`, `energy_recycle`, `filter`, `relief_valve` are in no task | 5.8, question O2 |
+| 5 | `air_cooler`, `controller`, `energy_stream`, `energy_recycle`, `filter`, `relief_valve` are in no task | 5.8, approved (O2) |
 | 6 | Choices not built (`lockhart_martinelli`, `petalas_aziz`, Black Oil) | refused by name, 10.1 |
 | 7 | The benchmarks' numbers come from the older engine, on another enthalpy basis | section 13 |
 | 8 | `thiserror` and `proptest` are named, no crate uses them | not added: errors written by hand as in `FlashError`; random tests by a seeded generator as V019. ARCHITECTURE sections 2, 7.1 and 10 to be corrected by M6-1A |
 | 9 | **New.** A valve given both `outletPressure` and `pressureDrop` takes the first and says nothing. This breaks the product rule | rule S3 in 5.2 |
 | 10 | **New.** Specifications on a stream that a unit feeds are ignored without a word. The app sends them (backward specifications, its D151 and D154) | 11.7 |
 | 11 | **New.** Every object that is not solved makes the solve `failed`. The app leaves a `relief_valve` out of the solve on purpose | it no longer counts, 5.8 |
-| 12 | **New.** Benchmark 18 gives a hypothetical by boiling point, molar mass and SG only. The engine refuses it (D156 Q-G1) | question O6 |
+| 12 | **New.** Benchmark 18 gives a hypothetical by boiling point, molar mass and SG only. The engine refuses it (D156 Q-G1) | estimated and named: 4.5 (O6) |
 | 13 | **New.** Benchmark 17 has blocking checks on `stdLiquidVolumeFlow`, which this engine does not report | added by M6-1A |
 | 14 | **New.** The app shows stream keys the engine neither gives nor explains: `bubblePointTemperature`, `dewPointTemperature`, `bubblePointPressure`, `dewPointPressure`, `molarEnthalpy`, `massHeatCapacityCv`, `heatCapacityRatio`, `kinematicViscosity`, `stdLiquidVolumeFlow` | added by M6-1A, each a number or a reason |
 | 15 | **New.** Liquid water is `liquid2` here (D108) and `liquid1` in the benchmarks | the comparison maps it, 13.2 |
@@ -285,6 +285,17 @@ New request keys (ruling C2). All are optional, and a request without them gives
 | `recycle` | `maximumIterations`, `tolerance`; ref `method` | 11.5 |
 | `compressor`, `expander` | ref `efficiencyBasis`: `adiabatic` (default) or `polytropic`; what the `efficiency` specification means | 8.2, 8.3 |
 
+### 4.5 A hypothetical that does not give everything (O6, amends D156 Q-G1; task M6-1A, case V102)
+
+- **Needed:** the normal boiling point or the molar mass. Neither: `invalid`, naming the hypothetical.
+- **Estimated when absent,** by the functions the engine has: `fs_components::characterise` with its defaults (Twu 1984 for Tc, Pc, Vc and M, Lee-Kesler 1975 for the acentric factor, D165; SG by the Watson factor; NBP from M), and `cut_carbon_number` for the
+  carbon number, as an assay's cuts have it. A value that is given is always used as given, a given Tc, Pc or acentric factor too.
+- **One info message per hypothetical** lists every estimate with its value, unit and method: "C10*: estimated critical temperature <value> K (Twu 1984), critical pressure <value> Pa (Twu 1984), ...". The numbers there are the ones used.
+- **Refused as before:** with `eosSet` (constants of a Pedersen characterisation) everything must be given, because those constants belong together; a value that is not positive or finite; an unphysical result (Tc not above the boiling point).
+- **No change** for a hypothetical that gives all eight properties: bit for bit, tested.
+- **V102:** benchmark 18's four blocking references through `solve`; the same flowsheet with the estimated values given gives the same bits in memory (1e-14 through JSON text, D156); each estimate named; the refusals. If a reference of benchmark 18 fails, it is recorded as failed: no constant is
+  tuned to it.
+
 ## 5. Rules for every unit
 
 ### 5.1 Ports
@@ -406,9 +417,9 @@ balance would no longer close to the last digit. Units downstream flash as usual
 
 ### 5.8 The object types that are in no task
 
-Proposal; the owner decides (question O2).
+Approved by the owner (O2).
 
-| Type | Proposal |
+| Type | What is done |
 |---|---|
 | `air_cooler` | M6-2: a cooler without an energy port. No fan or bundle rating |
 | `controller` | M6-7: an Adjust with the added results `target` and `output` |
@@ -704,7 +715,7 @@ UA = sum_k (Q/N) / LM(d_k, d_k+1)       LM(a, b) = (a - b)/ln(a/b),  = a when |a
 ### 9.2 Rated
 
 "Rated" in milestone 6 means: **the exchanger's UA is known and the outlets are calculated**. It does not mean film coefficients from tube and
-baffle geometry (Bell-Delaware); the contract has no geometry, and no free source for it was looked for (question O3).
+baffle geometry (Bell-Delaware); the contract has no geometry, and no free source for it was looked for. Approved as such (O3).
 
 - **Specification** (new keys, 4.4): `overallUA` (W/K), or `heatTransferCoefficient` (W/(m2 K)) and `area` (m2). Ref `flowArrangement`: `counter_current`
   (default), `co_current`, `shell_tube` with `shellPasses` N (default 1; 2N tube passes, any even number per shell pass).
@@ -894,7 +905,7 @@ holds one of them (a mixture of two is refused). Its state is (P, T) and the flo
 | Gas viscosity | Lee-Gonzalez-Eakin | the engine's (D143); 3.65 | |
 | Gas-oil surface tension | Ramey, parachors 3.139 and 3.144 | 3.145 with r_s = 0 | |
 | Molar mass of the oil | Cragoe | 3.59 | only for the surface tension |
-| Water | pure water: IF97 and IAPWS, as the engine | | salinity is not in the contract: said in an info message |
+| Water | pure water: IF97 and IAPWS, as the engine; its surface tension against the gas by D178's rule for a hydrocarbon gas (`fs_transport::water_interface`) | | salinity is not in the contract: said in an info message |
 
   **Rs and pb must be one relation.** [WB00] prints Rs as 3.87 with rounded constants (0.055, 1.205). It is not the inverse of 3.78 (18.2, 0.83): at pb = 2140.249 psia it gives 562.685 scf/STB for a GOR of 561.458, so gas would vanish below pb. Used instead:
 
@@ -912,7 +923,7 @@ Glaso           log A = [1.7447 - sqrt(1.7447^2 - 4 (0.30218)(log p - 1.7669))]/
 - **Phases.** vapour (free gas), liquid1 (oil with dissolved gas), liquid2 (water). `phaseMoleFraction`, `molecularWeight`, compositions, enthalpy, entropy, heat capacity: reason `notApplicable`, "a black oil has no
   composition". Phase **mass** and volume flows are numbers.
 - **What accepts it.** Stream, splitter, valve, pipe. The valve and the pipe are taken at **constant temperature**, and a warning says so ("no enthalpy: the temperature is not calculated"). `heatTransferCoefficient` with a black
-  oil is refused. Every other unit refuses: "needs an energy balance; the Black Oil package has none". Question O4.
+  oil is refused. Every other unit refuses: "needs an energy balance; the Black Oil package has none". Approved by the owner (O4).
 - **Interface to the pipe.** The pipe asks a fluid for the state at (P, T) and three properties per phase; it does not know which package it has. When `capabilities().energy` is false the pipe drops the energy equation. That
   is the whole interface: M6-6 and M6-6B need nothing else from each other, and both can start after M6-1B.
 - **Warnings.** Outside the range of each correlation's data. [WB00] does not print those ranges on the pages seen: **source needed**; until then the contract's input limits hold.
@@ -1168,8 +1179,13 @@ A unit gets `Needed` (3.2), never a bare number, so it cannot use a missing valu
 | orifice | density, viscosity (Re), gamma for a gas | | error |
 | black oil | its own correlations | | as above |
 
-Conductivity is needed by no unit of milestone 6 (U and UA are given). How much a wrong sigma matters (`sigma.py`): with a value 80 % too low, nitrogen's known error (D177), the holdup of example 14.10 rises by 4.4 %; in a vertical pipe with the same flows by about
-19 %. The warning is passed on.
+Conductivity is needed by no unit of milestone 6 (U and UA are given). How much a wrong sigma matters (`sigma.py`): with a value 80 % too low the holdup of example 14.10 rises by 4.4 %, in a vertical pipe with the same flows by about 19 %; 20 % too low or too high moves it by 0.6 % there and 2.6 % in a vertical pipe. So the errors that remain after D178 matter little,
+and their warnings are passed on. What D178 gives a pipe:
+
+- **Nitrogen** in a liquid: its parachor now runs from 41 (dissolved in oil) to 60.5 (pure). Pure nitrogen is no longer 79 % low; methane + nitrogen 4.8 %, ethane + nitrogen 22.6 % off on average.
+- **Water against the gas or the oil beside it,** no longer pure water's: beside methane 6 %, hydrocarbon liquids 3 %, carbon dioxide 8 % off (its limit failed, warned). The value belongs to the pair of phases, so a pipe asks for it with the state of the whole stream, which `Fluid::surface_tension`
+  has. With a vapour present each liquid's value is against the vapour; that is the one Beggs-Brill needs. The oil-water interface is not used in milestone 6.
+- **Refused** still: above 0.5 mol % of components without a parachor; solvents in water above 1 mass % (all three properties, 2 % before D178). Alcohols and sulfolane in hydrocarbons have a viscosity with a warning up to 10 mol %.
 
 COSTALD's fallback (D173, "density method failed") counts as a warning of the density and is passed on by every unit that used it.
 
@@ -1233,7 +1249,7 @@ Blocking: identities and balances; examples of section 14 against the scripts; p
 | 10 | component splitter, air cooler, tank, Set | component balance, Set, mass, moles |
 | 16 | pipes | gas line: 79.06 kPa 2 %, velocity, mass. Two-phase line: friction + static, mass; it cannot pass before the source of 10.1 (ruling C10) |
 | 17 | streams | densities 0.5 %, `stdLiquidVolumeFlow` 0.5 % |
-| 18 | a hypothetical from NBP, MW, SG | question O6 |
+| 18 | streams; a hypothetical from NBP, MW, SG (4.5) | boiling point 1 K, density at 60 F 1 %, vapour fraction 0.015 and liquid density 10 kg/m3 against database n-decane |
 | 19 | valve, heater, two controllers | both setpoints, `output` |
 | 20, 21 | separator, valves, mixer; controllers off; the PSV left out | they solve without failure |
 
@@ -1241,7 +1257,8 @@ Blocking: identities and balances; examples of section 14 against the scripts; p
 
 | Block | Task |
 |---|---|
-| V100 to V104 | M6-1A, M6-1B: contract round trip of the fixtures; every field used or reported; request with unknown fields; IF97 and cubic through `Fluid` equal to today's bits |
+| V100 to V102 | M6-1A: contract round trip of the fixtures; every field, known and unknown, used or reported; hypotheticals completed by estimates (4.5) |
+| V103, V104 | M6-1B: IF97 and cubic through `Fluid` equal to today's bits |
 | V105 to V114 | M6-2 |
 | V115 to V119 | M6-3 |
 | V120 to V129 | M6-4 |
@@ -1464,7 +1481,7 @@ Shared files belong to one task. Another task that needs a change there asks the
 
 | Task | Owns | Delivers | Done when |
 |---|---|---|---|
-| M6-1A | `crates/api/src/contract*`; `validation/src/case.rs` (`plus`, `minus`); ARCHITECTURE 2, 6, 7, 10 | the whole flowsheet contract, unknown fields reported, the new stream keys and reason codes, fixtures round trip | V100 to V102; the hash changes only by new keys, listed; benchmark 17's standard volumes |
+| M6-1A | `crates/api/src/contract*`, the reading of hypotheticals in `api/lib.rs`; `validation/src/case.rs` (`plus`, `minus`); ARCHITECTURE 2, 6, 7, 10 | the whole flowsheet contract, unknown fields reported, the new stream keys and reason codes, fixtures round trip; hypotheticals completed by estimates (4.5) | V100 to V102; the hash changes only by new keys, listed; benchmark 17's standard volumes; benchmark 18 |
 | M6-1B | `unitops/{lib,stream,notice,spec,unit}.rs`, `unitops/fluid/{mod,cubic,steam}.rs`, `mixer::mix`, all stubs; `solver/{lib,graph}.rs`; `api/{build,results}.rs`; `api/lib.rs`, `api/steam.rs`; `validation/src/m6/mod.rs` and stubs; `determinism.rs` | section 3; both valves on one unit; topological solve without loops | gate of 3.5; V103, V104 |
 | M6-2 | its files of 3.1 | 7.1 to 7.7, energy streams, air cooler | V105 to V113; benchmarks 01, 02, 03, 05 unchanged |
 | M6-3 | `separator.rs`, `tank.rs` | 7.8 | V115 to V118; benchmark 04 |
@@ -1477,27 +1494,26 @@ Shared files belong to one task. Another task that needs a change there asks the
 
 Each task also adds its cases, its `docs/DECISIONS.md` entry and its STATUS lines. No task edits `crates/transport`, `crates/components/src/assay` or `data/transport`.
 
-**Requests to Milestone 5's coordinator** (nothing is needed to start): (1) `fs-transport` warnings as `(code, text)` instead of text, so that merging need not strip numbers; (2) a viscosity for amine and glycol solutions (open since D177): until then those lines need the user's value; (3) nitrogen's parachor (D178 is on it).
+**Requests to Milestone 5's coordinator** (nothing is needed to start): (1) `fs-transport` warnings as `(code, text)` instead of text, so that merging need not strip numbers; (2) a viscosity for alcohol, glycol and amine solutions, D178's first follow-up: until then lines with more than 1 mass % of them in water need the user's value. A third request, nitrogen's parachor, is done (D178).
 
-## 16. Questions to rule on
+## 16. Questions and their answers
 
-**For the owner**
+**Answered by the owner (2026-12-24, "Approve all")**
 
-| # | Question | Options | Recommendation and why |
-|---|---|---|---|
-| O1 | Approve this design | | the coordinator presents it |
-| O2 | The object types in no task (5.8) | (a) as 5.8; (b) also the energy recycle left out; (c) only `air_cooler` and `controller` | (a). Benchmarks 10 and 19 need two of them; the others cost little; solids and relief are refused with their reason |
-| O3 | What "rated" exchanger means | (a) UA or U and area given, outlets calculated; (b) also film coefficients and pressure drops from tube and baffle geometry | (a). The contract has no geometry, and (b) is a project of its own with sources to find. It can follow without breaking anything |
-| O4 | The Black Oil package without an enthalpy | (a) pipe, valve, splitter at constant temperature, all else refused; (b) heat capacities from a correlation, then heaters and heat loss too | (a) now. (b) when a source is found |
-| O5 | The default recycle method | (a) Broyden, then Wegstein; (b) Wegstein, as HYSYS and the app's users expect | (a). It is a numerical matter, not a result: all methods meet the same test. Asked because the name is visible |
-
-| O6 | Benchmark 18 and the app send a hypothetical by boiling point, molar mass and SG only. D156 Q-G1 refuses it in `solve` | (a) keep the refusal; M6-8 completes the flowsheet by the engine's own `characterise` and tests that; (b) `solve` estimates what is missing (Twu, Lee-Kesler) and names every estimate in a message | (b), recommended by the coordinator too. The product rule asks for "never silent", not "never"; it amends D156 |
+| # | Question | Answer |
+|---|---|---|
+| O1 | This design | approved |
+| O2 | The object types in no task | (a) as 5.8. Benchmarks 10 and 19 need two of them; solids and relief are refused or left out with their reason |
+| O3 | What a "rated" exchanger means | (a) UA, or U and area, given; the outlets are calculated. Film coefficients from geometry are a project of their own |
+| O4 | The Black Oil package without an enthalpy | (a) pipe, valve and splitter at constant temperature, with a warning; refused elsewhere |
+| O5 | The default recycle method | (a) Broyden, then Wegstein |
+| O6 | A hypothetical by boiling point, molar mass and SG only | (b) `solve` estimates what is missing and names every estimate in a message. Amends D156 Q-G1; 4.5, task M6-1A |
 
 **Ruled by the M6 coordinator (2026-12-24)**
 
 | # | Question | Ruling |
 |---|---|---|
-| C1 | Benchmark 18's hypothetical | goes to the owner as O6, with (b) recommended |
+| C1 | Benchmark 18's hypothetical | went to the owner as O6 |
 | C2 | New optional request keys of 4.4 | all, `efficiencyBasis` included. A request without them gives what it gives without them |
 | C3 | Feed streams with too many specifications | D73 stays in milestone 6 |
 | C4 | `pressureRatio` of an expander | inlet over outlet, above 1. What the app sends is recorded in 8.3: it names no direction |
@@ -1506,7 +1522,7 @@ Each task also adds its cases, its `docs/DECISIONS.md` entry and its STATUS line
 | C7 | Radius taps | refused until the tap position is seen in a source |
 | C8 | Level of an object's error text | `error`, in M6-1A, as a listed change |
 | C9 | A controller that acts in dynamics only | `solved`, with reasons |
-| C10 | Beggs-Brill without the original or second witnesses | two-phase pipes wait; one-phase pipes ship. The coordinator asks the owner for the paper |
+| C10 | Beggs-Brill without the original or second witnesses | two-phase pipes wait; one-phase pipes ship. The coordinator has asked the owner for the paper |
 
 Also ruled: the task order of section 15.
 
