@@ -109,7 +109,7 @@ fn known_failures_and_no_point_checks_are_expected_outcomes() {
 
 #[test]
 fn a_planned_target_is_not_run_and_a_missing_path_is_an_error() {
-    let planned = vp_case("1.0", true, "").replace("components.vapour_pressure", "api.solve");
+    let planned = vp_case("1.0", true, "").replace("components.vapour_pressure", "solver.recycle");
     let missing = vp_case("1.0", true, "")
         .replace("psat(300 K)", "psat(301 K)")
         .replace("V007", "V009");
