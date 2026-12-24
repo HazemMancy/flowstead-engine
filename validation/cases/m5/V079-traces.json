@@ -1,0 +1,231 @@
+{
+ "id": "V079",
+ "part": "traces",
+ "title": "Solvents and traces through the API: traces keep the conductivity of a gas and of a liquid (D177)",
+ "milestone": 5,
+ "target": "transport.dense_fluid",
+ "input": {
+  "package": "pr",
+  "compounds": [
+   "Methane",
+   "Ethane",
+   "Propane",
+   "N-hexane",
+   "Water",
+   "Hydrogen sulfide",
+   "Helium",
+   "Carbon dioxide",
+   "Nitrogen",
+   "Methanol",
+   "Monoethanolamine"
+  ],
+  "gases": {
+   "gas": [
+    0.92,
+    0.05,
+    0.03,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "gas + 100 ppm H2S": [
+    0.9199080000000001,
+    0.049995000000000005,
+    0.029997,
+    0.0,
+    0.0,
+    0.0001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "gas + 200 ppm water": [
+    0.9198160000000001,
+    0.04999000000000001,
+    0.029994,
+    0.0,
+    0.0002,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "gas + 5 % H2S": [
+    0.87492,
+    0.04755,
+    0.028529999999999996,
+    0.0,
+    0.0,
+    0.049,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "liquid": [
+    0.0,
+    0.0,
+    0.3,
+    0.7,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "liquid + 200 ppm He": [
+    0.0,
+    0.0,
+    0.29994,
+    0.6998599999999999,
+    0.0,
+    0.0,
+    0.0002,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "liquid + 1 % N2": [
+    0.0,
+    0.0,
+    0.297,
+    0.693,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.01,
+    0.0,
+    0.0
+   ],
+   "liquid + 1 % CO2": [
+    0.0,
+    0.0,
+    0.297,
+    0.693,
+    0.0,
+    0.0,
+    0.0,
+    0.01,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "liquid + 1 % H2S": [
+    0.0,
+    0.0,
+    0.297,
+    0.693,
+    0.0,
+    0.01,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "points": [
+   [
+    "gas",
+    330.0,
+    3000000.0,
+    null,
+    null
+   ],
+   [
+    "gas + 100 ppm H2S",
+    330.0,
+    3000000.0,
+    null,
+    null
+   ],
+   [
+    "gas + 200 ppm water",
+    330.0,
+    3000000.0,
+    null,
+    null
+   ],
+   [
+    "gas + 5 % H2S",
+    330.0,
+    3000000.0,
+    null,
+    null
+   ],
+   [
+    "liquid",
+    300.0,
+    15000000.0,
+    null,
+    null
+   ],
+   [
+    "liquid + 200 ppm He",
+    300.0,
+    15000000.0,
+    null,
+    null
+   ],
+   [
+    "liquid + 1 % N2",
+    300.0,
+    15000000.0,
+    null,
+    null
+   ],
+   [
+    "liquid + 1 % CO2",
+    300.0,
+    15000000.0,
+    null,
+    null
+   ],
+   [
+    "liquid + 1 % H2S",
+    300.0,
+    15000000.0,
+    null,
+    null
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n_viscosity",
+   "expected": 9.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D177, the limits and their evidence",
+   "tolReason": "a count"
+  },
+  {
+   "path": "n_conductivity",
+   "expected": 9.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D177, the limits and their evidence",
+   "tolReason": "a count"
+  }
+ ]
+}

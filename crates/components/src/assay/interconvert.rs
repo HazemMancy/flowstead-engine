@@ -16,8 +16,11 @@
 //!
 //! Misprints found and how they are handled (D151):
 //! - Table 3.5, 50 % row, a printed 1.8445: 18.445 reproduces Example 3.4 (166.3 C) and Table 3.12 (96.0 C).
-//! - Eq. 3.34 prints TBP(10) = D1160(30) - F2; Table 3.13 (142.5 C) needs TBP(30) - F2. The 0 % form is
-//!   untestable and not used (Q-B4).
+//! - Table 3.7, 100-90 %: a printed 0.1403 is a misprint for 0.1740 (D177): the API Technical Data Book, Procedure
+//!   3A1.1 (TDB-3 ballot draft, p. 11), gives 0.11798 for degrees F, which is 0.11798 x 1.8^0.6606 = 0.1740 in K; its
+//!   other five constants convert to the table's to every printed digit.
+//! - Eq. 3.34 prints TBP(10) = D1160(30) - F2; Table 3.13 (142.5 C) needs TBP(30) - F2. The 0 % form, in the same
+//!   cascade, is used since D177: F3 follows the API's Figure 3A2.1 (same draft, p. 16) within 1 F from 20 to 120 F.
 //! - Table 3.9 segment 7 printed 10-0 while Eq. 3.25 uses it for TBP(5 %): not used (Q-B5).
 //!
 //! All temperatures in K. Percents are those of the methods; the caller samples its data at them.
@@ -63,9 +66,10 @@ pub const RDSD_D86: [(f64, f64, f64, f64, f64, f64); 7] = [
 /// One segment of a Daubert difference correlation `Y = A X^B`: (upper %, lower %, A, B, max X in C or None).
 pub type Segment = (f64, f64, f64, f64, Option<f64>);
 
-/// [R05] Table 3.7 (p. 104), Eq. 3.21, D86 to TBP differences.
+/// [R05] Table 3.7 (p. 104), Eq. 3.21, D86 to TBP differences. The 100-90 % A is the corrected 0.1740 (printed 0.1403;
+/// D177).
 pub const DAUBERT_D86_TBP: [Segment; 6] = [
-    (100.0, 90.0, 0.1403, 1.6606, None),
+    (100.0, 90.0, 0.1740, 1.6606, None),
     (90.0, 70.0, 2.6339, 0.7550, Some(55.0)),
     (70.0, 50.0, 2.2744, 0.8200, Some(85.0)),
     (50.0, 30.0, 2.6956, 0.8008, Some(140.0)),
@@ -100,8 +104,11 @@ pub const DAUBERT_SD_D86: [Segment; 6] = [
 pub const DAUBERT_D86_PCTS: [f64; 7] = [0.0, 10.0, 30.0, 50.0, 70.0, 90.0, 100.0];
 /// Percents of Daubert's SD-to-TBP method kept (Eq. 3.25 without 5 %; Q-B5).
 pub const DAUBERT_SD_PCTS: [f64; 7] = [10.0, 30.0, 50.0, 70.0, 90.0, 95.0, 100.0];
-/// Percents of Eq. 3.34 kept (0 % not used; Q-B4).
-pub const D1160_PCTS: [f64; 6] = [10.0, 30.0, 50.0, 70.0, 90.0, 100.0];
+/// Percents of Eq. 3.34 (0 % since D177).
+pub const D1160_PCTS: [f64; 7] = [0.0, 10.0, 30.0, 50.0, 70.0, 90.0, 100.0];
+
+/// End of the 0-10 % line of the API's Figure 3A2.1, the witness of F3: 120 F, in K (D177).
+pub const D1160_F3_MAX: f64 = 120.0 / 1.8 + 1e-9;
 
 /// D86(50) limit of Daubert's D86 method, C: developed below 250 C, recommended up to 315 C ([R05] p. 104).
 pub const DAUBERT_D86_T50_DEV_C: f64 = 250.0;
@@ -287,7 +294,13 @@ pub fn edmister_okamoto_d1160_to_tbp_10mmhg(d: &[(f64, f64)]) -> Result<Points, 
         let t30 = d50 - f12(d50 - d30);
         out.push((30.0, t30));
         if let Some(d10) = at(d, 10.0) {
-            out.push((10.0, t30 - f12(d30 - d10)));
+            let t10 = t30 - f12(d30 - d10);
+            out.push((10.0, t10));
+            if let Some(d0) = at(d, 0.0)
+                && d10 - d0 <= D1160_F3_MAX
+            {
+                out.push((0.0, t10 - f3(d10 - d0)));
+            }
         }
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -476,18 +489,23 @@ fn f12(x: f64) -> f64 {
     0.3 + 1.2775 * x - 5.539e-3 * x * x + 2.7486e-5 * x * x * x
 }
 
-/// `x >= 0` with `f12(x) = y`; `None` below `f12(0)` = 0.3 K.
-fn f12_inverse(y: f64) -> Option<f64> {
-    if !(y >= f12(0.0) && y.is_finite()) {
+/// Eq. 3.34's F3, the 0-10 % difference; it rises everywhere (its slope has no real root).
+fn f3(x: f64) -> f64 {
+    2.2566 * x - 266.2e-4 * x * x + 1.4093e-4 * x * x * x
+}
+
+/// `x >= 0` with `f(x) = y` for a rising `f`; `None` below `f(0)` (0.3 K for `f12`, 0 for `f3`).
+fn rising_inverse(f: fn(f64) -> f64, y: f64) -> Option<f64> {
+    if !(y >= f(0.0) && y.is_finite()) {
         return None;
     }
     let (mut lo, mut hi) = (0.0, 1.0);
-    while f12(hi) < y {
+    while f(hi) < y {
         hi *= 2.0;
     }
     for _ in 0..80 {
         let mid = 0.5 * (lo + hi);
-        if f12(mid) < y {
+        if f(mid) < y {
             lo = mid;
         } else {
             hi = mid;
@@ -542,7 +560,7 @@ pub fn tbp_to_d1160_10mmhg(tbp: &[(f64, f64)], sg: f64) -> Result<Inverted, Assa
         let (Some(a), Some(b)) = (at(&low, hi), at(&low, lo)) else {
             break;
         };
-        let Some(x) = f12_inverse(a - b) else {
+        let Some(x) = rising_inverse(f12, a - b) else {
             out.left_out.push(format!(
                 "{M}: {lo} % and below: the TBP difference {hi}-{lo} % is below 0.3 K, the least Eq. 3.34 gives"
             ));
@@ -550,6 +568,17 @@ pub fn tbp_to_d1160_10mmhg(tbp: &[(f64, f64)], sg: f64) -> Result<Inverted, Assa
         };
         d -= x;
         out.points.push((lo, d));
+    }
+    // The 0 % point (D177), inside the range of its line.
+    if at(&out.points, 10.0).is_some()
+        && let (Some(a), Some(b)) = (at(&low, 10.0), at(&low, 0.0))
+    {
+        match rising_inverse(f3, a - b).filter(|x| *x <= D1160_F3_MAX) {
+            Some(x) => out.points.push((0.0, d - x)),
+            None => out.left_out.push(format!(
+                "{M}: 0 %: the TBP difference 10-0 % is beyond the end of the API's 0-10 % line, 120 F of D1160"
+            )),
+        }
     }
     out.points.sort_by(|a, b| a.0.total_cmp(&b.0));
     Ok(out)

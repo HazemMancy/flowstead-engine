@@ -157,13 +157,16 @@ fn cut_temperatures_win_over_the_default_count() {
 /// D155 Q-F2: the contract default "volume" does not refuse a curve whose basis is fixed.
 #[test]
 fn default_basis_on_lab_curves() {
-    for (kind, used) in [("d86", "volume"), ("d2887", "mass"), ("d1160", "volume")] {
+    for (kind, used, tbp) in [
+        ("d86", "volume", "volume"),
+        ("d2887", "mass", "mass"),
+        ("d1160", "volume", "volume"),
+    ] {
         let mut req = lab_curve(kind);
-        // The conversions do not give a 0 % point; a light end inside the curve covers the head.
         req["lightEnds"] = json!({"n-pentane": 0.12});
         req["lightEndsInCurve"] = json!(true);
         let r = ok(&req);
-        let note = format!("percent basis: curve {used}, TBP and cuts volume");
+        let note = format!("percent basis: curve {used}, TBP and cuts {tbp}");
         assert!(r.methods.contains(&note), "{kind}: {:?}", r.methods);
         assert_eq!(ok(&without(req.clone(), "basis")), r);
     }

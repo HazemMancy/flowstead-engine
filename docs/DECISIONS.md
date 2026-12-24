@@ -7777,3 +7777,44 @@ From one point HYSYS falls far too steeply: 3.2 mPa s for the whole crude at 60 
 and their output are not in the repository (`D:\flowstead\support\d176`): the scorer needs ADIOS records.
 
 **Existing results.** All 31,044 numbers of main d418bc4 are the same to the byte. With V078: 578 cases, 14,818 checks, 0 blocking failures (959 not blocking, 3 of them new, V078's); hash **004d6a78e1b132cb** over 31,103 numbers. The full `tools/check-local.sh` passes: 16 steps, 1126 s, the same hash on x86_64 and wasm32 (only this record was edited after it).
+
+## D177. Four faults of milestone 5 fixed after an independent audit: the D86 end constant, complete D2887 and D1160 curves, solvents, traces (2026-12-24; built by [Opus]; the owner: "Fix all four")
+
+The audit's report is kept outside the repository (`D:\flowstead\support\m5-audit\AUDIT-M5.md`, findings 1, 2, 3, 5). The criteria for every limit below were written before any score
+(`fix\RULES.md` there); nothing is fitted.
+
+**1. D86 to TBP, 100-90 %.** Riazi Table 3.7 prints A = 0.1403, a misprint for **0.1740**. The API Technical Data Book, Procedure 3A1.1 (TDB-3 ballot draft, p. 11), has 0.11798 for degrees F, and
+0.11798 x 1.8^0.6606 = 0.1740 in K. A second textbook prints 0.1180. The API's other five constants convert to Riazi's to every printed digit. End points were 7 to 22 K too low, the
+D86 end point of a stream 4 to 9 K too high. No test saw it: the book's examples have no 100 % row, and V071 used the constant both ways. The API's worked example is now blocking.
+
+**2. Complete curves.** A D2887 or D1160 curve from 0 to 100 % was refused with "no 0 % point".
+- **D2887 is the TBP itself, on its mass basis, by default** (`asTbp`), with every point: Procedure 3A3.4 of the same draft, which retires the Daubert conversion. `daubertDirect` stays by name.
+  `petroleumProperties` gives D2887 the same way (new `methods.d2887`), so a curve comes back as it went in.
+- The evidence in hand is thin and mixed. Average error: on the draft's kerosene (p. 33) 5.6 F as it is against 12.4 F converted; on Riazi Table 3.10, the API's own example from the
+  conversion's fitting bank, 4.9 against 2.6 C. The draft cites a study of 26 fractions for its choice, not in hand. It is a draft: check it against the published edition.
+- **D1160 keeps its 0 % point** by Riazi Eq. 3.34's F3, not used before for want of a witness (D151 Q-C4): it follows the API's Figure 3A2.1 within 1 F at six points from 20 to 120 F. Beyond 120 F, or where the
+  Watson-K correction is refused (D151 Q-C2), the point is dropped with a warning.
+
+**3. Solvents** (amends D141 Q5 and D144). An aqueous phase had pure water's viscosity, conductivity and surface tension whatever it held, without the note D141 asked for: 37 mass % monoethanolamine 0.89 mPa s, 50 % propylene glycol
+0.89 against 5.1. Pure methanol and ethanol took the hydrocarbon method, 2 to 6 times too low.
+- Alcohols, glycols, amines and sulfolane above **2 mass %**: refused (`outOfRange`), in water for all three properties, and with water in a non-petroleum liquid for viscosity. 2 % is the largest whole per cent at which water's viscosity is within
+  10 % of the solution's for propylene glycol, methanol and ethanol at 293 to 308 K (8.0 %; 11.8 % at 3 %; CoolProp 8.0.0).
+- Below it a value and a warning. Dissolved gas and the like never refuse; what is neglected is said. Liquids with ammonia, sulfur dioxide or R134a are warned; hydrogen sulfide is no worse than a hydrocarbon (10 % on 15 states).
+- Petroleum phases keep D166's rule: water and solvents left out at any content, and said.
+
+**4. Traces** (amends D148 (ii), D153 Q-D12, D145 Q2). 100 ppm of hydrogen sulfide or 200 ppm of water or helium took the conductivity of a gas and its liquid away.
+
+| Property | Component | Up to | What is done | Largest error by the test |
+|---|---|---|---|---|
+| Gas conductivity (Chung) | polar | 5 mol % | the non-polar beta | 1.8 % (water, 36 % off alone, by its share) |
+| Liquid conductivity | without a Rice-Teja reference, at most 100 g/mol | 2 mol % | left out | 0.80 % (methane, ethane or propane hidden in four liquids; 2.07 % at 5 mol %) |
+| Surface tension | without a parachor | 0.5 mol % of either phase | left out | 1.5 % beside propane, about 3 % in a methane-rich liquid; more close to a critical point |
+
+- The criterion was 2 %. For the surface tension **no candidate (1, 2, 5 mol %) met it**: carbonyl sulfide 3.0 % at 1 mol %. 0.5 % was chosen after that, below every candidate.
+- No measured conductivity of a wet or sour gas is in hand, so the 1.8 % is an estimate. Each value carries a warning that names what was left out.
+- The step at the first molecule is gone; the change to a refusal, or in dense gas to Chung's value, is now at the limit.
+
+**Moved outputs.** 15 of 31,103 numbers, all V071: the gas-oil D86 round trip (largest D86 error 3.23 to 3.73 K, lock 4.8) and two counts of D2887 points (to 13). No viscosity, density, conductivity or equilibrium value of a case moves. New: 2 parts of V062, V079.
+
+**Open.** A viscosity method for amine, glycol and alcohol solutions, on measured data; Chung's polar beta (D153 Q-D7); the published edition of the API's Chapter 3; nitrogen's parachor (41 against about 60 for pure nitrogen: its surface tension is about 80 % low).
+A polar compound without a dipole moment (amines, glycols, R134a) still refuses the gas viscosity and conductivity at any amount.

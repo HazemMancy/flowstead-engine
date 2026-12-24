@@ -1,0 +1,120 @@
+{
+ "id": "V062",
+ "part": "D86 to TBP, the API's example",
+ "title": "D86 to TBP for the worked example of API Procedure 3A1.1, with ends (D177)",
+ "milestone": 5,
+ "target": "assay.interconvert",
+ "input": {
+  "kind": "d86",
+  "pointsC": [
+   [
+    0.0,
+    165.55555555555554
+   ],
+   [
+    10.0,
+    176.66666666666666
+   ],
+   [
+    30.0,
+    193.33333333333331
+   ],
+   [
+    50.0,
+    206.66666666666666
+   ],
+   [
+    70.0,
+    222.77777777777777
+   ],
+   [
+    90.0,
+    242.77777777777777
+   ],
+   [
+    100.0,
+    271.1111111111111
+   ]
+  ],
+  "d86Method": "daubert1994"
+ },
+ "checks": [
+  {
+   "path": "t_c(10 %)",
+   "expected": 158.05555555555554,
+   "tol": {
+    "abs": 0.1
+   },
+   "tier": "exact",
+   "blocking": true,
+   "source": "API Technical Data Book, Procedure 3A1.1, TDB-3 ballot draft, p. 14 (example) and p. 11 (constants)",
+   "tolReason": "printed to 0.1 F, constants to four digits"
+  },
+  {
+   "path": "t_c(30 %)",
+   "expected": 189.22222222222223,
+   "tol": {
+    "abs": 0.1
+   },
+   "tier": "exact",
+   "blocking": true,
+   "source": "API Technical Data Book, Procedure 3A1.1, TDB-3 ballot draft, p. 14 (example) and p. 11 (constants)",
+   "tolReason": "printed to 0.1 F, constants to four digits"
+  },
+  {
+   "path": "t_c(50 %)",
+   "expected": 210.66666666666666,
+   "tol": {
+    "abs": 0.1
+   },
+   "tier": "exact",
+   "blocking": true,
+   "source": "API Technical Data Book, Procedure 3A1.1, TDB-3 ballot draft, p. 14 (example) and p. 11 (constants)",
+   "tolReason": "printed to 0.1 F, constants to four digits"
+  },
+  {
+   "path": "t_c(70 %)",
+   "expected": 232.88888888888889,
+   "tol": {
+    "abs": 0.1
+   },
+   "tier": "exact",
+   "blocking": true,
+   "source": "API Technical Data Book, Procedure 3A1.1, TDB-3 ballot draft, p. 14 (example) and p. 11 (constants)",
+   "tolReason": "printed to 0.1 F, constants to four digits"
+  },
+  {
+   "path": "t_c(90 %)",
+   "expected": 258.16666666666663,
+   "tol": {
+    "abs": 0.1
+   },
+   "tier": "exact",
+   "blocking": true,
+   "source": "API Technical Data Book, Procedure 3A1.1, TDB-3 ballot draft, p. 14 (example) and p. 11 (constants)",
+   "tolReason": "printed to 0.1 F, constants to four digits"
+  },
+  {
+   "path": "t_c(0 %)",
+   "expected": 133.06233937661017,
+   "tol": {
+    "abs": 0.1
+   },
+   "tier": "exact",
+   "blocking": true,
+   "source": "API Technical Data Book, Procedure 3A1.1, TDB-3 ballot draft, p. 14 (example) and p. 11 (constants); the end's D86 is this case's, its TBP by the printed equation",
+   "tolReason": "constants to four digits"
+  },
+  {
+   "path": "t_c(100 %)",
+   "expected": 303.0543220154129,
+   "tol": {
+    "abs": 0.1
+   },
+   "tier": "exact",
+   "blocking": true,
+   "source": "API Technical Data Book, Procedure 3A1.1, TDB-3 ballot draft, p. 14 (example) and p. 11 (constants); the end's D86 is this case's, its TBP by the printed equation",
+   "tolReason": "constants to four digits"
+  }
+ ]
+}

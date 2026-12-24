@@ -302,6 +302,11 @@ fn run(req: &PetroleumPropertiesRequest) -> Result<PetroleumPropertiesResult, St
         Some("riaziDaubert1986") => D86Method::RiaziDaubert1986,
         Some(o) => return Err(format!("methods.d86 '{o}' (daubert1994, riaziDaubert1986)")),
     };
+    let sd_as_tbp = match req.methods.as_ref().and_then(|m| m.d2887.as_deref()) {
+        None | Some("asTbp") => true,
+        Some("daubertDirect") => false,
+        Some(o) => return Err(format!("methods.d2887 '{o}' (asTbp, daubertDirect)")),
+    };
     let s = read_stream(req)?;
     let tbp = StreamTbp::build(&s.parts, END_SPAN_MAX_K).map_err(|e| e.to_string())?;
     let mut warnings: Vec<String> = left_out_warning(&s).into_iter().collect();
@@ -336,17 +341,13 @@ fn run(req: &PetroleumPropertiesRequest) -> Result<PetroleumPropertiesResult, St
     let mut curves = vec![curve("tbp", basis_name, ATM, &reported)];
     let mut methods = vec![format!("tbp: {M_STREAM_TBP}")];
 
-    // The other curves start from the volume TBP, whatever tbpBasis is (Q-I8).
-    let sample = |pcts: &[f64]| -> Vec<(f64, f64)> {
+    // The other curves start from the volume TBP, whatever tbpBasis is (Q-I8); D2887 as a TBP from the mass one (D177).
+    let sample_on = |basis: Basis, pcts: &[f64]| -> Vec<(f64, f64)> {
         pcts.iter()
-            .filter_map(|&p| {
-                tbp.at(Basis::Volume, p)
-                    .ok()
-                    .and_then(|q| q.temperature())
-                    .map(|t| (p, t))
-            })
+            .filter_map(|&p| tbp.at(basis, p).ok().and_then(|q| q.temperature()).map(|t| (p, t)))
             .collect()
     };
+    let sample = |pcts: &[f64]| sample_on(Basis::Volume, pcts);
     let mut fw = Vec::new();
     let d86_pcts: Vec<f64> = match d86 {
         D86Method::Daubert1994 => ic::DAUBERT_D86_PCTS.to_vec(),
@@ -367,9 +368,24 @@ fn run(req: &PetroleumPropertiesRequest) -> Result<PetroleumPropertiesResult, St
             "d2887",
             "mass",
             ATM,
-            "daubert-1994-riazi-2005-eqs-3.23-3.25-inverted",
-            ic::DAUBERT_SD_PCTS.to_vec(),
-            ic::daubert_tbp_to_sd(&sample(&ic::DAUBERT_SD_PCTS)),
+            if sd_as_tbp {
+                fs_components::assay::M_SD_AS_TBP
+            } else {
+                "daubert-1994-riazi-2005-eqs-3.23-3.25-inverted"
+            },
+            if sd_as_tbp {
+                TBP_PCTS.to_vec()
+            } else {
+                ic::DAUBERT_SD_PCTS.to_vec()
+            },
+            if sd_as_tbp {
+                Ok(ic::Inverted {
+                    points: sample_on(Basis::Mass, &TBP_PCTS),
+                    left_out: Vec::new(),
+                })
+            } else {
+                ic::daubert_tbp_to_sd(&sample(&ic::DAUBERT_SD_PCTS))
+            },
         ),
         (
             "d1160",
@@ -397,15 +413,25 @@ fn run(req: &PetroleumPropertiesRequest) -> Result<PetroleumPropertiesResult, St
         if !r.left_out.is_empty() {
             warnings.push(format!("{kind}-points-left-out: {}", r.left_out.join("; ")));
         }
-        let at_volume: Vec<(f64, CurvePoint)> = pcts
+        let point_by_point = kind == "d2887" && sd_as_tbp;
+        let from = if point_by_point { Basis::Mass } else { Basis::Volume };
+        let sampled: Vec<(f64, CurvePoint)> = pcts
             .iter()
-            .filter_map(|&p| tbp.at(Basis::Volume, p).ok().map(|q| (p, q)))
+            .filter_map(|&p| tbp.at(from, p).ok().map(|q| (p, q)))
             .collect();
-        let source = gaps(&at_volume);
+        let source = gaps(&sampled);
         let affected: Vec<String> = r
             .points
             .iter()
-            .filter(|(p, _)| source.iter().any(|(q, _)| built_from(kind, d86, *p, *q)))
+            .filter(|(p, _)| {
+                (source.iter()).any(|(q, _)| {
+                    if point_by_point {
+                        p.total_cmp(q).is_eq()
+                    } else {
+                        built_from(kind, d86, *p, *q)
+                    }
+                })
+            })
             .map(|(p, _)| format!("{p} %"))
             .collect();
         if !affected.is_empty() {

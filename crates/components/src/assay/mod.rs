@@ -52,11 +52,14 @@ pub enum D86Method {
     RiaziDaubert1986,
 }
 
-/// D2887 to TBP method (D150 Q-A4).
+/// D2887 to TBP method (D150 Q-A4, D177).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum D2887Method {
-    /// Daubert 1994 direct, [R05] Eqs. 3.23-3.25 (default).
+    /// The curve is taken as the TBP, on its own mass basis (default since D177): the API's Procedure 3A3.4 (TDB-3 ballot
+    /// draft, pp. 31-33), which retires the Daubert conversion (3A3.1) as the less accurate. No constants, every point kept.
     #[default]
+    AsTbp,
+    /// Daubert 1994 direct, [R05] Eqs. 3.23-3.25: no point below 10 %.
     DaubertDirect,
     /// Daubert 1994 via D86: Eqs. 3.26-3.28, then 3.20-3.22.
     ViaD86Daubert,
@@ -321,11 +324,13 @@ pub struct TbpPoints {
 /// Flag: every constant rests on Riazi 2005 alone (D150 Q-A2).
 pub const FLAG_RIAZI_ONLY: &str =
     "single source: constants from Riazi 2005 alone until the API TDB 6th+ or the originals arrive (D150 Q-A2)";
+/// Flag: Table 3.7 100-90 % misprint corrected (D177).
+pub const FLAG_TABLE_3_7: &str =
+    "Riazi Table 3.7 100-90 % A printed 0.1403, used 0.1740 (API TDB Procedure 3A1.1: 0.11798 for degrees F; D177)";
 /// Flag: Table 3.5 50 % misprint corrected (D151 Q-B1).
 pub const FLAG_TABLE_3_5: &str = "Riazi Table 3.5 50 % a printed 1.8445, used 18.445 (D151 Q-B1)";
 /// Flag: Eq. 3.34 printed form corrected by Table 3.13 (D151 Q-B4).
-pub const FLAG_EQ_3_34: &str =
-    "Riazi Eq. 3.34 used in the cascade form Table 3.13 verifies; its 0 % point is not used (D151 Q-B4)";
+pub const FLAG_EQ_3_34: &str = "Riazi Eq. 3.34 used in the cascade form Table 3.13 verifies; its 0 % point follows the API's Figure 3A2.1 (D151 Q-B4, D177)";
 /// Flag: Maxwell-Bonnell F above 478 K from the 1966 TDB (D151 Q-B2).
 pub const FLAG_MAXWELL_BONNELL: &str =
     "Maxwell-Bonnell F = 1 above 478 K from the 1966 API TDB p. 5-17 (Riazi p. 107 misprint; D151 Q-B2)";
@@ -334,6 +339,7 @@ pub const FLAG_MAXWELL_BONNELL: &str =
 pub const M_TBP: &str = "tbp-as-given";
 pub const M_D86_DAUBERT: &str = "daubert-1994-riazi-2005-eqs-3.20-3.22";
 pub const M_D86_RD: &str = "riazi-daubert-1986-riazi-2005-eq-3.14";
+pub const M_SD_AS_TBP: &str = "d2887-as-tbp-api-procedure-3a3.4-draft-d177";
 pub const M_SD_DAUBERT: &str = "daubert-1994-riazi-2005-eqs-3.23-3.25";
 pub const M_SD_VIA_D86_DAUBERT: &str = "daubert-1994-riazi-2005-eqs-3.26-3.28-then-3.20-3.22";
 pub const M_SD_VIA_D86_RD: &str = "riazi-daubert-1986-riazi-2005-eqs-3.18-3.19-then-3.14";
@@ -370,7 +376,9 @@ pub fn to_tbp(n: &Normalised, opt: ConvertOptions) -> Result<TbpPoints, AssayErr
             match opt.d86 {
                 D86Method::Daubert1994 => {
                     let s = sample(&n.points, &ic::DAUBERT_D86_PCTS)?;
-                    (ic::daubert_d86_to_tbp(&s, &mut warnings)?, M_D86_DAUBERT, single, None)
+                    let mut f = single;
+                    f.push(FLAG_TABLE_3_7);
+                    (ic::daubert_d86_to_tbp(&s, &mut warnings)?, M_D86_DAUBERT, f, None)
                 }
                 D86Method::RiaziDaubert1986 => {
                     let pcts: Vec<f64> = ic::RD86_TBP.iter().map(|r| r.0).collect();
@@ -380,6 +388,7 @@ pub fn to_tbp(n: &Normalised, opt: ConvertOptions) -> Result<TbpPoints, AssayErr
             }
         }
         CurveKind::D2887 => match opt.d2887 {
+            D2887Method::AsTbp => (n.points.clone(), M_SD_AS_TBP, Vec::new(), None),
             D2887Method::DaubertDirect => {
                 let s = sample(&n.points, &ic::DAUBERT_SD_PCTS)?;
                 (ic::daubert_sd_to_tbp(&s)?, M_SD_DAUBERT, single, None)
@@ -387,10 +396,12 @@ pub fn to_tbp(n: &Normalised, opt: ConvertOptions) -> Result<TbpPoints, AssayErr
             D2887Method::ViaD86Daubert => {
                 let s = sample(&n.points, &ic::DAUBERT_D86_PCTS)?;
                 let d86 = ic::daubert_sd_to_d86(&s)?;
+                let mut f = single;
+                f.push(FLAG_TABLE_3_7);
                 (
                     ic::daubert_d86_to_tbp(&d86, &mut warnings)?,
                     M_SD_VIA_D86_DAUBERT,
-                    single,
+                    f,
                     None,
                 )
             }
@@ -405,21 +416,28 @@ pub fn to_tbp(n: &Normalised, opt: ConvertOptions) -> Result<TbpPoints, AssayErr
         },
         CurveKind::D1160 => {
             let s = sample(&n.points, &ic::D1160_PCTS)?;
+            // Every point by `f`. The 0 % point alone may be lost, to the Watson-K correction at or below 478 K (D151 Q-C2): the
+            // curve then starts at 10 %, as every one did before D177.
+            let each = |points: &[(f64, f64)], f: &dyn Fn(f64) -> Result<f64, AssayError>| {
+                points
+                    .iter()
+                    .map(|&(p, t)| (p, f(t)))
+                    .filter(|(p, t)| *p > 0.0 || t.is_ok())
+                    .map(|(p, t)| t.map(|t| (p, t)))
+                    .collect::<Result<Vec<(f64, f64)>, AssayError>>()
+            };
             let round = |kw: Option<f64>| -> Result<Vec<(f64, f64)>, AssayError> {
-                let at10: Vec<(f64, f64)> = if n.pressure_mmhg == D1160_DEFAULT_MMHG {
+                let at10 = if n.pressure_mmhg == D1160_DEFAULT_MMHG {
                     s.clone()
                 } else {
-                    s.iter()
-                        .map(|&(p, t)| {
-                            let tb = ic::maxwell_bonnell_to_normal(t, n.pressure_mmhg, kw)?;
-                            Ok((p, ic::maxwell_bonnell_from_normal(tb, D1160_DEFAULT_MMHG, kw)?))
-                        })
-                        .collect::<Result<_, AssayError>>()?
+                    each(&s, &|t| {
+                        let tb = ic::maxwell_bonnell_to_normal(t, n.pressure_mmhg, kw)?;
+                        ic::maxwell_bonnell_from_normal(tb, D1160_DEFAULT_MMHG, kw)
+                    })?
                 };
-                ic::edmister_okamoto_d1160_to_tbp_10mmhg(&at10)?
-                    .iter()
-                    .map(|&(p, t)| Ok((p, ic::maxwell_bonnell_to_normal(t, D1160_DEFAULT_MMHG, kw)?)))
-                    .collect()
+                each(&ic::edmister_okamoto_d1160_to_tbp_10mmhg(&at10)?, &|t| {
+                    ic::maxwell_bonnell_to_normal(t, D1160_DEFAULT_MMHG, kw)
+                })
             };
             let first = round(None)?;
             let mut flags = vec![FLAG_RIAZI_ONLY, FLAG_EQ_3_34];
@@ -451,7 +469,16 @@ pub fn to_tbp(n: &Normalised, opt: ConvertOptions) -> Result<TbpPoints, AssayErr
             });
         }
     }
-    let basis = if n.kind == CurveKind::Tbp {
+    if n.kind == CurveKind::D1160 && n.points[0].0 == 0.0 && points[0].0 > 0.0 {
+        warnings.push(Warning {
+            code: "d1160-start-not-converted",
+            message: "the D1160 0 % point is not converted: it is more than 120 F below the 10 % point, the end of the API's \
+                      chart, or its boiling point is at or below 478 K, where the two sources of the Maxwell-Bonnell \
+                      Watson-K correction disagree (D151 Q-C2, D177)"
+                .into(),
+        });
+    }
+    let basis = if n.kind == CurveKind::Tbp || method == M_SD_AS_TBP {
         n.basis
     } else {
         Basis::Volume

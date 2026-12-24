@@ -1,0 +1,42 @@
+{
+ "id": "V062",
+ "part": "D1160 to TBP at 10 mmHg, the 0 % point",
+ "title": "The 0 % point of D1160 at 10 mmHg against the API's chart (D177)",
+ "milestone": 5,
+ "target": "assay.interconvert",
+ "input": {
+  "kind": "d1160",
+  "pointsC": [
+   [
+    0.0,
+    155.55555555555554
+   ],
+   [
+    10.0,
+    200.0
+   ],
+   [
+    30.0,
+    230.0
+   ],
+   [
+    50.0,
+    255.0
+   ]
+  ],
+  "stage": "tbp10mmhg"
+ },
+ "checks": [
+  {
+   "path": "t_c(0 %)",
+   "expected": 131.41288425,
+   "tol": {
+    "abs": 1.1111111111111112
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "API Technical Data Book, Figure 3A2.1, TDB-3 ballot draft, p. 16: 80 F of D1160 is 108 F of TBP; below 50 % by Riazi Eq. 3.34",
+   "tolReason": "the chart is read to about 2 F"
+  }
+ ]
+}

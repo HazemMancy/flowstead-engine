@@ -1067,6 +1067,12 @@ pub(crate) fn dispatch(
     state: &crate::PhaseState,
 ) -> Result<crate::Transported, crate::TransportError> {
     use crate::{LiquidViscosity, TransportError};
+    // A petroleum phase leaves water and solvents out at any content, and says so (D166).
+    let polar = if pseudo_mass_fraction(state) < crate::cut_viscosity::PSEUDO_MASS_MIN {
+        crate::solvents::hydrocarbon_liquid(state)?
+    } else {
+        Vec::new()
+    };
     // The petroleum methods; other phases take corresponding states alone.
     #[derive(Clone, Copy, PartialEq)]
     enum Petroleum {
@@ -1153,6 +1159,7 @@ pub(crate) fn dispatch(
     match r {
         Ok(v) => {
             let mut warnings = v.warnings;
+            warnings.extend(polar);
             if !v.measured && Measured::of(state).is_some() {
                 warnings.push(format!(
                     "{name}: the measured viscosities given for the petroleum are not used by this method here (D176)"

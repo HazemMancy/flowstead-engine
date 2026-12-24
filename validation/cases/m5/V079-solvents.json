@@ -1,0 +1,151 @@
+{
+ "id": "V079",
+ "part": "solvents",
+ "title": "Solvents and traces through the API: solvents and their solutions have no viscosity, water with 1 mass % of them has (D177)",
+ "milestone": 5,
+ "target": "transport.dense_fluid",
+ "input": {
+  "package": "pr",
+  "compounds": [
+   "Methane",
+   "Ethane",
+   "Propane",
+   "N-hexane",
+   "Water",
+   "Hydrogen sulfide",
+   "Helium",
+   "Carbon dioxide",
+   "Nitrogen",
+   "Methanol",
+   "Monoethanolamine"
+  ],
+  "gases": {
+   "methanol": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ],
+   "monoethanolamine": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "15 % amine": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.85,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.15
+   ],
+   "40 % methanol": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4,
+    0.0
+   ],
+   "1 mass % methanol": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.99435,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.00565,
+    0.0
+   ]
+  },
+  "points": [
+   [
+    "methanol",
+    298.15,
+    500000.0,
+    null,
+    null
+   ],
+   [
+    "monoethanolamine",
+    298.15,
+    500000.0,
+    null,
+    null
+   ],
+   [
+    "15 % amine",
+    298.15,
+    500000.0,
+    null,
+    null
+   ],
+   [
+    "40 % methanol",
+    298.15,
+    500000.0,
+    null,
+    null
+   ],
+   [
+    "1 mass % methanol",
+    298.15,
+    500000.0,
+    null,
+    null
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n_viscosity",
+   "expected": 1.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D177, the limits and their evidence",
+   "tolReason": "a count"
+  },
+  {
+   "path": "n_conductivity",
+   "expected": 1.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D177, the limits and their evidence",
+   "tolReason": "a count"
+  }
+ ]
+}

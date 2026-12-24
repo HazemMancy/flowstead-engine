@@ -7,7 +7,7 @@ use fs_components::assay::curve::{Ends, WorkingCurve};
 use fs_components::assay::cut::{CutBy, CutRequest, CutResult, LightEndsInput, cut_curve, start_at_light_ends};
 use fs_components::assay::interconvert as ic;
 use fs_components::assay::stream::{Cell, CurvePoint, END_SPAN_MAX_K, PartKind, StreamPart, StreamTbp, TBP_PCTS};
-use fs_components::assay::{Basis, ConvertOptions, CurveInput, CurveKind, D86Method, normalise, to_tbp};
+use fs_components::assay::{Basis, ConvertOptions, CurveInput, CurveKind, D86Method, D2887Method, normalise, to_tbp};
 use fs_numerics::math;
 use serde::Deserialize;
 use serde_json::Value;
@@ -394,7 +394,8 @@ pub fn stream_inverse_identity(input: &Value) -> Result<Outputs, String> {
             } else {
                 D86Method::Daubert1994
             },
-            ..Default::default()
+            // The method whose inverse is tested here; the default takes the curve as it is (D177).
+            d2887: D2887Method::DaubertDirect,
         };
         let tbp = to_tbp(&n, opt).map_err(e)?.points;
         let mut w = Vec::new();

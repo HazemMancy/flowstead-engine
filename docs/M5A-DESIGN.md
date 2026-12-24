@@ -74,7 +74,8 @@ and transport see ordinary compounds (section 6).
 |---|---|---|---|
 | D86 | Daubert 1994: TBP(50) from D86(50), then differences between cut points `Y_i = A X_i^B` | [R05] Eqs. 3.20-3.22, Table 3.7 (pp. 103-104) | D86(50) < 250 C, extrapolation to 315 C ([R05] p. 104); max X_i per segment in Table 3.7 |
 | D86 | Riazi-Daubert 1986 (option): `TBP = a D86^b` point by point | Eq. 3.14, Table 3.2 (p. 102) | per-point ranges in Table 3.2 |
-| D2887 | Daubert 1994 direct: TBP(50 vol) = SD(50 wt), then `V_i = C W_i^D` | Eqs. 3.23-3.25, Table 3.9 (p. 104) | TBP(50) 120-370 C |
+| D2887 | **Default since D177: taken as the TBP, on its mass basis** (API Procedure 3A3.4, draft) | none | every point kept |
+| D2887 | Daubert 1994 direct (option): TBP(50 vol) = SD(50 wt), then `V_i = C W_i^D` | Eqs. 3.23-3.25, Table 3.9 (p. 104) | TBP(50) 120-370 C |
 | D2887 | via D86 (option): Eqs. 3.26-3.28 (Daubert) or 3.18-3.19 (Riazi-Daubert), then D86 to TBP | Tables 3.11 (p. 106), 3.5 (p. 103) | as printed |
 | D1160 at 10 mmHg | Edmister-Okamoto regression: TBP(10 mmHg) | Eq. 3.34 (p. 108) | 50 % point equal by assumption |
 | any, P to 760 mmHg | Maxwell-Bonnell with the Watson-K correction | Eqs. 3.29-3.31 (pp. 106-107) | three P ranges |

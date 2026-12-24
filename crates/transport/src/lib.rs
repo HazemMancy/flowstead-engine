@@ -11,6 +11,7 @@ mod dense;
 pub mod gas_viscosity;
 pub mod liquid_viscosity;
 pub mod rice_teja;
+pub mod solvents;
 pub mod surface_tension;
 pub mod thermal_conductivity;
 pub mod water_iapws;
@@ -304,7 +305,7 @@ fn conductivity_raw(cfg: &TransportConfig, kind: PhaseKind, state: &PhaseState) 
         PhaseKind::Liquid => match cfg.liquid_thermal_conductivity {
             LiquidConductivity::PedersenCs => thermal_conductivity::pedersen_phase(state, Root::Densest),
             LiquidConductivity::Chung => thermal_conductivity::chung_phase(state),
-            LiquidConductivity::RiceTeja => rice_teja::rice_teja_phase(state),
+            LiquidConductivity::RiceTeja => dense::rice_teja_without_traces(state),
         },
     }
 }

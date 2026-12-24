@@ -132,8 +132,8 @@ fn selected_methods_are_named() {
 fn rice_teja_liquid_when_chosen() {
     // D148: Rice-Teja over the reference library, chosen by name (it is also the default). Methane-n-hexane and
     // methane-n-butane take each key component's own reference. A liquid near its critical point (n-hexane rich at
-    // 480 K) is above every reference's Tr 0.9: it has a value, on the same curve (D171). With nitrogen it is refused, and
-    // the reason names nitrogen.
+    // 480 K) is above every reference's Tr 0.9: it has a value, on the same curve (D171). With 5 % nitrogen it is refused,
+    // and the reason names nitrogen; 1 % is left out, with a warning (D177).
     let r = solve(&flowsheet(Some(json!({ "liquidThermalConductivity": "riceTeja" }))));
     let k = r["objects"]["feed"]["phases"]["liquid1"]["properties"]["thermalConductivity"]
         .as_f64()
@@ -168,8 +168,17 @@ fn rice_teja_liquid_when_chosen() {
         assert!(w[1] < w[0] && w[1] / w[0] > 0.985, "{k:?}");
     }
     let mut fs = hot(450.0);
+    fs["objects"][0]["specs"]["pressure"] = json!({ "si": 2.0e7 });
     fs["compounds"] = json!(["Methane", "N-hexane", "Nitrogen"]);
     fs["objects"][0]["composition"] = json!({ "Methane": 0.1, "N-hexane": 0.89, "Nitrogen": 0.01 });
+    let r = solve(&fs);
+    assert!(r["objects"]["feed"]["phases"]["liquid1"]["properties"]["thermalConductivity"].is_f64());
+    assert!(
+        warnings(&r)
+            .iter()
+            .any(|w| w.contains("Nitrogen (1.00 mol %) left out"))
+    );
+    fs["objects"][0]["composition"] = json!({ "Methane": 0.1, "N-hexane": 0.85, "Nitrogen": 0.05 });
     let r = solve(&fs);
     let why = reason(&r, "liquid1", "thermalConductivity").to_string();
     assert!(
@@ -249,7 +258,8 @@ fn chung_refuses_polar_compound_without_dipole() {
     assert_eq!(k["code"], "outOfRange");
     assert_eq!(
         k["text"],
-        "thermal conductivity (Chung): R134a is polar: Chung's polar beta not in the engine (D153 Q-D7)"
+        "thermal conductivity (Chung): R134a is polar: Chung's polar beta not in the engine (D153 Q-D7); taken without it up to 5 \
+         mol % (D177)"
     );
 }
 

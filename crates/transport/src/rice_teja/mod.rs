@@ -203,6 +203,14 @@ fn component<'a>(c: &'a crate::TransportComponent) -> Result<Component<'a>, Tran
     })
 }
 
+/// Can the library stand for this component, by its own reference or a family pair?
+pub(crate) fn has_reference(c: &crate::TransportComponent) -> bool {
+    let (Ok(lib), Ok(c)) = (members(), component(c)) else {
+        return false;
+    };
+    references_of(&lib, &c).is_ok()
+}
+
 /// (lambda phi) of a mixture key component (D148 (ii)): its own reference if it is a library member, else its family
 /// pair by eq 6.
 fn key_lphi(lib: &[Member], c: &Component, tr: f64, pr: f64) -> Result<f64, TransportError> {
