@@ -1,0 +1,114 @@
+{
+ "id": "V084",
+ "part": "no value",
+ "title": "Solutions that no tested method covers have no viscosity",
+ "milestone": 5,
+ "target": "transport.solution_viscosity",
+ "input": {
+  "compounds": [
+   "Carbon dioxide",
+   "Ethanol",
+   "Methanol",
+   "Methyl diethanolamine",
+   "Monoethanolamine",
+   "N-hexane",
+   "Sulfolane",
+   "Water"
+  ],
+  "points": [
+   [
+    "Sulfolane + water",
+    320.0,
+    1000000.0,
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3,
+     0.7
+    ],
+    null
+   ],
+   [
+    "Hot ethanol",
+    360.0,
+    1000000.0,
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    null
+   ],
+   [
+    "Methanol and hydrocarbon",
+    300.0,
+    1000000.0,
+    [
+     0.0,
+     0.0,
+     0.5,
+     0.0,
+     0.0,
+     0.5,
+     0.0,
+     0.0
+    ],
+    null
+   ],
+   [
+    "Rich methyl diethanolamine",
+    320.0,
+    1000000.0,
+    [
+     0.04,
+     0.0,
+     0.0,
+     0.11,
+     0.0,
+     0.0,
+     0.0,
+     0.85
+    ],
+    null
+   ],
+   [
+    "Dry amines",
+    320.0,
+    1000000.0,
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.5,
+     0.5,
+     0.0,
+     0.0,
+     0.0
+    ],
+    null
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D179; validation/literature/solution-viscosity/README.md",
+   "tolReason": "each is refused with its reason"
+  }
+ ]
+}

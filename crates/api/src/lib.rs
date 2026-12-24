@@ -1275,8 +1275,8 @@ pub(crate) enum TransportPhase {
     Overall,
     Vapour,
     Liquid,
-    /// The aqueous liquid (liquid2): pure-water IAPWS value, dissolved components neglected and said (D141 Q5); refused above 2 mass % of
-    /// solvents (D177).
+    /// The aqueous liquid (liquid2): pure-water IAPWS value, dissolved components neglected and said (D141 Q5); with solvents their solution's viscosity (D179),
+    /// the other two refused above 1 mass % of them (D178).
     Aqueous,
     /// A vapour of pure water, x_water = 1 (the only component at x > 0): IAPWS R12-08 and IAPWS 2011 at the IF97
     /// vapour density at its T and P, as the Steam Tables package (D153 Q-D13, THERMO-DESIGN 12A.6).
@@ -1418,8 +1418,22 @@ pub(crate) fn transport_reasons(
                         }));
                     }
                     Err(why) => {
-                        for key in ["viscosity", "thermalConductivity", "surfaceTension"] {
+                        for key in ["thermalConductivity", "surfaceTension"] {
                             reasons.insert(key.into(), reason(OUT_OF_RANGE, &why));
+                        }
+                    }
+                }
+                // With a solvent in it, the viscosity is that of the solution (D179).
+                if let Some(r) = fs_transport::solution_viscosity::viscosity(st, true) {
+                    match r {
+                        Ok(v) => {
+                            reasons.remove("viscosity");
+                            properties.insert("viscosity".into(), v.value);
+                            warnings.extend(leveled(v.warnings, v.info).map(|(l, w)| (l, format!("viscosity: {w}"))));
+                        }
+                        Err(e) => {
+                            properties.remove("viscosity");
+                            reasons.insert("viscosity".into(), transport_error_reason(&e));
                         }
                     }
                 }

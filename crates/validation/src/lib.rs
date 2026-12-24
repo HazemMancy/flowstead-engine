@@ -25,6 +25,7 @@ pub mod mixture_density;
 pub mod parallel;
 pub mod pna86;
 pub mod pseudo_density;
+pub mod solution_viscosity;
 pub mod targets;
 pub mod transport;
 pub mod transport_liquid;

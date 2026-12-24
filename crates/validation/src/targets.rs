@@ -68,6 +68,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("flash.hydrate_t_data", crate::hydrate::formation_t_data),
     ("flash.hydrate_t_methanol", crate::hydrate::formation_t_methanol),
     ("transport.dense_fluid", crate::dense_fluid::dense_fluid),
+    ("transport.solution_viscosity", crate::solution_viscosity::solution),
     ("transport.liquid_viscosity", crate::transport_liquid::liquid_viscosity),
     ("transport.heavy_oil_viscosity", crate::heavy_oil::viscosity_of_oil),
     ("transport.petroleum_viscosity", crate::heavy_oil::petroleum_viscosity),

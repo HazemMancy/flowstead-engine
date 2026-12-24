@@ -3,8 +3,8 @@
 //! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! The limits follow from criteria written before any score (D177); no constant is fitted.
-//! - Alcohols, glycols, amines and sulfolane in water, or with water in another liquid: the engine has no method. Pure water's
-//!   viscosity stands for the solution to [`SOLVENT_MASS_MAX`]; above it nothing is given.
+//! - Alcohols, glycols, amines and sulfolane in water: conductivity and tension have no method. Pure water's values stand for the solution to
+//!   [`SOLUTION_MASS_MAX`]; above it nothing is given. The viscosity has its own method, [`crate::solution_viscosity`] (D179).
 //! - A trace that a conductivity or surface-tension method cannot treat is left out, with a warning, instead of taking the value away.
 
 use crate::{PhaseState, TransportComponent, TransportError};
@@ -15,11 +15,9 @@ use fs_components::Family;
 pub const SOLUTION_MASS_MAX: f64 = 0.01;
 /// Mass fraction of amines, glycols and water up to which a hydrocarbon method stands in another liquid (D177).
 pub const SOLVENT_MASS_MAX: f64 = 0.02;
-/// Mole fraction of alcohols and sulfolane up to which it does (D178): at most 10 % off on 31 measured points with ethanol, 4 with methanol and
-/// 5 with sulfolane in hydrocarbons; 60 % at 15 mol %.
+/// Mole fraction of alcohols and sulfolane up to which it does (D178): they add at most about 10 % to the error of the method on the hydrocarbon itself, which is
+/// 43 % low on cyclohexane and 34 % high on ethylbenzene (D179); 60 % at 15 mol %.
 pub const ALCOHOL_MOLE_MAX: f64 = 0.10;
-/// Mole fraction of sulfolane from which its own viscosity by the method is given (D178): 5 to 7 % low on 6 points, 373 to 423 K.
-const SULFOLANE_MOLE_MIN: f64 = 0.90;
 /// Mass fraction of anything dissolved in water below which nothing is said, and of solvents below which it is no warning.
 const DISSOLVED_NOTE: f64 = 1e-6;
 const SOLVENT_WARN: f64 = 1e-3;
@@ -42,7 +40,7 @@ const SULFOLANE: &str = "126-33-0";
 const HYDROGEN_SULFIDE: &str = "7783-06-4";
 
 /// Hydrogen-bonding or strongly polar solvents, water aside: no corresponding-states method made for hydrocarbons holds.
-fn solvent(c: &TransportComponent) -> bool {
+pub(crate) fn solvent(c: &TransportComponent) -> bool {
     !c.hypothetical && (matches!(c.family, Family::Alcohol | Family::Glycol | Family::Amine) || c.cas == SULFOLANE)
 }
 
@@ -60,13 +58,14 @@ fn mass_share<'a>(st: &PhaseState<'a>, f: impl Fn(&TransportComponent) -> bool) 
     (part / all, names)
 }
 
-/// May pure water stand for an aqueous phase? The refusal, or what to tell the user: (text, is it a warning).
+/// May pure water stand for an aqueous phase's conductivity and tension, and without solvents for its viscosity? The refusal, or what to tell the user:
+/// (text, is it a warning).
 pub fn water_for_solution(st: &PhaseState) -> Result<Option<(String, bool)>, String> {
     let (share, names) = mass_share(st, solvent);
     if share > SOLUTION_MASS_MAX {
         return Err(format!(
-            "not calculated: the aqueous liquid holds {:.1} mass % of {}, and the engine has no method for such solutions. Pure water's value \
-             stands up to {:.0} %; at 50 % the viscosity is about 1.5 to 10 times that of water (D177, D178)",
+            "not calculated: the aqueous liquid holds {:.1} mass % of {}, and the engine has no method for the conductivity and surface \
+             tension of such solutions. Pure water's value stands up to {:.0} % (D177, D178)",
             share * 100.0,
             names.join(", "),
             SOLUTION_MASS_MAX * 100.0
@@ -76,9 +75,14 @@ pub fn water_for_solution(st: &PhaseState) -> Result<Option<(String, bool)>, Str
     if all < DISSOLVED_NOTE {
         return Ok(None);
     }
+    let what = if share > 0.0 {
+        "conductivity is that"
+    } else {
+        "viscosity and conductivity are those"
+    };
     Ok(Some((
         format!(
-            "viscosity and conductivity are those of pure water, and the surface tension leaves out the same: {:.3} mass % of dissolved components \
+            "{what} of pure water, and the surface tension leaves out the same: {:.3} mass % of dissolved components \
              neglected ({}) (D141, D177)",
             all * 100.0,
             dissolved.join(", ")
@@ -116,16 +120,14 @@ pub(crate) fn hydrocarbon_liquid(st: &PhaseState) -> Result<Vec<String>, Transpo
     };
     let (share, names) = mass_share(st, measured_solvent);
     let alcohols = mole(&measured_solvent);
-    let sulfolane = mole(&|c| c.cas == SULFOLANE);
     let mut warnings = Vec::new();
-    if sulfolane >= SULFOLANE_MOLE_MIN && alcohols <= sulfolane {
-        warnings.push("liquid viscosity: sulfolane by the hydrocarbon method, 5 to 7 % low on 6 measured points, 373 to 423 K (D178)".into());
-    } else if alcohols > ALCOHOL_MOLE_MAX {
+    if alcohols > ALCOHOL_MOLE_MAX {
         return refused(share, &names, "10 mol % of alcohols and sulfolane");
     } else if alcohols > 1e-3 {
         warnings.push(format!(
-            "liquid viscosity: the method is for hydrocarbons; {:.1} mol % of {}: up to 10 % off at 10 mol % on 31 measured points with ethanol, 4 \
-             with methanol and 5 with sulfolane (D178)",
+            "liquid viscosity: the method is for hydrocarbons; {:.1} mol % of {}. On 49 measured mixtures to 10 mol % of alcohol or sulfolane it was off \
+             by what it misses on the hydrocarbon itself: up to 45 % low in cyclohexane, 34 % high in ethylbenzene, 18 % high in n-octane, 3 % in n-decane; \
+             the solvent adds at most about 10 % (D178, D179)",
             100.0 * alcohols,
             names.join(", ")
         ));

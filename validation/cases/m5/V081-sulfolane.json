@@ -1,0 +1,128 @@
+{
+ "id": "V081",
+ "part": "Sulfolane",
+ "title": "Viscosity of pure sulfolane against measurement",
+ "milestone": 5,
+ "target": "transport.solution_viscosity",
+ "input": {
+  "compounds": [
+   "Sulfolane"
+  ],
+  "points": [
+   [
+    "0, 10.1021/je0341920",
+    303.15,
+    101325.0,
+    [
+     1.0
+    ],
+    0.0100742
+   ],
+   [
+    "1, 10.1016/j.tca.2016.07.005",
+    303.15,
+    101325.0,
+    [
+     1.0
+    ],
+    0.0105
+   ],
+   [
+    "2, 10.1021/je800653d",
+    313.15,
+    101325.0,
+    [
+     1.0
+    ],
+    0.0078365
+   ],
+   [
+    "3, 10.1016/j.tca.2016.07.005",
+    313.15,
+    101325.0,
+    [
+     1.0
+    ],
+    0.0081
+   ],
+   [
+    "4, 10.1021/je0341920",
+    323.15,
+    101325.0,
+    [
+     1.0
+    ],
+    0.0061936
+   ],
+   [
+    "5, 10.1016/j.jct.2018.03.011",
+    323.2,
+    101325.0,
+    [
+     1.0
+    ],
+    0.006439
+   ],
+   [
+    "6, 10.1016/j.tca.2016.07.005",
+    333.15,
+    101325.0,
+    [
+     1.0
+    ],
+    0.0052
+   ],
+   [
+    "7, 10.1016/j.fluid.2008.02.023",
+    343.15,
+    101325.0,
+    [
+     1.0
+    ],
+    0.004214
+   ],
+   [
+    "8, 10.1016/j.fluid.2008.02.023",
+    353.15,
+    101325.0,
+    [
+     1.0
+    ],
+    0.003531
+   ],
+   [
+    "9, 10.1016/j.fluid.2008.02.023",
+    393.15,
+    101325.0,
+    [
+     1.0
+    ],
+    0.001987
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 10.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D179; validation/literature/solution-viscosity/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 5.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D179; validation/literature/solution-viscosity/README.md",
+   "tolReason": "2.7 % on papers not seen (limit 3 %, fixed before scoring); 5 % on this part of the points"
+  }
+ ]
+}

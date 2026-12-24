@@ -1,0 +1,41 @@
+solvent_1,solvent_2,x_1,x_2,t_k,viscosity_pa_s,doi
+Methyl diethanolamine,Monoethanolamine,0.0178996,0.0349191,293.15,0.00221,10.1016/j.fluid.2012.01.029
+Methyl diethanolamine,Monoethanolamine,0.0481228,0.0234699,293.15,0.00342,10.1021/je020206a
+Methyl diethanolamine,Monoethanolamine,0.075048,0.0976041,293.15,0.00801,10.1016/j.fluid.2012.01.029
+Methyl diethanolamine,Monoethanolamine,0.0449865,0.0292537,298.15,0.00275,10.1021/je020206a
+Methyl diethanolamine,Monoethanolamine,0.00925741,0.0722387,303.15,0.00165,10.1016/j.fluid.2012.01.029
+Methyl diethanolamine,Monoethanolamine,0.0438703,0.0855836,303.15,0.00328,10.1016/j.fluid.2012.01.029
+Methyl diethanolamine,Monoethanolamine,0.0608496,0,303.15,0.00268,10.1021/je020206a
+Methyl diethanolamine,Monoethanolamine,0.041868,0.0350047,308.15,0.00219,10.1021/je020206a
+Methyl diethanolamine,Monoethanolamine,0,0.112215,313.15,0.0016,10.1021/je020206a
+Methyl diethanolamine,Monoethanolamine,0.041868,0.0350047,313.15,0.00178,10.1021/je020206a
+Methyl diethanolamine,Monoethanolamine,0.0554157,0.0648641,313.15,0.00275,10.1016/j.fluid.2012.01.029
+Methyl diethanolamine,Monoethanolamine,0.116737,0.0253038,313.15,0.00551,10.1016/j.fluid.2012.01.029
+Methyl diethanolamine,Monoethanolamine,0.0608496,0,318.15,0.00172,10.1021/je020206a
+Methyl diethanolamine,Monoethanolamine,0.0295694,0.057685,323.15,0.00151,10.1016/j.fluid.2012.01.029
+Methyl diethanolamine,Monoethanolamine,0.0544496,0.0118025,323.15,0.00146,10.1021/je020206a
+Methyl diethanolamine,Monoethanolamine,0.0886098,0.0740842,323.15,0.00301,10.1016/j.fluid.2012.01.029
+Methyl diethanolamine,Monoethanolamine,0.0295694,0.057685,333.15,0.00117,10.1016/j.fluid.2012.01.029
+Methyl diethanolamine,Monoethanolamine,0.0886098,0.0740842,333.15,0.00259,10.1016/j.fluid.2012.01.029
+Methyl diethanolamine,Monoethanolamine,0.0270798,0.0176094,343.15,0.00065,10.1016/j.fluid.2012.01.029
+Methyl diethanolamine,Monoethanolamine,0.0792524,0.0220869,343.15,0.00144,10.1016/j.fluid.2012.01.029
+Methanol,Monoethanolamine,0,0.0686695,303.2,0.00151,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0,0.164313,303.2,0.00312,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0180777,0.113794,303.2,0.00221,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0335828,0.070465,303.2,0.00171,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0403861,0.16948,303.2,0.00344,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0510415,0.0713984,303.2,0.00183,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0615467,0.172187,303.2,0.00363,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0,0.112215,313.2,0.00163,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0165747,0.0695557,313.2,0.00129,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0198805,0.166856,313.2,0.00243,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0335828,0.070465,313.2,0.00141,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0403861,0.16948,313.2,0.00259,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.055804,0.117091,313.2,0.00201,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0,0.0686695,323.2,0.00097,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0,0.164313,323.2,0.00179,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0165747,0.0695557,323.2,0.00107,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0198805,0.166856,323.2,0.00191,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0366716,0.115419,323.2,0.00152,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0510415,0.0713984,323.2,0.00133,10.1016/j.jct.2017.08.024
+Methanol,Monoethanolamine,0.0615467,0.172187,323.2,0.00222,10.1016/j.jct.2017.08.024
