@@ -121,7 +121,7 @@ pub struct TransportSelection {
     /// petroleum phases from API 20 up.
     #[serde(default)]
     pub liquid_viscosity: Option<String>,
-    /// Vapour thermal conductivity: "chung" (default).
+    /// Vapour thermal conductivity: "chung" (default) | "pedersenCs".
     #[serde(default)]
     pub thermal_conductivity: Option<String>,
     /// Hydrocarbon-liquid thermal conductivity (D146 C13; D148): "riceTeja" (default) | "chung" | "pedersenCs".
@@ -513,7 +513,7 @@ pub struct ReservoirFluid {
 pub struct CharacterizeFluidRequest {
     pub fluids: Vec<ReservoirFluid>,
     /// The property package the Pedersen coefficients belong to, named as in a flowsheet: SRK or Peng-Robinson
-    /// (PR76); PR78 is refused until D152 Q-B10 is ruled.
+    /// (PR76) or PR78 (D152 Q-B10).
     pub property_package: String,
     /// Last carbon number of the split; null is 80 ([PCS24] p. 133).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -578,7 +578,8 @@ pub struct AssayMethods {
     /// D86 to TBP: "daubert1994" (default) or "riaziDaubert1986" (D150 Q-A3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub d86: Option<String>,
-    /// D2887 to TBP: "daubertDirect" (default), "viaD86Daubert", "viaD86RiaziDaubert" (D150 Q-A4).
+    /// D2887 to TBP: "asTbp" (default since D177: the curve is the TBP, on its mass basis, every point kept), "daubertDirect" (no
+    /// point below 10 %), "viaD86Daubert", "viaD86RiaziDaubert" (D150 Q-A4).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub d2887: Option<String>,
     /// Curve ends: "asGiven" (default) or "riazi" (Eq. 3.35, D151 Q-C11).
@@ -756,6 +757,9 @@ pub struct PetroleumMethods {
     /// TBP to D86: "daubert1994" (default) | "riaziDaubert1986".
     #[serde(default)]
     pub d86: Option<String>,
+    /// TBP to D2887: "asTbp" (default: the TBP on mass) | "daubertDirect" (D177), as `assay` reads one.
+    #[serde(default)]
+    pub d2887: Option<String>,
 }
 
 /// One distillation curve: kind "tbp", "d86", "d2887" or "d1160"; pressure Pa; points percent and K.

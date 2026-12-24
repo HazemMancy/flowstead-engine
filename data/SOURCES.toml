@@ -243,6 +243,14 @@ licence = "published correlation constants, cited (DATA_SOURCES section 5); the 
 obtained = "data/petroleum/riazi-2005-table-3.*.csv and validation/literature/riazi-2005/, transcribed from the page images of the owner's copy, 2026-12-08 (task M5A-1, D151)"
 accessed = "2026-12-08"
 
+[sources.api-tdb-3-draft]
+citation = "API Technical Data Book, Chapter 3 (petroleum fraction distillation interconversions), committee ballot draft TDB-3_e1 (2025): Procedures 3A1.1 (pp. 11-15), 3A3.1 (retired) and 3A3.4 (pp. 18, 31-33), 3A3.2 (p. 23), Figure 3A2.1 (p. 16) (task D177)"
+kind = "book"
+licence_class = "A"
+licence = "published correlation constants, cited (DATA_SOURCES section 5); a draft not yet approved by the API; the owner's copy, not stored"
+obtained = "witness for data/petroleum/riazi-2005-table-3.7, 3.9 and 3.11, read from the page images of the owner's copy, 2026-12-24 (D177)"
+accessed = "2026-12-24"
+
 [sources.nistir-6659]
 citation = "Bruno, T. J., Huber, M., Laesecke, A., Lemmon, E. W., et al. Thermodynamic, Transport, and Chemical Properties of \"Reference\" JP-8. NISTIR 6659, National Institute of Standards and Technology: Tables 13 and 15 (distillation), 20-24 (compressed-liquid density)"
 kind = "book"

@@ -62,6 +62,7 @@ pub fn interconvert(input: &Value) -> Result<Outputs, String> {
         Some(m) => return Err(format!("unknown d86Method '{m}'")),
     };
     let d2887 = match inp.d2887_method.as_deref() {
+        Some("asTbp") => D2887Method::AsTbp,
         None | Some("daubertDirect") => D2887Method::DaubertDirect,
         Some("viaD86Daubert") => D2887Method::ViaD86Daubert,
         Some("viaD86RiaziDaubert") => D2887Method::ViaD86RiaziDaubert,

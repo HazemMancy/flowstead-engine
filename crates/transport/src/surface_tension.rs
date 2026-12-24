@@ -39,7 +39,7 @@ const METHOD: &str = "surface tension (Macleod-Sugden, Weinaug-Katz mixing)";
 
 /// Surface tension, N/m, of a liquid phase against its equilibrium vapour by Weinaug-Katz Eq. 6, with each phase's
 /// reported density (D141 Q4). Every component present in either phase needs a parachor; else refused with the
-/// compound named (D141 Q9). No validity range is stated by the sources, so none is warned (D145 Q3a). A sum <= 0
+/// compound named (D141 Q9), unless it is a trace in both phases: then left out, with a warning (D177). No validity range is stated by the sources, so none is warned (D145 Q3a). A sum <= 0
 /// (phases indistinguishable or near-critical) gives 0 with a warning (D145 Q3b).
 pub fn macleod_sugden(liquid: &PhaseState, vapour: &PhaseState) -> Result<Transported, TransportError> {
     let n = liquid.components.len();
@@ -49,12 +49,23 @@ pub fn macleod_sugden(liquid: &PhaseState, vapour: &PhaseState) -> Result<Transp
         )));
     }
     let mut terms = Vec::with_capacity(n);
+    let share = |p: &PhaseState| -> f64 {
+        (p.components.iter().zip(p.x))
+            .filter(|(c, _)| c.parachor.is_none())
+            .fold(0.0, |s, (_, x)| s + x)
+    };
+    let traces = share(liquid).max(share(vapour)) <= crate::solvents::PARACHOR_TRACE_MAX;
+    let mut left_out = Vec::new();
     for (i, c) in liquid.components.iter().enumerate() {
         let (x, y) = (liquid.x[i], vapour.x[i]);
         if x == 0.0 && y == 0.0 {
             continue;
         }
         let Some(parachor) = c.parachor else {
+            if traces {
+                left_out.push(c.name.as_str());
+                continue;
+            }
             return Err(TransportError::MissingData {
                 method: METHOD,
                 compound: c.name.clone(),
@@ -81,7 +92,15 @@ pub fn macleod_sugden(liquid: &PhaseState, vapour: &PhaseState) -> Result<Transp
     Ok(Transported {
         info: Vec::new(),
         value: sigma_from_sum(s),
-        warnings: Vec::new(),
+        warnings: if left_out.is_empty() {
+            Vec::new()
+        } else {
+            vec![format!(
+                "{METHOD}: {} left out: no parachor, at most {} mol % of either phase; the effect is estimated at up to 3 %, more close to a critical point (D177)",
+                left_out.join(", "),
+                crate::solvents::PARACHOR_TRACE_MAX * 100.0
+            )]
+        },
     })
 }
 

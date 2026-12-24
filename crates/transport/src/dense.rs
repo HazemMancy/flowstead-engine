@@ -128,6 +128,52 @@ const PEDERSEN_ALONE: [&str; 3] = ["124-38-9", "7727-37-9", "74-82-8"];
 /// hand-over has no step. Where it refuses the composition, Pedersen as it is for [`PEDERSEN_ALONE`], with a note on a
 /// phase named liquid; any other composition is refused with Rice-Teja's reason, which names the component.
 fn liquid_conductivity(st: &PhaseState, kind: PhaseKind) -> Value {
+    let (x, note) = traces_out(st);
+    let mut out = liquid_conductivity_of(
+        &PhaseState {
+            x: x.as_deref().unwrap_or(st.x),
+            ..*st
+        },
+        kind,
+    )?;
+    out.warnings.extend(note);
+    Ok(out)
+}
+
+/// Rice-Teja alone, traces it has no reference for left out (D177).
+pub(crate) fn rice_teja_without_traces(st: &PhaseState) -> Value {
+    let (x, note) = traces_out(st);
+    let mut out = rice_teja::rice_teja_phase(&PhaseState {
+        x: x.as_deref().unwrap_or(st.x),
+        ..*st
+    })?;
+    out.warnings.extend(note);
+    Ok(out)
+}
+
+/// The composition without the components the liquid methods cannot treat, where these are a trace (D177): in a hydrocarbon phase what
+/// Rice-Teja has no reference for; in one of carbon dioxide, nitrogen and methane, what is neither these nor a hydrocarbon it knows.
+fn traces_out(st: &PhaseState) -> (Option<Vec<f64>>, Option<String>) {
+    let limit = crate::solvents::CONDUCTIVITY_TRACE_MAX;
+    // Light compounds only: 2 mol % of a heavy one, or of a pseudo-component, is no trace by mass.
+    let unknown = |c: &crate::TransportComponent| {
+        !c.hypothetical && c.molar_mass <= crate::solvents::TRACE_MOLAR_MASS_MAX && !rice_teja::has_reference(c)
+    };
+    let foreign = |c: &crate::TransportComponent| unknown(c) && !PEDERSEN_ALONE.contains(&c.cas.as_str());
+    let all = crate::solvents::without(st, unknown).filter(|w| w.2 <= limit);
+    let Some((x, names, share)) = all.or_else(|| crate::solvents::without(st, foreign).filter(|w| w.2 <= limit)) else {
+        return (None, None);
+    };
+    let note = format!(
+        "liquid conductivity: {names} ({:.2} mol %) left out: no reference for the method; hiding as much of a light hydrocarbon changes a \
+         liquid by up to 0.8 % (D177)",
+        share * 100.0
+    );
+    (Some(x), Some(note))
+}
+
+/// [`liquid_conductivity`] of a composition as it is.
+fn liquid_conductivity_of(st: &PhaseState, kind: PhaseKind) -> Value {
     let why = match rice_teja::rice_teja_phase(st) {
         Ok(v) => return Ok(v),
         Err(e) => e,

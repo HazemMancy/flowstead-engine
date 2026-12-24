@@ -108,22 +108,32 @@ fn ideal_gas_cp(
 /// mole-fraction average of the database cp_ig minus R (Q3: missing cp_ig refused; outside its range warned, or refused
 /// for a strict compound, D86); range warnings Q5.
 ///
-/// D153 Q-D12: a phase with any polar component at x > 0 is refused. Chung's dilute conductivity takes beta from
+/// D153 Q-D12 as amended by D177: a phase with more than 5 mol % of polar components is refused. Chung's dilute conductivity takes beta from
 /// omega, the non-polar form; [C88] p. 672 gives polar beta in Chung et al. 1984 (Q-D7, open). Measured with the
 /// NSRDS-NBS 10 dipoles against CoolProp 8.0.0 at 1 bar: water +31 to +36 %, ethanol -17 %, ammonia +14 %.
 pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
-    if let Some(c) = st
-        .components
-        .iter()
-        .zip(st.x)
-        .find(|(c, x)| **x > 0.0 && crate::gas_viscosity::polar(c))
-    {
+    let polar: Vec<(&str, f64)> = (st.components.iter().zip(st.x))
+        .filter(|(c, x)| **x > 0.0 && crate::gas_viscosity::polar(c))
+        .map(|(c, x)| (c.name.as_str(), *x))
+        .collect();
+    let share = polar.iter().fold(0.0, |s, p| s + p.1);
+    if share > crate::solvents::POLAR_GAS_TRACE_MAX {
         return Err(TransportError::Refused(format!(
-            "{CHUNG}: {} is polar: Chung's polar beta not in the engine (D153 Q-D7)",
-            c.0.name
+            "{CHUNG}: {} is polar: Chung's polar beta not in the engine (D153 Q-D7); taken without it up to {:.0} mol % (D177)",
+            polar[0].0,
+            crate::solvents::POLAR_GAS_TRACE_MAX * 100.0
         )));
     }
     let (x, comps, idx, mut warnings) = chung_inputs(st, CHUNG)?;
+    if !polar.is_empty() {
+        warnings.push(format!(
+            "Chung: {:.2} mol % of polar components ({}) taken with the non-polar form of the correlation; estimated effect {:.1} % \
+             (water alone is 36 % off) (D177)",
+            share * 100.0,
+            polar.iter().map(|p| p.0).collect::<Vec<_>>().join(", "),
+            36.0 * share
+        ));
+    }
     let cp = ideal_gas_cp(st, &x, &idx, CHUNG, "Chung", &mut warnings)?;
     let cv_r = cp / R - 1.0;
     let p = chung_mix(&x, &comps);
@@ -709,7 +719,8 @@ mod tests {
         assert!(w[0].contains("outside the tested 80 to 973 K"));
     }
 
-    /// D153 Q-D12: a polar component at x > 0 is refused, with or without a dipole; absent (x = 0) it is ignored.
+    /// D153 Q-D12 as amended by D177: polar components are refused above 5 mol %, and below it taken with a warning, the value going
+    /// to the one without them; absent (x = 0) they are ignored.
     #[test]
     fn polar_refused() {
         let mut w = tc("Water", Some(CP), false);
@@ -718,12 +729,25 @@ mod tests {
         assert!(matches!(e, TransportError::Refused(_)), "{e:?}");
         assert_eq!(
             e.text(),
-            "thermal conductivity (Chung): Water is polar: Chung's polar beta not in the engine (D153 Q-D7)"
+            "thermal conductivity (Chung): Water is polar: Chung's polar beta not in the engine (D153 Q-D7); taken without it up \
+             to 5 mol % (D177)"
         );
         w.dipole = Some(1.85 * DEBYE);
         let a = tc("A", Some(CP), false);
-        assert!(chung_phase(&state(350.0, &[0.99, 0.01], &[a.clone(), w.clone()])).is_err());
-        assert!(chung_phase(&state(350.0, &[1.0, 0.0], &[a, w])).is_ok());
+        let at = |x: f64| chung_phase(&state(350.0, &[1.0 - x, x], &[a.clone(), w.clone()]));
+        assert!(at(0.0501).is_err());
+        let none = at(0.0).unwrap();
+        assert!(none.warnings.is_empty());
+        for (x, most) in [(1e-9, 1e-8), (1e-4, 1e-3), (0.05, 0.1)] {
+            let v = at(x).unwrap();
+            assert!(
+                (v.value / none.value - 1.0).abs() < most,
+                "{x}: {} {}",
+                v.value,
+                none.value
+            );
+            assert!(v.warnings.iter().any(|w| w.contains("polar components (Water)")));
+        }
     }
 
     /// D153 Q-D12 (replacing Q-D11 (a)): H2S, polar by CAS, is refused for conductivity at every density, as for
@@ -755,7 +779,7 @@ mod tests {
             let e = chung_phase(&st).unwrap_err();
             assert!(
                 e.text()
-                    .ends_with("Hydrogen sulfide is polar: Chung's polar beta not in the engine (D153 Q-D7)")
+                    .contains("Hydrogen sulfide is polar: Chung's polar beta not in the engine (D153 Q-D7)")
             );
         }
     }

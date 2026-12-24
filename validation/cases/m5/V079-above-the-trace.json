@@ -1,0 +1,91 @@
+{
+ "id": "V079",
+ "part": "above-the-trace",
+ "title": "Solvents and traces through the API: above the limits the conductivity is refused, the viscosity stays (D177)",
+ "milestone": 5,
+ "target": "transport.dense_fluid",
+ "input": {
+  "package": "pr",
+  "compounds": [
+   "Methane",
+   "Ethane",
+   "Propane",
+   "N-hexane",
+   "Water",
+   "Hydrogen sulfide",
+   "Helium",
+   "Carbon dioxide",
+   "Nitrogen",
+   "Methanol",
+   "Monoethanolamine"
+  ],
+  "gases": {
+   "gas + 6 % H2S": [
+    0.8648,
+    0.047,
+    0.028199999999999996,
+    0.0,
+    0.0,
+    0.06,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "liquid + 3 % CO2": [
+    0.0,
+    0.0,
+    0.291,
+    0.6789999999999999,
+    0.0,
+    0.0,
+    0.0,
+    0.03,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "points": [
+   [
+    "gas + 6 % H2S",
+    330.0,
+    3000000.0,
+    null,
+    null
+   ],
+   [
+    "liquid + 3 % CO2",
+    300.0,
+    15000000.0,
+    null,
+    null
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n_viscosity",
+   "expected": 2.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D177, the limits and their evidence",
+   "tolReason": "a count"
+  },
+  {
+   "path": "n_conductivity",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D177, the limits and their evidence",
+   "tolReason": "a count"
+  }
+ ]
+}

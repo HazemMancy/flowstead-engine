@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **D177 (2026-12-24, [Opus]; the owner: "Fix all four"):** four faults found by an independent audit of M5 are fixed. The D86 to TBP constant for 100-90 % was a misprint (0.1403, now 0.1740): end points were 7 to 22 K too low. Complete D2887 and D1160
+  curves are accepted; **D2887 is now taken as the TBP on mass by default** (API draft). Solvents above 2 mass % have no viscosity instead of a silent wrong one. Traces no longer remove conductivity or surface tension. Hash 004d6a78e1b132cb to 697bde77afdef2ec;
+  15 existing numbers moved, all V071. Next: milestone 6.
 - **D176 (2026-12-23, [Opus]; rulings by the M5 coordinator):** a user's measured viscosities (`assay.kinematicViscosities`, any number) correct the pseudo-components, and streams of the oil have them. Out of sample, RMS factor: below API 20
   one point 5.34 to 1.68, two points 3.59 to 1.10; API 20 and above two points 1.50 to 1.25. **Failed limits:** API 20 and above with one point (2.52 to 2.64 on the set as fixed; 1.78 to 1.29 without gelled states), live oils of API 20 and
   above (1.19 to 1.29), V078 at 0 to 15 C (1.78, limit 1.29). Oils below API 20 answer by default from 60 K below their points upwards. No existing output moves; hash a14da22862d94377 to 004d6a78e1b132cb (V078 only). **Flowstead must send `viscosityCorrection` back.**
@@ -839,15 +842,16 @@ Milestones 5 and 5A are built and merged. This list replaces the "Open" and "Kno
 | | Liquids with more than 70 mol % dissolved gas and dense petroleum fluids named vapour have no measurement behind them (warned). | D166, D171 |
 | | No carbon number above about C113: a factor of 2.6 to 3 on oils with a C7+ molar mass above 500. | D162 |
 | Viscosity, dense fluids | Worse than before D171: n-octane (19 to 23 %), propane at T / Tc 1.5 to 2 up to 20 Pc (2.6 to 7.8 %), ethane above 20 Pc (4.9 to 22.4 %). | D171 |
+| Viscosity, solvents | No value for amines, glycols, alcohols and sulfolane, pure or above 2 mass % in water. | D177 |
 | Viscosity, gas | Chung on propane near its critical point 3.3 % (V055, known failure). MDEA and sulfolane have no Vc. | D143, D149 |
 | Conductivity | No value for liquids with N2, CO2, a pseudo-component or another component Rice-Teja has no reference for, except CO2, N2 and methane alone. | D148, D171 |
 | | A trace changes the method: CO2 with 1e-6 of ethane up to 28 % in dense gas; up to 63 % in dense methane / n-dodecane with a trace of N2 or CO2. | D171, D172 |
 | | No critical peak: up to 49 % low beside the critical point (methane, 1.1 Pc). | D146, D171 |
 | | It falls by 0.4 to 0.8 % with pressure in four windows of hot dense methane with n-decane or n-dodecane, 638 K and above. | D172 |
 | | Mixtures of three and more: no measurement behind the weighting by mole fraction. | D172 |
-| | Refused for polar components, H2S and water among them. Pedersen's method refuses below 42.58 K of its reference. | D153, D156 |
+| | Refused above 5 mol % of polar components, H2S and water among them; below, estimated (D177). Pedersen's method refuses below 42.58 K of its reference. | D153, D156 |
 | | Water in IF97 Regions 3 and 5 refused. | D125 |
-| Surface tension | 19 to 49 % low at Tr 0.95, 50 to 90 % low near a mixture's critical point. None for He, Ar, O2, CO, SO2, NH3, N2O, COS, CS2. | D145 |
+| Surface tension | 19 to 49 % low at Tr 0.95, 50 to 90 % low near a mixture's critical point. Refused above 0.5 mol % of He, Ar, O2, CO, SO2, NH3, N2O, COS or CS2. **Nitrogen: about 80 % low** (its parachor is a mixture value, D177). | D145 |
 | Density | CO2-rich liquids 4 to 12 % too dense, monoethanolamine + water 4 to 5 % too light. | D167, D169 |
 | | The pressure effect on very heavy cuts is too weak (warned). | D164 |
 | Phases | Four crudes with cuts extrapolated to 1250 to 1384 K drop a small heavy liquid (warned). | D165 |
@@ -865,7 +869,7 @@ Milestones 5 and 5A are built and merged. This list replaces the "Open" and "Kno
 5. Conductivity of polar phases: Chung's polar beta and a reference for H2S (D153). The critical peak: Olchowy-Sengers crossover with the Span-Wagner fluids' cp0 (D148).
 6. Rice-Teja references from C13 up, for pseudo-components (D148).
 7. The `phaseEnvelope` API (Q-G4) and three-phase envelopes (D156). A per-component m override in `EosConfig` for PR78 characterised fluids (D152 Q-B10b).
-8. Open-ended assays: a residue lump by mass and volume balance (D151). Papers wanted: API TDB 6th or later, 3A1.1, 3A2.1, 3A3.1, 3A3.2; Riazi and Daubert 1986 for the suspected misprint of Eqs. 3.81 and 3.82 (D154).
+8. Open-ended assays: a residue lump by mass and volume balance (D151). Wanted: the published edition of the API's TDB Chapter 3 (a draft is in hand, D177). Riazi and Daubert 1986, in hand, prints Eq. 3.81's m coefficient as 0.74855 in per cent: Riazi's 0.074855 is ten times too large (D154 Q-E9), PNA above M 200 can be tested with it.
 9. serde_json `float_roundtrip`, which would move 801 numbers (D156).
 
 The order of 1 and 2 is ruled; that of 3 to 9 is a proposal.

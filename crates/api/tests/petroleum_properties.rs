@@ -227,8 +227,8 @@ fn other_specific_gravities_are_labelled() {
 fn curves_out_of_range() {
     let r = ok(&stream(&[("N-butane", 0.5), ("N-pentane", 0.5)]));
     assert!(curve(&r, "tbp").is_some() && r.properties.len() == 5);
-    assert!(curve(&r, "d2887").is_none() && curve(&r, "d1160").is_none());
-    assert!(warned(&r, "d2887-left-out").unwrap().contains("outside 120 to 370"));
+    // D2887 is the TBP on mass (D177); by the Daubert conversion it is out of range.
+    assert!(curve(&r, "d2887").is_some() && curve(&r, "d1160").is_none());
     assert!(warned(&r, "d1160-left-out").unwrap().contains("478 K"));
     // A heavy stream has a D1160 at 10 mmHg, and its D86 50 % point is above the 315 C limit.
     let r = ok(&stream(&[("N-eicosane", 1.0)]));

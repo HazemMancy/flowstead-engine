@@ -42,12 +42,13 @@ fn options(req: &AssayRequest) -> Result<(ConvertOptions, Ends, Characterisation
         Some(o) => return Err(format!("assay: methods.d86 '{o}' (daubert1994, riaziDaubert1986)")),
     };
     let d2887 = match m.d2887.as_deref() {
-        None | Some("daubertDirect") => D2887Method::DaubertDirect,
+        None | Some("asTbp") => D2887Method::AsTbp,
+        Some("daubertDirect") => D2887Method::DaubertDirect,
         Some("viaD86Daubert") => D2887Method::ViaD86Daubert,
         Some("viaD86RiaziDaubert") => D2887Method::ViaD86RiaziDaubert,
         Some(o) => {
             return Err(format!(
-                "assay: methods.d2887 '{o}' (daubertDirect, viaD86Daubert, viaD86RiaziDaubert)"
+                "assay: methods.d2887 '{o}' (asTbp, daubertDirect, viaD86Daubert, viaD86RiaziDaubert)"
             ));
         }
     };

@@ -1275,7 +1275,8 @@ pub(crate) enum TransportPhase {
     Overall,
     Vapour,
     Liquid,
-    /// The aqueous liquid (liquid2): pure-water IAPWS value, dissolved components neglected (D141 Q5).
+    /// The aqueous liquid (liquid2): pure-water IAPWS value, dissolved components neglected and said (D141 Q5); refused above 2 mass % of
+    /// solvents (D177).
     Aqueous,
     /// A vapour of pure water, x_water = 1 (the only component at x > 0): IAPWS R12-08 and IAPWS 2011 at the IF97
     /// vapour density at its T and P, as the Steam Tables package (D153 Q-D13, THERMO-DESIGN 12A.6).
@@ -1404,7 +1405,24 @@ pub(crate) fn transport_reasons(
             // state and fill both from their own IF97 phase (steam.rs).
             // Thermal conductivity by IAPWS 2011 (M5-3, D146) likewise.
             if let Some((st, _)) = state {
-                aqueous_transport(properties, reasons, st.t, st.p);
+                match fs_transport::solvents::water_for_solution(st) {
+                    Ok(note) => {
+                        aqueous_transport(properties, reasons, st.t, st.p);
+                        warnings.extend(note.map(|(text, warn)| {
+                            let level = if warn {
+                                MessageLevel::Warning
+                            } else {
+                                MessageLevel::Info
+                            };
+                            (level, text)
+                        }));
+                    }
+                    Err(why) => {
+                        for key in ["viscosity", "thermalConductivity", "surfaceTension"] {
+                            reasons.insert(key.into(), reason(OUT_OF_RANGE, &why));
+                        }
+                    }
+                }
             }
         }
     }
