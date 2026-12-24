@@ -964,13 +964,19 @@ a pseudo-component goes from a trace to nothing, by up to 7.3 % (PR) and 7.5 % (
 [T85]'s worked example, Brent's residue from its cuts, pure liquids against [R05] Table 8.2 (average 2.4 %, limit 6.8 %), no rise with T or dissolved gas,
 no fall with pressure, the hand-overs by composition without a step, warnings. The scores on ADIOS are in D166, by `validation/reference/v076_cut_scoring.py`.
 
+**V081 to V084. Viscosity of solvents and their solutions** (D179, built). `validation/cases/m5/V081-*` to `V084-*`, target `transport.solution_viscosity` (new: the method on a phase of the measured composition, without a flash), generator
+`validation/tools/make_cases_d179.py`; 320 measured points in `validation/literature/solution-viscosity`, evenly spaced parts of the points of D179 and **part of its fit: regression checks, not independent tests**. Blocking: every point has a value; the mean error (limit 5 % for
+five solvents with water and pure sulfolane, 10 % for monoethanolamine with carbon dioxide and for two solvents with water, to which nothing was fitted); the share of points beyond 10 or 20 % (limit 10 %); cold aqueous methanol against Melinder's correlation as CoolProp 8.0.0 has it (10 %);
+five solutions without a tested method have no value. **Failed, not blocking:** monoethanolamine has 7 of 48 points beyond 10 % (limit 4.8). Unit tests, blocking, on x86_64 and wasm32: independent values, both ends exact, order and zero amounts, one solvent split in two, the joints, the ends
+of the ranges, traces, acid gas, falling with temperature on the whole range, the same bits. Through the API: `crates/api/tests/solvents_traces.rs`.
+
 **V080. Tensions with nitrogen; water against gas and oil** (D178, built). `validation/cases/m5/V080-*`, targets `transport.water_tension` (new, through `api.solve`), `transport.surface_tension_pure` and `_flash`; generator
 `validation/tools/make_cases_d178.py`; 96 measured points of NIST ThermoML in `validation/literature/tension-thermoml`, evenly spaced parts of the points scored in D178. Blocking: the mean error against water of methane, hydrocarbon liquids, carbon dioxide,
 nitrogen and hydrogen, and carbon dioxide + nitrogen (limit 10 %, fixed before scoring); at most 5 % of points beyond 20 %; pure nitrogen within 10 % of CoolProp; regression locks for methane, ethane and n-decane with nitrogen; the conductivity of n-hexane and n-decane with carbon dioxide (nine points of Kian and Scurto 2017, limit 5 %). **Failed, not blocking:** carbon dioxide has 2 of
 20 points beyond 20 % (limit 1; on all 460 points 8 %, limit 5).
 
 **V079. Solvents and traces** (D177, built). `validation/cases/m5/V079-*`, target `transport.dense_fluid`, generator `validation/tools/make_cases_d177.py`, which also writes two parts of V062 (the API's D86 example with ends; the D1160 0 % point
-against the API's chart). Counts of the states that have a viscosity and a conductivity, blocking: gases and liquids with traces of H2S, water, He, CO2 and N2, the same above the limits, and methanol, monoethanolamine and their solutions. No accuracy claim.
+against the API's chart). Counts of the states that have a viscosity and a conductivity, blocking: gases and liquids with traces of H2S, water, He, CO2 and N2, the same above the limits, and methanol, monoethanolamine and their solutions, which have a viscosity since D179. No accuracy claim.
 
 **V078. Measured viscosities of an assay** (D176, built). `validation/cases/m5a/V078-*`, target `assay.measured_viscosity`, generator `validation/reference/v078_measured_viscosity_cases.py`: Canadian crudes with viscosities at 0 and 15 C, each point
 from the other through `assay` and `solve`. Blocking: used points returned to 1e-9, viscosity falling from 250 to 700 K; accuracy below API 20 (1.16, limit 1.68). **Failed, not blocking:** accuracy for API 20 and above (1.78, limit 1.29; worst 3.27, limit 2), where 0 C is near the wax; EC00647 is report-only (11). Tests:

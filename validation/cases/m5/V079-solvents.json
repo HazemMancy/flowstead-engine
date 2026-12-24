@@ -1,7 +1,7 @@
 {
  "id": "V079",
  "part": "solvents",
- "title": "Solvents and traces through the API: solvents and their solutions have no viscosity, water with 0.9 mass % of them has (D177)",
+ "title": "Solvents and traces through the API: solvents and their solutions have a viscosity (D179) and no conductivity, water with 0.9 mass % of them has both (D177)",
  "milestone": 5,
  "target": "transport.dense_fluid",
  "input": {
@@ -127,7 +127,7 @@
  "checks": [
   {
    "path": "n_viscosity",
-   "expected": 1.0,
+   "expected": 5.0,
    "tol": {
     "abs": 0.0
    },

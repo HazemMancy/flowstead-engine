@@ -385,6 +385,13 @@ def sources_toml(manifest):
     entries.append(('cui-li-2021', 'Cui, Z. and Li, H. Toward accurate density and interfacial tension modeling for carbon dioxide/water mixtures. Pet. Sci. 18 (2021) 509-529, doi 10.1007/s12182-020-00526-x: Eqs. 50 and 51 and Table 13, the correlation of Hebach et al. 2002 with its original coefficients (task D178)',
                     'journal', 'A', "published correlation constants, cited (DATA_SOURCES section 5); open access, CC BY 4.0",
                     "crates/transport/src/water_interface.rs, transcribed from the page image, 2026-12-24 (D178)", '2026-12-24', ''))
+    # Viscosity of solvents and their solutions (task D179).
+    entries.append(('nist-thermoml-archive', 'NIST/TRC ThermoML Archive (2020-09-30), National Institute of Standards and Technology, doi 10.18434/mds2-2422; the paper of each point by its DOI in validation/literature/solution-viscosity/',
+                    'dataset', 'A', 'published measured values, collected by a US Government agency; subsets with the DOI of each paper',
+                    "data/transport/solution-viscosity.csv, the project's own regression of these points, and validation/literature/solution-viscosity/, 2026-12-24 (D179)", '2026-12-24', 'https://doi.org/10.18434/mds2-2422'))
+    entries.append(('karunarathne-2020', 'Karunarathne, S. S., Eimer, D. A., Oi, L. E. Fluids 5 (2020) 13, doi 10.3390/fluids5010013: Tables 7 and 9, form of Eq. 13; Appl. Sci. 10 (2020) 3196, doi 10.3390/app10093196: Table A5 (task D179)',
+                    'journal', 'A', 'published measured values, cited (DATA_SOURCES section 5); open access, CC BY 4.0',
+                    "data/transport/solution-viscosity.csv (part of the regression) and validation/literature/solution-viscosity/, transcribed from the page images, 2026-12-24 (D179)", '2026-12-24', 'https://doi.org/10.3390/fluids5010013'))
     # Density of phases with pseudo-components (task D164).
     entries.append(('nistir-6659', 'Bruno, T. J., Huber, M., Laesecke, A., Lemmon, E. W., et al. Thermodynamic, Transport, and Chemical Properties of "Reference" JP-8. NISTIR 6659, National Institute of Standards and Technology: Tables 13 and 15 (distillation), 20-24 (compressed-liquid density)',
                     'book', 'A', 'US government report; measured values, cited (DATA_SOURCES section 5); the report is not stored',

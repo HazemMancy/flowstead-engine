@@ -7874,6 +7874,7 @@ n-decane loses 2 points. Consistency: bubble points of methane + nitrogen at 95,
 **3. Limits of D177.**
 - Solvents in water: **1 mass %** for all three properties (2 % before). At 2 % ethanol is 12.0 % off in viscosity at 273.5 K and about 11 % in surface tension; at 1 % about 6 and 5 %. No solvent is measured below 5 %: slopes carried down.
 - Alcohols and sulfolane in hydrocarbons: a value and a warning to **10 mol %**, at most 10 % off on 31 measured points with ethanol; methanol and sulfolane rest on 4 and 5. Nearly pure sulfolane (90 mol % and up) has its viscosity again, 5 to 7 % low on 6 points.
+  **Note (2026-12-24, D179):** the 10 % is what the solvent adds, not the error of the value. On 49 measured mixtures the value is up to 45 % low (cyclohexane) and 34 % high (ethylbenzene), because the method misses the pure hydrocarbon by as much. The message says so now.
 - Polar components in gas conductivity: stays **5 mol %** (coordinator: the first rules, written before any score, allow a warned effect of 5 %). Water is 3.1 % off there, hydrogen sulfide 3.9 % if its true value is twice Chung's: **D177's own 2 % criterion fails**, its stated 1.8 % was too low. The
   message now says up to 4 %.
 - A polar compound without a dipole moment (amines, glycol, R134a) is taken with 0 up to 5 mol %, for viscosity and conductivity: at most 0.33 % on five compounds that have one, 0.5 % with an assumed 2 to 3.5 debye. Methyl diethanolamine and sulfolane, without Vc, are left out up to 0.5 mol %.
@@ -7896,6 +7897,92 @@ oil, and every liquid with nitrogen.
 hydrogen sulfide, ethane, propane and natural gas. Carbon dioxide with alkanes is 26 to 43 % too high in surface tension: its parachor or its density.
 
 **Check.** Hash 697bde77afdef2ec to **e29eb929c42022e5**; 593 cases, 14,856 checks, 0 blocking failures. 960 others fail, one more than before: carbon dioxide's limit above.
+
+## D179. Liquid viscosity of alcohols, glycols, amines and sulfolane, pure, mixed and with water (2026-12-24; built by [Opus]; the owner ordered the method; rulings by the M5 coordinator under the owner's delegation; amends D141 Q5, D144, D177 and D178)
+
+The rules for the scores were written before the first score, with two addenda that are **not blind** (below). The six solvents of the database were not fully blind either: a trial of D177 had been read. Ethylene and diethylene glycol,
+triethylene glycol and diethanolamine had never been tried and were the blind test of the procedure. Scripts, rules and the full design are outside the repository (`D:\flowstead\support\d179\`).
+
+**Method** (`crates/transport/src/solution_viscosity.rs`; w mass fractions of solvents and water, S = 1 - w_w):
+
+`ln eta = ln eta_w + sum_i w_i [ln eta_i - ln eta_w + w_w sum_k (c_ik + d_ik 300/T)(S - w_w)^k] + 0.0699 S^2 P/100 bar`, `ln eta_i = a_i + b_i/(T - t0_i)`
+
+- Grunberg and Nissan's form with Redlich-Kister terms, on mass fractions; eta_w is the engine's IAPWS value. **Every constant is our own regression, no paper's** (`data/transport/solution-viscosity.csv`). A new solvent is a new row.
+- Below 273.16 K water keeps the density of the triple point; where water alone would boil it is the saturated liquid. Both join without a step.
+- **One function whatever the phase is called:** an aqueous phase with a solvent in it, and any other liquid of at least 90 mol % solvents and water.
+- **(S - w_w), not (w_i - w_w)** (coordinator). With the solvent's own share, one solvent split into two alike changed the result by -16 % (monoethanolamine, 70 mass %), -24 % (methyl diethanolamine) and up to +7 % (ethanol). Now by nothing. For
+  one solvent the two are the same, so no score of a pair moves. Not blind.
+
+**Scores: one paper left out at a time**, pure curve, terms and their number refitted without it. Limits: average 5 %, 90 % of points within 10 %, 95 % within 15 %, no paper above 10 %.
+
+| With water | Points, papers | Average | Worst point | Within 10 / 15 % | Worst paper | | With every paper |
+|---|---|---|---|---|---|---|---|
+| Methanol | 46, 3 | 2.6 % | 8 % | 100 / 100 % | 3.0 % | pass | the same |
+| Ethanol | 302, 11 | 2.5 % | 12 % | 99 / 100 % | 5.2 % | pass | the same |
+| Propylene glycol | 65, 3 | 4.8 % | 16 % | 92 / 98 % | 8.8 % | pass, one paper left out | 9.0 %, **fails** |
+| Monoethanolamine | 390, 15 | 4.4 % | 26 % | **84 / 91 %** | **18.1 %** | **three failed limits** | the same |
+| Methyl diethanolamine | 322, 18 | 2.8 % | 19 % | 96 / 99 % | 7.5 % | pass, two papers left out | 4.1 %, a paper 41 % off, **fails** |
+| Ethylene glycol (blind) | 199, 6 | 4.0 % | 19 % | 98 / 99 % | 6.6 % | pass, one paper left out | 6.9 %, **fails** |
+| Diethylene glycol (blind) | 240, 4 | 2.0 % | 10 % | 100 / 100 % | 2.3 % | pass | the same |
+| Diethanolamine (blind) | 102, 5 | 3.2 % | 13 % | 95 / 100 % | 5.9 % | pass | the same |
+| Triethylene glycol (blind) | 117, 3 | 30.7 % | 397 % | 21 / 37 % | 86 % | **fails** | the same |
+
+The coordinator's own fit gives the same passes and fails (averages 2.6, 2.3, 3.8, 4.6, 2.8, 3.1, 1.8 and 2.8 % in this order; triethylene glycol not run).
+- **Papers left out**, by a comparison of measurements alone: more than 15 % from two or more others at the same states: 10.1016/j.fluid.2014.11.009 (+30 %) and 10.1021/je300628e (-52 %), methyl diethanolamine; 10.1021/je800271e, whose pure ethylene glycol is 20 % low.
+  Or contradicting itself: 10.1021/je0340755 (propylene glycol, 125 points) lies 0, -16, -39, -17 and -11 % from the others at its five temperatures at 77 mass %, which no smooth curve does. **That second rule was written after the paper had missed: not blind.** A third
+  rule, on stated uncertainties, was tried and withdrawn. 10.1016/j.jct.2016.06.007 was left out on one common state and is back (coordinator); it is 2.5 % off.
+- **Monoethanolamine** fails because of 10.1021/acs.jced.8b00070 (18 % off) and 10.1016/j.jct.2004.06.004 (9.5 %); no rule removes them. Built with a warning (coordinator).
+- **The trial's failures**, explained: propylene glycol, that paper and mole fractions; methyl diethanolamine, two bad papers and a pure curve extrapolated from too few.
+- Pure solvents, unseen papers: 1.7 to 2.7 % (limit 3), at least 97 % of the points within 10 %.
+- **Alternatives**, same test: McAllister's four-body form 3.0, 3.7, 7.8, 5.5, 3.7 % (first five rows); Teja and Rice 1981 with one constant 3.6, **13.7**, 10.8, 6.2 %. Their own Table I has water + ethanol 10 to 16 % off. Weiland et al. 1998 and Teng et al. 1994 are paid papers,
+  not in hand, and were not tested.
+
+| Other tests | Result | Limit |
+|---|---|---|
+| Two solvents with water, nothing fitted, 411 points | 5.2 %, worst 20 % (5.1 with the first form) | 10 %, 90 % within 20 %: pass |
+| Two solvents without water, 811 points | 25 %, worst 132 % | **failed: refused below 10 mass % water** |
+| Solvent with hydrocarbon at any share, 913 points | 22 %, worst 87 % | **failed: refused between 10 and 90 mol %** |
+| Up to 10 mol % gas or hydrocarbon in a solvent, taken as 0.3 mPa s, 156 points | 5.5 %, worst 18 % | 10 %: pass, not blind |
+| Pressure to 420 bar, 625 points | 1.4 %, worst 9 %; pure solvents rise 4 to 9 % per 100 bar, aqueous amines about 1 % | pass; S^2 not blind |
+| Monoethanolamine and methyl diethanolamine fitted to 333 K, at 354 to 364 K | 2.2 and 4.5 % | 10 %: pass |
+| Methanol + water, 243 to 273 K, against Melinder's correlation (CoolProp 8.0.0) | 1.1 to 1.5 % | 10 %: pass |
+| Propylene glycol, the same | 253 to 263 K **10.8 %** | **failed limit**, given with a warning (coordinator) |
+| Ethanol, the same | 12 to 24 % | **failed: refused below 268 K** |
+| Methanol, 354 to 373 K, to 400 bar | 8.9 %, worst 15 % | 10 %, none beyond 25 %: given, warned |
+| Ethanol, the same | 13.1 % | **failed: refused above 353 K** |
+
+**Ranges** (value; with a warning): methanol 273 to 328 K (243 to 373); ethanol 268 to 328 (to 353); propylene glycol 273 to 450 (from 253); monoethanolamine 293 to 363 (283 to 393); methyl diethanolamine 288 to 363 (278 to 393); sulfolane 298 to 423.
+- **Traces.** A solvent of at most 1 mass % takes no value away: outside its range its share of ln(solution / water) is held at the nearest end of it (coordinator: pure water there would step by up to 5.6 %).
+- **Sulfolane** with more than 1 mass % water is refused: one paper, to 16 mass %. Pure, it has its own curve now (2.7 % off, before 5 to 7 % low, and only from about 357 K); above 423 K it has no value any more. To 1 mass % in water it counts as water.
+
+**Acid gas.** Monoethanolamine with carbon dioxide: `+ 6.813 z + 18.808 z^2`, z in mol per mol of solvents and water: the form of Karunarathne et al. 2020 (doi 10.3390/fluids5010013) Eq. 13 without its temperature term, our constants; **2.7 % off on 330 points of six papers,
+each unseen, worst 14 %**. The effect is 1.55 times at 30 mass % and 0.5 mol/mol, 2.7 at 50 %. Given to 0.55 mol/mol and 50 mass %.
+- Carbon dioxide in methyl diethanolamine and in blends raises the viscosity up to 2 times and no measurement in hand gives the loading: refused above z = 0.015, below it left out with a warning (about 10 %). Hydrogen sulfide: at most 4 % in methyl diethanolamine to 1.1 mol/mol (one
+  paper), left out and said; in monoethanolamine nothing is measured, refused above z = 0.015.
+- **The flash has no amine chemistry**: the loading it finds may be far too low, and with it the viscosity. Every message on a loaded amine says so.
+
+**Conductivity and surface tension** of these solutions stay refused above 1 mass % (D178). The archive would support a surface tension for monoethanolamine (99 points, 5 papers), perhaps methyl diethanolamine (21, 4); a conductivity at most for ethanol (131, 2).
+
+**A new solvent** needs a compound in the database, pure viscosities of two or more papers and viscosities with water of two or more. Constants in hand for three that are not in the database (coordinator: here only): a, b, t0; then c0 d0, c1 d1, ...
+- Ethylene glycol: -10.3180, 923.8514, 150; 1.0248 -1.8527, -0.0459 -0.4928. 293 to 450 K. Its pure curve misses the limit of 3 % (3.4).
+- Diethylene glycol: -10.1224, 904.9467, 160; 0.7430 -1.3346, 0.6952 -0.2042, -5.1753 6.0913. 293 to 448 K.
+- Diethanolamine: -11.5472, 1463.0160, 165; 7.0371 -10.2815. 293 to 353 K, with water measured to 40 mass %.
+
+**For an engineer:** 10 % on viscosity is about 2 % on a turbulent pressure drop, 10 % on a laminar one and 5 % on a film coefficient.
+
+**D178's message corrected** (no number changes): on 49 measured mixtures with up to 10 mol % of alcohol or sulfolane the hydrocarbon method is up to 45 % low (cyclohexane) and 34 % high (ethylbenzene), because it misses the pure hydrocarbon by as much. D178 has a note.
+
+**Moved outputs.** 2 of 31,287 numbers of the existing cases, both of V079: water with 0.9 mass % methanol, 0.8900 to 0.9142 mPa s (+2.7 %: the solution's own value for pure water's), and the count of its states with a viscosity, 1 to 5. No other number moves. New: 4 in V079, 417 in V081 to
+V084. Outside the cases: every aqueous phase with an alcohol, glycol or amine in it, and a small hydrocarbon or gas share in a solvent.
+
+**Found on the way, not touched: propylene glycol with water splits in two by the flash** below about 330 K (Peng-Robinson and SRK, k_ij 0 for want of data, D130), where the real pair mixes in all proportions. At 298 K and 50 mass % the stream has two liquids, 58 and 96 mol % water, each with its own viscosity, and not the 5.3 mPa s of the
+solution. The messages say that the split may be false. The method is right on the phase it is given.
+
+**Sweep** through the API: five solvents, 0.1 to 100 mass %, their whole ranges in steps of 3 K, 20, 100 and 300 bar, 15,408 states, 978 of them split in two (969 of propylene glycol): every one-phase state has a value, none rises with temperature, no step at 273.15 K, at 1 mass % or where the aqueous phase loses its name.
+
+**Open.** Weiland et al. 1998 (doi 10.1021/je9702044) for carbon dioxide in methyl diethanolamine and blends; a second paper on sulfolane + water; a third on triethylene glycol + water. The hydrocarbon method on pure cyclic and aromatic liquids (43 % low to 44 % high).
+
+**Check.** Hash e29eb929c42022e5 to **47ad3a6c8d1ba93b**; 603 cases, 14,882 checks, 0 blocking failures. 961 others fail, one more than before: monoethanolamine's limit above. `tools/check-local.sh` runs the tests of `fs-transport` on wasm32 too now.
 
 ## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
 

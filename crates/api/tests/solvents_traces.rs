@@ -35,23 +35,27 @@ fn said(r: &Value, level: &str, text: &str) -> bool {
 
 const TRANSPORT: [&str; 3] = ["viscosity", "thermalConductivity", "surfaceTension"];
 
-/// 37 mass % monoethanolamine had the viscosity of pure water, about a third of its own, without a word.
+/// 37 mass % monoethanolamine had the viscosity of pure water, about a third of its own, without a word. Since D179 it has its own; conductivity and tension
+/// stay refused.
 #[test]
-fn solutions_are_refused_and_dilute_ones_warned() {
+fn solutions_have_a_viscosity_and_no_conductivity_or_tension() {
     for z in [
         [("Water", 0.85), ("Monoethanolamine", 0.15)],
         [("Water", 0.6), ("Methanol", 0.4)],
     ] {
         let r = stream(&z, 298.15, 5e5);
-        for k in TRANSPORT {
+        for k in ["thermalConductivity", "surfaceTension"] {
             let why = &phase(&r, "liquid2")["reasons"][k];
             assert_eq!(why["code"], "outOfRange", "{k}");
             assert!(why["text"].as_str().unwrap().contains(z[1].0));
         }
+        assert!(phase(&r, "liquid2")["properties"]["viscosity"].as_f64().unwrap() > 1.4e-3);
+        assert!(phase(&r, "liquid2")["reasons"]["viscosity"].is_null());
+        assert!(said(&r, "info", "own regression") || said(&r, "warning", "own regression"));
     }
     let r = stream(&[("Water", 0.99492), ("Methanol", 0.00508)], 298.15, 5e5);
     assert!(TRANSPORT.iter().all(|k| phase(&r, "liquid2")["properties"][k].is_f64()));
-    assert!(said(&r, "warning", "those of pure water"));
+    assert!(said(&r, "warning", "conductivity is that of pure water"));
     // Dissolved gas is no solvent: a value, and a note.
     let r = stream(&[("Water", 0.99), ("Carbon dioxide", 0.01)], 298.15, 5e6);
     assert!(phase(&r, "liquid2")["properties"]["viscosity"].is_f64());
@@ -60,29 +64,38 @@ fn solutions_are_refused_and_dilute_ones_warned() {
     assert!(!said(&r, "warning", "pure water") && !said(&r, "info", "those of pure water"));
 }
 
-/// The hydrocarbon method read 2 times too low on methanol, 20 to 35 on an amine and a glycol.
+/// The hydrocarbon method read 2 times too low on methanol, 20 to 35 on an amine and a glycol. Pure solvents have their own (D179), at 298.15 K, mPa s:
+/// CoolProp 8.0.0 for the alcohols, the mean of the measured points for the others.
 #[test]
-fn hydrocarbon_methods_refuse_solvents() {
-    for name in ["Methanol", "Ethanol", "Monoethanolamine", "Propylene glycol"] {
+fn pure_solvents_have_their_own_viscosity() {
+    for (name, measured) in [
+        ("Methanol", 0.5441),
+        ("Ethanol", 1.0830),
+        ("Monoethanolamine", 18.6),
+        ("Propylene glycol", 43.5),
+    ] {
         let r = stream(&[(name, 1.0)], 298.15, 5e5);
-        let why = &phase(&r, "liquid1")["reasons"]["viscosity"];
-        assert_eq!(why["code"], "outOfRange", "{name}");
-        assert!(why["text"].as_str().unwrap().contains(name));
+        let v = phase(&r, "liquid1")["properties"]["viscosity"].as_f64().unwrap() * 1e3;
+        assert!((v / measured - 1.0).abs() < 0.05, "{name} {v}");
     }
+    // Half solvent, half hydrocarbon: neither method.
+    let r = stream(&[("Ethanol", 0.5), ("Toluene", 0.5)], 298.15, 5e5);
+    let why = &phase(&r, "liquid1")["reasons"]["viscosity"];
+    assert!(why["code"] == "outOfRange" && why["text"].as_str().unwrap().contains("Ethanol"));
     let r = stream(&[("Hydrogen sulfide", 1.0)], 290.0, 3e6);
     assert!(phase(&r, "liquid1")["properties"]["viscosity"].is_f64() && !said(&r, "warning", "polar"));
     let r = stream(&[("Ammonia", 1.0)], 280.0, 2e6);
     assert!(phase(&r, "liquid1")["properties"]["viscosity"].is_f64() && said(&r, "warning", "polar"));
 }
 
-/// D178: alcohols in hydrocarbons to 10 mol % and hot sulfolane have a value and a warning, more alcohol none.
+/// D178: alcohols in hydrocarbons to 10 mol % have a value and a warning, more alcohol none; pure sulfolane its own (D179).
 #[test]
 fn measured_solvents_in_hydrocarbons_are_warned() {
     let mu = |z: &[(&str, f64)], t: f64| {
         let r = stream(z, t, 2e5);
         (
             phase(&r, "liquid1")["properties"]["viscosity"].as_f64(),
-            said(&r, "warning", "(D178)"),
+            said(&r, "warning", "the method is for hydrocarbons"),
         )
     };
     assert!(matches!(
@@ -90,7 +103,7 @@ fn measured_solvents_in_hydrocarbons_are_warned() {
         (Some(_), true)
     ));
     assert!(mu(&[("Toluene", 0.89), ("Ethanol", 0.11)], 298.15).0.is_none());
-    assert!(matches!(mu(&[("Sulfolane", 1.0)], 390.0), (Some(_), true)));
+    assert!(mu(&[("Sulfolane", 1.0)], 390.0).0.is_some());
     assert!(mu(&[("Sulfolane", 0.9), ("Monoethanolamine", 0.1)], 390.0).0.is_none());
 }
 
@@ -281,4 +294,78 @@ fn d2887_round_trip() {
             .unwrap();
         assert!((got - want).abs() < 3.0, "{p} %: {got} {want}");
     }
+}
+
+/// D179: across temperature, composition and pressure through the API: every state has a value, falling with temperature, without a step; also where the aqueous
+/// phase loses its name (50 mol % water) and at today's old limit of 1 mass %.
+#[test]
+fn solutions_have_no_step_through_the_api() {
+    for (name, t0, t1) in [
+        ("Methanol", 245.0, 371.0),
+        ("Ethanol", 270.0, 351.0),
+        ("Propylene glycol", 255.0, 448.0),
+        ("Monoethanolamine", 285.0, 391.0),
+        ("Methyl diethanolamine", 280.0, 391.0),
+    ] {
+        let mut names = std::collections::BTreeSet::new();
+        let mut mu = |x: f64, t: f64, p: f64| {
+            let r = stream(&[(name, x), ("Water", 1.0 - x)], t, p);
+            let phases = &r["objects"]["s"]["phases"];
+            let key = ["liquid1", "liquid2"]
+                .into_iter()
+                .find(|k| phases[k].is_object())
+                .unwrap();
+            assert!(!phases["vapour"].is_object(), "{name} {x} {t} {p}");
+            names.insert(key);
+            phases[key]["properties"]["viscosity"]
+                .as_f64()
+                .unwrap_or_else(|| panic!("{name} {x} {t}: {}", phases[key]["reasons"]))
+        };
+        for p in [2e6, 1e7] {
+            for i in 0..=4 {
+                let x = f64::from(i) * 0.25;
+                let x = x.clamp(1e-4, 1.0);
+                let mut last = f64::INFINITY;
+                for j in 0..=5 {
+                    let t = t0 + (t1 - t0) * f64::from(j) / 5.0;
+                    let v = mu(x, t, p);
+                    assert!(v < last, "{name} {x} {t}: {last} {v}");
+                    last = v;
+                }
+            }
+        }
+        for x in [0.5, 0.002, 0.004, 0.006] {
+            let t = 0.5 * (t0 + t1);
+            let (a, b) = (mu(x * (1.0 - 1e-7), t, 2e6), mu(x * (1.0 + 1e-7), t, 2e6));
+            assert!((a / b - 1.0).abs() < 1e-6, "{name} {x}: {a} {b}");
+        }
+        assert_eq!(names.len(), 2, "{name}: the sweep crosses the change of name");
+    }
+}
+
+/// D179: a rich amine is never given its lean viscosity in silence.
+#[test]
+fn loaded_amine_through_the_api() {
+    let r = stream(
+        &[("Water", 0.86), ("Monoethanolamine", 0.11), ("Carbon dioxide", 0.03)],
+        313.15,
+        1e7,
+    );
+    let l = phase(&r, "liquid2");
+    if l["composition"]["Carbon dioxide"].as_f64().unwrap() > 1e-3 && l["properties"]["viscosity"].is_f64() {
+        assert!(said(&r, "warning", "no amine chemistry") && said(&r, "warning", "raised"));
+    } else {
+        assert_eq!(l["reasons"]["viscosity"]["code"], "outOfRange");
+    }
+    let r = stream(
+        &[
+            ("Water", 0.86),
+            ("Methyl diethanolamine", 0.11),
+            ("Carbon dioxide", 0.03),
+        ],
+        313.15,
+        1e7,
+    );
+    let l = phase(&r, "liquid2");
+    assert!(l["reasons"]["viscosity"]["code"] == "outOfRange" || said(&r, "warning", "no tested correction"));
 }

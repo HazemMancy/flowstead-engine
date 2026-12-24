@@ -11,6 +11,7 @@ mod dense;
 pub mod gas_viscosity;
 pub mod liquid_viscosity;
 pub mod rice_teja;
+pub mod solution_viscosity;
 pub mod solvents;
 pub mod surface_tension;
 pub mod thermal_conductivity;

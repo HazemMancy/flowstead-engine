@@ -1590,8 +1590,13 @@ the design questions of 2026-11-21 are in D140, their rulings in D141.
 |---|---|---|
 | Built | `liquid_viscosity.rs` (D144), methane reference [HMH75]; petroleum phases cut by cut, `cut_viscosity.rs` (D162, D166, D176) | the same file (D144) |
 | Range | refused below a reference temperature of 61.37 K; petroleum: see D166 | needs Vc |
-| Polar liquids | alcohols and sulfolane to 10 mol %, amines, glycols and water to 2 mass %, sulfolane from 90 mol %; else refused (D177, D178, `solvents.rs`) | the same |
+| Polar liquids | alcohols and sulfolane to 10 mol %, amines, glycols and water to 2 mass % (D177, D178, `solvents.rs`); from 90 mol % solvents and water their own method, below; between, refused | the same |
 | Tests | V058, V061, V073, V076, V078 | V057, V061 |
+
+**Solvents and their solutions** (D179, `solution_viscosity.rs`, whichever method is chosen): alcohols, glycols, amines and sulfolane, pure, mixed and with water.
+`ln eta = ln eta_w + sum w_i [ln eta_i - ln eta_w + w_w sum (c_ik + d_ik 300/T)(S - w_w)^k] + 0.0699 S^2 P/100 bar`, mass fractions, S the share of all solvents, eta_w by IAPWS.
+Constants: `data/transport/solution-viscosity.csv`, **the project's own regression**, scored on papers it had not seen. Carbon dioxide on monoethanolamine: `6.813 z + 18.808 z^2`; other dissolved components to 10 mol % as 0.3 mPa s.
+A solvent of at most 1 mass % takes no value away. Refused: outside a solvent's temperatures, two solvents with less than 10 mass % water, sulfolane with water, carbon dioxide in other amines above 0.015 mol per mol of solution. Tests: V081 to V084.
 
 ### 12A.4 Thermal conductivity (M5-3)
 
@@ -1637,6 +1642,7 @@ tension of pure water at T and d the density difference in g/cm3 (IAPWS water, t
 - Pure water, and every phase of the Steam Tables package (D125): IAPWS releases [IAPWS08] (viscosity),
   [IAPWS11] (conductivity), [IAPWS14] (surface tension), with the IF97 density at T, P if the releases permit it
   (Q5b); else the IAPWS-95 density they name, which is milestone 8.
+- With solvents in it, an aqueous liquid has the viscosity of the solution (D179); conductivity and surface tension stop at 1 mass % of them (D178).
 - Aqueous liquid (`liquid2`, D108) of a mixture: proposed, the pure-water IAPWS value at the phase's T and P with
   the note "dissolved components neglected", mole fraction of water shown. Alternatives in Q5.
 - Vapour containing water: the gas method (Chung with water's dipole and kappa; LGE with a warning).

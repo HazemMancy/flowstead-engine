@@ -22,6 +22,12 @@ pub fn viscosity_by_density(
     st: &PhaseState,
     weight: Option<f64>,
 ) -> Result<Transported, TransportError> {
+    // A solution of solvents is never joined to the gas method (D179).
+    if kind == PhaseKind::Liquid
+        && let Some(r) = crate::solution_viscosity::viscosity(st, false)
+    {
+        return positive("viscosity", r);
+    }
     match weight {
         Some(w) if cfg.vapour_viscosity == VapourViscosity::Chung && cfg.liquid_viscosity != LiquidViscosity::Lbc => {
             blend(
