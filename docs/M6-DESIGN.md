@@ -283,6 +283,7 @@ New request keys (ruling C2). All are optional, and a request without them gives
 |---|---|---|
 | `energy_stream` | `energyFlow` | 5.4 |
 | `heat_exchanger` | `overallUA`, `heatTransferCoefficient`, `area`, `shellPasses`; ref `flowArrangement` | 9.2 |
+| `pipe_segment` | ref `flowPatternMap`: `original` (default, Beggs and Brill 1973) or `transition` (the later map) | 10.1 |
 | `pipe_segment`, `orifice_plate` | `liquidViscosity`, `gasViscosity`, `surfaceTension` (a value the user knows) | 12.1 |
 | `recycle` | `maximumIterations`, `tolerance`; ref `method` | 11.5 |
 | `compressor`, `expander` | ref `efficiencyBasis`: `adiabatic` (default) or `polytropic`; what the `efficiency` specification means | 8.2, 8.3 |
@@ -819,9 +820,9 @@ h2 + v2^2/2 + g z2 = h1 + v1^2/2 + g z1 + q/m        q = U pi Do L (Ta - (T1 + T
   **The jump between regimes.** With the original map the holdup, and so the gradient, jumps at a boundary; its authors say so and that the real change "is not so rapid" (p. 612). At Fr = L1 the gradient jumps by a median of 5 % (level), 32 % (2 degrees up), 44 % (vertical), at L2 by 3 to 5 %; largest 57 % uphill (more in relative terms downhill, where the
   gradient passes through zero).
   - *In the march* the regime is that of the state at the increment's inlet, held while P2 and h2 are iterated. So an increment always converges, and a jump lies between two increments. More increments move it by at most one increment's length.
-  - *In a recycle* the outlet pressure is then a function of the flow with steps in it, and a loop can step to and fro across one. From pass 15 of a loop on, each increment keeps the regime it had in the pass before (`UnitHint`). The final pass (12.3) finds the regimes freely. If the outlet then stays within the loop's tolerance, nothing is
-    said. If not, the solution lies on a boundary: the final pass is made with the held regimes, and a **warning** names the increments and gives the pressure drop with either pattern ("on the boundary of segregated and intermittent flow: 31.2 or 34.9 kPa"). It is reported as solved, because the held regimes satisfy every balance and the
-    real transition lies between the two; the size of the doubt is told.
+  - *In a recycle* the outlet pressure is then a function of the flow with steps in it, and a loop can step to and fro across one. From pass 15 of a loop on, each increment keeps the regime it had in the pass before (`UnitHint`), only to help the iteration. The final pass (12.3) finds the regimes freely. If the tears then still meet
+    the test of 11.5, the loop is converged. If not, the loop has **no solution on this map: it is not converged** and is reported by 11.8, never as solved: the recycle is an `error`, its loop `not_solved` with `lastPass`, the solve `failed`. The message names the pipe and the increments, gives the pressure drop with either pattern
+    ("PIPE-100 lies on the boundary of segregated and intermittent flow: 31.2 or 34.9 kPa"), and says what can be done: change the flow or the diameter, or choose the other flow-pattern map, which has a transition zone. M6-6 and M6-7 report how often this happens; if it is common, it is a reason to reconsider the default map (C10).
   - *In an Adjust* the target may lie inside a step: 11.6.
 - **Two liquids.** Combined by volume: rhoL, muL and sigma weighted by volume fraction. A warning: "oil and water are taken as one liquid; an emulsion can be many
   times more viscous". No free measured rule was looked for.
@@ -1317,6 +1318,7 @@ Blocking: identities and balances; examples of section 14 against the scripts; p
 Solver cases: **V165** example 14.13, three methods, same answer to 1e-6 (blocking). **V166** example 14.14 at splits 0.5, 0.9, 0.98. **V167** two loops that share units (tears of 14.15). **V168** a loop whose recycle changes from vapour to two-phase between the passes (example
 14.13 at 2 bar). **V169** no solution: a component without a way out; status, texts, counts. **V170** a closed loop without feed. **V171** one Adjust, 14.16; **V172** an unreachable target; **V173** two controllers, 14.16; **V174** an Adjust around a recycle. **V175** backward
 specifications B1 to B3 against the forward solve, 1e-6. **V176** over-specification: each message. **V177** HYSYS: 14.13's flowsheet, recycle flow 0.1 %, T 0.05 K, with HYSYS's own recycle tolerances tightened (blocking). **V178** warm against cold start. **V196** a compressor on its curve inside a recycle that starts from zero flow: provisional in the first passes, inside the curve at the end; and the same with a curve too large for the loop: an error that names the surge limit, never `solved` (blocking).
+**V198** a recycle through a pipe whose only crossing lies inside a jump between flow regimes: status, texts and pass counts by 11.8, never `solved` (blocking).
 **V197** the energy balance of 5.3 over a flowsheet with a rising, heated pipe, a pump and a separator, 1e-6 of the largest term (blocking). **V179** 200 random flowsheets (seeded): balances,
 no panic, a typed result.
 
