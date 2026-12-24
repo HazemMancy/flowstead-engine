@@ -7984,6 +7984,79 @@ solution. The messages say that the split may be false. The method is right on t
 
 **Check.** Hash e29eb929c42022e5 to **47ad3a6c8d1ba93b**; 603 cases, 14,882 checks, 0 blocking failures. 961 others fail, one more than before: monoethanolamine's limit above. `tools/check-local.sh` runs the tests of `fs-transport` on wasm32 too now.
 
+## D180. Ethylene, diethylene and triethylene glycol enter the database; propylene glycol with water is one liquid (2026-12-24; built by [Opus]; rulings by the M5 coordinator under the owner's delegation; amends D66, D76, D86, D88, D130 and D179)
+
+Rules and limits were written before the first score, with three addenda; the first (triethylene glycol) and the third (gases) are **not blind**. Rules, scripts and the full design are outside the repository (`D:\flowstead\support\d180\`).
+
+**Gas drying with triethylene glycol is not good enough for final design, but close.** At 300 to 320 K, 30 to 100 bar and 80 to 99.9 mass % the gas gets 10 to 13 % too much water on average, 27 % at worst; the dew point is 1.3 to 1.7 K too high on average, 2.9 K
+at worst. The reference is the measured water activity (Herskowitz and Gottlieb with Parrish or Bestani) on the engine's own gas side, no measured dried gas: no open set was found. As a reference only (D25), on 20 states: HYSYS PR 1.0 K too high, the engine 1.3 K,
+HYSYS's Glycol package 3.4 K too low. The chart of Pearce and Sivalls (1984) lies nearer to the Glycol package. A user who compares with that package sees dew points 2 to 7 K higher here.
+
+**Constants**
+
+| | Tc, K | pc, MPa | omega | Source |
+|---|---|---|---|---|
+| Ethylene glycol | 720 +-10 | 8 +-2 | 0.5007 | IUPAC Part 7 |
+| Diethylene glycol | 753 +-11 | 4.83 +-0.19 | 0.5640 | Nikitin 2018 |
+| Triethylene glycol | 788 +-12 | 3.57 +-0.14 | 0.6484 | Nikitin 2018 |
+
+- **Q1:** Nikitin 2018 in place of IUPAC for two of them: later, more certain in both values, inside IUPAC's range. All three decompose near Tc.
+- omega is ours, by its definition from measured vapour pressures (`data/tools/d180_glycols.py`). For ethylene and diethylene glycol 0.7 Tc lies above the vapour pressures: extrapolated.
+- **Q6:** ideal-gas Cp of ethylene glycol from Chao et al. 1986; the other two **estimated** by additivity (3.0 to 3.7 % high on ethanol). Yeh 1994 is 6 to 8 % lower for ethylene glycol.
+- Heat of formation and entropy: HYSYS batch 2, as D66 ruled for compounds that enter later. **No critical volume: a gap**, so gas viscosity and conductivity stay refused. No parachor: no surface tension.
+
+**Vapour pressure and the alpha function (Q2, with change 1).** Peng-Robinson misses the limit of 5 % for ethylene glycol (18 %) and diethylene glycol (18 %); triethylene glycol meets it (3.8 %), but is 78 % off below 1 kPa. **Diethylene glycol alone** gets one more
+constant in sqrt(alpha): `k1 (1 - Tr)(0.7 - Tr)`, of the form of Stryjek and Vera 1986, k1 0.2721 (PR), 0.2534 (PR78), 0.2000 (SRK): 3.5 %. That form stops at Tc with a slope, and the enthalpy would jump there (560 J/mol at 40 bar). Above Tc it goes on
+as `k1 u (0.3 + (1 + 0.3 g) u) exp(-g u)`, u = Tr - 1, **g = 4, our choice, no source**: alpha, its slope and its second derivative have no step, and alpha stays positive and falls. Test: enthalpy, entropy and Cp across Tc at 20, 40 and 80 bar, and PH and PS flashes that land there.
+
+Rejected: the same constant for ethylene glycol (0.2069: vapour pressure 2.8 %, but the water activity then misses its limit, 0.028 against 0.02, and Cp goes from 3.9 to 12.6 % off) and for triethylene glycol (0.0752: 2.9 %, dried gas 8 to 11 % too wet instead of 10
+to 13): it meets the vapour-pressure limit without it, and the rule written beforehand opens the alternative only where that limit is missed.
+
+**With water** (Peng-Robinson; D130's standard: bubble temperature 1.0 K, y 0.02, water activity 0.02, no false split)
+
+| | k_ij | On data the fit had not seen | Verdict |
+|---|---|---|---|
+| Ethylene glycol | -0.00820 - 22.172/T | bubble T 0.87 K (three papers), y 0.017, water activity 0.008 | meets all |
+| Diethylene glycol | -0.1560 | 0.87 and 0.90 K, **one paper**, other pressures | meets, one paper |
+| Triethylene glycol | -0.2399 | water activity +13.9 % at 298 K, 3.0 % at 333 K; infinite dilution 11 and 13 %; bubble T 1.26 K with Aniya | **fails three limits**, shipped below the standard (Q3) |
+| Propylene glycol | -0.10762 + 1.4125e-4 T | water activity 0.010 at 298 K, 0.015 at freezing points | meets all (Q4) |
+
+- With k = 0 all four split falsely, to 480 K for two of them; now none does, 864 states each. Propylene glycol leaves the D88 warning.
+- Failed and recorded: the paper named beforehand for the triethylene glycol fit (Mostafazadeh 2009) contradicts five others and was dropped. The heat of mixing of diethylene and triethylene glycol with water comes out near zero or positive, measured -1.2 and -1.9 kJ/mol.
+- The same k_ij are used with SRK, as for every water pair: no false split, 1.6 to 3 K off, triethylene glycol up to 10 K.
+
+**Gases (Q8, with change 3).** Limit 15 % on unseen data.
+
+| In | Meets it | Below it, shipped with a warning | Stays 0 |
+|---|---|---|---|
+| Ethylene glycol | H2S 0.0781 | CH4 0.108 (16 %), CO2 0.0966 (34 %), C2H6 0.1365 (57 %) | the rest |
+| Diethylene glycol | | C2H6 0.1687 (41 %) | CO2, the rest |
+| Triethylene glycol | H2S 0 (9 %), CO2 0.0957 (14 %) | | the rest |
+| Propylene glycol | CH4 0.0669 (12 %), H2S 0.0347 (3 %) | CO2 0.0617 (31 %) | the rest |
+
+- **The middle column was ruled after the scores.** The limit failed; k = 0 is 1.4 to 4.4 times too high, and each value beats it on every set left out.
+- CO2 in diethylene glycol stays 0: solubility at one temperature only, and a fitted 0.083 takes two unseen papers on the gas phase from 12 and 23 % to 63 and 67 %.
+- **Benzene, toluene and ethylbenzene: no value.** None fits both dilute and two-liquid data; the activity is up to 97 % too low. Not usable for emissions.
+- **Glycol lost to the gas is far too high:** ethylene glycol about 5 times, triethylene glycol about 1.5 times. Water in methane above aqueous ethylene glycol: 11.5 % (limit 10 %, **failed**).
+
+**Liquid heat capacity** (limit 5 %): ethylene glycol 3.8 %, with water 5.5 % (**failed**); diethylene glycol 3.5 and 1.6 %; triethylene glycol 10.5 and 10.0 % too low (**failed**, warned).
+
+@DENSITY@
+
+**Viscosity.** Ethylene and diethylene glycol take D179's constants (4.0 and 2.0 % on unseen papers). **Triethylene glycol stays refused:** Neerup and Fosbol 2025 (doi 10.1007/s10953-025-01486-9, open) could be the third set it needs, but the publisher's site answered 503 on every try of
+2026-12-24. A blend with monoethanolamine and a little carbon dioxide got two messages that contradicted each other; now one, the value unchanged.
+
+**Warnings** (`crates/flash/src/glycol_warnings.rs`), one per cause, each with its size. HYSYS marks propylene glycol and diethanolamine "not recommended" with PR and says nothing of the other three. Hydrates stay refused for every inhibitor but methanol.
+
+**Diethanolamine waits (Q5):** no open measured critical pressure; estimates of it were 1 to 22 % off on known compounds. Wanted: 10.1016/j.fluid.2025.114343. In hand for that step: Tc 736.5 K and critical density 3.3 mol/dm3 (Kortmann's equation, Herrig 2018 Table 6.1), and points with water read from
+Herrig's Figures 6.57 and 6.58: k near -0.19, 0.5 K off at 373 K, +8.8 K at 473 K, -12.7 K at 6.7 kPa, no false split.
+
+@MOVED@
+
+**Open.** Neerup 2025. Papers asked for: Steele 2002, Jou 1987, Parrish 1986, Bestani and Shing 1989, Horstmann 2002. Neumann et al. 2022 gives methyl diethanolamine a critical volume and an ideal-gas Cp, two gaps of a shipped compound.
+
+@CHECK@
+
 ## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
 
 **Status: approved by the owner on 2026-12-24 ("Approve all"), relayed by the M6 coordinator.** The design is `docs/M6-DESIGN.md`; no code, data or validation output changes (hash unchanged). Nothing is built yet.
