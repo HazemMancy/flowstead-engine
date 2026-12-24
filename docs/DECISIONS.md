@@ -7818,3 +7818,35 @@ D86 end point of a stream 4 to 9 K too high. No test saw it: the book's examples
 
 **Open.** A viscosity method for amine, glycol and alcohol solutions, on measured data; Chung's polar beta (D153 Q-D7); the published edition of the API's Chapter 3; nitrogen's parachor (41 against about 60 for pure nitrogen: its surface tension is about 80 % low).
 A polar compound without a dipole moment (amines, glycols, R134a) still refuses the gas viscosity and conductivity at any amount.
+
+## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver: a proposal awaiting the owner's approval (task M6-0; 2026-12-24; designed by [Opus]; plan only)
+
+**Status: proposed.** Nothing is built and nothing is ruled. The design is `docs/M6-DESIGN.md`; no code, data or validation output changes (hash unchanged). No build session starts before the owner approves. Numbers
+D191 and up are free for the build tasks; D178 to D189 belong to milestone 5's coordinator.
+
+**What it proposes**
+- **One interface, `Fluid`, in `fs-unitops`**, through which every unit works with the cubic packages, IF97 and black oil. It replaces the `&dyn ThermoModel` of ARCHITECTURE 4.7, which cannot give an energy flash or a transport property. The two
+  valves of `fs-api` (D71, D125) become one unit; the gate is that no existing number moves.
+- **Specifications:** redundant ones must agree, or the unit is an error; nothing is preferred or dropped. Every field of a request is used or named in a message.
+- **Solver:** Tarjan's components; user recycles first, else the smallest tear set in request order; Broyden, then bounded Wegstein; the tear carries component flows, pressure and the enthalpy **without the heats of formation**. The convergence test also
+  bounds the correction the method still expects. Adjusts and controllers together, outside the recycles. Backward specifications as the app sends them.
+- **A recycle that does not converge** makes the solve `failed`; its loop is `not_solved` with the last pass under a key of its own, `lastPass`. No enum value of the contract is added.
+- **Compressors** integrate the definition of polytropic efficiency (4th-order Runge-Kutta) instead of using an averaged exponent. **Orifices** use the NEL equation of 1992, not ISO 5167; **valve coefficients** the Emerson handbook, not IEC 60534; **fittings** the
+  US DOE handbook, not Crane.
+- **Order of the tasks:** M6-1 is split into 1A (contract) and 1B (interface); all others follow 1B in parallel; M6-8 last.
+
+**Evidence** (scripts in `D:\flowstead\support\m6\m6-0\`, not in the repository)
+- Polytropic efficiency of nine published cases (Taher and Evans 2021, Table A3): seven to all six printed digits, the others within 0.0001 and 0.0009 points.
+- Benchmark 08's duty 398742.4949 W, as recorded; benchmark 09's line 156.56 kPa against 156.60 by hand, its orifice 14.69 kPa against 14.87 (limit 3 %).
+- Recycle example with a two-phase tear: Wegstein 8 passes with the proposed enthalpy, 17 with the full one. A loop that returns 98 %: direct substitution stops at a residual of 3e-4 with an error of 1.4e-2; Broyden needs 4 passes.
+
+**Found on the way** (design, section 2): a valve given two pressures takes one without a word; specifications on a stream that a unit feeds are ignored without a word; benchmark 18 needs a hypothetical that D156 refuses; nine stream keys of the app are neither
+given nor explained. The open-access witness for Beggs-Brill (Energies 13 (2020) 5677) has three misprints.
+
+**Source needed:** Beggs and Brill's downhill constants (refused until seen) and a second witness of the regime boundaries, the friction exponent and the uphill constants; Payne's corrections; Hooper's or Darby's tables; an enthalpy for black oils. Section 17 of the design lists the papers.
+
+**Questions:** O1 to O5 for the owner, C1 to C10 for the coordinator, each with options and a recommendation (design, section 16).
+
+**Consulted for behaviour (D17).** The Flowstead app at 425c183, read only: ports, result keys, validation rules, backward specifications, comments of its solver of several loops. DWSIM itself and its code: not opened. HYSYS V15, run on 2026-12-24 on a copy of
+an old case, instance closed afterwards: it assumes 75 % adiabatic efficiency, gives 131.361 C and 77.477 % polytropic for C1/C2/C3 0.90/0.07/0.03 from 30 C and 500 to 1500 kPa, and refuses a typed value for a temperature it has calculated. These are notes, not yet
+a stored batch (D25).

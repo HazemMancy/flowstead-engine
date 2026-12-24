@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **Milestone 6 designed, awaiting the owner's approval (D190; 2026-12-24, [Opus]; docs only):** `docs/M6-DESIGN.md` covers every unit operation, the black-oil package and the solver, with worked examples and case numbers V100 to V199. No code, hash unchanged. **No build
+  session starts before the approval.** Open: questions O1 to O5 (owner) and C1 to C10 (coordinator); Beggs-Brill's downhill constants have no verified source, and three other parts of it have only one.
 - **D177 (2026-12-24, [Opus]; the owner: "Fix all four"):** four faults found by an independent audit of M5 are fixed. The D86 to TBP constant for 100-90 % was a misprint (0.1403, now 0.1740): end points were 7 to 22 K too low. Complete D2887 and D1160
   curves are accepted; **D2887 is now taken as the TBP on mass by default** (API draft). Solvents above 2 mass % have no viscosity instead of a silent wrong one. Traces no longer remove conductivity or surface tension. Hash 004d6a78e1b132cb to 697bde77afdef2ec;
   15 existing numbers moved, all V071. Next: milestone 6.
@@ -485,6 +487,10 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-12-24): design of milestone 6** (M6-0, D190), branch `claude/m6-0-design-9c0ef9`; docs only, not pushed.
+  - Next, after the approval: M6-1A (contract), then M6-1B (the `Fluid` interface; both valves moved, gate: no number moves), then M6-2 first and alone, then the others in parallel (design, section 15).
+  - Before M6-6 starts: the paper of Beggs and Brill 1973, or second sources for its regime boundaries, friction exponent and inclination constants (question C10).
+  - Scripts, page images and sources: `D:\flowstead\support\m6\m6-0\` (README there).
 - **Done (2026-12-23): petroleum liquid viscosity cut by cut** (D166), branch `claude/d166-cut-by-cut-viscosity`; approved by the coordinator; merged (merge commit).
   Hash 2ff17a6f395c2730 (was 86ed37ac3ea92679); 17 of 28992 numbers moved, 1394 new. Cases V076.
   - Follow-ups, in order: an input for a measured viscosity; a gas relation for carbon dioxide above 70 mol %; measured crudes with dissolved water; oils below API 20.
@@ -1014,18 +1020,21 @@ M5A-4's (V068).
 
 ## Milestone 6: unit operations, solver, contract
 
-| Task | Tag | What |
-|---|---|---|
-| M6-0 | [Opus] | Design session: solver (tear selection, Wegstein and Broyden details, convergence tests, Adjust and Set, back-solving) and each unit's equations and degrees of freedom |
-| M6-1 | [Opus] | `api::contract` serde types from the schema and OpenAPI file; fixtures round-trip |
-| M6-2 | [Opus] | Streams, mixer, splitter, component splitter, valve, heater, cooler |
-| M6-3 | [Opus] | Separators (2- and 3-phase), tank |
-| M6-4 | [Opus] | Pump, compressor, expander (isentropic and polytropic; curves) |
-| M6-5 | [Opus] | Heat exchanger (simple, then rated) |
-| M6-6 | [Opus] | Pipe segment (Beggs-Brill first), orifice |
-| M6-6B | [Opus] (owner, D110) | Black-oil property package for pipe, well and production work: Rs, Bo, Pb, oil compressibility (Standing; Vasquez-Beggs; Glaso; Al-Marhoun), dead and live oil viscosity (Beggs-Robinson, Chew-Connally), gas Z (Hall-Yarborough or Dranchuk-Abou-Kassem) and viscosity (Lee-Gonzalez-Eakin), water properties. Not a `ThermoModel` (no fugacities): a separate package used by the pipe segment, with its own validity ranges and warnings |
-| M6-7 | [Opus] | Sequential-modular solver with recycles (Wegstein, Broyden), Adjust, Set |
-| M6-8 | [Opus] | Flowstead benchmarks 01 to 10, 16 to 19 through `api.solve`; comparison report |
+Design: `docs/M6-DESIGN.md` (D190), **a proposal until the owner approves it**. Order: M6-1A, M6-1B, then the others in parallel (M6-2 best first), M6-8 last.
+
+| Task | Tag | What | State |
+|---|---|---|---|
+| M6-0 | [Opus] | Design: every unit's equations and degrees of freedom, the solver, shared types, validation, task plan | done, awaiting approval |
+| M6-1A | [Opus] | The whole flowsheet contract; every field used or reported; missing stream keys; `plus` / `minus` in the case format | after the approval |
+| M6-1B | [Opus] | `Fluid`, streams, notices, unit trait and registry in `fs-unitops`; both valves moved with no number moving; solver without loops | after M6-1A |
+| M6-2 | [Opus] | Mixer, splitter, component splitter, valve with Cv, heater, cooler, air cooler, energy streams | after M6-1B |
+| M6-3 | [Opus] | Separators (2- and 3-phase), tank | after M6-1B |
+| M6-4 | [Opus] | Pump, compressor, expander (isentropic and polytropic; curves, speed lines) | after M6-1B |
+| M6-5 | [Opus] | Heat exchanger (simple, then rated by UA) | after M6-1B |
+| M6-6 | [Opus] | Pipe segment (Beggs-Brill first), sections, fittings, orifice | after M6-1B and its source |
+| M6-6B | [Opus] (owner, D110) | Black-oil package for the pipe: Rs, Bo, Pb, oil compressibility, dead and live oil viscosity, gas Z and viscosity, surface tension, water. Not a `ThermoModel`: a `Fluid` without enthalpy | after M6-1B |
+| M6-7 | [Opus] | Recycles (Broyden, Wegstein), tears, Set, Adjust, controllers, backward specifications | after M6-1B |
+| M6-8 | [Opus] | Flowstead benchmarks 01 to 10, 16 to 19 (and 20, 21) through `api.solve`; comparison report | last |
 
 ## Milestone 7: WebAssembly, HTTP service, performance
 
