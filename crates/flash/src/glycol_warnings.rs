@@ -107,6 +107,14 @@ pub(crate) fn glycol_warnings(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> 
         ));
     }
     if !loose.is_empty() {
+        // The one uncalibrated pair with a measured solubility: about twice too high at 303 K.
+        let co2_in_deg = |&(g, i): &(usize, usize)| is(g, "Diethylene glycol") && set[i].cas == "124-38-9";
+        if loose.iter().any(co2_in_deg) {
+            out.push("Solubility of carbon dioxide in diethylene glycol is about 2 times too high at 303 K, one paper (D180).".into());
+            loose.retain(|p| !co2_in_deg(p));
+        }
+    }
+    if !loose.is_empty() {
         let gases: Vec<&Compound> = loose.iter().map(|&(_, i)| set[i]).collect();
         let hosts: Vec<&Compound> = loose.iter().map(|&(g, _)| set[g]).collect();
         out.push(format!(

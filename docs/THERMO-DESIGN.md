@@ -69,6 +69,16 @@ a_i(T) = a_ci alpha_i(T)
 | PR78 | as PR for w <= 0.49; 0.379642 + 1.48503 w - 0.164423 w^2 + 0.016666 w^3 for w > 0.49 | [PR78]; coefficients verified from Pedersen et al. (2024) Eq. 4.42 and Whitson and Brulé Eq. 4.22 (D54); limit 0.49 as printed on p. 108 (D69) |
 | SRK | 0.480 + 1.574 w - 0.176 w^2 | [S72] |
 
+Diethylene glycol alone has one more constant k1 (D180; `alpha_k1`, 0.2721 PR, 0.2534 PR78, 0.2000 SRK), our fit to its vapour pressures:
+
+```
+sqrt(alpha) = 1 + m (1 - sqrt(Tr)) + k1 f(Tr),   f = (1 - Tr)(0.7 - Tr)                          for Tr <= 1
+                                                f = u (0.3 + (1 + 0.3 g) u) exp(-g u), u = Tr - 1  for Tr > 1,  g = 4
+```
+
+The first line has the form of Stryjek and Vera 1986: f is zero at Tr = 0.7, so the acentric factor keeps its definition. The second is ours: value, slope and second
+derivative join at Tc, so H, S and Cp have no step there, and f dies out. g is a choice, not from a source.
+
 Water in Peng-Robinson (decisions D22, D29). For water the alpha function is the water-specific one of Peng and
 Robinson [PR80], as HYSYS's Peng-Robinson uses it (established from 56 HYSYS saturation points, VALIDATION 8.5):
 
@@ -1142,9 +1152,9 @@ Free-water mode (`WaterHandling::FreeWater`; owner's ruling F2, D93; built in M4
   not calculated, never 0.
 - **Refused, with the reason and a pointer to the rigorous flash**, when the feed holds a hydrophilic compound,
   because the aqueous phase is not pure there. The hydrophilic set:
-  - in the database: methanol, ethanol, propylene glycol, monoethanolamine, methyl diethanolamine, sulfolane,
-    ammonia;
-  - when they enter the database: ethylene glycol, diethylene glycol, triethylene glycol, diethanolamine.
+  - in the database: methanol, ethanol, propylene glycol, ethylene glycol, diethylene glycol, triethylene glycol (D180),
+    monoethanolamine, methyl diethanolamine, sulfolane, ammonia;
+  - when it enters the database: diethanolamine.
 - **Warned, not refused,** when CO2 or H2S is present: "CO2/H2S dissolve in water; free-water mode ignores it; use
   the rigorous flash for sour systems".
 - **Refused when sulfur dioxide is present** (owner's ruling, D99): "SO2 dissolves in and reacts with water;
@@ -1218,7 +1228,11 @@ a later, separate package. SW92's phase-dependent k_ij (option B) is rejected as
     water-side data" or "the fit failed the out-of-sample or trend test" (n-pentane, n-octane).
     A result with water carries the D88-family warning for each such pair.
   - Water with sulfolane: 0, "the fit failed the out-of-sample test (D130); on the CPA list" (D88 warning).
-    With the glycols (not in the database) and the remaining compounds: 0, "no data in hand (D130)".
+    With the remaining compounds: 0, "no data in hand (D130)".
+  - Water with a glycol (D180, `KijSource::Glycol`): ethylene glycol -0.00820 - 22.172 / T, diethylene glycol -0.1560 (one
+    paper), triethylene glycol -0.2399 (below the D130 standard, with a warning), propylene glycol -0.10762 + 1.4125e-4 T.
+  - Methane, ethane, CO2 and H2S with a glycol (D180): the table `D180_GAS` of `kij.rs`; a value below the 15 % standard carries a warning
+    with its error on unseen data, and a pair without a value stays 0 and says that the solubility is not calibrated.
 - **SW92 option:** `WaterAlpha::SW92` with `WaterKij::SoreideWhitson1992` (Table 5 for every listed pair, SW92 Table 3
   Tc inside Eq. 9 and Eq. 17). A stream with water below 75 C carries "SW92 water alpha underpredicts water vapour
   pressure below 75 C (-7.5 % at 25 C)".
@@ -1332,7 +1346,7 @@ with gas fugacities `f_j` from the EOS and water activity `a_w` from the dissolv
   - Below 0 C: [MSR88]'s own ice reference (its dh0, dv, dCp against ice), **not** the IAPWS ice data, which serve
     the frost point only (D95).
   - The two branches meet at T0 = 273.15 K by the set's construction; a test checks the step there.
-- **Inhibitors (I1):** a feed with an inhibitor (methanol, ethanol, glycols, amines: the hydrophilic set of D93) is
+- **Inhibitors (I1):** (D180: the glycols have their water-pair k_ij now; still refused, their effect on the hydrate temperature is not validated.) A feed with an inhibitor (methanol, ethanol, glycols, amines: the hydrophilic set of D93) is
   refused with the reason until M4-7 gives water-inhibitor k_ij, after which the EOS's `a_w` carries the inhibitor.
   No silent correlation. A Hammerschmidt estimate only later, as an option labelled "estimate", if the owner rules it.
 - **Outputs:**

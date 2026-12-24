@@ -173,6 +173,13 @@ fn warnings_of_the_glycols() {
     assert_eq!(n.len(), 2, "{n:?}");
     let n = notes(&["Water", DEG], &[0.6, 0.4], 380.0, 1e6);
     assert!(n.len() == 1 && n[0].contains("fitted to one paper"), "{n:?}");
+    let n = notes(&["Carbon dioxide", DEG], &[0.3, 0.7], 303.15, 5e5);
+    assert_eq!(
+        has(&n, "carbon dioxide in diethylene glycol is about 2 times too high"),
+        1,
+        "{n:?}"
+    );
+    assert_eq!(has(&n, "not calibrated"), 0, "{n:?}");
     for (names, z) in [
         (["Water", "Ethylene glycol"], [0.5, 0.5]),
         (["Water", "Propylene glycol"], [0.5, 0.5]),

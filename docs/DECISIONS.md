@@ -8035,7 +8035,7 @@ to 13): it meets the vapour-pressure limit without it, and the rule written befo
 | Propylene glycol | CH4 0.0669 (12 %), H2S 0.0347 (3 %) | CO2 0.0617 (31 %) | the rest |
 
 - **The middle column was ruled after the scores.** The limit failed; k = 0 is 1.4 to 4.4 times too high, and each value beats it on every set left out.
-- CO2 in diethylene glycol stays 0: solubility at one temperature only, and a fitted 0.083 takes two unseen papers on the gas phase from 12 and 23 % to 63 and 67 %.
+- CO2 in diethylene glycol stays 0 (about twice too high at 303 K, warned): solubility at one temperature only, and a fitted 0.083 takes two unseen papers on the gas phase from 12 and 23 % to 63 and 67 %.
 - **Benzene, toluene and ethylbenzene: no value.** None fits both dilute and two-liquid data; the activity is up to 97 % too low. Not usable for emissions.
 - **Glycol lost to the gas is far too high:** ethylene glycol about 5 times, triethylene glycol about 1.5 times. Water in methane above aqueous ethylene glycol: 11.5 % (limit 10 %, **failed**).
 
@@ -8050,6 +8050,13 @@ to 13): it meets the vapour-pressure limit without it, and the rule written befo
 
 **Diethanolamine waits (Q5):** no open measured critical pressure; estimates of it were 1 to 22 % off on known compounds. Wanted: 10.1016/j.fluid.2025.114343. In hand for that step: Tc 736.5 K and critical density 3.3 mol/dm3 (Kortmann's equation, Herrig 2018 Table 6.1), and points with water read from
 Herrig's Figures 6.57 and 6.58: k near -0.19, 0.5 K off at 373 K, +8.8 K at 473 K, -12.7 K at 6.7 kPa, no false split.
+
+**Moved outputs, first part** (before density): 35 of 31,708.
+
+- V005 (1): counts the compounds with a Cp, 47 to 50. V019 (11) and V020 (7) draw random mixtures from the whole database, so three more compounds change every draw. Accepted by the coordinator.
+- **V019 failed on one of its new 1500 states**, isobutene + 1-butene at 123 K, no glycol in it: rounding noise, not a wrong derivative. The allowance for the rounding of ln phi was 16 ulp of 1; by D46's own rule it is 16 ulp of the size of the term, here 15.6.
+  Corrected (coordinator's ruling), no limit changed; the symmetry check gets the same allowance without the 1/(2h) of a quotient. One verdict of 1500 changes. The state is now checked against 60-digit values. Planted errors are still caught: 1e-5 in d ln phi / dn, and an asymmetry of 1e-9.
+- V075, propylene glycol + water (16): with the false split gone all six points have a density. **The old lock of 1.2 % rested on two of the six**, because the false split hid the other four; the error of COSTALD's mixing rule on all six is 2.49 %.
 
 @MOVED@
 

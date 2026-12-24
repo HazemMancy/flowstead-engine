@@ -90,8 +90,14 @@ fn dev_above(a: f64, b: f64, scale: f64, noise: f64) -> f64 {
 }
 
 /// Rounding of Z: ln phi computed at T, P carries an absolute error of a few ulp of 1 through Z - 1 and
-/// ln(Z - B), whatever its own size (it tends to zero with P).
+/// ln(Z - B), whatever its own size (it tends to zero with P). It is 16 ulp of the largest term (D46): of 1, or of ln phi where
+/// that is larger, as in a cold liquid ([`lnphi_noise`], D180).
 const LNPHI_NOISE: f64 = 16.0 * f64::EPSILON;
+
+/// The rounding of the ln phi of one state: [`LNPHI_NOISE`] times the largest |ln phi|, at least 1 (D180).
+fn lnphi_noise(ln_phi: &[f64]) -> f64 {
+    LNPHI_NOISE * max_abs(ln_phi).max(1.0)
+}
 
 fn max_abs(v: &[f64]) -> f64 {
     v.iter().fold(0.0_f64, |m, x| m.max(x.abs()))
@@ -138,6 +144,7 @@ fn check_state(st: &RandomState, w: &mut Worst) -> Result<(), String> {
     let rc = eos.residual(t, p, x, root).map_err(e)?;
     let rh = eos.residual_via_helmholtz(t, p, x, root).map_err(e)?;
     let lscale = max_abs(&closed.ln_phi);
+    let noise = lnphi_noise(&closed.ln_phi);
     for i in 0..nc {
         w.closed = w
             .closed
@@ -243,9 +250,7 @@ fn check_state(st: &RandomState, w: &mut Worst) -> Result<(), String> {
         let mut sum = 0.0;
         for i in 0..nc {
             sum += x[i] * m[(i, j)];
-            w.symmetry = w
-                .symmetry
-                .max((m[(i, j)] - m[(j, i)]).abs() / m_scale.max(f64::MIN_POSITIVE));
+            w.symmetry = w.symmetry.max(dev_above(m[(i, j)], m[(j, i)], m_scale, noise));
         }
         w.gibbs_duhem = w.gibbs_duhem.max(sum.abs());
     }
@@ -288,7 +293,7 @@ fn check_state(st: &RandomState, w: &mut Worst) -> Result<(), String> {
         let fd = (pp.ln_phi[i] - pm.ln_phi[i]) / (2.0 * hp);
         w.fd_lnphi = w
             .fd_lnphi
-            .max(dev_above(fd, de.dlnphi_dp[i], dp_scale, LNPHI_NOISE / (2.0 * hp)));
+            .max(dev_above(fd, de.dlnphi_dp[i], dp_scale, noise / (2.0 * hp)));
     }
     // dv/dP: a step that changes v by about 1e-5 relative (for a liquid 1e-5 P would change it by 1e-11 and the
     // quotient would be rounding noise), kept below P / 2.
@@ -308,7 +313,7 @@ fn check_state(st: &RandomState, w: &mut Worst) -> Result<(), String> {
             // Rounding noise of the combination: (4 / (h / 2) + 1 / (2 h)) / 3 = 3 / (2 h) times that of one value.
             w.fd_lnphi = w
                 .fd_lnphi
-                .max(dev_above(fd, de.dlnphi_dt[i], dt_scale, 3.0 * LNPHI_NOISE / (2.0 * ht)));
+                .max(dev_above(fd, de.dlnphi_dt[i], dt_scale, 3.0 * noise / (2.0 * ht)));
         }
         w.fd_lnphi = w.fd_lnphi.max(dev(rich(a.v, b.v, a2.v, b2.v), de.dv_dt, v / t * 1e-6));
         // Cp^r = dH^r/dT at constant P.
@@ -348,9 +353,7 @@ fn check_state(st: &RandomState, w: &mut Worst) -> Result<(), String> {
         }
         for i in 0..nc {
             let fd = (a.ln_phi[i] - b.ln_phi[i]) / (2.0 * hn);
-            w.fd_lnphi = w
-                .fd_lnphi
-                .max(dev_above(fd, m[(i, j)], m_scale, LNPHI_NOISE / (2.0 * hn)));
+            w.fd_lnphi = w.fd_lnphi.max(dev_above(fd, m[(i, j)], m_scale, noise / (2.0 * hn)));
         }
     }
     Ok(())

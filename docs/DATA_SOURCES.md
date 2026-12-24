@@ -102,7 +102,7 @@ where the digits were obtained (which file, with which licence). Both must be ac
 - Olefins and acetylene (6): Ethylene, Propylene, 1-butene, Isobutene, 1,3-butadiene, Acetylene.
 - Naphthenes (4): Cyclopentane, Methylcyclopentane, Cyclohexane, Methylcyclohexane.
 - Aromatics (6): Benzene, Toluene, Ethylbenzene, o-Xylene, m-Xylene, p-Xylene.
-- Alcohols and glycols (5): Methanol, Ethanol, Ethylene glycol, Diethylene glycol, Triethylene glycol.
+- Alcohols and glycols (5): Methanol, Ethanol, Ethylene glycol, Diethylene glycol, Triethylene glycol. (The glycols: critical point IUPAC Part 7 or Nikitin 2018, omega and Tb from our own Wagner fits to measured vapour pressures, Cp from Chao 1986, for two of them estimated by additivity; D180.)
 - Amines (3): Monoethanolamine, Diethanolamine, Methyl diethanolamine.
 - Sulfur compounds (3): Methyl mercaptan, Ethyl mercaptan, Carbon disulfide.
 - Refrigerants and others (4): R134a, Propylene glycol, Sulfolane, Nitrous oxide.
