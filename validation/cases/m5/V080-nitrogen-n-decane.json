@@ -1,0 +1,98 @@
+{
+ "id": "V080",
+ "part": "nitrogen + n-decane",
+ "title": "Surface tension of n-decane with nitrogen (PR flash, reported densities) against measurement",
+ "milestone": 5,
+ "target": "transport.surface_tension_flash",
+ "input": {
+  "package": "pr",
+  "components": [
+   "Nitrogen",
+   "N-decane"
+  ],
+  "feeds": [
+   0.5,
+   0.3,
+   0.7,
+   0.1,
+   0.9,
+   0.03,
+   0.97
+  ],
+  "points": [
+   {
+    "t": 313.4,
+    "p": 10540000.0,
+    "observed": 15.89,
+    "group": "all"
+   },
+   {
+    "t": 313.4,
+    "p": 34680000.0,
+    "observed": 8.72,
+    "group": "all"
+   },
+   {
+    "t": 313.4,
+    "p": 62170000.0,
+    "observed": 5.24,
+    "group": "all"
+   },
+   {
+    "t": 343.2,
+    "p": 14500000.0,
+    "observed": 12.47,
+    "group": "all"
+   },
+   {
+    "t": 343.2,
+    "p": 48850000.0,
+    "observed": 5.37,
+    "group": "all"
+   },
+   {
+    "t": 392.6,
+    "p": 410000.0,
+    "observed": 14.86,
+    "group": "all"
+   },
+   {
+    "t": 392.6,
+    "p": 28270000.0,
+    "observed": 6.12,
+    "group": "all"
+   },
+   {
+    "t": 392.6,
+    "p": 55600000.0,
+    "observed": 2.67,
+    "group": "all"
+   },
+   {
+    "t": 442.2,
+    "p": 7630000.0,
+    "observed": 8.65,
+    "group": "all"
+   },
+   {
+    "t": 442.2,
+    "p": 35480000.0,
+    "observed": 2.86,
+    "group": "all"
+   }
+  ]
+ },
+ "checks": [
+  {
+   "path": "aad[all]",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1.1
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "regression lock, mN/m: about 1.5 times the error measured on this subset; not an accuracy claim"
+  }
+ ]
+}

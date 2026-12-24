@@ -111,6 +111,54 @@ pub fn surface_tension_binary(input: &Value) -> Result<Outputs, String> {
     Ok(out)
 }
 
+/// Label, K, Pa, mole fractions of the feed, measured tension in mN/m (none: the value only).
+type WaterTensionPoint = (String, f64, f64, Vec<f64>, Option<f64>);
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WaterTensionInput {
+    package: String,
+    compounds: Vec<String>,
+    points: Vec<WaterTensionPoint>,
+}
+
+/// Tension of the aqueous liquid against the other phase through `api.solve` (D178): `sigma[label]` in mN/m; against the measured ones the
+/// number of values, the mean absolute error in per cent (`mean_abs_error`) and how many are more than 20 % off.
+pub fn water_tension(input: &Value) -> Result<Outputs, String> {
+    let inp: WaterTensionInput = parse(input)?;
+    let mut out = Outputs::new();
+    let (mut n, mut sum, mut far) = (0usize, 0.0, 0usize);
+    for (label, t, p, x, observed) in &inp.points {
+        let z: serde_json::Map<String, Value> = (inp.compounds.iter().zip(x))
+            .map(|(c, x)| (c.clone(), serde_json::json!(x)))
+            .collect();
+        let request = serde_json::json!({
+            "propertyPackage": inp.package, "compounds": inp.compounds,
+            "objects": [{ "id": "s", "type": "material_stream", "composition": z,
+                "specs": { "temperature": { "si": t }, "pressure": { "si": p }, "molarFlow": { "si": 1.0 } } }]
+        });
+        let doc: Value =
+            serde_json::from_str(&fs_api::handle("solve", &request.to_string())).map_err(|e| e.to_string())?;
+        let value = &doc["result"]["objects"]["s"]["phases"]["liquid2"]["properties"]["surfaceTension"];
+        let Some(sigma) = value.as_f64().map(|s| s * 1e3) else {
+            continue;
+        };
+        out.insert(format!("sigma[{label}]"), sigma);
+        if let Some(o) = observed {
+            let e = 100.0 * (sigma / o - 1.0).abs();
+            n += 1;
+            sum += e;
+            far += usize::from(e > 20.0);
+        }
+    }
+    out.insert("n".into(), n as f64);
+    if n > 0 {
+        out.insert("mean_abs_error".into(), sum / n as f64);
+        out.insert("n_beyond_20".into(), far as f64);
+    }
+    Ok(out)
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct PureInput {

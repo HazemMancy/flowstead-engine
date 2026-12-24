@@ -331,6 +331,12 @@ fn hydrogen_bonding(c: &TransportComponent) -> bool {
 
 const CHUNG: &str = "vapour viscosity (Chung)";
 
+/// Mole fraction of polar components without a dipole moment that are taken with 0 (D178): on water, methanol, ethanol, ammonia and hydrogen
+/// sulfide this costs at most 0.33 % at 5 mol %, on amines, glycol and R134a with an assumed 2 to 3.5 debye 0.5 %.
+const NO_DIPOLE_MAX: f64 = 0.05;
+/// Mole fraction of components without a critical volume that are left out (D178): 1.1 % at 0.5 mol %, 2.1 % at 1, with assumed volumes.
+const NO_VC_MAX: f64 = 0.005;
+
 /// The present components of a phase as Chung inputs (D143 Q3 to Q5), shared with the conductivity (M5-3, D146 Q6):
 /// mole fractions and Chung data of the components with x > 0, their indices in `st.components`, and the kappa
 /// warnings. Vc and (for a polar compound) the dipole moment are required, refused as `MissingData` under `method`.
@@ -341,8 +347,35 @@ pub(crate) fn chung_inputs(st: &PhaseState, method: &'static str) -> Result<Chun
     let mut x = Vec::new();
     let mut comps = Vec::new();
     let mut idx = Vec::new();
+    // Traces without their data (D178): no critical volume, left out; no dipole moment, taken as 0.
+    let without = |f: &dyn Fn(&TransportComponent) -> bool| {
+        let c: Vec<_> = (st.components.iter().zip(st.x))
+            .filter(|(c, x)| **x > 0.0 && f(c))
+            .collect();
+        let share = c.iter().fold(0.0, |s, (_, x)| s + **x);
+        (
+            share,
+            c.iter().map(|(c, _)| c.name.as_str()).collect::<Vec<_>>().join(", "),
+        )
+    };
+    let (no_vc, names) = without(&|c| c.vc.is_none());
+    let leave_out = no_vc > 0.0 && no_vc <= NO_VC_MAX;
+    if leave_out {
+        warnings.push(format!(
+            "Chung: {:.3} mol % of {names} left out: no critical volume; about 1 % at 0.5 mol % (D178)",
+            100.0 * no_vc
+        ));
+    }
+    let (no_dipole, names) = without(&|c| c.vc.is_some() && c.dipole.is_none() && polar(c));
+    let zero_dipole = no_dipole <= NO_DIPOLE_MAX;
+    if zero_dipole && no_dipole > 0.0 {
+        warnings.push(format!(
+            "Chung: {:.3} mol % of {names} with a dipole moment of 0, none in the database; at most 0.5 % at 5 mol % (D178)",
+            100.0 * no_dipole
+        ));
+    }
     for (i, (c, &xi)) in st.components.iter().zip(st.x).enumerate() {
-        if xi <= 0.0 {
+        if xi <= 0.0 || (leave_out && c.vc.is_none()) {
             continue;
         }
         let missing = |item| TransportError::MissingData {
@@ -353,7 +386,7 @@ pub(crate) fn chung_inputs(st: &PhaseState, method: &'static str) -> Result<Chun
         let vc = c.vc.ok_or_else(|| missing("Vc"))?;
         let dipole = match c.dipole {
             Some(d) => d,
-            None if polar(c) => return Err(missing("dipole moment")),
+            None if polar(c) && !zero_dipole => return Err(missing("dipole moment")),
             None => 0.0,
         };
         let kappa = match c.chung_kappa {
@@ -378,6 +411,11 @@ pub(crate) fn chung_inputs(st: &PhaseState, method: &'static str) -> Result<Chun
             dipole,
             kappa,
         });
+    }
+    if leave_out {
+        for xi in &mut x {
+            *xi /= 1.0 - no_vc;
+        }
     }
     Ok((x, comps, idx, warnings))
 }

@@ -1,0 +1,98 @@
+{
+ "id": "V080",
+ "part": "nitrogen + ethane",
+ "title": "Surface tension of ethane with nitrogen (PR flash, reported densities) against measurement",
+ "milestone": 5,
+ "target": "transport.surface_tension_flash",
+ "input": {
+  "package": "pr",
+  "components": [
+   "Nitrogen",
+   "Ethane"
+  ],
+  "feeds": [
+   0.5,
+   0.3,
+   0.7,
+   0.1,
+   0.9,
+   0.03,
+   0.97
+  ],
+  "points": [
+   {
+    "t": 113.15,
+    "p": 788000.0,
+    "observed": 17.01,
+    "group": "all"
+   },
+   {
+    "t": 113.15,
+    "p": 1452000.0,
+    "observed": 9.25,
+    "group": "all"
+   },
+   {
+    "t": 133.15,
+    "p": 1593000.0,
+    "observed": 14.82,
+    "group": "all"
+   },
+   {
+    "t": 133.15,
+    "p": 3709000.0,
+    "observed": 6.03,
+    "group": "all"
+   },
+   {
+    "t": 173.15,
+    "p": 52000.0,
+    "observed": 18.29,
+    "group": "all"
+   },
+   {
+    "t": 173.15,
+    "p": 3932000.0,
+    "observed": 9.27,
+    "group": "all"
+   },
+   {
+    "t": 213.15,
+    "p": 1800000.0,
+    "observed": 9.94,
+    "group": "all"
+   },
+   {
+    "t": 233.15,
+    "p": 3895000.0,
+    "observed": 5.41,
+    "group": "all"
+   },
+   {
+    "t": 263.15,
+    "p": 2412000.0,
+    "observed": 4.07,
+    "group": "all"
+   },
+   {
+    "t": 283.15,
+    "p": 3025000.0,
+    "observed": 1.95,
+    "group": "all"
+   }
+  ]
+ },
+ "checks": [
+  {
+   "path": "aad[all]",
+   "expected": 0.0,
+   "tol": {
+    "abs": 4.3
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "regression lock, mN/m: about 1.5 times the error measured on this subset; not an accuracy claim"
+  }
+ ]
+}

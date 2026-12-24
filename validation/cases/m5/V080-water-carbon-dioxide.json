@@ -1,0 +1,251 @@
+{
+ "id": "V080",
+ "part": "water, carbon dioxide",
+ "title": "Tension of water against carbon dioxide through the API against measurement",
+ "milestone": 5,
+ "target": "transport.water_tension",
+ "input": {
+  "package": "pr",
+  "compounds": [
+   "Water",
+   "Carbon dioxide"
+  ],
+  "points": [
+   [
+    "0, Carbon dioxide, 293.15 K",
+    293.15,
+    9850000.0,
+    [
+     0.5,
+     0.5
+    ],
+    18.36
+   ],
+   [
+    "1, Carbon dioxide, 298.15 K",
+    298.15,
+    8000000.0,
+    [
+     0.5,
+     0.5
+    ],
+    30.6
+   ],
+   [
+    "2, Carbon dioxide, 299.15 K",
+    299.15,
+    12000000.0,
+    [
+     0.5,
+     0.5
+    ],
+    26.9
+   ],
+   [
+    "3, Carbon dioxide, 301.15 K",
+    301.15,
+    12000000.0,
+    [
+     0.5,
+     0.5
+    ],
+    27.4
+   ],
+   [
+    "4, Carbon dioxide, 308.15 K",
+    308.15,
+    8000000.0,
+    [
+     0.5,
+     0.5
+    ],
+    27.4
+   ],
+   [
+    "5, Carbon dioxide, 309.15 K",
+    309.15,
+    4000000.0,
+    [
+     0.5,
+     0.5
+    ],
+    39.6
+   ],
+   [
+    "6, Carbon dioxide, 313.15 K",
+    313.15,
+    4240000.0,
+    [
+     0.5,
+     0.5
+    ],
+    47.5
+   ],
+   [
+    "7, Carbon dioxide, 313.5 K",
+    313.5,
+    7530000.0,
+    [
+     0.5,
+     0.5
+    ],
+    35.29
+   ],
+   [
+    "8, Carbon dioxide, 318.2 K",
+    318.2,
+    6590000.0,
+    [
+     0.5,
+     0.5
+    ],
+    40.49
+   ],
+   [
+    "9, Carbon dioxide, 323.4 K",
+    323.4,
+    4510000.0,
+    [
+     0.5,
+     0.5
+    ],
+    47.88
+   ],
+   [
+    "10, Carbon dioxide, 328.3 K",
+    328.3,
+    6470000.0,
+    [
+     0.5,
+     0.5
+    ],
+    42.49
+   ],
+   [
+    "11, Carbon dioxide, 333.15 K",
+    333.15,
+    2860000.0,
+    [
+     0.5,
+     0.5
+    ],
+    55.39
+   ],
+   [
+    "12, Carbon dioxide, 333.4 K",
+    333.4,
+    7960000.0,
+    [
+     0.5,
+     0.5
+    ],
+    39.98
+   ],
+   [
+    "13, Carbon dioxide, 338.2 K",
+    338.2,
+    3430000.0,
+    [
+     0.5,
+     0.5
+    ],
+    53.7
+   ],
+   [
+    "14, Carbon dioxide, 343.1 K",
+    343.1,
+    5450000.0,
+    [
+     0.5,
+     0.5
+    ],
+    47.73
+   ],
+   [
+    "15, Carbon dioxide, 343.3 K",
+    343.3,
+    10030000.0,
+    [
+     0.5,
+     0.5
+    ],
+    35.7
+   ],
+   [
+    "16, Carbon dioxide, 348.15 K",
+    348.15,
+    2000000.0,
+    [
+     0.5,
+     0.5
+    ],
+    66.9
+   ],
+   [
+    "17, Carbon dioxide, 348.5 K",
+    348.5,
+    11520000.0,
+    [
+     0.5,
+     0.5
+    ],
+    35.86
+   ],
+   [
+    "18, Carbon dioxide, 373.15 K",
+    373.15,
+    6000000.0,
+    [
+     0.5,
+     0.5
+    ],
+    47.5
+   ],
+   [
+    "19, Carbon dioxide, 374.3 K",
+    374.3,
+    15000000.0,
+    [
+     0.5,
+     0.5
+    ],
+    32.5
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "mean_abs_error",
+   "expected": 0.0,
+   "tol": {
+    "abs": 10.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "mean error limit of 10 %, fixed before scoring; 8.3 % on all 460 points of its range"
+  },
+  {
+   "path": "n",
+   "expected": 20.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "n_beyond_20",
+   "expected": 0.0,
+   "tol": {
+    "abs": 1.0
+   },
+   "tier": "accuracy",
+   "blocking": false,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "at most 5 % of the points beyond 20 %, fixed before scoring; carbon dioxide fails it: 8 % of all 460 points"
+  }
+ ]
+}

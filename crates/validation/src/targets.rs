@@ -86,6 +86,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
         "transport.surface_tension_binary",
         crate::transport::surface_tension_binary,
     ),
+    ("transport.water_tension", crate::transport::water_tension),
     ("transport.surface_tension_pure", crate::transport::surface_tension_pure),
     ("transport.gas_viscosity_pure", crate::gas_viscosity::pure),
     ("transport.gas_viscosity_data", crate::gas_viscosity::data),

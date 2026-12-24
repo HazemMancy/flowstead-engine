@@ -1,6 +1,6 @@
 # Measured densities of defined mixtures (D167, case V075)
 
-`subset.csv`: 69 points of the 7886 mixture points the method was chosen on, spread evenly over temperature within each
+`subset.csv`: 69 points, 62 of them of the 7886 mixture points the method was chosen on, spread evenly over temperature within each
 system (pressure in Pa, mole fractions in the order of the system's name). The whole set is not stored: its
 sources are listed here and its results are in DECISIONS D167.
 
@@ -20,8 +20,10 @@ data of the papers as published:
 | 10.1016/j.jct.2007.06.014 | Miyamoto, Uematsu 2008, J. Chem. Thermodyn. 40, 240: propane + n-butane |
 | 10.1021/je100851w | Jarne, Rivollet, Richon 2011, J. Chem. Eng. Data 56, 84: hydrogen sulfide + propane |
 
-`Saryazdi 2012 thesis`: F. Saryazdi, Density prediction for mixtures of heavy oil and solvents, MSc thesis, University of
-Calgary, 2012, Appendix A (ethane and propane + n-decane; compositions printed in weight per cent).
+D178 replaced seven points of an unpublished thesis (F. Saryazdi, University of Calgary, 2012; ethane and propane with n-decane), of which only statistics may be
+kept, by published ones: three of propane + n-decane, the nearest in composition, temperature and pressure of 10.1016/j.jct.2014.12.015, and four of saturated liquid
+ethane + n-tetradecane, evenly spaced over the 21 of 10.1021/je200575c (Kariznovi, Nourozieh, Abedi 2011, J. Chem. Eng. Data 56, 3669), since no ethane + n-decane set is in the
+archive. They were chosen without looking at the engine's error. One propane point is 7.1 % off (444.3 K, 146 bar); the lock of that system widened from 2.8 to 5.3 %.
 
 `saturated-methane-n-decane.csv`: 17 densities of the liquid at its bubble pressure, derived and not measured directly (the M5 coordinator,
 2026-12-23): the isotherms of 10.1016/j.fluid.2016.08.004 extended from their lowest five pressures to the bubble pressure of the same paper

@@ -64,7 +64,7 @@ def main():
                     "milestone": 5,
                     "target": "density.mixture",
                     "input": {"package": package, "compounds": system.split(",")[0].split(" + "),
-                              **({"saturated": True} if system == saturated else {}), "points": [
+                              **({"saturated": True} if system.endswith(", saturated liquid") else {}), "points": [
                         {"t": float(r["T K"]), "p": float(r["P Pa"]), "rho": float(r["rho kg/m3"]),
                          "x": [float(v) for v in r["x (in the order of the system)"].split(";")]} for r in pts]},
                     "checks": checks,

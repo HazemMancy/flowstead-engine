@@ -1,0 +1,98 @@
+{
+ "id": "V080",
+ "part": "nitrogen + methane",
+ "title": "Surface tension of methane with nitrogen (PR flash, reported densities) against measurement",
+ "milestone": 5,
+ "target": "transport.surface_tension_flash",
+ "input": {
+  "package": "pr",
+  "components": [
+   "Nitrogen",
+   "Methane"
+  ],
+  "feeds": [
+   0.5,
+   0.3,
+   0.7,
+   0.1,
+   0.9,
+   0.03,
+   0.97
+  ],
+  "points": [
+   {
+    "t": 95.0,
+    "p": 238000.0,
+    "observed": 10.91,
+    "group": "all"
+   },
+   {
+    "t": 105.0,
+    "p": 43000.0,
+    "observed": 14.31,
+    "group": "all"
+   },
+   {
+    "t": 105.0,
+    "p": 860000.0,
+    "observed": 4.55,
+    "group": "all"
+   },
+   {
+    "t": 120.0,
+    "p": 905000.0,
+    "observed": 7.1,
+    "group": "all"
+   },
+   {
+    "t": 130.0,
+    "p": 867000.0,
+    "observed": 7.22,
+    "group": "all"
+   },
+   {
+    "t": 130.0,
+    "p": 2254000.0,
+    "observed": 2.23,
+    "group": "all"
+   },
+   {
+    "t": 140.0,
+    "p": 1086000.0,
+    "observed": 6.13,
+    "group": "all"
+   },
+   {
+    "t": 140.0,
+    "p": 3165000.0,
+    "observed": 1.12,
+    "group": "all"
+   },
+   {
+    "t": 150.0,
+    "p": 2904000.0,
+    "observed": 1.91,
+    "group": "all"
+   },
+   {
+    "t": 170.0,
+    "p": 2327000.0,
+    "observed": 2.46,
+    "group": "all"
+   }
+  ]
+ },
+ "checks": [
+  {
+   "path": "aad[all]",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.28
+   },
+   "tier": "black-box",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "regression lock, mN/m: about 1.5 times the error measured on this subset; not an accuracy claim"
+  }
+ ]
+}

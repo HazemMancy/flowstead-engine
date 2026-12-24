@@ -251,6 +251,22 @@ licence = "published correlation constants, cited (DATA_SOURCES section 5); a dr
 obtained = "witness for data/petroleum/riazi-2005-table-3.7, 3.9 and 3.11, read from the page images of the owner's copy, 2026-12-24 (D177)"
 accessed = "2026-12-24"
 
+[sources.whitson-brule-2000]
+citation = "Whitson, C. H. and Brule, M. R. Phase Behavior, SPE Monograph 20, Society of Petroleum Engineers (2000): Eqs. 9.26 and 9.27 (tension of water against hydrocarbons, chapter 9) (task D178)"
+kind = "book"
+licence_class = "A"
+licence = "published correlation constants, cited (DATA_SOURCES section 5); the owner's copy, not stored"
+obtained = "crates/transport/src/water_interface.rs, transcribed from the page image of the owner's copy, 2026-12-24 (D178)"
+accessed = "2026-12-24"
+
+[sources.cui-li-2021]
+citation = "Cui, Z. and Li, H. Toward accurate density and interfacial tension modeling for carbon dioxide/water mixtures. Pet. Sci. 18 (2021) 509-529, doi 10.1007/s12182-020-00526-x: Eqs. 50 and 51 and Table 13, the correlation of Hebach et al. 2002 with its original coefficients (task D178)"
+kind = "journal"
+licence_class = "A"
+licence = "published correlation constants, cited (DATA_SOURCES section 5); open access, CC BY 4.0"
+obtained = "crates/transport/src/water_interface.rs, transcribed from the page image, 2026-12-24 (D178)"
+accessed = "2026-12-24"
+
 [sources.nistir-6659]
 citation = "Bruno, T. J., Huber, M., Laesecke, A., Lemmon, E. W., et al. Thermodynamic, Transport, and Chemical Properties of \"Reference\" JP-8. NISTIR 6659, National Institute of Standards and Technology: Tables 13 and 15 (distillation), 20-24 (compressed-liquid density)"
 kind = "book"

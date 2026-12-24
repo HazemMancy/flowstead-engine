@@ -964,6 +964,11 @@ a pseudo-component goes from a trace to nothing, by up to 7.3 % (PR) and 7.5 % (
 [T85]'s worked example, Brent's residue from its cuts, pure liquids against [R05] Table 8.2 (average 2.4 %, limit 6.8 %), no rise with T or dissolved gas,
 no fall with pressure, the hand-overs by composition without a step, warnings. The scores on ADIOS are in D166, by `validation/reference/v076_cut_scoring.py`.
 
+**V080. Tensions with nitrogen; water against gas and oil** (D178, built). `validation/cases/m5/V080-*`, targets `transport.water_tension` (new, through `api.solve`), `transport.surface_tension_pure` and `_flash`; generator
+`validation/tools/make_cases_d178.py`; 96 measured points of NIST ThermoML in `validation/literature/tension-thermoml`, evenly spaced parts of the points scored in D178. Blocking: the mean error against water of methane, hydrocarbon liquids, carbon dioxide,
+nitrogen and hydrogen, and carbon dioxide + nitrogen (limit 10 %, fixed before scoring); at most 5 % of points beyond 20 %; pure nitrogen within 10 % of CoolProp; regression locks for methane, ethane and n-decane with nitrogen. **Failed, not blocking:** carbon dioxide has 2 of
+20 points beyond 20 % (limit 1; on all 460 points 8 %, limit 5).
+
 **V079. Solvents and traces** (D177, built). `validation/cases/m5/V079-*`, target `transport.dense_fluid`, generator `validation/tools/make_cases_d177.py`, which also writes two parts of V062 (the API's D86 example with ends; the D1160 0 % point
 against the API's chart). Counts of the states that have a viscosity and a conductivity, blocking: gases and liquids with traces of H2S, water, He, CO2 and N2, the same above the limits, and methanol, monoethanolamine and their solutions. No accuracy claim.
 

@@ -1,0 +1,107 @@
+{
+ "id": "V080",
+ "part": "water, carbon dioxide + nitrogen",
+ "title": "Tension of water against carbon dioxide + nitrogen through the API against measurement",
+ "milestone": 5,
+ "target": "transport.water_tension",
+ "input": {
+  "package": "pr",
+  "compounds": [
+   "Water",
+   "Carbon dioxide",
+   "Nitrogen"
+  ],
+  "points": [
+   [
+    "0, Carbon dioxide 0.512 + Nitrogen 0.488, 298.17 K",
+    298.17,
+    5000000.0,
+    [
+     0.5,
+     0.256,
+     0.244
+    ],
+    55.9
+   ],
+   [
+    "1, Carbon dioxide 0.512 + Nitrogen 0.488, 298.18 K",
+    298.18,
+    2000000.0,
+    [
+     0.5,
+     0.256,
+     0.244
+    ],
+    64.0
+   ],
+   [
+    "2, Carbon dioxide 0.512 + Nitrogen 0.488, 323.12 K",
+    323.12,
+    2000000.0,
+    [
+     0.5,
+     0.256,
+     0.244
+    ],
+    63.0
+   ],
+   [
+    "3, Carbon dioxide 0.512 + Nitrogen 0.488, 373.23 K",
+    373.23,
+    20000000.0,
+    [
+     0.5,
+     0.256,
+     0.244
+    ],
+    40.6
+   ],
+   [
+    "4, Carbon dioxide 0.512 + Nitrogen 0.488, 373.25 K",
+    373.25,
+    5000000.0,
+    [
+     0.5,
+     0.256,
+     0.244
+    ],
+    50.1
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "mean_abs_error",
+   "expected": 0.0,
+   "tol": {
+    "abs": 10.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "mean error limit of 10 %; a gas mixture, not blind"
+  },
+  {
+   "path": "n",
+   "expected": 5.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "n_beyond_20",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.25
+   },
+   "tier": "accuracy",
+   "blocking": false,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "at most 5 % of the points beyond 20 %, fixed before scoring; carbon dioxide fails it: 8 % of all 460 points"
+  }
+ ]
+}

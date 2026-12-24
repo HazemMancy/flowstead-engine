@@ -1552,11 +1552,9 @@ Status: **ruled 2026-11-21 (D141): every recommendation (a) of D140 Q1 to Q13 ap
 line below says "question Qn", the ruling is D140's option (a) for that question. Crate:
 `fs-transport` (ARCHITECTURE 4.6); it reads `fs-thermo` and `fs-flash` results, and neither depends on it.
 
-**Sources.** None of the M5 sources is in hand (`D:\flowstead\support\papers\` holds no transport paper on
-2026-11-21). Equations, constants, mixing rules and validity ranges are therefore **not written here**; each is
-marked "source needed" and is transcribed by the implementing task from the page images of the owner's copy, with
-page and equation or table number (owner's rule: values only, never text; never from memory, never from another
-program's code, D1, D17). The full citation list is 12A.8.
+**Sources.** Equations, constants and ranges are transcribed from the page images of the owner's copies (values only, D1, D17); page and equation numbers stand
+in the head of each source file of `crates/transport/src/` and in the decision named below. The tables of 12A.2 to 12A.5 say what was built (updated by D178);
+the design questions of 2026-11-21 are in D140, their rulings in D141.
 
 ### 12A.1 Common rules (proposed)
 
@@ -1578,77 +1576,33 @@ program's code, D1, D17). The full citation list is 12A.8.
 
 ### 12A.2 Gas viscosity (M5-1)
 
-| Item | Chung et al. 1988 [C88] | Lee, Gonzalez and Eakin 1966 [LGE66] |
+| Item | Chung et al. 1988 [C88], default | Lee, Gonzalez and Eakin 1966 [LGE66] |
 |---|---|---|
-| Equations, mixing rules | source needed: [C88] dense-fluid equations and constants table, with the dilute-gas part of [C84]; mixing rules of [C88] (page and equation numbers on receipt) | source needed: [LGE66] equations (page and equation numbers on receipt) |
-| Validity range, warning | source needed; warning outside it | source needed (natural gases; the range stated in the paper); warning outside it, and a warning for a non-natural-gas phase (water, high CO2 / H2S share) once the paper's range is read |
-| Component data | Tc, Vc, omega (database); dipole moment (`dipole`, present); association factor kappa (new `TransportData` field, from [C88]'s table; Q9) | phase density and molar mass only (no component data) |
-| Fit set | none (published constants) | none |
-| Out-of-sample test | V055: pure gases against reference values (Q7); V056: measured natural-gas viscosities (source needed, Q7) | V056: measured natural-gas data **not** in [LGE66]'s own data set (source needed) |
-| Consistency test | V061: dilute limit equals [C84]; pure limit; order invariance; continuity across P at fixed T | V061: dilute limit and T, density trends; agreement with Chung in the natural-gas range reported |
-| Water | water vapour in a gas phase: the gas method with water's dipole and kappa (Q5) | outside its range when water is not a trace: warning |
+| Built | `gas_viscosity.rs` (D143): Eqs. 2, 6 to 11, 14 to 27, Tables I and II | the same file: Eqs. 6 to 9 |
+| Range, warning | 70 to 973 K, 344.7 MPa, Tr above 0.4, reduced density below 2.5 | 310.93 to 444.26 K, 55.158 MPa, natural gases |
+| Component data | Tc, Vc, omega, dipole moment (D153), kappa of Table I; without a dipole 0 up to 5 mol %, without Vc left out up to 0.5 mol % (D178) | phase density and molar mass |
+| Tests | V055 pure gases, V056 measured natural gases, V061 identities | V056, V061 |
+| Water | its dipole and kappa; a pure-water vapour by IAPWS (D153) | warned when not a trace |
 
 ### 12A.3 Liquid viscosity (M5-2)
 
-| Item | Lohrenz, Bray and Clark 1964 [LBC64] | Pedersen corresponding states [P84; PF87] |
+| Item | Pedersen corresponding states [PF87; PCS24], default | Lohrenz, Bray and Clark 1964 [LBC64] |
 |---|---|---|
-| Equations, mixing rules | source needed: [LBC64] reduced-density polynomial and mixture rules (the dilute-gas part as cited by [LBC64]: [ST61], mixing [HZ36], polynomial [JST62]; pages on receipt) | source needed: [P84], [PF87] corresponding-states equations, alpha-factor correlation and mixing rules; methane reference viscosity [HMH75] and the methane reference density the papers name; or the same as reprinted in [PCS24]'s viscosity chapter (pages on receipt) |
-| Validity range, warning | source needed; warning outside it | source needed (the papers' reduced-T range of the reference fluid; the methane freezing-point region); warning outside it |
-| Component data | Tc, Pc, M (database); critical volume Vc (database for defined compounds; pseudo-components from the M1-10 correlations, D53); no tuning by default (Q9) | Tc, Pc, M (database) |
-| Fit set | none by default. Vc regression to measured viscosity, if ever offered, is a user option and a fit under the owner's rule (Q9) | none |
-| Out-of-sample test | V057: measured oil and condensate liquid viscosities (source needed); pure liquids against reference values (Q7) | V058: the same liquids; the papers' own oils are their fit set and only check the implementation |
-| Consistency test | V061: one formula for both phases, so gas and liquid values meet at the critical point; pure limit; order invariance | V061: methane reproduces the reference correlation exactly; gas / liquid continuity; pure limit |
-| Water | not applied to an aqueous phase (Q5) | not applied to an aqueous phase (Q5) |
-
-**Heavy oils (D162, built).** For a liquid phase with at least 50 % by mass petroleum pseudo-components (the
-coordinator's limit, not from a source), the scheme of [PCS24] sect. 10.1.2, pp. 284-285, by the methane reference temperature T0:
-
-- Default method: only where the petroleum part has API 20 or above (its pseudo-components' SG, ideal volume addition), and since D166 only by name or where the
-  cut-by-cut method has no boiling point or gravity to work on. Its average over T0 65 to 75 K can rise with temperature, seen between about 400 and 512 K (warned). Below API 20, corresponding
-  states down to T0 = 61.37 K and a refusal, as for other phases. The two forms by name are not limited by API.
-- T0 >= 75 K: corresponding states, unchanged. T0 <= 65 K: the heavy-oil correlation. Between: the average weighted
-  linearly in T0, w = (T0 - 65)/10 on corresponding states (the source prints no weight). Continuous at both ends; it
-  can rise with temperature inside (warned).
-- Base equation ([R93] Eq. 13): log10 eta0 [cP] = -0.07995 - 0.01101 M - 371.8/T + 6.215 M/T. Two published forms of M and of
-  the pressure factor, chosen by name (`HeavyOilForm`; default Lindeloff 2004), never switched by value; r = max(Mw/Mn, 1.5), P in atm:
-  - Pedersen 2024 (Eqs. 10.34 to 10.37): M = Mn (r/V3)^V4, V3 = 0.2252 T/Mn + 0.9738, V4 = 0.5354 V3 - 0.1170;
-    eta = eta0 exp(0.00384 (P^0.8226 - 1)/0.8226).
-  - Lindeloff 2004 (Eqs. 16 to 18): M = Mn (r/1.5)^0.5; eta = eta0 (1 + 0.008 (P - 1)).
-- Outside its range (T > 564.49 K, where [PCS24] changes a sign and the equation would jump; Mn > 533.3, the largest of
-  Lindeloff's oils): corresponding states with a warning down to T0 = 61.37 K, below that refused. At 564.49 K the value
-  steps; the warning gives both values.
-- Warned: always (the part used, the form, how it did on measured crudes of the class; that it can be far too low, the unsafe side, sharper
-  where the petroleum part's Watson K is below 11.2); T outside 40 to 80 C or Mn outside 115 to 315 (the base equation's data); P above
-  34.58 MPa; a result above 8.5 Pa s; the two averaged values more than a factor of 2 apart; a value rising with temperature.
-- Every other phase keeps corresponding states and its refusal below T0 = 61.37 K.
-
-**Petroleum phases cut by cut (D166, built).** The default for a phase in the scope above with API 20 or above; by name (`pedersenCsTwu1985`) for any. `cut_viscosity.rs`:
-
-- Each cut's kinematic viscosity at 100 and 210 F from Tb and SG ([T85] Eqs. 3 to 8, 12 to 16), at T by the ASTM line (Eqs. 17 to 22); defined compounds by [R05] Table 8.2 or Eq. 9.
-- Blend by volume: BI = log v / (3 + log v), v in cSt ([R05] Eq. 8.20). Density: SG by ideal volume, [PCS24] Eq. 5.7.
-- Dissolved gas (lighter than propane) by [R05] Eq. 8.23, first line, at T, content by Eq. 8.24; pressure by Kouzel, Eq. 8.22. Water and other components without SG are left out.
-- Corresponding states by composition only, averaged in ln viscosity: weight 0 to 1 from 70 to 90 mol % dissolved, and from 50 to 30 % by mass of pseudo-components. T0 plays
-  no part: a weight in T0 made crudes more viscous on heating.
-- Information: accuracy inside its class, dissolved gas and water. Warned: outside the class, low Watson K, over 25 % of the volume above 1000 K, over 70 mol % dissolved, T outside 303 to 437 K, P above 138 MPa (35 MPa with gas), Kouzel's slope above 1 Pa s.
-
-**Measured viscosities (D176, built).** `cut_viscosity/tuning.rs`. A pseudo-component may carry a correction dW(T) of its line W = ln ln Z against ln T ([T85] Eqs. 17 to 22), as knots, linear in ln T between
-them and constant outside.
-
-- `tune`: one point, the same dW for all cuts; more, between neighbours W(T) = W(T1) + f (Wo(T) - Wo(T1)), Wo the line before, f > 0 common to all cuts. Solved by bisection on the viscosity of the phase given with each point.
-- `merged`: a cut made of several takes W(blend with corrections) - W(blend without) at their knots. W is the numerical inverse of Eq. 19: Eqs. 18 and 19 are inverse to about 1e-3 only.
-- Below API 20 the default method answers by it (`Measured::answers_heavy_oil`): at least 90 % of the petroleum volume corrected, not more than 60 K colder than its points.
+| Built | `liquid_viscosity.rs` (D144), methane reference [HMH75]; petroleum phases cut by cut, `cut_viscosity.rs` (D162, D166, D176) | the same file (D144) |
+| Range | refused below a reference temperature of 61.37 K; petroleum: see D166 | needs Vc |
+| Polar liquids | alcohols and sulfolane to 10 mol %, amines, glycols and water to 2 mass %, sulfolane from 90 mol %; else refused (D177, D178, `solvents.rs`) | the same |
+| Tests | V058, V061, V073, V076, V078 | V057, V061 |
 
 ### 12A.4 Thermal conductivity (M5-3)
 
-| Item | Chung et al. 1988 [C88] | Water: IAPWS R15-11 [IAPWS11] |
-|---|---|---|
-| Equations | source needed: [C88] conductivity equations and constants table; mixing rules as for viscosity | source needed: the release's dilute-gas, residual and critical-enhancement terms; whether the industrial variant permits IF97 density (Q5b) |
-| Validity range, warning | source needed; warning outside it | the release's stated range; refused outside it; Region 3 states refused naming the region (IF97 Region 3 not built, D125) |
-| Component data | as 12A.2 plus the ideal-gas Cv (from `cp_ig`, present) | none (pure water) |
-| Fit set | none | none |
-| Out-of-sample test | V059: pure gases and liquids against reference values (Q7) | V053: the release's verification table (exact tier, as V050) |
-| Consistency test | V061: dilute limit; pure limit; order invariance; shares Chung's parameters with M5-1 | V053 by construction; continuity at the saturation line on each side |
-| Water | aqueous phase: Q5 | pure water and the Steam Tables package |
+| Item | Vapour: Chung et al. 1988 [C88], default | Liquid: Rice-Teja 1981 with 16 reference fluids, default | Water: IAPWS 2011, industrial form (Huber et al. 2012) |
+|---|---|---|---|
+| Built | `thermal_conductivity.rs` (D146, D148): Eqs. 9, 12, 13, Table IV | `rice_teja/` (D148; mixtures D172) | `water_iapws.rs` (D146) |
+| Range | 80 to 973 K, 124.7 MPa | each reference below 0.9 of its critical temperature | refused in IF97 Regions 3 and 5 |
+| Not covered | polar components: non-polar form to 5 mol %, then refused (D177, D178) | components without a reference: left out to 2 mol %, then refused (D177) | |
+| Tests | V059, V061 | V059 | V053 |
+
+Pedersen corresponding states is a choice for both phases (D146).
 
 Ely and Hanley 1983 [EH83] is in DATA_SOURCES but not in the M5 plan; Q12 asks whether it stays out.
 
@@ -1665,14 +1619,18 @@ Ely and Hanley 1983 [EH83] is in DATA_SOURCES but not in the M5 plan; Q12 asks w
 
 | Item | Macleod-Sugden with Weinaug-Katz mixing [M23; S24; WK43] | Water: IAPWS R1-76(2014) [IAPWS14] |
 |---|---|---|
-| Equations | source needed: [M23], [S24] parachor relation; [WK43] mixture form; the units of the parachor as tabulated in [Q53] | source needed: the release's equation and constants |
-| Applies to | a hydrocarbon liquid against its equilibrium vapour (both phases' densities and compositions); `surface_tension(set, liquid, other, t)` of ARCHITECTURE 4.6 | pure water against its vapour (function of T only) |
-| Validity range, warning | source needed; zero at the critical point by construction | the release's range (triple point to critical point); refused outside |
-| Component data | parachor (new `TransportData` field; [Q53] values; others estimated by a named method, graded "estimated", Q9) | none |
-| Fit set | none by default; parachor estimation, if regressed, is a fit (Q9) | none |
-| Out-of-sample test | V060: pure hydrocarbons against reference values (Q7); [WK43] methane / propane data (the source of the mixing form, so an implementation check); one further measured binary (source needed) | V054: the release's table (exact tier) |
-| Consistency test | V061: zero when the two phases' densities and compositions become equal; pure limit; order invariance | V054 by construction |
-| Water | water against a hydrocarbon liquid: `NotApplicable` with a reason, or a method (source needed); Q6. Gas against an aqueous liquid with dissolved gas: Q5 | |
+| Built | `surface_tension.rs` (D145): Weinaug-Katz Eq. 6 | `water_iapws.rs` (D145) |
+| Applies to | a non-aqueous liquid against the vapour, or the densest against the lightest phase | pure water against its vapour |
+| Component data | parachors, `data/transport/parachor.toml`; nitrogen 41 to 60.5, linear in the liquid's share (D178); without one left out to 0.5 mol % (D177) | none |
+| Tests | V060, V061, V080 | V054 |
+
+**Water against a gas or a hydrocarbon liquid** (D178, `water_interface.rs`; amends Q6). The other phase is the vapour, or without one the lightest non-aqueous phase. With sw the
+tension of pure water at T and d the density difference in g/cm3 (IAPWS water, the other phase as reported), the tension is the sum over the other phase's mole fractions of:
+- water, hydrogen and everything not named here: sw;
+- carbon dioxide: Hebach 2002, not above sw; refused above 10 mol % outside 278 to 400 K and 200 bar;
+- hydrocarbons and nitrogen: `ln s = W ln(liquid rule) + (1 - W) ln(gas rule)`. Gas rule 15 + (sw - 15) d. Liquid rule Pedersen Eq. 16.31 (exponent 1 + b1, first two segments, d not
+  below 0.12), with petroleum pseudo-components by 20 + 36 d, joined by mass fraction in the logarithm. W is D171's liquid weight times a factor falling from 1 at Tr = 1 to 0 at 1.4,
+  Tr on the mole-fraction average of the critical temperatures.
 
 ### 12A.6 Water and water-containing phases (all methods; Q5)
 

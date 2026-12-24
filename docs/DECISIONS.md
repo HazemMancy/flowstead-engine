@@ -7818,3 +7818,70 @@ D86 end point of a stream 4 to 9 K too high. No test saw it: the book's examples
 
 **Open.** A viscosity method for amine, glycol and alcohol solutions, on measured data; Chung's polar beta (D153 Q-D7); the published edition of the API's Chapter 3; nitrogen's parachor (41 against about 60 for pure nitrogen: its surface tension is about 80 % low).
 A polar compound without a dipole moment (amines, glycols, R134a) still refuses the gas viscosity and conductivity at any amount.
+
+## D178. Water's tension against gas and oil, nitrogen's parachor, and the limits of D177 on measured data (2026-12-24; built by [Opus]; rulings by the M5 coordinator under the owner's delegation; amends D141 Q5 and Q6, D145 Q2, D153 Q-D12 and D177)
+
+Findings 4, 10 and 11 of the audit of milestone 5, and one it did not see. The rules for every score were written before the scores, but where it says **not blind**. Data: measured points of NIST's ThermoML archive
+(doi 10.18434/mds2-2422) and CoolProp 8.0.0 for pure fluids. Nothing is fitted.
+
+**1. Water beside a gas or an oil.** The engine gave pure water's tension at any pressure and beside any phase: 67.9 mN/m at 323 K under 100 bar of carbon dioxide, measured 31; 72 beside n-hexane, measured 51; no message under methane. Now, by class, average error on all
+points through the API (PR / SRK), and points within 20 %. Limits: 10 %, and 95 % of the points within 20 %.
+
+| Beside water | Points, papers | Before | Now | Within 20 % |
+|---|---|---|---|---|
+| Methane, to 898 bar | 101, 2 | 12.7 % | 5.9 / 6.1 % | 100 % |
+| n-Hexane to n-dodecane, benzene, toluene | 131, 13 | 58 % | 2.8 / 2.8 % | 98 % |
+| Carbon dioxide, 278 to 400 K, to 200 bar, more than 10 % off its saturation pressure (range not blind) | 460, 6 | 83 % | 8.3 / 8.4 % | **92 %, failed limit** |
+| Nitrogen | 24, 1 | 8.9 % | 6.1 / 5.6 % | 100 % |
+| Hydrogen (unchanged, a note) | 52, 2 | 1.2 % | 1.1 % | 100 % |
+| Argon (unchanged, warned) | 44, 1 | 11.3 % | 11.7 % | 86 % |
+| Crudes, water interface, ADIOS records, statistics only | 333 | - | median 16 %, bias +5 % | 60 % |
+
+- **Rule** (THERMO-DESIGN 12A.5): a sum over the mole fractions of the other phase. Hydrocarbon gas and nitrogen by Whitson and Brule Eq. 9.26 with pure water's tension at T for the printed 72 (with 72: 16.2 % on methane); hydrocarbon liquid by Pedersen Eq. 16.31; petroleum by
+  Whitson and Brule Eq. 9.27; carbon dioxide by Hebach 2002 as Cui and Li 2021 print it; water, hydrogen and the rest leave water as it is. Pedersen's exponent is read as 1 + b1: as printed the tension would rise as the phases become alike.
+- **Carbon dioxide's failed limit** is recorded as such. Three of its six papers (305 points) are met within 12 %; the others scatter, and papers disagree at the same state by up to 30 % (90 % of pairs). Cui and Li name parts of two of them as outliers; without those regions
+  94.0 % of 451 points (the coordinator's own code). It is given with a warning (coordinator).
+- **No step.** Pedersen's third segment starts 23 % higher at 0.5 g/cm3, where nothing is measured: the second is carried on, and the first change is put where the segments meet (0.2102, not 0.2). Between gas and liquid the two rules are joined by D171's density weight. The plain
+  weight failed for methane (89 % within 20 %); the fallback written with it was taken: the weight fades from Tr 1 to 1.4. Sweeps of propane, n-butane, a rich gas, an LPG, a gas with 20 % carbon dioxide and methane, PR and SRK, 18,468 states, 280 to 450 K, 5 to 300 bar: at a change of
+  name without a change of density at most **0.001 %**; over 1 K in one phase at most 0.92 %. Where a liquid boils, the tension jumps with the density (up to 39 %, n-butane at 5 bar): another phase stands beside the water.
+- **Mixtures.** Tr is on the mole-fraction average of the critical temperatures. Carbon dioxide's part takes the density of the mixture and not its own, although its own scores better with hydrogen (2.6 against 9.8 %; with nitrogen 3.6 and 3.9 %): pure carbon dioxide condenses below 304 K
+  where a gas with some of it does not, and that would step.
+- **Petroleum.** Pedersen's rule is 2 to 2.7 times too high for crudes, whatever critical temperature is taken; Eq. 9.27 has half the points within 16 % and 89 % within 50 % (heavy crudes, 0.94 g/cm3 and up: 33 points, median 13 %; 0.98 and up: 9 points, median 25 %).
+  Oils as dense as water or denser give 20 to 22 mN/m. The pseudo-components' mass fraction joins the two rules.
+- The other phase is the vapour, or without one the lightest non-aqueous phase; **the message names it**, with the size of the error and what is untested (hydrogen sulfide, ethane and heavier gases, LPG).
+- **HYSYS** (V14, Peng-Robinson, 11 states, reference only) gives pure water's own tension everywhere: 66.4 mN/m where 31 is measured, 72.1 beside n-hexane. The engine differs on purpose: measurement decides.
+
+**2. Nitrogen's parachor**, 41, is that of nitrogen dissolved in oil; pure nitrogen needs 60.5 and was 79 % low. Average error, PR and SRK together:
+
+| | 41 | 60.5 | linear in the liquid's nitrogen share |
+|---|---|---|---|
+| Methane + nitrogen (99 points) | 19.6 % | 13.2 % | **4.8 %** |
+| Ethane + nitrogen (143) | 22.5 % | 23.9 % | 22.6 % |
+| n-Decane + nitrogen (90) | 9.0 % | 23.9 % | 11.1 % |
+| Six mixtures, mean | 16.6 % | 17.4 % | **14.5 %** |
+
+The linear rule is taken (coordinator). It is **our own form, without a source, and not blind**: methane and n-decane suggested it; ethane, n-heptane and the three with carbon dioxide are within 0.6 points of 41, no support and no contradiction. Ethane stays 22.6 % off and
+n-decane loses 2 points. Consistency: bubble points of methane + nitrogen at 95, 110 and 120 K, 0 to 100 % in 1 % steps, PR and SRK: falling throughout, no extremum, no step.
+
+**3. Limits of D177.**
+- Solvents in water: **1 mass %** for all three properties (2 % before). At 2 % ethanol is 12.0 % off in viscosity at 273.5 K and about 11 % in surface tension; at 1 % about 6 and 5 %. No solvent is measured below 5 %: slopes carried down.
+- Alcohols and sulfolane in hydrocarbons: a value and a warning to **10 mol %**, at most 10 % off on 31 measured points with ethanol; methanol and sulfolane rest on 4 and 5. Nearly pure sulfolane (90 mol % and up) has its viscosity again, 5 to 7 % low on 6 points.
+- Polar components in gas conductivity: stays **5 mol %** (coordinator: the first rules, written before any score, allow a warned effect of 5 %). Water is 3.1 % off there, hydrogen sulfide 3.9 % if its true value is twice Chung's: **D177's own 2 % criterion fails**, its stated 1.8 % was too low. The
+  message now says up to 4 %.
+- A polar compound without a dipole moment (amines, glycol, R134a) is taken with 0 up to 5 mol %, for viscosity and conductivity: at most 0.33 % on five compounds that have one, 0.5 % with an assumed 2 to 3.5 debye. Methyl diethanolamine and sulfolane, without Vc, are left out up to 0.5 mol %.
+- Holds as it was: 2 mol % left out of a liquid's conductivity, 0.5 mol % without a parachor (1.7 % at most).
+
+**4. Not given.** Liquid conductivity with more than 2 mol % carbon dioxide or nitrogen: no measurement in hand supports a default. D172's sentence that none exists is wrong: Kian and Scurto 2017 (doi 10.1021/acs.iecr.7b03513) measured carbon dioxide in n-hexane, n-decane and n-tetradecane; the
+paper is not in hand.
+
+**5. Densities.** The seven points of an unpublished thesis in V075's data are replaced by published ones, chosen before the engine's error was looked at. The lock of propane + n-decane widens from 2.8 to 5.3 % (one point is 7.1 % off); ethane + n-decane gives way to ethane + n-tetradecane.
+
+**6. Found on the way.** D177 had typed its API source into the generated `data/SOURCES.toml`; the next generation would have dropped it. It is in `generate_compounds.py` now.
+
+**Moved outputs.** No value of the engine in an existing case. 23 numbers of V075's propane + n-decane move because its data changed, 24 of ethane + n-decane are gone. New: V080 and V075's ethane + n-tetradecane. V079's 1 mass % methanol is now 0.9. Outside the cases: every aqueous phase beside a gas or an
+oil, and every liquid with nitrogen.
+
+**Open.** A viscosity method for alcohol, glycol and amine solutions, the first follow-up: a trial (not blind) held on papers it had not seen for methanol, ethanol and monoethanolamine (2.4 to 7.4 %) and failed for propylene glycol (18.5 %) and methyl diethanolamine. Measured tensions of water with
+hydrogen sulfide, ethane, propane and natural gas. Carbon dioxide with alkanes is 26 to 43 % too high in surface tension: its parachor or its density.
+
+**Check.** Hash 697bde77afdef2ec to **296a368c16ec3dff**; 592 cases, 14,854 checks, 0 blocking failures. 960 others fail, one more than before: carbon dioxide's limit above.
