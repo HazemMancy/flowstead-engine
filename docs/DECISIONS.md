@@ -7833,7 +7833,7 @@ D191 and up are free for the build tasks; D178 to D189 belong to milestone 5's c
 - **A recycle that does not converge** makes the solve `failed`; its loop is `not_solved` with the last pass under a key of its own, `lastPass`. No enum value of the contract is added.
 - **Compressors** integrate the definition of polytropic efficiency (4th-order Runge-Kutta) instead of using an averaged exponent. **Orifices** use the NEL equation of 1992, not ISO 5167; **valve coefficients** the Emerson handbook, not IEC 60534; **fittings** the
   US DOE handbook, not Crane.
-- **Order of the tasks:** M6-1 is split into 1A (contract) and 1B (interface); all others follow 1B in parallel; M6-8 last.
+- **Order of the tasks:** M6-1 is split into 1A (contract) and 1B (interface); M6-2 follows alone, then the others in parallel; M6-8 last.
 
 **Evidence** (scripts in `D:\flowstead\support\m6\m6-0\`, not in the repository)
 - Polytropic efficiency of nine published cases (Taher and Evans 2021, Table A3): seven to all six printed digits, the others within 0.0001 and 0.0009 points.
@@ -7841,11 +7841,21 @@ D191 and up are free for the build tasks; D178 to D189 belong to milestone 5's c
 - Recycle example with a two-phase tear: Wegstein 8 passes with the proposed enthalpy, 17 with the full one. A loop that returns 98 %: direct substitution stops at a residual of 3e-4 with an error of 1.4e-2; Broyden needs 4 passes.
 
 **Found on the way** (design, section 2): a valve given two pressures takes one without a word; specifications on a stream that a unit feeds are ignored without a word; benchmark 18 needs a hypothetical that D156 refuses; nine stream keys of the app are neither
-given nor explained. The open-access witness for Beggs-Brill (Energies 13 (2020) 5677) has three misprints.
+given nor explained; an expander's `pressureRatio` has no stated direction. The open-access witness for Beggs-Brill (Energies 13 (2020) 5677) has three misprints.
 
 **Source needed:** Beggs and Brill's downhill constants (refused until seen) and a second witness of the regime boundaries, the friction exponent and the uphill constants; Payne's corrections; Hooper's or Darby's tables; an enthalpy for black oils. Section 17 of the design lists the papers.
 
-**Questions:** O1 to O5 for the owner, C1 to C10 for the coordinator, each with options and a recommendation (design, section 16).
+**Questions for the owner:** O1 to O6, each with options and a recommendation (design, section 16).
+
+**Review and rulings of the M6 coordinator (2026-12-24).** The coordinator recomputed section 14 independently; the pass counts of Wegstein and Broyden, 14.15, 14.16 and the surface tension of 14.12 were not recomputed. Thirteen corrections, all confirmed by recomputation or in the code
+and made:
+- *Numbers:* 14.9 took T(p, h) from IF97's backward equation alone (0.010 K off); minimum approach 31.836244 K. [WB00]'s printed Rs for Standing is not the inverse of its pb: the exact inverse is used, and 14.12 recomputed.
+- *Rules:* a unit may be provisional outside its limits while a loop iterates, never in the final pass; an Adjust's first step is bounded by 5 % of its start; a product stream may give its unit VF, enthalpy, temperature, an efficiency or a split fraction; `efficiencyBasis` for compressors and expanders; the balance check
+  allows what a legal PH flash leaves (2e-7); the flowsheet's balance with the kinetic and potential energy of pipes; HL at most 1, and S at and below y = 1; the pump's two volume models as a known limit; rough or smooth friction factor left open.
+- *Other:* `elbow_90` is the long-radius elbow; `docs/SESSION_START.md` no longer asks for a CI result (D89).
+
+Rulings: C1 goes to the owner (O6); C2 all optional keys; C3 D73 stays in M6; C4 expander ratio inlet over outlet; C5 acceleration inside the friction figure, with its own key; C6 `elbow_90` long radius, a source first, else L/D 30 with a warning, and the smaller bore; C7 radius taps refused; C8 error texts at
+level `error`, in M6-1A; C9 dynamic-only controllers `solved`; C10 two-phase pipes wait for the original paper or second witnesses, one-phase pipes ship. Task order accepted: M6-2 first and alone after M6-1B.
 
 **Consulted for behaviour (D17).** The Flowstead app at 425c183, read only: ports, result keys, validation rules, backward specifications, comments of its solver of several loops. DWSIM itself and its code: not opened. HYSYS V15, run on 2026-12-24 on a copy of
 an old case, instance closed afterwards: it assumes 75 % adiabatic efficiency, gives 131.361 C and 77.477 % polytropic for C1/C2/C3 0.90/0.07/0.03 from 30 C and 500 to 1500 kPa, and refuses a typed value for a temperature it has calculated. These are notes, not yet

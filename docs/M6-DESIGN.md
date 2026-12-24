@@ -2,6 +2,7 @@
 
 Status: **proposal, awaiting the owner's approval** (2026-12-24). Designed by [Opus]. Plan only: no engine code, no data,
 no validation output (hash unchanged). Nothing here is built. No build session starts before the approval.
+Reviewed by the M6 coordinator on 2026-12-24: section 14 recomputed independently, 13 corrections made, questions C1 to C10 ruled (section 16).
 
 How to read it. Sections 2 to 6 hold for every unit; read them once. A unit is then built from its own section (7 to 10) and
 its worked example (section 14). The solver is section 11. The four questions of the task are answered in section 12, the
@@ -43,7 +44,7 @@ full here.
 | What | Consequence until it is found |
 |---|---|
 | Beggs-Brill downhill coefficients d, e, f, g | two-phase flow downhill is refused (10.1) |
-| Beggs-Brill: a second witness of the regime boundaries, S and the uphill coefficients | question C10 |
+| Beggs-Brill: a second witness of the regime boundaries, S and the uphill coefficients; whether f_n is for a rough or a smooth pipe | two-phase pipes wait (ruling C10) |
 | Payne et al. 1979 holdup corrections | not applied |
 | Hooper 2-K and Darby 3-K tables | fittings by [DOE92]; the others refused, the user may give K (10.2) |
 | Lockhart-Martinelli, Petalas-Aziz | refused by name (10.1) |
@@ -69,13 +70,13 @@ by [LL24]. Crane TP-410: not used.
 | 9 | **New.** A valve given both `outletPressure` and `pressureDrop` takes the first and says nothing. This breaks the product rule | rule S3 in 5.2 |
 | 10 | **New.** Specifications on a stream that a unit feeds are ignored without a word. The app sends them (backward specifications, its D151 and D154) | 11.7 |
 | 11 | **New.** Every object that is not solved makes the solve `failed`. The app leaves a `relief_valve` out of the solve on purpose | it no longer counts, 5.8 |
-| 12 | **New.** Benchmark 18 gives a hypothetical by boiling point, molar mass and SG only. The engine refuses it (D156 Q-G1) | question C1 |
+| 12 | **New.** Benchmark 18 gives a hypothetical by boiling point, molar mass and SG only. The engine refuses it (D156 Q-G1) | question O6 |
 | 13 | **New.** Benchmark 17 has blocking checks on `stdLiquidVolumeFlow`, which this engine does not report | added by M6-1A |
 | 14 | **New.** The app shows stream keys the engine neither gives nor explains: `bubblePointTemperature`, `dewPointTemperature`, `bubblePointPressure`, `dewPointPressure`, `molarEnthalpy`, `massHeatCapacityCv`, `heatCapacityRatio`, `kinematicViscosity`, `stdLiquidVolumeFlow` | added by M6-1A, each a number or a reason |
 | 15 | **New.** Liquid water is `liquid2` here (D108) and `liquid1` in the benchmarks | the comparison maps it, 13.2 |
 | 16 | **New.** `Model.cs` has `pipeSections`, `blackOils`, speed lines and `path`; the JSON schema does not | `Model.cs` is the specification |
 | 17 | **New.** A stream without a flow has the reason `notImplemented` | `notSpecified`, 4.4 |
-| 18 | **New.** The contract calls `elbow_90` a "Standard elbow 90°"; the app labels it "long radius" | the contract is followed (L/D 30, warned). The app must be told, question C6 |
+| 18 | **New.** The contract names `elbow_90` "Standard elbow 90°", but both the contract's original table and the app carry 14 for it, and the app shows "Elbow 90°, long radius (welded, r/d 1.5)"; 30 belongs to `threaded_elbow_90`, "standard (threaded)" | the user means the long-radius elbow: 10.2, ruling C6. The 14 mirrors DWSIM and is no source (D1) |
 
 ## 3. Crate layout, traits and shared types
 
@@ -177,8 +178,9 @@ Notes for the builder:
 ```rust
 pub struct Port { pub index: u8, pub side: Side, pub kind: PortKind, pub required: bool, pub label: &'static str }
 pub struct UnitInput<'a> { pub fluid: &'a dyn Fluid, pub inlets: &'a [Option<StreamState>],
-    pub energy_in: &'a [Option<f64>], pub hint: &'a mut UnitHint, pub p_atm: f64 }
-pub struct UnitOutput { pub outlets: Vec<Option<StreamState>>, pub energy_out: Vec<Option<f64>>, pub notices: Vec<Notice> }
+    pub energy_in: &'a [Option<f64>], pub hint: &'a mut UnitHint, pub p_atm: f64, pub pass: Pass }       // Iterating | Final, 11.5
+pub struct UnitOutput { pub outlets: Vec<Option<StreamState>>, pub energy_out: Vec<Option<f64>>, pub notices: Vec<Notice>,
+    pub provisional: Vec<Provisional> }                                  // empty in the final pass, else UnitError
 pub struct Report {                                  // every key of the unit's table: a number or a reason (D20)
     pub values: BTreeMap<&'static str, f64>, pub reasons: BTreeMap<&'static str, Reason>,
     pub texts: BTreeMap<&'static str, String>, pub profiles: BTreeMap<&'static str, Vec<f64>>, pub notices: Vec<Notice> }
@@ -273,7 +275,7 @@ New `ReasonCode` values (engine additions, all optional maps): `noFlow` (the str
 optional input is absent, the text names it), `notRequested`, `notConverged`. The app's copy of the contract has no `reasons`
 yet, so nothing breaks. Existing codes keep their meaning.
 
-New request keys proposed (question C2). All are optional, and a request without them gives what it gives without this list:
+New request keys (ruling C2). All are optional, and a request without them gives what it gives without this list:
 
 | Object | Key | Used in |
 |---|---|---|
@@ -281,6 +283,7 @@ New request keys proposed (question C2). All are optional, and a request without
 | `heat_exchanger` | `overallUA`, `heatTransferCoefficient`, `area`, `shellPasses`; ref `flowArrangement` | 9.2 |
 | `pipe_segment`, `orifice_plate` | `liquidViscosity`, `gasViscosity`, `surfaceTension` (a value the user knows) | 12.1 |
 | `recycle` | `maximumIterations`, `tolerance`; ref `method` | 11.5 |
+| `compressor`, `expander` | ref `efficiencyBasis`: `adiabatic` (default) or `polytropic`; what the `efficiency` specification means | 8.2, 8.3 |
 
 ## 5. Rules for every unit
 
@@ -323,7 +326,7 @@ A unit lists its **specification sets**. Exactly one set must be complete.
   behaves alike: it refused a typed outlet temperature that a compressor had already calculated (read 2026-12-24).
 - **S4. An assumed input** (pump efficiency, roughness, outside diameter, increments, orifice taps) is an info message with
   the value and its origin.
-- **S5.** A feed stream keeps D73: its order of precedence, and a warning for what is left over (question C3).
+- **S5.** A feed stream keeps D73: its order of precedence, and a warning for what is left over (ruling C3).
 - **S6.** A specification on a stream that a unit feeds is a backward specification: 11.7. It is never ignored.
 
 **Degrees of freedom** once the inlets are known (what the user must give; optional values with a stated default are not counted):
@@ -350,10 +353,21 @@ A unit lists its **specification sets**. Exactly one set must be complete.
   fluid.
 - What is reported is positive for the unit's purpose, as the app has it: heater `duty = Q`; cooler and air cooler
   `duty = -Q`; pump and compressor `power = W`; expander `power = -W`; exchanger `duty` = heat from hot to cold; component
-  splitter `duty = Q`; pipe `heatTransferred = Q` (gained by the fluid).
+  splitter `duty = Q`; pipe `heatTransferred = Q` (gained by the fluid), `kineticEnergyChange`, `potentialEnergyChange`.
 - Kinetic and potential energy count in the pipe only (10.1). In every other unit they are left out, and THERMO-DESIGN says so.
-- Every unit asserts its own balance: component flows to 1e-12 relative, energy to 1e-8 of the largest term. Failure is an
-  internal error, never a result.
+- **Every unit asserts its own balance.** Component flows: 1e-12 relative. Energy: `abs(sum H_in + Q + W - sum H_out) <= 2e-7 sum_out n max(1, abs(h)) + 1e-12 sum abs(terms)`, h in J per mole or kilogram. Failure is an internal error, never a result.
+  Why 2e-7: a PH flash may legally end with a residual of 1e-7 max(1, |h|) (`crates/flash/src/ph.rs`, `R_TOL`), so the first proposal, 1e-8, could have called a correct flash a fault. At h = -74900 J/mol that is 7.5e-3 J/mol or 2e-4 K; the limit is twice it
+  (`flashbal.py`). In practice the flash closes T to 1e-9 K and the residual is far smaller.
+- A unit computes Q or W from the enthalpy **of the state it returns**, not from the flash's target, wherever Q or W is a result; then the residual is rounding only. Where Q, W or h is given (valve, mixer, a duty), the flash's residual remains, and the reported
+  duty is the given one.
+- **The flowsheet's balance.** Streams carry enthalpy only. A pipe also changes the kinetic and potential energy of its fluid, and no other unit knows them, so for any flowsheet
+
+```
+sum H(feeds) + sum Q + sum W + sum_pipes heatTransferred = sum H(products) + sum_pipes (kineticEnergyChange + potentialEnergyChange)
+kineticEnergyChange = m (v2^2 - v1^2)/2        potentialEnergyChange = m g dz        (W, results of the pipe, engine additions)
+```
+
+  The velocity at a pipe's inlet and outlet belongs to the pipe: the next unit takes the stream's enthalpy and drops the kinetic part. On benchmark 09's line it is 1e-3 W of kinetic energy; in a gas line near sonic speed it is not small, and the key shows it. Test V197.
 
 ### 5.4 Energy streams
 
@@ -519,15 +533,16 @@ Kv = Cv / 1.156                                            (0.0865 = 0.1 x 0.865
 ### 7.7 Heater, cooler, air cooler
 
 - **Equations.** `P_out = P_in - dP`. Given `outletTemperature`: PT flash, `Q = n (h_out - h_in)`. Given `duty`: `h_out = h_in + Q/n`, PH flash.
-- **Specification sets.** {`outletTemperature`}, {`duty`}, {energy stream (5.4)}; `pressureDrop` optional, 0 when absent (a definition, no
-  message). A pure fluid at its saturation temperature has no single state for {`outletTemperature`}: the PT flash's note is
-  passed on as a warning, "give the duty".
+- **Specification sets.** {`outletTemperature`}, {`duty`}, {energy stream (5.4)}, or from the product stream (11.7 B1) {`temperature`}, {`vapourFraction`}, {`massEnthalpy`}. The unit has two degrees of freedom: the thermal condition, and the pressure, which is
+  `pressureDrop`, or the product's `pressure`, or 0 drop when neither is given (a definition, no message). VF is found by `flash_p_vf` (D11's primary solution when there are several, the others in an info message), H by a PH flash.
+- **A pure fluid at its saturation temperature** has no single state for a T with a P: the flash returns one phase with a note, which
+  is passed on as a warning, "the outlet is at its boiling point: give the vapour fraction, the enthalpy or the duty". VF, H and duty are all exact there.
 - **Keys.** `duty` (heater Q, coolers -Q), `outletTemperature`, `pressureDrop`, `temperatureChange`.
 - **Phases.** Any change of phase; no message.
 - **Warnings.** A heater that cools and a cooler that heats keep the sign of the result and are warned. A negative duty typed into
   either is accepted with the same warning.
 - **Limiting cases.** Duty 0 and no drop: the inlet. Heater then cooler with the same duty: the start (1e-6 K).
-- **Validation.** V112: both sets give the same state (identity, 1e-8). V113: HYSYS duty through a two-phase range, 0.1 % (blocking).
+- **Validation.** V112: all sets, those on the product stream included, give the same state (identity, 1e-8); water at 1 atm by VF 0, 0.5 and 1. V113: HYSYS duty through a two-phase range, 0.1 % (blocking).
 
 ### 7.8 Two- and three-phase separator, tank
 
@@ -567,9 +582,12 @@ h2 = h1 + w / eta      W = n (h2 - h1)      head = w / (M g)      NPSHa = (P1 - 
 ```
 
   The **reported** volume is used because the cubic equation's own liquid volume is several per cent off and `integral v dP` with it is
-  just as wrong; COSTALD is the better one (D8, D66). The trapezium has an error of 8e-5 on the example. For IF97 the volumes are IF97's.
+  just as wrong (17 % for water with plain PR); COSTALD is the better one (D8, D66). The trapezium has an error of 8e-5 on the example. For IF97 the volumes are IF97's.
   When v2 differs from v1 by more than 5 % (choice) the integral is taken with four intervals and a warning says that the liquid is
   compressible.
+  **Known limit, accepted because the power matters more:** the work uses the reported volume and the outlet temperature the EOS enthalpy, so the two are not one thermodynamic model. Water with plain PR, 1 to 100 bar from 298.15 K (`water_pump.py`): the temperature
+  rises by 0.85 K at 75 % (IAPWS-95: 0.98) and by 0.11 K at efficiency 1 (0.19), where the entropy falls by 0.061 J/(mol K). So **s2 = s1 does not hold at efficiency 1** and is not a test; the outlet temperature of a pump on a cubic package is good to a few tenths of a kelvin
+  per 100 bar. IF97 has no such split.
   Inlet with some vapour: `w = h(P2, s1) - h1` by the PS flash, and a warning. Inlet with no liquid: an error, "a pump needs liquid".
 - **Specification sets.** {`outletPressure`}, {`pressureRise`}, {`curve`}, {energy stream: power}. `efficiency` optional, 0.75 assumed (S4;
   HYSYS assumes 75 % too, checked 2026-12-24). With a power given: Brent on P2 between P1 and P1 + 2 eta W/(n v1).
@@ -581,12 +599,12 @@ h2 = h1 + w / eta      W = n (h2 - h1)      head = w / (M g)      NPSHa = (P1 - 
 - **Limiting cases.** P2 = P1: nothing changes, power 0. Efficiency 1 with an incompressible liquid: `W = n v dP`. Zero flow: head reported as
   `noFlow`.
 - **Validation.** V120: example 14.5 (exact). V121: IAPWS-IF97 water, 25 C, 1 to 100 bar: `w` against `h(P2, s1) - h1`, 1e-4 (accuracy,
-  blocking). V122: HYSYS, light oil, power 0.5 % (blocking); its rule uses the inlet density, so up to 0.3 % is expected.
+  blocking). V122: HYSYS, light oil, power 0.5 % (blocking); its rule uses the inlet density, so up to 0.3 % is expected. V122 also reports the outlet temperature against HYSYS and, for water, against IAPWS: not blocking.
 
 ### 8.2 Compressor
 
 - **Isentropic** (efficiency `eta_s`): `h2s = h(P2, s1)` by a PS flash; `h2 = h1 + (h2s - h1)/eta_s`; PH flash.
-- **Polytropic** (efficiency `eta_p`, when the curve's `path` is `polytropic`): the definition itself, [TE21] Eq. 2,
+- **Polytropic** (efficiency `eta_p`, when ref `efficiencyBasis` is `polytropic`, or a curve's `path` is; if both are given and differ the unit is over-specified): the definition itself, [TE21] Eq. 2,
   `eta_p = v dP / dh`, integrated:
 
 ```
@@ -608,7 +626,8 @@ eta_p = 1 - integral T ds / (h2 - h1)                                           
   result. Schultz's method is not used: for the reader who compares, 14.6 gives its value.
 - **Heads.** `adiabaticHead = (h2s - h1)/(M g)`, `polytropicHead = w_p/(M g)`, metres.
 - **Specification sets.** {`outletPressure`}, {`pressureRise`}, {`pressureRatio`}, {`curve`}, {`curve` with a pressure: the speed is solved}, {energy
-  stream: power}. `efficiency` is adiabatic, 0.75 assumed when absent (S4; as HYSYS).
+  stream: power}. `efficiency` is adiabatic, or polytropic by `efficiencyBasis`; 0.75 adiabatic is assumed when absent (S4; as HYSYS), and a missing
+  efficiency with `efficiencyBasis` `polytropic` is under-specified: there is no value to assume. The result keys do not change meaning: `efficiency` is always the adiabatic one, `polytropicEfficiency` the polytropic.
 - **Keys.** `power`, `outletPressure`, `outletTemperature`, `temperatureChange`, `pressureRise`, `pressureRatio`, `efficiency`,
   `polytropicEfficiency`, `adiabaticHead`, `polytropicHead`, `inletVolumeFlow`; with a curve `surgeMargin = (Q - Qmin)/Qmin`,
   `operatingSpeed`, `curveHead`.
@@ -627,8 +646,9 @@ eta_p = 1 - integral T ds / (h2 - h1)                                           
 
 As 8.2 with `h2 = h1 - eta_s (h1 - h2s)`, and `dh/d(ln P) = eta_p P v`. `power = n (h1 - h2)`, positive.
 
-- **Specification sets.** {`outletPressure`}, {`pressureDrop`}, {`pressureRatio`}, efficiency as above. `pressureRatio` is inlet over outlet,
-  above 1; a value below 1 is an error that says which way it is defined (question C4).
+- **Specification sets.** {`outletPressure`}, {`pressureDrop`}, {`pressureRatio`}, efficiency as above, `efficiencyBasis` included. `pressureRatio` is inlet over outlet,
+  above 1 (ruling C4); a value below 1 is an error that says which way it is defined. What the app sends (read 2026-12-24): a positive number labelled "Pressure ratio", with no direction in the label, the help or the check (only "must be positive"); it hands it
+  to its engine unchanged and shows no ratio among an expander's results. So the app must say which way it is.
 - **Keys.** `power`, `outletTemperature`, `pressureDrop`, `efficiency`, `outletPressure`, `temperatureChange`, `polytropicEfficiency`.
 - **Warnings.** Liquid in the feed; liquid at the outlet with its mass fraction.
 - **Limiting cases.** Efficiency 0 is refused (that is a valve). Efficiency 1: s2 = s1. An expander then a compressor, both isentropic, return to the
@@ -647,7 +667,7 @@ As 8.2 with `h2 = h1 - eta_s (h1 - h2s)`, and `dh/d(ln P) = eta_p P v`. `power =
   `w(P2) = M g H`, bracket from `ln(P2/P1) = w/(P1 v1)` times 0.5 and 2, widened up to six times. For a pump `P2 = P1 + w / v`.
 - **Speed solved.** A pressure is given and no `operatingSpeed`: Brent on N between 0.5 and 1.2 times the lowest and the highest line (choice). Not reachable:
   an error that gives the pressure at both ends.
-- **Outside the flows of the curve.** No extrapolation: an error naming the flow and the limit ("below the surge limit", "beyond stonewall",
+- **Outside the flows of the curve.** No extrapolation: an error (provisional while a loop iterates, 11.5) naming the flow and the limit ("below the surge limit", "beyond stonewall",
   "below the pump's minimum"). Within 10 % above surge: a warning (the app's practice).
 - **Head of a gas curve** without efficiency: `efficiency` of the specs, else 0.75 assumed.
 - **Validation.** V128: example 14.8 (exact). V129: a point of a curve given back exactly; affinity identity at N and 2N.
@@ -659,9 +679,9 @@ As 8.2 with `h2 = h1 - eta_s (h1 - h2s)`, and `dh/d(ln P) = eta_p P v`. `power =
 - **Sides.** Side A is ports 0, side B ports 1. Hot is the side with the higher inlet temperature. Equal inlet temperatures: duty 0 if nothing else is
   asked, else an error.
 - **Equations.** `Q = n_h (h_h,in - h_h,out) = n_c (h_c,out - h_c,in)`; outlets at `P - dP`. No loss to the surroundings.
-- **Specification sets.** {`duty`}, {`hotOutletTemperature`}, {`coldOutletTemperature`}, {rated, 9.2}. `hotPressureDrop`, `coldPressureDrop` 0 when absent.
+- **Specification sets.** {`duty`}, {`hotOutletTemperature`}, {`coldOutletTemperature`}, {rated, 9.2}, or on one product stream (11.7 B1) {`temperature`}, {`vapourFraction`}, {`massEnthalpy`}: one degree of freedom in all, plus each side's pressure drop, which that side's product `pressure` may give. `hotPressureDrop`, `coldPressureDrop` 0 when absent.
   Two of the first three are over-specified even when the pressures differ (S3 applies: they may agree).
-- **Method.** The specified side first (PT or PH flash), the other by PH.
+- **Method.** The specified side first (PT, P-VF or PH flash), the other by PH.
 - **Zone analysis** (always, in `report`; in `solve` when rated). The duty is cut into N equal parts; both sides are flashed by PH at each cut, with the
   pressure linear in the duty; counter-current (or co-current, 9.2).
 
@@ -739,15 +759,20 @@ h2 + v2^2/2 + g z2 = h1 + v1^2/2 + g z1 + q/m        q = U pi Do L (Ta - (T1 + T
 | Distributed | lam < 0.4 and Fr >= L1, or lam >= 0.4 and Fr > L4 | [P25] |
 | Horizontal holdup | H0 = a lam^b / Fr^c, not below lam. (a, b, c): segregated 0.98, 0.4846, 0.0868; intermittent 0.845, 0.5351, 0.0173; distributed 1.065, 0.5824, 0.0609 | [ZH20] A24 to A26, [P25] Table 2, [E26] 25 |
 | Inclination | psi = 1 + C [sin(1.8 th) - sin^3(1.8 th)/3]; C = (1 - lam) ln(d lam^e NLv^f Fr^g), not below 0 uphill | form [E26] 26 |
+| Limits of HL | after the correction HL is held between lam and 1 on a level or rising line. At HL = 1 the info message says that the correction was cut | physical: a volume fraction, and gas is not slower than liquid uphill |
 | Uphill (d, e, f, g) | segregated 0.011, -3.768, 3.539, -1.614; intermittent 2.96, 0.305, -0.4473, 0.0978; distributed C = 0 | [ZH20] A29 to A31 |
 | **Downhill** | **source needed** | |
 | Velocity number | NLv = vsl (rhoL/(g sigma))^(1/4), SI | [ZH20] A33 in field units: 1.938 = the same, checked in 14.10 |
 | Transition | HL = A HL(segregated) + (1 - A) HL(intermittent), A = (L3 - Fr)/(L3 - L2) | [P25] Table 2 |
 | Friction | f_tp = f_n e^S; f_n at Re_n = rho_n vm D / mu_n, rho_n and mu_n weighted by lam | [E26] 27, 28 |
-| S | y = lam/HL^2; S = ln y / (-0.0523 + 3.182 ln y - 0.8725 (ln y)^2 + 0.01853 (ln y)^4); for 1 < y < 1.2: S = ln(2.2 y - 1.2) | [E26] 29 |
+| S | y = lam/HL^2; S = ln y / D, D = -0.0523 + 3.182 ln y - 0.8725 (ln y)^2 + 0.01853 (ln y)^4; for 1 < y < 1.2: S = ln(2.2 y - 1.2) | [E26] 29 |
 | Gradient | dP/dL = [f_tp rho_n vm^2/(2 D) + rho_s g sin th]/(1 - Ek), rho_s = HL rhoL + (1 - HL) rhoG, Ek = rho_s vm vsg / P | [E26] 21; Ek derived from the acceleration term of [P25] 17 for a gas that expands |
 
-  f_n is taken with the pipe's roughness (Colebrook), as [E26] does. [ZH20] prints a smooth-pipe equation; with it the friction factor of example 14.10 would be 33 % lower.
+  **S at and below y = 1** (`bbs.py`): the main equation holds there. Both ln y and D are negative, so S is positive; S(1) = 0 from both sides; at 1.2 the two forms give 0.36464 and 0.36547. D has two zeros: ln y = 0.01651, inside the range of the other form, and
+  ln y = -8.2437 (y = 2.6e-4), where S grows without limit. It needs HL near 1 with almost no liquid flowing. For ln y below -6, S is held at its value there, 0.22608, with a warning (choice). Above: D stays positive.
+
+  **Friction factor f_n: open.** Written here with the pipe's roughness (Colebrook), as [E26] does; [ZH20] prints a smooth-pipe equation, which gives 33 % less in example 14.10 (0.01191 against 0.01782). What Beggs and Brill themselves used is read on the original before
+  M6-6 fixes it.
 
   **Misprints found in [ZH20]:** A28 lacks the "1 +" (a horizontal pipe would have no liquid); A32 (downhill) repeats A30 (uphill intermittent); A42 lacks a
   term and has a power of 3.182 ln y wrong. Therefore the uphill constants, which rest on [ZH20] alone, need the original or a second witness
@@ -755,6 +780,7 @@ h2 + v2^2/2 + g z2 = h1 + v1^2/2 + g z1 + q/m        q = U pi Do L (Ta - (T1 + T
 
   **State of the witnesses (D47 asks for two, or the original).** Horizontal holdup: three. The form of the inclination term: one, and the misprinted [ZH20] agrees but for the "1 +". S: [E26] alone; [ZH20] has three of its four constants. Regime boundaries: [P25]
   alone; [ZH20] prints another, older map (A21, A22). Uphill constants: [ZH20] alone. So the original paper is needed for level two-phase lines too, not only for rising ones.
+  **What waits for it** (ruling C10; until then a two-phase pipe is an error that says so, and one-phase pipes ship): the regime boundaries, S, rough or smooth f_n, the uphill constants, the downhill constants, the inclination term's form, the ranges and pipe sizes of the data.
 - **Downhill** (th < 0) with two phases: refused, "the two-phase correlation's downhill constants have no verified source yet". A segment that rises is solved. A drop
   within 1e-6 of level counts as level.
 - **Two liquids.** Combined by volume: rhoL, muL and sigma weighted by volume fraction. A warning: "oil and water are taken as one liquid; an emulsion can be many
@@ -766,18 +792,18 @@ h2 + v2^2/2 + g z2 = h1 + v1^2/2 + g z1 + q/m        q = U pi Do L (Ta - (T1 + T
 - **What stops it.** P2 <= 0: error with the distance, "the pressure falls to zero 740 m from the inlet: the line is too small for this flow". `Ek >= 1`, or gas
   velocity at or above the speed of sound: error, choked. Mach above 0.3 (choice): warning.
 - **Keys.** `pressureDrop`, `frictionPressureDrop`, `staticPressureDrop` (their sum), `accelerationPressureDrop` (an engine addition, a part of the friction figure),
-  `temperatureChange`, `heatTransferred`, `pressureGradient`, `frictionPressureGradient` (over the length), `inletVelocity`, `outletVelocity`, `maxVelocity`,
+  `temperatureChange`, `heatTransferred`, `kineticEnergyChange`, `potentialEnergyChange` (W, 5.3), `pressureGradient`, `frictionPressureGradient` (over the length), `inletVelocity`, `outletVelocity`, `maxVelocity`,
   `gasVelocity`, `liquidVelocity` (superficial, at the maximum), `maxMomentumFlux` (rho_n vm^2), `mixtureDensity` (rho_n there), `maxMachNumber`,
   `liquidHoldup` (mean over the length). Text `flowRegime`: the regimes in order, `single phase gas`, `single phase liquid`, `segregated`, `transition`, `intermittent`,
   `distributed`. Profiles `length`, `pressure`, `temperature`, `liquidHoldup`, `velocity`, one more value than increments. Benchmark 16 demands
   `pressureDrop = friction + static` within 1 Pa, and the acceleration part of its two-phase line is about 7 Pa. So `frictionPressureDrop` is defined as the total minus the
-  static part, and `accelerationPressureDrop` says how much of it is acceleration (question C5).
+  static part, and `accelerationPressureDrop` says how much of it is acceleration (ruling C5).
 - **Limiting cases.** Zero length refused (contract). Zero flow: static head only is **not** reported: 5.5. lam to 0 and to 1: the one-phase result (S to 0 as HL to
   lam = 1; at lam = 0 and 1 the one-phase branch is used). Level and vertical. 1 and 500 increments differ less than 0.1 % on a liquid line. Adiabatic, level,
   incompressible: h constant.
 - **Validation.** V140: benchmark 09's line, 156.6 kPa by hand, 1.5 % (blocking). V141: Colebrook against its own equation, 1e-12. V142: benchmark 16, gas line 79.06 kPa, 2 %
   (blocking). V143: example 14.10 (exact). V144: HYSYS Beggs-Brill, level and uphill, 12 states in all regimes: 5 % on the gradient (blocking for level; HYSYS may
-  apply Payne's corrections, to be read first). V145: measured two-phase data (not in hand: the thesis data of Beggs 1972 are the wanted set; a public
+  apply Payne's corrections, to be read first). V145: measured two-phase data (not in hand: the data behind Beggs and Brill 1973 are the wanted set; a public
   data set must be found by M6-6 before the uphill part is called validated). V146: energy balance with heat transfer against the exponential solution, 1e-6.
 - **Accuracy to state in every two-phase result** (info): the correlation was made from air and water in 1 and 1.5 inch pipes; a deviation of tens of
   per cent is normal. (The pipe sizes are from memory: **unverified**, to be confirmed on the original.)
@@ -794,7 +820,8 @@ A fitting: `dP = K rho v^2/2` for one phase with `K = f (L/D)`; for two phases `
 
 | Contract id | Taken as | Source |
 |---|---|---|
-| `elbow_90`, `threaded_elbow_90` | L/D 30 | [DOE92] "90° standard elbow" |
+| `threaded_elbow_90` | L/D 30 | [DOE92] "90° standard elbow" |
+| `elbow_90`: long radius, welded, r/d 1.5 | **to be sourced by M6-6**: first the measured elbows of [ANL], from page images; Hooper or Darby if supplied. Until one is adopted L/D 30, with a warning: "30 is the value of a standard elbow; it overstates the loss of a long-radius elbow" | ruling C6 |
 | `elbow_45` | L/D 16 | [DOE92] |
 | `return_bend` | L/D 50 | [DOE92] |
 | `tee_run` | L/D 10 | [DOE92] |
@@ -808,7 +835,7 @@ A fitting: `dP = K rho v^2/2` for one phase with `K = f (L/D)`; for two phases `
 | `user_k` | the given K | the user |
 | `angle_valve`, `butterfly_valve`, `ball_valve`, `lift_check_valve`, `foot_valve`, `swing_check_valve`, `stop_check_valve`, `mitre_elbow_90`, `entrance_normal`, `entrance_borda` | **refused**: "no free source for this fitting yet; use user_k with the maker's K" | Hooper 1981 or Darby 1999 needed |
 
-The section's inside diameter is taken as the smaller bore (question C6). Unknown id: error. The pressure change by a changed bore (velocity head) is in the energy equation, not in K. Validation V147: [DOE92]'s example (10 inch gate valve, 100
+For contractions and expansions the section's inside diameter is taken as the smaller bore, and a message says so (ruling C6). Unknown id: error. The pressure change by a changed bore (velocity head) is in the energy equation, not in K. Validation V147: [DOE92]'s example (10 inch gate valve, 100
 inches); V148: K of the measured 6, 8, 10 inch elbows and tees of [ANL] against L/D: reported, not blocking (the table is for typical fittings).
 
 ### 10.3 Orifice plate
@@ -822,7 +849,7 @@ C = 0.5934 + 0.0232 b^1.3 - 0.2010 b^8 + 0.000515 (1e6 b/Re)^0.7
   + (0.0187 + 0.0400 A) b^3.5 max{(1e6/Re)^0.3, 23.1 - 4800 (Re/1e6)}
   + [0.043 + (0.090 - A) e^(-10 L1) - (0.133 - A) e^(-7 L1)] (1 - A) b^4/(1 - b^4)
   - 0.031 (M - 0.8 M^1.1) {1 + 8 max[log10(3700/Re), 0]} b^1.3 + 0.0015 max(50/(b D) - 1, 0)
-taps:  corner L1 = L2 = 0;   flange L1 = L2 = 25.4 mm / D;   radius (D and D/2) L1 = 1, L2 = 0.47 (from the downstream face: source needed, see C7)
+taps:  corner L1 = L2 = 0;   flange L1 = L2 = 25.4 mm / D;   radius (D and D/2): refused, "the position of the downstream tap has no verified source yet" (ruling C7)
 ```
 
 - **Differential.** `m = C/sqrt(1 - b^4) Y (pi/4) d^2 sqrt(2 rho1 dp)`, solved for dp. Gas: `Y = 1 - (0.41 + 0.35 b^4)(dp/P1)/gamma` [B32 Eq. D, m^2 = b^4], so dp is iterated (Brent, 0 to
@@ -855,7 +882,7 @@ holds one of them (a mixture of two is refused). Its state is (P, T) and the flo
 
 | Quantity | Default | Eq. | Options |
 |---|---|---|---|
-| Bubble point, Rs | Standing | 3.78, 3.87; Rs capped at the GOR | Vazquez-Beggs 3.84, 3.85; Glaso 3.82 |
+| Bubble point, Rs | Standing | 3.78 for pb; **Rs by the exact inverse of 3.78**, below; Rs capped at the GOR | Vazquez-Beggs 3.84, 3.85; Glaso 3.82; each Rs again by the exact inverse |
 | Bo at or below pb | Standing | 3.111 | Vazquez-Beggs 3.113; Glaso 3.112; Al-Marhoun 3.114 |
 | Above pb | Vazquez-Beggs | 3.107, 3.108: Bo = Bob (pb/p)^A | |
 | Oil density | mass balance | 3.88 | |
@@ -869,6 +896,17 @@ holds one of them (a mixture of two is refused). Its state is (P, T) and the flo
 | Molar mass of the oil | Cragoe | 3.59 | only for the surface tension |
 | Water | pure water: IF97 and IAPWS, as the engine | | salinity is not in the contract: said in an info message |
 
+  **Rs and pb must be one relation.** [WB00] prints Rs as 3.87 with rounded constants (0.055, 1.205). It is not the inverse of 3.78 (18.2, 0.83): at pb = 2140.249 psia it gives 562.685 scf/STB for a GOR of 561.458, so gas would vanish below pb. Used instead:
+
+```
+Standing        Rs = gg [ (p/18.2 + 1.4) 10^(0.0125 API - 0.00091 T) ]^(1/0.83)
+Vazquez-Beggs   Rs = (gg/c) p^(1/m) 10^(k API/(T + 460))     (c, k, m) = (27.64, 11.172, 0.9143) up to API 30, (56.06, 10.393, 0.8425) above
+Glaso           log A = [1.7447 - sqrt(1.7447^2 - 4 (0.30218)(log p - 1.7669))]/(2 (0.30218));   Rs = gg (A API^0.989 / T^0.172)^(1/0.816)
+```
+
+  [WB00] prints the last two for pb only, so they had no such fault; their inverses return the GOR to 1e-12 (`pbrs.py`). Glaso's pb has a maximum at log A = 2.887: beyond it there is no inverse and the option is refused. Standing's pb is negative for a very small
+  GOR: the oil is then taken as undersaturated at every pressure.
+
   The options and the misprints: each equation has [WB00] as its only witness here. D47 asks for a second one or the original; M6-6B finds it before the option ships. Standing's two sets of gas constants differ by 2.6 % in Tpc and 0.6 % in ppc at SG 0.75; the step is
   the source's own and is reported.
 - **Phases.** vapour (free gas), liquid1 (oil with dissolved gas), liquid2 (water). `phaseMoleFraction`, `molecularWeight`, compositions, enthalpy, entropy, heat capacity: reason `notApplicable`, "a black oil has no
@@ -879,7 +917,7 @@ holds one of them (a mixture of two is refused). Its state is (P, T) and the flo
   is the whole interface: M6-6 and M6-6B need nothing else from each other, and both can start after M6-1B.
 - **Warnings.** Outside the range of each correlation's data. [WB00] does not print those ranges on the pages seen: **source needed**; until then the contract's input limits hold.
 - **Limiting cases.** GOR 0: no gas at any pressure. P above pb: no free gas. Water cut 0.
-- **Validation.** V155: 14.12 (exact). V156: continuity of Rs, Bo and viscosity at pb (identity). V157: the oils of [WB00] or of the PVT data in `validation/fluids/`: pb within 15 %, Bo within 3 % (accuracy; reported first,
+- **Validation.** V155: 14.12 (exact). V156: Rs(pb) = GOR to 1e-10, and Bo and viscosity continuous at pb (identity; it holds with the exact inverses only). V157: the oils of [WB00] or of the PVT data in `validation/fluids/`: pb within 15 %, Bo within 3 % (accuracy; reported first,
   the limits stand). V158: HYSYS Black Oil, reported.
 
 ## 11. The flowsheet solver (M6-7)
@@ -996,7 +1034,25 @@ These loops are small and smooth; the liquid recycle is linear for a reason of i
 **Fixed sequence** when it does not converge: Broyden up to 40 passes; if the residual has not halved in 10 passes, or a unit fails, go back to the best u, set H = I, once; then Wegstein from the best u, 40 passes; then stop, at most
 100 passes in all (`maximumIterations`). A recycle's ref `method` (`direct`, `wegstein`, `broyden`) fixes the method and removes the sequence. Everything is counted, nothing timed.
 
-**A unit fails inside a pass:** the step is halved from the last u that worked, at most five times. If the unit fails at the first pass it is a plain error of that unit.
+**A unit outside its limits in a pass.** Too much and too little flow need opposite cures: a loop started at zero flow puts a compressor on a curve below its surge limit in the first passes, and a step halved towards the last good u would make it worse. So:
+
+- `UnitInput` carries `pass: Iterating | Final`. In an **iterating** pass a unit may answer from the nearest point inside a limit of its curve or correlation, and flags it: `UnitOutput.provisional: Vec<Provisional { limit, value, bound }>`. The rules are in the table; nothing else may be provisional.
+- In the **final** pass no unit may be provisional. One that would be is an `error` with the limit ("K-100: 0.31 m3/s is below its surge limit of 0.50 m3/s"), its loop is `not_solved` ("in a loop with K-100, which is outside its curve") with `lastPass`, and the solve is `failed`.
+- An Adjust may pass through provisional evaluations; its accepted point must have none. The recycle's own notice says in how many passes each unit was provisional.
+- A flowsheet without a loop or an Adjust has only final passes.
+
+| Unit | May be provisional | Answer in an iterating pass | Always a hard failure |
+|---|---|---|---|
+| pump, compressor on a curve | flow below the first or above the last point; speed not reachable | head and efficiency of the nearest end point; the nearest speed bound | |
+| pump, compressor, expander | the wrong phase (a pump without liquid, a compressor without gas); an outlet pressure on the wrong side of the inlet's | the enthalpies as calculated; the outlet at the inlet's pressure, no work | flash errors |
+| valve | outlet pressure above the inlet's | the inlet's pressure | flash errors |
+| heat exchanger, simple | a specified outlet beyond a temperature cross | the largest duty without a cross | |
+| heat exchanger, rated | none needed: a solution always exists | | flash errors |
+| pipe | two-phase flow where the correlation is refused (downhill, or waiting for its source) | no-slip holdup and friction (HL = lam, S = 0) | outlet pressure at or below 0, choking (too much flow: halving is right), a refused property (12.1) |
+| orifice | Re below 100; a two-phase inlet | C at Re = 100; no-slip density and viscosity | dp above half of P1, a refused property |
+| mixer, splitters, separators, tank, heater, coolers | none needed | | flash errors |
+
+**A hard failure inside a pass:** the step is halved from the last u that worked, at most five times. If the unit fails at the first pass it is a plain error of that unit.
 
 ### 11.6 Set, Adjust and controllers
 
@@ -1007,7 +1063,7 @@ dependence; a chain is allowed, a ring is `invalid`. A target key that is alread
 value: it is the start.
 
 - Range: the bounds; without them: temperatures x0 - 200 K (not below 20 K) to x0 + 200 K, everything else x0/100 to 100 x0; x0 = 0 without bounds is an error that asks for them.
-- One loop: second point `x0 + 0.01 (max - min)`, away from the residual's sign if PV is expected to rise, then secant, kept inside the bracket once there is one (bisection when the secant leaves it), Brent from the first
+- One loop: second point `x0 +- min(0.01 (max - min), 0.05 abs(x0))` (the first term alone when x0 = 0), up when PV is below the target and down when above, then secant, kept inside the bracket once there is one (bisection when the secant leaves it), Brent from the first
   sign change on. At most 40 evaluations.
 - PV absent (its unit failed at that x): the step is halved towards the last good x.
 - **No sign change:** both bounds are evaluated. Then the Adjust is an `error`: "the target 303.15 K cannot be reached: 293.64 K at the minimum, 299.02 K at the maximum". The flowsheet is reported at **the value the user typed**,
@@ -1020,7 +1076,7 @@ it does not make the solve fail (benchmark 20).
 **Several loops** are solved **together**, whether they interact or not: `U_j = (x_j - min_j)/(max_j - min_j)`, `R_j = (PV_j - SP_j)/scale_j`, scale: 100 K for temperatures, `max(abs(SP), 1)` else.
 
 ```
-J by forward differences, step 1e-3 in U (backward above 0.5);  J s = -R by lu_solve;  s shortened so that no U leaves 0 to 1
+J by forward differences, step 1e-3 in U but at most 0.05 abs(x0)/(max - min) (backward above 0.5);  J s = -R by lu_solve;  s shortened so that no U leaves 0 to 1
 |R| did not fall: halve s, at most five times, then a new J;  else J <- J + (y - J s) s^T/(s^T s)      [B65] (4.3)
 done when every abs(PV_j - SP_j) <= tolerance_j;  at most 80 evaluations
 ```
@@ -1035,8 +1091,20 @@ specification are calculated again (the set is found once on the graph). An Adju
 
 The engine meets these three kinds. The app sends B2 and B3 today.
 
-- **B1. A product stream gives its unit the missing specification.** `P` of the product is the unit's `outletPressure`, `T` its `outletTemperature` (heater, coolers), if that unit has no specification for it. An energy stream's `energyFlow`
-  likewise (5.4). As HYSYS.
+- **B1. A product stream gives its unit the missing specification.** No iteration over the flowsheet: the unit's own flash uses the value. It counts as one of the unit's specifications, so S1 and S3 hold (two that agree are fine, two that do not are an error).
+
+  | Unit | Missing | Given by the product stream |
+  |---|---|---|
+  | heater, cooler, air cooler | thermal condition | `temperature` (P-T), `vapourFraction` (P-VF: "cool to the bubble point"), `massEnthalpy` (P-H) |
+  | the same, valve | pressure | `pressure`. If the unit gives `pressureDrop` or `outletPressure` too: S3 |
+  | heater, coolers | both | any two of the four that fix a state, D73's pairs. T with VF fixes P too; a P above the inlet's is an error |
+  | exchanger, each side | the one thermal specification | `temperature`, `vapourFraction` or `massEnthalpy` on **one** product; `pressure` gives that side's drop |
+  | pump, compressor, expander | outlet pressure | `pressure` |
+  | the same, with the pressure known | efficiency, if none is given | `temperature`: the efficiency is calculated; outside 0 to 1 it is an error |
+  | splitter | a fraction | `molarFlow` or `massFlow` of an outlet, when the feed's flow is known |
+  | energy stream | | `energyFlow` (5.4) |
+
+  A valve's pressure from its outlet temperature needs a search and is left to an Adjust. **B1 comes before B3:** the value goes to the unit if the unit lacks a specification, and back to the feed only if the unit has all of its own.
 - **B2. Copied.** Flow and composition of a product go to the feed through units that keep them: valve, heater, coolers, pump, compressor, expander, pipe, orifice, each side of an exchanger.
 - **B3. Targets.** The product's T, P, VF or `massEnthalpy` is met by varying a state value the feed **lacks**: the same kind first (P by P, T by T, an enthalpy by T), else what is left, T before P. A product flow behind a splitter, separator or component
   splitter is met by the feed's flow. Each is an Adjust in 11.6, with bounds: T 50 to 1500 K, P 100 Pa to 100 MPa, and the start from the product's value.
@@ -1115,7 +1183,7 @@ COSTALD's fallback (D173, "density method failed") counts as a warning of the de
 6. What the iteration itself did is the solver's own notice, on the recycle or Adjust: method, passes, restarts, a unit that failed on the way ("K-100 failed in pass 2; the step was halved").
 7. Order of `messages`: the flowsheet's, then object by object in request order; within one object errors, warnings, infos, each in the order raised. `objectId` is the object that raised it; a stream's own warnings stay on the stream and the
    unit's say which stream they come from.
-8. `Error` appears for each object with status `error`. Today's level for those texts is `Warning` (kept for the existing cases by 3.5's gate; question C8).
+8. `Error` appears for each object with status `error`. Today's level for those texts is `Warning` ; M6-1A changes it to `Error`, a listed change (ruling C8).
 
 ### 12.3 Determinism
 
@@ -1163,9 +1231,9 @@ Blocking: identities and balances; examples of section 14 against the scripts; p
 | 08 | exchanger on IF97 | 399.0 kW 0.5 %, 424.98 K |
 | 09 | pipe, orifice on IF97 | 156.6 kPa 1.5 %, 14.865 kPa 3 %, velocity, momentum flux, gradient |
 | 10 | component splitter, air cooler, tank, Set | component balance, Set, mass, moles |
-| 16 | pipes | 79.06 kPa 2 %, velocity, friction + static, mass |
+| 16 | pipes | gas line: 79.06 kPa 2 %, velocity, mass. Two-phase line: friction + static, mass; it cannot pass before the source of 10.1 (ruling C10) |
 | 17 | streams | densities 0.5 %, `stdLiquidVolumeFlow` 0.5 % |
-| 18 | a hypothetical from NBP, MW, SG | question C1 |
+| 18 | a hypothetical from NBP, MW, SG | question O6 |
 | 19 | valve, heater, two controllers | both setpoints, `output` |
 | 20, 21 | separator, valves, mixer; controllers off; the PSV left out | they solve without failure |
 
@@ -1181,11 +1249,13 @@ Blocking: identities and balances; examples of section 14 against the scripts; p
 | V140 to V154 | M6-6 |
 | V155 to V164 | M6-6B |
 | V165 to V179 | M6-7 |
-| V180 to V199 | M6-8: benchmark nn is V180 + its order in 13.2 |
+| V180 to V195 | M6-8: benchmark nn is V180 + its order in 13.2 |
+| V196 to V199 | M6-7, more solver cases |
 
 Solver cases: **V165** example 14.13, three methods, same answer to 1e-6 (blocking). **V166** example 14.14 at splits 0.5, 0.9, 0.98. **V167** two loops that share units (tears of 14.15). **V168** a loop whose recycle changes from vapour to two-phase between the passes (example
 14.13 at 2 bar). **V169** no solution: a component without a way out; status, texts, counts. **V170** a closed loop without feed. **V171** one Adjust, 14.16; **V172** an unreachable target; **V173** two controllers, 14.16; **V174** an Adjust around a recycle. **V175** backward
-specifications B1 to B3 against the forward solve, 1e-6. **V176** over-specification: each message. **V177** HYSYS: 14.13's flowsheet, recycle flow 0.1 %, T 0.05 K, with HYSYS's own recycle tolerances tightened (blocking). **V178** warm against cold start. **V179** 200 random flowsheets (seeded): balances,
+specifications B1 to B3 against the forward solve, 1e-6. **V176** over-specification: each message. **V177** HYSYS: 14.13's flowsheet, recycle flow 0.1 %, T 0.05 K, with HYSYS's own recycle tolerances tightened (blocking). **V178** warm against cold start. **V196** a compressor on its curve inside a recycle that starts from zero flow: provisional in the first passes, inside the curve at the end; and the same with a curve too large for the loop: an error that names the surge limit, never `solved` (blocking).
+**V197** the energy balance of 5.3 over a flowsheet with a rising, heated pipe, a pump and a separator, 1e-6 of the largest term (blocking). **V179** 200 random flowsheets (seeded): balances,
 no panic, a typed result.
 
 Tests of the D20 rule walk every unit's `keys()`: a number or a reason, never both, never neither.
@@ -1280,9 +1350,11 @@ At 9500 rpm and 0.72 m3/s: line 1 scaled gives 21369.13580 m, 0.76373684; line 2
 ### 14.9 Heat exchanger (`hx.py`)
 
 *Simple, benchmark 08* (IAPWS-IF97). Water 1 kg/s, 3 bar, 25 to 120 C: 105113.2796 to 503855.7745 J/kg, **duty 398742.4949 W** (the older engine recorded 398742.4949; the hand reference is 399.0 kW). Steam 0.2 kg/s at 5 bar: 2748107.6147 to 754395.1402 J/kg,
-VF 0.05418122, 424.986244 K. LMTD 68.726461 K. Zones: UA = 5813.5647 (N = 10), 5813.7054 (20), 5813.7408 (40), 5813.7497 W/K (80); Q/LMTD = 5801.8773. Minimum approach 31.8262 K, at the hot inlet end.
+VF 0.05418122, 424.986244 K. LMTD 68.726461 K. Zones: UA = 5813.0801 (N = 10), 5813.2265 (20), 5813.2634 (40), 5813.2726 W/K (80); Q/LMTD = 5801.8773. Minimum approach 424.986244 - 393.15 = **31.836244 K**, at the hot inlet end.
+(T from (p, h) is refined on IF97's basic equation, as the engine does. The backward equation alone is 0.010 K off at 393.15 K.)
 
-*Rated, the same streams, UA = 6000 W/K, N = 40:* **Q = 404542.282 W**, water out 394.52627 K, steam VF 0.040424. With UA = 15000 W/K the steam condenses fully and is subcooled: Q = 526550.763 W, 406.67536 K and 300.57708 K.
+*Rated, the same streams, UA = 6000 W/K, N = 40:* **Q = 404558.73 W**, water out 394.51939 K, steam VF 0.040385. With UA = 15000 W/K: Q = 526556.73 W; the steam condenses fully and leaves subcooled at 300.54831 K, and the **water boils**: it leaves at its
+saturation temperature, 406.67536 K at 3 bar, with VF 0.032455. Both sides change phase in one exchanger; the zones need no special case.
 
 *Published, [LL24] Example 3.5:* C_c 20000, C_h 10000 W/K, 40 and 150 C, A 30 m2, U 500 W/(m2 K), co-current. NTU 1.5, e = 0.596401, Q = 656040.57 W, 84.3959 and 72.8020 C (book, with e rounded: 0.596, 655600, 84.44, 72.78). Same UA, own: counter-current e = 0.69078541,
 Q = 759863.949 W, 74.013605 and 77.993197 C; one shell, two tube passes e = 0.63854893, Q = 702403.819 W, 79.759618 and 75.120191 C, LMTD 55.479285, **F = 0.84404334** by both routes. *Example 3.6* (hot side out at 90 C): NTU 1.136499, A = 22.7300 m2 by both routes (book, from the chart:
@@ -1291,7 +1363,7 @@ Q = 759863.949 W, 74.013605 and 77.993197 C; one shell, two tube passes e = 0.63
 ### 14.10 Pipe (`pipe.py`)
 
 *One phase, benchmark 09.* Water 10 kg/s, 298.15 K, 5 bar, D 0.1 m, 1000 m, eps 4.57e-5 m. rho 997.227459 (IF97), mu 8.89967185e-4; v 1.27677947 m/s, Re 143065.898, Colebrook f = 0.0192605702 (three Newton steps), dP = 156554.355 Pa with the inlet's density. 20 increments, adiabatic, with kinetic
-energy: **156561.603 Pa**, outlet 298.207216 K (hand reference 156601.8). Haaland's equation is 1.15 % low here. An `elbow_90` (L/D 30): 469.663 Pa; `user_k` 0.85: 690.900 Pa.
+energy: **156561.603 Pa**, outlet 298.207216 K (hand reference 156601.8). Haaland's equation is 1.15 % low here. A `threaded_elbow_90` (L/D 30): 469.663 Pa; `user_k` 0.85: 690.900 Pa.
 
 *Two phases, one Beggs-Brill increment (own; no published example in hand).* D 0.0779272 m, L 25 m, rise 0.5 m, eps 4.57e-5 m, 0.5430306944 kg/s with 0.0963 liquid by mass, rhoL 483, rhoG 33 kg/m3, muL 1.05e-4, muG 9.4e-6 Pa s, sigma 0.0095 N/m, P 3.0e6 Pa. These phase properties are stated inputs, near benchmark 16's.
 
@@ -1313,9 +1385,9 @@ Gas: b 0.6, gamma 1.3, dp/P1 0.05: Y = 0.98248615.
 
 ### 14.12 Black oil (`blackoil.py`, own, equations of [WB00])
 
-API 35 (SG 0.849850), gas SG 0.75, GOR 100 Sm3/Sm3 (561.4583 scf/STB), water cut 0.2; 333.15 K (140 F), 3 MPa (435.1132 psia). pb 2140.2489 psia (14.7565 MPa); Rs 87.123941 scf/STB = 15.517437 Sm3/Sm3; Bo 1.06939501; oil density 50.420372 lb/ft3 = 807.657 kg/m3; dead oil 3.716933 cP; A1 0.724178, A2 0.856756;
-live oil **2.230257 cP**. Gas (3.49): Tpc 394.2812 R, ppc 660.9813 psia, Tpr 1.520919, ppr 0.658284, y 0.0245667837 (5 Newton steps), **Z 0.937409**, 25.098538 kg/m3 (with M_air 28.9647), Bg 0.036535, viscosity 0.01223822 cP. Surface tension: M_o 209.0722, x_o 0.86119342, P_o 536.7732, P_g 80.5288, **15.8927 mN/m**.
-For 0.01 Sm3/s of stock-tank oil: oil 0.01069395, gas 0.03086571, water 0.0025 m3/s (water volume factor 1 here; the engine takes IF97's density). (T in Rankine is F + 459.67 for the gas; [WB00] prints 460 in the oil equations.)
+API 35 (SG 0.849850), gas SG 0.75, GOR 100 Sm3/Sm3 (561.4583 scf/STB), water cut 0.2; 333.15 K (140 F), 3 MPa (435.1132 psia). pb 2140.2489 psia (14.7565 MPa); Rs **86.962843 scf/STB** = 15.488744 Sm3/Sm3; Bo 1.06932891; oil density 50.421953 lb/ft3 = 807.6822 kg/m3; dead oil 3.716933 cP; A1 0.724500,
+A2 0.856953; live oil **2.231823 cP**. Gas (3.49): Tpc 394.2812 R, ppc 660.9813 psia, Tpr 1.520919, ppr 0.658284, y 0.0245667837 (5 Newton steps), **Z 0.937409**, 25.098538 kg/m3 (with M_air 28.9647), Bg 0.036535, viscosity 0.01223822 cP. Surface tension: M_o 209.0722, x_o 0.86141451, P_o 536.7732, P_g 80.5288,
+**15.8939 mN/m**. For 0.01 Sm3/s of stock-tank oil: oil 0.01069329, gas 0.03087619, water 0.0025 m3/s (water volume factor 1 here; the engine takes IF97's density). (T in Rankine is F + 459.67 for the gas; [WB00] prints 460 in the oil equations.)
 
 ### 14.13 Recycle by direct substitution, Wegstein and Broyden (`rec3.py`, own)
 
@@ -1365,7 +1437,7 @@ Nested loops 0>1 (s0), 1>2 (s1), 2>0 (s2), 2>1 (s3), 2>3 (s4): components {0, 1,
 
 ### 14.16 One Adjust and two controllers (`loops.py`, own; the topology of benchmark 19)
 
-*Adjust:* heater duty for 303.15 K, 14.3's stream at 30 bar, 100 mol/s, bounds 0 to 2e6 W, start 1e5 W. Duty and T - 303.15: 100000, 14.234221781; 80000, 9.448423772; 40514.740672, 0.052289613; 40295.004671, 0.000206265; **40294.134453**, 5e-9.
+*Adjust:* heater duty for 303.15 K, 14.3's stream at 30 bar, 100 mol/s, bounds 0 to 2e6 W, start 1e5 W. Duty and T - 303.15: 100000, 14.234221781; 95000 (step 0.05 x0, smaller than 0.01 of the range), 13.036191796; 40593.215671, 0.070890877; 40295.733593, 0.000379035; **40294.134483**, 1.2e-8.
 
 *Two controllers:* PIC on the valve's outlet pressure (1e6 to 6.9e6, start 5e6, target 3e6), TIC on the duty (0 to 2e6, start 1e5, target 303.15 K). Scales 3e6 Pa and 100 K. U0 = (0.677966102, 0.05), R0 = (0.666666667, 0.233577920), PV2 = 326.507792 K.
 J = [1.966666667, 0; 0.253202099, 4.560576233]. Iterates: (0.338983051, 0.017603500), T 301.944881; (0.338983051, 0.020244020), 303.195962; (0.338983051, **0.020147020**), 303.149976. Duty 40294.031 W, output of PIC **0.338983051** (benchmark 19 demands 0.33898), 6 evaluations.
@@ -1374,17 +1446,17 @@ J = [1.966666667, 0; 0.253202099, 4.560576233]. Iterates: (0.338983051, 0.017603
 
 ### 15.1 Order
 
-The table's order holds with two changes: M6-1 becomes two tasks, and what waited for M6-2 needs only M6-1B.
+Accepted by the coordinator. The order of STATUS holds; M6-1 becomes two tasks. The others need only M6-1B, but wait for M6-2 as the proof of the interface.
 
 ```
-M6-0 -> M6-1A -> M6-1B -> { M6-2, M6-3, M6-4, M6-5, M6-6, M6-6B, M6-7 } in parallel -> M6-8
+M6-0 -> M6-1A -> M6-1B -> M6-2 -> { M6-3, M6-4, M6-5, M6-6, M6-6B, M6-7 } in parallel -> M6-8
 ```
 
 - M6-3, M6-4 and M6-5 need no unit of M6-2: their tests build inlets by a flash. (M6-3's two-feed vessel uses `mixer::mix`, a function that M6-1B writes with the mixer's stub because it is five lines.)
 - M6-6 and M6-6B meet only in `Fluid` (10.4).
-- M6-7 tests with the units of M6-2 when they are merged and with small test units before that.
+- M6-7 tests with the units of M6-2.
 - Merges one after the other; each rebases, and only one full check runs on the computer at a time.
-- M6-2 is the best one to run first and alone: it proves the interface. If it has to change `Fluid` or `UnitOp`, that is better known before five others use it.
+- **M6-2 runs first and alone** (ruled): it proves the interface. If it has to change `Fluid` or `UnitOp`, that is better known before the others use it. Then the others run in parallel.
 
 ### 15.2 Files
 
@@ -1398,7 +1470,7 @@ Shared files belong to one task. Another task that needs a change there asks the
 | M6-3 | `separator.rs`, `tank.rs` | 7.8 | V115 to V118; benchmark 04 |
 | M6-4 | `pump.rs`, `compressor.rs`, `expander.rs`, `polytropic.rs`, `curve.rs` | section 8 | V120 to V129; benchmark 06 |
 | M6-5 | `heat_exchanger.rs`, `effectiveness.rs` | section 9 | V130 to V134; benchmark 08 |
-| M6-6 | `pipe/*`, `orifice.rs`, `data/fittings` | 10.1 to 10.3 | V140 to V151; benchmarks 09, 16; the uphill constants seen in a second source or refused |
+| M6-6 | `pipe/*`, `orifice.rs`, `data/fittings` | 10.1 to 10.3 | V140 to V151; benchmark 09 and the gas line of 16; two-phase pipes only when the points that wait (10.1) are read on the original or a second witness; a source for the long-radius elbow, or the warning |
 | M6-6B | `fluid/blackoil/*` | 10.4 | V155 to V158; second witnesses |
 | M6-7 | `solver/{tear,recycle,logic,backward}.rs` (and `solver/lib.rs` from here on) | section 11 | V165 to V179; benchmarks 07, 10, 19 |
 | M6-8 | `validation/cases/m6/benchmarks`, `crates/api/tests/benchmarks.rs`, the comparison report | 13.2 | every blocking check of 01 to 10, 16 to 19 passes or is ruled; each difference named |
@@ -1419,20 +1491,24 @@ Each task also adds its cases, its `docs/DECISIONS.md` entry and its STATUS line
 | O4 | The Black Oil package without an enthalpy | (a) pipe, valve, splitter at constant temperature, all else refused; (b) heat capacities from a correlation, then heaters and heat loss too | (a) now. (b) when a source is found |
 | O5 | The default recycle method | (a) Broyden, then Wegstein; (b) Wegstein, as HYSYS and the app's users expect | (a). It is a numerical matter, not a result: all methods meet the same test. Asked because the name is visible |
 
-**For the coordinator**
+| O6 | Benchmark 18 and the app send a hypothetical by boiling point, molar mass and SG only. D156 Q-G1 refuses it in `solve` | (a) keep the refusal; M6-8 completes the flowsheet by the engine's own `characterise` and tests that; (b) `solve` estimates what is missing (Twu, Lee-Kesler) and names every estimate in a message | (b), recommended by the coordinator too. The product rule asks for "never silent", not "never"; it amends D156 |
 
-| # | Question | Options | Recommendation and why |
-|---|---|---|---|
-| C1 | Benchmark 18: a hypothetical from NBP, MW and SG. D156 Q-G1 refuses it in `solve` | (a) keep the refusal; M6-8 fills the missing values by the engine's own `characterise` (Twu, Lee-Kesler) and tests the completed flowsheet; (b) let `solve` estimate, with every estimate named in a message | (b). The app sends such flowsheets, the estimate would be shown, and the product rule asks for "never silent", not "never". It amends a decision made under the owner's delegation, so perhaps the owner's |
-| C2 | The new optional request keys of 4.4 | (a) all; (b) only what a benchmark needs | (a). They are additions, and rating and refused viscosities have no other way in |
-| C3 | Feed streams with too many specifications: D73's precedence with a warning, or S3's comparison and error | (a) keep D73; (b) S3 | (b) in the long run, for one rule everywhere; (a) in M6, because it would change what existing requests give. The app refuses such feeds itself |
-| C4 | `pressureRatio` of an expander | (a) inlet over outlet, above 1; (b) outlet over inlet | (a), after reading what the app shows; both senses are detected and the message says which was meant |
-| C5 | Acceleration pressure drop inside `frictionPressureDrop` | (a) inside, with its own key; (b) apart, and benchmark 16's check gets a third term | (a). It keeps the contract's sum |
-| C6 | `elbow_90` as a standard elbow (L/D 30); the bore of a contraction or expansion as the smaller one | (a) as written; (b) wait for the app's owner to settle the names | (a), with a message. The app calls the same id "long radius" and must be told |
-| C7 | Radius (D and D/2) taps: L2 measured from the downstream face is not in a seen source | (a) refuse `radius` until it is seen; (b) use L2 = 0.47, marked | (a) |
-| C8 | Level of an object's error text in `messages`: today `warning` | (a) leave; (b) `error` for objects with status `error` | (b), in M6-1A, listed as the one intended change |
-| C9 | A dynamic-only controller: status `solved` with reasons, or `not_solved` without effect on the solve | (a) `solved`; (b) `not_solved` | (a). The app shows numbers of solved objects only, and the setpoint is one |
-| C10 | Beggs-Brill if the original or second witnesses are not found (10.1): the regime boundaries, S and the uphill constants rest on one source each | (a) two-phase pipes wait; one-phase pipes ship; (b) ship level and uphill flow, each result warned "one source"; downhill refused either way | (a) by D47's rule. Then benchmark 16's two-phase line fails, so the paper comes first: it is the one item to get before M6-6 |
+**Ruled by the M6 coordinator (2026-12-24)**
+
+| # | Question | Ruling |
+|---|---|---|
+| C1 | Benchmark 18's hypothetical | goes to the owner as O6, with (b) recommended |
+| C2 | New optional request keys of 4.4 | all, `efficiencyBasis` included. A request without them gives what it gives without them |
+| C3 | Feed streams with too many specifications | D73 stays in milestone 6 |
+| C4 | `pressureRatio` of an expander | inlet over outlet, above 1. What the app sends is recorded in 8.3: it names no direction |
+| C5 | Acceleration pressure drop | inside `frictionPressureDrop`, with its own key |
+| C6 | `elbow_90`; bore of contractions and expansions | the long-radius welded elbow, r/d 1.5; a free source first, until then L/D 30 with a warning (10.2). The smaller bore, with a message |
+| C7 | Radius taps | refused until the tap position is seen in a source |
+| C8 | Level of an object's error text | `error`, in M6-1A, as a listed change |
+| C9 | A controller that acts in dynamics only | `solved`, with reasons |
+| C10 | Beggs-Brill without the original or second witnesses | two-phase pipes wait; one-phase pipes ship. The coordinator asks the owner for the paper |
+
+Also ruled: the task order of section 15.
 
 ## 17. Papers wanted
 
