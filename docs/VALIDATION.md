@@ -965,8 +965,8 @@ no fall with pressure, the hand-overs by composition without a step, warnings. T
 
 **V100 to V102, and V031 through `solve`. The contract of a solve** (D191, built). `validation/cases/m6/`, targets `api.*`, generator `validation/reference/m6_1a_cases.py`.
 - V100: three recorded results and four flowsheets of the app through the contract's types and back: nothing lost, numbers to 1e-14. Blocking.
-- V101 (a): 133 fields, one at a time: a message, `invalid`, or a number that moves; blocking. (b): benchmark 17; its water density **fails**: 1007.33 against 997.0 kg/m3, +1.04 %, limit 0.5 %. The value follows HYSYS (1007.307, section 8); not blocking until the owner decides.
-  (c): the stream keys on 16 states, one to three phases, free water, 20 components, pure fluids, steam: a number or a reason, phases against overall 1e-12, every bubble and dew point checked by PT flashes beside it; blocking.
+- V101 (a): 136 fields, one at a time: a message, `invalid`, or a number that moves; blocking. (b): benchmark 17; its water density **fails**: 1007.33 against 997.0 kg/m3, +1.04 %, limit 0.5 %. The value follows HYSYS (1007.307, section 8); not blocking until the owner decides.
+  (c): the stream keys on 17 states, one to three phases, free water, 20 components, pure fluids, steam: a number or a reason, phases against overall 1e-12, every bubble and dew point checked by PT flashes beside it; blocking.
 - V102 (a): benchmark 18, all four references pass: boiling point 447.225 K (447.3, limit 1 K), 733.28 kg/m3 at 60 F (733.3, 1 %), vapour fraction 3.6e-5 and liquid density 1.1 kg/m3 from database n-decane (0.015, 10). (b): five hypotheticals that lack different values: 32 estimates named, no bit moves when they are typed in. Blocking.
 - V031 through `solve`, against HYSYS, limit 0.5 % fixed beforehand: stream -0.08 %, vapour -0.03 %, liquid **-0.76 %: fails**. About 0.6 of it is the liquid fraction of the flash with database constants (0.0539 against 0.0542, V024 run 2). Not blocking.
 

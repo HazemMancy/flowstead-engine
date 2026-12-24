@@ -149,6 +149,32 @@ impl Report {
     }
 }
 
+/// The activity-model parameters given beside a k_ij, which a cubic package does not use. Provisional: the approved design has such a
+/// request invalid, and the owner decides the final form (D191).
+pub(crate) fn activity_parameters(fs: &Flowsheet) -> Vec<SolverMessage> {
+    fs.interaction_parameters
+        .iter()
+        .filter_map(|b| {
+            let given: Vec<&str> = [("a12", b.a12), ("a21", b.a21), ("alpha12", b.alpha12)]
+                .into_iter()
+                .filter_map(|(k, v)| v.is_some().then_some(k))
+                .collect();
+            (!given.is_empty()).then(|| SolverMessage {
+                level: MessageLevel::Warning,
+                text: format!(
+                    "interaction parameter {} / {}: {} not used with this package, which has no activity model; its k_ij is {}, as \
+                     the request gives it",
+                    b.a,
+                    b.b,
+                    given.join(", "),
+                    b.kij
+                ),
+                object_id: None,
+            })
+        })
+        .collect()
+}
+
 /// The messages for everything of `fs` this build did not use, in the order of the request. What a package refuses or ignores by itself
 /// (the options that do not apply to the steam tables) is said by that package.
 pub(crate) fn messages(fs: &Flowsheet) -> Vec<SolverMessage> {

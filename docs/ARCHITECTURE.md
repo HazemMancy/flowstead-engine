@@ -519,7 +519,7 @@ Rules for the port:
   never an empty success.
 - **Nothing of a flowsheet is ignored without a word** (D191; docs/M6-DESIGN.md 4). What each object type takes is one table, `contract/keys.rs`; `contract/unread.rs` turns the rest into messages: the app's own fields (`x`, `y`, `sizingCriteria`, ...) one info for the
   request; a field of a later milestone an info on its object; an unknown one a warning. A null list, map or text is empty. `invalid`: `schemaVersion` other than 1, two objects with one `id`, `blackOils` without their package, `vapourViscosity` other than `"lge"` or different from
-  `transport.vapourViscosity`, a hypothetical by `smiles` or `jobackGroups`. `interactionParameters` with `a12`, `a21`, `alpha12`: not used and not yet said (with the owner).
+  `transport.vapourViscosity`, a hypothetical by `smiles` or `jobackGroups`. `interactionParameters` with `a12`, `a21`, `alpha12`: not used, a warning with the pair and the k_ij used (provisional, the owner decides).
 - `saturationFor` (D191): null or absent, every material stream gets `bubblePointTemperature`, `dewPointTemperature` (at its P), `bubblePointPressure`, `dewPointPressure` (at its T), object level; a list of ids, those; empty, none (reason `notRequested`). The primary
   solution of D11, others as info messages. In rigorous mode a wet stream without a stable hydrocarbon dew point gets its water dew point, confirmed by the PT flash, and an info message. A point the stream's own state speaks against, and a free-water point where the PT flash sees
   no phase come or go, is a reason `outOfRange` that gives the number. They cost much more than the stream itself: about 0.16 s for 20 components, 20 s for 80.

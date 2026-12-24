@@ -64,6 +64,7 @@ f('saturationFor','','saturationFor',['s'],0,1)
 f('transport.thermalConductivity','/transport','thermalConductivity','pedersenCs',0,1)
 f('transport unknown','/transport','viscocity','x',2,0)
 f('interactionParameters.kij','/interactionParameters/0','kij',0.02,0,1)
+for k in('a12','a21','alpha12'): f('interactionParameters.'+k,'/interactionParameters/0',k,0.3,2,0)
 f('hypothetical molecularWeight','/hypotheticals/0','molecularWeight',110.0,1,0)
 f('hypothetical smiles','/hypotheticals/0','smiles','CCCCCCC',3,0)
 f('hypothetical unknown','/hypotheticals/0','colour','red',2,0)
@@ -108,13 +109,14 @@ cond=[.7,2,1,70,8,5,1.2,2,1,1,1.4,1.4,1.2,.9,1.5,.3,.2,.4,.2,.4]; cond=[x/sum(co
 ga=['Nitrogen','Carbon dioxide','Methane','Ethane','Propane','Water']; gz=[.0098,.0196,.8624,.0588,.0294,.02]
 P=['Methane','Propane']; hc=['Methane','N-hexane','Water']
 S=[['gas','PR',None,P,[.7,.3],300.0,1e6],['two-phase','PR',None,P,[.5,.5],250.0,2e6],['liquid','SRK',None,P,[.1,.9],250.0,5e6],['retrograde','PR',None,P,[.6,.4],300.0,9.5e6],
+['bubble point by heating','PR',None,['Methane','N-decane'],[.8,.2],310.927778,27579029.17267344],
 ['condensate 20','PR',None,C20,cond,300.0,5e6],['condensate 20 gas','SRK',None,C20,cond,480.0,1e6],
 ['wet gas','PR',None,ga,gz,298.15,3e6],['wet gas, free water','PR','free_water',ga,gz,298.15,3e6],
 ['three phases','PR',None,hc,[.4,.3,.3],300.0,2e6],['three phases, free water','PR','free_water',hc,[.4,.3,.3],300.0,2e6],
 ['two liquids','PR',None,hc,[.01,.49,.5],300.0,5e6],['pure propane','PR',None,['Propane'],[1.0],300.0,2e6],['pure water','PR',None,['Water'],[1.0],298.15,101325.0],
 ['steam tables','IF97',None,['Water'],[1.0],450.0,5e5],['methanol','PR',None,['Methanol','Water'],[.5,.5],300.0,101325.0],['carbon dioxide','PR',None,['Carbon dioxide'],[1.0],320.0,1e7]]
 Z='identity of the definitions, docs/M6-DESIGN.md 7.1'
-c=[chk('no_answer',0,'D20: a number or a reason, never both, never neither','count',abs_=0),chk('contradictions',0,'ruling 1 on section 4, rule 3','count',abs_=0),chk('off_line',0,'the PT flash beside each point: one phase on one side, more on the other','count',abs_=0),chk('cp_not_above_cv',0,'thermodynamic identity: Cp above Cv','count',abs_=0)]+[chk(k,0,Z,'rounding of a few operations',abs_=1e-12) for k in('worst_std','worst_h','worst_nu','worst_ratio')]
+c=[chk('no_answer',0,'D20: a number or a reason, never both, never neither','count',abs_=0),chk('contradictions',0,'ruling 1 on section 4, rule 3, the bubble temperature left out','count',abs_=0),chk('off_line',0,'the PT flash beside each point: one phase on one side, more on the other','count',abs_=0),chk('cp_not_above_cv',0,'thermodynamic identity: Cp above Cv','count',abs_=0)]+[chk(k,0,Z,'rounding of a few operations',abs_=1e-12) for k in('worst_std','worst_h','worst_nu','worst_ratio')]
 w('V101-stream-keys','V101','c, stream keys','The stream keys of 7.1 against each other: one to three phases, free water, 20 components, pure fluids, steam tables','api.stream_keys',{'states':S},c)
 # V102
 fs=bench('18-hypothetical-component'); fs['saturationFor']=[]

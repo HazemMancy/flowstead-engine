@@ -729,6 +729,7 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
             .iter()
             .map(|t| message(MessageLevel::Warning, t.clone(), None)),
     );
+    messages.extend(contract::unread::activity_parameters(fs));
     messages.extend(contract::unread::messages(fs));
     let fed: std::collections::BTreeSet<&str> = fs.connections.iter().map(|c| c.to_object.as_str()).collect();
     let mut objects = BTreeMap::new();

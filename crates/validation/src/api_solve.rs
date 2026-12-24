@@ -415,7 +415,9 @@ pub fn stream_keys(input: &Value) -> Result<Outputs, String> {
             out.insert(format!("{k}[{name}]"), v);
             let bubble = k.starts_with("bubble");
             let (own, below) = if is_t { (*t, bubble) } else { (*p, !bubble) };
+            // A bubble temperature may lie on either side (D191).
             if two
+                && k != "bubblePointTemperature"
                 && (if below {
                     v > own * (1.0 + 1e-6)
                 } else {

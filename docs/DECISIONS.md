@@ -8051,11 +8051,11 @@ a stored batch (D25).
 **Rulings of the M6 coordinator (2026-12-24)**
 - Q1: absent `saturationFor` means every stream, as the app has it. Gate: the bits, notes and error texts of the four present calls.
 - Q2: a wet stream without a stable hydrocarbon dew point gets the water dew point, confirmed by the PT flash and said.
-- Rule 3: with vapour and liquid at its own T and P a stream may not report a dew temperature below T, a dew pressure above P, a bubble temperature above T or a bubble pressure below P.
+- Rule 3: with vapour and liquid at its own T and P a stream may not report a dew temperature below T, a dew pressure above P or a bubble pressure below P. The bubble temperature was in the rule at first and was taken out (coordinator, same day): methane 0.8, n-decane 0.2 at 27.58 MPa has one, 469.66 K, because heating ends its two-phase region in a liquid; a stream of it at 310.9 K holds vapour and liquid. Confirmed by the coordinator's own flash; tested.
 - Q3: a typed enthalpy or entropy without `enthalpyBasis` is warned. The app means another basis by null: 0 J/kg gives 1260 K here. **The final form is with the owner.**
 - Q4: water 999.016 kg/m3 at 60 F, and a published value for every polar liquid COSTALD misses by more than 0.5 % (below).
 - Q5: benchmark 17's water density is a failed limit, not blocking **until the owner decides**.
-- Q6: `a12`, `a21`, `alpha12` are **with the owner**: not used, and not yet said. In the app, `kij: 0` beside them is a placeholder.
+- Q6: `a12`, `a21`, `alpha12` are not used; a warning names the pair and the k_ij used, which is the request's, 0 included. **Provisional:** the approved design says `invalid`, and the owner decides the final form. In the app, `kij: 0` beside them is a placeholder.
 - Q7: a feed with zero flow keeps its numbers; a negative flow is an error. Q8: top-level `vapourViscosity: "lge"` works. Q9: relief valves are M6-1B's. Q10 to Q13 as proposed.
 
 **Density at 60 F, kg/m3.** Measured: NIST ThermoML archive, interpolated between two temperatures of one paper. Reference equation: CoolProp 8.0.0, saturated liquid.
@@ -8075,7 +8075,7 @@ a stored batch (D25).
 
 Carbonyl sulfide is not marked polar in the engine; it was found beside the others and is this session's addition to Q4. Hydrogen sulfide (-1.5 %) and carbon dioxide (+0.7 %) stay with COSTALD: D26 is the owner's. Not checked for want of a verified source: carbon disulfide, sulfolane.
 
-**No existing number moves.** The dump of the 603 cases is unchanged (31,708 numbers); hash 47ad3a6c8d1ba93b to 5ccb7a23603d0f43 by the seven new case parts only (610 cases, 32,608 numbers). 1264 requests (the app's benchmarks and fixture with three packages, with and without free water, and 1131 states of the cases and random mixtures through a stream and a valve): 117,867 numbers the same, none changed, none gone; the same bytes on x86_64 and wasm32.
+**No existing number moves.** The dump of the 603 cases is unchanged (31,708 numbers); hash 47ad3a6c8d1ba93b to 70a6d29b0a62f61e by the seven new case parts only (610 cases, 32,618 numbers). 1264 requests (the app's benchmarks and fixture with three packages, with and without free water, and 1131 states of the cases and random mixtures through a stream and a valve): 117,867 numbers the same, none changed, none gone; the same bytes on x86_64 and wasm32.
 - **The one that moves when asked for:** `vapourViscosity: "lge"` had no effect. Methane 0.7, propane 0.3 at 300 K, 5 MPa: 1.18216e-5 to 1.21287e-5 Pa s.
 - Changed without a number: an object's error text from `warning` to `error`; the reason of absent flows from `notImplemented` to `notSpecified`; the new messages; benchmark 18 solves.
 - Our cases and slow tests ask for `"saturationFor": []`.
@@ -8088,10 +8088,9 @@ Carbonyl sulfide is not marked polar in the engine; it was found beside the othe
 | 15 to 25 | 771 ms | 164 ms |
 | about 82 | 66 s | 23 s |
 
-**Failed limits:** benchmark 17's water density (+1.04 %, limit 0.5 %); V031's liquid through `solve` (-0.76 %, limit 0.5 %, mostly the flash's liquid fraction, V024 run 2).
+**Failed limits:** benchmark 17's water density (+1.04 %, limit 0.5 %); V031's liquid through `solve` (-0.76 %, limit 0.5 %, mostly the flash's liquid fraction, V024 run 2; the coordinator's ruling: not blocking, the stream and the vapour block).
 
 **Open**
-- **Rule 3 withholds correct answers.** Methane 0.8, n-decane 0.2 at 27.58 MPa has one bubble temperature, 469.66 K: heating ends the two-phase region in a liquid. A stream of it at 310.9 K holds vapour and liquid, so the rule gives a reason instead (which states the number). 4 of the streams above. With the coordinator.
 - The free-water flash at a vapour fraction gives "bubble points" where no phase appears (methane, n-hexane, water at 2 MPa: 170.47 K); 37 points are given a reason here. The flash itself is not changed. A feed specified by vapour fraction 0 in that mode can still take such a state.
 - The text "above the cricondentherm" of `flash_p_vf` and `flash_t_vf` is false for wet gases; it is no longer passed on for a stream with vapour and liquid.
 - The app drops `criticalVolume`, `carbonNumber`, `density15c`, `eosSet` and `viscosityCorrection` of an assay's hypotheticals. Such a request was refused and is now solved, with estimates and without the measured viscosity. The message says to send every field back.

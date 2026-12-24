@@ -165,8 +165,8 @@ pub struct BinaryParameter {
     pub a: String,
     pub b: String,
     pub kij: f64,
-    /// NRTL and UNIQUAC parameters of the app, cal/mol and -: the models are milestone 8. Not used and not yet named to the
-    /// user: what they mean beside `kij` is with the owner (D191).
+    /// NRTL and UNIQUAC parameters of the app, cal/mol and -: the models are milestone 8. Not used, with a warning; the
+    /// final form is with the owner (D191).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub a12: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

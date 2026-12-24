@@ -358,6 +358,24 @@
         0.02
       ],
       [
+        "interactionParameters.a12",
+        "/interactionParameters/0",
+        "a12",
+        0.3
+      ],
+      [
+        "interactionParameters.a21",
+        "/interactionParameters/0",
+        "a21",
+        0.3
+      ],
+      [
+        "interactionParameters.alpha12",
+        "/interactionParameters/0",
+        "alpha12",
+        0.3
+      ],
+      [
         "hypothetical molecularWeight",
         "/hypotheticals/0",
         "molecularWeight",
@@ -1687,6 +1705,72 @@
     {
       "path": "moves[interactionParameters.kij]",
       "expected": 1,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "0 nothing said, 1 info, 2 warning, 3 invalid (D191); 1 when a number moves"
+    },
+    {
+      "path": "said[interactionParameters.a12]",
+      "expected": 2,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "0 nothing said, 1 info, 2 warning, 3 invalid (D191); 1 when a number moves"
+    },
+    {
+      "path": "moves[interactionParameters.a12]",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "0 nothing said, 1 info, 2 warning, 3 invalid (D191); 1 when a number moves"
+    },
+    {
+      "path": "said[interactionParameters.a21]",
+      "expected": 2,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "0 nothing said, 1 info, 2 warning, 3 invalid (D191); 1 when a number moves"
+    },
+    {
+      "path": "moves[interactionParameters.a21]",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "0 nothing said, 1 info, 2 warning, 3 invalid (D191); 1 when a number moves"
+    },
+    {
+      "path": "said[interactionParameters.alpha12]",
+      "expected": 2,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "0 nothing said, 1 info, 2 warning, 3 invalid (D191); 1 when a number moves"
+    },
+    {
+      "path": "moves[interactionParameters.alpha12]",
+      "expected": 0,
       "tol": {
         "abs": 0
       },

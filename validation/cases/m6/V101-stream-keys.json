@@ -67,6 +67,21 @@
         9500000.0
       ],
       [
+        "bubble point by heating",
+        "PR",
+        null,
+        [
+          "Methane",
+          "N-decane"
+        ],
+        [
+          0.8,
+          0.2
+        ],
+        310.927778,
+        27579029.17267344
+      ],
+      [
         "condensate 20",
         "PR",
         null,
@@ -354,7 +369,7 @@
       },
       "tier": "identity",
       "blocking": true,
-      "source": "ruling 1 on section 4, rule 3",
+      "source": "ruling 1 on section 4, rule 3, the bubble temperature left out",
       "tolReason": "count"
     },
     {

@@ -246,6 +246,37 @@ fn a_saturated_stream_returns_its_own_point() {
     }
 }
 
+/// At 27.58 MPa heating ends the two-phase region of this oil in a liquid: its one bubble temperature is above the stream's (D191).
+#[test]
+fn a_bubble_temperature_above_a_two_phase_stream() {
+    let r = solve(
+        &json!({"propertyPackage": "PR", "compounds": ["Methane", "N-decane"], "objects": [
+        {"id": "s", "type": "material_stream", "composition": {"Methane": 0.8, "N-decane": 0.2},
+            "specs": {"temperature": {"si": 310.927778}, "pressure": {"si": 27579029.17267344}}}]}),
+    );
+    let s = &r["objects"]["s"];
+    assert!(
+        s["phases"]["vapour"].is_object() && s["phases"]["liquid1"].is_object(),
+        "{r}"
+    );
+    let t = s["properties"]["bubblePointTemperature"].as_f64().unwrap();
+    assert!((t - 469.6634).abs() < 1e-3, "{t}");
+}
+
+/// Parameters of an activity model are named with the pair and the k_ij used, and move no number (D191, provisional).
+#[test]
+fn activity_parameters_are_warned() {
+    let mut fs = one(tp());
+    fs["interactionParameters"] = json!([{"a": "Methane", "b": "Propane", "kij": 0.0}]);
+    let before = solve(&fs);
+    fs["interactionParameters"][0]["a12"] = json!(100.0);
+    fs["interactionParameters"][0]["a21"] = json!(-50.0);
+    let r = solve(&fs);
+    assert!(said(&r, "warning", "Methane / Propane: a12, a21 not used"), "{r}");
+    assert!(said(&r, "warning", "its k_ij is 0, as"), "{r}");
+    assert_eq!(r["objects"], before["objects"]);
+}
+
 /// The dew point of a wet gas is its water dew point where that comes first (Q2 of D191); IF97 has one saturation line.
 #[test]
 fn wet_gas_and_steam() {

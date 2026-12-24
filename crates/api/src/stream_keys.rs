@@ -166,15 +166,15 @@ struct Stream<'a> {
 
 impl Stream<'_> {
     /// Whether the stream's own state contradicts a point: with vapour and liquid at T and P, its dew temperature is not below T, its
-    /// dew pressure not above P, its bubble temperature not above T, its bubble pressure not below P. (The primary solution of D11
-    /// is the outermost one for each, except the bubble temperature, the lowest.)
+    /// dew pressure not above P, its bubble pressure not below P. A bubble temperature above T is no contradiction: at high pressure
+    /// heating can end the two-phase region in a liquid (methane 0.8, n-decane 0.2 at 27.58 MPa: 469.66 K; D191).
     fn contradicts(&self, key: &str, v: f64) -> bool {
         /// Relative room for a stream that lies on its own saturation line.
         const ROOM: f64 = 1e-6;
         self.vapour
             && self.liquids > 0
             && match key {
-                BUBBLE_T => v > self.t * (1.0 + ROOM),
+                BUBBLE_T => false,
                 DEW_T => v < self.t * (1.0 - ROOM),
                 BUBBLE_P => v < self.p * (1.0 - ROOM),
                 _ => v > self.p * (1.0 + ROOM),
