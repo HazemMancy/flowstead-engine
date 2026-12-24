@@ -7,6 +7,7 @@
 //! The report contains no time stamp and no platform-dependent text, so it is identical on every machine and CI
 //! can compare it with the committed file.
 
+pub mod api_solve;
 pub mod assay;
 pub mod assay_cut;
 pub mod assay_stream;
@@ -77,7 +78,7 @@ impl CheckResult {
 
 fn judge(check: &Check, ours: Option<f64>) -> Outcome {
     match (check.expected, ours) {
-        (_, None) => Outcome::Error(format!("the target produced no value for '{}'", check.path)),
+        (_, None) => Outcome::Error(format!("the target produced no value for '{}'", check.label())),
         (None, Some(_)) => Outcome::Awaiting,
         (Some(e), Some(o)) => {
             // NaN fails: the comparison is false.
@@ -99,7 +100,7 @@ pub fn run(cases: &[Case]) -> Vec<CheckResult> {
                 Run::NotYet { task } => (None, Outcome::NotRun { task }),
                 Run::Failed(msg) => (None, Outcome::Error(msg.clone())),
                 Run::Ran(o) => {
-                    let ours = o.get(&ch.path).copied();
+                    let ours = ch.value(o);
                     let outcome = if ch.awaiting() && ours.is_some() {
                         Outcome::Awaiting
                     } else if ch.no_points() {
@@ -107,7 +108,7 @@ pub fn run(cases: &[Case]) -> Vec<CheckResult> {
                             None => Outcome::NoPoints,
                             Some(_) => Outcome::Error(format!(
                                 "'{}' is marked no-points but has a value: review the ruling",
-                                ch.path
+                                ch.label()
                             )),
                         }
                     } else if ch.known_failure() {
@@ -115,7 +116,7 @@ pub fn run(cases: &[Case]) -> Vec<CheckResult> {
                             Outcome::Fail => Outcome::KnownFailure,
                             Outcome::Pass => Outcome::Error(format!(
                                 "'{}' is a known failure but passes: review the ruling",
-                                ch.path
+                                ch.label()
                             )),
                             other => other,
                         }
@@ -193,7 +194,7 @@ fn row(r: &CheckResult) -> String {
     format!(
         "| {} | {} | {} | {} | {} | {} | {} | {} | {} |",
         r.case,
-        r.check.path,
+        r.check.label(),
         r.check.tier.name(),
         r.ours.map(num).unwrap_or_default(),
         r.check.expected.map(num).unwrap_or_default(),
@@ -284,7 +285,7 @@ pub fn report(cases: &[Case], results: &[CheckResult]) -> String {
         }
         for r in &failed {
             if let Outcome::Error(m) = &r.outcome {
-                let _ = writeln!(s, "\n- {} `{}`: {m}", r.case, r.check.path);
+                let _ = writeln!(s, "\n- {} `{}`: {m}", r.case, r.check.label());
             }
         }
     }

@@ -11,7 +11,10 @@
 //! - Feeds by (p, h) or (p, s) and valve outlets: the backward equation, then Newton on the basic equation.
 //! - The liquid is `liquid2` (D106), the vapour `vapour`; options that do not apply are ignored with one warning.
 
-use super::{ENGINE_VERSION, NO_FLOW, invalid, message, not_solved, object_error, put_prop, reason};
+use super::{
+    ENGINE_VERSION, NO_FLOW, RHO_WATER_60F, invalid, message, negative_flow, not_solved, object_error, object_errors,
+    put_prop, reason, stream_keys,
+};
 use crate::contract::{
     Flowsheet, MessageLevel, ObjectResult, ObjectStatus, PhaseResult, ReasonCode, SimObject, SolveResult, SolveStatus,
     SolverMessage,
@@ -24,20 +27,12 @@ use fs_thermo::if97::{
 use fs_thermo::{Prop, ReasonCode as ThermoReason};
 use std::collections::BTreeMap;
 
-/// The contract's name of the package (benchmark 02), and its aliases, compared case-insensitively.
-pub(crate) const NAMES: &[&str] = &["steam tables (iapws-if97)", "iapws-if97", "if97"];
-
 /// Molar mass of water used with IF97, kg/mol (IAPWS; owner's ruling, D125).
 const MW: f64 = 18.015_268e-3;
 
-/// True when `name` asks for this package.
-pub(crate) fn is_if97(name: Option<&str>) -> bool {
-    let n = name.unwrap_or("").trim().to_ascii_lowercase();
-    NAMES.contains(&n.as_str())
-}
-
 /// A solved stream as a valve downstream needs it.
 struct Solved {
+    t: f64,
     p: f64,
     h: f64,
     flow: Option<f64>,
@@ -88,6 +83,9 @@ pub(crate) fn solve(fs: &Flowsheet) -> SolveResult {
         ("liquidDensity", fs.liquid_density.is_some()),
         ("volumeShift", fs.volume_shift.is_some()),
         ("interactionParameters", !fs.interaction_parameters.is_empty()),
+        ("hypotheticals", !fs.hypotheticals.is_empty()),
+        ("transport", fs.transport.is_some()),
+        ("vapourViscosity", fs.vapour_viscosity.is_some()),
     ]
     .into_iter()
     .filter_map(|(k, set)| set.then_some(k))
@@ -99,6 +97,7 @@ pub(crate) fn solve(fs: &Flowsheet) -> SolveResult {
             None,
         ));
     }
+    messages.extend(crate::contract::unread::messages(fs));
     let fed: std::collections::BTreeSet<&str> = fs.connections.iter().map(|c| c.to_object.as_str()).collect();
     let mut objects = BTreeMap::new();
     let mut solved: BTreeMap<String, Solved> = BTreeMap::new();
@@ -156,14 +155,18 @@ pub(crate) fn solve(fs: &Flowsheet) -> SolveResult {
         };
         objects.insert(o.id.clone(), r);
     }
-    for o in &fs.objects {
-        if let Some(r) = objects.get(&o.id)
-            && r.status != ObjectStatus::Solved
-            && let Some(e) = &r.error
-        {
-            messages.push(message(MessageLevel::Warning, e.clone(), Some(&o.id)));
+    let ids: std::collections::BTreeSet<&str> = solved.keys().map(String::as_str).collect();
+    let asked = stream_keys::requested(fs, &ids, &mut messages);
+    for (id, st) in &solved {
+        if let Some(r) = objects.get_mut(id) {
+            if asked.as_ref().is_none_or(|a| a.contains(id)) {
+                stream_keys::put_saturation_if97(st.t, st.p, r);
+            } else {
+                stream_keys::not_requested(&mut r.reasons);
+            }
         }
     }
+    object_errors(fs, &objects, &mut messages);
     let all = objects.values().all(|r| r.status == ObjectStatus::Solved);
     SolveResult {
         status: if all {
@@ -172,6 +175,7 @@ pub(crate) fn solve(fs: &Flowsheet) -> SolveResult {
             SolveStatus::Failed
         },
         elapsed_ms: 0,
+        iterations: None,
         engine_version: ENGINE_VERSION.into(),
         dwsim_version: String::new(),
         messages,
@@ -239,6 +243,9 @@ fn check_composition(water: &str, o: &SimObject) -> Result<(), String> {
 }
 
 fn feed_stream(water: &str, o: &SimObject, messages: &mut Vec<SolverMessage>) -> (ObjectResult, Option<Solved>) {
+    if let Some(e) = negative_flow(o) {
+        return (object_error(e), None);
+    }
     if let Err(e) = check_composition(water, o) {
         return (object_error(e), None);
     }
@@ -263,6 +270,7 @@ fn feed_stream(water: &str, o: &SimObject, messages: &mut Vec<SolverMessage>) ->
     (
         stream_result(water, &st, flow),
         Some(Solved {
+            t: st.t,
             p: st.p,
             h: st.h(),
             flow,
@@ -300,15 +308,12 @@ fn valve(water: &str, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<(Ob
     props.insert("outletPressure".into(), p_out);
     props.insert("pressureDrop".into(), feed.p - p_out);
     let vr = ObjectResult {
-        status: ObjectStatus::Solved,
-        error: None,
         properties: props,
-        phases: None,
-        reasons: BTreeMap::new(),
-        water_dew: None,
+        ..ObjectResult::new(ObjectStatus::Solved)
     };
     let out = stream_result(water, &st, feed.flow);
     let solved = Solved {
+        t: st.t,
         p: p_out,
         h: st.h(),
         flow: feed.flow,
@@ -341,7 +346,7 @@ fn flows(
         }
         None => {
             for k in ["molarFlow", "massFlow", "volumeFlow"] {
-                reasons.insert(k.into(), reason(ReasonCode::NotImplemented, NO_FLOW));
+                reasons.insert(k.into(), reason(ReasonCode::NotSpecified, NO_FLOW));
             }
         }
     }
@@ -391,6 +396,10 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
     op.properties.insert("density".into(), 1.0 / st.v());
     op.properties.insert("molecularWeight".into(), MW * 1e3);
     flows(&mut op.properties, &mut op.reasons, flow, st.v());
+    op.properties.insert("molarEnthalpy".into(), st.h() * MW);
+    let std_volume = [Ok(MW / RHO_WATER_60F)];
+    stream_keys::put_std_volume(&mut op.properties, &mut op.reasons, &std_volume, flow, &[1.0]);
+    stream_keys::overall_single_phase(&mut op.reasons);
     let z = match present[..] {
         [(p, vapour, _)] => z_of(p, vapour),
         _ => Prop::NotApplicable {
@@ -419,6 +428,15 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
         pr.properties.insert("density".into(), p.density());
         pr.properties.insert("molecularWeight".into(), MW * 1e3);
         flows(&mut pr.properties, &mut pr.reasons, flow.map(|n| n * fraction), p.v);
+        pr.properties.insert("molarEnthalpy".into(), p.h * MW);
+        stream_keys::put_std_volume(
+            &mut pr.properties,
+            &mut pr.reasons,
+            &std_volume,
+            flow.map(|n| n * fraction),
+            &[1.0],
+        );
+        stream_keys::put_cv(&mut pr.properties, &mut pr.reasons, p.cp, p.cv, None);
         put_prop(
             &mut pr.properties,
             &mut pr.reasons,
@@ -464,15 +482,14 @@ fn stream_result(water: &str, st: &State, flow: Option<f64>) -> ObjectResult {
                 "",
             );
         }
+        stream_keys::put_kinematic(&mut pr.properties, &mut pr.reasons);
         // D106: the aqueous liquid is always liquid2.
         phases.insert(if vapour { "vapour" } else { "liquid2" }.to_string(), pr);
     }
     ObjectResult {
-        status: ObjectStatus::Solved,
-        error: None,
         properties: props,
         phases: Some(phases),
         reasons,
-        water_dew: None,
+        ..ObjectResult::new(ObjectStatus::Solved)
     }
 }

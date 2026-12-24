@@ -56,7 +56,8 @@ fn sample(out: &AssayResult, t: f64) -> Result<Flowsheet, String> {
             "specs": { "temperature": { "si": t }, "pressure": { "si": P }, "molarFlow": { "si": 1.0 } },
             "composition": out.composition
         }],
-        "connections": []
+        "connections": [],
+        "saturationFor": []
     }))
     .map_err(|e| format!("flowsheet: {e}"))
 }

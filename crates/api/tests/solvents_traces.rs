@@ -15,6 +15,7 @@ fn stream(z: &[(&str, f64)], t: f64, p: f64) -> Value {
         "solve",
         &json!({
             "propertyPackage": "pr", "compounds": names,
+            "saturationFor": [],
             "objects": [{ "id": "s", "type": "material_stream", "composition": composition,
                 "specs": { "temperature": { "si": t }, "pressure": { "si": p }, "molarFlow": { "si": 1.0 } } }]
         }),

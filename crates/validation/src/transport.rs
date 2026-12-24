@@ -133,7 +133,7 @@ pub fn water_tension(input: &Value) -> Result<Outputs, String> {
             .map(|(c, x)| (c.clone(), serde_json::json!(x)))
             .collect();
         let request = serde_json::json!({
-            "propertyPackage": inp.package, "compounds": inp.compounds,
+            "propertyPackage": inp.package, "compounds": inp.compounds, "saturationFor": [],
             "objects": [{ "id": "s", "type": "material_stream", "composition": z,
                 "specs": { "temperature": { "si": t }, "pressure": { "si": p }, "molarFlow": { "si": 1.0 } } }]
         });
@@ -232,6 +232,7 @@ fn engine_sigma(
         let fs = serde_json::json!({
             "propertyPackage": inp.package,
             "compounds": inp.components,
+            "saturationFor": [],
             "objects": [{
                 "id": "s", "type": "material_stream",
                 "specs": { "temperature": { "si": t }, "pressure": { "si": p }, "molarFlow": { "si": 1.0 } },

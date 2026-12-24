@@ -57,7 +57,7 @@ numerics -> units -> components -> thermo -> flash -> transport -> unitops -> so
 `transport`.
 
 External crates allowed (all MIT or Apache-2.0; check licence before adding any other, record in DECISIONS):
-`serde`, `serde_json`, `thiserror`, `libm`, `toml` (build-time only, in `components/build.rs`), `proptest` (dev),
+`serde`, `serde_json`, `libm`, `toml` (build-time only, in `components/build.rs`),
 `criterion` (dev), `axum` + `tokio` (service only), `wasm-bindgen` (wasm only). No linear-algebra crate: systems
 are small (number of components + 2) and we need bit-identical results, so `numerics` owns LU and Cholesky.
 
@@ -505,7 +505,7 @@ not silently reduced: `check_specs` reports which spec is ignored and why, as a 
 
 The wire format is the one Flowstead already uses: `engine/src/Flowstead.Engine.Contracts` and `shared/openapi.yaml`
 in `HazemMancy/Flowstead`. `fs-api::contract` re-declares those types as serde structs (camelCase properties,
-snake_case enum values, nulls omitted on write, unknown properties ignored on read).
+snake_case enum values, nulls omitted on write). A property the types do not declare never refuses a flowsheet: it is kept in `other` and named in a message (below, D191).
 
 Rules for the port:
 
@@ -517,6 +517,15 @@ Rules for the port:
   `criticalPoints`, `propertySweep`, `comparePackages`, `binaryDiagram`, `ternary`, then `pvt`, `relief`,
   `depressuring`, and the rest. A method not yet implemented returns `EngineError { code: "not_implemented" }`,
   never an empty success.
+- **Nothing of a flowsheet is ignored without a word** (D191; docs/M6-DESIGN.md 4). What each object type takes is one table, `contract/keys.rs`; `contract/unread.rs` turns the rest into messages: the app's own fields (`x`, `y`, `sizingCriteria`, ...) one info for the
+  request; a field of a later milestone an info on its object; an unknown one a warning. A null list, map or text is empty. `invalid`: `schemaVersion` other than 1, two objects with one `id`, `blackOils` without their package, `vapourViscosity` other than `"lge"` or different from
+  `transport.vapourViscosity`, a hypothetical by `smiles` or `jobackGroups`. `interactionParameters` with `a12`, `a21`, `alpha12`: not used and not yet said (with the owner).
+- `saturationFor` (D191): null or absent, every material stream gets `bubblePointTemperature`, `dewPointTemperature` (at its P), `bubblePointPressure`, `dewPointPressure` (at its T), object level; a list of ids, those; empty, none (reason `notRequested`). The primary
+  solution of D11, others as info messages. In rigorous mode a wet stream without a stable hydrocarbon dew point gets its water dew point, confirmed by the PT flash, and an info message. A point the stream's own state speaks against, and a free-water point where the PT flash sees
+  no phase come or go, is a reason `outOfRange` that gives the number. They cost much more than the stream itself: about 0.16 s for 20 components, 20 s for 80.
+- Other stream keys of D191, in `overall` and each phase: `molarEnthalpy` (J/mol), `stdLiquidVolumeFlow` (m3/s, `n sum x_i M_i / rho_i` with `fs_thermo::density::ideal_liquid_density_60f`), and per phase `massHeatCapacityCv`, `heatCapacityRatio`, `kinematicViscosity` (`overall`: `singlePhaseProperty`).
+- Hypotheticals (D191, amends D156 Q-G1): the boiling point or the molecular weight is needed; what else is missing is estimated (`fs-api::hypothetical`) and named with value and method in one info message each.
+- Message levels (D191): the text of an object with status `error` is `error`, of one `not_solved` a `warning`. A stream without a flow has the reason `notSpecified`. A negative flow is an object error. A typed `massEnthalpy` or `massEntropy` without `enthalpyBasis` is warned.
 - `exportDwsim` and `importDwsim` are DWSIM file formats. The new engine does not read or write them; both return
   `EngineError { code: "unsupported" }` (D19).
 - `SolveResult.dwsimVersion` is written as an empty string (the field is non-nullable in the app's model). The
@@ -524,7 +533,7 @@ Rules for the port:
 - Compound names: the app sends names such as `"Methane"`, `"Carbon dioxide"`, `"N-hexane"`. `components` accepts
   those spellings as aliases, case-insensitively, and echoes the name the request used in every result map.
 - Property package names: accepted through an alias table (`"Peng-Robinson (PR)"` -> `EosFamily::PengRobinson`, and
-  so on). A package this engine does not have returns `Invalid` with the reason.
+  so on), one table in `fs-api::packages`. A package this engine does not have returns `Invalid` with the reason.
 - Steam Tables (IAPWS-IF97) (D125): `"Steam Tables (IAPWS-IF97)"`, `"IAPWS-IF97"`, `"IF97"`, pure water only, solved by
   `fs-api::steam` on `fs_thermo::if97` (Regions 1, 2 and 4). Region 3 or 5 states are object errors naming the region;
   enthalpy and entropy on IF97's own basis (`enthalpyBasis` must be null); molar mass 18.015268 kg/kmol; the liquid
@@ -536,7 +545,7 @@ Rules for the port:
   property key -> `{ "code": "zVapourOnly", "text": "Z is reported for a vapour phase only" }`, omitted when
   empty. For every property key defined for that object type or phase, the result has either a number in
   `properties` or an entry in `reasons`, never neither. `Prop::NotApplicable` and `Prop::NotCalculated` map to it
-  one to one. Reason codes are a closed enum (`ReasonCode`) in `fs-api`.
+  one to one. Reason codes are a closed enum (`ReasonCode`) in `fs-api`; D191 added `notSpecified`, `notRequested`, and for later tasks `noFlow`, `notConverged`.
 - `waterHandling` (D105; this engine's, not in the app's contract copy): null or `"rigorous"`, or `"free_water"`
   for every flash of feed streams (PT, PH, PS, P-VF, T-VF) and valve outlets in free-water mode (THERMO-DESIGN 9,
   D114; vapour fraction of the whole stream). The pure-water phase's `composition`
@@ -597,7 +606,7 @@ Rules for the port:
 
 ### 7.1 Typed errors
 
-Each crate has one error enum deriving `thiserror::Error`; higher crates wrap lower ones with `#[from]`.
+Each crate has one error enum with a hand-written `Display` (no `thiserror`); higher crates wrap lower ones.
 
 ```rust
 pub enum ThermoError {
@@ -693,7 +702,7 @@ The engine reads no files and opens no sockets at run time; everything it needs 
 ## 10. Testing and CI
 
 - Unit tests beside the code; every equation in THERMO-DESIGN has a test named after its section number.
-- Property tests (`proptest`, fixed seed in CI so failures are reproducible): thermodynamic identities (section 12
+- Random tests by a seeded generator of our own (no `proptest`; as V019), so failures are reproducible: thermodynamic identities (section 12
   of THERMO-DESIGN), analytical against finite-difference derivatives, mass and energy balances of every unit,
   no-panic on arbitrary input.
 - Validation suite (`fs-validate`) in CI; a blocking check that fails breaks the build.

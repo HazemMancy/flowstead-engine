@@ -193,27 +193,108 @@ fn characterised_fluid_round_trip_and_package() {
     }
 }
 
+/// D191 (O6 of D190): what an assay cut lacks is estimated and named, one property at a time or all but its boiling point; a given
+/// value stays.
 #[test]
-fn missing_property_is_refused_by_name() {
+fn a_missing_property_is_estimated_and_named() {
     let (r, _) = assay::run_full(&crude()).unwrap();
     let base = flowsheet("pr", &r, None);
     type Blank = (&'static str, fn(&mut Hypothetical));
     let blank: [Blank; 8] = [
-        ("normalBoilingPoint", |h| h.normal_boiling_point = None),
-        ("molecularWeight", |h| h.molecular_weight = None),
-        ("specificGravity", |h| h.specific_gravity = None),
-        ("criticalTemperature", |h| h.critical_temperature = None),
-        ("criticalPressure", |h| h.critical_pressure = None),
-        ("acentricFactor", |h| h.acentric_factor = None),
-        ("criticalVolume", |h| h.critical_volume = None),
-        ("carbonNumber", |h| h.carbon_number = None),
+        ("normal boiling point", |h| h.normal_boiling_point = None),
+        ("molecular weight", |h| h.molecular_weight = None),
+        ("specific gravity", |h| h.specific_gravity = None),
+        ("critical temperature", |h| h.critical_temperature = None),
+        ("critical pressure", |h| h.critical_pressure = None),
+        ("acentric factor", |h| h.acentric_factor = None),
+        ("critical volume", |h| h.critical_volume = None),
+        ("carbon number", |h| h.carbon_number = None),
     ];
     for (what, f) in blank {
         let mut fs = base.clone();
         f(&mut fs.hypotheticals[2]);
-        let e = build_model(&fs, &mut Vec::new()).err().unwrap();
-        assert!(e.contains(what) && e.contains(&fs.hypotheticals[2].name), "{e}");
+        let mut info = Vec::new();
+        let m = build_model(&fs, &mut info).unwrap();
+        let said: Vec<&String> = info.iter().filter(|t| t.contains(": estimated ")).collect();
+        assert_eq!(said.len(), 1, "{info:?}");
+        assert!(said[0].starts_with(&fs.hypotheticals[2].name), "{}", said[0]);
+        let list = said[0].split(". A value").next().unwrap();
+        for (other, _) in blank {
+            assert_eq!(list.contains(other), other == what, "{what}: {list}");
+        }
+        // The given ones are untouched.
+        let c = m
+            .pkg
+            .set
+            .get(m.pkg.set.index_of(&fs.hypotheticals[2].name).unwrap())
+            .unwrap();
+        if let Some(tc) = fs.hypotheticals[2].critical_temperature {
+            assert_eq!(c.tc.value.to_bits(), tc.to_bits());
+        }
+        if let Some(w) = fs.hypotheticals[2].acentric_factor {
+            assert_eq!(c.omega.value.to_bits(), w.to_bits());
+        }
     }
+    // Nothing missing: no message.
+    let mut info = Vec::new();
+    build_model(&base, &mut info).unwrap();
+    assert!(!info.iter().any(|t| t.contains(": estimated ")));
+}
+
+#[test]
+fn hypotheticals_that_cannot_be_completed() {
+    let one = |f: &dyn Fn(&mut Hypothetical)| {
+        let mut h = Hypothetical {
+            name: "X".into(),
+            normal_boiling_point: Some(400.0),
+            ..Default::default()
+        };
+        f(&mut h);
+        crate::hypothetical::complete(&h)
+    };
+    let refused = |f: &dyn Fn(&mut Hypothetical), what: &str| {
+        let e = one(f).unwrap_err();
+        assert!(e.contains(what) && e.contains("'X'"), "{e}");
+    };
+    refused(&|h| h.normal_boiling_point = None, "boiling point or the molar mass");
+    refused(&|h| h.eos_set = Some("pr".into()), "characterizeFluid");
+    refused(&|h| h.smiles = Some("CCO".into()), "not built");
+    refused(&|h| h.joback_groups = Some(json!({"1": 2})), "not built");
+    refused(&|h| h.critical_temperature = Some(390.0), "not above Tb");
+    refused(&|h| h.critical_volume = Some(-1.0), "criticalVolume");
+    refused(&|h| h.molecular_weight = Some(0.0), "molar mass");
+    refused(&|h| h.normal_boiling_point = Some(110.0), "110");
+    refused(
+        &|h| {
+            h.viscosity_correction = vec![crate::contract::ViscosityCorrectionPoint {
+                temperature: 300.0,
+                value: 0.1,
+            }];
+        },
+        "viscosityCorrection",
+    );
+    // An empty structure is none, and a measured density goes before the Watson factor.
+    let (h, text) = one(&|h| {
+        h.smiles = Some(" ".into());
+        h.density_15c = Some(810.0);
+    })
+    .unwrap();
+    assert_eq!(h.specific_gravity, Some(0.81));
+    assert!(text.unwrap().contains("specific gravity 0.81 (density15c / 1000)"));
+    // From the molecular weight alone.
+    let (h, text) = one(&|h| {
+        h.normal_boiling_point = None;
+        h.molecular_weight = Some(142.0);
+    })
+    .unwrap();
+    assert!((430.0..460.0).contains(&h.normal_boiling_point.unwrap()), "{text:?}");
+}
+
+/// Names must fit the compounds.
+#[test]
+fn hypothetical_names_are_checked() {
+    let (r, _) = assay::run_full(&crude()).unwrap();
+    let base = flowsheet("pr", &r, None);
     // Not listed in compounds; listed twice; a database name.
     let mut fs = base.clone();
     fs.compounds.retain(|c| *c != fs.hypotheticals[0].name);

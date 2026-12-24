@@ -2,7 +2,7 @@
 //!
 //! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
-//! Design: docs/ARCHITECTURE.md sections 4.9, 5, 6. Built so far (task M3-7, D64): a minimal `solve` that
+//! Design: docs/ARCHITECTURE.md sections 4.9, 5, 6; docs/M6-DESIGN.md section 4 (the whole flowsheet contract, D191). Built so far (task M3-7, D64): a minimal `solve` that
 //! calculates feed material streams specified by temperature and pressure (PT flash and stream properties) with
 //! Peng-Robinson or SRK. Task M3-6 (D71) adds the valve: a valve fed by a solved stream gives its outlet stream
 //! by a PH flash at the outlet pressure (isenthalpic). Every other object is reported, per object, as not solvable
@@ -11,8 +11,11 @@
 mod assay;
 mod characterize;
 pub mod contract;
+mod hypothetical;
+mod packages;
 mod petroleum;
 mod steam;
+mod stream_keys;
 
 use contract::{
     EngineError, Flowsheet, MessageLevel, ObjectResult, ObjectStatus, PhaseResult, Reason, ReasonCode, SimObject,
@@ -114,6 +117,7 @@ fn invalid(messages: Vec<SolverMessage>, text: String) -> SolveResult {
     SolveResult {
         status: SolveStatus::Invalid,
         elapsed_ms: 0,
+        iterations: None,
         engine_version: ENGINE_VERSION.into(),
         dwsim_version: String::new(),
         messages,
@@ -121,19 +125,32 @@ fn invalid(messages: Vec<SolverMessage>, text: String) -> SolveResult {
     }
 }
 
-/// Property package names the app sends, by alias (ARCHITECTURE 6).
+/// The cubic equation of a package name (ARCHITECTURE 6).
 fn family_of(name: Option<&str>) -> Result<EosFamily, String> {
-    let n = name.unwrap_or("").trim().to_ascii_lowercase();
-    match n.as_str() {
-        "peng-robinson (pr)" | "peng-robinson" | "pr" => Ok(EosFamily::PengRobinson),
-        "peng-robinson 1978 (pr78)" | "pr78" => Ok(EosFamily::PengRobinson78),
-        "soave-redlich-kwong (srk)" | "soave-redlich-kwong" | "srk" => Ok(EosFamily::Srk),
-        "" => Err("no property package given".into()),
-        _ => Err(format!(
-            "property package '{}' is not available in this engine (Peng-Robinson, PR78, SRK and Steam Tables (IAPWS-IF97) are)",
-            name.unwrap_or("")
-        )),
+    match packages::find(name)? {
+        packages::Package::Cubic(f) => Ok(f),
+        packages::Package::SteamTables => Err("the Steam Tables are not a cubic equation of state".into()),
     }
+}
+
+/// What makes a request invalid whatever its package (docs/M6-DESIGN.md 4.2, 4.3; D191).
+fn check_request(fs: &Flowsheet) -> Result<(), String> {
+    if fs.schema_version != contract::SCHEMA_VERSION {
+        return Err(format!(
+            "schemaVersion {} is not one this engine reads ({} is)",
+            fs.schema_version,
+            contract::SCHEMA_VERSION
+        ));
+    }
+    for (k, o) in fs.objects.iter().enumerate() {
+        if fs.objects[..k].iter().any(|q| q.id == o.id) {
+            return Err(format!("two objects have the id '{}'", o.id));
+        }
+    }
+    if !fs.black_oils.is_empty() {
+        return Err("black oils need the Black Oil package, which is not available yet (milestone 6)".into());
+    }
+    Ok(())
 }
 
 struct Model {
@@ -151,11 +168,13 @@ struct Model {
     transport_components: Vec<fs_transport::TransportComponent>,
     /// What the user should know about the density of heavy pseudo-components (D164).
     density_warnings: Vec<String>,
+    /// Ideal-liquid molar volumes at 60 F (D191).
+    std_volumes: Vec<Result<f64, String>>,
+    /// The request names its enthalpy basis.
+    basis_named: bool,
 }
 
-/// 60 F, K, and the density of water there, kg/m3 (IAPWS-95): SG 60 F / 60 F times it is a density.
-pub(crate) const T_60F: f64 = (60.0 - 32.0) / 1.8 + 273.15;
-pub(crate) const RHO_WATER_60F: f64 = 999.016;
+pub(crate) use fs_thermo::density::{RHO_WATER_60F, T_60F};
 
 /// Each hypothetical's density at 15 C for the Pedersen shift, given or 1000 SG (D156 Q-G3); `None` for database
 /// compounds.
@@ -253,6 +272,13 @@ pub fn package(fs: &Flowsheet) -> Result<CubicPackage, String> {
 
 fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> {
     let family = family_of(fs.property_package.as_deref())?;
+    let mut completed = fs.clone();
+    for h in &mut completed.hypotheticals {
+        let (c, estimates) = hypothetical::complete(h)?;
+        *h = c;
+        info.extend(estimates);
+    }
+    let fs = &completed;
     let (set, data) = flowsheet_set(fs, family)?;
     let consts: Vec<CubicConstants> = set
         .iter()
@@ -466,7 +492,7 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         Some("dry_gas") => fs_flash::ContentBasis::DryGas,
         Some(o) => return Err(format!("water content basis '{o}' is not available (wet_gas, dry_gas)")),
     };
-    let transport = transport_config(fs.transport.as_ref())?;
+    let transport = transport_config(fs.transport.as_ref(), fs.vapour_viscosity.as_deref())?;
     let water_dew = fs.water_dew.unwrap_or(false);
     if water_dew {
         info.push(format!(
@@ -487,6 +513,8 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
         transport,
         transport_components: transport_components(fs, &pkg.set)?,
         density_warnings,
+        std_volumes: stream_keys::std_molar_volumes(&pkg.set),
+        basis_named: fs.enthalpy_basis.is_some(),
         pkg,
     })
 }
@@ -596,8 +624,8 @@ fn density_constants(h: &contract::Hypothetical) -> Option<fs_thermo::DensityCon
     })
 }
 
-/// A flowsheet hypothetical as a compound: every property given (D156 Q-G1, coordinator: "refused, with the
-/// property named; never defaulted"), the pseudo-component conventions of D150 Q-A17 and the given carbon number.
+/// A flowsheet hypothetical as a compound: every property given, or estimated and named before this (D156 Q-G1 as amended by D190,
+/// D191), the pseudo-component conventions of D150 Q-A17 and the given carbon number.
 /// The ideal-gas Cp (Kesler-Lee 1976) and parachor (Pedersen Eq. 10.85) follow from the given MW, NBP, SG and omega
 /// by the same functions as on the `assay` and `characterizeFluid` routes, so the compound is the route's own.
 fn hypothetical_compound(
@@ -606,17 +634,8 @@ fn hypothetical_compound(
     index: u32,
     family: EosFamily,
 ) -> Result<fs_components::Compound, String> {
-    let need = |v: Option<f64>, what: &str| {
-        v.ok_or_else(|| {
-            format!(
-                "hypothetical '{}': {what} is not given. A flowsheet hypothetical needs every property (normal \
-                 boiling point, molecular weight, specific gravity, critical temperature, critical pressure, acentric \
-                 factor, critical volume, carbon number); the engine does not estimate them here (D156 Q-G1). The \
-                 assay and characterizeFluid results give them all",
-                h.name
-            )
-        })
-    };
+    // `hypothetical::complete` has filled every one of them (D191); a gap here is a fault of this engine.
+    let need = |v: Option<f64>, what: &str| v.ok_or_else(|| format!("hypothetical '{}': {what} is missing", h.name));
     let nbp = need(h.normal_boiling_point, "normalBoilingPoint")?;
     let mw = need(h.molecular_weight, "molecularWeight")?;
     let sg = need(h.specific_gravity, "specificGravity")?;
@@ -691,8 +710,11 @@ fn hypothetical_compound(
 /// Solve a flowsheet. Never fails as a whole: a request that cannot be modelled is `invalid` with the reason;
 /// otherwise every object gets its own status.
 pub fn solve(fs: &Flowsheet) -> SolveResult {
+    if let Err(e) = check_request(fs) {
+        return invalid(Vec::new(), e);
+    }
     // Steam Tables (IAPWS-IF97), pure water (D125).
-    if steam::is_if97(fs.property_package.as_deref()) {
+    if packages::find(fs.property_package.as_deref()) == Ok(packages::Package::SteamTables) {
         return steam::solve(fs);
     }
     let mut info = Vec::new();
@@ -707,6 +729,7 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
             .iter()
             .map(|t| message(MessageLevel::Warning, t.clone(), None)),
     );
+    messages.extend(contract::unread::messages(fs));
     let fed: std::collections::BTreeSet<&str> = fs.connections.iter().map(|c| c.to_object.as_str()).collect();
     let mut objects = BTreeMap::new();
     let mut solved: BTreeMap<String, Solved> = BTreeMap::new();
@@ -794,14 +817,18 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
             }
         }
     }
-    for o in &fs.objects {
-        if let Some(r) = objects.get(&o.id)
-            && r.status != ObjectStatus::Solved
-            && let Some(e) = &r.error
-        {
-            messages.push(message(MessageLevel::Warning, e.clone(), Some(&o.id)));
+    let ids: std::collections::BTreeSet<&str> = solved.keys().map(String::as_str).collect();
+    let asked = stream_keys::requested(fs, &ids, &mut messages);
+    for (id, st) in &solved {
+        if let Some(r) = objects.get_mut(id) {
+            if asked.as_ref().is_none_or(|a| a.contains(id)) {
+                stream_keys::put_saturation(&model, id, (st.t, st.p, &st.z), r, &mut messages);
+            } else {
+                stream_keys::not_requested(&mut r.reasons);
+            }
         }
     }
+    object_errors(fs, &objects, &mut messages);
     let all = objects.values().all(|r| r.status == ObjectStatus::Solved);
     SolveResult {
         status: if all {
@@ -810,6 +837,7 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
             SolveStatus::Failed
         },
         elapsed_ms: 0,
+        iterations: None,
         engine_version: ENGINE_VERSION.into(),
         dwsim_version: String::new(),
         messages,
@@ -817,25 +845,34 @@ pub fn solve(fs: &Flowsheet) -> SolveResult {
     }
 }
 
+/// The text of every object without a result, in request order: `error` for one that failed, `warning` for one that was not
+/// calculated (ruling C8, D191).
+fn object_errors(fs: &Flowsheet, objects: &BTreeMap<String, ObjectResult>, messages: &mut Vec<SolverMessage>) {
+    for o in &fs.objects {
+        if let Some(r) = objects.get(&o.id)
+            && let Some(e) = &r.error
+        {
+            let level = match r.status {
+                ObjectStatus::Solved => continue,
+                ObjectStatus::Error => MessageLevel::Error,
+                ObjectStatus::NotSolved => MessageLevel::Warning,
+            };
+            messages.push(message(level, e.clone(), Some(&o.id)));
+        }
+    }
+}
+
 fn not_solved(why: &str) -> ObjectResult {
     ObjectResult {
-        status: ObjectStatus::NotSolved,
         error: Some(why.into()),
-        properties: BTreeMap::new(),
-        phases: None,
-        reasons: BTreeMap::new(),
-        water_dew: None,
+        ..ObjectResult::new(ObjectStatus::NotSolved)
     }
 }
 
 fn object_error(why: String) -> ObjectResult {
     ObjectResult {
-        status: ObjectStatus::Error,
         error: Some(why),
-        properties: BTreeMap::new(),
-        phases: None,
-        reasons: BTreeMap::new(),
-        water_dew: None,
+        ..ObjectResult::new(ObjectStatus::Error)
     }
 }
 
@@ -929,12 +966,8 @@ fn valve(model: &Model, o: &SimObject, feed: &Solved) -> (ObjectResult, Option<V
     props.insert("outletPressure".into(), p_out);
     props.insert("pressureDrop".into(), feed.p - p_out);
     let vr = ObjectResult {
-        status: ObjectStatus::Solved,
-        error: None,
         properties: props,
-        phases: None,
-        reasons: BTreeMap::new(),
-        water_dew: None,
+        ..ObjectResult::new(ObjectStatus::Solved)
     };
     let (out, transport_warnings) = stream_result(model, &sp, &feed.z, feed.flow, None, e.flash.free_water);
     let st = Solved {
@@ -1004,6 +1037,19 @@ fn state_flash(
             format!(
                 "{t} K is beyond the range where the equation of state is meaningful: {}",
                 alpha_text(model, l)
+            ),
+            Some(&o.id),
+        ));
+    }
+    if !model.basis_named
+        && let ["pressure", key @ ("massEnthalpy" | "massEntropy")] = used
+    {
+        messages.push(message(
+            MessageLevel::Warning,
+            format!(
+                "{key} is read on this engine's basis, heats of formation included, because the request names no enthalpyBasis. A \
+                 value from a basis where the ideal gas at 298.15 K has none gives a wrong temperature here; give enthalpyBasis \
+                 \"formation\" to confirm this one"
             ),
             Some(&o.id),
         ));
@@ -1115,8 +1161,19 @@ fn saturation_error(
     format!("{what}: {e}")
 }
 
+/// A flow below zero is an error; zero is a flow (docs/M6-DESIGN.md 5.5, 7.1).
+fn negative_flow(o: &SimObject) -> Option<String> {
+    ["molarFlow", "massFlow"].into_iter().find_map(|k| {
+        let v = o.specs.get(k)?.si;
+        (v < 0.0).then(|| format!("{k} {v} is negative: a flow is zero or more"))
+    })
+}
+
 fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) -> (ObjectResult, Option<Solved>) {
     let spec = |k: &str| o.specs.get(k).map(|s| s.si);
+    if let Some(e) = negative_flow(o) {
+        return (object_error(e), None);
+    }
     let z = match composition(model, o, messages) {
         Ok(z) => z,
         Err(e) => return (object_error(e), None),
@@ -1210,12 +1267,29 @@ fn put_prop(props: &mut BTreeMap<String, f64>, reasons: &mut BTreeMap<String, Re
 const NO_FLOW: &str = "the stream has no molarFlow or massFlow specification";
 
 /// The `transport` object to the engine's method selection (D142). An unknown value is an error naming the choices.
-fn transport_config(sel: Option<&contract::TransportSelection>) -> Result<fs_transport::TransportConfig, String> {
+/// `app`: the flowsheet's own `vapourViscosity`, the app's name for one of them (D191).
+fn transport_config(
+    sel: Option<&contract::TransportSelection>,
+    app: Option<&str>,
+) -> Result<fs_transport::TransportConfig, String> {
     use fs_transport::{Conductivity, LiquidConductivity, LiquidViscosity, SurfaceTension, VapourViscosity};
     let mut cfg = fs_transport::TransportConfig::default();
+    match app {
+        None => {}
+        Some("lge") => cfg.vapour_viscosity = VapourViscosity::LeeGonzalezEakin,
+        Some(o) => return Err(format!("vapourViscosity '{o}' is not available (lge)")),
+    }
     let Some(s) = sel else { return Ok(cfg) };
+    if let (Some(a), Some(t)) = (app, s.vapour_viscosity.as_deref())
+        && t != "leeGonzalezEakin"
+    {
+        return Err(format!(
+            "vapourViscosity '{a}' and transport.vapourViscosity '{t}' are different methods: give one"
+        ));
+    }
     match s.vapour_viscosity.as_deref() {
-        None | Some("chung") => cfg.vapour_viscosity = VapourViscosity::Chung,
+        None => {}
+        Some("chung") => cfg.vapour_viscosity = VapourViscosity::Chung,
         Some("leeGonzalezEakin") => cfg.vapour_viscosity = VapourViscosity::LeeGonzalezEakin,
         Some(o) => {
             return Err(format!(
@@ -1591,7 +1665,7 @@ fn stream_result(
                 }
                 None => {
                     for k in ["molarFlow", "massFlow", "volumeFlow"] {
-                        reasons.insert(k.into(), reason(ReasonCode::NotImplemented, NO_FLOW));
+                        reasons.insert(k.into(), reason(ReasonCode::NotSpecified, NO_FLOW));
                     }
                 }
             }
@@ -1636,6 +1710,9 @@ fn stream_result(
     op.properties.insert("density".into(), o.density);
     op.properties.insert("molecularWeight".into(), mw * 1e3);
     flows(&mut op.properties, &mut op.reasons, flow, mw, o.molar_volume);
+    energy(&mut op.properties, &mut op.reasons, "molarEnthalpy", o.h);
+    stream_keys::put_std_volume(&mut op.properties, &mut op.reasons, &model.std_volumes, flow, z);
+    stream_keys::overall_single_phase(&mut op.reasons);
     put_prop(&mut op.properties, &mut op.reasons, "compressibilityFactor", &o.z);
     transport_reasons(
         &mut op.properties,
@@ -1722,6 +1799,21 @@ fn stream_result(
             q.molar_mass,
             q.molar_volume,
         );
+        energy(&mut pr.properties, &mut pr.reasons, "molarEnthalpy", q.h);
+        stream_keys::put_std_volume(
+            &mut pr.properties,
+            &mut pr.reasons,
+            &model.std_volumes,
+            flow.map(|n| n * ph.fraction),
+            &ph.x,
+        );
+        stream_keys::put_cv(
+            &mut pr.properties,
+            &mut pr.reasons,
+            q.cp / q.molar_mass,
+            q.cv / q.molar_mass,
+            missing,
+        );
         put_prop(&mut pr.properties, &mut pr.reasons, "compressibilityFactor", &q.z);
         let mut phase_warnings = Vec::new();
         let state = fs_transport::PhaseState {
@@ -1754,6 +1846,7 @@ fn stream_result(
             )),
             &mut phase_warnings,
         );
+        stream_keys::put_kinematic(&mut pr.properties, &mut pr.reasons);
         transport_warnings.extend(phase_warnings.into_iter().map(|(l, w)| (l, format!("{key} {w}"))));
         keys.push((k, key.clone()));
         phases.insert(key, pr);
@@ -1819,12 +1912,10 @@ fn stream_result(
     }
     (
         ObjectResult {
-            status: ObjectStatus::Solved,
-            error: None,
             properties: props,
             phases: Some(phases),
             reasons,
-            water_dew: None,
+            ..ObjectResult::new(ObjectStatus::Solved)
         },
         transport_warnings,
     )

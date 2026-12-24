@@ -473,7 +473,15 @@ pub(crate) fn petroleum_properties(params_json: &str) -> Result<PetroleumPropert
             format!("petroleumProperties: the request could not be read: {e}"),
         )
     })?;
-    run(&req).map_err(|e| ("invalid_request", format!("petroleumProperties: {e}")))
+    let mut r = run(&req).map_err(|e| ("invalid_request", format!("petroleumProperties: {e}")))?;
+    // A field of the flowsheet nobody knows is said here too (D191).
+    r.warnings.extend(
+        crate::contract::unread::messages(&req.flowsheet)
+            .into_iter()
+            .filter(|m| m.level == crate::contract::MessageLevel::Warning)
+            .map(|m| format!("flowsheet: {}", m.text)),
+    );
+    Ok(r)
 }
 
 #[cfg(test)]

@@ -507,6 +507,7 @@ fn only_the_volume_changes() {
 
 fn solve(fs: &Value, comp: &Value, t: f64, p: f64) -> Value {
     let mut q = fs.clone();
+    q["saturationFor"] = json!([]);
     q["objects"] = json!([{"id": "s", "type": "material_stream", "composition": comp,
         "specs": {"temperature": {"si": t}, "pressure": {"si": p}, "molarFlow": {"si": 1.0}}}]);
     call("solve", &q)
