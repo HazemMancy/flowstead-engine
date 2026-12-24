@@ -1,0 +1,191 @@
+{
+ "id": "V080",
+ "part": "water, methane",
+ "title": "Tension of water against methane through the API against measurement",
+ "milestone": 5,
+ "target": "transport.water_tension",
+ "input": {
+  "package": "pr",
+  "compounds": [
+   "Water",
+   "Methane"
+  ],
+  "points": [
+   [
+    "0, Methane, 278.1 K",
+    278.1,
+    3000000.0,
+    [
+     0.5,
+     0.5
+    ],
+    67.6
+   ],
+   [
+    "1, Methane, 283.1 K",
+    283.1,
+    2990000.0,
+    [
+     0.5,
+     0.5
+    ],
+    68.79
+   ],
+   [
+    "2, Methane, 283.2 K",
+    283.2,
+    5010000.0,
+    [
+     0.5,
+     0.5
+    ],
+    66.77
+   ],
+   [
+    "3, Methane, 288.2 K",
+    288.2,
+    10000.0,
+    [
+     0.5,
+     0.5
+    ],
+    73.86
+   ],
+   [
+    "4, Methane, 293 K",
+    293.0,
+    10000.0,
+    [
+     0.5,
+     0.5
+    ],
+    73.07
+   ],
+   [
+    "5, Methane, 293.2 K",
+    293.2,
+    10000.0,
+    [
+     0.5,
+     0.5
+    ],
+    72.24
+   ],
+   [
+    "6, Methane, 298.1 K",
+    298.1,
+    20000.0,
+    [
+     0.5,
+     0.5
+    ],
+    72.0
+   ],
+   [
+    "7, Methane, 298.1 K",
+    298.1,
+    5220000.0,
+    [
+     0.5,
+     0.5
+    ],
+    63.95
+   ],
+   [
+    "8, Methane, 298.2 K",
+    298.2,
+    460000.0,
+    [
+     0.5,
+     0.5
+    ],
+    71.64
+   ],
+   [
+    "9, Methane, 298.2 K",
+    298.2,
+    9010000.0,
+    [
+     0.5,
+     0.5
+    ],
+    60.49
+   ],
+   [
+    "10, Methane, 311 K",
+    311.0,
+    61300000.0,
+    [
+     0.5,
+     0.5
+    ],
+    49.28
+   ],
+   [
+    "11, Methane, 373.2 K",
+    373.2,
+    60310000.0,
+    [
+     0.5,
+     0.5
+    ],
+    41.61
+   ],
+   [
+    "12, Methane, 423.2 K",
+    423.2,
+    48440000.0,
+    [
+     0.5,
+     0.5
+    ],
+    39.43
+   ],
+   [
+    "13, Methane, 473.2 K",
+    473.2,
+    34790000.0,
+    [
+     0.5,
+     0.5
+    ],
+    32.44
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "mean_abs_error",
+   "expected": 0.0,
+   "tol": {
+    "abs": 10.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "mean error limit of 10 %, fixed before scoring; 5.9 % on all 101 points"
+  },
+  {
+   "path": "n",
+   "expected": 14.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "n_beyond_20",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.7000000000000001
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "at most 5 % of the points beyond 20 %, fixed before scoring; carbon dioxide fails it: 8 % of all 460 points"
+  }
+ ]
+}

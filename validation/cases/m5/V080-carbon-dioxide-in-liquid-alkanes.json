@@ -1,0 +1,151 @@
+{
+ "id": "V080",
+ "part": "carbon dioxide in liquid alkanes",
+ "title": "Conductivity of n-hexane and n-decane with up to 20 mol % carbon dioxide against measurement",
+ "milestone": 5,
+ "target": "transport.dense_fluid",
+ "input": {
+  "package": "pr",
+  "compounds": [
+   "Carbon dioxide",
+   "N-hexane",
+   "N-decane"
+  ],
+  "gases": {
+   "N-hexane, 0.147 CO2, 298.15 K": [
+    0.147,
+    0.853,
+    0.0
+   ],
+   "N-hexane, 0.119 CO2, 313.15 K": [
+    0.119,
+    0.881,
+    0.0
+   ],
+   "N-hexane, 0.111 CO2, 328.15 K": [
+    0.111,
+    0.889,
+    0.0
+   ],
+   "N-hexane, 0.195 CO2, 328.15 K": [
+    0.195,
+    0.8049999999999999,
+    0.0
+   ],
+   "N-decane, 0.136 CO2, 298.15 K": [
+    0.136,
+    0.0,
+    0.864
+   ],
+   "N-decane, 0.097 CO2, 313.15 K": [
+    0.097,
+    0.0,
+    0.903
+   ],
+   "N-decane, 0.2 CO2, 313.15 K": [
+    0.2,
+    0.0,
+    0.8
+   ],
+   "N-decane, 0.092 CO2, 328.15 K": [
+    0.092,
+    0.0,
+    0.908
+   ],
+   "N-decane, 0.187 CO2, 328.15 K": [
+    0.187,
+    0.0,
+    0.813
+   ]
+  },
+  "points": [
+   [
+    "N-hexane, 0.147 CO2, 298.15 K",
+    298.15,
+    1565000,
+    null,
+    0.1247
+   ],
+   [
+    "N-hexane, 0.119 CO2, 313.15 K",
+    313.15,
+    1530500,
+    null,
+    0.1197
+   ],
+   [
+    "N-hexane, 0.111 CO2, 328.15 K",
+    328.15,
+    1645500,
+    null,
+    0.1134
+   ],
+   [
+    "N-hexane, 0.195 CO2, 328.15 K",
+    328.15,
+    2657500,
+    null,
+    0.1116
+   ],
+   [
+    "N-decane, 0.136 CO2, 298.15 K",
+    298.15,
+    1599500,
+    null,
+    0.1291
+   ],
+   [
+    "N-decane, 0.097 CO2, 313.15 K",
+    313.15,
+    1392500,
+    null,
+    0.1258
+   ],
+   [
+    "N-decane, 0.2 CO2, 313.15 K",
+    313.15,
+    2634500,
+    null,
+    0.1245
+   ],
+   [
+    "N-decane, 0.092 CO2, 328.15 K",
+    328.15,
+    1507500,
+    null,
+    0.1226
+   ],
+   [
+    "N-decane, 0.187 CO2, 328.15 K",
+    328.15,
+    2830000,
+    null,
+    0.1201
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "aad_conductivity",
+   "expected": 0.0,
+   "tol": {
+    "abs": 5.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "Kian and Scurto 2017, doi 10.1021/acs.iecr.7b03513, Tables 3 and 4, page images; compositions are the authors' equation of state",
+   "tolReason": "limit of 5 % (section C of the rules); 1.5 % found, worst 3.2 %"
+  },
+  {
+   "path": "n_conductivity",
+   "expected": 9.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "every state has a value"
+  }
+ ]
+}

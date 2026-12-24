@@ -164,10 +164,19 @@ fn aqueous_liquid_of_a_mixture() {
         a["viscosity"].as_f64().unwrap(),
         water_iapws::aqueous_liquid_viscosity(300.0, 5e6).unwrap()
     );
-    assert_eq!(
-        a["surfaceTension"].as_f64().unwrap(),
-        water_iapws::surface_tension(300.0).unwrap()
-    );
+    against_gas(&r, 300.0, 5e6);
+}
+
+/// The tension of `liquid2` is that against the vapour (D178): Whitson and Brule's rule by hand from the reported density and composition, a gas
+/// above 1.4 times its critical temperature.
+fn against_gas(r: &Value, t: f64, p: f64) {
+    let sw = water_iapws::surface_tension(t).unwrap();
+    let v = phase(r, "vapour");
+    let y = v["composition"]["Water"].as_f64().unwrap();
+    let d = (fs_thermo::if97::region1(t, p).density() - v["properties"]["density"].as_f64().unwrap()) * 1e-3;
+    let hand = y * sw + (1.0 - y) * (0.015 + (sw - 0.015) * d);
+    let got = phase(r, "liquid2")["properties"]["surfaceTension"].as_f64().unwrap();
+    assert!((got / hand - 1.0).abs() < 1e-12 && got < 0.99 * sw, "{got} {hand}");
 }
 
 /// A `liquid2` that is the denser of two hydrocarbon liquids (D91) is not aqueous: no pure-water values (D145).
@@ -209,8 +218,8 @@ fn hydrocarbon_liquid2_is_not_water() {
     assert!(l2["reasons"].get("viscosity").is_none(), "{l2}");
 }
 
-/// Three phases: vapour, hydrocarbon liquid and water. The hydrocarbon liquid against the vapour; the aqueous phase by
-/// IAPWS at T; the vapour a reason (D145, ruling (b)).
+/// Three phases: vapour, hydrocarbon liquid and water. The hydrocarbon liquid against the vapour; the aqueous phase
+/// against the vapour too (D178); the vapour a reason (D145, ruling (b)).
 #[test]
 fn three_phases_with_water() {
     let comps = ["Methane", "N-decane", "Water"];
@@ -222,10 +231,7 @@ fn three_phases_with_water() {
     );
     let l1 = phase(&r, "liquid1")["properties"]["surfaceTension"].as_f64().unwrap();
     assert!(l1 > 0.01 && l1 < 0.03, "{l1}");
-    assert_eq!(
-        phase(&r, "liquid2")["properties"]["surfaceTension"].as_f64().unwrap(),
-        water_iapws::surface_tension(320.0).unwrap()
-    );
+    against_gas(&r, 320.0, 2e6);
     assert_eq!(
         phase(&r, "vapour")["reasons"]["surfaceTension"]["code"],
         "singlePhaseProperty"

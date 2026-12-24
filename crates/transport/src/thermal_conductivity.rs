@@ -113,7 +113,7 @@ fn ideal_gas_cp(
 /// NSRDS-NBS 10 dipoles against CoolProp 8.0.0 at 1 bar: water +31 to +36 %, ethanol -17 %, ammonia +14 %.
 pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
     let polar: Vec<(&str, f64)> = (st.components.iter().zip(st.x))
-        .filter(|(c, x)| **x > 0.0 && crate::gas_viscosity::polar(c))
+        .filter(|(c, x)| **x > 0.0 && crate::gas_viscosity::polar(c) && c.vc.is_some())
         .map(|(c, x)| (c.name.as_str(), *x))
         .collect();
     let share = polar.iter().fold(0.0, |s, p| s + p.1);
@@ -127,11 +127,11 @@ pub fn chung_phase(st: &PhaseState) -> Result<Transported, TransportError> {
     let (x, comps, idx, mut warnings) = chung_inputs(st, CHUNG)?;
     if !polar.is_empty() {
         warnings.push(format!(
-            "Chung: {:.2} mol % of polar components ({}) taken with the non-polar form of the correlation; estimated effect {:.1} % \
-             (water alone is 36 % off) (D177)",
+            "Chung: {:.2} mol % of polar components ({}) taken with the non-polar form of the correlation; estimated effect up to \
+             {:.1} % (at 5 mol %: water 3.1 %, hydrogen sulfide at most 3.9 %) (D177, D178)",
             share * 100.0,
             polar.iter().map(|p| p.0).collect::<Vec<_>>().join(", "),
-            36.0 * share
+            80.0 * share
         ));
     }
     let cp = ideal_gas_cp(st, &x, &idx, CHUNG, "Chung", &mut warnings)?;

@@ -1,50 +1,51 @@
 {
   "id": "V075",
-  "part": "ethane + n-decane, SRK",
-  "title": "Measured densities of ethane + n-decane against the default density method (SRK)",
+  "part": "ethane + n-tetradecane, saturated liquid, PR",
+  "title": "Measured densities of ethane + n-tetradecane, saturated liquid against the default density method (PR)",
   "milestone": 5,
   "target": "density.mixture",
   "input": {
-    "package": "srk",
+    "package": "pr",
     "compounds": [
       "ethane",
-      "n-decane"
+      "n-tetradecane"
     ],
+    "saturated": true,
     "points": [
       {
-        "t": 294.85,
-        "p": 40000000.0,
-        "rho": 701.9,
+        "t": 323.2,
+        "p": 3160000.0,
+        "rho": 661.0,
         "x": [
-          0.403333,
-          0.596667
+          0.572,
+          0.428
         ]
       },
       {
-        "t": 323.17,
-        "p": 10000000.0,
-        "rho": 697.2,
+        "t": 373.4,
+        "p": 4050000.0,
+        "rho": 647.0,
         "x": [
-          0.23197,
-          0.76803
+          0.449,
+          0.551
         ]
       },
       {
-        "t": 348.16,
-        "p": 40000000.0,
-        "rho": 701.6,
+        "t": 422.5,
+        "p": 1080000.0,
+        "rho": 660.0,
         "x": [
-          0.23197,
-          0.76803
+          0.102,
+          0.898
         ]
       },
       {
-        "t": 448.14,
-        "p": 30000000.0,
-        "rho": 575.0,
+        "t": 422.6,
+        "p": 6050000.0,
+        "rho": 604.0,
         "x": [
-          0.403333,
-          0.596667
+          0.47,
+          0.53
         ]
       }
     ]
@@ -54,12 +55,12 @@
       "path": "rms",
       "expected": 0.0,
       "tol": {
-        "abs": 2.9
+        "abs": 2.0
       },
       "tier": "black-box",
       "blocking": true,
       "source": "D167; sources in validation/literature/mixture-density/README.md",
-      "tolReason": "regression lock: 1.5 times the RMS error measured, 1.92 %, on this subset; not an accuracy claim"
+      "tolReason": "regression lock: 1.5 times the RMS error measured, 1.33 %, on this subset; not an accuracy claim"
     },
     {
       "path": "n_two_phase",

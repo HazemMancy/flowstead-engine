@@ -1,0 +1,279 @@
+{
+ "id": "V080",
+ "part": "water, hydrocarbon liquids",
+ "title": "Tension of water against hydrocarbon liquids through the API against measurement",
+ "milestone": 5,
+ "target": "transport.water_tension",
+ "input": {
+  "package": "pr",
+  "compounds": [
+   "Water",
+   "N-octane",
+   "N-nonane",
+   "N-decane",
+   "Benzene",
+   "Toluene"
+  ],
+  "points": [
+   [
+    "0, Toluene, 293.15 K",
+    293.15,
+    101000.0,
+    [
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5
+    ],
+    37.49
+   ],
+   [
+    "1, N-nonane, 293.2 K",
+    293.2,
+    101000.0,
+    [
+     0.5,
+     0.0,
+     0.5,
+     0.0,
+     0.0,
+     0.0
+    ],
+    51.95
+   ],
+   [
+    "2, Toluene, 298.15 K",
+    298.15,
+    101000.0,
+    [
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5
+    ],
+    36.1
+   ],
+   [
+    "3, N-octane, 298.2 K",
+    298.2,
+    101000.0,
+    [
+     0.5,
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    51.2
+   ],
+   [
+    "4, Benzene, 303.2 K",
+    303.2,
+    101000.0,
+    [
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.5,
+     0.0
+    ],
+    33.64
+   ],
+   [
+    "5, Toluene, 308.2 K",
+    308.2,
+    101000.0,
+    [
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5
+    ],
+    35.2
+   ],
+   [
+    "6, N-nonane, 313.15 K",
+    313.15,
+    100000.0,
+    [
+     0.5,
+     0.0,
+     0.5,
+     0.0,
+     0.0,
+     0.0
+    ],
+    50.0
+   ],
+   [
+    "7, N-nonane, 313.2 K",
+    313.2,
+    101000.0,
+    [
+     0.5,
+     0.0,
+     0.5,
+     0.0,
+     0.0,
+     0.0
+    ],
+    50.23
+   ],
+   [
+    "8, N-octane, 318.2 K",
+    318.2,
+    101000.0,
+    [
+     0.5,
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    49.31
+   ],
+   [
+    "9, N-nonane, 323.2 K",
+    323.2,
+    101000.0,
+    [
+     0.5,
+     0.0,
+     0.5,
+     0.0,
+     0.0,
+     0.0
+    ],
+    49.09
+   ],
+   [
+    "10, Benzene, 328.2 K",
+    328.2,
+    101000.0,
+    [
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.5,
+     0.0
+    ],
+    30.92
+   ],
+   [
+    "11, Benzene, 333.2 K",
+    333.2,
+    101000.0,
+    [
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.5,
+     0.0
+    ],
+    30.52
+   ],
+   [
+    "12, N-nonane, 338.2 K",
+    338.2,
+    101000.0,
+    [
+     0.5,
+     0.0,
+     0.5,
+     0.0,
+     0.0,
+     0.0
+    ],
+    47.61
+   ],
+   [
+    "13, N-decane, 343.45 K",
+    343.45,
+    150000.0,
+    [
+     0.5,
+     0.0,
+     0.0,
+     0.5,
+     0.0,
+     0.0
+    ],
+    46.28
+   ],
+   [
+    "14, Toluene, 383 K",
+    383.0,
+    1825000.0,
+    [
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5
+    ],
+    28.6
+   ],
+   [
+    "15, N-decane, 442.85 K",
+    442.85,
+    1150000.0,
+    [
+     0.5,
+     0.0,
+     0.0,
+     0.5,
+     0.0,
+     0.0
+    ],
+    32.36
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "mean_abs_error",
+   "expected": 0.0,
+   "tol": {
+    "abs": 10.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "mean error limit of 10 %, fixed before scoring; 3.0 % on all 131 points"
+  },
+  {
+   "path": "n",
+   "expected": 16.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "n_beyond_20",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.8
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D178; validation/literature/tension-thermoml/README.md",
+   "tolReason": "at most 5 % of the points beyond 20 %, fixed before scoring; carbon dioxide fails it: 8 % of all 460 points"
+  }
+ ]
+}

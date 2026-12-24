@@ -1768,6 +1768,28 @@ fn stream_result(
             .map(|(k, key)| (key == "vapour", sp.phases[*k].props.density))
             .collect::<Vec<_>>(),
     );
+    // The aqueous liquid against the vapour, or with none the lightest other phase (D178, amends D141 Q6). Where the phase holds too much
+    // solvent, it has been refused above.
+    let against = |a: &&&(usize, String), b: &&&(usize, String)| {
+        let of = |e: &(usize, String)| (e.1 != "vapour", sp.phases[e.0].props.density);
+        let (a, b) = (of(a), of(b));
+        a.0.cmp(&b.0).then(a.1.total_cmp(&b.1))
+    };
+    if let Some((k, key)) = fluid.iter().min_by(against).map(|e| (e.0, &e.1)) {
+        for (_, water_key) in keys.iter().filter(|(k, _)| is_water(*k)) {
+            let Some(pr) = phases.get_mut(water_key) else { continue };
+            if !pr.properties.contains_key("surfaceTension") {
+                continue;
+            }
+            let r =
+                fs_transport::water_interface::tension(&state_of(k), if key == "vapour" { "the vapour" } else { key });
+            let w = put_transport(pr, "surfaceTension", r);
+            transport_warnings.extend(
+                w.into_iter()
+                    .map(|(l, w)| (l, format!("{water_key} surfaceTension: {w}"))),
+            );
+        }
+    }
     for ((k, key), role) in fluid.iter().map(|e| (e.0, &e.1)).zip(roles) {
         let Some(pr) = phases.get_mut(key) else { continue };
         use fs_transport::SurfaceRole as R;
