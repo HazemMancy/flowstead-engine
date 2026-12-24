@@ -2,7 +2,7 @@
 
 Status: **approved by the owner on 2026-12-24** ("Approve all"; O1 to O6 in section 16). Designed by [Opus]. This document is the plan: no engine code, no data,
 no validation output (hash unchanged). A change of it needs a new entry in `docs/DECISIONS.md`.
-Reviewed by the M6 coordinator: 13 corrections made, questions C1 to C10 ruled. Recomputed independently: section 14, except 14.15, the pass counts of 14.14 and the surface tension of 14.12.
+Reviewed by the M6 coordinator: 13 corrections made, questions C1 to C10 ruled, C6 and C10 again when the papers were in hand. Recomputed independently: section 14, except 14.15, the pass counts of 14.14 and the surface tension of 14.12.
 
 How to read it. Sections 2 to 6 hold for every unit; read them once. A unit is then built from its own section (7 to 10) and
 its worked example (section 14). The solver is section 11. The four questions of the task are answered in section 12, the
@@ -22,19 +22,22 @@ Rule: an equation is transcribed from a page image, never from the text layer. T
 | [TE21] | Taher, Evans, Int. J. Turbomach. Propuls. Power 6 (2021) 15 (open access), doi 10.3390/ijtpp6020015 | polytropic path (Eq. 2), its slope (A10), end-point cubic (Eqs. 12 to 20), 19 cases (Tables A1, A3) | yes: pp. 24, 26, 27, 31 |
 | [LL24] | Lienhard, Lienhard, A Heat Transfer Textbook, version 6.00 (2024), ahtt.mit.edu (free) | exchanger relations (Eqs. 3.14, 3.15, 3.18 to 3.21, Table 3.1), Examples 3.5 and 3.6, roughness (Table 7.3), Haaland (Eq. 7.50) | yes: pp. 116, 117, 122 to 125, 373 |
 | [BP19] | Brkic, Praks, Mathematics 7 (2019) 34 (open access) | the Colebrook equation (Eq. 1) and its range. Original Colebrook 1939 not seen | yes: p. 1 |
-| [ZH20] | Zhang et al., Energies 13 (2020) 5677, Appendix (Eqs. A20 to A43) (open access) | Beggs-Brill, first witness. **Has misprints**, see 10.1 | yes: pp. 15 to 17 |
-| [P25] | Processes 13 (2025) 2894, Tables 1 and 2, Eqs. 5 to 17 (open access) | Beggs-Brill, second witness: regime map and transition | yes: pp. 5, 6 |
-| [E26] | Energies 19 (2026) 4184, Eqs. 21 to 29 (open access) | Beggs-Brill, third witness: inclination form, S | yes: pp. 10, 11 |
+| [BB73] | Beggs, Brill, A Study of Two-Phase Flow in Inclined Pipes, J. Pet. Technol., May 1973, 607 to 617, doi 10.2118/4007-PA (owner's copy) | Beggs-Brill, the original: map (Eqs. 9, 10), holdup (11, 19 to 25), friction (13 to 16), gradient (1, A-5) | yes: pp. 609, 611 to 616 |
+| [PPBB79] | Payne, Palmer, Brill, Beggs, Evaluation of Inclined-Pipe, Two-Phase Liquid Holdup and Pressure-Loss Correlations Using Experimental Data, J. Pet. Technol., Sept. 1979, 1198 to 1208; discussion by Danesh, Jan. 1980, 169, 170 (owner's copy) | measured holdup (Table 2) and pressure drop (Table 3) in a 2 inch steel line over hills; the rough friction factor; limits of the correlation | yes: pp. 1199 to 1203, 1205, 1206, 169, 170 |
+| [ZH20] | Zhang et al., Energies 13 (2020) 5677, Appendix (Eqs. A20 to A43) (open access) | a reprint of [BB73], its map included (A21, A22). **Has misprints**, see 10.1 | yes: pp. 15 to 17 |
+| [P25] | Processes 13 (2025) 2894, Tables 1 and 2, Eqs. 5 to 17 (open access) | the later flow-pattern map with a transition zone, not in [BB73] | yes: pp. 5, 6 |
+| [E26] | Energies 19 (2026) 4184, Eqs. 21 to 29 (open access) | second witness of the inclination form and of S | yes: pp. 10, 11 |
 | [RSS92] | Reader-Harris, Sattary, Spearman, North Sea Flow Measurement Workshop 1992 (nfogm.no, free) | orifice discharge coefficient, Eq. 24 | yes: p. 11 |
 | [B32] | Buckingham, Bur. Stand. J. Res. 9 (1932) 61, RP459 (US Government) | gas expansion factor, Eq. D | yes: pp. 71, 78 |
 | [CVH] | Emerson, Control Valve Handbook, 6th ed., ch. 5 (free from the maker) | valve coefficients, with worked problems | yes: pp. 110 to 115, 117, 119 |
-| [DOE92] | DOE-HDBK-1012/3-92, Table 1 p. 35 (US Government) | L/D of fittings | yes |
+| [H81] | Hooper, The two-K method predicts head losses in pipe fittings, Chem. Eng., Aug. 24, 1981, 96 to 100 (owner's copy) | fittings: constants (table p. 98), worked example (pp. 99, 100) | yes: pp. 96, 98 to 100 |
+| [DOE92] | DOE-HDBK-1012/3-92, Table 1 p. 35 (US Government) | L/D of fittings; replaced by [H81], kept for comparison | yes |
 | [B65] | Broyden, Math. Comp. 19 (1965) 577 | Broyden's update, Eqs. 4.3 and 4.5 | yes: p. 581 |
 | [D2] | DESIGN II General Reference Guide v16, ch. 10, p. 153 | what a bounded Wegstein is; delay of three passes | yes |
 | [WB00] | Whitson, Brule, Phase Behavior, SPE Monograph 20 (2000), ch. 3 | black oil (Eqs. 3.42 to 3.145) | yes: pp. 24, 26, 29, 30, 35 to 39 |
 | [ANL] | St. Anthony Falls Laboratory, Project Report 461 (2005), ASHRAE 1116-TRP (free) | measured K of 6, 8 and 10 inch elbows, tees, reducers: test data | text only; tables to be read from images in M6-6 |
 
-**Original not seen, named by the sources above:** Beggs and Brill 1973; Colebrook 1939; Bowman, Mueller and Nagle 1940;
+**Original not seen, named by the sources above:** Colebrook 1939; Bowman, Mueller and Nagle 1940;
 Schultz 1962; Wegstein 1958; Tarjan 1972; Standing 1947; Vazquez and Beggs 1980; Beggs and Robinson 1975; Hall and
 Yarborough 1973. Wegstein's and Tarjan's methods and the exchanger F factor are mathematics and are derived or defined in
 full here.
@@ -43,17 +46,16 @@ full here.
 
 | What | Consequence until it is found |
 |---|---|
-| Beggs-Brill downhill coefficients d, e, f, g | two-phase flow downhill is refused (10.1) |
-| Beggs-Brill: a second witness of the regime boundaries, S and the uphill coefficients; whether f_n is for a rough or a smooth pipe | two-phase pipes wait (ruling C10) |
-| Payne et al. 1979 holdup corrections | not applied |
-| Hooper 2-K and Darby 3-K tables | fittings by [DOE92]; the others refused, the user may give K (10.2) |
+| The constants of the later Beggs-Brill map in a proper second source (10.1) | both maps are built, the original's is the default (ruling C10) |
+| The factors 0.924 (uphill) and 0.685 (downhill) that other texts credit to Payne et al. | they are not in [PPBB79]; not adopted (10.1) |
+| Sudden contractions, foot valve, stop-check valve | refused; the user may give K (10.2) |
 | Lockhart-Martinelli, Petalas-Aziz | refused by name (10.1) |
 | The ISO 5167-2 constants of the 1998 discharge equation | not needed: [RSS92] |
 | Enthalpy of a black oil | the package has no energy balance (10.4) |
 
 D21 and the paid standards. ISO 5167: not used; C by [RSS92], expansion by [B32], permanent loss derived from momentum
 (10.3). IEC 60534: not used; [CVH] publishes the sizing equations with their constants. TEMA: not used; F and effectiveness
-by [LL24]. Crane TP-410: not used.
+by [LL24]. Crane TP-410: not used; [H81] prints it for comparison only.
 
 ## 2. What was found in the code and the documents
 
@@ -759,53 +761,79 @@ h2 + v2^2/2 + g z2 = h1 + v1^2/2 + g z1 + q/m        q = U pi Do L (Ta - (T1 + T
 - **Friction factor** (Darcy). `Re <= 2000`: `64/Re`. `Re >= 4000`: Colebrook, `1/sqrt f = -2 log10(2.51/(Re sqrt f) + (eps/D)/3.71)` [BP19 Eq. 1], Newton on
   `1/sqrt f` from `-2 log10((eps/D)/3.71 + 5.74/Re^0.9)` to 1e-14, at most 30. Between: linear in Re from the two ends, with a warning that the flow is in
   transition (choice: it is continuous; no measurement decides). Range of Colebrook: Re up to 1e8, eps/D up to 0.05 [BP19]; outside: warning.
-- **Two phases: Beggs-Brill.** Gas and total liquid; `A = pi D^2/4`, `vsg`, `vsl`, `vm = vsg + vsl`, `lam = vsl/vm`, `Fr = vm^2/(g D)`.
+- **Two phases: Beggs-Brill, from the original [BB73].** Gas and total liquid; `A = pi D^2/4`, `vsg`, `vsl`, `vm = vsg + vsl`, `lam = vsl/vm`, `Fr = vm^2/(g D)`. Level, rising and falling pipes.
 
-| Step | Equation | Witnesses |
-|---|---|---|
-| Boundaries | L1 = 316 lam^0.302; L2 = 0.0009252 lam^-2.4684; L3 = 0.10 lam^-1.4516; L4 = 0.5 lam^-6.738 | [P25] 5 to 8 |
-| Segregated | lam < 0.01 and Fr < L1, or lam >= 0.01 and Fr < L2 | [P25] Table 1 |
-| Transition | lam >= 0.01 and L2 <= Fr <= L3 | [P25] |
-| Intermittent | 0.01 <= lam < 0.4 and L3 < Fr <= L1, or lam >= 0.4 and L3 < Fr <= L4 | [P25] |
-| Distributed | lam < 0.4 and Fr >= L1, or lam >= 0.4 and Fr > L4 | [P25] |
-| Horizontal holdup | H0 = a lam^b / Fr^c, not below lam. (a, b, c): segregated 0.98, 0.4846, 0.0868; intermittent 0.845, 0.5351, 0.0173; distributed 1.065, 0.5824, 0.0609 | [ZH20] A24 to A26, [P25] Table 2, [E26] 25 |
-| Inclination | psi = 1 + C [sin(1.8 th) - sin^3(1.8 th)/3]; C = (1 - lam) ln(d lam^e NLv^f Fr^g), not below 0 uphill | form [E26] 26 |
-| Limits of HL | after the correction HL is held between lam and 1 on a level or rising line. At HL = 1 the info message says that the correction was cut | physical: a volume fraction, and gas is not slower than liquid uphill |
-| Uphill (d, e, f, g) | segregated 0.011, -3.768, 3.539, -1.614; intermittent 2.96, 0.305, -0.4473, 0.0978; distributed C = 0 | [ZH20] A29 to A31 |
-| **Downhill** | **source needed** | |
-| Velocity number | NLv = vsl (rhoL/(g sigma))^(1/4), SI | [ZH20] A33 in field units: 1.938 = the same, checked in 14.10 |
-| Transition | HL = A HL(segregated) + (1 - A) HL(intermittent), A = (L3 - Fr)/(L3 - L2) | [P25] Table 2 |
-| Friction | f_tp = f_n e^S; f_n at Re_n = rho_n vm D / mu_n, rho_n and mu_n weighted by lam | [E26] 27, 28 |
-| S | y = lam/HL^2; S = ln y / D, D = -0.0523 + 3.182 ln y - 0.8725 (ln y)^2 + 0.01853 (ln y)^4; for 1 < y < 1.2: S = ln(2.2 y - 1.2) | [E26] 29 |
-| Gradient | dP/dL = [f_tp rho_n vm^2/(2 D) + rho_s g sin th]/(1 - Ek), rho_s = HL rhoL + (1 - HL) rhoG, Ek = rho_s vm vsg / P | [E26] 21; Ek derived from the acceleration term of [P25] 17 for a gas that expands |
+| Step | Equation | [BB73] | Also in |
+|---|---|---|---|
+| Map | X = ln lam; L1 = exp(-4.62 - 3.757 X - 0.481 X^2 - 0.0207 X^3); L2 = exp(1.061 - 4.602 X - 1.609 X^2 - 0.179 X^3 + 0.635e-3 X^5) | 9, 10 | [ZH20] A21, A22 |
+| Regime | segregated: Fr < L1. Otherwise intermittent: Fr < L2. Otherwise distributed | p. 612 | [ZH20] |
+| Horizontal holdup | H0 = a lam^b / Fr^c, not below lam. (a, b, c): segregated 0.98, 0.4846, 0.0868; intermittent 0.845, 0.5351, 0.0173; distributed 1.065, 0.5824, 0.0609 | 19 to 21, p. 613 | [ZH20], [P25], [E26] |
+| Inclination | HL = H0 {1 + C [sin(1.8 th) - sin^3(1.8 th)/3]}, held between 0 and 1; C = (1 - lam) ln(d lam^e NLv^f Fr^g) | 5, 11 | [E26] 26 |
+| Uphill (d, e, f, g) | segregated 0.011, -3.768, 3.539, -1.614; intermittent 2.96, 0.305, -0.4473, 0.0978; distributed C = 0 | 22 to 24 | [ZH20] A29 to A31 |
+| **Downhill**, every regime | 4.7, -0.3692, 0.1244, -0.5056 | 25 | |
+| Velocity number | NLv = vsl (rhoL/(g sigma))^(1/4) | p. 615 | [ZH20] A33 in field units: 1.938 = the same, 14.10 |
+| Friction | f_tp = f_n e^S; f_n at Re_n = rho_n vm D / mu_n, rho_n and mu_n weighted by lam | 14 to 16 | [E26] 27, 28 |
+| f_n | with the pipe's roughness, by Colebrook. [BB73]: "from a Moody diagram or, for smooth pipe, from" Eq. 13 | p. 613 | [E26]; [PPBB79] p. 1206; ruling |
+| S | y = lam/HL^2; S = ln y / D, D = -0.0523 + 3.182 ln y - 0.8725 (ln y)^2 + 0.01853 (ln y)^4; for 1 < y < 1.2: S = ln(2.2 y - 1.2) | 16 | [E26] 29 |
+| Gradient | dP/dL = [f_tp rho_n vm^2/(2 D) + rho_s g sin th]/(1 - Ek), rho_s = HL rhoL + (1 - HL) rhoG, Ek = rho_s vm vsg / P | 1, 12, A-5 | [E26] 21, 22 |
 
-  **S at and below y = 1** (`bbs.py`): the main equation holds there. Both ln y and D are negative, so S is positive; S(1) = 0 from both sides; at 1.2 the two forms give 0.36464 and 0.36547. D has two zeros: ln y = 0.01651, inside the range of the other form, and
-  ln y = -8.2437 (y = 2.6e-4), where S grows without limit. It needs HL near 1 with almost no liquid flowing. For ln y below -6, S is held at its value there, 0.22608, with a warning (choice). Above: D stays positive.
+  **Choices where the paper is silent**
+  - *A negative logarithm.* C is held at 0 or above, uphill and downhill. The paper defines C+ = 1.5 (psi_max - 1) and C- = 1.5 (1 - psi_min) (Eqs. 6, 7), and psi is 1 on the level, so neither can be negative; only the fitted logarithm can. Over 4200 states (lam 3e-4 to 0.9, 0.5 to 20 m/s, 0.2 m pipe) the raw value is negative in
+    2.0 % downhill and 15 % uphill (`bb73.py`).
+  - *HL = 0 downhill*, reached when C is 1.5 or more near -50 degrees: then y is infinite and S is taken as 0, its limit (S = 0.52 at y = 400, 0.077 at 2e4). At -50 degrees 62 % of those 4200 states have HL = 0. No pipe carries liquid with none in it: the result gets a warning, "the correlation gives no liquid in the pipe".
+  - *S at and below y = 1:* the main equation holds; ln y and D are both negative, so S is positive; S(1) = 0 from both sides; at 1.2 the two forms give 0.36464 and 0.36547 (`bbs.py`). D has a second zero at ln y = -8.2437 (y = 2.6e-4): below ln y = -6, S is held at its value there, 0.22608, with a warning.
+  - *Very little liquid:* the map's Fig. 6 begins at lam = 1e-4. Below it L1 and L2 are taken at 1e-4, because their polynomials turn back up. The holdup keeps the true lam.
 
-  **Friction factor f_n: open.** Written here with the pipe's roughness (Colebrook), as [E26] does; [ZH20] prints a smooth-pipe equation, which gives 33 % less in example 14.10 (0.01191 against 0.01782). What Beggs and Brill themselves used is read on the original before
-  M6-6 fixes it.
+  **Misprints in [ZH20], settled by the original:** A28 lacks the "1 +"; A32 (downhill) repeats A30 (uphill intermittent); A42 lacks the term -0.8725 (ln y)^2 and has a wrong power on 3.182 ln y.
 
-  **Misprints found in [ZH20]:** A28 lacks the "1 +" (a horizontal pipe would have no liquid); A32 (downhill) repeats A30 (uphill intermittent); A42 lacks a
-  term and has a power of 3.182 ln y wrong. Therefore the uphill constants, which rest on [ZH20] alone, need the original or a second witness
-  before M6-6 ships them (D47's rule). A web search result showed the same uphill numbers and a downhill row; it is not a page and is not counted.
+  **The later map.** [P25] prints another map: L1 = 316 lam^0.302, L2 = 0.0009252 lam^-2.4684, L3 = 0.10 lam^-1.4516, L4 = 0.5 lam^-6.738. Below lam 0.4 it is segregated for Fr < L2 (Fr < L1 below lam 0.01), then a transition zone to L3 in which HL = A HL(segregated) + (1 - A) HL(intermittent), A = (L3 - Fr)/(L3 - L2), intermittent to L1,
+  distributed above; from lam 0.4 on intermittent goes to L4.
+  - It is **not in [BB73]**, whose authors only suggest a transition zone (p. 612). [PPBB79] p. 1199 names one, by Robinson (thesis, Tulsa 1974), and prints no constants. The coordinator found the same eight constants in a software maker's documentation (Oliasoft), which cites the 1973 paper for them and begins the
+    transition at lam 0.1 where [P25] has 0.01: a weak witness, and the 0.01 is open. That the map is Robinson's is supported (below), not proved.
+  - Over the same 4200 states the two maps differ in 23.0 %; where they do, the gradient changes by a median of 7 % (level), 14 % (2 degrees up), 13 % (2 degrees down) and 30 % (vertical; 112 % at the 90th percentile).
 
-  **State of the witnesses (D47 asks for two, or the original).** Horizontal holdup: three. The form of the inclination term: one, and the misprinted [ZH20] agrees but for the "1 +". S: [E26] alone; [ZH20] has three of its four constants. Regime boundaries: [P25]
-  alone; [ZH20] prints another, older map (A21, A22). Uphill constants: [ZH20] alone. So the original paper is needed for level two-phase lines too, not only for rising ones.
-  **What waits for it** (ruling C10; until then a two-phase pipe is an error that says so, and one-phase pipes ship): the regime boundaries, S, rough or smooth f_n, the uphill constants, the downhill constants, the inclination term's form, the ranges and pipe sizes of the data.
-- **Downhill** (th < 0) with two phases: refused, "the two-phase correlation's downhill constants have no verified source yet". A segment that rises is solved. A drop
-  within 1e-6 of level counts as level.
+  **Tested on measured data it was not made from** ([PPBB79]: 2.067 inch steel pipe, natural gas of SG 0.64 and water, 284 to 665 psia, slopes of 3.8 to 8.2 degrees up and down; 29 runs with holdup, 70 with pressure drop). *Preliminary:* the coordinator's score with numbers from the text layer; M6-6 transcribes both tables from the page images and
+  repeats it. Average error and standard deviation of the total pressure drop, %:
+
+| | here | printed, Table 6 | mean absolute error, here |
+|---|---|---|---|
+| 1973 map, smooth pipe | -25.6, 13.4 | -24.5, 12.7 | 25.8 |
+| later map, smooth pipe ("modified by Robinson") | -26.8, 15.1 | -25.8, 14.5 | 27.0 |
+| **1973 map, rough pipe (0.00015 ft)** | **-5.3, 22.4** | -4.4, 21.8 | **17.9** |
+| later map, rough pipe | -6.4, 24.2 | | 19.0 |
+| 1973 map, rough, with the factors 0.924 and 0.685 | 3.6, 23.7 | | 18.8 |
+
+  Holdup, 1973 map: uphill 9.3, 15.3 (printed 9.2, 15.0); **downhill 61.6, 82.8** (61.0, 80.8).
+  - The later map moves the smooth result by the same sign and size as the printed "Robinson" row. That supports the identification.
+  - *Rough pipe is ruled the method.* On this steel line it takes the average from -24 to -5 %. Part of that is **two errors that cancel**: the friction becomes too high and the pressure recovered downhill is too high as well (p. 1206).
+  - *The factors 0.924 and 0.685* are not in the paper (searched), and make this score slightly worse. Not adopted.
+  - Table 1 prints the angle of section 5A as -0.14 degrees beside a rise of 0.24 ft over 100 ft, which is +0.14; the rise is used.
+
+  **Ruling C10:** M6-6 builds **both maps, selectable, each tested on [PPBB79]**. They do not differ enough there to choose. The 1973 map is the default, unless M6-6 shows the coordinator a reason: the regimes HYSYS reports, more data, or trouble from the jump in a recycle.
+
+  **Known limits, said to the user**
+  - *Downhill.* The holdup is about 60 % too high on average on [PPBB79], so too much pressure is recovered; on a single falling section the error of the pressure drop has a standard deviation of 120 to 240 % (Table 6). Warning on every falling two-phase section.
+  - *Gas-condensate lines at high pressure.* Danesh (p. 169) got unrealistic holdups on a 24.5 inch line at 2500 psi from the inclination factor: in [BB73] rhoL and sigma were never varied, and as sigma falls to 0 at the critical point NLv grows without limit where slip should vanish. He advises the level holdup there, and says that bounds on HL do not
+    cure it. M6-6 proposes a limit in rhoG/rhoL or sigma from which the warning is given, and brings it to the coordinator.
+
+  **The jump between regimes.** With the original map the holdup, and so the gradient, jumps at a boundary; its authors say so and that the real change "is not so rapid" (p. 612). At Fr = L1 the gradient jumps by a median of 5 % (level), 32 % (2 degrees up), 44 % (vertical), at L2 by 3 to 5 %; largest 57 % uphill (more in relative terms downhill, where the
+  gradient passes through zero).
+  - *In the march* the regime is that of the state at the increment's inlet, held while P2 and h2 are iterated. So an increment always converges, and a jump lies between two increments. More increments move it by at most one increment's length.
+  - *In a recycle* the outlet pressure is then a function of the flow with steps in it, and a loop can step to and fro across one. From pass 15 of a loop on, each increment keeps the regime it had in the pass before (`UnitHint`). The final pass (12.3) finds the regimes freely. If the outlet then stays within the loop's tolerance, nothing is
+    said. If not, the solution lies on a boundary: the final pass is made with the held regimes, and a **warning** names the increments and gives the pressure drop with either pattern ("on the boundary of segregated and intermittent flow: 31.2 or 34.9 kPa"). It is reported as solved, because the held regimes satisfy every balance and the
+    real transition lies between the two; the size of the doubt is told.
+  - *In an Adjust* the target may lie inside a step: 11.6.
 - **Two liquids.** Combined by volume: rhoL, muL and sigma weighted by volume fraction. A warning: "oil and water are taken as one liquid; an emulsion can be many
   times more viscous". No free measured rule was looked for.
 - **Properties needed.** Table 12.1.
 - **Method.** March from the inlet. In an increment the unknowns are P2 and h2: start with the inlet's gradient, then successive substitution
-  (properties at the mean of both ends: P, T, vsg, vsl) until P2 changes by less than 1e-9 P1; at most 50. The flow regime is fixed after five iterations, so a state on a
-  boundary cannot alternate; the regime's jump stays between increments.
+  (properties at the mean of both ends: P, T, vsg, vsl) until P2 changes by less than 1e-9 P1; at most 50. The flow regime is found once, at the increment's inlet (above).
 - **What stops it.** P2 <= 0: error with the distance, "the pressure falls to zero 740 m from the inlet: the line is too small for this flow". `Ek >= 1`, or gas
   velocity at or above the speed of sound: error, choked. Mach above 0.3 (choice): warning.
 - **Keys.** `pressureDrop`, `frictionPressureDrop`, `staticPressureDrop` (their sum), `accelerationPressureDrop` (an engine addition, a part of the friction figure),
   `temperatureChange`, `heatTransferred`, `kineticEnergyChange`, `potentialEnergyChange` (W, 5.3), `pressureGradient`, `frictionPressureGradient` (over the length), `inletVelocity`, `outletVelocity`, `maxVelocity`,
   `gasVelocity`, `liquidVelocity` (superficial, at the maximum), `maxMomentumFlux` (rho_n vm^2), `mixtureDensity` (rho_n there), `maxMachNumber`,
-  `liquidHoldup` (mean over the length). Text `flowRegime`: the regimes in order, `single phase gas`, `single phase liquid`, `segregated`, `transition`, `intermittent`,
+  `liquidHoldup` (mean over the length). Text `flowRegime`: the regimes in order, `single phase gas`, `single phase liquid`, `segregated`, `transition` (the later map only), `intermittent`,
   `distributed`. Profiles `length`, `pressure`, `temperature`, `liquidHoldup`, `velocity`, one more value than increments. Benchmark 16 demands
   `pressureDrop = friction + static` within 1 Pa, and the acceleration part of its two-phase line is about 7 Pa. So `frictionPressureDrop` is defined as the total minus the
   static part, and `accelerationPressureDrop` says how much of it is acceleration (ruling C5).
@@ -813,11 +841,10 @@ h2 + v2^2/2 + g z2 = h1 + v1^2/2 + g z1 + q/m        q = U pi Do L (Ta - (T1 + T
   lam = 1; at lam = 0 and 1 the one-phase branch is used). Level and vertical. 1 and 500 increments differ less than 0.1 % on a liquid line. Adiabatic, level,
   incompressible: h constant.
 - **Validation.** V140: benchmark 09's line, 156.6 kPa by hand, 1.5 % (blocking). V141: Colebrook against its own equation, 1e-12. V142: benchmark 16, gas line 79.06 kPa, 2 %
-  (blocking). V143: example 14.10 (exact). V144: HYSYS Beggs-Brill, level and uphill, 12 states in all regimes: 5 % on the gradient (blocking for level; HYSYS may
-  apply Payne's corrections, to be read first). V145: measured two-phase data (not in hand: the data behind Beggs and Brill 1973 are the wanted set; a public
-  data set must be found by M6-6 before the uphill part is called validated). V146: energy balance with heat transfer against the exponential solution, 1e-6.
-- **Accuracy to state in every two-phase result** (info): the correlation was made from air and water in 1 and 1.5 inch pipes; a deviation of tens of
-  per cent is normal. (The pipe sizes are from memory: **unverified**, to be confirmed on the original.)
+  (blocking). V143: example 14.10, up, level and down (exact). V144: HYSYS Beggs-Brill, level, uphill and downhill, 18 states in all regimes, its regime text included: 5 % on the gradient where the regimes agree (blocking for level pipes; read first which map HYSYS uses, and whether it applies 0.924 and 0.685). V145: [PPBB79] Tables 2 and 3, out of sample, both maps, rough pipe: average
+  and standard deviation of holdup and pressure drop per section and in total. Blocking: that the 1973 map with a smooth pipe gives the printed statistics of the total within 2 points (it proves the equations). The errors themselves are reported, not limited. V146: energy balance with heat transfer against the exponential solution, 1e-6.
+- **Said with every two-phase result** (info): "Beggs-Brill was made from 584 tests with air and water in smooth 1 and 1.5 inch pipes at 2.4 to 6.6 bar. On those tests the gradient is 1.1 % high on average with a standard deviation of 9.3 %, the holdup 0.3 % low with 8.0 %. On 70 tests with natural gas and water in a 2 inch steel line over hills, which it was not made from, it was 5 % low on average with a standard deviation of 22 %."
+  ([BB73] p. 609, Table 2 p. 615, the data the constants were fitted to; its authors write that larger pipes and different fluids "will have to be tested", p. 614. The second sentence takes M6-6's final figures.)
 - **Other correlations.** `lockhart_martinelli` and `petalas_aziz`: the pipe is an `error`: "the correlation petalas_aziz is not built; choose beggs_brill". Never another
   method. It applies even when the flow turns out to be one phase, so the answer does not depend on the state.
 
@@ -827,27 +854,44 @@ h2 + v2^2/2 + g z2 = h1 + v1^2/2 + g z1 + q/m        q = U pi Do L (Ta - (T1 + T
 least one straight run; at most 2000 increments in all. A run repeated `count` times is that many runs. A section's own diameters and roughness
 override the pipe's.
 
-A fitting: `dP = K rho v^2/2` for one phase with `K = f (L/D)`; for two phases `K rho_n vm^2/2` (homogeneous; choice), and a PH flash at the new pressure.
+A fitting costs `dP = K rho v^2/2`, for two phases `K rho_n vm^2/2` with Re_n (homogeneous; choice), then a PH flash at the new pressure. K by Hooper's two-K method [H81], fitted to measurements:
+
+```
+K = K1/Re + Kinf (1 + 1/ID)      ID in inches            entrances and exits: K = K1/Re + Kinf
+```
+
+**K is the excess over a straight pipe of the fitting's own length** (p. 96; "L: length of pipe, including physical length of fittings", p. 99). So the user's pipe length must include the fittings. One info message per pipe with fittings says so.
+
+| Contract id | Hooper's fitting (table p. 98; entrances and exits p. 98, right column) | K1 | Kinf |
+|---|---|---|---|
+| `elbow_90` | 90, long radius (R/D 1.5), all types | 800 | 0.20 |
+| `threaded_elbow_90` | 90, standard (R/D 1), screwed | 800 | 0.40 |
+| `mitre_elbow_90` | mitred, 1 weld (90 angle) | 1000 | 1.15 |
+| `elbow_45` | 45, standard (R/D 1), all types | 500 | 0.20 |
+| `return_bend` | 180, standard (R/D 1), flanged or welded. Not said by the id, so the message names it; screwed has 0.60, long radius 0.30 | 1000 | 0.35 |
+| `tee_branch` | used as elbow, standard, flanged or welded | 800 | 0.80 |
+| `tee_run` | run-through, flanged or welded. Not said by the id, so the message names it; screwed has 200, 0.10 | 150 | 0.50 |
+| `gate_valve`, `ball_valve` | full line size, beta 1.0. The message says that reduced trim has more (beta 0.9: 500, 0.15) | 300 | 0.10 |
+| `globe_valve` | globe, standard | 1500 | 4.00 |
+| `angle_valve` | globe, angle or Y-type | 1000 | 2.00 |
+| `butterfly_valve` | butterfly | 800 | 0.25 |
+| `lift_check_valve` | check, lift | 2000 | 10.00 |
+| `swing_check_valve` | check, swing | 1500 | 1.50 |
+| `entrance_normal` | square-edged; no size term | 160 | 0.50 |
+| `entrance_borda` | inward-projecting; no size term | 160 | 1.00 |
+| `exit_normal`, `exit_borda` | exit; no size term | 0 | 1.0 |
+
+Why flanged or welded where the id is silent: `elbow_90` is a welded elbow, and the contract has an id of its own for the threaded one.
 
 | Contract id | Taken as | Source |
 |---|---|---|
-| `threaded_elbow_90` | L/D 30 | [DOE92] "90° standard elbow" |
-| `elbow_90`: long radius, welded, r/d 1.5 | **to be sourced by M6-6**: first the measured elbows of [ANL], from page images; Hooper or Darby if supplied. Until one is adopted L/D 30, with a warning: "30 is the value of a standard elbow; it overstates the loss of a long-radius elbow" | ruling C6 |
-| `elbow_45` | L/D 16 | [DOE92] |
-| `return_bend` | L/D 50 | [DOE92] |
-| `tee_run` | L/D 10 | [DOE92] |
-| `tee_branch` | L/D 60 | [DOE92] |
-| `gate_valve` | L/D 10 | [DOE92], fully open |
-| `globe_valve` | L/D 400 | [DOE92], conventional |
 | `expansion_3_4`, `_1_2`, `_1_4` | K = (1 - (d/D)^2)^2 on the small pipe's velocity | momentum balance (Borda-Carnot), exact for a uniform profile |
-| `contraction_3_4`, `_1_2`, `_1_4` | K = 0.5 (1 - (d/D)^2) on the small pipe's velocity | 0.5 at d/D = 0 is conventional: **source needed** for the form; until then refused |
 | `reducer_2_1`, `reducer_4_3` | K = 0.5 (1 - (d/D)^2)^2 on the small pipe's velocity | [CVH] p. 113, short concentric inlet reducer |
-| `exit_normal`, `exit_borda` | K = 1 | the whole velocity head is lost |
 | `user_k` | the given K | the user |
-| `angle_valve`, `butterfly_valve`, `ball_valve`, `lift_check_valve`, `foot_valve`, `swing_check_valve`, `stop_check_valve`, `mitre_elbow_90`, `entrance_normal`, `entrance_borda` | **refused**: "no free source for this fitting yet; use user_k with the maker's K" | Hooper 1981 or Darby 1999 needed |
+| `contraction_3_4`, `_1_2`, `_1_4`, `foot_valve`, `stop_check_valve` | **refused**: "no verified source for this fitting yet; use user_k" | source needed |
 
-For contractions and expansions the section's inside diameter is taken as the smaller bore, and a message says so (ruling C6). Unknown id: error. The pressure change by a changed bore (velocity head) is in the energy equation, not in K. Validation V147: [DOE92]'s example (10 inch gate valve, 100
-inches); V148: K of the measured 6, 8, 10 inch elbows and tees of [ANL] against L/D: reported, not blocking (the table is for typical fittings).
+For contractions and expansions the section's inside diameter is taken as the smaller bore, and a message says so (ruling C6). Unknown id: error. The pressure change by a changed bore (velocity head) is in the energy equation, not in K. Validation. V147: Hooper's example (pp. 99, 100: six long-radius elbows, two side-outlet tees, two gate valves of
+beta 0.9 and an exit, 16 inch Sch 10S, 10 ft/s, Re 1.21e6): K 3.3045 for the fittings and 8.145 ft in all, printed 3.305 and 8.15 (exact to the printed digits, blocking; `hooper.py`). V148: the measured 6, 8, 10 inch elbows, tees and reducers of [ANL] against these: reported, not blocking.
 
 ### 10.3 Orifice plate
 
@@ -1059,7 +1103,7 @@ These loops are small and smooth; the liquid recycle is linear for a reason of i
 | valve | outlet pressure above the inlet's | the inlet's pressure | flash errors |
 | heat exchanger, simple | a specified outlet beyond a temperature cross | the largest duty without a cross | |
 | heat exchanger, rated | none needed: a solution always exists | | flash errors |
-| pipe | two-phase flow where the correlation is refused (downhill, or waiting for its source) | no-slip holdup and friction (HL = lam, S = 0) | outlet pressure at or below 0, choking (too much flow: halving is right), a refused property (12.1) |
+| pipe | none needed: the correlation answers for every flow | | outlet pressure at or below 0, choking (too much flow: halving is right), a refused property (12.1) |
 | orifice | Re below 100; a two-phase inlet | C at Re = 100; no-slip density and viscosity | dp above half of P1, a refused property |
 | mixer, splitters, separators, tank, heater, coolers | none needed | | flash errors |
 
@@ -1076,6 +1120,7 @@ value: it is the start.
 - Range: the bounds; without them: temperatures x0 - 200 K (not below 20 K) to x0 + 200 K, everything else x0/100 to 100 x0; x0 = 0 without bounds is an error that asks for them.
 - One loop: second point `x0 +- min(0.01 (max - min), 0.05 abs(x0))` (the first term alone when x0 = 0), up when PV is below the target and down when above, then secant, kept inside the bracket once there is one (bisection when the secant leaves it), Brent from the first
   sign change on. At most 40 evaluations.
+- **A step in PV** (a pipe's flow regime, 10.1; a phase that appears): the bracket closes to 1e-10 of its width with |r| still above the tolerance on both sides. That is an `error` too: "no value gives 30.0 bar: at 41.20 kg/s it is 30.6 bar, just above it 29.7 bar", and the flowsheet stays at the typed value.
 - PV absent (its unit failed at that x): the step is halved towards the last good x.
 - **No sign change:** both bounds are evaluated. Then the Adjust is an `error`: "the target 303.15 K cannot be reached: 293.64 K at the minimum, 299.02 K at the maximum". The flowsheet is reported at **the value the user typed**,
   not at a bound, and the overall status is `failed`.
@@ -1175,7 +1220,7 @@ A unit gets `Needed` (3.2), never a bare number, so it cannot use a missing valu
 | compressor, expander | h, s, EOS volume | cp and (dv/dT) for the start of `eta_p`; density for `inletVolumeFlow` | without the start: 0.8 is the start |
 | on a curve | also the inlet's reported density | | error |
 | pipe, one phase | h, density, **viscosity** | speed of sound (Mach) | viscosity refused: error naming `liquidViscosity` |
-| pipe, two phases | the same for each phase; **surface tension only if the pipe rises** in a segregated, transition or intermittent regime | speed of sound | sigma refused on a rise: error. On a level pipe it is not asked for |
+| pipe, two phases | the same for each phase; **surface tension only if the pipe is not level** (NLv in C; not for distributed flow uphill) | speed of sound | sigma refused on a slope: error. On a level pipe it is not asked for |
 | orifice | density, viscosity (Re), gamma for a gas | | error |
 | black oil | its own correlations | | as above |
 
@@ -1247,7 +1292,7 @@ Blocking: identities and balances; examples of section 14 against the scripts; p
 | 08 | exchanger on IF97 | 399.0 kW 0.5 %, 424.98 K |
 | 09 | pipe, orifice on IF97 | 156.6 kPa 1.5 %, 14.865 kPa 3 %, velocity, momentum flux, gradient |
 | 10 | component splitter, air cooler, tank, Set | component balance, Set, mass, moles |
-| 16 | pipes | gas line: 79.06 kPa 2 %, velocity, mass. Two-phase line: friction + static, mass; it cannot pass before the source of 10.1 (ruling C10) |
+| 16 | pipes | gas line: 79.06 kPa 2 %, velocity, mass. Two-phase line: friction + static within 1 Pa, mass. Its recorded pressure drop (33.69 kPa) is compared, not blocking: the older engine probably uses the later map or another friction factor, and M6-8 says which part of the difference each explains |
 | 17 | streams | densities 0.5 %, `stdLiquidVolumeFlow` 0.5 % |
 | 18 | streams; a hypothetical from NBP, MW, SG (4.5) | boiling point 1 K, density at 60 F 1 %, vapour fraction 0.015 and liquid density 10 kg/m3 against database n-decane |
 | 19 | valve, heater, two controllers | both setpoints, `output` |
@@ -1380,20 +1425,28 @@ Q = 759863.949 W, 74.013605 and 77.993197 C; one shell, two tube passes e = 0.63
 ### 14.10 Pipe (`pipe.py`)
 
 *One phase, benchmark 09.* Water 10 kg/s, 298.15 K, 5 bar, D 0.1 m, 1000 m, eps 4.57e-5 m. rho 997.227459 (IF97), mu 8.89967185e-4; v 1.27677947 m/s, Re 143065.898, Colebrook f = 0.0192605702 (three Newton steps), dP = 156554.355 Pa with the inlet's density. 20 increments, adiabatic, with kinetic
-energy: **156561.603 Pa**, outlet 298.207216 K (hand reference 156601.8). Haaland's equation is 1.15 % low here. A `threaded_elbow_90` (L/D 30): 469.663 Pa; `user_k` 0.85: 690.900 Pa.
+energy: **156561.603 Pa**, outlet 298.207216 K (hand reference 156601.8). Haaland's equation is 1.15 % low here. Fittings in this line (velocity head 812.823057 Pa, ID 3.937008 inch): `elbow_90` K = 0.25639183, 208.401 Pa; `threaded_elbow_90` 0.50719183, 412.257 Pa; `user_k` 0.85: 690.900 Pa.
 
-*Two phases, one Beggs-Brill increment (own; no published example in hand).* D 0.0779272 m, L 25 m, rise 0.5 m, eps 4.57e-5 m, 0.5430306944 kg/s with 0.0963 liquid by mass, rhoL 483, rhoG 33 kg/m3, muL 1.05e-4, muG 9.4e-6 Pa s, sigma 0.0095 N/m, P 3.0e6 Pa. These phase properties are stated inputs, near benchmark 16's.
+*Two phases, one Beggs-Brill increment (own; no published example in hand).* D 0.0779272 m, L 25 m, rise 0.5 m (then level, and falls), eps 4.57e-5 m, 0.5430306944 kg/s with 0.0963 liquid by mass, rhoL 483, rhoG 33 kg/m3, muL 1.05e-4, muG 9.4e-6 Pa s, sigma 0.0095 N/m, P 3.0e6 Pa. These phase properties are stated inputs, near benchmark 16's.
 
 | Quantity | Value | Quantity | Value |
 |---|---|---|---|
 | vsl, vsg, vm | 0.02270050, 3.11793240, 3.14063291 m/s | C, psi | 4.07888337, 1.14675446 |
 | lam, Fr | 0.00722800, 12.906979 | HL | 0.08255763 |
-| L1, L2, L3 | 71.30346, 178.25215, 128.18848 | rho_n, rho_s | 36.252601, 70.150934 kg/m3 |
-| regime | segregated (lam < 0.01, Fr < L1) | mu_n, Re_n | 1.009100e-5, 879247.908 |
+| L1, L2 (Eqs. 9, 10) | 109.025714, 69.500568 | rho_n, rho_s | 36.252601, 70.150934 kg/m3 |
+| regime | segregated (Fr < L1); the same on the later map | mu_n, Re_n | 1.009100e-5, 879247.908 |
 | H0 | 0.07199242 | f_n, y, S | 0.01781544, 1.06048343, 0.12492506 |
 | NLv | 0.19262437 | f_tp | 0.02018602 |
 
 Friction 46.313241, static 13.758913 Pa/m, Ek 2.289792e-4: **60.085912 Pa/m, 1502.1478 Pa**. NLv by [ZH20]'s field form (ft/s, lb/ft3, dyn/cm, 1.938): 0.19265265.
+
+*The same flows at other slopes* (`bb73.py`, written from the original; H0, f_n and NLv as above):
+
+| Over 25 m | C | psi | HL | y | S | f_tp | friction, Pa/m | static, Pa/m | total, Pa/m | dP, Pa |
+|---|---|---|---|---|---|---|---|---|---|---|
+| level | 0 | 1 | 0.07199242 | 1.39458428 | 0.36559813 | 0.02567874 | 58.915309 | 0 | 58.927887 | 1473.1972 |
+| **falls 0.5 m** | 1.85603276 | 0.93322165 | 0.06718489 | 1.60130903 | 0.37564896 | 0.02593813 | 59.510443 | -12.402117 | **47.118051** | **1177.9513** |
+| falls 2.5 m | 1.85603276 | 0.67073272 | 0.04828767 | 3.09988642 | 0.45966651 | 0.02821156 | 64.726413 | -53.671259 | 11.057129 | 276.4282 |
 
 ### 14.11 Orifice (`pipe.py`; the case is benchmark 09's)
 
@@ -1487,7 +1540,7 @@ Shared files belong to one task. Another task that needs a change there asks the
 | M6-3 | `separator.rs`, `tank.rs` | 7.8 | V115 to V118; benchmark 04 |
 | M6-4 | `pump.rs`, `compressor.rs`, `expander.rs`, `polytropic.rs`, `curve.rs` | section 8 | V120 to V129; benchmark 06 |
 | M6-5 | `heat_exchanger.rs`, `effectiveness.rs` | section 9 | V130 to V134; benchmark 08 |
-| M6-6 | `pipe/*`, `orifice.rs`, `data/fittings` | 10.1 to 10.3 | V140 to V151; benchmark 09 and the gas line of 16; two-phase pipes only when the points that wait (10.1) are read on the original or a second witness; a source for the long-radius elbow, or the warning |
+| M6-6 | `pipe/*`, `orifice.rs`, `data/fittings` | 10.1 to 10.3 | V140 to V151; benchmarks 09 and 16; both flow-pattern maps, selectable; [PPBB79] Tables 2 and 3 transcribed from the images and scored; a proposed limit for high-pressure condensate; anything that speaks against the 1973 map as the default brought to the coordinator |
 | M6-6B | `fluid/blackoil/*` | 10.4 | V155 to V158; second witnesses |
 | M6-7 | `solver/{tear,recycle,logic,backward}.rs` (and `solver/lib.rs` from here on) | section 11 | V165 to V179; benchmarks 07, 10, 19 |
 | M6-8 | `validation/cases/m6/benchmarks`, `crates/api/tests/benchmarks.rs`, the comparison report | 13.2 | every blocking check of 01 to 10, 16 to 19 passes or is ruled; each difference named |
@@ -1518,26 +1571,25 @@ Each task also adds its cases, its `docs/DECISIONS.md` entry and its STATUS line
 | C3 | Feed streams with too many specifications | D73 stays in milestone 6 |
 | C4 | `pressureRatio` of an expander | inlet over outlet, above 1. What the app sends is recorded in 8.3: it names no direction |
 | C5 | Acceleration pressure drop | inside `frictionPressureDrop`, with its own key |
-| C6 | `elbow_90`; bore of contractions and expansions | the long-radius welded elbow, r/d 1.5; a free source first, until then L/D 30 with a warning (10.2). The smaller bore, with a message |
+| C6 | `elbow_90`; bore of contractions and expansions | the long-radius welded elbow, r/d 1.5: closed with [H81] (800, 0.20), no warning needed. The smaller bore, with a message |
 | C7 | Radius taps | refused until the tap position is seen in a source |
 | C8 | Level of an object's error text | `error`, in M6-1A, as a listed change |
 | C9 | A controller that acts in dynamics only | `solved`, with reasons |
-| C10 | Beggs-Brill without the original or second witnesses | two-phase pipes wait; one-phase pipes ship. The coordinator has asked the owner for the paper |
+| C10 | Beggs-Brill (ruled again after the owner supplied [BB73] and [PPBB79]) | two-phase pipes no longer wait: level, uphill and downhill flow are in M6-6, with the pipe's roughness. Both maps are built and tested on [PPBB79]; the 1973 map is the default unless M6-6 shows a reason (10.1). One-phase pipes as before |
 
 Also ruled: the task order of section 15.
 
 ## 17. Papers wanted
 
-In the order of what they unlock. None was bought or taken from behind a login.
+In the order of what they unlock. Supplied by the owner since the first version: Beggs and Brill 1973, Payne et al. 1979, Hooper 1981. None was bought or taken from behind a login.
 
 | Paper | Unlocks |
 |---|---|
-| Beggs, Brill, A Study of Two-Phase Flow in Inclined Pipes, J. Pet. Technol. 25(5) (1973) 607, doi 10.2118/4007-PA | all of 10.1: downhill constants, second witness of the uphill ones, ranges, data |
-| Two-Phase Flow in Pipes: Numerical Improvements and Qualitative Analysis for a Refining Process, Oil Gas Sci. Technol. 70 (2015), ogst120305 (free, but the site refuses programs: a person can open it) | a second witness and a study of the correlation's jumps |
-| Payne, Palmer, Brill, Beggs, Evaluation of Inclined-Pipe Two-Phase Liquid Holdup and Pressure-Loss Correlations Using Experimental Data, J. Pet. Technol. 31 (1979) 1198, doi 10.2118/6874-PA | holdup corrections; measured data |
-| Hooper, Chem. Eng. 88 (Aug. 24, 1981) 96; Darby, Chem. Eng. 106 (July 1999) 101 | the refused fittings |
+| Brill, Mukherjee, Multiphase Flow in Wells, SPE Monograph 17 (1999), ISBN 978-1-55563-080-5; or Robinson's thesis (Tulsa, 1974) | useful, not needed: the later map's constants and where its transition begins |
+| Two-Phase Flow in Pipes: Numerical Improvements and Qualitative Analysis for a Refining Process, Oil Gas Sci. Technol. 70 (2015), ogst120305 (free, but the site refuses programs: a person can open it) | a second witness of the later map, and a study of the correlation's jumps |
+| Darby, Chem. Eng. 106 (July 1999) 101 | contractions perhaps, foot and stop-check valves perhaps; a second opinion on the rest |
 | Schultz, The Polytropic Analysis of Centrifugal Compressors, J. Eng. Power 84 (1962) 69, doi 10.1115/1.3673381 | comparison only |
 | Wegstein, Commun. ACM 1(6) (1958) 9, doi 10.1145/368861.368871 | the original of 11.5 |
 | Petalas, Aziz, J. Can. Pet. Technol. 39(6) (2000) 43, doi 10.2118/00-06-04; Lockhart, Martinelli, Chem. Eng. Prog. 45 (1949) 39 | the two refused correlations |
 
-DOIs of Payne, Schultz and Petalas are from memory: **unverified**.
+DOIs of Schultz and Petalas are from memory: **unverified**.

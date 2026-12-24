@@ -6,7 +6,7 @@ Update it at the end of every session.
 ## Now
 
 - **Milestone 6 designed and approved by the owner (D190; 2026-12-24, "Approve all"; [Opus]; docs only):** `docs/M6-DESIGN.md` covers every unit operation, the black-oil package and the solver, with worked examples and case numbers V100 to V199. No code, hash unchanged. Reviewed by the M6 coordinator:
-  13 corrections made, C1 to C10 ruled; O1 to O6 answered by the owner. `solve` will estimate what a hypothetical lacks and name each estimate (O6, amends D156 Q-G1; task M6-1A). Next: M6-1A. **Two-phase pipes wait for the paper of Beggs and Brill 1973** (C10); one-phase pipes do not.
+  13 corrections made, C1 to C10 ruled; O1 to O6 answered by the owner. `solve` will estimate what a hypothetical lacks and name each estimate (O6, amends D156 Q-G1; task M6-1A). Next: M6-1A. Beggs and Brill 1973, Payne 1979 and Hooper 1981 are in hand: two-phase pipes, level, uphill and downhill, and nearly all fittings are in M6-6 (C6, C10).
 - **D178 (2026-12-24, [Opus]; rulings by the M5 coordinator):** the tension of water is now that against the gas or oil beside it, not pure water's: error on measured points methane 12.7 to 5.9 %, hydrocarbon liquids 58 to 3.0 %, carbon dioxide 83 to 8.3 %
   (**failed limit**: 92 % of points within 20 %, 95 asked; warned). Liquid nitrogen's surface tension is right (was 79 % low). D177's limits checked on data: solvents in water 1 mass %, alcohols in hydrocarbons 10 mol %; CO2 up to 20 mol % no longer takes the conductivity of a liquid (1.5 % off on nine measured points); traces of amines, glycol and R134a no longer take a gas's
   viscosity. 62 dense-gas conductivities of V077 moved (4.7 % at most, carbon dioxide above 2 mol %); no other engine value of an existing case. Hash 697bde77afdef2ec to e29eb929c42022e5. V080. HYSYS gives pure water's tension everywhere; the engine differs on purpose.
@@ -492,7 +492,7 @@ Update it at the end of every session.
 
 - **Done (2026-12-24): design of milestone 6** (M6-0, D190), branch `claude/m6-0-design-9c0ef9`; docs only; approved by the owner; merged with main 3003d72 (D178).
   - Next: M6-1A (contract, and the estimates of O6), then M6-1B (the `Fluid` interface; both valves moved, gate: no number moves), then M6-2 alone, then the others in parallel (design, section 15; ruled).
-  - For the two-phase part of M6-6: the paper of Beggs and Brill 1973, or second sources (design, 10.1 lists what waits). For its fittings: a source for the long-radius elbow.
+  - M6-6 transcribes Payne's Tables 2 and 3 from the page images and scores both flow-pattern maps on them. Useful, not needed: Brill and Mukherjee 1999 for the later map.
   - Scripts, page images and sources: `D:\flowstead\support\m6\m6-0\` (README there).
 - **Done (2026-12-23): petroleum liquid viscosity cut by cut** (D166), branch `claude/d166-cut-by-cut-viscosity`; approved by the coordinator; merged (merge commit).
   Hash 2ff17a6f395c2730 (was 86ed37ac3ea92679); 17 of 28992 numbers moved, 1394 new. Cases V076.
@@ -1037,7 +1037,7 @@ Design: `docs/M6-DESIGN.md` (D190), approved by the owner on 2026-12-24. Order (
 | M6-3 | [Opus] | Separators (2- and 3-phase), tank | after M6-2 |
 | M6-4 | [Opus] | Pump, compressor, expander (isentropic and polytropic; curves, speed lines) | after M6-2 |
 | M6-5 | [Opus] | Heat exchanger (simple, then rated by UA) | after M6-2 |
-| M6-6 | [Opus] | Pipe segment (Beggs-Brill first), sections, fittings, orifice | after M6-2; two-phase flow after its source |
+| M6-6 | [Opus] | Pipe segment (Beggs-Brill first), sections, fittings, orifice | after M6-2 |
 | M6-6B | [Opus] (owner, D110) | Black-oil package for the pipe: Rs, Bo, Pb, oil compressibility, dead and live oil viscosity, gas Z and viscosity, surface tension, water. Not a `ThermoModel`: a `Fluid` without enthalpy | after M6-2 |
 | M6-7 | [Opus] | Recycles (Broyden, Wegstein), tears, Set, Adjust, controllers, backward specifications | after M6-2 |
 | M6-8 | [Opus] | Flowstead benchmarks 01 to 10, 16 to 19 (and 20, 21) through `api.solve`; comparison report | last |
