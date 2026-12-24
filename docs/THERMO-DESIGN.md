@@ -1629,7 +1629,7 @@ tension of pure water at T and d the density difference in g/cm3 (IAPWS water, t
 - water, hydrogen and everything not named here: sw;
 - carbon dioxide: Hebach 2002, not above sw; refused above 10 mol % outside 278 to 400 K and 200 bar;
 - hydrocarbons and nitrogen: `ln s = W ln(liquid rule) + (1 - W) ln(gas rule)`. Gas rule 15 + (sw - 15) d. Liquid rule the curve of Firoozabadi and Ramey 1988, Fig. 9 (d not
-  below 0.12, not above sw), with petroleum pseudo-components by 20 + 36 d, joined by mass fraction in the logarithm. W is D171's liquid weight times a factor falling from 1 at Tr = 1 to 0 at 1.4,
+  below 0.12, not above sw), with petroleum pseudo-components by 20 + 36 d, joined by mass fraction in the logarithm. W is 1 up to Tr = 1 and falls to 0 at 1.4,
   Tr on the mole-fraction average of the critical temperatures.
 
 ### 12A.6 Water and water-containing phases (all methods; Q5)

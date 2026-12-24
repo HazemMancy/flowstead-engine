@@ -15,7 +15,9 @@
 //! No rule may give more than pure water's own tension: a gas or an oil at its surface lowers it. (Hot liquid propane would, by the curve.)
 //!
 //! The rule, written before its scores: each part of the other phase counts by its mole fraction. Water and what has no rule count as no
-//! change; carbon dioxide by Hebach; hydrocarbons and nitrogen between the gas and the oil rule by the density weight of D171. All use the
+//! change; carbon dioxide by Hebach; hydrocarbons and nitrogen by the oil rule up to a reduced temperature of 1, by the gas rule from 1.4, between by both.
+//! Not by the density or the name of the phase: a weight by density takes the tension from the lower rule to the higher one as the pressure rises, a hump.
+//! All use the
 //! density of the phase itself: pure carbon dioxide condenses below 304 K where a gas with some of it does not, and its own density would put a
 //! step into that gas.
 
@@ -76,8 +78,8 @@ const T_MEASURED: f64 = 480.0;
 /// Shares below this are not named in a message, and a change below it is information, not a warning.
 const SMALL: f64 = 0.01;
 
-/// Reduced temperatures between which the oil rule fades out of a dense supercritical fluid: full at the critical temperature, none at 1.4, just
-/// below the lowest measured methane (1.43), which the gas rule fits at every density.
+/// Reduced temperatures between which the oil rule gives way to the gas rule: 1.4 is just below the lowest measured methane (1.43), which the gas rule
+/// fits at every density.
 const OIL_TR: (f64, f64) = (1.0, 1.4);
 
 /// The gas rule, mN/m: `sw` of pure water, `d` g/cm3.
@@ -123,8 +125,8 @@ fn refusal(r: &WaterRefusal) -> TransportError {
     TransportError::Refused(r.text())
 }
 
-/// Tension, N/m, of an aqueous liquid against `other`, called `name` in the messages. `weight` is D171's liquid weight of that phase.
-pub fn tension(other: &PhaseState, name: &str, weight: Option<f64>) -> Result<Transported, TransportError> {
+/// Tension, N/m, of an aqueous liquid against `other`, called `name` in the messages.
+pub fn tension(other: &PhaseState, name: &str) -> Result<Transported, TransportError> {
     let sw = 1e3 * water_iapws::surface_tension(other.t).map_err(|e| refusal(&e))?;
     let (mut water, mut co2, mut hc, mut rest) = (0.0, 0.0, 0.0, 0.0);
     let (mut tc, mut kg, mut petroleum, mut untested) = (0.0, 0.0, 0.0, Vec::new());
@@ -191,10 +193,11 @@ pub fn tension(other: &PhaseState, name: &str, weight: Option<f64>) -> Result<Tr
     let signed = (fs_thermo::if97::region1(other.t, other.p).density() - other.density) * 1e-3;
     let d = signed.abs();
     let tr = other.t * dry / tc;
-    let w = weight.unwrap_or(0.0) * ((OIL_TR.1 - tr) / (OIL_TR.1 - OIL_TR.0)).clamp(0.0, 1.0);
+    let w = ((OIL_TR.1 - tr) / (OIL_TR.1 - OIL_TR.0)).clamp(0.0, 1.0);
     // Mass fraction of petroleum pseudo-components in the phase without its water.
     let m = petroleum / kg;
     let gas = gas_rule(sw, d);
+    // Constant along pressure, and both rules fall as the other phase gets denser: so does the tension.
     let hydrocarbon = if w > 0.0 {
         let oil = (1.0 - m) * math::ln(oil_rule(d, tr).min(sw)) + m * math::ln(petroleum_rule(d));
         math::exp(w * oil + (1.0 - w) * math::ln(gas))
@@ -210,7 +213,7 @@ pub fn tension(other: &PhaseState, name: &str, weight: Option<f64>) -> Result<Tr
     }
     if hc > SMALL && w > 0.0 && m < 1.0 - SMALL {
         parts.push(
-            "hydrocarbon liquid by Firoozabadi and Ramey: 3 % off on average and up to 28 % at 443 K against n-hexane to n-dodecane, benzene and \
+            "hydrocarbons by the curve of Firoozabadi and Ramey: 3 % off on average and up to 24 % at 443 K against liquid n-hexane to n-dodecane, benzene and \
              toluene; propane to n-pentane are in the curve but were not tested",
         );
     }

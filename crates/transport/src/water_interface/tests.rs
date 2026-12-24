@@ -7,14 +7,7 @@ fn components(names: &[&str]) -> Vec<TransportComponent> {
     set.iter().map(TransportComponent::from_compound).collect()
 }
 
-fn against(
-    names: &[&str],
-    x: &[f64],
-    t: f64,
-    p: f64,
-    density: f64,
-    weight: f64,
-) -> Result<Transported, TransportError> {
+fn against(names: &[&str], x: &[f64], t: f64, p: f64, density: f64) -> Result<Transported, TransportError> {
     let c = components(names);
     let molar_mass = x.iter().zip(&c).map(|(x, c)| x * c.molar_mass).sum();
     let st = PhaseState {
@@ -25,7 +18,7 @@ fn against(
         density,
         molar_mass,
     };
-    tension(&st, "the vapour", Some(weight))
+    tension(&st, "the vapour")
 }
 
 /// The rules by hand (Python): the oil curve at two of its points, 0.30 g/cm3 at Tr 0.6 and 0.15 at 0.4; Hebach at a gas density of 0.
@@ -63,7 +56,7 @@ fn the_curve_against_the_paper() {
 /// Hot liquid propane would have more than pure water's tension by the curve.
 #[test]
 fn never_above_pure_water() {
-    let r = against(&["Propane"], &[1.0], 329.0, 3e6, 437.0, 1.0).unwrap();
+    let r = against(&["Propane"], &[1.0], 329.0, 3e6, 437.0).unwrap();
     assert!(r.value <= water_iapws::surface_tension(329.0).unwrap() * (1.0 + 1e-12));
 }
 
@@ -71,9 +64,9 @@ fn never_above_pure_water() {
 #[test]
 fn limits() {
     let sw = water_iapws::surface_tension(400.0).unwrap();
-    let steam = against(&["Water", "Nitrogen"], &[1.0 - 1e-9, 1e-9], 400.0, 2.4e5, 1.3, 0.0).unwrap();
+    let steam = against(&["Water", "Nitrogen"], &[1.0 - 1e-9, 1e-9], 400.0, 2.4e5, 1.3).unwrap();
     assert!((steam.value / sw - 1.0).abs() < 1e-9 && steam.warnings.is_empty());
-    let dense = |d: f64| against(&["Toluene"], &[1.0], 300.0, 1e6, d, 1.0).unwrap();
+    let dense = |d: f64| against(&["Toluene"], &[1.0], 300.0, 1e6, d).unwrap();
     assert!((dense(996.0).value / dense(1050.0).value - 1.0).abs() < 1e-12);
     assert!(dense(996.0).value > 0.02 && dense(996.0).warnings[0].contains("held at 0.12"));
 }
@@ -81,14 +74,27 @@ fn limits() {
 /// Outside 278 to 400 K and 200 bar a phase of carbon dioxide is refused, a tenth of it is not.
 #[test]
 fn carbon_dioxide_has_a_range() {
-    let at = |x: f64, p: f64| against(&["Carbon dioxide", "Methane"], &[x, 1.0 - x], 320.0, p, 300.0, 0.3);
+    let at = |x: f64, p: f64| against(&["Carbon dioxide", "Methane"], &[x, 1.0 - x], 320.0, p, 300.0);
     assert!(at(1.0, 199e5).is_ok() && at(1.0, 201e5).is_err() && at(0.1, 300e5).is_ok());
 }
 
 /// What has no rule is said, and changes nothing.
 #[test]
 fn untested_gases_are_named() {
-    let r = against(&["Hydrogen sulfide"], &[1.0], 320.0, 2e6, 28.0, 0.0).unwrap();
+    let r = against(&["Hydrogen sulfide"], &[1.0], 320.0, 2e6, 28.0).unwrap();
     let sw = water_iapws::surface_tension(320.0).unwrap();
     assert!((r.value / sw - 1.0).abs() < 1e-12 && r.warnings[0].contains("untested: Hydrogen sulfide"));
+}
+
+/// At a fixed temperature the tension only falls as the other phase gets denser, whatever the weight of the two rules: no hump between gas and oil.
+#[test]
+fn falls_with_the_density_of_the_other_phase() {
+    for t in [300.0, 372.0, 430.0, 500.0] {
+        let mut last = f64::INFINITY;
+        for i in 1..120 {
+            let v = against(&["Propane"], &[1.0], t, 5e6, 5.0 * f64::from(i)).unwrap().value;
+            assert!(v <= last * (1.0 + 1e-12), "{t} K, {i}: {last} {v}");
+            last = v;
+        }
+    }
 }

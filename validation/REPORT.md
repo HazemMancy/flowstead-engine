@@ -15153,7 +15153,7 @@ CI regenerates it and fails if it differs from this file or if a blocking check 
 | V080 (pure nitrogen) | sigma[1] | accuracy | 8.936787144141922 | 8.8785 | 5.8e-2 (6.6e-3 rel) | 1e-1 rel | pass | CoolProp 8.0.0 surface tension of nitrogen at 77.36 K |
 | V080 (pure nitrogen) | sigma[2] | accuracy | 6.164168340379417 | 6.1129 | 5.1e-2 (8.4e-3 rel) | 1e-1 rel | pass | CoolProp 8.0.0 surface tension of nitrogen at 90.0 K |
 | V080 (pure nitrogen) | sigma[3] | accuracy | 3.0527620717027446 | 3.1378 | -8.5e-2 (-2.7e-2 rel) | 1e-1 rel | pass | CoolProp 8.0.0 surface tension of nitrogen at 105.0 K |
-| V080 (water, carbon dioxide + nitrogen) | mean_abs_error | accuracy | 2.754885545095038 | 0 | 2.8e0 | 1e1 abs | pass | DECISIONS D178; validation/literature/tension-thermoml/README.md |
+| V080 (water, carbon dioxide + nitrogen) | mean_abs_error | accuracy | 2.830463948232675 | 0 | 2.8e0 | 1e1 abs | pass | DECISIONS D178; validation/literature/tension-thermoml/README.md |
 | V080 (water, carbon dioxide + nitrogen) | n | identity | 5 | 5 | 0.0e0 (0.0e0 rel) | 0e0 abs | pass | DECISIONS D178; validation/literature/tension-thermoml/README.md |
 | V080 (water, carbon dioxide + nitrogen) | n_beyond_20 | accuracy | 0 | 0 | 0.0e0 | 2.5e-1 abs | pass | DECISIONS D178; validation/literature/tension-thermoml/README.md |
 | V080 (water, carbon dioxide) | mean_abs_error | accuracy | 8.603810916073133 | 0 | 8.6e0 | 1e1 abs | pass | DECISIONS D178; validation/literature/tension-thermoml/README.md |

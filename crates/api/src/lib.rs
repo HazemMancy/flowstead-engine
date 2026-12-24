@@ -1781,13 +1781,8 @@ fn stream_result(
             if !pr.properties.contains_key("surfaceTension") {
                 continue;
             }
-            let weight =
-                fs_thermo::dense::liquid_weight(&model.pkg.eos, &sp.phases[k].x, sp.phases[k].props.eos_volume);
-            let r = fs_transport::water_interface::tension(
-                &state_of(k),
-                if key == "vapour" { "the vapour" } else { key },
-                weight,
-            );
+            let r =
+                fs_transport::water_interface::tension(&state_of(k), if key == "vapour" { "the vapour" } else { key });
             let w = put_transport(pr, "surfaceTension", r);
             transport_warnings.extend(
                 w.into_iter()
