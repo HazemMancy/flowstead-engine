@@ -6,6 +6,7 @@
 //! ([`ideal`], task M1-6); milestone 2 the cubic equations of state ([`cubic`], task M2-1 onwards).
 
 pub mod characterised;
+pub mod cpa;
 pub mod cubic;
 pub mod dense;
 pub mod density;

@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **D182 (K1, 2026-12-25, [Opus]; rulings by the M5 coordinator):** the CPA equation is in `fs-thermo` (`cpa`), tested, and used by nothing yet: no package, no output changes (hash as main's, eb9bc16abe4202be; the full check runs with D183). The present PT, bubble and dew point flashes take it as it is.
+  **Failed limits:** vapour pressure of propylene glycol against Derawi 2003 (1.89 %, printed 4.78), three rows of TEG + water at 297.6 K (k 0 and Elliott), pentanol's monomer constants. Slower than SRK by 2.5 to 18 times per ln phi. Next: the CPA data (step D).
 - **D180 (2026-12-25, [Opus]; rulings by the M5 coordinator):** ethylene, diethylene and triethylene glycol are in the database (58 compounds), and propylene glycol with water is one liquid. **Gas drying with triethylene glycol is not for final design:** on 59 measured states of dried gas the water is 9.2 % off on average, but above
   98 mass % glycol about 25 % too dry (33 % at worst), the unsafe side. Ethylene and propylene glycol with water meet every limit; diethylene glycol rests on one paper. **Failed limits:** triethylene glycol (bubble point 1.76 K, water activity 0.024, dew point 5.5 K at worst), ethylene glycol's vapour pressure (18 %), liquid heat capacity of triethylene glycol (10 % low),
   water in methane above aqueous ethylene glycol (11.5 %, limit 10); three gases in ethylene glycol, one in diethylene and one in propylene glycol are shipped below their limit, warned. BTEX in glycols: not usable. Refused: triethylene glycol's viscosity, hydrates with glycols, conductivity and tension. Density with water is now 0.6 to 1.2 % off (was 1.2 to 3.3).

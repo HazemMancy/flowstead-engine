@@ -213,6 +213,20 @@ g(Z) = Z - 1 - ln(Z - B) - A / ((d1 - d2) B) * ln((Z + d1 B) / (Z + d2 B))
 Stability analysis and single-phase property evaluation use `MinGibbs`. Inside a two-phase iteration the vapour
 phase uses `Vapour` and the liquid phase `Liquid`.
 
+### 1.7 Cubic-plus-association (CPA; kernel only, D182)
+
+`fs_thermo::cpa::CpaEos` is the engine's SRK plus hydrogen bonds between sites, `F = F_SRK + sum_i n_i sum_A (ln X_Ai - X_Ai / 2 + 1/2)`, in the
+simplified form `g = 1 / (1 - 1.9 eta)`, `eta = b rho / 4` (Kontogeorgis et al. 1999). Volume and composition enter the bonds only through the
+moles of the sites and `u = g / V = 1 / (V - 0.475 B)`. The term is the stationary value of `Q(X) = sum m_A (ln X_A - X_A + 1) - u W(X)`,
+`W = 1/2 sum sum m_A m_B X_A X_B E_AB(T)`, so its first derivatives are those of `Q` at fixed `X`, and the second ones (and the third ones of the
+parameter of 4.5) need only the first derivatives of `X`, from one Cholesky factor (after Michelsen and Hendriks 2001). They are added to the
+`Helmholtz` struct of section 3, and everything of 3.5 and 3.6 follows. Site fractions: closed form for one compound with equal sites, else three
+damped substitutions and then second-order ascent of `Q`; not converged is an error. Volume: the unknown is `q = b / (v - b)`, in which the
+repulsion is linear and `P` bends first down, then up. Newton starts from a lower bound of every root (`b P / (R T)`) and from an upper bound, and each side
+finds its root or a slope that is not positive, which means that phase has none. Nothing is kept between calls. When nothing in the mixture can bond,
+the SRK code alone runs, to the last bit; an absent compound that would bond to a present one gets the value of a trace. Parameters come from the
+caller; no package uses the model yet.
+
 ---
 
 ## 2. Fugacity coefficients
