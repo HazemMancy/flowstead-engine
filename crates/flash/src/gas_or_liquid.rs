@@ -5,7 +5,7 @@
 
 use crate::FlashError;
 use crate::envelope::{cubic_form, eigen_near_zero, hessian};
-use fs_numerics::{DenseMatrix, cholesky_solve, consts::R};
+use fs_numerics::{DenseMatrix, cholesky_solve, consts::R, math};
 use fs_thermo::{PhaseDerivs, PhaseEval, PhaseLabel, RootChoice, ThermoError, ThermoModel};
 
 /// Factor of the volume between the points of the expansion.
@@ -84,13 +84,22 @@ fn limit_on_expansion(model: &dyn ThermoModel, z: &[f64], t: f64, v: f64) -> Res
 pub fn critical_temperature_below(model: &dyn ThermoModel, z: &[f64], t: f64) -> Result<Option<f64>, FlashError> {
     let dense = model.covolume(z) / 0.95;
     let boils = |t: f64| Ok(limit_on_expansion(model, z, t, dense)?.0 == Expansion::Boils);
-    let Some((_, below)) = first_boiling(boils, t, 1.001)? else {
+    let near = |below: f64| -> Result<Option<f64>, FlashError> {
+        let (_, v) = limit_on_expansion(model, z, below, dense)?;
+        Ok(crate::critical_point_near(model, z, below, v)
+            .map(|c| c.t)
+            .filter(|tc| (tc / below - 1.0).abs() < 0.01))
+    };
+    let Some((above, below)) = first_boiling(boils, t, 1.001)? else {
         return Ok(None);
     };
-    let (_, v) = limit_on_expansion(model, z, below, dense)?;
-    Ok(crate::critical_point_near(model, z, below, v)
-        .map(|c| c.t)
-        .filter(|tc| (tc / below - 1.0).abs() < 0.01))
+    if let Some(tc) = near(below)? {
+        return Ok(Some(tc));
+    }
+    // An isotherm flatter than a cubic's, as GERG-2008's: 0.1 % below the critical temperature the limit of stability lies
+    // farther in volume than `critical_point_near` looks. Closer to it, it does not.
+    let (_, below) = close_in(boils, above, below, 1.0 + 1e-7)?;
+    near(below)
 }
 
 /// Going down from `t`, at which a fluid does not boil, the first temperature at which it does: just (above, below) it,
@@ -108,6 +117,16 @@ fn first_boiling(
             return Ok(None);
         }
     }
+    close_in(boils, above, below, ratio).map(Some)
+}
+
+/// The bracket (above, below) of [`first_boiling`] bisected to `ratio`.
+fn close_in(
+    boils: impl Fn(f64) -> Result<bool, FlashError>,
+    mut above: f64,
+    mut below: f64,
+    ratio: f64,
+) -> Result<(f64, f64), FlashError> {
     while above / below > ratio {
         let m = 0.5 * (above + below);
         if boils(m)? {
@@ -116,7 +135,7 @@ fn first_boiling(
             above = m;
         }
     }
-    Ok(Some((above, below)))
+    Ok((above, below))
 }
 
 /// What a dense fluid is, by its critical temperature (D170).
@@ -476,55 +495,63 @@ pub(crate) fn name_or_warn(
     v: f64,
     name: Result<DenseFluid, FlashError>,
 ) -> Result<(DenseFluid, Option<String>), FlashError> {
-    let has_f = model.helmholtz(t, v, x).is_ok();
-    let (before, why) = match name {
+    let (before, why) = match &name {
         Ok(DenseFluid::Unstable) => (
             DenseFluid::Liquid,
-            "the phase is past its limit of stability".to_string(),
+            "at this state it would split into two phases by itself",
         ),
-        Ok(DenseFluid::CriticalPointUnknown) => {
-            let search = if has_f {
-                critical_temperature_below(model, x, t)
-            } else {
-                critical_temperature_below_at_pressure(model, x, t, p)
-            };
-            let e = search.err().map(|e| format!(": {e}")).unwrap_or_default();
-            (
-                DenseFluid::NoCriticalPoint,
-                format!("the search for its critical temperature failed{e}"),
-            )
-        }
-        Err(e) => (DenseFluid::Liquid, e.to_string()),
-        Ok(name) => return Ok((name, None)),
+        Ok(DenseFluid::CriticalPointUnknown) => (
+            DenseFluid::NoCriticalPoint,
+            "the equation of state gives no answer at a state needed to find its critical temperature",
+        ),
+        Err(_) => (
+            DenseFluid::Liquid,
+            "the equation of state gives no answer at a state the test needs",
+        ),
+        Ok(name) => return Ok((*name, None)),
     };
-    let (name, basis) = if has_f {
-        (before, "it is counted as a liquid".to_string())
+    let (name, basis) = if model.helmholtz(t, v, x).is_ok() {
+        (before, "a liquid".to_string())
     } else {
         let average = average_critical_temperature(model, x);
         if !(average.is_finite() && average > 0.0) {
-            return Err(undecided(
-                x,
-                t,
-                &format!("{p} Pa"),
-                &FlashError::Refused { reason: why },
-            ));
+            let e = name.err().unwrap_or_else(|| FlashError::Refused { reason: why.into() });
+            return Err(undecided(x, t, &format!("{p} Pa"), &e));
         }
         let (name, word) = if t > average {
-            (DenseFluid::Gas, "gas, being above")
+            (DenseFluid::Gas, "a gas, being above")
         } else {
-            (DenseFluid::Liquid, "liquid, being below")
+            (DenseFluid::Liquid, "a liquid, being below")
         };
         (
             name,
-            format!("it is counted as a {word} the average of its critical temperatures, {average:.2} K"),
+            format!("{word} the average critical temperature of its compounds, {average:.1} K"),
         )
     };
     Ok((
         name,
         Some(format!(
-            "{UNDECIDED_WARNING} at {t:.6} K, {p:.6} Pa: {why}; {basis} (D231)"
+            "{UNDECIDED_WARNING} for the phase at {t:.2} K, {}: {why}. It is counted as {basis} (D231)",
+            bar(p)
         )),
     ))
+}
+
+/// A pressure in Pa as bar with three figures: "3 bar", "0.0123 bar", "1234 bar".
+fn bar(p: f64) -> String {
+    let p = p / 1e5;
+    let decimals = if p > 0.0 {
+        (2.0 - math::log10(p).floor()).clamp(0.0, 12.0) as usize
+    } else {
+        0
+    };
+    let text = format!("{p:.decimals$}");
+    let text = if text.contains('.') {
+        text.trim_end_matches('0').trim_end_matches('.')
+    } else {
+        &text
+    };
+    format!("{text} bar")
 }
 
 #[cfg(test)]
@@ -605,13 +632,27 @@ mod tests {
             let (name, warning) = named(&m, t).unwrap();
             let warning = warning.unwrap();
             assert_eq!(name, want);
+            assert!(warning.starts_with(UNDECIDED_WARNING), "{warning}");
             assert!(
-                warning.starts_with(UNDECIDED_WARNING) && warning.contains("the broken test model"),
+                warning.contains(&format!("{t:.2} K, 10 bar: ")) && warning.contains("200.0 K"),
                 "{warning}"
             );
         }
         let e = named(&Broken { tc: f64::NAN }, 250.0).unwrap_err().to_string();
         assert!(e.contains("250 K") && e.contains("the broken test model"), "{e}");
+    }
+
+    #[test]
+    fn pressures_in_bar() {
+        for (p, text) in [
+            (3e5, "3 bar"),
+            (5e6, "50 bar"),
+            (1.2345e3, "0.0123 bar"),
+            (1.23456e8, "1235 bar"),
+            (0.0, "0 bar"),
+        ] {
+            assert_eq!(bar(p), text);
+        }
     }
 
     /// Neither of the two answers that are no name passes without a word for Lee-Kesler-Plocker.

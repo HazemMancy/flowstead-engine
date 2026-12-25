@@ -9,10 +9,10 @@ mod cpa_sets;
 use fs_components::{ComponentSet, Database};
 use fs_flash::{
     DenseFluid, EnvelopeOptions, Expansion, FlashError, FlashOptions, SaturationOptions, StabilityOptions,
-    UNDECIDED_WARNING, critical_points, dense_fluid, expansion, expansion_at_pressure, flash_pt, flash_t_vf,
-    name_phase, phase_envelope, stability, stream_props,
+    UNDECIDED_WARNING, critical_points, critical_temperature_below, dense_fluid, expansion, expansion_at_pressure,
+    flash_pt, flash_t_vf, name_phase, phase_envelope, stability, stream_props,
 };
-use fs_numerics::math;
+use fs_numerics::{DenseMatrix, consts::R, math};
 use fs_thermo::lkp::{LkpEos, Side};
 use fs_thermo::{
     Critical, CubicEos, CubicPackage, EosFamily, Helmholtz, PhaseDerivs, PhaseEval, PhaseLabel, PressureEval, Residual,
@@ -201,7 +201,7 @@ fn agreement(every: usize) -> Tally {
         .collect();
     let next = AtomicUsize::new(0);
     let parts = std::thread::scope(|s| {
-        let threads: Vec<_> = (0..4)
+        let threads: Vec<_> = (0..2)
             .map(|_| {
                 s.spawn(|| {
                     let mut t = Tally::default();
@@ -689,15 +689,105 @@ fn a_stream_warns_where_the_name_is_undecided() {
         (s.phases[0].label, warnings)
     };
     let (label, warnings) = warned(5.076);
-    println!("{warnings:?}");
     assert_eq!((label, warnings.len()), (PhaseLabel::Liquid, 1), "{warnings:?}");
-    assert!(
-        warnings[0].contains("5.076") && warnings[0].contains("co-volume"),
-        "{}",
-        warnings[0]
+    assert_eq!(
+        warnings[0],
+        "gas or liquid could not be decided for the phase at 5.08 K, 3 bar: the equation of state gives no answer at a state \
+         needed to find its critical temperature. It is counted as a liquid (D231)"
     );
     assert_eq!(warned(4.6), (PhaseLabel::Liquid, Vec::new()));
     assert_eq!(warned(5.3), (PhaseLabel::Vapour, Vec::new()));
+}
+
+/// One compound with a critical isotherm flatter than a cubic's, as GERG-2008's: with x = v_c / v,
+/// (dP / d rho) / (R T) = 1 - (Tc / T) (1 - (x - 1)^4), so the limit of stability lies at x = 1 +- (1 - T / Tc)^(1/4),
+/// 18 % from v_c at 0.1 % below Tc. `named` is the critical temperature it reports of itself.
+struct Flat {
+    named: f64,
+}
+
+const FLAT_TC: f64 = 190.0;
+const FLAT_VC: f64 = 1e-4;
+
+impl ThermoModel for Flat {
+    fn n_components(&self) -> usize {
+        1
+    }
+    fn critical(&self, _: usize) -> Critical {
+        Critical {
+            tc: self.named,
+            pc: 4.6e6,
+            omega: 0.0,
+        }
+    }
+    fn eval(&self, _: f64, _: f64, _: &[f64], _: RootChoice) -> Result<PhaseEval, ThermoError> {
+        Err(BROKEN)
+    }
+    fn eval_with_derivs(
+        &self,
+        _: f64,
+        _: f64,
+        _: &[f64],
+        _: RootChoice,
+    ) -> Result<(PhaseEval, PhaseDerivs), ThermoError> {
+        Err(BROKEN)
+    }
+    fn residual(&self, _: f64, _: f64, _: &[f64], _: RootChoice) -> Result<Residual, ThermoError> {
+        Err(BROKEN)
+    }
+    fn pressure(&self, t: f64, v: f64, _: &[f64]) -> Result<PressureEval, ThermoError> {
+        let x = FLAT_VC / v;
+        let p = R * t / FLAT_VC * (x - FLAT_TC / t * (x - ((x - 1.0) * math::pow(x - 1.0, 4.0) + 1.0) / 5.0));
+        Ok(PressureEval {
+            p,
+            dp_dv: f64::NAN,
+            dp_dt: f64::NAN,
+            dp_dn: vec![f64::NAN],
+        })
+    }
+    /// Only what the limit of stability needs.
+    fn helmholtz(&self, t: f64, v: f64, n: &[f64]) -> Result<Helmholtz, ThermoError> {
+        let x = n[0] * FLAT_VC / v;
+        let mut f_nn = DenseMatrix::zeros(1);
+        f_nn[(0, 0)] = -FLAT_TC / t * (1.0 - math::pow((x - 1.0) * (x - 1.0), 2.0)) / n[0];
+        Ok(Helmholtz {
+            f: f64::NAN,
+            f_t: f64::NAN,
+            f_v: f64::NAN,
+            f_n: vec![f64::NAN],
+            f_tt: f64::NAN,
+            f_tv: f64::NAN,
+            f_vv: f64::NAN,
+            f_nt: vec![f64::NAN],
+            f_nv: vec![f64::NAN],
+            f_nn,
+        })
+    }
+    fn covolume(&self, _: &[f64]) -> f64 {
+        0.4 * FLAT_VC
+    }
+    fn label(&self, _: f64, _: f64, _: &[f64], _: RootChoice) -> Result<PhaseLabel, ThermoError> {
+        Ok(PhaseLabel::Liquid)
+    }
+}
+
+/// D184 found that the critical temperature of such a model was not found, and a dense gas below the average critical
+/// temperature was named a liquid.
+#[test]
+fn a_flat_critical_isotherm() {
+    let m = Flat { named: 1.05 * FLAT_TC };
+    let tc = critical_temperature_below(&m, &[1.0], 1.02 * FLAT_TC).unwrap().unwrap();
+    assert!((tc / FLAT_TC - 1.0).abs() < 1e-6, "{tc}");
+    let dense = 0.6 * FLAT_VC;
+    for (r, want) in [
+        (0.9, DenseFluid::Liquid),
+        (0.999, DenseFluid::Liquid),
+        (1.001, DenseFluid::Gas),
+        (1.02, DenseFluid::Gas),
+        (1.1, DenseFluid::Gas),
+    ] {
+        assert_eq!(dense_fluid(&m, &[1.0], r * FLAT_TC, dense), Ok(want), "{r}");
+    }
 }
 
 /// Time of a name, by hand in a release build. The limit: 5 times the way by volume, 10 compounds.
