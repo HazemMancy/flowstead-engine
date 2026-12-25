@@ -8647,13 +8647,13 @@ One test held an old answer: a lumped gas of Pedersen et al. at 110 K and 1 to 2
 | Three-phase answers that fail a second stability test, off / on | 16 / 15 | 31 / 31 | 66 / 67 |
 | Answers of one or two phases that fail it, off / on | 356 / **37** | 140 / 21 | 107 / 50 |
 
-The second test grows a new phase from each compound, from each phase and their means, and from the Wilson values. A negative tangent plane distance is proof, whatever the start. Lowest with the trial phase on, above 273 K: -4.4 RT with one phase, -0.85 with three.
+The second test grows a new phase from each compound, from each phase and their means, and from the Wilson values. A negative tangent plane distance is proof, whatever the start. **D233 takes the failures in ordinary states from 372 to 52**: (a) 15 with three phases, limit 1 below; (b) 37 with one or two, limit 2. Lowest with the trial phase on, above 273 K: -4.4 RT with one phase, -0.85 with three.
 
 **Known limits** (rulings of the coordinator; the lead of milestone 6 agrees; nothing of it repaired here)
-1. The flash stops at three phases and does not test them again (`multiphase.rs`). So another start can end in a poorer state. Two of the 48,000 are worse than without the trial phase:
+1. (a) The flash stops at three phases and does not test them again (`multiphase.rs`). So another start can end in a poorer state. Two of the 48,000 are worse than without the trial phase:
    - SRK, 200.580 K, 9,920,454 Pa: ethylene glycol 0.045597, n-hexadecane 0.124115, propane 0.049360, carbon dioxide 0.743621, ethane 0.006065, triethylene glycol 0.031243. G/RT -9.354101 without, -9.213820 with it. Neither answer is stable.
    - Peng-Robinson, 259.670 K, 1,333,207 Pa: triethylene glycol 0.053567, methane 0.081209, ethylene glycol 0.025682, n-decane 0.068306, nitrogen 0.601913, benzene 0.169324. G/RT -3.859595 without, -3.853969 with it. The first is stable, the second not.
-2. **A liquid can still be missed:** 37 of the 28,425 ordinary states, nearly all an oil in a liquid rich in glycol or methanol (triethylene glycol 97.8 %, n-hexadecane 1.6, methane 0.7 at 292 K and 27 bar). The oil gets no trial phase. With one for every compound 1 of the 37 is left.
+2. (b) **A liquid can still be missed** (D234 repairs it): 37 of the 28,425 ordinary states, nearly all an oil in a liquid rich in glycol or methanol (triethylene glycol 97.8 %, n-hexadecane 1.6, methane 0.7 at 292 K and 27 bar). The oil gets no trial phase. With one for every compound 1 of the 37 is left.
 3. Of the recorded requests 458 streams have three phases (free-water mode apart, where the water is pure by rule); 55 fail the second test, all of them crude oils from an assay, as before D233. These oils, without water or gas, split at 15 C and 1 atm into three liquids, 0.1 to 1.5 % of them of molar mass 1,250 to 3,400: a fault of its own, not looked into.
 
 The second test takes 2.3 ms for a three-phase stream, the flash itself 1.1 ms (all starts, not tuned).
