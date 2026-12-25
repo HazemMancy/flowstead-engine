@@ -204,7 +204,7 @@ pub(super) fn gas_hydrocarbon(
 }
 
 /// Average error of the bubble pressure in per cent, for every pair with at least five measured points solved (D183;
-/// `tests/lkp.rs` checks these numbers): 12 estimates of [`gas_hydrocarbon`], then 40 pairs of Table I. Rules of the M5
+/// `tests/lkp.rs` checks these numbers): 12 estimates of [`gas_hydrocarbon`], then 41 pairs of Table I. Rules of the M5
 /// coordinator: above 10 % a warning that gives the error; above 20 % an estimate is refused (fixed before the scores), a
 /// printed value kept with a stronger text (ruled after them).
 #[rustfmt::skip]
@@ -216,12 +216,13 @@ const SCORES: &[(&str, &str, f64)] = &[
     (CARBON_DIOXIDE, "1120-21-4", 13.7), // n-undecane
     (CARBON_DIOXIDE, "108-88-3", 14.3),  // toluene
     (HYDROGEN_SULFIDE, ETHANE, 17.4),
-    (HYDROGEN_SULFIDE, METHANE, 3.4),
+    (HYDROGEN_SULFIDE, METHANE, 4.7),
     (HYDROGEN_SULFIDE, N_BUTANE, 7.2),
     (HYDROGEN_SULFIDE, N_HEPTANE, 14.0),
     (HYDROGEN_SULFIDE, N_PENTANE, 17.1),
     (HYDROGEN_SULFIDE, PROPANE, 3.1),
     // Table I.
+    (CARBON_DIOXIDE, METHANE, 4.5),
     (ARGON, METHANE, 1.2),
     (BENZENE, CARBON_DIOXIDE, 8.0),
     (BENZENE, CYCLOHEXANE, 1.4),
@@ -233,8 +234,8 @@ const SCORES: &[(&str, &str, f64)] = &[
     (CARBON_DIOXIDE, ISOBUTANE, 3.9),
     (CARBON_DIOXIDE, N_DECANE, 15.6),
     (CARBON_DIOXIDE, N_HEPTANE, 7.8),
-    (CARBON_DIOXIDE, N_HEXANE, 7.6),
-    (CARBON_DIOXIDE, N_NONANE, 7.9),
+    (CARBON_DIOXIDE, N_HEXANE, 7.3),
+    (CARBON_DIOXIDE, N_NONANE, 7.5),
     (CARBON_DIOXIDE, N_OCTANE, 26.9),
     (CARBON_DIOXIDE, NITROGEN, 6.0),
     (CARBON_DIOXIDE, PROPANE, 3.4),
@@ -249,12 +250,12 @@ const SCORES: &[(&str, &str, f64)] = &[
     (ISOBUTANE, N_BUTANE, 5.6),
     (ISOBUTANE, PROPANE, 1.1),
     (METHANE, N_BUTANE, 2.1),
-    (METHANE, N_DECANE, 8.3),
+    (METHANE, N_DECANE, 10.2),
     (METHANE, N_HEXANE, 8.1),
     (METHANE, N_PENTANE, 9.6),
     (METHANE, NITROGEN, 3.1),
     (METHANE, PROPANE, 1.8),
-    (N_BUTANE, N_DECANE, 2.7),
+    (N_BUTANE, N_DECANE, 2.9),
     (N_BUTANE, N_NONANE, 4.1),
     (N_BUTANE, N_OCTANE, 4.4),
     (N_BUTANE, PROPANE, 1.2),

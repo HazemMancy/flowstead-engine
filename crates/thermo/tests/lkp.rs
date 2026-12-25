@@ -367,9 +367,105 @@ fn peng_robinson(names: &[&str]) -> CubicEos {
     CubicEos::new((0..plain.len()).map(|i| plain.constants(i)).collect(), config).unwrap()
 }
 
+/// The lowest tangent-plane distance of any second phase from the binary phase `x`: (distance, y1, whether y is packed more
+/// loosely than x). Every composition is tried, so nothing depends on a start. `None`: the model has no value for `x`.
+fn tangent_plane(m: &dyn ThermoModel, t: f64, p: f64, x: &[f64]) -> Option<(f64, f64, bool)> {
+    let feed = m.eval(t, p, x, G).ok()?;
+    let d = [math::ln(x[0]) + feed.ln_phi[0], math::ln(x[1]) + feed.ln_phi[1]];
+    let mut best = (f64::INFINITY, x[0], false);
+    let attempt = |y: f64, best: &mut (f64, f64, bool)| {
+        if !(1e-6..=1.0 - 1e-6).contains(&y) || (y - x[0]).abs() < 5e-5 {
+            return;
+        }
+        let y2 = [y, 1.0 - y];
+        if let Ok(e) = m.eval(t, p, &y2, G) {
+            let g: f64 = (0..2).map(|i| y2[i] * (math::ln(y2[i]) + e.ln_phi[i] - d[i])).sum();
+            if g < best.0 {
+                *best = (g, y, e.v / m.covolume(&y2) > feed.v / m.covolume(x));
+            }
+        }
+    };
+    for i in 1..300 {
+        attempt(f64::from(i) / 300.0, &mut best);
+    }
+    for i in 0..60 {
+        let h = 1e-4 * math::exp(0.115 * f64::from(i));
+        attempt(x[0] + h, &mut best);
+        attempt(x[0] - h, &mut best);
+    }
+    // Nearly pure phases have a narrow minimum.
+    for i in 0..60 {
+        let h = 3e-3 * math::exp(-0.13 * f64::from(i));
+        attempt(h, &mut best);
+        attempt(1.0 - h, &mut best);
+    }
+    let mut h = 1e-1;
+    while h > 1e-6 {
+        let y = best.1;
+        let step = h * y.min(1.0 - y);
+        attempt(y + step, &mut best);
+        attempt(y - step, &mut best);
+        if best.1 == y {
+            h *= 0.5;
+        }
+    }
+    Some(best)
+}
+
+/// Where the last split of `x` ends as the pressure rises from a quarter to twice `measured`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum End {
+    /// A bubble point: the other phase is the looser one.
+    Bubble(f64),
+    /// A dew point: the model's critical composition lies on the other side of `x`.
+    Dew(f64),
+    /// One phase at every pressure.
+    None,
+}
+
+fn end_of_split(m: &dyn ThermoModel, t: f64, x: &[f64], measured: f64) -> End {
+    let split = |p: f64| tangent_plane(m, t, p, x).filter(|q| q.0 < -1e-11);
+    let mut hi = 2.0 * measured;
+    let mut lo = hi;
+    while split(lo).is_none() {
+        hi = lo;
+        lo /= 1.015;
+        if lo < 0.25 * measured {
+            return End::None;
+        }
+    }
+    for _ in 0..34 {
+        let c = 0.5 * (lo + hi);
+        if split(c).is_some() {
+            lo = c;
+        } else {
+            hi = c;
+        }
+    }
+    match split(lo) {
+        Some((_, _, true)) => End::Bubble(lo),
+        _ => End::Dew(lo),
+    }
+}
+
+/// The bubble pressure: by substitution, and near the critical point, where that drifts to the trivial solution, by
+/// [`end_of_split`].
+fn bubble(m: &dyn ThermoModel, t: f64, x: &[f64], measured: f64) -> Option<f64> {
+    bubble_by_substitution(m, t, x, measured).or_else(|| match end_of_split(m, t, x, measured) {
+        End::Bubble(p) => Some(p),
+        other => {
+            println!(
+                "  no bubble point at {t} K, x1 {}, measured {measured} Pa: {other:?}",
+                x[0]
+            );
+            None
+        }
+    })
+}
+
 /// The bubble pressure of a liquid `x` at `t`, by substitution in y and Newton's method in ln P, from `start`. `None`: no
 /// solution but the trivial one from any of five starts.
-fn bubble(m: &dyn ThermoModel, t: f64, x: &[f64], start: f64) -> Option<f64> {
+fn bubble_by_substitution(m: &dyn ThermoModel, t: f64, x: &[f64], start: f64) -> Option<f64> {
     'start: for s in [1.0, 0.8, 1.25, 0.6, 1.6] {
         let mut p = start * s;
         let mut y: Vec<f64> = (0..x.len())
@@ -482,7 +578,7 @@ fn measured_bubble_points() {
         let (a, b) = name.split_once(" + ").unwrap();
         match lkp(&[a, b]).pairs()[0].error {
             Some(kept) => assert!((kept - mean(&l)).abs() < 0.051, "{name}: {kept}"),
-            None => assert!(l.len() < 5, "{name}"),
+            None => panic!("{name}: not scored"),
         }
         lost[0] += rows.len() - l.len();
         lost[1] += rows.len() - p.len();
@@ -511,8 +607,8 @@ fn measured_bubble_points() {
     );
     assert_eq!(pairs.iter().map(|p| p.1.len()).sum::<usize>(), 491);
     // **The limit of 5 % fails.** These hold the result where it is.
-    assert!((mean(&all[0]) - 6.50).abs() < 0.01 && (mean(&all[1]) - 5.46).abs() < 0.01);
-    assert_eq!((all[0].len(), lost), (469, [17, 22]));
+    assert!((mean(&all[0]) - 6.52).abs() < 0.01 && (mean(&all[1]) - 5.40).abs() < 0.01);
+    assert_eq!((all[0].len(), lost), (485, [3, 6]));
 }
 
 /// Pairs beyond Table I, a gas with a hydrocarbon by Figures 11 to 13 or by carbon dioxide's value, on measured points

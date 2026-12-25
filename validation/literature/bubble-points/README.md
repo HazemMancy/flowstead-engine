@@ -11,6 +11,11 @@ The rule, written before any score:
 - at most 12 points of a pair: sorted by temperature and composition, the middle of equal parts, chosen without looking at any error.
 
 Two papers disagree with both models by the same large amount (10.1016/j.fluid.2006.05.014 at 393 K, 10.1016/j.fluid.2017.10.023); they are in all scores.
+**One correction** (D183): the seven points of carbon dioxide + methane of 10.1016/j.fluid.2013.11.009. The archive's record gives 0.026 and 0.0527 as the
+mole fraction of carbon dioxide; they are methane's, and this file has 1 minus the archive's value. A liquid of 97 % methane does not exist at 278 to 302 K
+(methane's critical temperature is 190.6 K); the paper measures impurities **in** carbon dioxide, and its records for nitrogen, oxygen and argon give the
+same two shares as the impurity's; with methane's share the pressures lie within 2 % of an ideal mixture's.
+
 `x1` is the mole fraction of compound 1 in the liquid.
 
 `added-pairs.csv`: 138 points of 12 binaries from 15 papers, for the K_ij that are not in Table I: carbon dioxide with hydrocarbons by Figure 12, hydrogen
