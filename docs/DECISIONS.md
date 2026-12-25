@@ -8350,10 +8350,12 @@ Hydrogen sulfide + carbon dioxide (Table I): 1.2 (1.7). Every other estimate of 
 | the same with 10 % hydrogen | the same | 98 | 0.111 (-0.08) | 3.21 | 0.59 |
 | the same with 20 % hydrogen | the same | 99 | 0.095 (-0.01) | 4.00 | 0.96 |
 
-Peng-Robinson is the equation's own density, as the engine reports it for a gas. The two papers of the second block print their own deviations from GERG-2008 for its 483 points: met within 0.054 %, most within 0.02. Lee-Kesler-Plocker has no K_ij for oxygen and helium with hydrocarbons and for argon with carbon dioxide: 1 taken for these scores.
+Peng-Robinson is the equation's own density, as the engine reports it for a gas. The two papers of the second block print their own deviations from GERG-2008 for its 483 points: met within 0.054 %, most within 0.02. Lee-Kesler-Plocker has no K_ij for oxygen and helium with hydrocarbons and for argon with carbon dioxide: 1 taken for these scores. Its scores here are with the K_ij of D183; D230 has fitted those of hydrogen since.
 
-**Measured bubble points** (37 pairs, 437 points of `bubble-points`; no limit was set). Average error in P: **GERG 6.5 %, Peng-Robinson 4.5 %, Lee-Kesler-Plocker 6.4 %.** GERG is better for the light gases (argon + methane 0.8 against 5.3, methane + nitrogen 3.4 against 6.9, carbon dioxide + nitrogen 2.8 against 5.2) and worse with heavier alkanes: methane + n-hexane 11.6 against 2.5,
+**Measured bubble points** (37 pairs, 437 points of `bubble-points`; no limit was set). Average error in P: **GERG 6.5 %, Peng-Robinson 4.5 %, Lee-Kesler-Plocker 6.4 %** (6.3 with D230's K_ij). GERG is better for the light gases (argon + methane 0.8 against 5.3, methane + nitrogen 3.4 against 6.9, carbon dioxide + nitrogen 2.8 against 5.2) and worse with heavier alkanes: methane + n-hexane 11.6 against 2.5,
 methane + n-butane 8.8 against 1.4. **n-Butane + n-nonane 55 %** against 4.7: its gamma come from Eq. 39, without data; CoolProp with the same constants gives 54.5 %. GERG is a reference for density, not for the phase equilibrium of heavier mixtures.
+
+**Hydrogen** (asked by D230; scored once, 2026-12-25). Pure, density against CoolProp's reference equation, 70 to 400 K and 1 to 35 MPa, 28 states: GERG 0.26 % at worst, Lee-Kesler-Plocker 2.6, Peng-Robinson 18. So GERG is the better model for pure or nearly pure hydrogen, but only from 60 K, its lower limit. Bubble pressure of hydrogen + methane, 23 points of D230's file: GERG 5.0 %, Lee-Kesler-Plocker 4.1 (its K_ij was fitted to them), Peng-Robinson 38.
 
 **Speed**, release build, shortest of nine batches (`gerg_speed`, run by hand). **The computer was not idle** (45 to 75 % load of other sessions); two runs agree within 5 % for GERG but for the flashes of 10 and 20 compounds, where the first was up to 50 % slower. **To be repeated on an idle computer, with the final code, before the owner decides.**
 
