@@ -21,7 +21,7 @@
 
 use fs_components::{ComponentSet, Database};
 use fs_thermo::Critical;
-use fs_thermo::cpa::{Bond, CpaCompound, CpaEos, CpaPair, CrossRule, Physical, Scheme};
+use fs_thermo::cpa::{Bond, CpaCompound, CpaEos, CpaPair, CrossRule, Physical, Scheme, SiteKind};
 
 /// Name, b, a0, c1, energy, beta, Tc of the set, four sites?
 pub const SETS: [(&str, f64, f64, f64, f64, f64, f64, bool); 7] = [
@@ -34,8 +34,15 @@ pub const SETS: [(&str, f64, f64, f64, f64, f64, f64, bool); 7] = [
     ("TEG", 0.1321, 39.126, 1.1692, 143.37, 0.0188, 769.5, true),
 ];
 
-/// Compounds with one solvating site in the design.
-const SOLVATING: [&str; 4] = ["Carbon dioxide", "Hydrogen sulfide", "Benzene", "Toluene"];
+/// Compounds with one solvating site: the acid gases bond to the acceptors of water, the aromatics to its hydrogens
+/// (ruling of the M5 coordinator, D182).
+fn solvating(name: &str) -> Option<SiteKind> {
+    match name {
+        "Carbon dioxide" | "Hydrogen sulfide" => Some(SiteKind::Donor),
+        "Benzene" | "Toluene" => Some(SiteKind::Acceptor),
+        _ => None,
+    }
+}
 
 pub fn is_set(name: &str) -> bool {
     SETS.iter().any(|s| s.0 == name)
@@ -88,7 +95,7 @@ pub fn compound(name: &str) -> CpaCompound {
         physical: Physical::Srk,
         scheme: Scheme::Inert,
         quantum: None,
-        multiphase_trial: is_set(name) || SOLVATING.contains(&name),
+        multiphase_trial: is_set(name) || solvating(name).is_some(),
     };
     if name == "n-heptane, fitted" {
         return CpaCompound {
@@ -117,9 +124,9 @@ pub fn compound(name: &str) -> CpaCompound {
             ..base
         };
     }
-    if SOLVATING.contains(&name) {
+    if let Some(kind) = solvating(name) {
         return CpaCompound {
-            scheme: Scheme::Solvating,
+            scheme: Scheme::Solvating(kind),
             ..base
         };
     }
@@ -132,8 +139,9 @@ pub fn pair(a: &str, b: &str) -> ([f64; 3], CrossRule) {
     let (a, b) = (plain(a), plain(b));
     let known = |x: &str, y: &str| -> Option<([f64; 3], CrossRule)> {
         Some(match (x, y) {
-            // Derawi et al., Ind. Eng. Chem. Res. 42 (2003) 1470, Table 3, CR-1: at 298.15 K, and TEG at 297.60 K.
-            ("Water", "Methanol") => ([-0.094, 0.0, 0.0], CrossRule::Cr1),
+            // Kontogeorgis et al., Ind. Eng. Chem. Res. 45 (2006) 4869 (Part 2), Table 2, Elliott, 298 to 523 K.
+            ("Water", "Methanol") => ([-0.09, 0.0, 0.0], CrossRule::Elliott),
+            // Derawi et al., Ind. Eng. Chem. Res. 42 (2003) 1470, Table 3, CR-1, at 297.60 K.
             ("Water", "TEG") => ([-0.211, 0.0, 0.0], CrossRule::Cr1),
             ("Water", "MEG") => ([-0.1155, 0.0, 0.0], CrossRule::Elliott),
             ("Water", "DEG") => ([-0.1153, 0.0, 0.0], CrossRule::Cr1),
@@ -156,8 +164,8 @@ pub fn pair(a: &str, b: &str) -> ([f64; 3], CrossRule) {
     }
     let rule = match (is_set(a), is_set(b)) {
         (true, true) => CrossRule::Cr1,
-        (true, false) if SOLVATING.contains(&b) => pair("Water", b).1,
-        (false, true) if SOLVATING.contains(&a) => pair("Water", a).1,
+        (true, false) if solvating(b).is_some() => pair("Water", b).1,
+        (false, true) if solvating(a).is_some() => pair("Water", a).1,
         _ => CrossRule::None,
     };
     ([0.0; 3], rule)

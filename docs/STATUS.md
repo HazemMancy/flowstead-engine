@@ -5,7 +5,7 @@ Update it at the end of every session.
 
 ## Now
 
-- **D182 (K1, 2026-12-25, [Opus]; rulings by the M5 coordinator):** the CPA equation is in `fs-thermo` (`cpa`), tested, and used by nothing yet: no package, no output changes, hash unchanged (47ad3a6c8d1ba93b). The present PT, bubble and dew point flashes take it as it is.
+- **D182 (K1, 2026-12-25, [Opus]; rulings by the M5 coordinator):** the CPA equation is in `fs-thermo` (`cpa`), tested, and used by nothing yet: no package, no output changes (hash checked before the merge of M6-1A; the full check runs with D183). The present PT, bubble and dew point flashes take it as it is.
   **Failed limits:** vapour pressure of propylene glycol against Derawi 2003 (1.89 %, printed 4.78), three rows of TEG + water at 297.6 K (k 0 and Elliott), pentanol's monomer constants. Slower than SRK by 2.5 to 18 times per ln phi. Next: the CPA data (step D).
 - **D181 (design approved by the owner 2026-12-25; [Opus]; docs only; rulings by the M5 coordinator):** CPA, GERG-2008 and Lee-Kesler-Plöcker are brought forward from milestone 8: `docs/PACKAGES-DESIGN.md`. On data neither was fitted to, CPA beats Peng-Robinson for gases and hydrocarbons dissolved in water, methanol, ethanol and ethylene glycol lost to the gas; **for drying gas
   with TEG Peng-Robinson is the better package** (13 to 17 % off on measured gas; published CPA 41 to 55 %; limit 10). Hash unchanged. Next: D182 (CPA model) and D183 (Lee-Kesler-Plöcker model), then D184 (GERG-2008); the interface step D186 merges after M6-2. CPA's published constants are read in their original papers. Wanted, not blocking: Trancoso 2024, Tsivintzelis 2010 and 2011.

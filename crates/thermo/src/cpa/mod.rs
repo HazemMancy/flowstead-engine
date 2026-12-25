@@ -65,8 +65,17 @@ pub enum Scheme {
     TwoB(Bond),
     /// Two donors, two acceptors (water, glycols, monoethanolamine).
     FourC(Bond),
-    /// One site that bonds to the acceptors of associating compounds only (carbon dioxide, hydrogen sulfide, aromatics).
-    Solvating,
+    /// One site that bonds to associating compounds only, on the side its kind allows.
+    Solvating(SiteKind),
+}
+
+/// What a site gives to a bond. A donor bonds to acceptors only, an acceptor to donors only.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SiteKind {
+    /// Bonds to the lone pairs (acceptors) of water, alcohols and glycols: carbon dioxide, hydrogen sulfide.
+    Donor,
+    /// Gives electrons, and bonds to the hydrogens (donors) of water, alcohols and glycols: aromatic rings.
+    Acceptor,
 }
 
 impl Scheme {
@@ -77,13 +86,18 @@ impl Scheme {
         }
     }
 
+    fn solvates(&self) -> bool {
+        matches!(self, Self::Solvating(_))
+    }
+
     /// Donors and acceptors.
     fn counts(&self) -> (u8, u8) {
         match self {
             Self::Inert => (0, 0),
             Self::TwoB(_) => (1, 1),
             Self::FourC(_) => (2, 2),
-            Self::Solvating => (1, 0),
+            Self::Solvating(SiteKind::Donor) => (1, 0),
+            Self::Solvating(SiteKind::Acceptor) => (0, 1),
         }
     }
 }
@@ -299,19 +313,17 @@ impl CpaEos {
                         }
                         None => return Err(invalid("CPA pair without a cross-association rule, index", j as f64)),
                     },
-                    (Some(p), None) | (None, Some(p)) if si == Scheme::Solvating || sj == Scheme::Solvating => {
-                        match rule {
-                            Some(CrossRule::Solvation { beta }) => {
-                                positive("solvation beta", beta)?;
-                                Law::Exp {
-                                    theta: 0.5 * p.energy / R,
-                                    volume: beta * b_ij,
-                                }
+                    (Some(p), None) | (None, Some(p)) if si.solvates() || sj.solvates() => match rule {
+                        Some(CrossRule::Solvation { beta }) => {
+                            positive("solvation beta", beta)?;
+                            Law::Exp {
+                                theta: 0.5 * p.energy / R,
+                                volume: beta * b_ij,
                             }
-                            Some(CrossRule::None) => continue,
-                            _ => return Err(invalid("CPA solvating pair without its beta, index", j as f64)),
                         }
-                    }
+                        Some(CrossRule::None) => continue,
+                        _ => return Err(invalid("CPA solvating pair without its beta, index", j as f64)),
+                    },
                     _ => match rule {
                         None | Some(CrossRule::None) => continue,
                         Some(_) => return Err(invalid("CPA rule for a pair that cannot bond, index", j as f64)),
@@ -742,7 +754,13 @@ mod tests {
         let m = CpaEos::new(
             &[
                 compound(647.096, 2.2064e7, 0.3443, water, Scheme::FourC(bond)),
-                compound(304.1282, 7.3773e6, 0.22394, Physical::Srk, Scheme::Solvating),
+                compound(
+                    304.1282,
+                    7.3773e6,
+                    0.22394,
+                    Physical::Srk,
+                    Scheme::Solvating(SiteKind::Donor),
+                ),
             ],
             &[CpaPair {
                 i: 0,

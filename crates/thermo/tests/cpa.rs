@@ -15,10 +15,10 @@ mod cpa_sets;
 
 use cpa_sets::{compound, model, pair, pairs};
 use fs_numerics::{consts::R, math};
-use fs_thermo::cpa::{CpaCompound, CpaEos, CpaPair, CrossRule, Physical, Scheme};
+use fs_thermo::cpa::{CpaCompound, CpaEos, CpaPair, CrossRule, Physical, Scheme, SiteKind};
 use fs_thermo::{CubicConstants, CubicEos, EosConfig, EosFamily, RootChoice, ThermoModel};
 
-const LISTS: [&[&str]; 14] = [
+const LISTS: [&[&str]; 15] = [
     &["Water"],
     &["Methanol"],
     &["Water", "Methanol"],
@@ -33,6 +33,7 @@ const LISTS: [&[&str]; 14] = [
     &["Water", "DEG", "PG", "N-heptane"],
     &["Water", "Methanol", "MEG", "Toluene", "Methane"],
     &["TEG", "N-heptane", "Methane"],
+    &["Water", "Benzene", "Carbon dioxide"],
 ];
 
 /// States per mixture in the tests with difference quotients. A debug build is ten times slower and takes a quarter.
@@ -105,7 +106,7 @@ impl Reference {
                 Scheme::Inert => {}
                 Scheme::TwoB(_) => sites.extend([(i, 1.0, true), (i, 1.0, false)]),
                 Scheme::FourC(_) => sites.extend([(i, 2.0, true), (i, 2.0, false)]),
-                Scheme::Solvating => sites.push((i, 1.0, true)),
+                Scheme::Solvating(kind) => sites.push((i, 1.0, kind == SiteKind::Donor)),
             }
         }
         Self {
@@ -649,6 +650,99 @@ fn site_fractions_high_precision() {
         "{count} site fractions, lowest {lowest:.1e}: absolute {worst:.1e}, relative {rel:.1e} (1e-12); residual left {left:.1e}"
     );
     assert!(left < 1e-28 && worst < 1e-12 && rel < 1e-12);
+}
+
+/// The model of `names` with other schemes for some of them.
+fn with_schemes(names: &[&str], change: &[(usize, Scheme)]) -> CpaEos {
+    let mut c: Vec<CpaCompound> = names.iter().map(|n| compound(n)).collect();
+    let mut p = pairs(names);
+    for &(i, scheme) in change {
+        c[i].scheme = scheme;
+        if scheme == Scheme::Inert {
+            p.iter_mut()
+                .filter(|q| q.i == i || q.j == i)
+                .for_each(|q| q.rule = CrossRule::None);
+        }
+    }
+    CpaEos::new(&c, &p).unwrap()
+}
+
+/// With one associating compound that has as many donors as acceptors, the kind of the solvating site changes nothing:
+/// limits 1e-12 on ln phi and v, 1e-10 on the derivatives.
+#[test]
+fn site_kind_changes_no_binary() {
+    let mut rng = Rng(21);
+    let (mut value, mut deriv, mut count) = (0.0f64, 0.0f64, 0);
+    for a in ["Water", "Methanol", "MEG", "TEG"] {
+        for s in ["Benzene", "Toluene", "Carbon dioxide", "Hydrogen sulfide"] {
+            let names = [a, s];
+            let m = [SiteKind::Donor, SiteKind::Acceptor].map(|k| with_schemes(&names, &[(1, Scheme::Solvating(k))]));
+            for _ in 0..60 {
+                let (t, p, x) = (rng.within(230.0, 650.0), rng.log(1e3, 5e7), rng.x(2));
+                for root in [RootChoice::Vapour, RootChoice::Liquid] {
+                    let [(e, d), (f, g)] = [0, 1].map(|k: usize| m[k].eval_with_derivs(t, p, &x, root).unwrap());
+                    count += 1;
+                    assert_eq!(e.n_roots, f.n_roots);
+                    value = value.max((e.v / f.v - 1.0).abs());
+                    for i in 0..2 {
+                        value = value.max((e.ln_phi[i] - f.ln_phi[i]).abs() / e.ln_phi[i].abs().max(1.0));
+                        for (q, w, scale) in [
+                            (d.dlnphi_dt[i], g.dlnphi_dt[i], 1.0 / t),
+                            (d.dlnphi_dp[i], g.dlnphi_dp[i], 1.0 / p),
+                            (d.dlnphi_dn[(i, 0)], g.dlnphi_dn[(i, 0)], 1.0),
+                            (d.dlnphi_dn[(i, 1)], g.dlnphi_dn[(i, 1)], 1.0),
+                        ] {
+                            deriv = deriv.max((q - w).abs() / q.abs().max(scale));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    println!(
+        "{count} binary states, donor against acceptor: values {value:.1e} (1e-12), derivatives {deriv:.1e} (1e-10)"
+    );
+    assert!(value < 1e-12 && deriv < 1e-10);
+}
+
+/// Water, benzene and carbon dioxide: benzene takes water's hydrogens, carbon dioxide its lone pairs, so neither takes
+/// the other's sites. Site fractions against the solution in twice the precision, limit 1e-12.
+#[test]
+fn aromatics_and_acid_gases_do_not_compete() {
+    let names = ["Water", "Benzene", "Carbon dioxide"];
+    let (t, x) = (323.15, [0.6, 0.2, 0.2]);
+    let (m, r) = (model(&names), Reference::new(&names));
+    let v = m.eval(t, 1e7, &x, RootChoice::Liquid).unwrap().v;
+    let free = |m: &CpaEos| -> Vec<f64> { m.site_fractions(t, v, &x).unwrap().iter().map(|s| s.free).collect() };
+    // Water's hydrogens, water's lone pairs, benzene, carbon dioxide.
+    let both = free(&m);
+    let b: f64 = (0..3).map(|i| x[i] * r.b[i]).sum();
+    let g_v = 1.0 / (1.0 - 1.9 * b / (4.0 * v)) / v;
+    let (at, mo) = (r.at(t), r.moles(&x));
+    let (exact, left) = precise(&at, g_v, &mo, &r.fractions(&at, g_v, &mo, None));
+    let worst = both
+        .iter()
+        .zip(&exact)
+        .map(|(a, e)| (a / e.0 - 1.0).abs())
+        .fold(0.0, f64::max);
+    println!("water, benzene, CO2, free: {both:.6?}; against the precise solution {worst:.1e} (1e-12)");
+    assert!(left < 1e-28 && worst < 1e-12);
+    // Every bond has one donor and one acceptor.
+    let bound = |k: usize| mo[k] * (1.0 - both[k]);
+    assert!((bound(0) + bound(3) - bound(1) - bound(2)).abs() < 1e-13);
+
+    // Taking away one compound's site must not free the other: it can only lose the sites that were left open for it.
+    let no_benzene = free(&with_schemes(&names, &[(1, Scheme::Inert)]));
+    let no_co2 = free(&with_schemes(&names, &[(2, Scheme::Inert)]));
+    println!(
+        "CO2 free {:.6}, with benzene's site away {:.6}; benzene free {:.6}, with CO2's away {:.6}",
+        both[3], no_benzene[2], both[2], no_co2[2]
+    );
+    assert!(both[3] < no_benzene[2] && both[2] < no_co2[2]);
+    // Two sites of one kind do compete: the opposite sign.
+    let same = free(&with_schemes(&names, &[(1, Scheme::Solvating(SiteKind::Donor))]));
+    println!("both of one kind: CO2 free {:.6}", same[3]);
+    assert!(same[3] > no_benzene[2]);
 }
 
 /// Every rising root of P(v) = p found by a fine scan, refined by bisection. The unknown is q = b / (v - b).
