@@ -285,6 +285,7 @@ fn solution(st: &PhaseState) -> Result<Transported, TransportError> {
     let solution: f64 = water + parts.iter().map(|p| p.moles).sum::<f64>();
     let (zc, zs) = (co2 / solution, h2s / solution);
     let bound = (co2 + h2s).min(amines);
+    let mut co2_measured = true;
     if amines_w > TRACE && bound > 0.0 {
         let per = |g: f64| g / amines;
         if co2 > 0.0 {
@@ -297,7 +298,9 @@ fn solution(st: &PhaseState) -> Result<Transported, TransportError> {
                     names(&|p| p.c.family == Family::Amine)
                 ));
             }
-            if !measured {
+            co2_measured = measured;
+            // With monoethanolamine in it the solution gets the rise below, and one message there (D180).
+            if !measured && mea == 0.0 {
                 warnings.push(format!(
                     "liquid viscosity: {:.2} mol of carbon dioxide per mol of amine, up to about 10 % too low: no tested correction here. {NO_CHEMISTRY}",
                     per(co2)
@@ -328,7 +331,13 @@ fn solution(st: &PhaseState) -> Result<Transported, TransportError> {
     if z > 0.0 {
         let rise = CO2_1 * z + CO2_2 * z * z;
         ln += rise;
-        if amines_w > TRACE {
+        if amines_w > TRACE && !co2_measured {
+            warnings.push(format!(
+                "liquid viscosity: raised {:.2} times for carbon dioxide by a correction measured on monoethanolamine alone; untested {}, up to about 10 % off (D180). {NO_CHEMISTRY}",
+                math::exp(rise),
+                if not_mea_w > TRACE { "in a blend of amines" } else { "above 50 mass % amine or 0.55 mol/mol" }
+            ));
+        } else if amines_w > TRACE {
             warnings.push(format!(
                 "liquid viscosity: raised {:.2} times for {:.2} mol of carbon dioxide per mol of monoethanolamine, 3 % off on average on 330 measured points{}. {NO_CHEMISTRY}",
                 math::exp(rise),

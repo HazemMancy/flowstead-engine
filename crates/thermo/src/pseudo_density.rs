@@ -428,6 +428,7 @@ fn solve_vstar(c: &Compound, d: DensityDatum) -> Result<Solved, ThermoError> {
         estimated: true,
         polar: false,
         quantum: None,
+        in_water: crate::density::InWater::Other,
     };
     let failed = |why: String| {
         Ok(Solved {

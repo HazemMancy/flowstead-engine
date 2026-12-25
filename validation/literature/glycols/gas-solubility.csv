@@ -1,0 +1,355 @@
+# Measured solubility of gases in dry glycols: K, Pa, mole fraction in the liquid (NIST/TRC ThermoML Archive, doi 10.18434/mds2-2422); at most 25 evenly spaced points per paper, chosen without looking at the error.
+glycol,gas,t_k,p_pa,x_gas,doi
+Ethylene glycol,Methane,273.25,9980000.0,0.0116,10.1016/j.fluid.2006.11.001
+Ethylene glycol,Methane,283.29,5000000.0,0.00595,10.1016/j.fluid.2006.11.001
+Ethylene glycol,Methane,298.25,10020000.0,0.01149,10.1016/j.fluid.2006.11.001
+Ethylene glycol,Methane,298.33,5020000.0,0.00595,10.1016/j.fluid.2006.11.001
+Ethylene glycol,Methane,323.35,5020000.0,0.00606,10.1016/j.fluid.2006.11.001
+Ethylene glycol,Methane,323.45,10080000.0,0.01146,10.1016/j.fluid.2006.11.001
+Ethylene glycol,Methane,303.15,1367400.0,0.0015,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,303.15,2861400.0,0.0035,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,303.15,4244000.0,0.006,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,303.15,5777200.0,0.0084,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,303.15,7702400.0,0.0119,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,323.15,1489400.0,0.0018,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,323.15,3151400.0,0.0042,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,323.15,4722000.0,0.0068,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,323.15,6469200.0,0.0094,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,323.15,8706400.0,0.013,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,373.15,1794400.0,0.0031,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,373.15,3876400.0,0.0066,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,373.15,5917000.0,0.0103,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,373.15,8199200.0,0.0141,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,373.15,11216400.0,0.0192,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,398.15,1946900.0,0.0038,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,398.15,4238900.0,0.0082,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,398.15,6514500.0,0.0127,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,398.15,9064200.0,0.0175,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,398.15,12471400.0,0.0237,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,423.15,2099400.0,0.0047,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,423.15,4601400.0,0.0101,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,423.15,7112000.0,0.0156,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,423.15,9929200.0,0.0215,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,423.15,13726400.0,0.0291,10.1016/j.jct.2009.12.009
+Ethylene glycol,Methane,298.15,5940000.0,0.0065,10.1021/je700134r
+Ethylene glycol,Methane,298.15,10740000.0,0.011,10.1021/je700134r
+Ethylene glycol,Methane,298.15,15530000.0,0.0145,10.1021/je700134r
+Ethylene glycol,Ethane,298.15,99600.0,0.000583,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,298.15,577000.0,0.00312,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,298.15,4210000.0,0.0164,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,323.15,97200.0,0.000458,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,323.15,816000.0,0.00343,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,323.15,2690000.0,0.0102,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,323.15,6400000.0,0.018,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,323.15,15110000.0,0.0205,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,323.15,19500000.0,0.0221,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,348.15,133000.0,0.000487,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,348.15,919000.0,0.00324,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,348.15,3530000.0,0.0111,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,348.15,13650000.0,0.0222,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,348.15,19230000.0,0.0243,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,373.15,100000.0,0.000334,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,373.15,784000.0,0.00259,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,373.15,2540000.0,0.00797,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,373.15,10940000.0,0.0225,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,373.15,14810000.0,0.0258,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,373.15,18250000.0,0.028,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,398.15,135000.0,0.000407,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,398.15,666000.0,0.00214,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,398.15,9270000.0,0.0214,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,398.15,13950000.0,0.0288,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Ethane,398.15,18250000.0,0.0308,10.1016/j.fluid.2005.12.032
+Ethylene glycol,Carbon dioxide,303.15,347500.0,0.0045,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,303.15,634800.0,0.0119,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,303.15,1125900.0,0.0223,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,303.15,2143500.0,0.0465,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,323.15,425500.0,0.0045,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,323.15,812800.0,0.0118,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,323.15,1457900.0,0.0222,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,323.15,2833500.0,0.0464,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,373.15,620500.0,0.0047,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,373.15,1257800.0,0.0122,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,373.15,2287900.0,0.0231,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,373.15,4558500.0,0.0485,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,398.15,718000.0,0.005,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,398.15,1480300.0,0.0128,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,398.15,2702900.0,0.0241,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,398.15,5421000.0,0.0508,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,423.15,815500.0,0.0053,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,423.15,1702800.0,0.0135,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,423.15,3117900.0,0.0254,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,423.15,6283500.0,0.0538,10.1016/j.jct.2009.12.009
+Ethylene glycol,Carbon dioxide,298.4,75000.0,0.0017,10.1016/j.jct.2013.03.007
+Ethylene glycol,Carbon dioxide,298.7,39000.0,0.0009,10.1016/j.jct.2013.03.007
+Ethylene glycol,Carbon dioxide,298.8,136000.0,0.0033,10.1016/j.jct.2013.03.007
+Ethylene glycol,Carbon dioxide,298.9,100000.0,0.0022,10.1016/j.jct.2013.03.007
+Ethylene glycol,Carbon dioxide,263.15,160000.0,0.0069,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,263.15,830000.0,0.0359,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,273.15,1040000.0,0.0369,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,273.15,3540000.0,0.1199,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,283.15,1610000.0,0.0474,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,283.15,4520000.0,0.1226,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,297.75,1010000.0,0.0193,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,298.15,850000.0,0.0157,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,298.15,850000.0,0.0157,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,298.15,850000.0,0.0175,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,298.15,1850000.0,0.0378,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,298.15,1880000.0,0.0393,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,298.15,3020000.0,0.0578,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,298.15,3920000.0,0.0793,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,298.15,6380000.0,0.1175,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,323.15,450000.0,0.0069,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,323.15,1530000.0,0.0229,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,323.15,2540000.0,0.0353,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,323.15,3740000.0,0.0513,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,323.15,10400000.0,0.0985,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,323.15,15280000.0,0.1164,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,343.15,1360000.0,0.0143,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,343.15,3590000.0,0.0367,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,343.15,8140000.0,0.078,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,343.15,18140000.0,0.1256,10.1021/acs.jced.7b00537
+Ethylene glycol,Carbon dioxide,288.15,218300.0,0.0054,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,288.15,617500.0,0.0151,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,288.15,1208900.0,0.0296,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,288.15,1963000.0,0.0481,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,288.15,2694100.0,0.066,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,288.15,3322800.0,0.0814,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,298.15,361200.0,0.0076,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,298.15,1103200.0,0.0231,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,298.15,1994100.0,0.0418,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,298.15,2916300.0,0.0612,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,298.15,3708900.0,0.0778,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,308.15,241700.0,0.0045,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,308.15,1391300.0,0.0259,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,308.15,2299400.0,0.0428,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,308.15,2910300.0,0.0542,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,308.15,3636100.0,0.0677,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,308.15,4242900.0,0.079,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,308.15,5035400.0,0.0938,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,318.15,455500.0,0.0075,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,318.15,1294200.0,0.0213,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,318.15,2150500.0,0.0354,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,318.15,2907700.0,0.0479,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,318.15,3691900.0,0.0608,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,318.15,4403600.0,0.0726,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,318.15,5299600.0,0.0873,10.1021/je101344v
+Ethylene glycol,Carbon dioxide,288.0,106000.0,0.0021,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,288.0,205000.0,0.0045,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,288.0,302000.0,0.0071,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,303.0,105200.0,0.0019,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,303.0,200600.0,0.0035,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,303.0,299400.0,0.0053,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,303.0,396100.0,0.007,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,303.0,491000.0,0.0089,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,318.0,112500.0,0.0015,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,318.0,208700.0,0.0028,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,318.0,306400.0,0.0042,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,318.0,406000.0,0.0056,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,333.0,115100.0,0.0012,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,333.0,212400.0,0.0022,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,333.0,311000.0,0.0033,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,333.0,411100.0,0.0045,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,333.0,505000.0,0.0055,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,348.0,124700.0,0.0011,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,348.0,215200.0,0.0021,10.1021/je400736w
+Ethylene glycol,Carbon dioxide,348.0,311100.0,0.0032,10.1021/je400736w
+Ethylene glycol,Hydrogen sulfide,298.06,1077000.0,0.145,10.1016/j.fluid.2011.12.025
+Ethylene glycol,Hydrogen sulfide,298.16,659000.0,0.084,10.1016/j.fluid.2011.12.025
+Ethylene glycol,Hydrogen sulfide,298.16,971000.0,0.129,10.1016/j.fluid.2011.12.025
+Ethylene glycol,Hydrogen sulfide,298.22,353000.0,0.044,10.1016/j.fluid.2011.12.025
+Ethylene glycol,Hydrogen sulfide,307.93,1265000.0,0.134,10.1016/j.fluid.2011.12.025
+Ethylene glycol,Hydrogen sulfide,322.77,1549000.0,0.118,10.1016/j.fluid.2011.12.025
+Ethylene glycol,Hydrogen sulfide,332.11,1734000.0,0.12,10.1016/j.fluid.2011.12.025
+Ethylene glycol,Hydrogen sulfide,303.15,86000.0,0.0097,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,303.15,379000.0,0.0468,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,303.15,512000.0,0.0619,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,303.15,969000.0,0.124,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,313.15,91000.0,0.009,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,313.15,191000.0,0.0187,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,313.15,620000.0,0.0586,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,313.15,770000.0,0.076,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,313.15,1069000.0,0.1087,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,313.15,1279000.0,0.1321,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,323.15,209000.0,0.018,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,323.15,445000.0,0.0371,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,323.15,900000.0,0.0733,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,323.15,1232000.0,0.1044,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,323.15,1500000.0,0.1252,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,333.15,229000.0,0.0173,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,333.15,491000.0,0.0355,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,333.15,988000.0,0.0704,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,333.15,1199000.0,0.0862,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,333.15,1623000.0,0.1193,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,353.15,132000.0,0.0076,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,353.15,574000.0,0.0332,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,353.15,1168000.0,0.0652,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,353.15,1420000.0,0.0797,10.1021/acs.jced.5b00680
+Ethylene glycol,Hydrogen sulfide,353.15,1920000.0,0.1093,10.1021/acs.jced.5b00680
+Diethylene glycol,Ethane,298.15,116000.0,0.00199,10.1021/je050219z
+Diethylene glycol,Ethane,298.15,890000.0,0.0151,10.1021/je050219z
+Diethylene glycol,Ethane,298.15,3750000.0,0.051,10.1021/je050219z
+Diethylene glycol,Ethane,298.15,7720000.0,0.0572,10.1021/je050219z
+Diethylene glycol,Ethane,298.15,11840000.0,0.0602,10.1021/je050219z
+Diethylene glycol,Ethane,323.15,25000.0,0.00035,10.1021/je050219z
+Diethylene glycol,Ethane,323.15,636000.0,0.00819,10.1021/je050219z
+Diethylene glycol,Ethane,323.15,5540000.0,0.0539,10.1021/je050219z
+Diethylene glycol,Ethane,323.15,11930000.0,0.0637,10.1021/je050219z
+Diethylene glycol,Ethane,323.15,19580000.0,0.0698,10.1021/je050219z
+Diethylene glycol,Ethane,348.15,167000.0,0.00177,10.1021/je050219z
+Diethylene glycol,Ethane,348.15,1640000.0,0.017,10.1021/je050219z
+Diethylene glycol,Ethane,348.15,4490000.0,0.0411,10.1021/je050219z
+Diethylene glycol,Ethane,348.15,8160000.0,0.058,10.1021/je050219z
+Diethylene glycol,Ethane,348.15,14780000.0,0.0706,10.1021/je050219z
+Diethylene glycol,Ethane,373.15,116000.0,0.00108,10.1021/je050219z
+Diethylene glycol,Ethane,373.15,338000.0,0.00314,10.1021/je050219z
+Diethylene glycol,Ethane,373.15,3790000.0,0.0326,10.1021/je050219z
+Diethylene glycol,Ethane,373.15,8930000.0,0.0591,10.1021/je050219z
+Diethylene glycol,Ethane,373.15,16980000.0,0.0784,10.1021/je050219z
+Diethylene glycol,Ethane,398.15,125000.0,0.001065,10.1021/je050219z
+Diethylene glycol,Ethane,398.15,814000.0,0.00682,10.1021/je050219z
+Diethylene glycol,Ethane,398.15,3870000.0,0.0302,10.1021/je050219z
+Diethylene glycol,Ethane,398.15,8980000.0,0.058,10.1021/je050219z
+Diethylene glycol,Ethane,398.15,16350000.0,0.0844,10.1021/je050219z
+Triethylene glycol,Carbon dioxide,273.15,580000.0,0.0749,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,273.15,2630000.0,0.3433,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,283.15,420000.0,0.0473,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,283.15,1240000.0,0.1256,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,283.15,1810000.0,0.2076,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,283.15,2570000.0,0.26,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,298.15,600000.0,0.0477,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,298.15,1590000.0,0.1152,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,298.15,6490000.0,0.4194,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,343.15,620000.0,0.0263,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,343.15,2950000.0,0.1105,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,343.15,10070000.0,0.3181,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Carbon dioxide,343.15,17550000.0,0.4029,10.1016/j.fluid.2016.03.007
+Triethylene glycol,Hydrogen sulfide,298.13,184000.0,0.118,10.1016/j.fluid.2011.12.025
+Triethylene glycol,Hydrogen sulfide,298.13,502000.0,0.272,10.1016/j.fluid.2011.12.025
+Triethylene glycol,Hydrogen sulfide,298.15,270000.0,0.16,10.1016/j.fluid.2011.12.025
+Triethylene glycol,Hydrogen sulfide,298.15,1008000.0,0.465,10.1016/j.fluid.2011.12.025
+Triethylene glycol,Hydrogen sulfide,298.2,1039000.0,0.483,10.1016/j.fluid.2011.12.025
+Triethylene glycol,Hydrogen sulfide,322.83,421000.0,0.142,10.1016/j.fluid.2011.12.025
+Triethylene glycol,Hydrogen sulfide,323.02,1609000.0,0.432,10.1016/j.fluid.2011.12.025
+Triethylene glycol,Hydrogen sulfide,323.04,791000.0,0.246,10.1016/j.fluid.2011.12.025
+Triethylene glycol,Hydrogen sulfide,323.19,288000.0,0.102,10.1016/j.fluid.2011.12.025
+Triethylene glycol,Hydrogen sulfide,323.28,1644000.0,0.423,10.1016/j.fluid.2011.12.025
+Propylene glycol,Methane,303.15,954000.0,0.0018,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,303.15,2180000.0,0.0041,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,303.15,3675000.0,0.0066,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,303.15,5195000.0,0.0096,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,303.15,6909000.0,0.0132,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,323.15,1044000.0,0.0021,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,323.15,2398000.0,0.0048,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,323.15,4061000.0,0.0078,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,323.15,5789000.0,0.0112,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,323.15,7773000.0,0.015,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,373.15,1268700.0,0.0033,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,373.15,2943300.0,0.0074,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,373.15,5025700.0,0.0124,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,373.15,7274300.0,0.0176,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,373.15,9932900.0,0.0234,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,398.15,1381200.0,0.004,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,398.15,3215800.0,0.0092,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,398.15,5508200.0,0.0154,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,398.15,8016800.0,0.022,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,398.15,11012900.0,0.0293,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,423.15,1493700.0,0.0049,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,423.15,3488300.0,0.0113,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,423.15,5990700.0,0.019,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,423.15,8759300.0,0.0272,10.1016/j.fluid.2009.12.006
+Propylene glycol,Methane,423.15,12092900.0,0.0363,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,303.15,362100.0,0.0063,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,303.15,666400.0,0.0184,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,303.15,1137500.0,0.0344,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,303.15,1859700.0,0.0588,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,323.15,418100.0,0.0063,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,323.15,812400.0,0.0181,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,323.15,1399500.0,0.0338,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,323.15,2307700.0,0.0577,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,373.15,558100.0,0.0065,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,373.15,1177400.0,0.0181,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,373.15,2054500.0,0.0339,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,373.15,3427700.0,0.0581,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,398.15,628100.0,0.0068,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,398.15,1359900.0,0.0186,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,398.15,2382000.0,0.0347,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,398.15,3987700.0,0.0596,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,423.15,698100.0,0.0072,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,423.15,1542400.0,0.0193,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,423.15,2709500.0,0.036,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,423.15,4547700.0,0.0619,10.1016/j.fluid.2009.12.006
+Propylene glycol,Carbon dioxide,283.15,490000.0,0.0232,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,283.15,1686000.0,0.0794,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,293.15,108000.0,0.0042,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,293.15,976000.0,0.0388,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,293.15,2325000.0,0.0922,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,303.15,594000.0,0.0206,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,303.15,2056000.0,0.0704,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,313.15,129000.0,0.0037,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,313.15,1152000.0,0.0351,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,313.15,2765000.0,0.0832,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,323.15,684000.0,0.019,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,323.15,2387000.0,0.0647,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,333.15,148000.0,0.0034,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,333.15,1308000.0,0.0328,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,333.15,3161000.0,0.0779,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,343.15,766000.0,0.018,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,343.15,2686000.0,0.0615,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,353.15,164000.0,0.0032,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,353.15,1448000.0,0.0316,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,353.15,3522000.0,0.0752,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,363.15,839000.0,0.0175,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,363.15,2957000.0,0.06,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,363.15,4466000.0,0.0891,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,373.15,1575000.0,0.0311,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,373.15,3853000.0,0.0744,10.1016/j.jct.2019.05.003
+Propylene glycol,Carbon dioxide,288.15,521700.0,0.0173,10.1021/je101344v
+Propylene glycol,Carbon dioxide,288.15,1119500.0,0.037,10.1021/je101344v
+Propylene glycol,Carbon dioxide,288.15,1765200.0,0.0584,10.1021/je101344v
+Propylene glycol,Carbon dioxide,288.15,2495300.0,0.0825,10.1021/je101344v
+Propylene glycol,Carbon dioxide,288.15,3347300.0,0.1107,10.1021/je101344v
+Propylene glycol,Carbon dioxide,298.15,382900.0,0.01,10.1021/je101344v
+Propylene glycol,Carbon dioxide,298.15,1276500.0,0.0335,10.1021/je101344v
+Propylene glycol,Carbon dioxide,298.15,1911900.0,0.0501,10.1021/je101344v
+Propylene glycol,Carbon dioxide,298.15,2652100.0,0.0696,10.1021/je101344v
+Propylene glycol,Carbon dioxide,298.15,3285700.0,0.0861,10.1021/je101344v
+Propylene glycol,Carbon dioxide,308.15,127700.0,0.0028,10.1021/je101344v
+Propylene glycol,Carbon dioxide,308.15,731900.0,0.016,10.1021/je101344v
+Propylene glycol,Carbon dioxide,308.15,1540900.0,0.0338,10.1021/je101344v
+Propylene glycol,Carbon dioxide,308.15,2188600.0,0.048,10.1021/je101344v
+Propylene glycol,Carbon dioxide,308.15,2743200.0,0.0601,10.1021/je101344v
+Propylene glycol,Carbon dioxide,308.15,3415000.0,0.0748,10.1021/je101344v
+Propylene glycol,Carbon dioxide,308.15,4357200.0,0.0955,10.1021/je101344v
+Propylene glycol,Carbon dioxide,308.15,5201900.0,0.114,10.1021/je101344v
+Propylene glycol,Carbon dioxide,318.15,452600.0,0.0086,10.1021/je101344v
+Propylene glycol,Carbon dioxide,318.15,1346400.0,0.0256,10.1021/je101344v
+Propylene glycol,Carbon dioxide,318.15,2008200.0,0.0382,10.1021/je101344v
+Propylene glycol,Carbon dioxide,318.15,2760600.0,0.0525,10.1021/je101344v
+Propylene glycol,Carbon dioxide,318.15,3579600.0,0.0681,10.1021/je101344v
+Propylene glycol,Carbon dioxide,318.15,4266100.0,0.0811,10.1021/je101344v
+Propylene glycol,Carbon dioxide,318.15,5000800.0,0.0951,10.1021/je101344v
+Propylene glycol,Hydrogen sulfide,303.15,82000.0,0.0152,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,303.15,376000.0,0.0709,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,303.15,524000.0,0.0975,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,303.15,872000.0,0.1585,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,313.15,89000.0,0.015,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,313.15,259000.0,0.0402,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,313.15,602000.0,0.0934,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,313.15,797000.0,0.1213,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,323.15,99000.0,0.0145,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,323.15,290000.0,0.0386,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,323.15,679000.0,0.0896,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,323.15,895000.0,0.1167,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,333.15,110000.0,0.0139,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,333.15,320000.0,0.0372,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,333.15,540000.0,0.0627,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,333.15,997000.0,0.1121,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,333.15,1280000.0,0.1415,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,343.15,351000.0,0.0356,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,343.15,590000.0,0.0603,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,343.15,1083000.0,0.1087,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,343.15,1378000.0,0.1369,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,353.15,134000.0,0.0124,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,353.15,639000.0,0.057,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,353.15,893000.0,0.0784,10.1021/acs.jced.5b00680
+Propylene glycol,Hydrogen sulfide,353.15,1469000.0,0.13,10.1021/acs.jced.5b00680

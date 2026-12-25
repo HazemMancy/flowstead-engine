@@ -1,0 +1,131 @@
+{
+ "id": "V089",
+ "part": "propylene glycol water activity",
+ "title": "Water activity over propylene glycol at 298.15 K, not fitted",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "water_activity",
+  "compounds": [
+   "Water",
+   "Propylene glycol"
+  ],
+  "points": [
+   [
+    "14, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.0796,
+    0.083
+   ],
+   [
+    "15, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.1699,
+    0.174
+   ],
+   [
+    "16, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.2753,
+    0.285
+   ],
+   [
+    "17, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.3635,
+    0.38
+   ],
+   [
+    "18, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.433,
+    0.436
+   ],
+   [
+    "19, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.5248,
+    0.54
+   ],
+   [
+    "20, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.5938,
+    0.604
+   ],
+   [
+    "21, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.675,
+    0.678
+   ],
+   [
+    "22, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.7399,
+    0.742
+   ],
+   [
+    "23, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.7953,
+    0.79
+   ],
+   [
+    "24, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.8547,
+    0.847
+   ],
+   [
+    "25, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.9078,
+    0.91
+   ],
+   [
+    "26, 10.5194/acp-5-1545-2005",
+    298.15,
+    100000.0,
+    0.9572,
+    0.961
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 13.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 0.02
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "limit of 0.02 activity set before scoring"
+  }
+ ]
+}

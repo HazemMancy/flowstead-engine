@@ -318,6 +318,13 @@ Gibbs-Duhem 5.9e-13; symmetry 1.3e-12.
 *Amended 2026-11-16 (D83, owner's ruling):* the temperature differences of ln phi, v and H^r use Richardson
 extrapolation of central differences at ht and ht / 2. The limits are unchanged, and the rounding allowances
 scale by the combination's 3 / (2 h). Result: Cp^r against dH^r/dT 1.1e-9; ln phi and v derivatives 4.51e-7.
+*Amended 2026-12-24 (D180, coordinator's ruling):* the rounding allowance of ln phi is 16 ulp of its size (D46's rule), so it is
+multiplied by the largest |ln phi| of the state, at least 1; it was 16 ulp of 1 whatever the size. The symmetry check gets the same 16 ulp, without the
+1 / (2 h) of a quotient. No limit changed. Reason: three more compounds in the database change every random state, and one of them is isobutene +
+1-butene, liquid at 123 K, ln phi -15.6 and composition derivatives of 4e-7 to 3e-5: 3.4e-5 (limit 1e-6) and symmetry 1.7e-9 (limit 1e-10), both noise. That state is now
+checked against 60-digit values in `crates/thermo/tests/helmholtz.rs`. The allowance changes the numbers of 223 of 1500 states (derivatives) and 591 (symmetry), and the verdict of that
+one. Still caught: a relative error of 1e-5 in every d ln phi / dn (reported as 1.00001e-5) and an asymmetry of 1e-9 in one of them (1.04e-9; Gibbs-Duhem 2.3e-8 fails too).
+Result with 58 compounds: ln phi and v derivatives 3.7e-7; symmetry 3.6e-11; the other groups as without the allowance.
 
 **V020. Limits and consistency.** Tier: identity. THERMO-DESIGN section 12 items 1, 6, 7, 8, 11: closed-form Gibbs
 energy; ideal-gas limit at 1 Pa (`|Z - 1| < 1e-6`); pure-fluid limit of a mixture (1e-9); component-order
@@ -962,6 +969,12 @@ a pseudo-component goes from a trace to nothing, by up to 7.3 % (PR) and 7.5 % (
 `validation/reference/v076_petroleum_cases.py`: the oils of V073, five live reservoir fluids and two jet fuels through the default method and `pedersenCsTwu1985`; accuracy report-only, locks blocking. Unit tests, blocking:
 [T85]'s worked example, Brent's residue from its cuts, pure liquids against [R05] Table 8.2 (average 2.4 %, limit 6.8 %), no rise with T or dissolved gas,
 no fall with pressure, the hand-overs by composition without a step, warnings. The scores on ADIOS are in D166, by `validation/reference/v076_cut_scoring.py`.
+
+**V085 to V093. Ethylene, diethylene, triethylene and propylene glycol** (D180, built). `validation/cases/m5/V085-*` to `V093-*`, target `flash.glycols` (new: each measured quantity through the package a user gets by default), generator
+`validation/tools/make_cases_d180.py`, data `validation/literature/glycols/`. A limit fixed before scoring that is met blocks; a failed one stays as a check that fails without blocking, with a second, blocking check that the error does not grow.
+V085 vapour pressure and heat of vaporisation (failed: ethylene glycol 19.7 %, triethylene glycol below 1 kPa 78 %); V086 ethylene glycol + water; V087 diethylene glycol + water, one paper; V088 water in two natural gases dried by triethylene glycol, measured (the main test of drying: 8.2 and 11.2 %, the second above the limit of 10; with 1 mass % water 18 and 29 % too dry), and triethylene glycol + water (failed: bubble temperature 1.76 K, water activity
+0.024); V089 propylene glycol + water; V090 density, pure to 1000 bar and with water (all limits met); V091 liquid heat capacity (failed: ethylene glycol with water 5.5 %, triethylene glycol 10.5 and 10.0 %); V092 gases in glycols, and water in methane above aqueous ethylene glycol (failed: 11.5 %, limit 10); V093 viscosity.
+V086 to V089 also hold 864 states each in which the pair must be one liquid. V094 is kept for diethanolamine. In `crates/flash/tests/glycols.rs`: diethylene glycol's alpha, enthalpy, entropy and Cp across Tc, the warnings, the k_ij.
 
 **V100 to V102, and V031 through `solve`. The contract of a solve** (D191, built). `validation/cases/m6/`, targets `api.*`, generator `validation/reference/m6_1a_cases.py`.
 - V100: three recorded results and four flowsheets of the app through the contract's types and back: nothing lost, numbers to 1e-14. Blocking.

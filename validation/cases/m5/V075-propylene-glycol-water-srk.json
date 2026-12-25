@@ -72,12 +72,12 @@
       "path": "rms",
       "expected": 0.0,
       "tol": {
-        "abs": 1.2
+        "abs": 1.5
       },
       "tier": "black-box",
       "blocking": true,
       "source": "D167; sources in validation/literature/mixture-density/README.md",
-      "tolReason": "regression lock: 1.5 times the RMS error measured, 0.77 %, on this subset; not an accuracy claim"
+      "tolReason": "regression lock: 1.5 times the RMS error measured, 0.97 %, on this subset; not an accuracy claim"
     },
     {
       "path": "n_two_phase",

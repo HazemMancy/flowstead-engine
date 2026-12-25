@@ -1,0 +1,131 @@
+{
+ "id": "V092",
+ "part": "Carbon dioxide in Triethylene glycol",
+ "title": "Solubility of carbon dioxide in triethylene glycol against measurement",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "solubility",
+  "compounds": [
+   "Carbon dioxide",
+   "Triethylene glycol"
+  ],
+  "points": [
+   [
+    "0, 10.1016/j.fluid.2016.03.007",
+    273.15,
+    580000.0,
+    0.5,
+    0.0749
+   ],
+   [
+    "1, 10.1016/j.fluid.2016.03.007",
+    273.15,
+    2630000.0,
+    0.5,
+    0.3433
+   ],
+   [
+    "2, 10.1016/j.fluid.2016.03.007",
+    283.15,
+    420000.0,
+    0.5,
+    0.0473
+   ],
+   [
+    "3, 10.1016/j.fluid.2016.03.007",
+    283.15,
+    1240000.0,
+    0.5,
+    0.1256
+   ],
+   [
+    "4, 10.1016/j.fluid.2016.03.007",
+    283.15,
+    1810000.0,
+    0.5,
+    0.2076
+   ],
+   [
+    "5, 10.1016/j.fluid.2016.03.007",
+    283.15,
+    2570000.0,
+    0.5,
+    0.26
+   ],
+   [
+    "6, 10.1016/j.fluid.2016.03.007",
+    298.15,
+    600000.0,
+    0.5,
+    0.0477
+   ],
+   [
+    "7, 10.1016/j.fluid.2016.03.007",
+    298.15,
+    1590000.0,
+    0.5,
+    0.1152
+   ],
+   [
+    "8, 10.1016/j.fluid.2016.03.007",
+    298.15,
+    6490000.0,
+    0.5,
+    0.4194
+   ],
+   [
+    "9, 10.1016/j.fluid.2016.03.007",
+    343.15,
+    620000.0,
+    0.5,
+    0.0263
+   ],
+   [
+    "10, 10.1016/j.fluid.2016.03.007",
+    343.15,
+    2950000.0,
+    0.5,
+    0.1105
+   ],
+   [
+    "11, 10.1016/j.fluid.2016.03.007",
+    343.15,
+    10070000.0,
+    0.5,
+    0.3181
+   ],
+   [
+    "12, 10.1016/j.fluid.2016.03.007",
+    343.15,
+    17550000.0,
+    0.5,
+    0.4029
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 13.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 15.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "limit of 15 % set before scoring; the k_ij was fitted to these points"
+  }
+ ]
+}

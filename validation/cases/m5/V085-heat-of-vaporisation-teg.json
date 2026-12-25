@@ -1,0 +1,67 @@
+{
+ "id": "V085",
+ "part": "heat of vaporisation TEG",
+ "title": "Heat of vaporisation of triethylene glycol against calorimetry",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "heat_of_vaporisation",
+  "compounds": [
+   "Triethylene glycol"
+  ],
+  "points": [
+   [
+    "4, Steele et al. 2002",
+    440.0,
+    0.0,
+    1.0,
+    72200.0
+   ],
+   [
+    "5, Steele et al. 2002",
+    480.0,
+    0.0,
+    1.0,
+    68500.0
+   ],
+   [
+    "6, Steele et al. 2002",
+    520.0,
+    0.0,
+    1.0,
+    64599.99999999999
+   ],
+   [
+    "7, Steele et al. 2002",
+    560.0,
+    0.0,
+    1.0,
+    60800.0
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 4.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 5.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "limit of 5 % set before scoring"
+  }
+ ]
+}

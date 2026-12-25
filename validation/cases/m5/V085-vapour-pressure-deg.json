@@ -1,0 +1,89 @@
+{
+ "id": "V085",
+ "part": "vapour pressure DEG",
+ "title": "Vapour pressure of diethylene glycol from 1 kPa against measurement",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "vapour_pressure",
+  "compounds": [
+   "Diethylene glycol"
+  ],
+  "points": [
+   [
+    "112, 10.1021/je401020e",
+    445.07,
+    0.0,
+    1.0,
+    10000.0
+   ],
+   [
+    "113, 10.1021/je401020e",
+    445.47,
+    0.0,
+    1.0,
+    10000.0
+   ],
+   [
+    "114, 10.1021/je401020e",
+    464.36,
+    0.0,
+    1.0,
+    20000.0
+   ],
+   [
+    "115, 10.1021/je401020e",
+    485.33,
+    0.0,
+    1.0,
+    40000.0
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 4.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 5.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "limit of 5 % set before scoring"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 4.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 4 %"
+  },
+  {
+   "path": "worst",
+   "expected": 0.0,
+   "tol": {
+    "abs": 10.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 10 %"
+  }
+ ]
+}
