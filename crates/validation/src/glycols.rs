@@ -21,6 +21,9 @@ struct Input {
     compounds: Vec<String>,
     #[serde(default)]
     points: Vec<Point>,
+    /// For `dried_gas_*`: the gas charged, mole fractions of the compounds before water and the glycol (the last two).
+    #[serde(default)]
+    gas: Vec<f64>,
 }
 
 /// How a deviation is stated: in % of the measured value, or as the plain difference.
@@ -93,6 +96,40 @@ fn value(kind: &str, pkg: &CubicPackage, t: f64, p: f64, x: f64) -> Result<f64, 
     }
 }
 
+/// `dried_gas_water` (mole ppm in the gas) and `dried_gas_dissolved` (all gases in the liquid, mole fraction): the cell of Qvistgaard et al. 2023, 50 ml
+/// (56 g) of glycol with the mass % `w` of water and 250 ml of gas at T, P, Z 0.85.
+fn dried_gas(kind: &str, pkg: &CubicPackage, gas: &[f64], t: f64, p: f64, w: f64) -> Result<f64, String> {
+    let n = pkg.eos.len();
+    if gas.len() + 2 != n {
+        return Err("gas: one mole fraction for each compound but water and the glycol".into());
+    }
+    let m = |i: usize| pkg.set.get(i).map_or(0.0, |c| c.molar_mass.value);
+    let charged = p * 250e-6 / (0.85 * fs_numerics::consts::R * t);
+    let mut z: Vec<f64> = gas.iter().map(|y| y * charged).collect();
+    z.push(0.056 * w / 100.0 / m(n - 2));
+    z.push(0.056 * (1.0 - w / 100.0) / m(n - 1));
+    let sum: f64 = z.iter().sum();
+    z.iter_mut().for_each(|v| *v /= sum);
+    let r = flash_pt(&pkg.eos, t, p, &z, &FlashOptions::default()).map_err(|e| e.to_string())?;
+    let most = |i: usize| {
+        r.phases
+            .iter()
+            .max_by(|a, b| a.x[i].total_cmp(&b.x[i]))
+            .ok_or("no phase")
+    };
+    Ok(if kind == "dried_gas_water" {
+        let vapour = r
+            .phases
+            .iter()
+            .min_by(|a, b| a.x[n - 1].total_cmp(&b.x[n - 1]))
+            .ok_or("no phase")?;
+        1e6 * vapour.x[n - 2]
+    } else {
+        let liquid = most(n - 1)?;
+        1.0 - liquid.x[n - 2] - liquid.x[n - 1]
+    })
+}
+
 /// States with two liquids, each more than 10 mol % of the second compound, over 250 to 480 K in 10 K steps, 1, 10 and 100 bar and
 /// twelve compositions: a glycol and water, or a gas and a glycol, have none in reality.
 fn false_splits(pkg: &CubicPackage) -> Result<f64, String> {
@@ -125,7 +162,12 @@ pub fn glycols(input: &Value) -> Result<Outputs, String> {
     }
     let mut dev = Vec::with_capacity(inp.points.len());
     for (i, (label, t, p, x, measured)) in inp.points.iter().enumerate() {
-        let v = value(&inp.kind, &pkg, *t, *p, *x).map_err(|e| format!("{label}: {e}"))?;
+        let v = if inp.kind.starts_with("dried_gas") {
+            dried_gas(&inp.kind, &pkg, &inp.gas, *t, *p, *x)
+        } else {
+            value(&inp.kind, &pkg, *t, *p, *x)
+        }
+        .map_err(|e| format!("{label}: {e}"))?;
         out.insert(format!("value[{i}]"), v);
         dev.push(if relative(&inp.kind) {
             100.0 * (v / measured - 1.0)

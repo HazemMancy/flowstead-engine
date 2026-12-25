@@ -288,9 +288,9 @@ const D180_WATER: &[(&str, [f64; 3], &str)] = &[
     ),
     (
         "Triethylene glycol",
-        [-0.2399, 0.0, 0.0],
-        "fitted; below the D130 standard: fitted to Chouireb et al. 2018 (bubble P) by the engine, tested on Herskowitz and \
-         Gottlieb 1984: water activity 13.9 % high at 298 K, 3.0 % off at 333 K, D180",
+        [-0.1364, 0.0, -35.09],
+        "fitted; below the D130 standard: fitted to six sources by the engine (water in natural gas dried by it, activity, bubble P); \
+         8.6 % off on a source left out, 9 % on the dried gas, D180; k = -0.1364 - 35.09 / T (T in K)",
     ),
     (
         "Propylene glycol",
@@ -355,6 +355,33 @@ const D180_GAS: &[(&str, &str, GlycolGas)] = &[
             k: 0.1687,
             label: "fitted to one paper by the engine; 41 % off on its hotter half when fitted to the colder, below the 15 % standard, D180",
             below: Some("41 %"),
+        },
+    ),
+    (
+        "Triethylene glycol",
+        "Methane",
+        GlycolGas {
+            k: 0.208,
+            label: "one value for methane, ethane and propane, fitted to a natural gas by the engine, 5 % off on a second gas, D180",
+            below: None,
+        },
+    ),
+    (
+        "Triethylene glycol",
+        "Ethane",
+        GlycolGas {
+            k: 0.208,
+            label: "one value for methane, ethane and propane, fitted to a natural gas by the engine, 5 % off on a second gas, D180",
+            below: None,
+        },
+    ),
+    (
+        "Triethylene glycol",
+        "Propane",
+        GlycolGas {
+            k: 0.208,
+            label: "one value for methane, ethane and propane, fitted to a natural gas by the engine, 5 % off on a second gas, D180",
+            below: None,
         },
     ),
     (

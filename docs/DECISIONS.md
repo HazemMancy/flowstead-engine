@@ -7988,9 +7988,17 @@ solution. The messages say that the split may be false. The method is right on t
 
 Rules and limits were written before the first score, with three addenda; the first (triethylene glycol) and the third (gases) are **not blind**. Rules, scripts and the full design are outside the repository (`D:\flowstead\support\d180\`).
 
-**Gas drying with triethylene glycol is not good enough for final design, but close.** At 300 to 320 K, 30 to 100 bar and 80 to 99.9 mass % the gas gets 10 to 13 % too much water on average, 27 % at worst; the dew point is 1.3 to 1.7 K too high on average, 2.9 K
-at worst. The reference is the measured water activity (Herskowitz and Gottlieb with Parrish or Bestani) on the engine's own gas side, no measured dried gas: no open set was found. As a reference only (D25), on 20 states: HYSYS PR 1.0 K too high, the engine 1.3 K,
-HYSYS's Glycol package 3.4 K too low. The chart of Pearce and Sivalls (1984) lies nearer to the Glycol package. A user who compares with that package sees dew points 2 to 7 K higher here.
+**Gas drying with triethylene glycol is not for final design.** Against 59 measured states of two natural gases dried by it (Qvistgaard et al. 2023; 15 to 40 C, 60 to 125 bar), water in the gas, average error and bias:
+
+| Water in the glycol | Engine | HYSYS PR | HYSYS Glycol package |
+|---|---|---|---|
+| All states | 9.2 % (-1.0) | 23.4 % (+20.9) | 28.4 % (-28.4) |
+| 5 mass % | 6.4 % (+4.8) | 28.5 % (+28.5) | 24.2 % (-24.2) |
+| 2 mass % | 9.7 % (-9.7) | 10.1 % (+9.9) | 35.6 % (-35.6) |
+| 1 mass % | **23.6 % (-23.6)**, 33 % at worst | 9.5 % (-8.8) | 44.1 % (-44.1) |
+
+**Above 98 mass % glycol the engine's gas is about 25 % too dry, the unsafe side:** a real unit would miss a specification that the engine shows as met. Dew point 1.3 K off on average, 5.5 K at worst (**limit 4 K, failed**). HYSYS is a reference only (D25), run by the coordinator on the same
+states; a user of its Glycol package sees dew points 2.5 to 7.8 K higher here, and the measurement lies nearer to the engine.
 
 **Constants**
 
@@ -8009,8 +8017,8 @@ HYSYS's Glycol package 3.4 K too low. The chart of Pearce and Sivalls (1984) lie
 constant in sqrt(alpha): `k1 (1 - Tr)(0.7 - Tr)`, of the form of Stryjek and Vera 1986, k1 0.2721 (PR), 0.2534 (PR78), 0.2000 (SRK): 3.5 %. That form stops at Tc with a slope, and the enthalpy would jump there (560 J/mol at 40 bar). Above Tc it goes on
 as `k1 u (0.3 + (1 + 0.3 g) u) exp(-g u)`, u = Tr - 1, **g = 4, our choice, no source**: alpha, its slope and its second derivative have no step, and alpha stays positive and falls. Test: enthalpy, entropy and Cp across Tc at 20, 40 and 80 bar, and PH and PS flashes that land there.
 
-Rejected: the same constant for ethylene glycol (0.2069: vapour pressure 2.8 %, but the water activity then misses its limit, 0.028 against 0.02, and Cp goes from 3.9 to 12.6 % off) and for triethylene glycol (0.0752: 2.9 %, dried gas 8 to 11 % too wet instead of 10
-to 13): it meets the vapour-pressure limit without it, and the rule written beforehand opens the alternative only where that limit is missed.
+Rejected: the same constant k1 for ethylene glycol (0.2069: vapour pressure 2.8 %, but the water activity then misses its limit, 0.028 against 0.02, and Cp goes from 3.9 to 12.6 % off) and for triethylene glycol (0.0752: 2.9 %, and with the first water k_ij a dried gas 8 to 11 % too wet
+instead of 10 to 13): it meets the vapour-pressure limit without it, and the rule written beforehand opens the alternative only where that limit is missed.
 
 **With water** (Peng-Robinson; D130's standard: bubble temperature 1.0 K, y 0.02, water activity 0.02, no false split)
 
@@ -8018,16 +8026,17 @@ to 13): it meets the vapour-pressure limit without it, and the rule written befo
 |---|---|---|---|
 | Ethylene glycol | -0.00820 - 22.172/T | bubble T 0.87 K (three papers), y 0.017, water activity 0.008 | meets all |
 | Diethylene glycol | -0.1560 | 0.87 and 0.90 K, **one paper**, other pressures | meets, one paper |
-| Triethylene glycol | -0.2399 | water activity +13.9 % at 298 K, 3.0 % at 333 K; infinite dilution 11 and 13 %; bubble T 1.26 K with Aniya | **fails three limits**, shipped below the standard (Q3) |
+| Triethylene glycol | -0.1364 - 35.09/T | 8.6 % on a source left out, pooled over six; all fitted: bubble T 1.76 K, water activity 0.024, infinite dilution 5.7 and 10.2 % | **fails three limits**, shipped below the standard |
 | Propylene glycol | -0.10762 + 1.4125e-4 T | water activity 0.010 at 298 K, 0.015 at freezing points | meets all (Q4) |
 
 - With k = 0 all four split falsely (24, 48, 40 and 27 of 72 states, to 320, 480, 480 and 330 K); now none does, 864 states each. Propylene glycol leaves the D88 warning.
-- **Triethylene glycol, the choice of the constant.** A k0 + k1 T that follows the water activity (2.6 %) puts the bubble points 2.8 and 4.2 K off, and with each source left out in turn it is worse (pooled 16.8 against 14.5 %, D181). It is closer at
-  the contactor: judged with a source it was not fitted to, 3 and 7 % on the water content against 18 and 5 %. The constant stays (coordinator).
-- **Correction (2026-12-25).** The first design rejected that k(T) because it split the liquid at 260 to 270 K. It does not: the script judged trial phases that had not converged (found by D181). Every count was repeated without iteration, by the lower
+- **Triethylene glycol (Q3, replaced on 2026-12-25; not blind).** The first ruling was the constant -0.2399, fitted to bubble points alone. When a measured dried gas came to hand, each of six sources (that gas, Herskowitz, Parrish, Bestani, Chouireb, Aniya above 30 mol % water) was left out in turn,
+  equal weights: the constant is 10.6 % off on average (RMS 14.2), k0 + k1 T 8.8 (12.4), **k0 + k2/T 8.6 (12.1)**; the dried gas when left out 17.1, 9.0 and 9.0 %. No fit splits. The lowest is shipped, fitted to all six. The heat of mixing, fitted to nothing, now has the right sign (-1.1 kJ/mol, measured -1.8).
+  Its price: bubble pressures 4.6 and 7.9 % off (Chouireb, Aniya) instead of 3.1 and 5.2.
+- **Correction (2026-12-25).** The first design rejected a k0 + k1 T fitted to the water activity because it split the liquid at 260 to 270 K. It does not: the script judged trial phases that had not converged (found by D181). Every count was repeated without iteration, by the lower
   convex hull of the Gibbs energy of mixing, and agrees with the engine's own flash. One verdict changed, that one; the cases V086 to V089 always used the engine's flash.
-- Failed and recorded: the paper named beforehand for the triethylene glycol fit (Mostafazadeh 2009) contradicts five others and was dropped. The heat of mixing of diethylene and triethylene glycol with water comes out near zero or positive, measured -1.2 and -1.9 kJ/mol.
-- The same k_ij are used with SRK, as for every water pair: no false split, 1.6 to 3 K off, triethylene glycol up to 10 K.
+- Failed and recorded: the paper named beforehand for the triethylene glycol fit (Mostafazadeh 2009) contradicts five others and was dropped. The heat of mixing of diethylene glycol with water comes out near zero, measured -1.2 kJ/mol.
+- The same k_ij are used with SRK, as for every water pair: no false split, bubble temperatures 1.6 to 3 K off.
 
 **Gases (Q8, with change 3).** Limit 15 % on unseen data.
 
@@ -8035,13 +8044,14 @@ to 13): it meets the vapour-pressure limit without it, and the rule written befo
 |---|---|---|---|
 | Ethylene glycol | H2S 0.0781 | CH4 0.108 (16 %), CO2 0.0966 (34 %), C2H6 0.1365 (57 %) | the rest |
 | Diethylene glycol | | C2H6 0.1687 (41 %) | CO2, the rest |
-| Triethylene glycol | H2S 0 (9 %), CO2 0.0957 (14 %) | | the rest |
+| Triethylene glycol | H2S 0 (9 %), CO2 0.0957 (14 %), **CH4, C2H6 and C3H8 0.208** (one value; 5 % on a second natural gas) | | the rest |
 | Propylene glycol | CH4 0.0669 (12 %), H2S 0.0347 (3 %) | CO2 0.0617 (31 %) | the rest |
 
 - **The middle column was ruled after the scores.** The limit failed; k = 0 is 1.4 to 4.4 times too high, and each value beats it on every set left out.
 - CO2 in diethylene glycol stays 0 (about twice too high at 303 K, warned): solubility at one temperature only, and a fitted 0.083 takes two unseen papers on the gas phase from 12 and 23 % to 63 and 67 %.
+- With k = 0 the natural gas dissolved in triethylene glycol was 151 to 169 % too high, and with the constant water k_ij the water in the gas was 30 % too high, with them 15 %: the k_ij of the gases matter for drying.
 - **Benzene, toluene and ethylbenzene: no value.** None fits both dilute and two-liquid data; the activity is up to 97 % too low. Not usable for emissions.
-- **Glycol lost to the gas is far too high:** ethylene glycol about 5 times, triethylene glycol about 1.5 times. Water in methane above aqueous ethylene glycol: 11.5 % (limit 10 %, **failed**).
+- **Glycol lost to the gas is far too high:** ethylene glycol about 5 times, triethylene glycol 1.5 times (methane, one paper) to 7 times (natural gas at 125 bar). Water in methane above aqueous ethylene glycol: 11.5 % (limit 10 %, **failed**).
 
 **Liquid heat capacity** (limit 5 %): ethylene glycol 3.8 %, with water 5.5 % (**failed**); diethylene glycol 3.5 and 1.6 %; triethylene glycol 10.5 and 10.0 % too low (**failed**, warned).
 

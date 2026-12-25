@@ -1,0 +1,101 @@
+{
+ "id": "V088",
+ "part": "dried real gas water, 1 mass %",
+ "title": "Water in a natural gas over triethylene glycol with 1 mass % water (real gas): too dry",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "dried_gas_water",
+  "compounds": [
+   "Nitrogen",
+   "Carbon dioxide",
+   "Methane",
+   "Ethane",
+   "Propane",
+   "Isobutane",
+   "N-butane",
+   "Isopentane",
+   "N-pentane",
+   "N-hexane",
+   "Water",
+   "Triethylene glycol"
+  ],
+  "gas": [
+   0.00899,
+   0.02517,
+   0.9174,
+   0.04265,
+   0.00503,
+   0.000474,
+   0.000192,
+   3.5e-05,
+   2.8e-05,
+   3.8e-05
+  ],
+  "points": [
+   [
+    "R1, 10.1016/j.fluid.2022.113660",
+    298.22,
+    6004000.0,
+    1.14,
+    49.18
+   ],
+   [
+    "R2, 10.1016/j.fluid.2022.113660",
+    298.24,
+    6003000.0,
+    1.1,
+    41.41
+   ],
+   [
+    "R3, 10.1016/j.fluid.2022.113660",
+    298.26,
+    12517000.0,
+    1.24,
+    33.93
+   ],
+   [
+    "R4, 10.1016/j.fluid.2022.113660",
+    298.34,
+    12514000.0,
+    1.14,
+    33.83
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 4.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 19.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 19 %"
+  },
+  {
+   "path": "worst",
+   "expected": 0.0,
+   "tol": {
+    "abs": 25.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 25 %"
+  }
+ ]
+}

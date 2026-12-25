@@ -1,7 +1,7 @@
 {
  "id": "V088",
  "part": "TEG infinite dilution",
- "title": "Activity coefficient of water at infinite dilution in triethylene glycol",
+ "title": "Activity coefficient of water at infinite dilution in triethylene glycol, fitted",
  "milestone": 5,
  "target": "flash.glycols",
  "input": {
@@ -176,23 +176,23 @@
    "path": "aad",
    "expected": 0.0,
    "tol": {
-    "abs": 0.1
+    "abs": 0.065
    },
    "tier": "accuracy",
    "blocking": true,
    "source": "DECISIONS D180; validation/literature/glycols/README.md",
-   "tolReason": "regression: the error may not grow beyond 0.1 activity"
+   "tolReason": "regression: the error may not grow beyond 0.065 activity"
   },
   {
    "path": "worst",
    "expected": 0.0,
    "tol": {
-    "abs": 0.23
+    "abs": 0.17
    },
    "tier": "accuracy",
    "blocking": true,
    "source": "DECISIONS D180; validation/literature/glycols/README.md",
-   "tolReason": "regression: the error may not grow beyond 0.23 activity"
+   "tolReason": "regression: the error may not grow beyond 0.17 activity"
   }
  ]
 }

@@ -1,7 +1,7 @@
 {
  "id": "V088",
  "part": "TEG vapour",
- "title": "Vapour composition of water + triethylene glycol: Chouireb (fitted) and Aniya above 30 mol % water",
+ "title": "Vapour composition of water + triethylene glycol: Chouireb and Aniya above 30 mol % water, both fitted",
  "milestone": 5,
  "target": "flash.glycols",
  "input": {

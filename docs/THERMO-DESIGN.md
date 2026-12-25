@@ -1230,8 +1230,8 @@ a later, separate package. SW92's phase-dependent k_ij (option B) is rejected as
   - Water with sulfolane: 0, "the fit failed the out-of-sample test (D130); on the CPA list" (D88 warning).
     With the remaining compounds: 0, "no data in hand (D130)".
   - Water with a glycol (D180, `KijSource::Glycol`): ethylene glycol -0.00820 - 22.172 / T, diethylene glycol -0.1560 (one
-    paper), triethylene glycol -0.2399 (below the D130 standard, with a warning), propylene glycol -0.10762 + 1.4125e-4 T.
-  - Methane, ethane, CO2 and H2S with a glycol (D180): the table `D180_GAS` of `kij.rs`; a value below the 15 % standard carries a warning
+    paper), triethylene glycol -0.1364 - 35.09 / T (six sources; below the D130 standard, with a warning), propylene glycol -0.10762 + 1.4125e-4 T.
+  - Methane, ethane, propane, CO2 and H2S with a glycol (D180): the table `D180_GAS` of `kij.rs`; a value below the 15 % standard carries a warning
     with its error on unseen data, and a pair without a value stays 0 and says that the solubility is not calibrated.
 - **SW92 option:** `WaterAlpha::SW92` with `WaterKij::SoreideWhitson1992` (Table 5 for every listed pair, SW92 Table 3
   Tc inside Eq. 9 and Eq. 17). A stream with water below 75 C carries "SW92 water alpha underpredicts water vapour

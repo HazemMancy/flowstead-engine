@@ -48,6 +48,23 @@ def scored(case, part, title, kind, compounds, points, aad=None, worst=None, reg
     write(case, part, title, "flash.glycols", {"kind": kind, "compounds": compounds, "points": points}, checks)
 
 
+GAS = {"R": ("real gas", [0.00899, 0.02517, 0.9174, 0.04265, 5.03e-3, 4.74e-4, 1.92e-4, 3.5e-5, 2.8e-5, 3.8e-5]),
+       "S": ("synthetic gas", [0.12, 0.1, 0.6084, 0.12, 0.05, 5e-4, 5e-4, 3e-4, 2e-4, 1e-4])}
+IN_GAS = ["Nitrogen", "Carbon dioxide", "Methane", "Ethane", "Propane", "Isobutane", "N-butane", "Isopentane", "N-pentane", "N-hexane"]
+
+
+def dried(part, title, kind, column, gases, water, limits, regression, note=""):
+    """Qvistgaard et al. 2023. gases: one gas, its composition is the case's; water: mass % from, to."""
+    r_ = [r for r in rows("dried-gas.csv") if r["gas"] == gases and r[column] and water[0] < float(r["w_water"]) <= water[1]]
+    pts = [[f"{r['gas']}{r['exp']}, 10.1016/j.fluid.2022.113660", round(float(r["t_c"]) + 273.15, 2), 1e5 * float(r["p_bar"]), float(r["w_water"]), float(r[column])] for r in r_]
+    checks = [check("n", float(len(pts)), 0.0, "identity", "every point has a value")]
+    if limits:
+        checks.append(check("aad", 0.0, limits[0], "accuracy", f"limit of {limits[0]:g} % set before scoring" + ("" if limits[1] else ": FAILED, recorded as failed") + note, limits[1]))
+    for path, v in zip(("aad", "worst"), regression):
+        checks.append(check(path, 0.0, v, "accuracy", f"regression: the error may not grow beyond {v:g} %{note}"))
+    write("V088", f"dried {part}", title, "flash.glycols", {"kind": kind, "compounds": [*IN_GAS, "Water", TEG], "gas": GAS[gases][1], "points": pts}, checks)
+
+
 def no_split(case, part, compounds, title):
     write(case, part, title, "flash.glycols", {"kind": "false_splits", "compounds": compounds},
           [check("n_split", 0.0, 0.0, "identity", "miscible in reality: 864 states from 250 to 480 K, 1 to 100 bar")])
@@ -92,12 +109,17 @@ activity("V086", "MEG water activity", MEG, lambda r: True, "Water activity over
 no_split("V086", "MEG one liquid", ["Water", MEG], "Water + ethylene glycol is one liquid")
 bubble("V087", "DEG bubble temperature", DEG, lambda r: float(r["p_pa"]) > 6e4, "Bubble temperature of water + diethylene glycol at 70 and 100 kPa; fitted at 50 kPa, one paper", (1.0, True))
 no_split("V087", "DEG one liquid", ["Water", DEG], "Water + diethylene glycol is one liquid")
-bubble("V088", "TEG bubble temperature", TEG, lambda r: float(r["x_water"]) > 0.3, "Bubble temperature of water + triethylene glycol: Chouireb (fitted) and Aniya above 30 mol % water", (1.0, False), (1.5, 11.0), y=(0.02, True))
-activity("V088", "TEG infinite dilution", TEG, lambda r: float(r["x_water"]) == 0.0, "Activity coefficient of water at infinite dilution in triethylene glycol", None, (0.1, 0.23))
+for gas, all_, lean in (("R", (9.0, 25.0), (19.0, 25.0)), ("S", (11.5, 34.0), (29.5, 34.0))):
+    name = GAS[gas][0]
+    dried(f"{name} water", f"Water in a natural gas over triethylene glycol ({name})", "dried_gas_water", "water_ppm", gas, (0.0, 9.0), (10.0, gas == "R"), all_, "; the two gases together 9.2 %; the k_ij of water was fitted to six sources, this one among them")
+    dried(f"{name} water, 1 mass %", f"Water in a natural gas over triethylene glycol with 1 mass % water ({name}): too dry", "dried_gas_water", "water_ppm", gas, (0.0, 1.5), None, lean)
+    dried(f"{name} dissolved", f"Natural gas dissolved in triethylene glycol ({name}, " + ("fitted)" if gas == "R" else "not fitted)"), "dried_gas_dissolved", "x_gas", gas, (0.0, 9.0), (15.0, True), ())
+bubble("V088", "TEG bubble temperature", TEG, lambda r: float(r["x_water"]) > 0.3, "Bubble temperature of water + triethylene glycol: Chouireb and Aniya above 30 mol % water, both fitted", (1.0, False), (1.9, 14.5), y=(0.02, True))
+activity("V088", "TEG infinite dilution", TEG, lambda r: float(r["x_water"]) == 0.0, "Activity coefficient of water at infinite dilution in triethylene glycol, fitted", None, (0.065, 0.17))
 with open(os.path.join(ROOT, "validation", "literature", "water-pairs", "herskowitz1984_teg_water_isopiestic.csv"), encoding="utf-8") as fh:
     hk = list(csv.DictReader(line for line in fh if not line.startswith("#")))
 pts = [[f"{i}, Herskowitz and Gottlieb 1984", float(r["T_K"]), 1e5, float(r["x_water"]), float(r["a_water"])] for i, r in enumerate(hk)]
-scored("V088", "TEG water activity", "Water activity over triethylene glycol at 298 and 333 K, not fitted", "water_activity", ["Water", TEG], pts, (0.02, False), None, (0.06, 0.12))
+scored("V088", "TEG water activity", "Water activity over triethylene glycol at 298 and 333 K, fitted", "water_activity", ["Water", TEG], pts, (0.02, False), None, (0.025, 0.053))
 no_split("V088", "TEG one liquid", ["Water", TEG], "Water + triethylene glycol is one liquid")
 activity("V089", "propylene glycol water activity", PG, lambda r: r["t_k"] == "298.15", "Water activity over propylene glycol at 298.15 K, not fitted", (0.02, True))
 activity("V089", "propylene glycol freezing", PG, lambda r: r["t_k"] != "298.15", "Water activity over propylene glycol from freezing points, not fitted", (0.02, True))

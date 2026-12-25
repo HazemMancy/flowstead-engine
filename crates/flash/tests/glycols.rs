@@ -130,18 +130,17 @@ fn warnings_of_the_glycols() {
             "Water",
             "Triethylene glycol",
             "Benzene",
-            "Propane",
+            "N-butane",
             "Carbon dioxide",
         ],
         &[0.6, 0.05, 0.25, 0.001, 0.05, 0.049],
         310.0,
         7e6,
     );
-    assert_eq!(has(&n, "dried gas comes out about 10 % too wet"), 1, "{n:?}");
     assert_eq!(
         has(
             &n,
-            "Glycol in the gas is overestimated: triethylene glycol about 1.5 times"
+            "about 10 % off on average. Above 98 mass % glycol about 25 % too dry"
         ),
         1,
         "{n:?}"
@@ -149,8 +148,13 @@ fn warnings_of_the_glycols() {
     assert_eq!(
         has(
             &n,
-            "Solubility of Methane, Propane in triethylene glycol is not calibrated"
+            "Glycol in the gas is overestimated: triethylene glycol 1.5 to 7 times"
         ),
+        1,
+        "{n:?}"
+    );
+    assert_eq!(
+        has(&n, "Solubility of N-butane in triethylene glycol is not calibrated"),
         1,
         "{n:?}"
     );
@@ -204,7 +208,10 @@ fn glycol_pairs_of_the_table() {
     assert!((k("Water", "Ethylene glycol", 300.0).0 - (-0.0082 - 22.172 / 300.0)).abs() < 1e-15);
     assert!((k("Water", "Propylene glycol", 300.0).0 - (-0.10762 + 1.4125e-4 * 300.0)).abs() < 1e-15);
     assert_eq!(k("Water", DEG, 300.0).0, -0.1560);
-    assert_eq!(k("Water", "Triethylene glycol", 300.0).0, -0.2399);
+    assert!((k("Water", "Triethylene glycol", 300.0).0 - (-0.1364 - 35.09 / 300.0)).abs() < 1e-15);
+    for gas in ["Methane", "Ethane", "Propane"] {
+        assert_eq!(k(gas, "Triethylene glycol", 300.0).0, 0.208);
+    }
     assert!(
         k("Water", "Triethylene glycol", 300.0)
             .1

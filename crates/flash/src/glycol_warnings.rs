@@ -12,9 +12,10 @@ use fs_thermo::{CubicPackage, GlycolGas, PhaseLabel, glycol_gas_pair};
 /// A phase counts as a glycol liquid from this mole fraction of the glycol; below it a glycol is a trace in the phase.
 const GLYCOL_LIQUID: f64 = 0.01;
 
-/// Dried gas over triethylene glycol: 10 to 13 % too wet on average, 27 % at worst, 300 to 320 K, 80 to 99.9 mass %.
-pub const TEG_WATER_WARNING: &str = "Triethylene glycol and water: dried gas comes out about 10 % too wet (up to 27 %), \
-     dew point 1 to 3 K too high. Not for final dehydration design (D180).";
+/// Water in two natural gases dried by triethylene glycol, 59 measured states, 15 to 40 C, 60 to 125 bar (Qvistgaard et al. 2023): 9.2 % off on
+/// average; with 1 mass % water in the glycol 24 % too dry on average, 33 % at worst.
+pub const TEG_WATER_WARNING: &str = "Water in gas over triethylene glycol: about 10 % off on average. Above 98 mass % glycol about \
+     25 % too dry (up to 33 %), not the safe side: do not use it for final dehydration design (D180).";
 pub const DEG_WATER_WARNING: &str = "Diethylene glycol and water: fitted to one paper, 360 to 430 K (D180).";
 pub const TEG_CP_WARNING: &str = "Liquid heat capacity of triethylene glycol is about 10 % too low (D180).";
 
@@ -85,7 +86,7 @@ pub(crate) fn glycol_warnings(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> 
             .iter()
             .map(|&g| match &*set[g].name {
                 "Ethylene glycol" => "ethylene glycol about 5 times".into(),
-                "Triethylene glycol" => "triethylene glycol about 1.5 times".into(),
+                "Triethylene glycol" => "triethylene glycol 1.5 to 7 times".into(),
                 n => format!("{} not tested", n.to_lowercase()),
             })
             .collect();
