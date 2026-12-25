@@ -7984,6 +7984,41 @@ solution. The messages say that the split may be false. The method is right on t
 
 **Check.** Hash e29eb929c42022e5 to **47ad3a6c8d1ba93b**; 603 cases, 14,882 checks, 0 blocking failures. 961 others fail, one more than before: monoethanolamine's limit above. `tools/check-local.sh` runs the tests of `fs-transport` on wasm32 too now.
 
+## D183. The Lee-Kesler-Plocker model, pure kernel (task K2 of D181; 2026-12-25; built by [Opus]; design approved by the owner; rulings by the M5 coordinator)
+
+**Status: a model without a user.** `crates/thermo/src/lkp/` implements `ThermoModel`; no package name, flash, contract or output uses it. The trait did not change. Hash unchanged (47ad3a6c8d1ba93b).
+
+**What it is.** Lee and Kesler 1975 (Eq. 2 to 16, Table 1) with the mixing rules of Plocker, Knapp and Prausnitz 1978 (Eq. 9 to 14), written from the page images. v_c = (0.2905 - 0.085 omega) R Tc / pc. d1 of the simple fluid is 0.155488e-4; Plocker's Table A-I misprints it. Equations: THERMO-DESIGN 6A.
+
+**Choices**
+- **Roots.** Both fluids on the vapour side or both on the liquid side; of two sides the lower Gibbs energy. Below Tr 1 Newton's method starts at the outer end of each branch, where the isotherm is concave (gas) or convex (liquid), so it either finds the root or proves there is none. Below about Tr 0.5 both equations have **a false stable branch** between gas and liquid; it is excluded by density. Checked against a scan, 40,000 states of each fluid and side.
+- **A missing side is reported** (`LkpEos::sides`, `n_roots` 1). An evaluation that asks for it gets the other side, as a cubic with one root answers. Where the two fluids share no side (between Tr 0.996 and 1, 0.2 % of the pressure) it is an error.
+- **Hydrogen and helium** take the effective constants of Gunn, Chueh and Prausnitz 1966 and, as that paper says (pp. 937, 938), acentric factor 0. h, s, Cp include dTc/dT (their Eq. 7). The cubic does neither, for HYSYS parity (D75).
+- **Cv** follows from Cp and the model's own volume, not from Eq. 13 mixed between the fluids, which would contradict Cp and the volume.
+- **K_ij.** Table I: 142 pairs, typed twice, no difference. Two hydrocarbons not in it: the curve of Figure 10, digitised (reading error 0.004), for ratios of Tc vc up to 20, where the curve ends; Table I itself scatters about the curve by 0.010 (standard deviation), 0.06 at worst. A state with such a pair is warned. **Every other pair is an error that names it**, unless the caller gives a value: nitrogen with n-heptane and heavier, hydrogen sulfide with every hydrocarbon but isobutane, methane with n-dodecane and heavier.
+- **Refused by name:** water, alcohols, glycols, amines, sulfolane, ammonia. **Range:** `state_notes` refuses a final state outside Tr 0.3 to 4 or Pr above 10; an evaluation does not, because a search may pass there (D181, interface, item 7). Warned: omega of the mixture above 0.6; Tr 0.96 to 1.04 with Pr 0.7 to 1.4.
+- **No F(T, V, n):** `pressure` and `helmholtz` are errors that name the package. `covolume` cannot return an error in the trait, so it gives 0.0778 R Tc / pc at the pseudo-critical constants, only a scale to compare the packing of two phases. The errors use `InvalidInput`; `NotAvailable` comes with step P1.
+
+**Check** (`crates/thermo/tests/lkp.rs`; limits fixed before the first run)
+
+| Test | Result | Limit | |
+|---|---|---|---|
+| Tables 5 to 7, 240 values | 238 within one unit; the critical point misses (Z 0.2918 for 0.2901, H 2.574 for 2.584) | one unit, but for that point | met |
+| Tables 8 to 14, 420 values (Tr 0.30, 0.70, 1.30, 2.00) | 353 within one unit, 67 not | one unit | **failed** |
+| ln phi_i; h; s; Cp against numerical derivatives | 4e-11; 5e-12; 4e-12; 2e-11 | 1e-7 | met |
+| Derivatives of ln phi by T, P, n; of v | 3e-11, 3e-12, 9e-11; 5e-12 | 1e-7 | met |
+| sum x_i ln phi_i; Gibbs-Duhem | 3e-15; 8e-15 | 1e-10; 1e-9 | met |
+| Order of compounds; two halves | 4e-15; 0 | 1e-12; 1e-10 | met |
+| Z of natural gas against CoolProp, 16 states | 0.20 % on average, 0.73 % at worst (Peng-Robinson 2.06, 4.98) | as D181 found | met |
+| **Measured bubble points**, 41 binaries, 57 papers from 2003 on | **6.5 %** on 469 points both models solve; Peng-Robinson 5.5 % | 5 % | **failed** |
+| Hydrogen at 125 K, 15 to 150 atm (own check) | 0.1 to 0.7 %; 1.4 % at 150 atm | 1 % | **failed** at 150 atm |
+
+- **The 67 table values:** cold liquid but for one, 55 of them at Tr 0.30, at most 0.9 % off, in the deviation terms and heat capacities; Z of the same states agrees. The printed H and S at Tr 0.30 are those at a slightly wrong volume, which points to the iteration of 1975, but the printed Cp do not follow it: not proven.
+- **Bubble points:** 17 of 491 points unsolved (Peng-Robinson 22), most of them close to the critical point. 22 of 41 pairs are within 5 % (Peng-Robinson 27). Worst among pairs Peng-Robinson fits: benzene + n-nonane 24 %, carbon dioxide + cyclohexane 22 %, both too low. Looked at afterwards, so not a score: carbon dioxide with C6 to C10, cyclohexane and benzene is 13.8 % off (Peng-Robinson 5.9), mostly too low; the other 34 pairs 5.0 % (5.4). No K_ij was changed.
+- **Speed**, one ln phi of the stable phase: 3 compounds 2.7 us (Peng-Robinson 1.0), 10 compounds 2.8 us (2.9); with derivatives 3.8 (2.5) and 5.6 (6.8). Other sessions shared the computer.
+
+**Open.** Whether Figures 11 to 13 (nitrogen, carbon dioxide and hydrogen with hydrocarbons) and Plocker's advice to give hydrogen sulfide the K_ij of carbon dioxide are taken over: without them many sour or rich gases are refused. `flash/gas_or_liquid.rs` needs F(T, V, n) and will not work with this model.
+
 ## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
 
 **Status: approved by the owner on 2026-12-24 ("Approve all"), relayed by the M6 coordinator.** The design is `docs/M6-DESIGN.md`; no code, data or validation output changes (hash unchanged). Nothing is built yet.

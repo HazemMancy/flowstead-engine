@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **D183 (2026-12-25, [Opus]; design approved by the owner; rulings by the M5 coordinator):** the Lee-Kesler-Plocker model (`crates/thermo/src/lkp/`, task K2 of D181), a kernel no flash or package uses yet. Derivatives agree to 1e-10; natural gas Z 0.20 % off. **Failed limits:** measured
+  bubble points 6.5 % off on 469 points of 41 binaries (limit 5; Peng-Robinson 5.5), worst for carbon dioxide with C6 to C10; 67 of 420 values of Lee and Kesler's Tables 8 to 14, cold liquid, up to 0.9 % off; hydrogen at 150 atm 1.4 % (limit 1). Pairs without a K_ij are refused, hydrogen sulfide with
+  most hydrocarbons among them. Hash unchanged.
 - **Milestone 6 designed and approved by the owner (D190; 2026-12-24, "Approve all"; [Opus]; docs only):** `docs/M6-DESIGN.md` covers every unit operation, the black-oil package and the solver, with worked examples and case numbers V100 to V199. No code, hash unchanged. Reviewed by the M6 coordinator:
   13 corrections made, C1 to C10 ruled; O1 to O6 answered by the owner. `solve` will estimate what a hypothetical lacks and name each estimate (O6, amends D156 Q-G1; task M6-1A). Next: M6-1A. Beggs and Brill 1973, Payne 1979 and Hooper 1981 are in hand: two-phase pipes, level, uphill and downhill, and nearly all fittings are in M6-6 (C6, C10).
 - **D179 (2026-12-24, [Opus]; ordered by the owner; rulings by the M5 coordinator):** methanol, ethanol, propylene glycol, monoethanolamine, methyl diethanolamine and sulfolane have a liquid viscosity, pure and (but sulfolane) with water at any share, two together, and with
