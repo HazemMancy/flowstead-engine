@@ -18,7 +18,7 @@ use fs_numerics::{consts::R, math};
 use fs_thermo::cpa::{CpaCompound, CpaEos, CpaPair, CrossRule, Physical, Scheme, SiteKind};
 use fs_thermo::{CubicConstants, CubicEos, EosConfig, EosFamily, RootChoice, ThermoModel};
 
-const LISTS: [&[&str]; 15] = [
+const LISTS: [&[&str]; 17] = [
     &["Water"],
     &["Methanol"],
     &["Water", "Methanol"],
@@ -34,6 +34,8 @@ const LISTS: [&[&str]; 15] = [
     &["Water", "Methanol", "MEG", "Toluene", "Methane"],
     &["TEG", "N-heptane", "Methane"],
     &["Water", "Benzene", "Carbon dioxide"],
+    &["Water", "TEG, D185"],
+    &["Water", "TEG, D185", "Carbon dioxide", "Methane"],
 ];
 
 /// States per mixture in the tests with difference quotients. A debug build is ten times slower and takes a quarter.
@@ -144,6 +146,7 @@ impl Reference {
         }
         match (pair(&self.names[i], &self.names[j]).1, bond(i), bond(j)) {
             (CrossRule::Cr1, Some(p), Some(q)) => f(0.5 * (p.energy + q.energy), (p.beta * q.beta).sqrt(), mean),
+            (CrossRule::Cr1Beta { beta }, Some(p), Some(q)) => f(0.5 * (p.energy + q.energy), beta, mean),
             (CrossRule::Elliott, Some(p), Some(q)) => {
                 (f(p.energy, p.beta, self.b[i]) * f(q.energy, q.beta, self.b[j])).sqrt()
             }
@@ -922,6 +925,8 @@ fn refusals() {
     assert!(CpaEos::new(&ww, &[]).is_err(), "no default cross rule");
     assert!(CpaEos::new(&ww, &p(CrossRule::Solvation { beta: 0.1 })).is_err());
     assert!(CpaEos::new(&ww, &p(CrossRule::None)).is_ok());
+    assert!(CpaEos::new(&ww, &p(CrossRule::Cr1Beta { beta: 0.03 })).is_ok());
+    assert!(CpaEos::new(&ww, &p(CrossRule::Cr1Beta { beta: 0.0 })).is_err());
     let wc = c(&["Water", "Carbon dioxide"]);
     assert!(CpaEos::new(&wc, &[]).is_err(), "no default solvation");
     assert!(CpaEos::new(&wc, &p(CrossRule::Cr1)).is_err());

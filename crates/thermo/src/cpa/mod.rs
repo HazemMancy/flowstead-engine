@@ -16,6 +16,7 @@
 //! stationary form; `sites`). The SRK part is the engine's own [`CubicEos`]. A mixture in which nothing can bond is
 //! computed by that model alone, to the last bit. No package, no data: parameters come from the caller.
 
+pub mod pairs;
 mod sites;
 mod volume;
 
@@ -122,6 +123,8 @@ pub enum CrossRule {
     None,
     /// CR-1: mean energy, geometric mean of beta.
     Cr1,
+    /// CR-1 with its own beta instead of the geometric mean (triethylene glycol with water, D185).
+    Cr1Beta { beta: f64 },
     /// Elliott: D_ij = sqrt(D_i D_j).
     Elliott,
     /// A solvating compound with an associating one: half the energy of the associating one, and this beta.
@@ -304,6 +307,13 @@ impl CpaEos {
                             theta: 0.5 * (p.energy + q.energy) / R,
                             volume: (p.beta * q.beta).sqrt() * b_ij,
                         },
+                        Some(CrossRule::Cr1Beta { beta }) => {
+                            positive("CR-1 beta of a pair", beta)?;
+                            Law::Exp {
+                                theta: 0.5 * (p.energy + q.energy) / R,
+                                volume: beta * b_ij,
+                            }
+                        }
                         Some(CrossRule::Elliott) => {
                             Law::Geometric([(p.energy / R, p.beta * b[i]), (q.energy / R, q.beta * b[j])])
                         }
