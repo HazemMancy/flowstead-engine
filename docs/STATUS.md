@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **D181 (design approved by the owner 2026-12-25; [Opus]; docs only; rulings by the M5 coordinator):** CPA, GERG-2008 and Lee-Kesler-Plöcker are brought forward from milestone 8: `docs/PACKAGES-DESIGN.md`. On data neither was fitted to, CPA beats Peng-Robinson for gases and hydrocarbons dissolved in water, methanol, ethanol and ethylene glycol lost to the gas; **it does not
+  for TEG with water** (both about 14.5 % off, limit 10). Hash unchanged. Next: D182 (CPA model) and D183 (Lee-Kesler-Plöcker model), then D184 (GERG-2008); the interface step D186 merges after M6-2. Wanted: Kontogeorgis 1999 and 2006, Derawi 2003 (10.1021/ie0206103).
 - **Milestone 6 designed and approved by the owner (D190; 2026-12-24, "Approve all"; [Opus]; docs only):** `docs/M6-DESIGN.md` covers every unit operation, the black-oil package and the solver, with worked examples and case numbers V100 to V199. No code, hash unchanged. Reviewed by the M6 coordinator:
   13 corrections made, C1 to C10 ruled; O1 to O6 answered by the owner. `solve` will estimate what a hypothetical lacks and name each estimate (O6, amends D156 Q-G1; task M6-1A). Next: M6-1A. Beggs and Brill 1973, Payne 1979 and Hooper 1981 are in hand: two-phase pipes, level, uphill and downhill, and nearly all fittings are in M6-6 (C6, C10).
 - **D179 (2026-12-24, [Opus]; ordered by the owner; rulings by the M5 coordinator):** methanol, ethanol, propylene glycol, monoethanolamine, methyl diethanolamine and sulfolane have a liquid viscosity, pure and (but sulfolane) with water at any share, two together, and with
@@ -1060,8 +1062,8 @@ Design: `docs/M6-DESIGN.md` (D190), approved by the owner on 2026-12-24. Order (
 ## Milestone 8 and later
 
 Columns (inside-out) [Fable design, Opus implementation], reactors (conversion, equilibrium, Gibbs), safety
-(PSV, depressuring; API 520 / 521), activity models (NRTL, UNIQUAC), CPA, GERG-2008, IAPWS-95 package (IF-97 moved
-to milestone 4, M4-6, owner's ruling 2026-11-15).
+(PSV, depressuring; API 520 / 521), activity models (NRTL, UNIQUAC), IAPWS-95 package (IF-97 moved
+to milestone 4, M4-6, owner's ruling 2026-11-15; CPA, GERG-2008 and Lee-Kesler-Plöcker brought forward: D181 to D189).
 Each starts with a design session that extends the docs.
 
 ## Session log
