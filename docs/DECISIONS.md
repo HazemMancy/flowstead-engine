@@ -8357,21 +8357,21 @@ methane + n-butane 8.8 against 1.4. **n-Butane + n-nonane 55 %** against 4.7: it
 
 **Hydrogen** (asked by D230; scored once, 2026-12-25). Pure, density against CoolProp's reference equation, 70 to 400 K and 1 to 35 MPa, 28 states: GERG 0.26 % at worst, Lee-Kesler-Plocker 2.6, Peng-Robinson 18. So GERG is the better model for pure or nearly pure hydrogen, but only from 60 K, its lower limit. Bubble pressure of hydrogen + methane, 23 points of D230's file: GERG 5.0 %, Lee-Kesler-Plocker 4.1 (its K_ij was fitted to them), Peng-Robinson 38.
 
-**Speed**, release build, shortest of nine batches (`gerg_speed`, run by hand). **The computer was not idle** (45 to 75 % load of other sessions); two runs agree within 5 % for GERG but for the flashes of 10 and 20 compounds, where the first was up to 50 % slower. **To be repeated on an idle computer, with the final code, before the owner decides.**
+**Speed**, final code, release build, shortest of nine batches, both models in the same run (`gerg_speed`, run by hand, 2026-12-25). Load of the computer just before 13 to 18 %, just after 8 to 19 % (16 threads; the test uses one). Second of two runs; the first differs by 3 % at most for GERG but for the one-phase flash of 3 compounds (7 %) and the bubble and dew points (up to 9 %).
 
 | | GERG, us | Peng-Robinson, us | Times |
 |---|---|---|---|
-| ln phi, 3 compounds: 300 K, 50 bar; 220 K, 30 bar | 9.5; 6.6 | 0.75; 0.77 | 13; 9 |
-| ln phi, 10 compounds, the same states | 26; 12 | 2.2; 2.1 | 12; 6 |
-| ln phi, 21 compounds, the same states | 28; 15 | 7.4; 7.3 | 4; 2 |
-| ln phi with all derivatives, 3; 10; 21 compounds, 300 K | 10; 28; 39 | 2.1; 5.4; 18 | 5; 5; 2 |
-| PT flash, two phases, 3; 10; 20 compounds | 521; 1001; 1622 | 85; 224; 787 | 6; 4.5; 2 |
-| PT flash, one phase, 3; 10; 20 compounds | 368; 513; 742 | 36; 82; 407 | 10; 6; 2 |
-| The four bubble and dew points of one stream (`saturation_points`), 10 compounds | 79,000 | 28,000 | 3 |
-| The same, 20 compounds with hydrogen and helium | 936,000 | 2,494,000 | 0.4 |
+| ln phi, 3 compounds: 300 K, 50 bar; 220 K, 30 bar | 8.4; 5.9 | 0.72; 0.74 | 12; 8 |
+| ln phi, 10 compounds, the same states | 23; 11 | 2.1; 2.1 | 11; 5 |
+| ln phi, 21 compounds, the same states | 26; 14 | 7.3; 7.3 | 4; 2 |
+| ln phi with all derivatives, 3; 10; 21 compounds, 300 K | 9.3; 26; 36 | 2.0; 5.4; 18 | 5; 5; 2 |
+| PT flash, two phases, 3; 10; 20 compounds | 473; 926; 1469 | 87; 231; 730 | 5; 4; 2 |
+| PT flash, one phase, 3; 10; 20 compounds | 340; 477; 636 | 36; 83; 266 | 9; 6; 2 |
+| The four bubble and dew points of one stream (`saturation_points`), 10 compounds | 65,000 | 26,000 | 2.5 |
+| The same, 20 compounds with hydrogen and helium | 791,000 | 1,869,000 | 0.4 |
 
 The design's limit was 80 times Peng-Robinson; it estimated 20 to 60 for a flash. The first version took 6 to 27 times for a flash: longer steps where the slope is far from zero, and two exponentials for the nine bells, made it 3 to 4 times faster. The last row is slow for both models: with these gases the bubble temperature at 30 bar lies at 150 K or does not exist, and the flash traces a line or scans for it.
-Three quarters of a ln phi of 10 compounds is the density search, up to 43 evaluations of 0.45 us, two thirds of them on the liquid side. **The two cheapest improvements:** (1) in each of the 15 functions add only the powers that occur, for the nine bells three instead of seven: **done after this table was measured**; (2) not done: leave out the liquid side where the isotherm can have no branches, well above the reducing temperature, once a scan has fixed the margin.
+Most of a ln phi of 10 compounds is the density search, up to 43 evaluations, two thirds of them on the liquid side. **The two cheapest improvements:** (1) in each of the 15 functions add only the powers that occur, for the nine bells three instead of seven: **done**, about a tenth faster; (2) not done (ruling 5), gain estimated: leave out the liquid side where the isotherm can have no branches, well above the reducing temperature, once a scan has fixed the margin.
 
 **The window without an outer root.** It lies beside the critical region, T / T_r 0.963 to 0.990 in all 513 states found, and is small, but plants reach it: a natural gas (85 % methane) at 201.2 to 202.1 K and 41.1 to 42.7 bar; methane + nitrogen at 150.9 to 151.6 K and 33.7 to 34.9 bar; a gas condensate at 284.9 to 286.2 K and 35.3 to 37.1 bar; not pure methane.
 By the design's first rule a flash failed there. The coordinator found the same with CoolProp for another gas at 205 K (gas branch to 40.9 bar, liquid branch from 41.3). In carbon dioxide + water below 83 K the dense search ends on a false branch at delta 3.2 to 3.3 and the root between is false as well (always delta 0.9999): hence the limit of T / T_r.
