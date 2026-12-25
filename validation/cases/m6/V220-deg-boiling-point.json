@@ -1,0 +1,139 @@
+{
+ "id": "V220",
+ "part": "a, pure",
+ "title": "Boiling points of diethylene glycol through a request to solve",
+ "milestone": 6,
+ "target": "api.solve",
+ "input": {
+  "flowsheet": {
+   "schemaVersion": 1,
+   "propertyPackage": "Peng-Robinson (PR)",
+   "compounds": [
+    "Diethylene glycol"
+   ],
+   "enthalpyBasis": "formation",
+   "saturationFor": [],
+   "connections": [],
+   "objects": [
+    {
+     "id": "b0",
+     "type": "material_stream",
+     "composition": {
+      "Diethylene glycol": 1.0
+     },
+     "specs": {
+      "pressure": {
+       "si": 10000.0
+      },
+      "vapourFraction": {
+       "si": 0.0
+      },
+      "molarFlow": {
+       "si": 1.0
+      }
+     }
+    },
+    {
+     "id": "b1",
+     "type": "material_stream",
+     "composition": {
+      "Diethylene glycol": 1.0
+     },
+     "specs": {
+      "pressure": {
+       "si": 10000.0
+      },
+      "vapourFraction": {
+       "si": 0.0
+      },
+      "molarFlow": {
+       "si": 1.0
+      }
+     }
+    },
+    {
+     "id": "b2",
+     "type": "material_stream",
+     "composition": {
+      "Diethylene glycol": 1.0
+     },
+     "specs": {
+      "pressure": {
+       "si": 20000.0
+      },
+      "vapourFraction": {
+       "si": 0.0
+      },
+      "molarFlow": {
+       "si": 1.0
+      }
+     }
+    },
+    {
+     "id": "b3",
+     "type": "material_stream",
+     "composition": {
+      "Diethylene glycol": 1.0
+     },
+     "specs": {
+      "pressure": {
+       "si": 40000.0
+      },
+      "vapourFraction": {
+       "si": 0.0
+      },
+      "molarFlow": {
+       "si": 1.0
+      }
+     }
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "path": "objects.b0.properties.temperature",
+   "expected": 445.07,
+   "tol": {
+    "abs": 2.5
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "measured, 10.1021/je401020e",
+   "tolReason": "10 % in the vapour pressure, V085's limit for its worst point; without its alpha constant the engine is 6 K off at 3 kPa"
+  },
+  {
+   "path": "objects.b1.properties.temperature",
+   "expected": 445.47,
+   "tol": {
+    "abs": 2.5
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "measured, 10.1021/je401020e",
+   "tolReason": "10 % in the vapour pressure, V085's limit for its worst point; without its alpha constant the engine is 6 K off at 3 kPa"
+  },
+  {
+   "path": "objects.b2.properties.temperature",
+   "expected": 464.36,
+   "tol": {
+    "abs": 2.5
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "measured, 10.1021/je401020e",
+   "tolReason": "10 % in the vapour pressure, V085's limit for its worst point; without its alpha constant the engine is 6 K off at 3 kPa"
+  },
+  {
+   "path": "objects.b3.properties.temperature",
+   "expected": 485.33,
+   "tol": {
+    "abs": 2.5
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "measured, 10.1021/je401020e",
+   "tolReason": "10 % in the vapour pressure, V085's limit for its worst point; without its alpha constant the engine is 6 K off at 3 kPa"
+  }
+ ]
+}

@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **D233 (2026-12-26, [Opus]; rulings by the M5 coordinator):** `solve` made its own configuration of the equation of state and left out three parts. One function makes it now. **A liquid could be missed in `solve`:** water with carbon dioxide or hydrogen sulfide beside heavy oil lost its liquid water (44 % of one stream); diethylene glycol boiled 4 to 6 K too low.
+  Of 6,094 recorded requests 14 move, of the cases none. Hydrogen's and helium's constants stay off until D232. **Known limit:** with more than three phases possible, 2 of 48,000 random states end in a poorer three-phase state than before. New cases V220, V221.
 - **D183 (2026-12-25, [Opus]; design approved by the owner; rulings by the M5 coordinator):** the Lee-Kesler-Plocker model (`crates/thermo/src/lkp/`, task K2 of D181), a kernel no flash or package uses yet. Derivatives agree to 1e-10; natural gas Z 0.20 % off. **Failed limits:** measured
   bubble points 6.5 % off on 485 points of 41 binaries (limit 5; Peng-Robinson 5.4), worst for carbon dioxide with C6 to C10; 67 of 420 values of Lee and Kesler's Tables 8 to 14, cold liquid, up to 0.9 % off (the printed tables contradict each other there); hydrogen at 150 atm 1.4 % (limit 1).
   Pairs beyond Table I by Plocker's figures, hydrogen sulfide by carbon dioxide's values: 12 tested, 5 within 10 %, 7 warned (11 to 17 %). Nitrogen with n-heptane and heavier is refused. Hash unchanged.

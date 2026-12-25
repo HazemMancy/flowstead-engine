@@ -1,0 +1,106 @@
+{
+ "id": "V221",
+ "part": "a, water",
+ "title": "Oil, sour gas and water: three phases through a request to solve",
+ "milestone": 6,
+ "target": "api.equilibrium",
+ "input": {
+  "flowsheet": {
+   "schemaVersion": 1,
+   "propertyPackage": "Peng-Robinson (PR)",
+   "compounds": [
+    "Water",
+    "Hydrogen sulfide",
+    "Nitrogen",
+    "Ethane",
+    "N-decane",
+    "N-hexadecane"
+   ],
+   "enthalpyBasis": "formation",
+   "saturationFor": [],
+   "connections": [],
+   "objects": [
+    {
+     "id": "s",
+     "type": "material_stream",
+     "composition": {
+      "Water": 0.41,
+      "Hydrogen sulfide": 0.05,
+      "Nitrogen": 0.015,
+      "Ethane": 0.025,
+      "N-decane": 0.49,
+      "N-hexadecane": 0.01
+     },
+     "specs": {
+      "temperature": {
+       "si": 331.0
+      },
+      "pressure": {
+       "si": 200000.0
+      },
+      "molarFlow": {
+       "si": 1.0
+      }
+     }
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "path": "phases",
+   "expected": 3,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "a gas, an oil and liquid water; without the trial phase of pure water the water is missed"
+  },
+  {
+   "path": "balance",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-12
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "rounding"
+  },
+  {
+   "path": "ln_f",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-09
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "equal fugacity after every flash, docs/PACKAGES-DESIGN.md 7"
+  },
+  {
+   "path": "below_two_phases",
+   "expected": 1,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "the Gibbs energy must be below that of the best two-phase state"
+  },
+  {
+   "path": "tm",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-09
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "no further phase lowers the Gibbs energy"
+  }
+ ]
+}

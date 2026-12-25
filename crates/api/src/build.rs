@@ -374,6 +374,12 @@ fn heavy_density_warning(set: &ComponentSet, data: &[Option<fs_thermo::DensityDa
     Some(text)
 }
 
+/// The one thing `solve` leaves out of [`EosConfig::of`]: the effective critical constants of hydrogen and helium (D75). Their
+/// k_ij were not fitted with them, and alone they make mixtures worse (D233). D232 removes this together with new k_ij.
+fn without_quantum_gases(cfg: &mut EosConfig) {
+    cfg.quantum.fill(None);
+}
+
 pub(crate) fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<CubicModel, String> {
     let family = family_of(fs.property_package.as_deref())?;
     let mut completed = fs.clone();
@@ -393,7 +399,8 @@ pub(crate) fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Cubi
             water: c.family == fs_components::Family::Water,
         })
         .collect();
-    let mut cfg = EosConfig::new(family, consts.len());
+    let mut cfg = EosConfig::of(&set, family);
+    without_quantum_gases(&mut cfg);
     // D156: a flowsheet whose hypotheticals are all Pedersen-characterised (`eosSet`) takes Pedersen et al.'s whole
     // k_ij set; assay cuts and ordinary mixtures keep D63; with both kinds of hypothetical, D63 (said in the info).
     let pedersen = fs.hypotheticals.iter().filter(|h| h.eos_set.is_some()).count();

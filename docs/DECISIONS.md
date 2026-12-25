@@ -8443,3 +8443,41 @@ The dump of the 664 cases: every line the same, in the same order (34,752 number
 
 **Speed**, old and new in turns, median of the ratios, two runs (20 rounds; 25 on the final code): benchmark 05 +1.3 and +0.8 %, three valves in a row on Peng-Robinson -19 and -20 %, a stream of 20 components -2 and +2.8 %, three valves on steam **+7.4 and +5.3 %: over the limit of 3 %**, accepted by the coordinator as a recorded failed limit. That is 15 us on 209: the steam states take 36 us and reading and writing the JSON 115. About 11 us are the graph, the unit objects and the solver's
 bookkeeping, a fixed cost per flowsheet that no calculation repeats. The computer was shared, so the figures scatter by several per cent.
+
+## D233. One configuration of the equation of state: `solve` had left out three parts of it (2026-12-26; built by [Opus]; rulings by the M5 coordinator; found by D231)
+
+**Fault.** `build_model` (`crates/api/src/build.rs`) made its own `EosConfig` and set only the family and the k_ij. Left out, in every request to `solve` since each was built:
+- `multiphase_trial` (THERMO-DESIGN 7.2 item 4): no trial phase of pure water, carbon dioxide, hydrogen sulfide, alcohol or glycol, so **a liquid could be missed**. Water 56, carbon dioxide 38, n-hexadecane 6 % at 341 K and 1.2 bar was 94 % vapour and 6 % oil; 44 % of the stream is liquid water.
+- `alpha_k1` (D180): diethylene glycol boiled 3.7 to 5.6 K too low from 10 to 40 kPa;
+- `quantum` (D75): the effective constants of hydrogen and helium.
+
+The validation goes through `CubicEos::from_set`, which sets all three, so no case saw it.
+
+**Built.**
+- `EosConfig::of(set, family)` makes the complete configuration and is the only place that does. `from_set`, `characterised_package`, `solve`, and the validation (`targets.rs`, `identities.rs`) use it; what a caller wants otherwise it changes afterwards, in sight. `fluids_in_use.rs`, `mixture_density.rs`, `water_dew.rs`, `water_content.rs` and `water_pairs.rs` start from a finished equation and change its k_ij: they were right and stay. `EosConfig::new` is left for constants without a compound.
+- **One exception in `solve`:** hydrogen and helium stay without their effective constants (`without_quantum_gases`), because their k_ij were not fitted with them. D232 removes it with new k_ij.
+- `crates/api/tests/eos_config.rs` compares a request's configuration with `from_set`'s, field by field, for every compound alone and all together in three packages. It takes `EosConfig` apart without `..`: a new field stops it from compiling until it is handled.
+
+**What moves.** Of 6,094 recorded requests 14, none in its number of phases; of the 671 cases none (hash d9fbc8b104d26f04 without the new ones, d45cbe44055e70f9 with them).
+
+| Requests | What | Cause | Judged by |
+|---|---|---|---|
+| 9, a natural gas of 21 compounds (V056), 1 to 5 bar | bubble temperature, 78 to 84 K before, 99 to 105 K now | trial phase | the old points were not stable: there G/RT of the stable state is 0.003 to 0.011 lower, with a liquid rich in carbon dioxide. Of the five different new ones three are stable, two (100.3 and 100.5 K) are not, by 0.0003 |
+| 2, gas S with water at an outlet | bubble temperature by 0.03 K; one text | trial phase | three liquid-like phases at both |
+| 2, gas S, free water | the refused bubble point named in a reason, 139.13 to 139.68 K | trial phase | no value before or after |
+| 1, water + 41 % diethylene glycol | enthalpy, heat capacity, dew pressure | `alpha_k1` | D180 |
+
+One test held an old answer: a lumped gas of Pedersen et al. at 110 K and 1 to 2 GPa has a second phase, 0.6 % rich in carbon dioxide, G/RT 0.001 lower (`alpha_limit.rs`).
+
+**Random states** (own check): 6,000 mixtures of water, carbon dioxide, hydrogen sulfide, methanol or a glycol with gases and oils, 48,000 states of 200 to 500 K and 1 to 316 bar. The trial phase changes 499 (1 %), mostly by a second or third liquid: 497 to a lower Gibbs energy, up to 1.15 RT per mole. **Two get a higher one**, both with three phases before and after and two glycols, at 200.6 K (0.140) and 259.7 K (0.0056).
+The flash stops at three phases and does not test them again (`multiphase.rs`), so another start can end in a poorer state. That limit was there before.
+
+**New cases**, through a request, enthalpy basis named, limits fixed before the first run. All pass; all but some of the boiling points with water fail on the code before.
+- V220: diethylene glycol's boiling points at 10 to 40 kPa within 1.4 K (limit 2.5), with water at 70 and 100 kPa within 1.5 K (limit 2).
+- V221: three streams of gas, oil and liquid water, with hydrogen sulfide or carbon dioxide: three phases, equal fugacities to 6e-13, 0.27 to 0.76 RT per mole below the best two-phase state, no further phase. New target `api.equilibrium`.
+
+**Time.** A PT flash of the random mixtures 12 % more (224 to 251 us). 165 requests of all kinds: the median 1 %, together 2 % more. The 24 slowest: 12 % more, the slowest 9.0 to 10.0 s.
+
+**Open**
+- Water + n-decane, half each, Peng-Robinson, 6.9 bar at -3,260,422.5 J/kg: the trial phase changes nothing. The flash still returns -3,292,517 J/kg at 432.82 K (2,572 J/mol short), and says "the enthalpy jumps without a change of phase", which is wrong: below 432.82 K there are two liquids, above it a liquid and 54 % vapour. For the lead of milestone 6; `ph.rs` not touched.
+- A bubble point is accepted after a stability test without the trial phases (`saturation.rs`), so the two points above and others like them can be metastable.

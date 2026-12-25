@@ -247,7 +247,25 @@ pub struct EosConfig {
 }
 
 impl EosConfig {
-    /// The family with its default water alpha and all k_ij zero.
+    /// The complete configuration of a component set, and the only place that makes one (D233): everything the engine knows of
+    /// each compound besides Tc, Pc and omega. Hydrogen and helium get their effective critical constants (D75), a compound its
+    /// extra alpha constant ([`alpha_k1`], D180), and water, CO2, H2S, alcohols and glycols their trial phase
+    /// ([`multiphase_trial_flags`]). The k_ij are zero: their source is the caller's choice. What a caller wants otherwise it
+    /// changes afterwards, where it can be seen.
+    pub fn of(set: &ComponentSet, family: EosFamily) -> Self {
+        Self {
+            quantum: set
+                .iter()
+                .map(|c| quantum_gas(c.cas, c.molar_mass.value * 1e3))
+                .collect(),
+            alpha_k1: set.iter().map(|c| alpha_k1(c.cas, family)).collect(),
+            multiphase_trial: multiphase_trial_flags(set),
+            ..Self::new(family, set.len())
+        }
+    }
+
+    /// The family with its default water alpha and all k_ij zero, for constants without a compound: nothing of
+    /// [`EosConfig::of`] is set.
     pub fn new(family: EosFamily, n: usize) -> Self {
         Self {
             family,
@@ -449,15 +467,9 @@ impl CubicEos {
                 water: c.family == Family::Water,
             })
             .collect();
-        let n = consts.len();
-        let mut config = EosConfig::new(family, n);
-        config.multiphase_trial = multiphase_trial_flags(set);
-        config.alpha_k1 = set.iter().map(|c| alpha_k1(c.cas, family)).collect();
-        if quantum {
-            config.quantum = set
-                .iter()
-                .map(|c| quantum_gas(c.cas, c.molar_mass.value * 1e3))
-                .collect();
+        let mut config = EosConfig::of(set, family);
+        if !quantum {
+            config.quantum = vec![None; set.len()];
         }
         Self::new(consts, config)
     }
