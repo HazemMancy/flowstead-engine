@@ -8504,7 +8504,7 @@ Hence the random mixtures as a test.
 
 **How the warning reaches the user.** `note` in `crates/unitops/src/fluid/eos.rs` gives it the level "warning" (`fs_flash::is_undecided_warning`), code `Flash`, in the order it had. No answer changes by it: none of the 6,094 recorded requests has the text.
 - **It shows on feeds only.** A valve's outlet drops its notes on main until M6-1C is merged.
-- **`solve` cannot give it for helium or hydrogen today.** It builds its cubic (`crates/api/src/build.rs`) without the effective constants of D75, which are on by default in `CubicEos::from_set` only; without them the search does not fail. This is a finding about D75, not changed here.
+- **`solve` cannot give it for helium or hydrogen today.** It builds its cubic (`crates/api/src/build.rs`) without the effective constants of D75, which are on by default in `CubicEos::from_set` only; without them the search does not fail. This is a finding about D75, not changed here; D233 repairs it.
 - The notes of a search at a vapour fraction (`SaturationResult::notes`) do not pass through `note`. Where a point is found they are dropped, as all of that list always were; where none is found they are part of the reason of the missing value or of the stream's error, without a level. For a model without F that would hide the warning of a point that was kept: to be settled in P1.
 
 **For the next steps.** GERG-2008 (D189) needs nothing more here for its names. D184's test `critical_point_and_dense_fluids` holds the old answer (`None`) and the old return types, so it changes when both are merged. P1: `stream.rs` must ask `name_phase` for a single phase and for the loosest of several, not `label`; `labels` and `dense_gas` there are still written for the cubic models.
