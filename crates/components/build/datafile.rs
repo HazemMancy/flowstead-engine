@@ -271,7 +271,35 @@ pub struct CompoundFile {
     pub chung_kappa: Option<Value>,
     pub cp_ig: Option<CpEntry>,
     pub vapour_pressure: Option<VpEntry>,
+    /// Constants of the CPA equation (D185). Absent: CPA refuses the compound; never a default.
+    pub cpa: Option<CpaEntry>,
 }
+
+/// `[cpa]`: schemes "4C" and "2B" need all six constants, in the units of the papers (b L/mol, a0 bar L2/mol2, tc K,
+/// energy bar L/mol); "donor", "acceptor" (one solvating site) and "inert" take none: the engine's SRK.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CpaEntry {
+    pub scheme: String,
+    pub b: Option<f64>,
+    pub a0: Option<f64>,
+    pub c1: Option<f64>,
+    pub tc: Option<f64>,
+    pub energy: Option<f64>,
+    pub beta: Option<f64>,
+    pub source: String,
+    pub grade: String,
+    pub note: Option<String>,
+}
+
+/// The schemes of `[cpa]`, whether they need the six constants, and the Rust they render to.
+pub const CPA_SCHEMES: &[(&str, bool, &str)] = &[
+    ("4C", true, "CpaScheme::FourC"),
+    ("2B", true, "CpaScheme::TwoB"),
+    ("donor", false, "CpaScheme::Donor"),
+    ("acceptor", false, "CpaScheme::Acceptor"),
+    ("inert", false, "CpaScheme::Inert"),
+];
 
 /// `[vapour_pressure]`: an equation named by `form`; its constants are those of the cited release.
 #[derive(Debug, Deserialize)]
@@ -521,6 +549,77 @@ fn check_vp(file: &str, vp: &VpEntry, sources: &BTreeMap<String, SourceEntry>, p
     }
 }
 
+fn check_cpa(file: &str, c: &CpaEntry, sources: &BTreeMap<String, SourceEntry>, p: &mut Problems) {
+    let source = sources.get(&c.source);
+    check_grade(file, "cpa", &c.grade, c.note.as_deref(), source, p);
+    match source {
+        None => p.push(file, format!("cpa: source '{}' is not in SOURCES.toml", c.source)),
+        Some(s) if s.licence_class == "owner-exception" => {
+            p.push(
+                file,
+                "cpa: the owner readout is not approved for CPA constants (D25)".into(),
+            );
+        }
+        Some(_) => {}
+    }
+    let Some((_, fitted, _)) = CPA_SCHEMES.iter().find(|(s, _, _)| *s == c.scheme) else {
+        let names: Vec<&str> = CPA_SCHEMES.iter().map(|s| s.0).collect();
+        p.push(
+            file,
+            format!("cpa: unknown scheme '{}' (one of {})", c.scheme, names.join(", ")),
+        );
+        return;
+    };
+    let constants = [
+        ("b", c.b),
+        ("a0", c.a0),
+        ("c1", c.c1),
+        ("tc", c.tc),
+        ("energy", c.energy),
+        ("beta", c.beta),
+    ];
+    for (name, v) in constants {
+        match v {
+            None if *fitted => p.push(
+                file,
+                format!(
+                    "cpa: scheme '{}' needs {name}; it is missing, and there is no default",
+                    c.scheme
+                ),
+            ),
+            Some(_) if !fitted => p.push(file, format!("cpa: scheme '{}' takes no {name}", c.scheme)),
+            Some(x) if !(x.is_finite() && x > 0.0) => p.push(file, format!("cpa: {name} must be positive, is {x}")),
+            _ => {}
+        }
+    }
+}
+
+/// SI: b m3/mol, a0 Pa m6/mol2, energy J/mol. `check_cpa` has accepted the scheme and the constants.
+fn cpa_code(c: &Option<CpaEntry>) -> String {
+    let Some(c) = c else {
+        return "None".into();
+    };
+    let scheme = CPA_SCHEMES
+        .iter()
+        .find(|s| s.0 == c.scheme)
+        .map_or("CpaScheme::Inert", |s| s.2);
+    let fitted = match (c.b, c.a0, c.c1, c.tc, c.energy, c.beta) {
+        (Some(b), Some(a0), Some(c1), Some(tc), Some(e), Some(beta)) => format!(
+            "Some(CpaFitted {{ a0: {:?}, b: {:?}, c1: {c1:?}, tc: {tc:?}, energy: {:?}, beta: {beta:?} }})",
+            a0 * 0.1,
+            b * 1e-3,
+            e * 100.0
+        ),
+        _ => "None".into(),
+    };
+    format!(
+        "Some(Sourced {{ value: CpaConstants {{ scheme: {scheme}, fitted: {fitted} }}, source: {:?}, note: {:?}, grade: {} }})",
+        c.source,
+        c.note.as_deref().unwrap_or(""),
+        grade_code(&c.grade)
+    )
+}
+
 fn vp_code(vp: &Option<VpEntry>) -> String {
     match vp {
         None => "None".into(),
@@ -729,6 +828,9 @@ fn check_compound(
     }
     if let Some(cp) = &c.cp_ig {
         check_cp(file, cp, sources, p);
+    }
+    if let Some(cpa) = &c.cpa {
+        check_cpa(file, cpa, sources, p);
     }
     if let Some(vp) = &c.vapour_pressure {
         check_vp(file, vp, sources, p);
@@ -1008,7 +1110,7 @@ pub fn render(l: &Loaded) -> String {
         let aliases: Vec<String> = d.aliases.iter().map(|a| format!("{a:?}")).collect();
         let _ = writeln!(
             s,
-            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        costald_vstar: {}, costald_omega: {}, z_ra: {}, chung_kappa: {}, parachor: {},\n        cp_ig: {}, cp_ig_strict: {}, vapour_pressure: {}, carbon_number: None }},",
+            "    Compound {{ id: CompoundId({i}), name: Cow::Borrowed({:?}), aliases: &[{}], cas: {:?}, formula: {:?}, family: {}, origin: Origin::Database,\n        molar_mass: {}, tc: {}, pc: {}, omega: {},\n        vc: {}, tb: {}, tm: {}, dipole: {},\n        hf_ig_298: {}, hf_ig_298_hysys: {}, gf_ig_298: {}, s_ig_298: {}, s_ig_datum_hysys: {}, std_liquid_density: {},\n        costald_vstar: {}, costald_omega: {}, z_ra: {}, chung_kappa: {}, parachor: {},\n        cp_ig: {}, cp_ig_strict: {}, vapour_pressure: {}, carbon_number: None, cpa: {} }},",
             d.name,
             aliases.join(", "),
             d.cas,
@@ -1036,6 +1138,7 @@ pub fn render(l: &Loaded) -> String {
             cp_code(&d.cp_ig),
             d.cp_ig.as_ref().and_then(|c| c.strict_range).unwrap_or(false),
             vp_code(&d.vapour_pressure),
+            cpa_code(&d.cpa),
         );
     }
     s.push_str("];\n");

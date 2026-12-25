@@ -101,3 +101,15 @@ ranges = [
 source = "nasa-glenn-thermo-inp"
 grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C2H5OH: Hf:TRC(6/87) w5030. Chao,1986."
+
+[cpa]
+scheme = "2B"
+b = 0.04699
+a0 = 7.09572
+c1 = 0.58814
+tc = 514.0
+energy = 252.96286
+beta = 0.00662
+source = "d185-cpa"
+grade = "single source"
+note = "own regression on the pure compound (CoolProp 8.0.0, Schroeder 2014): vapour pressure 0.3 %, density 0.1 %; with water better than the published set of 2006 on unseen data (0.28 against 0.62 K)"

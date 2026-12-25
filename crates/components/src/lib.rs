@@ -214,6 +214,45 @@ pub struct Compound {
     /// the single carbon number of a Pedersen fraction, the mole-mean carbon number of a lump, the Tb-equivalent
     /// n-paraffin carbon number of an assay cut. `None` for database compounds and plain hypotheticals.
     pub carbon_number: Option<Sourced<f64>>,
+    /// Constants of the CPA equation (D185). `None`: CPA refuses the compound; never a default.
+    pub cpa: Option<Sourced<CpaConstants>>,
+}
+
+/// The bonding sites of a compound in the CPA equation (D182).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CpaScheme {
+    /// No site: the engine's SRK.
+    Inert,
+    /// One donor, one acceptor.
+    TwoB,
+    /// Two donors, two acceptors.
+    FourC,
+    /// SRK with one site that bonds to the acceptors of associating compounds (carbon dioxide, hydrogen sulfide).
+    Donor,
+    /// SRK with one site that bonds to the donors of associating compounds (aromatics).
+    Acceptor,
+}
+
+/// The fitted constants of an associating compound, SI: a = a0 (1 + c1 (1 - sqrt(T / tc)))^2.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CpaFitted {
+    /// Pa m6/mol2.
+    pub a0: f64,
+    /// m3/mol.
+    pub b: f64,
+    pub c1: f64,
+    /// The critical temperature the set was fitted with, K; not the compound's own.
+    pub tc: f64,
+    /// J/mol.
+    pub energy: f64,
+    pub beta: f64,
+}
+
+/// `fitted` is present for `TwoB` and `FourC` and absent for the others (checked at the build).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CpaConstants {
+    pub scheme: CpaScheme,
+    pub fitted: Option<CpaFitted>,
 }
 
 /// Whether a compound has every property an energy calculation needs (owner's ruling, D81).
@@ -271,8 +310,8 @@ pub use hypo::{
 mod generated {
     #[allow(unused_imports, reason = "which types the generated table needs depends on the data")]
     use super::{
-        Compound, CompoundId, CpIdealGas, Family, Grade, LicenceClass, Nasa9Range, Origin, Source, Sourced,
-        VapourPressure,
+        Compound, CompoundId, CpIdealGas, CpaConstants, CpaFitted, CpaScheme, Family, Grade, LicenceClass, Nasa9Range,
+        Origin, Source, Sourced, VapourPressure,
     };
     use std::borrow::Cow;
     include!(concat!(env!("OUT_DIR"), "/compounds.rs"));
