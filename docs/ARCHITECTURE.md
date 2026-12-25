@@ -398,55 +398,21 @@ pub fn surface_tension(set: &ComponentSet, liquid: &Phase, other: &Phase, t: f64
 
 ### 4.7 `fs-unitops`
 
-```rust
-pub struct StreamState {                 // a solved material stream
-    pub molar_flow: f64, pub z: Vec<f64>, pub flash: FlashResult, pub props: StreamProps,
-}
-pub enum StreamSpec {                    // the two intensive specs of a stream, plus flow and composition
-    Pt { t: f64, p: f64 }, Ph { p: f64, h: f64 }, Ps { p: f64, s: f64 }, PVf { p: f64, vf: f64 }, TVf { t: f64, vf: f64 },
-}
+**As built by M6-1B (D192); the types are in `docs/M6-DESIGN.md` 3.2 to 3.4.**
 
-pub struct UnitContext<'a> { pub model: &'a dyn ThermoModel, pub flash: &'a FlashOptions, pub p_atm: f64 }
-
-pub trait UnitOp: Send + Sync {
-    fn kind(&self) -> ObjectKind;
-    fn ports(&self) -> PortLayout;                      // number and meaning of inlet / outlet / energy ports
-    /// Degrees of freedom check: which specs are missing or conflicting, with a human-readable reason.
-    fn check_specs(&self) -> Result<(), SpecError>;
-    /// Forward calculation: inlets known, compute outlets and unit results.
-    fn solve(&self, ctx: &UnitContext, inlets: &[&StreamState], energy_in: &[f64]) -> Result<UnitResult, UnitError>;
-    /// Units that can also calculate backwards (outlet known, inlet or a spec unknown) say so here.
-    fn back_solve(&self, _ctx: &UnitContext, _known: &KnownPorts) -> Result<Option<UnitResult>, UnitError> { Ok(None) }
-}
-pub struct UnitResult {
-    pub outlets: Vec<StreamState>, pub energy_out: Vec<f64>,
-    pub properties: Vec<(PropertyKey, f64)>,            // SI scalars, only those calculated
-    pub texts: Vec<(PropertyKey, String)>, pub profiles: Vec<(PropertyKey, Vec<f64>)>,
-    pub notes: Vec<Note>,
-}
-```
-
-One module per unit: `mixer`, `splitter`, `valve`, `heater_cooler`, `heat_exchanger`, `separator`, `pump`,
-`compressor`, `expander`, `pipe`, `orifice`, `component_splitter`, `tank`; later `column`, `reactor`, `relief`,
-`depressuring`.
+- `fluid`: the trait `Fluid`, through which every unit works, whatever the package and its unit of amount. `EosFluid` (mole) holds the
+  `CubicPackage`, the water handling and the transport methods; `SteamFluid` (kilogram) is IF97. CPA, GERG-2008 and
+  Lee-Kesler-Plocker come below `EosFluid` (`docs/PACKAGES-DESIGN.md` 2), black oil beside it.
+- `stream`: `StreamState`, `Flow`, `PhaseKey`; `notice`: messages and reasons; `spec`: what a unit is given; `balance`: what every
+  unit must close.
+- `unit`: `UnitOp`, its input and output; `registry`: one `Module` per unit type with its ports and the keys it takes. One module per
+  unit; one that is not built names its task.
 
 ### 4.8 `fs-solver`
 
-```rust
-pub struct Flowsheet { /* objects, connections, model config; built from the api types */ }
-pub struct SolveOptions { pub max_recycle_iter: u32, pub recycle_tol: RecycleTol, pub accel: RecycleAccel, pub deadline_ms: Option<u64> }
-pub enum RecycleAccel { Direct, Wegstein { q_min: f64, q_max: f64 }, Broyden }
-
-pub struct Solution { pub status: SolveStatus, pub objects: Vec<(ObjectId, ObjectOutcome)>, pub messages: Vec<Message>,
-                      pub iterations: u32 }
-pub fn solve(fs: &Flowsheet, opts: &SolveOptions) -> Solution;   // never fails as a whole: failures are per object
-```
-
-Order of work inside `solve`: validate specs (degrees of freedom per object, connection sanity) -> apply Set
-operations -> build the directed graph -> strongly connected components (Tarjan) -> choose tear streams inside each
-cyclic component (user-placed Recycle objects first; otherwise the minimum-count tear set, ties broken by object
-order so the choice is deterministic) -> calculate in topological order, iterating each cyclic component to
-convergence -> Adjust loops outermost (secant with bounds, then Brent once bracketed).
+`graph::build` checks the connections and finds the order; `solve` calculates the feeds, then each unit once. A failure stays with its
+object and what depends on it. A loop is not calculated and never reported as solved until task M6-7 (`tear`, `recycle`, `logic`,
+`backward`; `docs/M6-DESIGN.md` 11). The deadline is a function the caller passes in; it can end a solve, never change a number.
 
 ### 4.9 `fs-api`
 
@@ -488,17 +454,17 @@ targets and their tasks).
 JSON request
   -> api: parse (serde), reject unknown enum values with a typed error, convert wire units (kg/kmol, J/kg) to internal
   -> components: resolve names and hypotheticals -> ComponentSet; build KijTable (database + user overrides)
-  -> thermo: build the ThermoModel named by propertyPackage (immutable, shared by all units)
-  -> solver: graph, tear streams, calculation order
-       for each object in order:
-         unitops: check_specs -> solve (calls flash::flash_* through UnitContext)
-         flash: stability -> phase split -> properties (thermo::phase_props) -> transport
-  -> api: map Solution to SolveResult: per-object status, properties (only calculated ones), phases, messages
+  -> unitops: the Fluid of the property package (immutable, shared by all units)
+  -> solver: graph checks, calculation order (tear streams: task M6-7)
+       for each unit in order:
+         unitops: check -> solve -> report (every state through Fluid::flash)
+         flash: stability -> phase split -> properties (thermo::phase_props)
+  -> api: transport properties, bubble and dew points of each stream (methods of the concrete fluid); map Solution to SolveResult: per-object status, properties (only calculated ones), phases, messages
 JSON response
 ```
 
-Feed streams are flashed first according to their `StreamSpec`. A stream with more specs than degrees of freedom is
-not silently reduced: `check_specs` reports which spec is ignored and why, as a warning message on that object
+Feed streams are flashed first according to their `StateSpec`. A stream with more specs than degrees of freedom is
+not silently reduced: `api/build.rs` reports which spec is ignored and why, as a warning message on that object
 (product rule: what the user types is intent).
 
 ## 6. The JSON contract

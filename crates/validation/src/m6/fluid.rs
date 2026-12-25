@@ -9,7 +9,7 @@ use fs_api::contract::{Flowsheet, SolveResult};
 use fs_flash::{EnergyFlashOptions, FlashOptions, SaturationOptions, StreamProps, WaterHandling};
 use fs_thermo::if97::{self, state};
 use fs_unitops::balance;
-use fs_unitops::fluid::{Fluid, FluidState, PhaseData, StateSpec};
+use fs_unitops::fluid::{AmountBasis, Fluid, FluidState, PhaseData, StateSpec};
 use fs_unitops::registry;
 use fs_unitops::spec::SpecSet;
 use fs_unitops::stream::{FlowSpec, StreamState};
@@ -126,7 +126,8 @@ fn spec((name, kind, a, b): &State) -> Result<StateSpec, String> {
 /// One number of a state, by the interface and by the direct call.
 type Pair = (f64, f64);
 
-fn steam_pairs(s: &FluidState, spec: StateSpec) -> Result<Vec<Pair>, String> {
+/// The numbers of a state beside those of the direct call. `None`: only whether the direct call refuses, and why.
+fn steam_pairs(s: Option<&FluidState>, spec: StateSpec) -> Result<Vec<Pair>, String> {
     let d = match spec {
         StateSpec::Pt { p, t } => state::state_pt(t, p),
         StateSpec::PVf { p, vf } => state::state_p_vf(p, vf),
@@ -135,6 +136,7 @@ fn steam_pairs(s: &FluidState, spec: StateSpec) -> Result<Vec<Pair>, String> {
         StateSpec::Ps { p, s } => state::state_ps(p, s),
     }
     .map_err(|e| e.to_string())?;
+    let Some(s) = s else { return Ok(Vec::new()) };
     let mut v = vec![
         (s.t, d.t),
         (s.p, d.p),
@@ -176,7 +178,7 @@ fn eos_pairs(
     pkg: &fs_thermo::CubicPackage,
     water: WaterHandling,
     z: &[f64],
-    s: &FluidState,
+    s: Option<&FluidState>,
     spec: StateSpec,
 ) -> Result<Vec<Pair>, String> {
     let (fo, eo, so) = (
@@ -199,6 +201,7 @@ fn eos_pairs(
     }
     .map_err(|e| e.to_string())?;
     let d: StreamProps = fs_flash::stream_props(pkg, &r).map_err(|e| e.to_string())?;
+    let Some(s) = s else { return Ok(Vec::new()) };
     let o = &d.overall;
     let vf: f64 = d
         .phases
@@ -231,7 +234,7 @@ fn eos_pairs(
 }
 
 /// `fluid.against_direct_calls`: each state through [`Fluid::flash`] and by the function of `fs-flash` or IF97 itself. For each: its T, P,
-/// vapour fraction, enthalpy, volume, and `phases`. `compared`: numbers; `moved`: those that differ in a bit.
+/// vapour fraction, enthalpy, volume, and `phases`; or `refused`, which both must do in the same words. `compared`: numbers; `moved`: those that differ in a bit.
 fn against_direct_calls(input: &Value) -> Result<Answer, String> {
     let inp = StatesInput::deserialize(input).map_err(|e| format!("input: {e}"))?;
     let fs: Flowsheet = serde_json::from_value(inp.flowsheet).map_err(|e| format!("flowsheet: {e}"))?;
@@ -244,12 +247,22 @@ fn against_direct_calls(input: &Value) -> Result<Answer, String> {
     for q in &inp.states {
         let name = &q.0;
         let spec = spec(q)?;
-        let s = fluid.flash(spec, &inp.z, None).map_err(|e| format!("{name}: {e}"))?;
-        let pairs = match s.phases.first().map(|p| &p.data) {
-            Some(PhaseData::Steam(_)) => steam_pairs(&s, spec),
-            _ => eos_pairs(&fs_api::package(&fs)?, water, &inp.z, &s, spec),
-        }
-        .map_err(|e| format!("{name}: {e}"))?;
+        let direct = |s: Option<&FluidState>| match fluid.basis() {
+            AmountBasis::Mass => steam_pairs(s, spec),
+            AmountBasis::Mole => eos_pairs(&fs_api::package(&fs)?, water, &inp.z, s, spec),
+        };
+        let s = match fluid.flash(spec, &inp.z, None) {
+            Ok(s) => s,
+            Err(e) => {
+                // Refused: then the function itself must refuse, in the same words.
+                let same = direct(None).is_err_and(|why| e.to_string().ends_with(&format!(": {why}")));
+                out.insert(format!("refused[{name}]"), 1.0);
+                compared += 1;
+                moved += usize::from(!same);
+                continue;
+            }
+        };
+        let pairs = direct(Some(&s)).map_err(|e| format!("{name}: {e}"))?;
         compared += pairs.len();
         moved += pairs.iter().filter(|(a, b)| a.to_bits() != b.to_bits()).count();
         for (k, v) in [

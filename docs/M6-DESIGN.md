@@ -1,7 +1,7 @@
 # Milestone 6: unit operations and the flowsheet solver, design (M6-0, D190)
 
 Status: **approved by the owner on 2026-12-24** ("Approve all"; O1 to O6 in section 16). Designed by [Opus]. This document is the plan: no engine code, no data,
-no validation output (hash unchanged). A change of it needs a new entry in `docs/DECISIONS.md`.
+no validation output (hash unchanged). Corrected by D191 and D192 where what was built differs. A change of it needs a new entry in `docs/DECISIONS.md`.
 Reviewed by the M6 coordinator: 13 corrections made, questions C1 to C10 ruled, C6 and C10 again when the papers were in hand. Recomputed independently: section 14, except 14.15, the pass counts of 14.14 and the surface tension of 14.12.
 
 How to read it. Sections 2 to 6 hold for every unit; read them once. A unit is then built from its own section (7 to 10) and
@@ -87,14 +87,17 @@ by [LL24]. Crane TP-410: not used; [H81] prints it for comparison only.
 ```
 crates/unitops/src/
   lib.rs            module list only (M6-1B writes it once with every module below)
-  fluid/mod.rs      trait Fluid, StateSpec, FluidError, Capabilities                M6-1B
-  fluid/cubic.rs    CubicFluid: the Model of fs-api::lib and its phase keys          M6-1B
+  registry.rs       which module calculates which type; Module: ports, keys it takes  M6-1B
+  balance.rs        the balances of 5.3, for every unit                              M6-1B
+  fluid/mod.rs      trait Fluid, StateSpec, FluidState, FluidError, Capabilities     M6-1B
+  fluid/eos.rs      EosFluid: the cubic packages, later CPA, GERG-2008 and LKP       M6-1B
+  fluid/eos_transport.rs, fluid/saturation.rs    its transport; bubble and dew points   M6-1B
   fluid/steam.rs    SteamFluid: IF97                                                 M6-1B
   fluid/blackoil/   BlackOilFluid                                                    M6-6B
   stream.rs         StreamState, Flow, PhaseKey, phase_as_stream                     M6-1B
   notice.rs         Notice, NoticeCode, NoticeSet                                    M6-1B
   spec.rs           SpecSet, pick_one, SpecError                                     M6-1B
-  unit.rs           UnitOp, Ports, UnitInput, UnitOutput, Report, registry           M6-1B
+  unit.rs           ObjectKind, Port, UnitDef, UnitOp, UnitInput, UnitOutput, Report M6-1B
   mixer.rs splitter.rs component_splitter.rs valve.rs valve_cv.rs heater_cooler.rs   M6-2
   separator.rs tank.rs                                                               M6-3
   pump.rs compressor.rs expander.rs polytropic.rs curve.rs                           M6-4
@@ -115,95 +118,79 @@ flashes and the transport properties, and no crate to its left may need it.
 
 ### 3.2 The fluid
 
+**Corrected 2026-12-25 (D192): as built.** The code is the reference: `crates/unitops/src/fluid/mod.rs`.
+
 ```rust
-/// What one unit of amount is: J, m3 and entropy are per that unit. Cubic packages: mole. IF97 and black oil: kilogram.
+/// What one unit of amount is. Equations of state: mole. IF97 and black oil: kilogram.
 pub enum AmountBasis { Mole, Mass }
+pub enum StateSpec { Pt { p, t }, PVf { p, vf }, TVf { t, vf }, Ph { p, h }, Ps { p, s } }     // h, s per unit of amount
+pub struct Hint { pub t: Option<f64>, pub k: Option<Vec<f64>> }                                 // warm start; see 12.3
 
-pub enum StateSpec {                 // enthalpy and entropy per unit of amount
-    Pt { p: f64, t: f64 }, PVf { p: f64, vf: f64 }, TVf { t: f64, vf: f64 },
-    Ph { p: f64, h: f64 }, Ps { p: f64, s: f64 },
-}
-pub struct Hint { pub t: Option<f64>, pub k: Option<Vec<f64>> }          // warm start; see 12.3
-
-pub struct Capabilities { pub energy: bool, pub entropy: bool, pub composition: bool, pub bubble_point: bool }
-
-pub trait Fluid: Send + Sync {
-    fn name(&self) -> &str;
-    fn basis(&self) -> AmountBasis;
-    fn n_components(&self) -> usize;
-    fn component(&self, i: usize) -> &str;
-    fn molar_mass(&self, i: usize) -> f64;                                // kg/mol
-    fn capabilities(&self) -> Capabilities;
-    /// z: fractions on the amount basis (mole fractions for the cubic packages).
+pub trait Fluid: Send + Sync + Debug {
+    fn name, basis, n_components, component(i), molar_mass(i), capabilities
     fn flash(&self, spec: StateSpec, z: &[f64], hint: Option<&Hint>) -> Result<FluidState, FluidError>;
-    /// One phase of `s` as a stream of its own, without a new flash (section 5.6).
-    fn phase_as_state(&self, s: &FluidState, phases: &[usize]) -> Result<FluidState, FluidError>;
-    /// Bubble pressure at t, for NPSH and valve sizing only.
-    fn bubble_pressure(&self, t: f64, z: &[f64]) -> Result<f64, FluidError>;
-    /// Enthalpy subtracted from a tear stream (11.4): sum of z_i h_i(ideal gas, 298.15 K); 0 for IF97.
-    fn reference_enthalpy(&self, z: &[f64]) -> f64;
-    fn viscosity(&self, s: &FluidState, phase: usize) -> Needed;
-    fn conductivity(&self, s: &FluidState, phase: usize) -> Needed;
-    fn surface_tension(&self, s: &FluidState, phase: usize) -> Needed;
+    fn phase_as_state(&self, s: &FluidState, phases: &[usize]) -> Result<FluidState, FluidError>;   // no new flash (5.6)
+    fn bubble_pressure(&self, t: f64, z: &[f64]) -> Result<f64, FluidError>;                       // NPSH and valve sizing only
+    fn reference_enthalpy(&self, z: &[f64]) -> Result<f64, FluidError>;                            // 11.4; 0 for IF97
+    fn critical_pressure(&self, i: usize) -> Option<f64>;
+    fn ideal_gas_gamma(&self, t: f64, z: &[f64]) -> Result<f64, FluidError>;                       // cp0/cv0, p to 0
+    fn viscosity, conductivity, surface_tension (&self, s: &FluidState, phase: usize) -> Needed;
 }
+pub enum Needed { Value { value, notices }, Refused { reason: Reason, notices } }                  // never a bare number (12.1)
+pub struct Reason { code: ReasonCode, text: String }                                             // the contract's codes, one for one
 
-/// A property a unit asks for: never a bare number (section 12.1).
-pub enum Needed { Value { value: f64, notices: Vec<Notice> }, Refused { reason: ReasonText, notices: Vec<Notice> } }
-
-pub struct FluidState {              // one equilibrium state, per unit of amount
-    pub t: f64, pub p: f64, pub z: Vec<f64>,
-    pub h: Result<f64, ReasonText>, pub s: Result<f64, ReasonText>,       // Err: incomplete compound (D81), black oil
-    pub v: f64, pub molar_mass: f64,
-    pub phases: Vec<FluidPhase>,     // key, fraction (amount basis), x, PhaseProps or IF97 Props
-    pub notices: Vec<Notice>,
-}
-pub enum PhaseKey { Vapour, Liquid1, Liquid2, Liquid3 }                   // D91, D101, D108
-
-pub struct Flow { pub molar: f64, pub amount: f64 }                       // mol/s, and amount/s on the basis
-pub enum StreamState {
-    Flowing { flow: Option<Flow>, state: FluidState },                    // flow None: a stream specified without one
-    Empty { t: f64, p: f64 },                                             // zero flow: no composition, no properties
-}
-pub enum FluidError { Flash(FlashError), If97(If97Error), NoEnergy(ReasonText), NotAvailable(ReasonText) }
+pub struct FluidState { t, p, z, vapour_fraction, h, s, cp: Result<f64, Reason>, v, density, molar_mass,
+    compressibility: Prop<f64>, phases: Vec<FluidPhase>, free_water: Option<usize>, notices }
+pub struct FluidPhase { key: PhaseKey, fraction, x, data: PhaseData }
+pub enum PhaseData { Eos(PhaseProps), Steam(if97::Props) }           // h(), s(), cp(), cv(), v(), density() per unit of amount
+pub enum PhaseKey { Vapour, Liquid1, Liquid2, Liquid3 }              // D91, D101, D108
+pub struct Flow { molar, amount }                                    // mol/s, and amount/s on the basis
+pub enum FlowSpec { Molar, Mass }                                    // as typed; a mass is divided by the state's molar mass
+pub enum StreamState { Flowing { flow: Option<Flow>, state }, Empty { t, p } }
+pub enum FluidError { Flash { what, error, notices }, If97, Input, NoEnergy(Reason), NotAvailable(Reason) }
 ```
 
 Notes for the builder:
 
 - The units never see a cubic equation or IF97. They multiply `flow.amount` by a value of the state.
-- Two flows are kept because today's IF97 path computes in kilograms and reports `molarFlow` as it was given. Converting back
-  and forth would change last bits. A unit with one inlet and one outlet copies `Flow` unchanged.
-- `phase_as_state` and the assignment of phase keys are the present code of `stream_result`, moved, not rewritten.
-- The free-water choice, liquid density, volume shift and transport methods are inside `CubicFluid`.
+- Two flows are kept because IF97 computes in kilograms and reports `molarFlow` as it was given. Converting back and forth would
+  change last bits. A unit with one inlet and one outlet copies `Flow` unchanged.
+- The free-water choice, liquid density, volume shift and transport methods are inside `EosFluid`. It is the only place that holds a
+  `CubicPackage`.
+- Bubble and dew points, the `waterDew` block and all transport values of a stream at once are methods of the concrete fluids, called by
+  `api/results.rs`. No unit needs them.
+- The enthalpy basis of a request is a matter of `api/build.rs` and `api/results.rs`, not of `Fluid`.
 
 ### 3.3 A unit
 
+**Corrected 2026-12-25 (D192): as built, `crates/unitops/src/unit.rs` and `registry.rs`.**
+
 ```rust
-pub struct Port { pub index: u8, pub side: Side, pub kind: PortKind, pub required: bool, pub label: &'static str }
-pub struct UnitInput<'a> { pub fluid: &'a dyn Fluid, pub inlets: &'a [Option<StreamState>],
-    pub energy_in: &'a [Option<f64>], pub hint: &'a mut UnitHint, pub p_atm: f64, pub pass: Pass }       // Iterating | Final, 11.5
-pub struct UnitOutput { pub outlets: Vec<Option<StreamState>>, pub energy_out: Vec<Option<f64>>, pub notices: Vec<Notice>,
-    pub provisional: Vec<Provisional> }                                  // empty in the final pass, else UnitError
-pub struct Report {                                  // every key of the unit's table: a number or a reason (D20)
-    pub values: BTreeMap<&'static str, f64>, pub reasons: BTreeMap<&'static str, Reason>,
-    pub texts: BTreeMap<&'static str, String>, pub profiles: BTreeMap<&'static str, Vec<f64>>, pub notices: Vec<Notice> }
+pub struct Port { index: u8, side: Side, kind: PortKind, required: bool, label, and_more: bool }     // and_more: the mixer's inlets
+pub struct UnitDef { id, kind: ObjectKind, specs: SpecSet, refs, curve: Option<CurveDef>, pipe_sections: Vec<PipeSectionDef> }
+pub struct UnitInput<'a> { fluid: &'a dyn Fluid, inlets: &'a [Option<StreamState>], energy_in: &'a [Option<f64>],
+    hint: &'a mut UnitHint, p_atm: f64, pass: Pass }                 // inlets by position, in the order of the port numbers
+pub struct UnitOutput { outlets: Vec<Option<StreamState>>, energy_out: Vec<Option<f64>>,
+    energy: EnergyTerms { heat, work, mechanical },                  // Q, W and the pipe's kinetic and potential rise, for 5.3
+    notices: Vec<Notice>, provisional: Vec<Provisional> }            // provisional: empty in the final pass, else UnitError
+pub struct Report { values, reasons, texts, profiles: BTreeMap<&'static str, ..>, notices }          // every key: a number or a reason (D20)
 
-pub trait UnitOp: Send + Sync {
-    fn ports(&self) -> &'static [Port];
+pub trait UnitOp: Send + Sync + Debug {
     fn keys(&self) -> &'static [&'static str];       // for the test of D20
-    fn check(&self, connected: &Connected, fluid: &dyn Fluid) -> Result<Vec<Notice>, SpecError>;
-    /// Outlets only. Called in every pass of a recycle.
-    fn solve(&self, i: &mut UnitInput) -> Result<UnitOutput, UnitError>;
-    /// Called once, after convergence: results that no other unit needs (heads, Cv, NPSH, profiles).
-    fn report(&self, i: &UnitInput, o: &UnitOutput) -> Report;
-    /// What a Set, an Adjust or a backward specification may change.
-    fn specs_mut(&mut self) -> &mut SpecSet;
+    fn check(&self, connected: &Connected, fluid: &dyn Fluid) -> Result<Vec<Notice>, SpecError>;     // default: nothing to say
+    fn solve(&self, i: &mut UnitInput) -> Result<UnitOutput, UnitError>;      // outlets only; in every pass of a recycle
+    fn report(&self, i: &UnitInput, o: &UnitOutput) -> Report;                // once, after convergence (heads, Cv, NPSH, profiles)
+    fn specs_mut(&mut self) -> &mut SpecSet;         // what a Set, an Adjust or a backward specification may change
 }
-pub enum UnitError { Spec(SpecError), Fluid(FluidError), Infeasible(String), PropertyRefused { property: &'static str,
-    phase: PhaseKey, reason: ReasonText }, NotConverged { what: &'static str, iterations: u32, residual: f64 }, NotBuilt(String) }
+pub enum UnitError { Spec, Fluid, Infeasible, PropertyRefused, NotConverged, NotBuilt(&'static str), Balance(String) }
 
-/// The registry, written once by M6-1B. A module not built yet returns NotBuilt("arrives with task M6-n").
-pub fn build(kind: ObjectKind, def: &UnitDef) -> Result<Box<dyn UnitOp>, SpecError>;
+/// One per module of a unit. The registry's table does not change; a task fills its own `Module`.
+pub struct Module { task, built: bool, ports: &'static [Port], takes: &'static [&'static str], build: fn(&UnitDef) -> Result<Box<dyn UnitOp>, UnitError> }
 ```
+
+`takes` lists the keys of `specs` and `refs`, and the fields `curve` and `pipeSections`, that the unit uses. The contract's message "not used by
+this build yet" ends for a key as soon as it is in the list, so no task edits `contract/keys.rs`. A module that is not built returns
+`NotBuilt` with its task; the user reads today's text until then.
 
 `solve` and `report` are separate so that a loop does not pay for a polytropic efficiency or a zone analysis in each pass.
 
@@ -215,16 +202,13 @@ pub struct Notice { pub severity: Severity, pub code: NoticeCode, pub phase: Opt
     pub property: Option<&'static str>, pub text: String, pub at: Option<At> }          // At { increment | zone, from, to }
 ```
 
-`NoticeCode` is a closed enum. Section 12.2 says how notices travel, are merged and are ordered.
+`NoticeCode` is a closed enum with one variant `Unit(&'static str)` for a code of one unit's own; a code that two units need goes into the enum (D192). Section 12.2 says how notices travel, are merged and are ordered.
 
 ### 3.5 Moving the two valves without moving a number
 
-1. M6-1B moves `Model`, `stream_result`, the phase keys and the transport calls into `CubicFluid`, and the IF97 path into
-   `SteamFluid`. The order of every arithmetic operation stays.
-2. The valve calls `fluid.flash(StateSpec::Ph { p, h }, z, None)`. No hint: today's valve uses none.
-3. `fs-api` calls the solver; its own valve loops and `feed_stream` are deleted.
-4. **Gate:** `validation/determinism.hash` is unchanged, and the JSON of benchmarks 01, 02, 03, 05 and of every test in
-   `crates/api/tests` is byte for byte the same. A difference stops the task.
+**Done (D192).** `Model`, `stream_result`, the phase keys and the transport calls are in `EosFluid` and `api/results.rs`, the IF97 path in
+`SteamFluid`; the order of every arithmetic operation stayed. The valve calls `fluid.flash(StateSpec::Ph { p, h }, z, None)`, without a hint.
+The gate, every answer byte for byte, held with the exceptions D192 lists: relief valves, and graphs that 11.2 refuses.
 
 ## 4. The contract
 
@@ -369,7 +353,7 @@ A unit lists its **specification sets**. Exactly one set must be complete.
   `duty = -Q`; pump and compressor `power = W`; expander `power = -W`; exchanger `duty` = heat from hot to cold; component
   splitter `duty = Q`; pipe `heatTransferred = Q` (gained by the fluid), `kineticEnergyChange`, `potentialEnergyChange`.
 - Kinetic and potential energy count in the pipe only (10.1). In every other unit they are left out, and THERMO-DESIGN says so.
-- **Every unit asserts its own balance.** Component flows: 1e-12 relative. Energy: `abs(sum H_in + Q + W - sum H_out) <= 2e-7 sum_out n max(1, abs(h)) + 1e-12 sum abs(terms)`, h in J per mole or kilogram. Failure is an internal error, never a result.
+- **Every unit asserts its own balance.** Component flows: 1e-12 relative. Energy: `abs(sum H_in + Q + W - sum H_out) <= 2e-7 sum_out n max(1, abs(h)) + 1e-12 sum abs(terms)`, h in J per mole or kilogram. Failure is an internal error, never a result. **Built so far (D192):** the solver asserts the component flows after every unit. The energy check is built and tested, but not switched on: near a three-phase line a PH flash returns a state without the vapour it should have, and at the water alpha switch it returns the closer side by D71.
   Why 2e-7: a PH flash may legally end with a residual of 1e-7 max(1, |h|) (`crates/flash/src/ph.rs`, `R_TOL`), so the first proposal, 1e-8, could have called a correct flash a fault. At h = -74900 J/mol that is 7.5e-3 J/mol or 2e-4 K; the limit is twice it
   (`flashbal.py`). In practice the flash closes T to 1e-9 K and the residual is far smaller.
 - A unit computes Q or W from the enthalpy **of the state it returns**, not from the flash's target, wherever Q or W is a result; then the residual is rounding only. Where Q, W or h is given (valve, mixer, a duty), the flash's residual remains, and the reported
@@ -396,9 +380,11 @@ An `energy_stream` carries one number, `energyFlow` in W, positive in the drawn 
 
 ### 5.5 Zero flow
 
-- An outlet with zero flow is `StreamState::Empty { t, p }`. Its result is `solved` with `molarFlow` 0, `massFlow` 0,
+- **Corrected 2026-12-25 (D192).** A stream that has a state keeps it at zero flow: the state, a flow of 0, and in a unit the outlet's state with flow 0 and duty and power 0. `Empty` is only for a stream **without** a state: an outlet to which no phase went, or what such an
+  inlet gives. **Every unit must take a flow of 0 without dividing by it.**
+- An outlet without a state is `StreamState::Empty { t, p }`. Its result is `solved` with `molarFlow` 0, `massFlow` 0,
   `temperature`, `pressure`; every other key has the reason `noFlow`.
-- A mixer leaves empty inlets out, except for the pressure rule. All inlets empty: the outlet is empty.
+- A mixer leaves inlets without flow out, from its pressure rule too (`mixer::mix`): a dead branch does not set the pressure of a header. Nothing flows: a lone stream passes with its state; several have no composition together, and the outlet is empty.
 - Any other unit with an empty inlet gives empty outlets at the inlet's temperature and the outlet pressure of its
   specification, duty and power 0, and one warning "no flow". No division by a flow takes place.
 - A negative flow in a specification is an error. Flow never reverses in milestone 6: a pipe is solved from its inlet.
@@ -429,7 +415,7 @@ Approved by the owner (O2).
 | `energy_stream` | M6-1B (type) and M6-2 (use) |
 | `energy_recycle` | M6-7: one more number in the tear vector. The app cannot place it yet |
 | `filter`, `solids_separator` | refused: "the engine has no solids". Error on the object |
-| `relief_valve` | not calculated: `not_solved` with "relief is a separate calculation (milestone 8)", an info message, and it **does not** make the solve `failed`. Connected into a flow path it is an error |
+| `relief_valve` | not calculated: `not_solved` with "relief is a separate calculation (milestone 8)", an info message, and it **does not** make the solve `failed`. **Corrected 2026-12-25 (D192):** its connections are taken out before the graph checks, so it never counts as a second consumer. With an outlet stream it stands in a flow path: error on the valve, its outlet `not_solved`, solve `failed` |
 | columns, absorbers, reactors | error, "arrives with milestone 8" |
 
 ## 6. Numerical rules
@@ -994,10 +980,12 @@ A failure stays local: whatever does not depend on the failed object is solved a
 
 Nodes are units (Adjust, Set and controller are not nodes), edges are streams. Checked before anything is solved, `invalid` when it fails: ids that do
 not exist, a stream with two sources or two consumers on material ports, a unit connected directly to a unit (a stream must be between), ports the type does not have, an energy stream on a material port and
-the reverse. A stream connected to nothing is a feed and is solved. Required ports are checked by the unit (5.1).
+the reverse, and by 5.1 two streams on one port. The message names the objects and the rule. **Not refused:** a flowsheet that is only unfinished (a unit without an inlet or outlet, a stream joined to nothing), and a stream joined straight to a stream: the second is
+not solved. Connections of a relief valve are taken out first, and Set, Adjust and controller are not looked at (D192). A stream connected to nothing is a feed and is solved. Required ports are checked by the unit (5.1).
 
 **Strongly connected components** by Tarjan's algorithm, written iteratively (no recursion limit on wasm). Nodes and edges are visited in the order of the request's `objects` and
-`connections`. The order between components is topological; where it is free, the component whose first object comes first in the request goes first.
+`connections`. The order between components is topological. **Corrected 2026-12-25 (D192):** without loops the order is that of repeated passes: the objects are gone through in request order, again and again, and each unit whose inlets are known by then is next. It is
+found from the graph alone and is the order the engine had before (it decides only the order of messages). Loops are M6-7's.
 
 ### 11.3 Tear streams
 
@@ -1237,7 +1225,7 @@ COSTALD's fallback (D173, "density method failed") counts as a warning of the de
 
 ### 12.2 How warnings travel
 
-1. A property or flash returns `Notice`s with its value. `fs-transport` and `fs-flash` keep their `String` warnings; `CubicFluid` gives each one a code by its source and leaves the text as it is.
+1. A property or flash returns `Notice`s with its value. `fs-transport` and `fs-flash` keep their `String` warnings; `EosFluid` gives each one a code by its source and leaves the text as it is.
 2. A unit adds the phase, the property and the place (`increment 7`), and its own notices.
 3. The unit's `NoticeSet` merges: same `(severity, code, phase, property)` and same text once the numbers are taken out: one notice, first text kept, places joined ("increments 3 to 17"), and the count. Different texts stay apart.
 4. The solver keeps, for each object, the notices of the **last** pass only, by replacing the set each time the object is calculated.
@@ -1537,7 +1525,7 @@ Shared files belong to one task. Another task that needs a change there asks the
 | Task | Owns | Delivers | Done when |
 |---|---|---|---|
 | M6-1A | `crates/api/src/contract*`, the reading of hypotheticals in `api/lib.rs`; `validation/src/case.rs` (`plus`, `minus`); ARCHITECTURE 2, 6, 7, 10 | the whole flowsheet contract, unknown fields reported, the new stream keys and reason codes, fixtures round trip; hypotheticals completed by estimates (4.5) | V100 to V102; the hash changes only by new keys, listed; benchmark 17's standard volumes; benchmark 18 |
-| M6-1B | `unitops/{lib,stream,notice,spec,unit}.rs`, `unitops/fluid/{mod,cubic,steam}.rs`, `mixer::mix`, all stubs; `solver/{lib,graph}.rs`; `api/{build,results}.rs`; `api/lib.rs`, `api/steam.rs`; `validation/src/m6/mod.rs` and stubs; `determinism.rs` | section 3; both valves on one unit; topological solve without loops | gate of 3.5; V103, V104 |
+| M6-1B (done, D192) | `unitops/{lib,stream,notice,spec,unit,registry,balance}.rs`, `unitops/fluid/{mod,eos,eos_transport,saturation,steam}.rs`, `mixer::mix`, all stubs; `solver/{lib,graph}.rs`; `api/{build,results}.rs`; `api/lib.rs`, `api/steam.rs`; `validation/src/m6/mod.rs` and stubs; `determinism.rs` | section 3; both valves on one unit; topological solve without loops | gate of 3.5; V103, V104 |
 | M6-2 | its files of 3.1 | 7.1 to 7.7, energy streams, air cooler | V105 to V113; benchmarks 01, 02, 03, 05 unchanged |
 | M6-3 | `separator.rs`, `tank.rs` | 7.8 | V115 to V118; benchmark 04 |
 | M6-4 | `pump.rs`, `compressor.rs`, `expander.rs`, `polytropic.rs`, `curve.rs` | section 8 | V120 to V129; benchmark 06 |
