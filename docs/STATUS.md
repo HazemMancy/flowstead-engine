@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **D184 (K3, 2026-12-25, [Opus]; design approved by the owner; rulings by the M5 coordinator):** the GERG-2008 equation is in `fs-thermo` (`gerg`), a kernel no package uses yet. All tables typed twice, no difference; NIST's test density to 1e-15. **Measured density of natural gases 0.03 to 0.16 % off** (six gases, 748 points; Peng-Robinson 1.9 to 4.0, Lee-Kesler-Plocker 0.2 to 1.0).
+  The present flashes take it as it is, also in the small window beside the critical region where neither the gas nor the liquid branch reaches the pressure. **Failed limits, accepted:** u, h, g of the NIST point (a constant of the ideal gas, 3e-8), one compound in two halves (a property of the equation), CoolProp's density of compounds with newer equations there,
+  water's vapour pressure (0.18 %, limit 0.1), Cp0 of six compounds against the model's own (up to 0.36 %, limit 0.2). Bubble points of heavier mixtures are no better than Peng-Robinson's (6.5 against 4.5 %; n-butane + n-nonane 55 %). Hash unchanged. Left: the speed table on an idle computer.
 - **D183 (2026-12-25, [Opus]; design approved by the owner; rulings by the M5 coordinator):** the Lee-Kesler-Plocker model (`crates/thermo/src/lkp/`, task K2 of D181), a kernel no flash or package uses yet. Derivatives agree to 1e-10; natural gas Z 0.20 % off. **Failed limits:** measured
   bubble points 6.5 % off on 485 points of 41 binaries (limit 5; Peng-Robinson 5.4), worst for carbon dioxide with C6 to C10; 67 of 420 values of Lee and Kesler's Tables 8 to 14, cold liquid, up to 0.9 % off (the printed tables contradict each other there); hydrogen at 150 atm 1.4 % (limit 1).
   Pairs beyond Table I by Plocker's figures, hydrogen sulfide by carbon dioxide's values: 12 tested, 5 within 10 %, 7 warned (11 to 17 %). Nitrogen with n-heptane and heavier is refused. Hash unchanged.
