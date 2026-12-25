@@ -212,6 +212,14 @@ struct Isotherm<'a> {
     t: f64,
 }
 
+/// Where a path ends.
+struct PathEnd {
+    what: Expansion,
+    v: f64,
+    /// Whether it boils only because no pressure was left before any limit.
+    spent: bool,
+}
+
 /// Largest ratio of the volumes of two neighbouring points of a path; past it the root is another branch.
 const PATH_STEP_MAX: f64 = 1.12;
 /// A fluid still this dense, by Z, has no pressure left to lose: it is a liquid that boils below any pressure.
@@ -235,11 +243,12 @@ impl Isotherm<'_> {
 
     /// The state at the lower pressure `p` on the branch of `from`; `None` when no root continues it.
     fn next(&self, from: &PathPoint, p: f64) -> Option<PathPoint> {
-        let other = match from.root {
-            RootChoice::Vapour => RootChoice::Liquid,
-            _ => RootChoice::Vapour,
+        // Never the root of lowest Gibbs energy: it changes to the gas while the liquid goes on.
+        let (first, other) = match from.root {
+            RootChoice::Vapour => (RootChoice::Vapour, RootChoice::Liquid),
+            _ => (RootChoice::Liquid, RootChoice::Vapour),
         };
-        [from.root, other]
+        [first, other]
             .into_iter()
             .filter_map(|r| self.at(p, self.z, r).ok())
             .find(|q| q.v * PATH_STEP_MAX > from.v && q.v < from.v * PATH_STEP_MAX)
@@ -263,17 +272,22 @@ impl Isotherm<'_> {
     }
 
     /// From `q` to the limit of stability, to the ideal gas, or to no pressure at all; and the volume there.
-    fn expand(&self, mut q: PathPoint) -> Result<(Expansion, f64), FlashError> {
+    fn expand(&self, mut q: PathPoint) -> Result<PathEnd, FlashError> {
         if !self.stable(&q) {
-            return Ok((Expansion::Unstable, q.v));
+            return Ok(PathEnd {
+                what: Expansion::Unstable,
+                v: q.v,
+                spent: false,
+            });
         }
+        let ends = |what, q: &PathPoint, spent| PathEnd { what, v: q.v, spent };
         let end = 100.0 * self.model.covolume(self.z);
         loop {
             if q.v > end {
-                return Ok((Expansion::Stable, q.v));
+                return Ok(ends(Expansion::Stable, &q, false));
             }
             if q.p * q.v < Z_NO_PRESSURE * R * self.t {
-                return Ok((Expansion::Boils, q.v));
+                return Ok(ends(Expansion::Boils, &q, true));
             }
             // A step of the volume as in `limit_on_expansion`, by its slope; a stiff liquid halves its pressure.
             let mut p = (q.p - (EXPANSION_STEP - 1.0) * q.v / q.derivs.dv_dp.abs()).max(0.5 * q.p);
@@ -300,13 +314,13 @@ impl Isotherm<'_> {
                     && q.p - low <= 1e-12 * q.p
                 {
                     if goes_on {
-                        return Ok((self.side(&q)?, q.v));
+                        return Ok(ends(self.side(&q)?, &q, false));
                     }
                     let Some(n) = self.past_a_gap(&q)? else {
-                        return Ok((Expansion::Boils, q.v));
+                        return Ok(ends(Expansion::Boils, &q, false));
                     };
                     if !self.stable(&n) {
-                        return Ok((self.side(&q)?, q.v));
+                        return Ok(ends(self.side(&q)?, &q, false));
                     }
                     q = n;
                     break;
@@ -351,7 +365,6 @@ impl Isotherm<'_> {
             dn.iter_mut().for_each(|d| *d = -*d);
         }
         let largest = self.idx.iter().map(|&i| (dn[i] / self.z[i]).abs()).fold(0.0, f64::max);
-        let eps = 1e-4 / largest;
         // `None`: the branch ends before the composition moved by `s`.
         let quad = |s: f64| -> Result<Option<f64>, ThermoError> {
             let z: Vec<f64> = self.z.iter().zip(&dn).map(|(z, d)| z + s * d).collect();
@@ -374,6 +387,8 @@ impl Isotherm<'_> {
             }
             Ok(Some(sum))
         };
+        // The largest relative change of a mole number: 1e-4, as in `cubic_form`.
+        let eps = 1e-4 / largest;
         Ok(match (quad(eps)?, quad(-eps)?) {
             (Some(a), Some(b)) if a <= b => Expansion::Condenses,
             // Also where a branch ends beside this composition: only a liquid's does.
@@ -390,7 +405,7 @@ pub fn expansion_at_pressure(
     p: f64,
     root: RootChoice,
 ) -> Result<Expansion, FlashError> {
-    Ok(limit_at_pressure(model, z, t, p, root)?.0)
+    Ok(limit_at_pressure(model, z, t, p, root)?.what)
 }
 
 fn limit_at_pressure(
@@ -399,7 +414,7 @@ fn limit_at_pressure(
     t: f64,
     p: f64,
     root: RootChoice,
-) -> Result<(Expansion, f64), FlashError> {
+) -> Result<PathEnd, FlashError> {
     let sum: f64 = z.iter().sum();
     let z: Vec<f64> = z.iter().map(|x| x / sum).collect();
     let idx: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
@@ -423,14 +438,20 @@ fn critical_temperature_below_at_pressure(
 ) -> Result<Option<f64>, FlashError> {
     let sum: f64 = z.iter().sum();
     let pc: f64 = (0..z.len()).map(|i| z[i] / sum * model.critical(i).pc).sum();
-    let p = p.max(5.0 * pc);
+    let p = p.max(10.0 * pc);
     let limit = |t: f64| limit_at_pressure(model, z, t, p, RootChoice::MinGibbs);
-    let boils = |t: f64| Ok(limit(t)?.0 == Expansion::Boils);
-    let Some((above, below)) = first_boiling(boils, t, 1.0 + 1e-7)? else {
+    let boils = |t: f64| Ok(limit(t)?.what == Expansion::Boils);
+    let Some((above, below)) = first_boiling(boils, t, 1.001)? else {
         return Ok(None);
     };
-    let ((what, va), (_, vb)) = (limit(above)?, limit(below)?);
-    let continuous = what == Expansion::Stable || (va / vb - 1.0).abs() < 0.05;
+    // Below a critical point it boils at some pressure. Here its limit went below no pressure at all, and whatever happens
+    // there is no critical point (`critical_point_near` asks for a positive pressure too).
+    if limit(below)?.spent {
+        return Ok(None);
+    }
+    let (above, below) = close_in(boils, above, below, 1.0 + 1e-7)?;
+    let (over, under) = (limit(above)?, limit(below)?);
+    let continuous = over.what == Expansion::Stable || (over.v / under.v - 1.0).abs() < 0.05;
     Ok(continuous.then_some(below))
 }
 

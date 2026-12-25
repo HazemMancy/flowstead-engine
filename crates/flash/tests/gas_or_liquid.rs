@@ -265,6 +265,124 @@ fn every_state_agrees() {
     assert!(t.name.is_empty());
 }
 
+/// Random mixtures of 2 to 10 of twelve compounds, hydrogen to n-eicosane, each with a random weight over four decades, so that
+/// traces of a heavy oil in a lean gas occur: there the limit of stability changes side below no pressure at all, which is
+/// no critical point. Every state by both ways; what differs.
+fn random_mixtures(mixtures: u64) -> (usize, [usize; 3], Vec<String>) {
+    let all = [
+        "Hydrogen",
+        "Nitrogen",
+        "Carbon dioxide",
+        "Hydrogen sulfide",
+        "Methane",
+        "Ethane",
+        "Propane",
+        "N-butane",
+        "N-hexane",
+        "N-decane",
+        "N-hexadecane",
+        "N-eicosane",
+    ];
+    let run = |k: u64| {
+        let mut seed = k;
+        // SplitMix64.
+        let mut random = || {
+            seed = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = seed;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            ((z ^ (z >> 31)) >> 11) as f64 / 9_007_199_254_740_992.0
+        };
+        let mut pool = all.to_vec();
+        let n = 2 + (random() * 9.0) as usize;
+        let names: Vec<&str> = (0..n)
+            .map(|_| pool.remove((random() * pool.len() as f64) as usize))
+            .collect();
+        let mut z: Vec<f64> = (0..n).map(|_| math::pow(10.0, -4.0 * random())).collect();
+        let sum: f64 = z.iter().sum();
+        z.iter_mut().for_each(|x| *x /= sum);
+        let family = if k.is_multiple_of(2) {
+            EosFamily::PengRobinson
+        } else {
+            EosFamily::Srk
+        };
+        let m = CubicEos::from_set(&ComponentSet::from_names(Database::builtin(), &names).unwrap(), family).unwrap();
+        let average: f64 = (0..n).map(|i| z[i] * m.critical(i).tc).sum();
+        let (mut states, mut kinds, mut bad) = (0, [0; 3], Vec::new());
+        for _ in 0..40 {
+            let (t, p) = (average * (0.4 + 1.6 * random()), 3e6 * math::pow(40.0, random()));
+            let Ok(e) = m.eval(t, p, &z, G) else { continue };
+            let a = name_phase(&m, t, p, &z, &e).unwrap();
+            let b = name_phase(&NoF(&m), t, p, &z, &e).unwrap();
+            if b == DenseFluid::Unstable {
+                // No phase: the way by volume sees it too.
+                assert_eq!(expansion(&m, &z, t, e.v), Ok(Expansion::Unstable), "{k} {t} {p}");
+                continue;
+            }
+            states += 1;
+            kinds[match a {
+                DenseFluid::Gas => 0,
+                DenseFluid::Liquid | DenseFluid::Unstable => 1,
+                _ => 2,
+            }] += 1;
+            if (a == DenseFluid::Gas) != (b == DenseFluid::Gas) {
+                bad.push(format!(
+                    "{k} {family:?} {names:?} {z:?} {t} K ({:.3} of the average) {p} Pa: {a:?}, new {b:?}",
+                    t / average
+                ));
+            }
+        }
+        (states, kinds, bad)
+    };
+    let mut all = (0, [0; 3], Vec::new());
+    let next = std::sync::atomic::AtomicU64::new(0);
+    std::thread::scope(|s| {
+        let threads: Vec<_> = (0..2)
+            .map(|_| {
+                s.spawn(|| {
+                    let mut out = Vec::new();
+                    loop {
+                        let k = next.fetch_add(1, Ordering::Relaxed);
+                        if k >= mixtures {
+                            return out;
+                        }
+                        out.push(run(k));
+                    }
+                })
+            })
+            .collect();
+        for (states, kinds, bad) in threads.into_iter().flat_map(|t| t.join().unwrap()) {
+            all.0 += states;
+            (0..3).for_each(|i| all.1[i] += kinds[i]);
+            all.2.extend(bad);
+        }
+    });
+    println!(
+        "{} states; gas, liquid, no critical point {:?}; other name {}",
+        all.0,
+        all.1,
+        all.2.len()
+    );
+    for l in &all.2 {
+        println!("  R {l}");
+    }
+    all
+}
+
+/// The first 100 of [`many_random_mixtures`].
+#[test]
+fn some_random_mixtures() {
+    let (states, _, bad) = random_mixtures(100);
+    assert!(states > 3000 && bad.is_empty());
+}
+
+#[test]
+#[ignore = "long in a debug build"]
+fn many_random_mixtures() {
+    let (states, _, bad) = random_mixtures(2000);
+    assert!(states > 20_000 && bad.len() * 1000 <= states);
+}
+
 fn lkp(names: &[&str]) -> Option<LkpEos> {
     LkpEos::from_set(&ComponentSet::from_names(Database::builtin(), names).unwrap()).ok()
 }

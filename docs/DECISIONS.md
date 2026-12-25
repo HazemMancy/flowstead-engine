@@ -8452,7 +8452,7 @@ bookkeeping, a fixed cost per flowsheet that no calculation repeats. The compute
 1. Where the model has a vapour and a liquid root, the root tells, as before (THERMO-DESIGN 4.5, rule 1).
 2. With one root, follow it at constant T to lower pressure, 5 % in volume a step, until delta_ij + sqrt(z_i z_j) d(ln phi_i)/dn_j stops being positive definite. This is the same limit of stability as that of F at T, V. The sign of the cubic form along the eigenvector tells the side of the new phase: looser, a liquid; tighter, a gas.
 3. The branch ends and only a looser root is left: a liquid. No pressure left and still dense (Z below 0.001): a liquid. The ideal gas is reached: a gas.
-4. D163's guard holds where it condenses below the average critical temperature; there the critical temperature is found by cooling at 5 times the average critical pressure.
+4. D163's guard holds where it condenses below the average critical temperature; there the critical temperature is found by cooling at 10 times the average critical pressure. A fluid whose limit of stability has gone below zero pressure where it starts to boil has none.
 
 `name_phase` takes this way by itself when `helmholtz` refuses the state. The phase identification parameter needs F as well and is not used there. A gap of up to 1 % in pressure in the model's answers is stepped over (Lee-Kesler-Plocker has one of 0.16 %).
 
@@ -8470,30 +8470,36 @@ A flash or a stream goes on without an answer (ruling of the coordinator, 2026-1
 | Test | Result | Limit | |
 |---|---|---|---|
 | Peng-Robinson and SRK, 30 mixtures, against the way by volume: gas or liquid | 0 of 29,355 names differ (21,610 of them reach the search) | 0.1 % | met |
-| The same, the reason for "liquid" | 84 differ (0.29 %), at 0.5 and at 0.95 to 0.999 of Tc, see below | (0.1 %; within 1 % of Tc) | reported |
+| The same, the reason for "liquid" | 84 differ (0.29 %), at 0.5 and at 0.95 to 0.999 of Tc, see below | none: the limit is about the name (ruling of the coordinator) | recorded |
+| 2,000 random mixtures of 12 compounds, hydrogen to n-eicosane, weights over four decades (added after the other results, 2026-12-25) | 0 of 67,998 names differ, 454 of them without a critical point | 0.1 % | met |
 | Lee-Kesler-Plocker, 47 pure compounds, 0.5 to 1.5 Tc, to 0.05 % from Tc | 21,150 states, none wrong | to 0.1 % | met |
 | Its mixtures on their own bubble and dew curves | 11 mixtures, 6,960 states, none wrong, the closest 0.03 % from Tc | 10; to 1 % | met |
 | Natural gas at 300 K and 300 bar; oil at 300 K | gas; liquid | | met |
 | Whole range of the model, 12,000 states | 7,017 gas, 3,649 liquid, 1,324 no phase, 10 critical point unknown, no error | none silent | met |
 | CPA: water, methanol + water, TEG + water, 77 states | all right, both ways | | met |
 | A model that fails: everywhere, on the way, or only beside its composition | an error each time | no name | met |
-| Time, 10 compounds, cubic: by pressure against by volume | 1.1 to 3.4 times (0.3 to 1.1 ms) | 5 | met |
-| Time, Lee-Kesler-Plocker, 9 compounds | 0.26 to 0.53 ms | report | |
-| Validation, 664 cases | hash eb9bc16abe4202be, unchanged; 1 failed search in 2 cases, V075 helium | unchanged | met |
-| 1,264 requests to `solve` (M6-1A's set), main 283bdee against this | every answer the same, byte for byte; no failed search | none moves | met |
+| Time, 10 compounds, cubic: by pressure against by volume | 0.4 to 1.7 times (0.1 to 1.1 ms) | 5 | met |
+| The same without a critical point, against the search of D170 | by volume 2.1 to 4.0 times (8 to 16 ms, was 3.3 to 4.2), by pressure 0.03 to 1.4 | 5 | met |
+| Time, Lee-Kesler-Plocker, 9 compounds | 0.01 to 0.75 ms | report | |
+| Validation, 664 cases, and 671 with M6-1B | hash eb9bc16abe4202be, then d9fbc8b104d26f04, as main's; 1 failed search in 2 cases, V075 helium | unchanged | met |
+| 1,264 requests to `solve` (M6-1A's set) and 4,830 of M6-1B's, main 69595db against this | every answer the same, byte for byte; no failed search | none moves | met |
 
 - **The 84.** The name is the same, liquid. 44 are a sour gas at half its Tc: by volume it drops a heavy liquid at negative pressure (`NoCriticalPoint`); the way by pressure ends at zero, still dense (`Liquid`). 40 are the hydrogen gas of the next paragraph: the old search fails, the new one finds that there is no critical point.
 - At 54 of these states the expansion itself ends otherwise: those 44, and 10 dead-oil states 0.2 % above Tc where the 5 % steps of one way or the other pass over a narrow split. Both ends mean a gas there.
 - Cold bubble points of the sour gas and of carbon dioxide-rich gas split into two liquids; the stability test shows it, and they are left out as no phase.
 - Above omega 0.40, its reference fluid, the liquid volume of Lee-Kesler-Plocker shrinks with falling pressure just before the branch ends. The sign of dv/dP is therefore not taken as a limit.
 
-**Failures of the search in the cubic models**, silent until now. The names stay as they were, for the coordinator to rule on; a stream or a saturation point now carries the warning. The guard starts from a volume of b / 0.95, b by the classical constants; hydrogen and helium have a larger b when cold, so the model refuses the start:
-- pure helium, both equations, seen at 5.076 and 5.15 K (Tc 5.195) from 2.2 and 3 bar: with its effective constants the model's own critical point lies lower, so it is a gas and the way by pressure says so; today it is **wrongly** a liquid, "without a critical point". Of the 664 cases only V075 helium (PR and SRK) asks there, at 5.076 K and 50 bar;
-- hydrogen 74, nitrogen 25, methane 1 % at 55 to 58 K, from 453 bar (Peng-Robinson) and 987 bar (SRK): the name is right all the same, as there is no critical point.
-A start above the covolume at that temperature should mend it; not tried.
+**Failures of the search in the cubic models**, silent until now. The guard starts from a volume of b / 0.95, b by the classical constants; hydrogen and helium have a larger b when cold, so the model refuses the start:
+- Pure helium, both equations, seen at 5.076 and 5.15 K from 2.2 and 3 bar. **It stays a liquid, with the warning, and its numbers stay** (ruling of the coordinator): helium's measured critical temperature is 5.195 K, so the name is right. What is off is the model: with the effective constants its own critical point lies lower, between 5.0 and 5.076 K, and the way by pressure therefore says gas. Of the validation cases only V075 helium (Peng-Robinson and SRK) asks there, at 5.076 K and 50 bar.
+- Hydrogen 74, nitrogen 25, methane 1 % at 55 to 58 K, from 453 bar (Peng-Robinson) and 987 bar (SRK): the name is right, as there is no critical point.
 
 **An isotherm flatter than a cubic's** (GERG-2008; found by D184). `critical_temperature_below` started 0.1 % below the critical temperature, where the limit of stability of such a model lies more than 10 % in volume from the critical point, farther than `critical_point_near` looks: it found nothing, and a dense gas between its critical temperature and the average one was a liquid. Now, where that first attempt finds nothing, the start is brought to 1e-7 below and tried once more. What the first attempt finds is unchanged, and no name of the 35,640 cubic states changes.
 - A test model whose limit lies at 1 +- (1 - T/Tc)^(1/4) of the critical density (18 % away at the old start) is right on both sides of its critical temperature.
 - Tried with GERG-2008 as on D184's branch, not merged here: the critical temperature of 20 of its 21 compounds is that of `critical_point_near` (methane 190.5640 K), helium's lies below the 10 K at which the search ends. Five mixtures agree with their envelopes to 1e-6 K and are named rightly from 0.8 to 1.3 of the critical temperature, 0.5 % from it included.
 
-**For the next steps.** `solve` passes the new warning on at the level "info": its list of warnings (`is_warning_note`) is in `crates/api`, which this task may not touch; to be added after M6-1B. GERG-2008 (D189) needs nothing more here for its names. D184's test `critical_point_and_dense_fluids` holds the old answer (`None`) and the old return types, so it changes when both are merged. P1: `stream.rs` must ask `name_phase` for a single phase and for the loosest of several, not `label`; `labels` and `dense_gas` there are still written for the cubic models.
+**Found by the speed test** on a gas of 90 % methane with a trace of n-eicosane, which none of the 30 mixtures resembles; in the way by pressure only, corrected:
+- the path followed the root of lowest Gibbs energy, which changes to the gas while the liquid goes on, and took that for the end of the liquid;
+- "no pressure left" was taken for boiling at a critical point: 89 of the random states became gases.
+Hence the random mixtures as a test.
+
+**For the next steps.** `solve` passes the new warning on at the level "info": the list of warnings is now `note` in `crates/unitops/src/fluid/eos.rs`; one line there, not made yet (the coordinator is asked). GERG-2008 (D189) needs nothing more here for its names. D184's test `critical_point_and_dense_fluids` holds the old answer (`None`) and the old return types, so it changes when both are merged. P1: `stream.rs` must ask `name_phase` for a single phase and for the loosest of several, not `label`; `labels` and `dense_gas` there are still written for the cubic models.
