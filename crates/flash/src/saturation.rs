@@ -20,6 +20,7 @@ use crate::{
 };
 use fs_numerics::{DenseMatrix, lu_solve, math};
 use fs_thermo::{PhaseLabel, RootChoice, ThermoModel};
+use std::rc::Rc;
 
 /// The temperature past which a cubic's attraction is not physical, and the component it comes from (D160).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -572,12 +573,100 @@ fn pure(model: &dyn ThermoModel, z: &[f64], i: usize, vf: f64, fixed: Fixed) -> 
     })
 }
 
+/// Where a traced line of one vapour fraction comes from: [`trace`], or a line already traced with the same options.
+type Lines<'a> = dyn FnMut(f64, &crate::EnvelopeOptions) -> Result<Rc<crate::Envelope>, FlashError> + 'a;
+
+/// A new line for every call.
+fn trace<'a>(model: &'a dyn ThermoModel, z: &'a [f64]) -> impl FnMut(f64, &crate::EnvelopeOptions) -> LineResult + 'a {
+    move |vf, eo| crate::phase_envelope(model, z, vf, eo).map(Rc::new)
+}
+
+type LineResult = Result<Rc<crate::Envelope>, FlashError>;
+
+/// The four saturation points of a stream: temperatures at its pressure, pressures at its temperature.
+#[derive(Debug, Clone)]
+pub struct SaturationPoints {
+    /// Vapour fraction 0 at the pressure.
+    pub bubble_t: Result<SaturationResult, FlashError>,
+    /// Vapour fraction 1 at the pressure.
+    pub dew_t: Result<SaturationResult, FlashError>,
+    /// Vapour fraction 0 at the temperature.
+    pub bubble_p: Result<SaturationResult, FlashError>,
+    /// Vapour fraction 1 at the temperature.
+    pub dew_p: Result<SaturationResult, FlashError>,
+}
+
+/// The bubble and dew points of `z` at pressure `p` (Pa) and at temperature `t` (K): what [`flash_p_vf`] and [`flash_t_vf`] give at the
+/// vapour fractions 0 and 1, bit for bit, results and errors alike, in less time (D191). Two questions with the same options of
+/// the traced line share it, and the lines are traced without the three-phase check of their points, which no saturation point
+/// reads.
+pub fn saturation_points(
+    model: &dyn ThermoModel,
+    t: f64,
+    p: f64,
+    z: &[f64],
+    o: &SaturationOptions,
+) -> SaturationPoints {
+    let mut kept: Vec<(f64, crate::EnvelopeOptions, LineResult)> = Vec::new();
+    // The composition the lines are traced for is the one `solve` checks and normalises.
+    let mut point = |vf: f64, fixed: Fixed| -> Result<SaturationResult, FlashError> {
+        let feed = check_feed(model, vf, z)?;
+        let mut lines = |vf: f64, eo: &crate::EnvelopeOptions| -> LineResult {
+            let eo = crate::EnvelopeOptions {
+                max_phases: 2,
+                ..eo.clone()
+            };
+            if let Some((_, _, line)) = kept.iter().find(|k| k.0.to_bits() == vf.to_bits() && k.1 == eo) {
+                return line.clone();
+            }
+            let line = trace(model, &feed)(vf, &eo);
+            kept.push((vf, eo, line.clone()));
+            line
+        };
+        solve_with(model, z, vf, fixed, o, &mut lines)
+    };
+    let mut at_p = |vf: f64| {
+        if p.is_finite() && p > 0.0 {
+            point(vf, Fixed::Pressure(p))
+        } else {
+            flash_p_vf(model, p, vf, z, o)
+        }
+    };
+    let (bubble_t, dew_t) = (at_p(0.0), at_p(1.0));
+    let mut at_t = |vf: f64| {
+        if t.is_finite() && t > 0.0 {
+            point(vf, Fixed::Temperature(t))
+        } else {
+            flash_t_vf(model, t, vf, z, o)
+        }
+    };
+    let (bubble_p, dew_p) = (at_t(0.0), at_t(1.0));
+    SaturationPoints {
+        bubble_t,
+        dew_t,
+        bubble_p,
+        dew_p,
+    }
+}
+
 fn solve(
     model: &dyn ThermoModel,
     z: &[f64],
     vf: f64,
     fixed: Fixed,
     o: &SaturationOptions,
+) -> Result<SaturationResult, FlashError> {
+    let feed = check_feed(model, vf, z)?;
+    solve_with(model, z, vf, fixed, o, &mut trace(model, &feed))
+}
+
+fn solve_with(
+    model: &dyn ThermoModel,
+    z: &[f64],
+    vf: f64,
+    fixed: Fixed,
+    o: &SaturationOptions,
+    lines: &mut Lines<'_>,
 ) -> Result<SaturationResult, FlashError> {
     let z = check_feed(model, vf, z)?;
     let present: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
@@ -635,7 +724,7 @@ fn solve(
     // scan of D68 runs only when the trace fails or a crossing does not converge.
     let mut route_notes = Vec::new();
     let need_scan = o.force_scan
-        || match envelope_crossings(model, &z, vf, fixed, &nw, o) {
+        || match envelope_crossings(vf, fixed, &nw, o, lines) {
             Ok((pts, all, near)) => {
                 crossing = near;
                 for q in pts {
@@ -1047,25 +1136,24 @@ pub fn saturation_state(model: &dyn ThermoModel, s: &SaturationPoint) -> Result<
 /// the solutions and whether every crossing converged. For a temperature below the line's start, the start
 /// pressure is lowered (1e5, 1e3, 10 Pa).
 fn envelope_crossings(
-    model: &dyn ThermoModel,
-    z: &[f64],
     vf: f64,
     fixed: Fixed,
     nw: &Newton<'_>,
     o: &SaturationOptions,
+    lines: &mut Lines<'_>,
 ) -> Result<(Vec<SaturationPoint>, bool, Option<Crossing>), FlashError> {
     let mut eo = crate::EnvelopeOptions::default();
     if let Fixed::Pressure(p) = fixed {
         eo.p_min = eo.p_min.min(0.5 * p);
     }
-    let mut env = crate::phase_envelope(model, z, vf, &eo)?;
+    let mut env = lines(vf, &eo)?;
     if let Fixed::Temperature(t) = fixed {
         for p_min in [1e3, 10.0] {
             if env.points.first().is_some_and(|p0| p0.t <= t) {
                 break;
             }
             eo.p_min = p_min;
-            env = crate::phase_envelope(model, z, vf, &eo)?;
+            env = lines(vf, &eo)?;
         }
     }
     let pre: Vec<&crate::EnvelopePoint> = env.points.iter().filter(|p| !p.past_critical).collect();

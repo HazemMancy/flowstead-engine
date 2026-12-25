@@ -49,8 +49,8 @@ pub use rachford_rice::{
     Formulation, RachfordRice, RachfordRiceOptions, RachfordRiceSolution, rachford_rice, rachford_rice_f,
 };
 pub use saturation::{
-    AlphaLimit, Fixed, SatRoute, SaturationOptions, SaturationPoint, SaturationResult, alpha_limit, flash_p_vf,
-    flash_t_vf, saturation_state, scan_range,
+    AlphaLimit, Fixed, SatRoute, SaturationOptions, SaturationPoint, SaturationPoints, SaturationResult, alpha_limit,
+    flash_p_vf, flash_t_vf, saturation_points, saturation_state, scan_range,
 };
 pub use stability::{
     StabilityAnalysis, StabilityOptions, StabilityVerdict, TrialOutcome, TrialReport, TrialStart, UnstableTrial,

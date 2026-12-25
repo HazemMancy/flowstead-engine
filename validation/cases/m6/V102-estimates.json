@@ -1,0 +1,106 @@
+{
+  "id": "V102",
+  "part": "b, estimates",
+  "title": "Hypotheticals that lack different values: each estimate named, and the same bits with the estimates typed in",
+  "milestone": 6,
+  "target": "api.hypothetical_estimates",
+  "input": {
+    "flowsheet": {
+      "propertyPackage": "PR",
+      "compounds": [
+        "Methane",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "hypotheticals": [
+        {
+          "name": "A",
+          "normalBoilingPoint": 400.0
+        },
+        {
+          "name": "B",
+          "molecularWeight": 200.0
+        },
+        {
+          "name": "C",
+          "normalBoilingPoint": 700.0,
+          "specificGravity": 0.92,
+          "criticalTemperature": 900.0
+        },
+        {
+          "name": "D",
+          "normalBoilingPoint": 1100.0,
+          "specificGravity": 1.02
+        },
+        {
+          "name": "E",
+          "normalBoilingPoint": 500.0,
+          "density15c": 830.0
+        }
+      ],
+      "objects": [
+        {
+          "id": "s",
+          "type": "material_stream",
+          "specs": {
+            "temperature": {
+              "si": 400.0
+            },
+            "pressure": {
+              "si": 2000000.0
+            },
+            "molarFlow": {
+              "si": 1.0
+            }
+          },
+          "composition": {
+            "Methane": 0.5,
+            "A": 0.1,
+            "B": 0.1,
+            "C": 0.1,
+            "D": 0.1,
+            "E": 0.1
+          }
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "path": "named",
+      "expected": 32,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "8 values for each hypothetical less those given (4.5)",
+      "tolReason": "count"
+    },
+    {
+      "path": "bits_moved",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "the numbers in the message are the ones used"
+    },
+    {
+      "path": "still_estimated",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "nothing is left to estimate"
+    }
+  ]
+}
