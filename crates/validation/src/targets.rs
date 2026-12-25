@@ -17,6 +17,8 @@ pub type Outputs = BTreeMap<String, f64>;
 #[derive(Debug, Clone, PartialEq)]
 pub enum Run {
     Ran(Outputs),
+    /// A target of milestone 6, with the statuses of its objects.
+    Answered(crate::m6::Answer),
     /// The target belongs to a later task.
     NotYet {
         task: &'static str,
@@ -160,13 +162,21 @@ const RUNNABLE: &[(&str, Runner)] = &[
 const PLANNED: &[(&str, &str)] = &[("solver.recycle", "M6-7")];
 
 pub fn is_known(target: &str) -> bool {
-    RUNNABLE.iter().any(|(t, _)| *t == target) || PLANNED.iter().any(|(t, _)| *t == target)
+    RUNNABLE.iter().any(|(t, _)| *t == target)
+        || crate::m6::find(target).is_some()
+        || PLANNED.iter().any(|(t, _)| *t == target)
 }
 
 pub fn run(target: &str, input: &Value) -> Run {
     if let Some((_, f)) = RUNNABLE.iter().find(|(t, _)| *t == target) {
         return match f(input) {
             Ok(o) => Run::Ran(o),
+            Err(e) => Run::Failed(e),
+        };
+    }
+    if let Some((_, f)) = crate::m6::find(target) {
+        return match f(input) {
+            Ok(a) => Run::Answered(a),
             Err(e) => Run::Failed(e),
         };
     }

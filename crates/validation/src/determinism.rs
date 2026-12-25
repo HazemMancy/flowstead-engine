@@ -5,7 +5,7 @@
 //!
 //! FNV-1a, 64-bit, over, in case order: the case label and target, then each output's key and `f64::to_bits`
 //! (little-endian) in key order (outputs are a `BTreeMap`). A target that refuses its input hashes its message, a
-//! target that is not built yet its task. Expected and tolerance values are not hashed: they are inputs. The
+//! target that is not built yet its task; a target of milestone 6 also the statuses of its objects. Expected and tolerance values are not hashed: they are inputs. The
 //! committed value is `validation/determinism.hash`; CI checks it on Linux x86-64 and aarch64, macOS, Windows and
 //! wasm32 (Node's WASI).
 
@@ -80,6 +80,19 @@ fn case_bytes(c: &Case, run: &Run) -> CaseBytes {
                 numbers += 1;
             }
         }
+        Run::Answered(a) => {
+            b.extend(b"answered");
+            for (key, value) in &a.outputs {
+                text(&mut b, key);
+                b.extend(value.to_bits().to_le_bytes());
+                numbers += 1;
+            }
+            // Statuses too: they are what a failing path ends in (docs/M6-DESIGN.md 12.3).
+            for (key, status) in &a.statuses {
+                text(&mut b, key);
+                text(&mut b, status);
+            }
+        }
         Run::NotYet { task } => {
             b.extend(b"not yet");
             text(&mut b, task);
@@ -133,6 +146,15 @@ pub fn dump(cases: &[Case]) -> String {
             Run::Ran(outputs) => outputs
                 .iter()
                 .try_for_each(|(key, value)| writeln!(s, "{head} | {key} = {value:e}")),
+            Run::Answered(a) => a
+                .outputs
+                .iter()
+                .try_for_each(|(key, value)| writeln!(s, "{head} | {key} = {value:e}"))
+                .and_then(|()| {
+                    a.statuses
+                        .iter()
+                        .try_for_each(|(key, status)| writeln!(s, "{head} | {key}: {status}"))
+                }),
             Run::NotYet { task } => writeln!(s, "{head} | not yet: {task}"),
             Run::Failed(message) => writeln!(s, "{head} | failed: {message}"),
         };

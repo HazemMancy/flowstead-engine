@@ -8352,10 +8352,10 @@ a stored batch (D25).
 - Q1: absent `saturationFor` means every stream, as the app has it. Gate: the bits, notes and error texts of the four present calls.
 - Q2: a wet stream without a stable hydrocarbon dew point gets the water dew point, confirmed by the PT flash and said.
 - Rule 3: with vapour and liquid at its own T and P a stream may not report a dew temperature below T, a dew pressure above P or a bubble pressure below P. The bubble temperature was in the rule at first and was taken out (coordinator, same day): methane 0.8, n-decane 0.2 at 27.58 MPa has one, 469.66 K, because heating ends its two-phase region in a liquid; a stream of it at 310.9 K holds vapour and liquid. Confirmed by the coordinator's own flash; tested.
-- Q3: a typed enthalpy or entropy without `enthalpyBasis` is warned. The app means another basis by null: 0 J/kg gives 1260 K here. **The final form is with the owner.**
+- Q3: a typed enthalpy or entropy without `enthalpyBasis` is warned. The app means another basis by null: 0 J/kg gives 1260 K here. **The final form was with the owner, who left it to the M6 coordinator on 2026-12-25: ruling in D192.**
 - Q4: water 999.016 kg/m3 at 60 F, and a published value for every polar liquid COSTALD misses by more than 0.5 % (below).
-- Q5: benchmark 17's water density is a failed limit, not blocking **until the owner decides**.
-- Q6: `a12`, `a21`, `alpha12` are not used; a warning names the pair and the k_ij used, which is the request's, 0 included. **Provisional:** the approved design says `invalid`, and the owner decides the final form. In the app, `kij: 0` beside them is a placeholder.
+- Q5: benchmark 17's water density is a failed limit, not blocking. Since 2026-12-25 a task of its own (ruling in D192).
+- Q6: `a12`, `a21`, `alpha12` are not used; a warning names the pair and the k_ij used, which is the request's, 0 included. **Provisional:** the approved design says `invalid`, and the final form was ruled on 2026-12-25 (D192). In the app, `kij: 0` beside them is a placeholder.
 - Q7: a feed with zero flow keeps its numbers; a negative flow is an error. Q8: top-level `vapourViscosity: "lge"` works. Q9: relief valves are M6-1B's. Q10 to Q13 as proposed.
 
 **Density at 60 F, kg/m3.** Measured: NIST ThermoML archive, interpolated between two temperatures of one paper. Reference equation: CoolProp 8.0.0, saturated liquid.
@@ -8394,3 +8394,54 @@ Carbonyl sulfide is not marked polar in the engine; it was found beside the othe
 - The free-water flash at a vapour fraction gives "bubble points" where no phase appears (methane, n-hexane, water at 2 MPa: 170.47 K); 37 points are given a reason here. The flash itself is not changed. A feed specified by vapour fraction 0 in that mode can still take such a state.
 - The text "above the cricondentherm" of `flash_p_vf` and `flash_t_vf` is false for wet gases; it is no longer passed on for a stream with vapour and liquid.
 - The app drops `criticalVolume`, `carbonNumber`, `density15c`, `eosSet` and `viscosityCorrection` of an assay's hypotheticals. Such a request was refused and is now solved, with estimates and without the measured viscosity. The message says to send every field back.
+
+## D192. M6-1B: one interface to every fluid; both valves on one unit; a flowsheet solver without loops (2026-12-25; built by [Opus]; rulings by the M6 coordinator)
+
+**Built** (docs/M6-DESIGN.md 3, 5, 11.1 and 11.2, corrected where the build differs)
+- `crates/unitops`: the trait `Fluid` with `EosFluid` (Peng-Robinson, PR78, SRK) and `SteamFluid` (IF97); streams, notices, specifications, balances, the trait `UnitOp`, a registry with one entry per unit type, `mixer::mix`, the valve, and a stub for every later module that names its task.
+- `crates/solver`: the graph with its checks, the order, the solve of a flowsheet without loops. A loop is never calculated and never reported as solved.
+- `crates/api`: `build.rs` reads the request, `results.rs` writes the result, one writer for both packages. `lib.rs` 2,079 to 187 lines. `fs_api::fluid` gives the fluid of a request to the validation.
+- Later tasks edit their own files only. The keys a unit uses are in its own module, not in `contract/keys.rs`. One shared edit is left: M6-6B adds its package in `packages.rs` and `build.rs`.
+
+**Rulings of the M6 coordinator (2026-12-25)**
+- Q1: a graph that design 11.2 or 5.1 refuses is `invalid`, with the objects and the rule in the message; an unfinished flowsheet is not. Connections of a relief valve are taken out first. Port checks are for the types of 5.1's table only.
+- Q2: the dropped notes of a valve's outlet are task M6-1C's (below). Q3: today's order of units stays, found from the graph alone. Q4: rule S3 (two pressures that disagree) is written and tested, and used from M6-2 on. Q5: relief valves as 5.8 now has them.
+- Q6: a stream with a state and zero flow keeps its state; `Empty` is for a stream without one. Q7: the refusals of solids, columns and reactors are M6-2's. Q8: `tools/check-local.sh` tests `fs-unitops` and `fs-solver` on wasm32 too.
+- **The three open points of D191** (Q3, Q5, Q6): the owner left them to the coordinator on 2026-12-25. Rulings of the M6 coordinator, **none of them built here**; the engine behaves as before on all three:
+  - *Enthalpy basis:* the engine will accept `enthalpyBasis: "dwsim"` for typed values and results, converted at the contract's edge only, its entropy only if its definition is identified and confirmed; null stays formation with today's warning; Steam Tables accept a named basis and say that they keep their own (amends D125). Task M6-1C.
+  - *Water density:* pure water by IF97 Region 1, a task of its own with its own decision, evidence first; a solution changes only if neither its mean nor its worst error rises. The plain swap is already rejected for the four glycols. Benchmark 17 stays a failed limit until then.
+  - *`a12`, `a21`, `alpha12` with a cubic package:* the case solves with a warning, instead of `invalid`; a k_ij other than 0 is used; a k_ij of 0 with both `a12` and `a21` means the database's value; any other 0 is a real 0. Task M6-1C.
+
+**No existing number moves.** Before: an unchanged build of main 283bdee. Compared are whole answers, byte for byte: numbers, texts, levels and the order of the messages.
+
+| Requests | Number | Different, x86_64 | Different, wasm32 |
+|---|---|---|---|
+| the corpus of D191 | 1,264 | 0 | 0 |
+| every request the tests of `crates/api` make | 2,670 | 0 | 0 |
+| every request of the validation cases | 1,578 | 0 | 0 |
+| new: valve chains in four orders, refusals, unbuilt types, relief valves, wrong graphs | 582 | 142, all intended | the same 142 |
+
+The dump of the 664 cases: every line the same, in the same order (34,752 numbers). Hash eb9bc16abe4202be to d9fbc8b104d26f04 by the seven new case parts only (671 cases, 34,919 numbers).
+
+**Changed on purpose**, none of it in the first three sets:
+- **Relief valve** (50 requests): left out with one information instead of failing the solve; 30 of the 50 are now `converged`. Drawn into a flow path it is an error. Nothing else in these answers changes.
+- **Wrong graphs** (92): `invalid`. 60 of them were `converged` before: one stream to two consumers gave each the full flow, mass from nothing; two sources, two streams on one inlet port, an unknown id (as a source or as a target), a port the unit does not have. The others, `failed` before: two streams on one outlet port, two units joined directly, an energy stream on a valve's port, and a material stream on an energy recycle.
+
+**Found, not changed here**
+- **Fault 1 of the energy flash: the boiling point of two liquids (task M6-1D).** Request: Peng-Robinson, water 0.5, n-decane 0.5, 442.85 K, 11.5 bar, valve to 6.9 bar. The outlet at 432.8202 K has no vapour and an enthalpy 2,572 J/mol below the inlet's, and the solve says `converged`. The mixture boils there at one
+  temperature with three phases, so h(T) jumps, and the enthalpy lies inside the jump: by the lever rule the true vapour fraction is about 0.068 (M6 coordinator). `flash_energy` (`crates/flash/src/ph.rs`) compares only the phase labels on both sides, takes the jump for water's alpha switch and returns the closer side.
+  Its note gives that wrong reason (the switch is at 550 K), and the valve drops the note. **It is not the valve's fault: a feed given by the same pressure and enthalpy has it too** (reproduced by the coordinator).
+- **Fault 2 of the energy flash: no liquid root of the pure water (task M6-1D).** Request: Peng-Robinson, `free_water`, methane 0.8, ethane 0.1, propane 0.07, water 0.03, 18 bar, -5,000,000 J/kg (168.92 K), valve to 6 bar. The outlet at 143.457 K is 160 J/mol short, `converged`. The equation has no liquid root for pure water
+  near that temperature, so h(T) jumps, and the flash again reports the alpha switch, here as an information. Also: the result holds liquid water at -130 °C, and no warning says that it would be ice.
+- **How often.** The balance of design 5.3 on every recorded answer of 283bdee, equal requests once: 2,442 valves, 145 feeds by P-h, 8 by P-s. Only these two valves fail. No recorded outlet lies at the real alpha switch. Every other valve closes to 7e-12 relative (1e-6 J/mol at most), every feed to 6e-13; the limit is 2e-7.
+- **The energy check** (`balance::energy`) needs no flow: with one inlet and one outlet it compares the enthalpies. It tells the model's own jump from a fault by the temperature of the outlet, within 2e-6 K of the switch, not by a note. There D71 returns the closer side, up to 874 J/mol off in the test (water 0.9,
+  methane 0.1, 8 MPa). Both faults and the switch are tested. The solver does not assert it yet, because today's answers must stay; `ASSERT_ENERGY` in `crates/solver/src/lib.rs` turns it on, with task M6-1D.
+- **Notes of a valve's outlet are lost** in the default water mode: methane 0.3, carbon dioxide 0.7 from 250 K, 6 MPa to 1.2 bar gives 177.4 K, and nothing says that solid carbon dioxide may form. In free-water mode its density and glycol warnings come twice. Task M6-1C.
+- A stream joined straight to a stream is named by neither 11.2 nor 5.1 and keeps its answer: the second stream is not solved, with the text of an unbuilt unit, and the solve is `failed`.
+- The outlet of a valve that failed still says "that unit is not solved by this build yet". Task M6-1C.
+- The aqueous phase of a petroleum fluid with more than 1 mass % of solvents would have neither a viscosity nor a reason. By reading the code; no recorded request has one. Kept in the report; `Fluid::viscosity` gives a unit a refusal.
+
+**Checks.** V103, V104. Design example 14.1 (mixer) and 14.3 (valve) to 1e-8. cp0 of IF97's ideal gas against IAPWS-95's ideal part (IAPWS R6-95): +7e-5 at 300 K, +6e-5 at 500 K, -4e-5 at 1000 K (limit 5e-4). Phases of a state as streams of their own: the parent's bits. Joule-Thomson coefficient over a small drop: 2.8e-5 off (limit 1e-3).
+
+**Speed**, old and new in turns, median of the ratios, two runs (20 rounds; 25 on the final code): benchmark 05 +1.3 and +0.8 %, three valves in a row on Peng-Robinson -19 and -20 %, a stream of 20 components -2 and +2.8 %, three valves on steam **+7.4 and +5.3 %: over the limit of 3 %**, accepted by the coordinator as a recorded failed limit. That is 15 us on 209: the steam states take 36 us and reading and writing the JSON 115. About 11 us are the graph, the unit objects and the solver's
+bookkeeping, a fixed cost per flowsheet that no calculation repeats. The computer was shared, so the figures scatter by several per cent.

@@ -93,7 +93,7 @@ wasm_lane() {
     repo="$(cygpath -w "$PWD")"
     export MSYS_NO_PATHCONV=1 MSYS2_ENV_CONV_EXCL='*' FS_VALIDATION_PARTS="/repo/$logs/parts"
     export CARGO_TARGET_WASM32_WASIP1_RUNNER="$wt_short run --dir $repo::/repo --env FS_VALIDATION_ROOT=/repo"
-    step wasm-lib-tests cargo test -p fs-numerics -p fs-units -p fs-components -p fs-thermo -p fs-flash -p fs-transport --lib \
+    step wasm-lib-tests cargo test -p fs-numerics -p fs-units -p fs-components -p fs-thermo -p fs-flash -p fs-transport -p fs-unitops -p fs-solver --lib \
         --target wasm32-wasip1 --locked
     CARGO_TARGET_WASM32_WASIP1_RUNNER+=" --env FS_VALIDATION_PART --env FS_VALIDATION_PARTS"
     step wasm-determinism-build \

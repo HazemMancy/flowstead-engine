@@ -5,8 +5,9 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
 
+use crate::build::build_model;
 use crate::contract::{AssayRequest, AssayResult, CharacterizeFluidRequest, Flowsheet, Hypothetical};
-use crate::{assay, build_model, characterize};
+use crate::{assay, characterize};
 use fs_components::{Compound, Sourced};
 use fs_flash::{FlashOptions, flash_pt};
 use fs_thermo::EosFamily;
