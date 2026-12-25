@@ -385,7 +385,7 @@ An `energy_stream` carries one number, `energyFlow` in W, positive in the drawn 
   inlet gives. **Every unit must take a flow of 0 without dividing by it.**
 - An outlet without a state is `StreamState::Empty { t, p }`. Its result is `solved` with `molarFlow` 0, `massFlow` 0,
   `temperature`, `pressure`; every other key has the reason `noFlow`.
-- A mixer leaves inlets without flow out, from its pressure rule too (`mixer::mix`): a dead branch does not set the pressure of a header. Nothing flows: a lone stream passes with its state; several have no composition together, and the outlet is empty.
+- A mixer leaves inlets without flow out, from its pressure rule too (`mixer::mix`): a dead branch does not set the pressure of a header. This is our choice, to be compared with HYSYS in V107 (M6-2). Nothing flows: a lone stream passes with its state; several have no composition together, and the outlet is empty.
 - Any other unit with an empty inlet gives empty outlets at the inlet's temperature and the outlet pressure of its
   specification, duty and power 0, and one warning "no flow". No division by a flow takes place.
 - A negative flow in a specification is an error. Flow never reverses in milestone 6: a pipe is solved from its inlet.
@@ -461,7 +461,7 @@ duty. Limiting case: 0 W is a valid specification and means adiabatic, not "not 
 
 ### 7.3 Mixer
 
-- **Equations.** `n_i = sum_k n_k,i`; `H = sum_k n_k h_k`; `P = min_k P_k` over the inlets that flow; state by PH flash of `H / n`.
+- **Equations.** `n_i = sum_k n_k,i`; `H = sum_k n_k h_k`; `P = min_k P_k` over the inlets that flow; state by PH flash of `H / n`. That an inlet without flow does not set the pressure is **our choice** (D192), to be compared with HYSYS in V107.
 - **Specifications.** None. Degrees of freedom 0. The app documents the lowest pressure as HYSYS's default too; V107 reads it from HYSYS.
 - **Method.** One PH flash; start temperature the flow-weighted mean of the inlets.
 - **Keys.** None of its own (the app lists none).
@@ -471,7 +471,7 @@ duty. Limiting case: 0 W is a valid specification and means adiabatic, not "not 
 - **Refusals.** An inlet without an enthalpy (D81).
 - **Limiting cases.** One flowing inlet: the outlet is that stream at the lowest pressure (PH). Two equal streams: the same state.
   All empty: empty. Inlet order changes the result by rounding only (sums in port order).
-- **Validation.** V105: balances (identity, 1e-12 and 1e-8, blocking). V106: mixer of 14.1 (exact, 1e-8, blocking). V107: HYSYS,
+- **Validation.** V105: balances (identity, 1e-12 and 1e-8, blocking). V106: mixer of 14.1 (exact, 1e-8, blocking). V107: HYSYS, which pressure it takes beside an inlet without flow;
   two-phase result, T within 0.05 K and VF within 0.001 with HYSYS's constants (blocking).
 
 ### 7.4 Splitter
