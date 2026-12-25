@@ -183,10 +183,13 @@ mod tests {
                 "Carbon disulfide",
                 "Carbon monoxide",
                 "Carbonyl sulfide",
+                "Diethylene glycol",
+                "Ethylene glycol",
                 "Helium",
                 "Nitrous oxide",
                 "Oxygen",
-                "Sulfur dioxide"
+                "Sulfur dioxide",
+                "Triethylene glycol"
             ]
         );
         let get = |n: &str| db.iter().find(|c| c.name == n).and_then(|c| c.parachor).unwrap();

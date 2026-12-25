@@ -1,0 +1,226 @@
+{
+ "id": "V092",
+ "part": "Ethane in Diethylene glycol",
+ "title": "Solubility of ethane in diethylene glycol against measurement",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "solubility",
+  "compounds": [
+   "Ethane",
+   "Diethylene glycol"
+  ],
+  "points": [
+   [
+    "0, 10.1021/je050219z",
+    298.15,
+    116000.0,
+    0.5,
+    0.00199
+   ],
+   [
+    "1, 10.1021/je050219z",
+    298.15,
+    890000.0,
+    0.5,
+    0.0151
+   ],
+   [
+    "2, 10.1021/je050219z",
+    298.15,
+    3750000.0,
+    0.5,
+    0.051
+   ],
+   [
+    "3, 10.1021/je050219z",
+    298.15,
+    7720000.0,
+    0.5,
+    0.0572
+   ],
+   [
+    "4, 10.1021/je050219z",
+    298.15,
+    11840000.0,
+    0.5,
+    0.0602
+   ],
+   [
+    "5, 10.1021/je050219z",
+    323.15,
+    25000.0,
+    0.5,
+    0.00035
+   ],
+   [
+    "6, 10.1021/je050219z",
+    323.15,
+    636000.0,
+    0.5,
+    0.00819
+   ],
+   [
+    "7, 10.1021/je050219z",
+    323.15,
+    5540000.0,
+    0.5,
+    0.0539
+   ],
+   [
+    "8, 10.1021/je050219z",
+    323.15,
+    11930000.0,
+    0.5,
+    0.0637
+   ],
+   [
+    "9, 10.1021/je050219z",
+    323.15,
+    19580000.0,
+    0.5,
+    0.0698
+   ],
+   [
+    "10, 10.1021/je050219z",
+    348.15,
+    167000.0,
+    0.5,
+    0.00177
+   ],
+   [
+    "11, 10.1021/je050219z",
+    348.15,
+    1640000.0,
+    0.5,
+    0.017
+   ],
+   [
+    "12, 10.1021/je050219z",
+    348.15,
+    4490000.0,
+    0.5,
+    0.0411
+   ],
+   [
+    "13, 10.1021/je050219z",
+    348.15,
+    8160000.0,
+    0.5,
+    0.058
+   ],
+   [
+    "14, 10.1021/je050219z",
+    348.15,
+    14780000.0,
+    0.5,
+    0.0706
+   ],
+   [
+    "15, 10.1021/je050219z",
+    373.15,
+    116000.0,
+    0.5,
+    0.00108
+   ],
+   [
+    "16, 10.1021/je050219z",
+    373.15,
+    338000.0,
+    0.5,
+    0.00314
+   ],
+   [
+    "17, 10.1021/je050219z",
+    373.15,
+    3790000.0,
+    0.5,
+    0.0326
+   ],
+   [
+    "18, 10.1021/je050219z",
+    373.15,
+    8930000.0,
+    0.5,
+    0.0591
+   ],
+   [
+    "19, 10.1021/je050219z",
+    373.15,
+    16980000.0,
+    0.5,
+    0.0784
+   ],
+   [
+    "20, 10.1021/je050219z",
+    398.15,
+    125000.0,
+    0.5,
+    0.001065
+   ],
+   [
+    "21, 10.1021/je050219z",
+    398.15,
+    814000.0,
+    0.5,
+    0.00682
+   ],
+   [
+    "22, 10.1021/je050219z",
+    398.15,
+    3870000.0,
+    0.5,
+    0.0302
+   ],
+   [
+    "23, 10.1021/je050219z",
+    398.15,
+    8980000.0,
+    0.5,
+    0.058
+   ],
+   [
+    "24, 10.1021/je050219z",
+    398.15,
+    16350000.0,
+    0.5,
+    0.0844
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 25.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 22.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 22 %; k_ij fitted to these points and shipped below the 15 % standard on unseen data (coordinator's ruling after the scores)"
+  },
+  {
+   "path": "worst",
+   "expected": 0.0,
+   "tol": {
+    "abs": 65.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 65 %; k_ij fitted to these points and shipped below the 15 % standard on unseen data (coordinator's ruling after the scores)"
+  }
+ ]
+}

@@ -1,0 +1,442 @@
+{
+  "id": "V101",
+  "part": "c, stream keys",
+  "title": "The stream keys of 7.1 against each other: one to three phases, free water, 20 components, pure fluids, steam tables",
+  "milestone": 6,
+  "target": "api.stream_keys",
+  "input": {
+    "states": [
+      [
+        "gas",
+        "PR",
+        null,
+        [
+          "Methane",
+          "Propane"
+        ],
+        [
+          0.7,
+          0.3
+        ],
+        300.0,
+        1000000.0
+      ],
+      [
+        "two-phase",
+        "PR",
+        null,
+        [
+          "Methane",
+          "Propane"
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        250.0,
+        2000000.0
+      ],
+      [
+        "liquid",
+        "SRK",
+        null,
+        [
+          "Methane",
+          "Propane"
+        ],
+        [
+          0.1,
+          0.9
+        ],
+        250.0,
+        5000000.0
+      ],
+      [
+        "retrograde",
+        "PR",
+        null,
+        [
+          "Methane",
+          "Propane"
+        ],
+        [
+          0.6,
+          0.4
+        ],
+        300.0,
+        9500000.0
+      ],
+      [
+        "bubble point by heating",
+        "PR",
+        null,
+        [
+          "Methane",
+          "N-decane"
+        ],
+        [
+          0.8,
+          0.2
+        ],
+        310.927778,
+        27579029.17267344
+      ],
+      [
+        "condensate 20",
+        "PR",
+        null,
+        [
+          "Nitrogen",
+          "Carbon dioxide",
+          "Hydrogen sulfide",
+          "Methane",
+          "Ethane",
+          "Propane",
+          "Isobutane",
+          "N-butane",
+          "Isopentane",
+          "N-pentane",
+          "N-hexane",
+          "N-heptane",
+          "N-octane",
+          "N-nonane",
+          "N-decane",
+          "Cyclohexane",
+          "Benzene",
+          "Toluene",
+          "Ethylbenzene",
+          "m-Xylene"
+        ],
+        [
+          0.0070140280561122245,
+          0.02004008016032064,
+          0.01002004008016032,
+          0.7014028056112225,
+          0.08016032064128256,
+          0.050100200400801605,
+          0.012024048096192385,
+          0.02004008016032064,
+          0.01002004008016032,
+          0.01002004008016032,
+          0.014028056112224449,
+          0.014028056112224449,
+          0.012024048096192385,
+          0.009018036072144289,
+          0.015030060120240482,
+          0.003006012024048096,
+          0.0020040080160320644,
+          0.004008016032064129,
+          0.0020040080160320644,
+          0.004008016032064129
+        ],
+        300.0,
+        5000000.0
+      ],
+      [
+        "condensate 20 gas",
+        "SRK",
+        null,
+        [
+          "Nitrogen",
+          "Carbon dioxide",
+          "Hydrogen sulfide",
+          "Methane",
+          "Ethane",
+          "Propane",
+          "Isobutane",
+          "N-butane",
+          "Isopentane",
+          "N-pentane",
+          "N-hexane",
+          "N-heptane",
+          "N-octane",
+          "N-nonane",
+          "N-decane",
+          "Cyclohexane",
+          "Benzene",
+          "Toluene",
+          "Ethylbenzene",
+          "m-Xylene"
+        ],
+        [
+          0.0070140280561122245,
+          0.02004008016032064,
+          0.01002004008016032,
+          0.7014028056112225,
+          0.08016032064128256,
+          0.050100200400801605,
+          0.012024048096192385,
+          0.02004008016032064,
+          0.01002004008016032,
+          0.01002004008016032,
+          0.014028056112224449,
+          0.014028056112224449,
+          0.012024048096192385,
+          0.009018036072144289,
+          0.015030060120240482,
+          0.003006012024048096,
+          0.0020040080160320644,
+          0.004008016032064129,
+          0.0020040080160320644,
+          0.004008016032064129
+        ],
+        480.0,
+        1000000.0
+      ],
+      [
+        "wet gas",
+        "PR",
+        null,
+        [
+          "Nitrogen",
+          "Carbon dioxide",
+          "Methane",
+          "Ethane",
+          "Propane",
+          "Water"
+        ],
+        [
+          0.0098,
+          0.0196,
+          0.8624,
+          0.0588,
+          0.0294,
+          0.02
+        ],
+        298.15,
+        3000000.0
+      ],
+      [
+        "wet gas, free water",
+        "PR",
+        "free_water",
+        [
+          "Nitrogen",
+          "Carbon dioxide",
+          "Methane",
+          "Ethane",
+          "Propane",
+          "Water"
+        ],
+        [
+          0.0098,
+          0.0196,
+          0.8624,
+          0.0588,
+          0.0294,
+          0.02
+        ],
+        298.15,
+        3000000.0
+      ],
+      [
+        "three phases",
+        "PR",
+        null,
+        [
+          "Methane",
+          "N-hexane",
+          "Water"
+        ],
+        [
+          0.4,
+          0.3,
+          0.3
+        ],
+        300.0,
+        2000000.0
+      ],
+      [
+        "three phases, free water",
+        "PR",
+        "free_water",
+        [
+          "Methane",
+          "N-hexane",
+          "Water"
+        ],
+        [
+          0.4,
+          0.3,
+          0.3
+        ],
+        300.0,
+        2000000.0
+      ],
+      [
+        "two liquids",
+        "PR",
+        null,
+        [
+          "Methane",
+          "N-hexane",
+          "Water"
+        ],
+        [
+          0.01,
+          0.49,
+          0.5
+        ],
+        300.0,
+        5000000.0
+      ],
+      [
+        "pure propane",
+        "PR",
+        null,
+        [
+          "Propane"
+        ],
+        [
+          1.0
+        ],
+        300.0,
+        2000000.0
+      ],
+      [
+        "pure water",
+        "PR",
+        null,
+        [
+          "Water"
+        ],
+        [
+          1.0
+        ],
+        298.15,
+        101325.0
+      ],
+      [
+        "steam tables",
+        "IF97",
+        null,
+        [
+          "Water"
+        ],
+        [
+          1.0
+        ],
+        450.0,
+        500000.0
+      ],
+      [
+        "methanol",
+        "PR",
+        null,
+        [
+          "Methanol",
+          "Water"
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        300.0,
+        101325.0
+      ],
+      [
+        "carbon dioxide",
+        "PR",
+        null,
+        [
+          "Carbon dioxide"
+        ],
+        [
+          1.0
+        ],
+        320.0,
+        10000000.0
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "path": "no_answer",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "D20: a number or a reason, never both, never neither",
+      "tolReason": "count"
+    },
+    {
+      "path": "contradictions",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "ruling 1 on section 4, rule 3, the bubble temperature left out",
+      "tolReason": "count"
+    },
+    {
+      "path": "off_line",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "the PT flash beside each point: one phase on one side, more on the other",
+      "tolReason": "count"
+    },
+    {
+      "path": "cp_not_above_cv",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "thermodynamic identity: Cp above Cv",
+      "tolReason": "count"
+    },
+    {
+      "path": "worst_std",
+      "expected": 0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "identity of the definitions, docs/M6-DESIGN.md 7.1",
+      "tolReason": "rounding of a few operations"
+    },
+    {
+      "path": "worst_h",
+      "expected": 0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "identity of the definitions, docs/M6-DESIGN.md 7.1",
+      "tolReason": "rounding of a few operations"
+    },
+    {
+      "path": "worst_nu",
+      "expected": 0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "identity of the definitions, docs/M6-DESIGN.md 7.1",
+      "tolReason": "rounding of a few operations"
+    },
+    {
+      "path": "worst_ratio",
+      "expected": 0,
+      "tol": {
+        "abs": 1e-12
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "identity of the definitions, docs/M6-DESIGN.md 7.1",
+      "tolReason": "rounding of a few operations"
+    }
+  ]
+}

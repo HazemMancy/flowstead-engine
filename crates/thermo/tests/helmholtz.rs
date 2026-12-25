@@ -164,3 +164,43 @@ fn bad_input_is_refused() {
     assert!(eos.helmholtz(-1.0, 1e-3, &[1.0]).is_err());
     assert!(eos.pressure(300.0, 1e-3, &[1.0, 1.0]).is_err());
 }
+
+/// The state of V019 whose difference quotients are rounding noise (D180): isobutene and 1-butene, nearly identical, liquid at 123 K, where ln phi is
+/// -15.6 and its composition derivatives are 4e-7 to 3e-5. The references are central differences in 60-digit decimal arithmetic (step 1e-15) of
+/// Peng-Robinson with the database's constants written out here, k_ij = 0. The derivatives agree to 1e-13, 3e-9 of the largest.
+#[test]
+fn composition_derivatives_of_nearly_identical_compounds() {
+    let c = |tc, pc, omega| CubicConstants {
+        tc,
+        pc,
+        omega,
+        water: false,
+    };
+    let consts = vec![
+        c(418.089_802_153_582_35, 4_015_706.534_784_266_3, 0.192_593_452_162_1),
+        c(419.290_179_672_271_05, 4_005_723.731_324_229_4, 0.191_860_647_355),
+    ];
+    let eos = CubicEos::new(consts, EosConfig::new(EosFamily::PengRobinson, 2)).unwrap();
+    let x = [0.097_327_103_486_432_7, 0.902_672_896_513_567_3];
+    let (ev, d) = eos
+        .eval_with_derivs(
+            123.048_407_128_426_08,
+            1_047_071.374_006_389_6,
+            &x,
+            RootChoice::MinGibbs,
+        )
+        .unwrap();
+    for (got, want) in ev.ln_phi.iter().zip([-15.604_850_050_743_545, -15.668_389_107_258_295]) {
+        assert!((got - want).abs() < 1e-13, "ln phi {got} {want}");
+    }
+    let want = [
+        [-3.311_787_266_196_585e-5, 3.570_802_482_572_606e-6],
+        [3.570_802_482_572_606e-6, -3.850_075_305_165_998e-7],
+    ];
+    for (i, row) in want.iter().enumerate() {
+        for (j, want) in row.iter().enumerate() {
+            let got = d.dlnphi_dn[(i, j)];
+            assert!((got - want).abs() < 1e-13, "d ln phi_{i} / d n_{j}: {got:e} {want:e}");
+        }
+    }
+}

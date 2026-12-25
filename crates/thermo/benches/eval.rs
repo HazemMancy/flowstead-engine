@@ -12,6 +12,9 @@
     reason = "benchmark file; criterion's macros"
 )]
 
+#[path = "../tests/cpa_sets/mod.rs"]
+mod cpa_sets;
+
 use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use fs_components::{ComponentSet, Database};
 use fs_thermo::lkp::LkpEos;
@@ -83,6 +86,51 @@ fn bench(c: &mut Criterion) {
     }
 }
 
+/// CPA (D182) against the engine's SRK on the same number of compounds: 3 and 10, 0 to 3 of them associating.
+fn bench_cpa(c: &mut Criterion) {
+    let inert = [
+        "Methane",
+        "Ethane",
+        "Propane",
+        "Isobutane",
+        "N-butane",
+        "N-pentane",
+        "N-hexane",
+        "N-heptane",
+        "N-octane",
+        "N-decane",
+    ];
+    let bonding = ["Water", "Methanol", "MEG"];
+    for n in [3usize, 10] {
+        for k in 0..=3usize {
+            let names: Vec<&str> = bonding[..k].iter().chain(&inert[..n - k]).copied().collect();
+            let m = cpa_sets::model(&names);
+            let x = vec![1.0 / n as f64; n];
+            if k == 0 {
+                c.bench_function(&format!("cpa/{n}/srk of the engine"), |b| {
+                    b.iter(|| {
+                        m.srk()
+                            .eval(black_box(320.0), black_box(5e6), black_box(&x), RootChoice::MinGibbs)
+                            .expect("eval")
+                    });
+                });
+            }
+            c.bench_function(&format!("cpa/{n}/{k} associating"), |b| {
+                b.iter(|| {
+                    m.eval(black_box(320.0), black_box(5e6), black_box(&x), RootChoice::MinGibbs)
+                        .expect("eval")
+                });
+            });
+            c.bench_function(&format!("cpa/{n}/{k} associating, derivatives"), |b| {
+                b.iter(|| {
+                    m.eval_with_derivs(black_box(320.0), black_box(5e6), black_box(&x), RootChoice::MinGibbs)
+                        .expect("eval_with_derivs")
+                });
+            });
+        }
+    }
+}
+
 /// Task K2 (D183): Lee-Kesler-Plocker against Peng-Robinson on the same hydrocarbons, one ln phi of a gas, of a liquid
 /// and of the stabler of both below the pseudo-critical temperature.
 fn bench_lkp(c: &mut Criterion) {
@@ -131,5 +179,5 @@ fn bench_lkp(c: &mut Criterion) {
     }
 }
 
-criterion_group!(benches, bench, bench_lkp);
+criterion_group!(benches, bench, bench_cpa, bench_lkp);
 criterion_main!(benches);

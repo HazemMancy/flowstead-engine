@@ -109,13 +109,13 @@ fn known_failures_and_no_point_checks_are_expected_outcomes() {
 
 #[test]
 fn a_planned_target_is_not_run_and_a_missing_path_is_an_error() {
-    let planned = vp_case("1.0", true, "").replace("components.vapour_pressure", "api.solve");
+    let planned = vp_case("1.0", true, "").replace("components.vapour_pressure", "solver.recycle");
     let missing = vp_case("1.0", true, "")
         .replace("psat(300 K)", "psat(301 K)")
         .replace("V007", "V009");
     let dir = fixture("planned", &[("V007-a.json", &planned), ("V009-b.json", &missing)]);
     let r = run(&case::load(&dir, &dir).unwrap());
-    assert_eq!(r[0].outcome, Outcome::NotRun { task: "M3-7" });
+    assert_eq!(r[0].outcome, Outcome::NotRun { task: "M6-7" });
     assert!(matches!(r[1].outcome, Outcome::Error(_)));
     assert_eq!(blocking_failures(&r), 1);
 }

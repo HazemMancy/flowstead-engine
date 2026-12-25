@@ -1,0 +1,55 @@
+# Activity of water in a glycol, against pure liquid water: Marcolli and Peter 2005 Table 3 (page image, CC BY); from the freezing points of Weng et al. 2011 with the heat of fusion of ice; x_water 0: the activity coefficient at infinite dilution.
+glycol,t_k,x_water,a_water,source
+Ethylene glycol,298.15,0.0557,0.048,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.1104,0.097,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.1789,0.152,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.2997,0.258,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.3956,0.354,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.468,0.427,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.553,0.511,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.63,0.593,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.6991,0.665,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.758,0.737,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.8078,0.79,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.86,0.845,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.914,0.915,10.5194/acp-5-1545-2005
+Ethylene glycol,298.15,0.961,0.969,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.0796,0.083,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.1699,0.174,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.2753,0.285,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.3635,0.38,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.433,0.436,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.5248,0.54,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.5938,0.604,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.675,0.678,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.7399,0.742,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.7953,0.79,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.8547,0.847,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.9078,0.91,10.5194/acp-5-1545-2005
+Propylene glycol,298.15,0.9572,0.961,10.5194/acp-5-1545-2005
+Propylene glycol,271.015,0.982304,0.979507,10.1016/j.tca.2010.10.012
+Propylene glycol,268.725,0.965222,0.957949,10.1016/j.tca.2010.10.012
+Propylene glycol,266.13,0.948725,0.934039,10.1016/j.tca.2010.10.012
+Propylene glycol,263.845,0.932783,0.913436,10.1016/j.tca.2010.10.012
+Propylene glycol,261.245,0.917367,0.890498,10.1016/j.tca.2010.10.012
+Triethylene glycol,300.0,0.0,0.551,"Parrish as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,312.3,0.0,0.58,"Parrish as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,323.9,0.0,0.591,"Parrish as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,333.7,0.0,0.621,"Parrish as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,343.8,0.0,0.631,"Parrish as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,355.9,0.0,0.641,"Parrish as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,365.0,0.0,0.671,"Parrish as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,377.8,0.0,0.692,"Parrish as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,322.9,0.0,0.668,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,327.9,0.0,0.672,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,333.0,0.0,0.686,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,338.0,0.0,0.698,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,343.1,0.0,0.714,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,348.1,0.0,0.728,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,353.2,0.0,0.735,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,357.9,0.0,0.748,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,363.0,0.0,0.759,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,368.0,0.0,0.774,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,373.1,0.0,0.779,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,378.1,0.0,0.808,"Bestani as plotted by Gironi et al., Fig. 1"
+Triethylene glycol,383.1,0.0,0.829,"Bestani as plotted by Gironi et al., Fig. 1"

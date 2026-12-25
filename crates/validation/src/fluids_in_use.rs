@@ -940,6 +940,7 @@ pub fn transport(input: &Value) -> Result<Outputs, String> {
                 "specs": { "temperature": { "si": t }, "pressure": { "si": p }, "molarFlow": { "si": 1.0 } },
                 "composition": comp
             }]);
+            fs["saturationFor"] = json!([]);
             let doc: Value =
                 serde_json::from_str(&fs_api::handle("solve", &fs.to_string())).map_err(|e| e.to_string())?;
             let s = &doc["result"]["objects"]["s"];

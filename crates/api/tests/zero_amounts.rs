@@ -60,7 +60,10 @@ fn solve(
         names.push(e);
         comp.insert(e.to_owned(), json!(0.0));
     }
+    // The bubble and dew points are the costly part: tested on one state of each feed.
+    let points = package == "pr" && (t - 420.0).abs() < 1.0 && methods == &TRANSPORT[0];
     let fs = json!({
+        "saturationFor": if points { Value::Null } else { json!([]) },
         "propertyPackage": package,
         "waterHandling": water,
         "compounds": names,

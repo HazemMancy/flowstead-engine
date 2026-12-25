@@ -1,0 +1,180 @@
+{
+ "id": "V085",
+ "part": "vapour pressure TEG below 1 kPa",
+ "title": "Vapour pressure of triethylene glycol below 1 kPa against measurement",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "vapour_pressure",
+  "compounds": [
+   "Triethylene glycol"
+  ],
+  "points": [
+   [
+    "116, 10.5194/amt-11-49-2018",
+    279.87,
+    0.0,
+    1.0,
+    0.0167
+   ],
+   [
+    "117, 10.5194/amt-11-49-2018",
+    284.04,
+    0.0,
+    1.0,
+    0.0191
+   ],
+   [
+    "118, 10.5194/amt-11-49-2018",
+    284.86,
+    0.0,
+    1.0,
+    0.0215
+   ],
+   [
+    "119, 10.5194/amt-11-49-2018",
+    285.5,
+    0.0,
+    1.0,
+    0.0225
+   ],
+   [
+    "120, 10.5194/amt-11-49-2018",
+    286.15,
+    0.0,
+    1.0,
+    0.0214
+   ],
+   [
+    "121, 10.5194/amt-11-49-2018",
+    287.0,
+    0.0,
+    1.0,
+    0.0288
+   ],
+   [
+    "122, 10.5194/amt-11-49-2018",
+    288.0,
+    0.0,
+    1.0,
+    0.023
+   ],
+   [
+    "123, 10.5194/amt-11-49-2018",
+    288.79,
+    0.0,
+    1.0,
+    0.0364
+   ],
+   [
+    "124, 10.5194/amt-11-49-2018",
+    289.0,
+    0.0,
+    1.0,
+    0.0321
+   ],
+   [
+    "125, 10.5194/amt-11-49-2018",
+    292.94,
+    0.0,
+    1.0,
+    0.0514
+   ],
+   [
+    "126, 10.5194/amt-11-49-2018",
+    292.99,
+    0.0,
+    1.0,
+    0.0492
+   ],
+   [
+    "127, 10.5194/amt-11-49-2018",
+    293.23,
+    0.0,
+    1.0,
+    0.0575
+   ],
+   [
+    "128, 10.5194/amt-11-49-2018",
+    295.29,
+    0.0,
+    1.0,
+    0.0578
+   ],
+   [
+    "129, 10.5194/amt-11-49-2018",
+    298.0,
+    0.0,
+    1.0,
+    0.054
+   ],
+   [
+    "130, 10.5194/amt-11-49-2018",
+    298.01,
+    0.0,
+    1.0,
+    0.0964
+   ],
+   [
+    "131, 10.5194/amt-11-49-2018",
+    308.0,
+    0.0,
+    1.0,
+    0.165
+   ],
+   [
+    "132, 10.5194/amt-11-49-2018",
+    318.0,
+    0.0,
+    1.0,
+    0.42
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 17.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 20.0
+   },
+   "tier": "accuracy",
+   "blocking": false,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "limit of 20 % set before scoring: FAILED, recorded as failed"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 90.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 90 %"
+  },
+  {
+   "path": "worst",
+   "expected": 0.0,
+   "tol": {
+    "abs": 170.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 170 %"
+  }
+ ]
+}

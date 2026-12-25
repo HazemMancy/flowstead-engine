@@ -81,6 +81,30 @@ pub struct CostaldConstants {
     pub polar: bool,
     /// Hydrogen and helium: the temperature-dependent critical constants [HT79] correlated them with (p. 658).
     pub quantum: Option<QuantumGas>,
+    /// What the compound is to [`WaterAdded`] (D180).
+    pub in_water: InWater,
+}
+
+/// Part of a compound in the volume of an aqueous glycol (D180).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum InWater {
+    Water,
+    /// Ethylene, diethylene, triethylene and propylene glycol.
+    Glycol,
+    #[default]
+    Other,
+}
+
+impl InWater {
+    fn of(c: &Compound) -> Self {
+        if c.family == Family::Water {
+            Self::Water
+        } else if WATER_ADDED.contains(&c.cas) {
+            Self::Glycol
+        } else {
+            Self::Other
+        }
+    }
 }
 
 impl CostaldConstants {
@@ -104,13 +128,21 @@ const TABLE_6_MORE: [(&str, f64, f64); 4] = [
 /// Compounds [HT79] has nothing for: CAS and one density of the pure liquid at 298.15 K, kg/m3, from which V* is solved with
 /// the compound's acentric factor (D169). At 1 atm: monoethanolamine, Han et al. 2012 (doi 10.1021/je2010038); methyl
 /// diethanolamine, Muhammad et al. 2008 (10.1021/je800416y); propylene glycol, Li et al. 2007 (10.1021/je060496l); all three from NIST's
-/// ThermoML archive. R134a: saturated liquid, reference equation of Tillner-Roth and Baehr 1994 by CoolProp 8.0.0.
-const ONE_DENSITY: [(&str, f64); 4] = [
+/// ThermoML archive. R134a: saturated liquid, reference equation of Tillner-Roth and Baehr 1994 by CoolProp 8.0.0. The glycols (D180): ethylene
+/// glycol, Zorebski et al. 2009, doi 10.1016/j.jct.2008.09.018; diethylene glycol, Cwilinska et al. 2008, 10.1016/j.jct.2007.09.004; triethylene glycol, the same paper; within 0.03 % of the median of 48, 17 and 16
+/// papers of the archive. [HT79]'s own constants for them are 8 to 19 % off.
+const ONE_DENSITY: [(&str, f64); 7] = [
     ("141-43-5", 1011.9),
     ("105-59-9", 1038.224),
     ("57-55-6", 1032.5),
     ("811-97-2", 1206.71),
+    ("107-21-1", 1109.88),
+    ("111-46-6", 1113.03),
+    ("112-27-6", 1119.66),
 ];
+
+/// The glycols whose solutions in water take water's volume added to that of the rest (D180, [`WaterAdded`]).
+const WATER_ADDED: [&str; 4] = ["107-21-1", "111-46-6", "112-27-6", "57-55-6"];
 
 /// [HT79] Eq. 26 rows of Table 8: V* = (R Tc / Pc) (a + b w + c w^2).
 const HT_GEN_HYDROCARBON: [f64; 3] = [0.285_168_6, -0.063_791_10, 0.013_791_73];
@@ -140,6 +172,7 @@ pub fn costald_constants(c: &Compound) -> Option<CostaldConstants> {
         omega_ps: omega_srk,
         estimated: false,
         polar: is_polar(c),
+        in_water: InWater::of(c),
         quantum: quantum_gas(c.cas, c.molar_mass.value * 1e3),
     };
     if let Some((_, omega, vstar)) = TABLE_6_MORE.into_iter().find(|r| r.0 == c.cas) {
@@ -161,6 +194,7 @@ pub fn costald_constants(c: &Compound) -> Option<CostaldConstants> {
             omega_ps: if c.family == Family::Water { w } else { wc.value },
             estimated: false,
             polar: is_polar(c),
+            in_water: InWater::of(c),
             quantum: None,
         });
     }
@@ -177,7 +211,49 @@ pub fn costald_constants(c: &Compound) -> Option<CostaldConstants> {
         omega_ps: w,
         estimated: true,
         polar: is_polar(c),
+        in_water: InWater::of(c),
         quantum: None,
+    })
+}
+
+/// 60 F, K.
+pub const T_60F: f64 = (60.0 - 32.0) / 1.8 + 273.15;
+/// Density of water at 60 F and 1 atm, kg/m3 (IAPWS-95): SG 60 F / 60 F times it is a density.
+pub const RHO_WATER_60F: f64 = 999.016;
+
+/// Liquids whose density at 60 F [`costald_constants`] misses by more than 0.5 %: CAS, kg/m3, source (D191; ruling of the M6
+/// coordinator on Q4). No fit: water from its reference equation; methanol and ethanol measured at 288.15 and 293.15 K at 1 atm,
+/// interpolated in T; the others the saturated liquid of their published reference equation, by CoolProp 8.0.0.
+const DENSITY_60F: [(&str, f64, &str); 5] = [
+    ("7732-18-5", RHO_WATER_60F, "IAPWS-95"),
+    ("67-56-1", 795.458, "measured, doi 10.1021/je700300y"),
+    ("64-17-5", 793.257, "measured, doi 10.1021/je700300y"),
+    ("7664-41-7", 616.858, "Gao, Wu, Bell and Lemmon 2020"),
+    ("463-58-1", 1017.065, "Lemmon and Span 2006"),
+];
+
+/// Density of a compound as an ideal liquid at 60 F, kg/m3, and where it comes from: what a standard liquid volume is made of (D26,
+/// D191). In this order: a hypothetical's own SG; the conventions of the database (D26, gases that are no liquid at 60 F);
+/// [`DENSITY_60F`]; the saturated liquid of COSTALD. `None` when there is none of them.
+pub fn ideal_liquid_density_60f(c: &Compound) -> Option<(f64, &'static str)> {
+    if c.origin == fs_components::Origin::Hypothetical {
+        // The database field holds SG x 1000, the Watson factor's convention (D152 Q-B12), not a density.
+        let sg = c.std_liquid_density.as_ref()?.value / fs_components::fluid::SG_DIVISOR;
+        return Some((sg * RHO_WATER_60F, "its specific gravity"));
+    }
+    if let Some(r) = &c.std_liquid_density {
+        return Some((r.value, "convention (D26)"));
+    }
+    if let Some((_, rho, source)) = DENSITY_60F.into_iter().find(|r| r.0 == c.cas) {
+        return Some((rho, source));
+    }
+    let k = costald_constants(c)?;
+    let tr = T_60F / k.tc;
+    (tr < 1.0).then(|| {
+        (
+            c.molar_mass.value / costald_saturated(tr, k.vstar, k.omega_srk),
+            "COSTALD",
+        )
     })
 }
 
@@ -855,6 +931,55 @@ fn sum_of_vapour_pressures(k: &[CostaldConstants], x: &[f64], t: f64) -> f64 {
     fs_numerics::sum(&p)
 }
 
+/// Note where [`water_added`] applies.
+pub const NOTE_WATER_ADDED: &str = "density of water with a glycol: the volume of the water added to that of the rest (D180); 0.6 to 1.2 % off on \
+     average, 3.7 % at worst";
+
+/// Reduced temperatures of water or of the rest between which [`water_added`] fades out: from the second on COSTALD alone.
+const WATER_ADDED_FADE: (f64, f64) = (0.90, COSTALD_TR_MAX);
+
+/// The volume of a liquid with water and one of the four glycols (D180, coordinator's ruling Q7). COSTALD's mixing rule is up to 5.8 % (ethylene
+/// glycol) and 7.6 % (propylene glycol) low there; adding the volume of the water to that of everything else, each by the same method on its own,
+/// is 0.6 to 1.2 % off on average and 3.7 % at worst on 2271 points at 1 atm.
+///
+/// `volume(k, x)` is the method for a phase of the given components and composition. The result is `(1 - w) v + w v_added`, w the share of the glycols in
+/// everything but water, so that a trace of a glycol beside another solvent changes nothing; and w fades to 0 from a reduced temperature of 0.90 of
+/// either part to 0.95. It joins the plain rule without a step where the water, the glycol or the rest goes to nothing.
+fn water_added(
+    k: &[CostaldConstants],
+    x: &[f64],
+    t: f64,
+    v: f64,
+    notes: &mut Vec<String>,
+    volume: impl Fn(&[CostaldConstants], &[f64]) -> Result<f64, ThermoError>,
+) -> Result<f64, ThermoError> {
+    let part = |keep: &dyn Fn(InWater) -> bool| -> (Vec<CostaldConstants>, Vec<f64>, f64) {
+        let (k, mut x): (Vec<_>, Vec<_>) = k
+            .iter()
+            .zip(x)
+            .filter(|(k, _)| keep(k.in_water))
+            .map(|(k, x)| (*k, *x))
+            .unzip();
+        let share = fs_numerics::sum(&x);
+        x.iter_mut().for_each(|x| *x /= share);
+        (k, x, share)
+    };
+    let (kw, xw, water) = part(&|i| i == InWater::Water);
+    let (_, _, glycol) = part(&|i| i == InWater::Glycol);
+    if !(water > 0.0 && glycol > 0.0) {
+        return Ok(v);
+    }
+    let (kr, xr, rest) = part(&|i| i != InWater::Water);
+    let tr = (t / costald_mixture(&kw, &xw).tcm).max(t / costald_mixture(&kr, &xr).tcm);
+    let fade = ((WATER_ADDED_FADE.1 - tr) / (WATER_ADDED_FADE.1 - WATER_ADDED_FADE.0)).clamp(0.0, 1.0);
+    let w = glycol / rest * fade;
+    if w == 0.0 {
+        return Ok(v);
+    }
+    notes.push(NOTE_WATER_ADDED.into());
+    Ok((1.0 - w) * v + w * (water * volume(&kw, &xw)? + rest * volume(&kr, &xr)?))
+}
+
 /// The molar volume of a dense phase (D167), by its state and not its label: `v` the EOS volume (untranslated), `b` the
 /// co-volume of the phase, `shift(t)` its volume translation. `None` when the phase is not denser than the EOS critical
 /// volume of its composition, or a component present has no COSTALD constants: the caller's other rules then apply.
@@ -905,12 +1030,15 @@ pub fn dense_volume(
     if end == DenseEnd::Hysys && t >= tcm {
         return Ok(Some((v_t, vec![NOTE_DENSE_HYSYS.into()])));
     }
-    let costald = |t: f64| {
-        let (m, k) = mixture(t);
+    let corrected = |m: &CostaldMixture, k: &[CostaldConstants], y: &[f64], t: f64| {
         let tr = t / m.tcm;
         let sat = costald_saturated(tr, m.vstar_m, m.omega_m);
         let beta = cp69_eq6(tr.max(DENSE_CP69_TR_MIN), m.omega_m.max(0.0)) * m.vstar_m / (R * m.tcm);
-        sat / cp69_density(1.0, beta, p, sum_of_vapour_pressures(&k, &y, t))
+        sat / cp69_density(1.0, beta, p, sum_of_vapour_pressures(k, y, t))
+    };
+    let costald = |t: f64| {
+        let (m, k) = mixture(t);
+        corrected(&m, &k, &y, t)
     };
     let mut notes = vec![NOTE_DENSE.to_string()];
     if k.iter().any(|k| k.estimated) {
@@ -923,7 +1051,15 @@ pub fn dense_volume(
         if t < COSTALD_TR_MIN * tcm {
             notes.push(format!("COSTALD extrapolated below Tr_m {COSTALD_TR_MIN}"));
         }
-        return Ok(Some((costald(t), notes)));
+        let v = if end == DenseEnd::Stretch {
+            let k: Vec<_> = k.iter().map(|k| k.at(t)).collect();
+            water_added(&k, &y, t, costald(t), &mut notes, |k, x| {
+                Ok(corrected(&costald_mixture(k, x), k, x, t))
+            })?
+        } else {
+            costald(t)
+        };
+        return Ok(Some((v, notes)));
     }
     if end == DenseEnd::Hysys {
         let f = (t / tcm - COSTALD_TR_MAX) / (1.0 - COSTALD_TR_MAX);
@@ -1075,8 +1211,71 @@ pub fn liquid_volume_at(
                     }
                 }
             };
+            let v_corr = if matches!(method, LiquidDensityMethod::Costald(_)) {
+                // Each part by the same rule, from the bubble pressure of the whole liquid (D180). A cold glycol is below the range of Chueh and
+                // Prausnitz: it takes their equation as a dense phase of less than half water does; water keeps the rule it has alone.
+                water_added(&consts, &x, t, v_corr, &mut notes, |k, x| {
+                    let (v, m) = (costald_volume(t, p, k, x)?.v_sat, costald_mixture(k, x));
+                    let beta = if k.iter().all(|k| k.in_water == InWater::Water) {
+                        cp69_beta_s(t, m.tcm, m.vstar_m, m.omega_m)
+                    } else {
+                        let g = cp69_eq6((t / m.tcm).max(DENSE_CP69_TR_MIN), m.omega_m.max(0.0));
+                        Some(g * m.vstar_m / (R * m.tcm))
+                    };
+                    Ok(match (bubble.filter(|ps| p > *ps), beta) {
+                        (Some(ps), Some(b)) => v / cp69_density(1.0, b, p, ps),
+                        _ => v,
+                    })
+                })?
+            } else {
+                v_corr
+            };
             let v = blend("COSTALD", tr, v_corr, v_eos, &mut notes);
             Ok((v, notes))
+        }
+    }
+}
+
+#[cfg(test)]
+mod density_60f_tests {
+    use super::*;
+    use fs_components::Database;
+
+    /// Measured densities near 60 F at 1 atm (NIST ThermoML archive), interpolated in T, kg/m3, for the polar liquids that keep COSTALD
+    /// or have a measured value: within 0.5 % (D191).
+    #[test]
+    fn polar_liquids_against_measured_densities() {
+        let at = |(t0, r0): (f64, f64), (t1, r1): (f64, f64)| r0 + (T_60F - t0) / (t1 - t0) * (r1 - r0);
+        for (name, a, b, own) in [
+            // 10.1021/je700300y; checked against 10.1016/j.tca.2004.11.015.
+            ("Methanol", (288.15, 795.98), (293.15, 791.28), false),
+            ("Ethanol", (288.15, 793.73), (293.15, 789.47), false),
+            // 10.1016/j.tca.2004.11.015
+            ("Monoethanolamine", (287.15, 1020.84), (289.15, 1019.26), true),
+            // 10.1021/je030120x
+            ("Methyl diethanolamine", (288.148, 1044.5), (293.147, 1041.604), true),
+            // 10.1016/j.fluid.2014.04.002
+            ("Propylene glycol", (288.15, 1039.871), (293.15, 1036.247), true),
+            // D180: 10.1016/j.jct.2008.09.018
+            ("Ethylene glycol", (288.14, 1116.86), (290.64, 1115.12), true),
+            // 10.1021/je700672f
+            ("Diethylene glycol", (288.15, 1120.65), (293.15, 1117.05), true),
+            // 10.1016/j.jct.2015.05.024
+            ("Triethylene glycol", (288.15, 1127.43), (293.15, 1123.56), true),
+        ] {
+            let c = Database::builtin().find(name).unwrap();
+            let (rho, source) = ideal_liquid_density_60f(c).unwrap();
+            let e = rho / at(a, b) - 1.0;
+            assert_eq!(source == "COSTALD", own, "{name}: {source}");
+            assert!(e.abs() < if own { 5e-3 } else { 1e-6 }, "{name}: {rho} {e:+.2e}");
+        }
+    }
+
+    #[test]
+    fn every_compound_of_the_database_has_one() {
+        for c in Database::builtin().compounds() {
+            let (rho, source) = ideal_liquid_density_60f(c).unwrap();
+            assert!((60.0..1600.0).contains(&rho), "{}: {rho} ({source})", c.name);
         }
     }
 }

@@ -293,6 +293,41 @@ obtained = "data/transport/solution-viscosity.csv (part of the regression) and v
 accessed = "2026-12-24"
 url = "https://doi.org/10.3390/fluids5010013"
 
+[sources.nikitin-2018]
+citation = "Nikitin, E. D. et al. Critical temperatures and pressures of diethylene and triethylene glycol by pulse heating. Fluid Phase Equilib. (2018), doi 10.1016/j.fluid.2018.05.011"
+kind = "journal"
+licence_class = "A"
+licence = "published measured values, cited (DATA_SOURCES section 5); the paper is not stored"
+obtained = "data/literature/critical-overrides.csv, from the NIST/TRC ThermoML Archive (doi 10.18434/mds2-2422) (D180)"
+accessed = "2026-12-24"
+url = "https://doi.org/10.1016/j.fluid.2018.05.011"
+
+[sources.d180-glycol-vapour-pressure]
+citation = "Wagner equations of the project fitted to measured vapour pressures of the glycols (validation/literature/glycols/vapour-pressure.csv, each point with its source; most from the NIST/TRC ThermoML Archive, doi 10.18434/mds2-2422)"
+kind = "dataset"
+licence_class = "A"
+licence = "derived by the engine from published values, cited (DATA_SOURCES section 5)"
+obtained = "data/tools/d180_glycols.py (task D180)"
+accessed = "2026-12-24"
+url = "https://doi.org/10.18434/mds2-2422"
+
+[sources.chao-et-al-1986]
+citation = "Chao, J., Hall, K. R., Marsh, K. N., Wilhoit, R. C. Thermodynamic properties of key organic oxygen compounds in the carbon range C1 to C4. Part 2. Ideal gas properties. J. Phys. Chem. Ref. Data 15 (1986) 1369-1436, Table 11 (p. 1387)"
+kind = "journal"
+licence_class = "A"
+licence = "published values, cited (DATA_SOURCES section 5); open at srd.nist.gov, not stored"
+obtained = "data/tools/d180_glycols.py, transcribed from the page image (D180)"
+accessed = "2026-12-24"
+url = "https://doi.org/10.1063/1.555769"
+
+[sources.d180-glycol-cp-additivity]
+citation = "Estimate: ideal-gas Cp of ethylene glycol (Chao et al. 1986) plus one or two times that of diethyl ether (Thol 2014) minus ethane (Buecker and Wagner 2006), both from CoolProp 8.0.0"
+kind = "dataset"
+licence_class = "A"
+licence = "derived by the engine from published values, cited (DATA_SOURCES section 5)"
+obtained = "data/tools/d180_glycols.py (task D180)"
+accessed = "2026-12-24"
+
 [sources.nistir-6659]
 citation = "Bruno, T. J., Huber, M., Laesecke, A., Lemmon, E. W., et al. Thermodynamic, Transport, and Chemical Properties of \"Reference\" JP-8. NISTIR 6659, National Institute of Standards and Technology: Tables 13 and 15 (distillation), 20-24 (compressed-liquid density)"
 kind = "book"

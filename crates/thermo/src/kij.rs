@@ -270,6 +270,173 @@ const D131: &[BelowStandardRow] = &[
     ),
 ];
 
+/// D180 (coordinator's rulings Q3, Q4 and change 2): water with the glycols, by D130's procedure on the shipped constants
+/// (`validation/literature/glycols/`). Name, (k0, k1, k2) of k = k0 + k1 T + k2 / T, the label. The warnings are in
+/// `fs_flash::glycol_warnings`.
+const D180_WATER: &[(&str, [f64; 3], &str)] = &[
+    (
+        "Ethylene glycol",
+        [-0.00820, 0.0, -22.172],
+        "fitted to Horstmann et al. 2004 by the engine, tested on three papers (bubble T 0.9 K, y 0.017) and on Marcolli \
+         and Peter 2005 (water activity 0.008), D180; k = -0.00820 - 22.172 / T (T in K)",
+    ),
+    (
+        "Diethylene glycol",
+        [-0.1560, 0.0, 0.0],
+        "fitted to Chouireb et al. 2018 at 50 kPa by the engine, tested on the same paper at 70 and 100 kPa (bubble T 0.9 K); \
+         one paper, D180",
+    ),
+    (
+        "Triethylene glycol",
+        [-0.1364, 0.0, -35.09],
+        "fitted; below the D130 standard: fitted to six sources by the engine (water in natural gas dried by it, activity, bubble P); \
+         8.6 % off on a source left out, 9 % on the dried gas, D180; k = -0.1364 - 35.09 / T (T in K)",
+    ),
+    (
+        "Propylene glycol",
+        [-0.10762, 1.4125e-4, 0.0],
+        "fitted to Fendu and Oprea 2014 by the engine, tested on Marcolli and Peter 2005 (water activity 0.010) and on freezing \
+         points (0.015), D180; k = -0.10762 + 1.4125e-4 T (T in K)",
+    ),
+];
+
+/// A gas or light hydrocarbon in a glycol (D180, coordinator's ruling Q8 and change 3).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GlycolGas {
+    pub k: f64,
+    pub label: &'static str,
+    /// For a pair shipped below the standard set beforehand (15 % on unseen data): its worst error there. `None`: met.
+    pub below: Option<&'static str>,
+}
+
+/// Glycol, gas, k, label, error on unseen data when the limit of 15 % is missed. The rows with an error were ruled after
+/// their scores were known: they beat k = 0 on every data set left out, and add no liquid split.
+const D180_GAS: &[(&str, &str, GlycolGas)] = &[
+    (
+        "Ethylene glycol",
+        "Methane",
+        GlycolGas {
+            k: 0.108,
+            label: "fitted to three papers by the engine; error on unseen papers 5 to 16 %, below the 15 % standard, D180",
+            below: Some("16 %"),
+        },
+    ),
+    (
+        "Ethylene glycol",
+        "Hydrogen sulfide",
+        GlycolGas {
+            k: 0.0781,
+            label: "fitted to one paper by the engine, 6 % off on a second, D180",
+            below: None,
+        },
+    ),
+    (
+        "Ethylene glycol",
+        "Carbon dioxide",
+        GlycolGas {
+            k: 0.0966,
+            label: "fitted to five papers by the engine; error on unseen papers 7 to 34 %, below the 15 % standard, D180",
+            below: Some("34 %"),
+        },
+    ),
+    (
+        "Ethylene glycol",
+        "Ethane",
+        GlycolGas {
+            k: 0.1365,
+            label: "fitted to one paper by the engine; 57 % off on its hotter half when fitted to the colder, below the 15 % standard, D180",
+            below: Some("57 %"),
+        },
+    ),
+    (
+        "Diethylene glycol",
+        "Ethane",
+        GlycolGas {
+            k: 0.1687,
+            label: "fitted to one paper by the engine; 41 % off on its hotter half when fitted to the colder, below the 15 % standard, D180",
+            below: Some("41 %"),
+        },
+    ),
+    (
+        "Triethylene glycol",
+        "Methane",
+        GlycolGas {
+            k: 0.208,
+            label: "one value for methane, ethane and propane, fitted to a natural gas by the engine, 5 % off on a second gas, D180",
+            below: None,
+        },
+    ),
+    (
+        "Triethylene glycol",
+        "Ethane",
+        GlycolGas {
+            k: 0.208,
+            label: "one value for methane, ethane and propane, fitted to a natural gas by the engine, 5 % off on a second gas, D180",
+            below: None,
+        },
+    ),
+    (
+        "Triethylene glycol",
+        "Propane",
+        GlycolGas {
+            k: 0.208,
+            label: "one value for methane, ethane and propane, fitted to a natural gas by the engine, 5 % off on a second gas, D180",
+            below: None,
+        },
+    ),
+    (
+        "Triethylene glycol",
+        "Carbon dioxide",
+        GlycolGas {
+            k: 0.0957,
+            label: "fitted to one paper by the engine, 14 % off on its hotter part when fitted to the colder, D180",
+            below: None,
+        },
+    ),
+    (
+        "Triethylene glycol",
+        "Hydrogen sulfide",
+        GlycolGas {
+            k: 0.0,
+            label: "0 tested by the engine on one paper, 9 % off, D180",
+            below: None,
+        },
+    ),
+    (
+        "Propylene glycol",
+        "Methane",
+        GlycolGas {
+            k: 0.0669,
+            label: "fitted to one paper by the engine, 12 % off on its hotter part when fitted to the colder, D180",
+            below: None,
+        },
+    ),
+    (
+        "Propylene glycol",
+        "Hydrogen sulfide",
+        GlycolGas {
+            k: 0.0347,
+            label: "fitted to one paper by the engine, 3 % off on its hotter half when fitted to the colder, D180",
+            below: None,
+        },
+    ),
+    (
+        "Propylene glycol",
+        "Carbon dioxide",
+        GlycolGas {
+            k: 0.0617,
+            label: "fitted to three papers by the engine; error on unseen papers 15 to 31 %, below the 15 % standard, D180",
+            below: Some("31 %"),
+        },
+    ),
+];
+
+/// The k_ij of a gas or light hydrocarbon with a glycol, `None` when none is adopted (k = 0, not calibrated).
+pub fn glycol_gas_pair(a: &Compound, b: &Compound) -> Option<GlycolGas> {
+    let of = |g: &Compound, s: &Compound| D180_GAS.iter().find(|e| e.0 == g.name && e.1 == s.name).map(|e| e.2);
+    of(a, b).or_else(|| of(b, a))
+}
+
 /// D134 (owner's ruling, 2026-11-19): D130 pairs kept at their D130 value but put on the CPA list, with the
 /// owner's label. A result with water and one of them carries [`water_cpa_listed_reason`]'s warning.
 const D134: &[(&str, &str)] = &[(
@@ -309,6 +476,9 @@ fn water_pair(other: &Compound, water: WaterKij) -> Option<([f64; 3], KijSource)
                     note,
                 },
             ));
+        }
+        if let Some(&(_, k, label)) = D180_WATER.iter().find(|e| e.0 == name) {
+            return Some((k, KijSource::Glycol { label }));
         }
         if D130_FAILED.contains(&name) {
             return Some((
@@ -428,6 +598,10 @@ pub enum KijSource {
     WaterCpaListed {
         label: &'static str,
     },
+    /// Water or a gas with a glycol, fitted by the engine (D180), with its test.
+    Glycol {
+        label: &'static str,
+    },
     /// The 0.5 placeholder for a water / hydrocarbon pair ([SW92] p. 236), with the reason no fitted value is
     /// shipped (D130).
     WaterPlaceholder {
@@ -473,7 +647,7 @@ impl KijSource {
                 test,
                 note,
             } => format!("{verdict}: fitted to {data} by the engine, tested on {test}, D131{note}"),
-            Self::WaterCpaListed { label } => (*label).into(),
+            Self::WaterCpaListed { label } | Self::Glycol { label } => (*label).into(),
             Self::WaterPlaceholder { reason } => {
                 format!("0.5 placeholder (Soreide and Whitson 1992, p. 236): {reason} (D130)")
             }
@@ -703,6 +877,9 @@ fn pair(a: &Compound, b: &Compound, hc: HydrocarbonKij, water: WaterKij) -> ([f6
         HydrocarbonKij::Pedersen2024 { .. } => HydrocarbonKij::default(),
         h => h,
     };
+    if let Some(g) = glycol_gas_pair(a, b) {
+        return ([g.k, 0.0, 0.0], KijSource::Glycol { label: g.label });
+    }
     let (k, source) = pair_constant(a, b, hc);
     ([k, 0.0, 0.0], source)
 }

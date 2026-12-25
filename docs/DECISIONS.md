@@ -7984,9 +7984,231 @@ solution. The messages say that the split may be false. The method is right on t
 
 **Check.** Hash e29eb929c42022e5 to **47ad3a6c8d1ba93b**; 603 cases, 14,882 checks, 0 blocking failures. 961 others fail, one more than before: monoethanolamine's limit above. `tools/check-local.sh` runs the tests of `fs-transport` on wasm32 too now.
 
+## D180. Ethylene, diethylene and triethylene glycol enter the database; propylene glycol with water is one liquid (2026-12-24; built by [Opus]; rulings by the M5 coordinator under the owner's delegation; amends D66, D76, D86, D88, D130 and D179)
+
+Rules and limits were written before the first score, with five addenda; the first and the fifth (triethylene glycol) and the third (gases) are **not blind**. Rules, scripts and the full design are outside the repository (`D:\flowstead\support\d180\`).
+
+**Gas drying with triethylene glycol is not for final design.** Against 59 measured states of two natural gases dried by it (Qvistgaard et al. 2023; 15 to 40 C, 60 to 125 bar), water in the gas, average error and bias:
+
+| Water in the glycol | States | Error (bias) |
+|---|---|---|
+| All | 59 | 9.2 % (-1.0) |
+| 5 mass % | 43 | 6.4 % (+4.8) |
+| 2 mass % | 8 | 9.7 % (-9.7) |
+| 1 mass % | 8 | **23.6 % (-23.6)**, 33 % at worst |
+
+**Above 98 mass % glycol the engine's gas is about 25 % too dry, the unsafe side:** a real unit would miss a specification that the engine shows as met. Dew point 1.3 K off on average, 5.5 K at worst (**limit 4 K, failed**).
+**Why it is driest at 1 mass % is not known.** Every model compared, with whatever k_ij, is relatively driest there, so the cause is common: either the cubic form, or the measured gas itself (eight states, repeats 11 to 17 % apart at 60 bar). The k_ij was not bent to fit it.
+HYSYS was run on the same states as a reference only (D25): a user of its Glycol package sees wetter gas and a higher dew point here, and the measurement is on the engine's side.
+
+**Constants**
+
+| | Tc, K | pc, MPa | omega | Source |
+|---|---|---|---|---|
+| Ethylene glycol | 720 +-10 | 8 +-2 | 0.5007 | IUPAC Part 7 |
+| Diethylene glycol | 753 +-11 | 4.83 +-0.19 | 0.5640 | Nikitin 2018 |
+| Triethylene glycol | 788 +-12 | 3.57 +-0.14 | 0.6484 | Nikitin 2018 |
+
+- **Q1:** Nikitin 2018 in place of IUPAC for two of them: later, more certain in both values, inside IUPAC's range. All three decompose near Tc.
+- omega is ours, by its definition from measured vapour pressures (`data/tools/d180_glycols.py`). For ethylene and diethylene glycol 0.7 Tc lies above the vapour pressures: extrapolated.
+- **Q6:** ideal-gas Cp of ethylene glycol from Chao et al. 1986; the other two **estimated** by additivity (3.0 to 3.7 % high on ethanol). Yeh 1994 is 6 to 8 % lower for ethylene glycol.
+- Heat of formation and entropy: HYSYS batch 2, as D66 ruled for compounds that enter later. **No critical volume: a gap**, so gas viscosity and conductivity stay refused. No parachor: no surface tension.
+
+**Vapour pressure and the alpha function (Q2, with change 1).** Peng-Robinson misses the limit of 5 % for ethylene glycol (18 %) and diethylene glycol (18 %); triethylene glycol meets it (3.8 %), but is 78 % off below 1 kPa. **Diethylene glycol alone** gets one more
+constant in sqrt(alpha): `k1 (1 - Tr)(0.7 - Tr)`, of the form of Stryjek and Vera 1986, k1 0.2721 (PR), 0.2534 (PR78), 0.2000 (SRK): 3.5 %. That form stops at Tc with a slope, and the enthalpy would jump there (560 J/mol at 40 bar). Above Tc it goes on
+as `k1 u (0.3 + (1 + 0.3 g) u) exp(-g u)`, u = Tr - 1, **g = 4, our choice, no source**: alpha, its slope and its second derivative have no step, and alpha stays positive and falls. Test: enthalpy, entropy and Cp across Tc at 20, 40 and 80 bar, and PH and PS flashes that land there.
+
+Rejected: the same constant k1 for ethylene glycol (0.2069: vapour pressure 2.8 %, but the water activity then misses its limit, 0.028 against 0.02, and Cp goes from 3.9 to 12.6 % off) and for triethylene glycol (0.0752: 2.9 %, and with the first water k_ij a dried gas 8 to 11 % too wet
+instead of 10 to 13): it meets the vapour-pressure limit without it, and the rule written beforehand opens the alternative only where that limit is missed.
+
+**With water** (Peng-Robinson; D130's standard: bubble temperature 1.0 K, y 0.02, water activity 0.02, no false split)
+
+| | k_ij | On data the fit had not seen | Verdict |
+|---|---|---|---|
+| Ethylene glycol | -0.00820 - 22.172/T | bubble T 0.87 K (three papers), y 0.017, water activity 0.008 | meets all |
+| Diethylene glycol | -0.1560 | 0.87 and 0.90 K, **one paper**, other pressures | meets, one paper |
+| Triethylene glycol | -0.1364 - 35.09/T | 8.6 % on a source left out, pooled over six; all fitted: bubble T 1.76 K, water activity 0.024, infinite dilution 5.7 and 10.2 % | **fails three limits**, shipped below the standard |
+| Propylene glycol | -0.10762 + 1.4125e-4 T | water activity 0.010 at 298 K, 0.015 at freezing points | meets all (Q4) |
+
+- With k = 0 all four split falsely (24, 48, 40 and 27 of 72 states, to 320, 480, 480 and 330 K); now none does, 864 states each. Propylene glycol leaves the D88 warning.
+- **Triethylene glycol (Q3, replaced on 2026-12-25; not blind).** The first ruling was the constant -0.2399, fitted to bubble points alone. When a measured dried gas came to hand, each of six sources (that gas, Herskowitz, Parrish, Bestani, Chouireb, Aniya above 30 mol % water) was left out in turn,
+  equal weights: the constant is 10.6 % off on average (RMS 14.2), k0 + k1 T 8.8 (12.4), **k0 + k2/T 8.6 (12.1)**; the dried gas when left out 17.1, 9.0 and 9.0 %. No fit splits. The lowest is shipped, fitted to all six. The heat of mixing, fitted to nothing, now has the right sign (-1.1 kJ/mol, measured -1.8).
+  Its price: bubble pressures 4.6 and 7.9 % off (Chouireb, Aniya) instead of 3.1 and 5.2.
+- **Correction (2026-12-25).** The first design rejected a k0 + k1 T fitted to the water activity because it split the liquid at 260 to 270 K. It does not: the script judged trial phases that had not converged (found by D181). Every count was repeated without iteration, by the lower
+  convex hull of the Gibbs energy of mixing, and agrees with the engine's own flash. One verdict changed, that one; the cases V086 to V089 always used the engine's flash.
+- Failed and recorded: the paper named beforehand for the triethylene glycol fit (Mostafazadeh 2009) contradicts five others and was dropped. The heat of mixing of diethylene glycol with water comes out near zero, measured -1.2 kJ/mol.
+- The same k_ij are used with SRK, as for every water pair: no false split, bubble temperatures 1.6 to 3 K off.
+
+**Gases (Q8, with change 3).** Limit 15 % on unseen data.
+
+| In | Meets it | Below it, shipped with a warning | Stays 0 |
+|---|---|---|---|
+| Ethylene glycol | H2S 0.0781 | CH4 0.108 (16 %), CO2 0.0966 (34 %), C2H6 0.1365 (57 %) | the rest |
+| Diethylene glycol | | C2H6 0.1687 (41 %) | CO2, the rest |
+| Triethylene glycol | H2S 0 (9 %), CO2 0.0957 (14 %), **CH4, C2H6 and C3H8 0.208** (one value; 5 % on a second natural gas) | | the rest |
+| Propylene glycol | CH4 0.0669 (12 %), H2S 0.0347 (3 %) | CO2 0.0617 (31 %) | the rest |
+
+- **The middle column was ruled after the scores.** The limit failed; k = 0 is 1.4 to 4.4 times too high, and each value beats it on every set left out.
+- CO2 in diethylene glycol stays 0 (about twice too high at 303 K, warned): solubility at one temperature only, and a fitted 0.083 takes two unseen papers on the gas phase from 12 and 23 % to 63 and 67 %.
+- With k = 0 the natural gas dissolved in triethylene glycol was 151 to 169 % too high, and with the constant water k_ij the water in the gas was 30 % too high, with them 15 %: the k_ij of the gases matter for drying.
+- **Benzene, toluene and ethylbenzene: no value.** None fits both dilute and two-liquid data; the activity is up to 97 % too low. Not usable for emissions.
+- **Glycol lost to the gas is far too high:** ethylene glycol about 5 times, triethylene glycol 1.5 times (methane, one paper) to 7 times (natural gas at 125 bar). Water in methane above aqueous ethylene glycol: 11.5 % (limit 10 %, **failed**).
+
+**Liquid heat capacity** (limit 5 %): ethylene glycol 3.8 %, with water 5.5 % (**failed**); diethylene glycol 3.5 and 1.6 %; triethylene glycol 10.5 and 10.0 % too low (**failed**, warned).
+
+**Liquid density (Q7).** V* of the three new glycols from one measured density at 298.15 K (D169): 1109.88, 1113.03 and 1119.66 kg/m3; the constants of Hankinson and Thomson's own Table 6 are 8 to 19 % off. With water COSTALD's mixing rule fails (ethylene glycol 2.2 % on average, 5.8 % at worst; limits 2 and 4).
+**For these three and propylene glycol the volume of the water is added to that of the rest**, each by the same method on its own (`water_added`, `density.rs`):
+
+| Error at 1 atm | Points | Mixing rule | Water's volume added |
+|---|---|---|---|
+| Ethylene glycol + water | 565 | 2.2 %, worst 5.8 | **0.6 %, 3.1** |
+| Diethylene glycol + water | 533 | 1.7 %, 5.0 | **0.9 %, 2.9** |
+| Triethylene glycol + water | 718 | 1.2 %, 3.9 | **0.8 %, 2.2** |
+| Propylene glycol + water | 455 | 3.3 %, 7.6 | **1.2 %, 3.7** |
+
+- The water's volume is COSTALD's own for pure water, not IAPWS's: that is 1.0 % denser than water at 298 K, but the sum is as good, and it joins the plain rule without a step where the water or the glycol goes to nothing. Beside another solvent the rule counts by the glycol's share of what is not water;
+  it fades out from 0.90 to 0.95 of water's critical temperature. Tests: water to 1 and to 0, glycol to 0 beside methanol, two glycols together, half water, the fade.
+- Pure, to 1000 bar: 0.4 to 1.1 % on average. At 60 F the four are within 0.25 % of the measured densities, so none needs an entry in D191's table.
+
+**Viscosity.** Ethylene and diethylene glycol take D179's constants (4.0 and 2.0 % on unseen papers). **Triethylene glycol stays refused:** Neerup and Fosbol 2025 (doi 10.1007/s10953-025-01486-9, open) could be the third set it needs, but the publisher's site answered 503 on every try of
+2026-12-24. A blend with monoethanolamine and a little carbon dioxide got two messages that contradicted each other; now one, the value unchanged.
+
+**Warnings** (`crates/flash/src/glycol_warnings.rs`), one per cause, each with its size, at the level of a warning in the result. (The older ones of the water pairs, D88, D130, D131 and D134, reach the user as information only: not changed here.) HYSYS marks propylene glycol and diethanolamine "not recommended" with PR and says nothing of the other three. Hydrates stay refused for every inhibitor but methanol.
+
+**Diethanolamine waits (Q5):** no open measured critical pressure; estimates of it were 1 to 22 % off on known compounds. Wanted: 10.1016/j.fluid.2025.114343. In hand for that step: Tc 736.5 K and critical density 3.3 mol/dm3 (Kortmann's equation, Herrig 2018 Table 6.1), and points with water read from
+Herrig's Figures 6.57 and 6.58: k near -0.19, 0.5 K off at 373 K, +8.8 K at 473 K, -12.7 K at 6.7 kPa, no false split.
+
+**Moved outputs: 39 of the 32,618 of main 2928c2f.** None disappeared; 2,134 are new (V085 to V093, and 8 of V075).
+
+- V005 (1): counts the compounds with a Cp, 47 to 50. V019 (11) and V020 (7) draw random mixtures from the whole database, so three more compounds change every draw. Accepted by the coordinator.
+- **V019 failed on one of its new 1500 states**, isobutene + 1-butene at 123 K, no glycol in it: rounding noise, not a wrong derivative. The allowance for the rounding of ln phi was 16 ulp of 1; by D46's own rule it is 16 ulp of the size of the term, here 15.6.
+  Corrected (coordinator's ruling), no limit changed; the symmetry check gets the same allowance without the 1/(2h) of a quotient. One verdict of 1500 changes. The state is now checked against 60-digit values. Planted errors are still caught: 1e-5 in d ln phi / dn, and an asymmetry of 1e-9.
+- V075, propylene glycol + water (20): with the false split gone all six points have a density. **The old lock of 1.2 % rested on two of the six**, because the false split hid the other four; COSTALD's mixing rule gives 2.49 % on all six, water's volume added 0.97 %. The new lock is 1.5 %, by V075's own rule.
+
+**Open.** Neerup 2025. Papers asked for: Steele 2002, Jou 1987, Parrish 1986, Bestani and Shing 1989, Horstmann 2002. Neumann et al. 2022 gives methyl diethanolamine a critical volume and an ideal-gas Cp, two gaps of a shipped compound.
+
+**Check.** Hash 70a6d29b0a62f61e to **eb9bc16abe4202be**; 664 cases, 15,329 checks, 0 blocking failures. 972 others fail, 9 more than before: the failed limits above.
+## D181. Design of three property packages, CPA, GERG-2008 and Lee-Kesler-Plöcker, brought forward from milestone 8 (2026-12-24, approved by the owner 2026-12-25; designed by [Opus]; plan only; rulings by the M5 coordinator under the owner's approval, the interface agreed with the M6 coordinator)
+
+The owner wanted these packages now instead of in milestone 8, and approved the design ("Approve the design", 2026-12-25). The design is `docs/PACKAGES-DESIGN.md`. No code; no number moves.
+
+**What it decides**
+- **Interface.** No second interface above the flashes. The three packages reach the unit operations through the implementation of `Fluid` that M6-1B builds (`EosFluid`); below it one trait, `PropertyPackage` in `crates/thermo`, replaces `&CubicPackage` in the energy, volume, stream and water functions of `crates/flash`. PR and SRK keep every bit.
+- **CPA**: SRK with association and the simplified radial distribution function. Compounds that do not associate keep the engine's SRK constants, so CPA without water, alcohols, glycols or amines is SRK to the last bit; k_ij are our own.
+- **GERG-2008**: its 21 compounds; 34 of our 55 and every hypothetical are refused by name, with no silent lumping.
+- **Lee-Kesler-Plöcker**: both reference fluids always on the same side, vapour or liquid. No critical point, no water.
+- **One ideal gas**, the engine's, for every package.
+
+**Result against Peng-Robinson, on data neither was fitted to**
+- CPA is better for gases and hydrocarbons dissolved in water (CO2 3.9 % off against 97 %, H2S 12.7 against 69 %, benzene 11.8 against 99 %), for methanol (Elliott's rule, k -0.09 as published: water activity coefficient 0.002 off against 0.032; it passes D134's standard, which no form of PR did), for ethanol, and for ethylene glycol lost to the gas (8 to 21 % off against about 5 times).
+- **For drying gas with TEG, Peng-Robinson is the better package.** Measured water in gas over TEG (Qvistgaard 2023, 59 states, 60 to 125 bar): Peng-Robinson 13 to 17 % off when these data are left out of its fit, the best published CPA set 41 and 55 % (its authors' own figures), too dry; the limit is 10 %. On five sources of the liquid alone the two are equal (14.5 against 14.4 to 14.7 %). Our own CPA sets are not scored on the gas yet: the first TEG job of D185, with six sources and both models.
+- Ethylene, diethylene and propylene glycol with water: equal, both pass.
+- Failed limits are listed in section 8 of the design.
+- Lee-Kesler-Plöcker: natural gas Z 0.20 % off the reference (PR 1.90 %).
+
+**Checked by the coordinator** with a CPA of its own that codes only F(T, V, n) and takes P and ln phi from numerical derivatives: TEG with k -0.211 (CR-1), water activity 6.1 and 3.5 % off, infinite dilution 32.4 and 40.7 % low; MEG (Elliott, -0.1155) water activity 0.0124 off; CO2 in water 0.0204 at 323 K and 100 bar. Lee-Kesler-Plöcker Z of the natural gas 0.20 %, worst 0.73 %; two other gases 0.24 and 0.32 %.
+
+**Rulings on the design's questions**
+- Hydrocarbons in CPA: the engine's constants as the default. The first job of D185 scores the published fitted constants (Kontogeorgis 2006, Part 1, Table A2) against them.
+- Published constants ship only when read in an original paper. Met on 2026-12-25 for water, methanol, ethanol and the glycols.
+- TEG in CPA: not as a dehydration package. It ships "below the standard", and its message points to Peng-Robinson for TEG drying.
+- CO2 (gas side), MEA, cyclohexane, m-xylene, decane and the alkanes in water miss a limit: "below the standard" with a warning (D131, rule 3). Aromatics in TEG are refused for emissions.
+- The app's "Peng-Robinson / Lee-Kesler (PR/LK)" stays refused: it is another method.
+- Hydrates with CPA: a separate later task. No HYSYS run of CPA now.
+- **Open, the owner's decision:** whether GERG-2008 gives the bubble and dew points of every stream (`saturationFor` null, as approved) or only when asked, with times measured in the engine (D189).
+
+**The original papers (2026-12-25)**, read from page images: Kontogeorgis 1999, Derawi 2003 (glycols with water), Kontogeorgis 2006 Parts 1 and 2, Avlund 2008, Qvistgaard 2023.
+- Our fits agree with the published k_ij: MEG -0.1155 (printed -0.115, Elliott), DEG -0.1153 (printed -0.115, CR-1). Propylene glycol with water is in none of them.
+- **Corrected:** the first score of methanol joined k -0.094 with Elliott's rule. The paper prints -0.094 for CR-1 at 298 K. Published pairings on the same test: Elliott -0.09 passes (0.53 K, y 0.011, gamma_w 0.0018) and is taken; CR-1 -0.094 fails (1.71 K, y 0.024).
+- Ethanol: our own set stays; on the unseen paper 0.28 K against 0.62 K with the published set.
+- TEG's k -0.211 was fitted by its authors to the activities at 297.6 K, so its 6 % there is a fit.
+- Avlund 2008 gives sets for MEA, DEA and MDEA with their k with water: D185 scores them; for MEA against our own. Qvistgaard 2023, Table 2, gives k of water and TEG with the gases: scored in D185 against our own fits.
+- With the published methanol k, the estimate for hydrates with 10 wt % methanol and H2S is 1.01 K, over the limit of 1.0.
+
+**Tasks:** D182 CPA model, D183 Lee-Kesler-Plöcker model, D184 GERG-2008 model, D185 CPA data, D186 the interface (merges after M6-2), D187 CPA, D188 Lee-Kesler-Plöcker and D189 GERG-2008 in the engine. Cases V095 to V099 and V200 to V219. A package's name enters the contract only with the package.
+
+**Found on the way**
+- Plöcker's Table A-I prints d1 of the simple fluid as 0.155428e-4; Lee and Kesler's 0.155488e-4 is right (their own tables reproduce with it).
+- CoolProp 8.0.0 does not contain GERG-2008's own pure equations: it checks to about 1e-4; the exact check is NIST's test point.
+- In water with glycol, plain substitution in the stability test swings for ever between two states. An unconverged trial must be an error, never a split.
+
+## D182. The CPA kernel: SRK with hydrogen bonds, in the crate only (task K1; 2026-12-25; built by [Opus]; design D181 approved by the owner; rulings by the M5 coordinator)
+
+**Status.** `fs_thermo::cpa::CpaEos`: the equation, all first and second derivatives, site fractions and volume roots, behind the existing `ThermoModel`. **No package, no contract, no data file, no output changes: the hash is main's, eb9bc16abe4202be (664 cases), to be confirmed by the one full check together with D183; before the merges it was measured unchanged against main's 47ad3a6c8d1ba93b (603 cases).** Method: `docs/THERMO-DESIGN.md` 1.7. The code was written new, from the equations.
+
+**What it holds**
+- SRK plus association in the simplified form, g = 1 / (1 - 1.9 eta). Sets of the 1996 form or of Peng-Robinson CPA do not belong in it.
+- Schemes 2B and 4C, and one solvating site **with its kind** (ruling of the coordinator): carbon dioxide and hydrogen sulfide bond to the lone pairs (acceptors) of water, alcohols and glycols, an aromatic ring, which gives electrons, to their hydrogens (donors). So the two do not take each other's sites. Rules CR-1 and Elliott, or a solvation beta, stored with the k_ij of the pair. **A pair that can bond and has no rule is an error**, not a default.
+- With nothing that can bond, the engine's SRK alone runs. An absent compound (x = 0) that would bond to a present one, as water in carbon dioxide, gets the value a trace of it has; the present compounds keep SRK's bits.
+- Site fractions or a volume that do not converge are an error (`InvalidInput` with its own text: a variant of its own in `ThermoError` is left to step P1).
+
+**Results.** The limits were fixed before the first run (D181 and the task).
+
+| Test | Result | Limit | |
+|---|---|---|---|
+| No association: every method against the engine's SRK, 2,000 states, 3 root choices | 0 bits differ | 0 | met |
+| F against an independent F, 900 states | 3.4e-13 | - | |
+| First derivatives of F against differences of the independent F | 5.4e-11 | 1e-8 | met |
+| Second derivatives against differences of the first | 3.0e-7, rounding of the quotient in a thin gas | 1e-6 | met |
+| Derivatives of ln phi and v at T, P, 1,800 states | 1.6e-8, the rounding of ln phi (16 ulp) allowed for | 1e-6 | met |
+| Gibbs-Duhem; homogeneity of F | 1.5e-13; 2.8e-11 | 1e-10 | met |
+| 11,200 site fractions against a solution in twice the precision, solvating compounds included | 8.1e-15 relative | 1e-12 | met |
+| Volume roots, 10,000 random states, 3,549 of them with three roots, against a scan with bisection | none missed, none extra; 3.4e-14 | none missed | met |
+| Water, methanol, MEG, TEG with a solvating compound, 1,920 states: site of one kind against the other | 1.4e-14 on ln phi and v; 1.4e-13 on derivatives | 1e-12; 1e-10 | met |
+| Water + benzene + carbon dioxide, liquid, 323 K, 100 bar: site fractions against a solution in twice the precision | 4.4e-16 | 1e-12 | met |
+| The same: neither takes the other's sites | free share of CO2 0.6441, and 0.6732 when benzene has no site; of benzene 0.6451 and 0.6742 (both of one kind: CO2 0.7027) | does not rise | met |
+| Derawi 2003, Table 5: vapour pressure MEG, DEG, TEG | 0.91, 1.85, 3.02 % (printed 0.90, 1.77, 3.04) | 0.5 points | met |
+| **The same, propylene glycol** | **1.89 % (printed 4.78)** | 0.5 points | **failed**, as D181 recorded; cause not known |
+| Table 5: density MEG, PG, DEG, TEG | 1.58, 1.51, 1.59, 1.61 % (printed 1.58, 1.50, 1.58, 1.61) | 0.3 points | met |
+| Table 6: heptane in MEG, DEG, TEG | 908.5, 121.6, 68.1 (printed 922, 123, 69) | 5 % | met |
+| **Derawi 2003 (glycol + water), Tables 3 and 4**, dP: methanol 333.15 K, CR-1 k -0.055 and 0; Elliott -0.088 and 0 | 0.54, 7.73; 0.75, 13.73 % (printed 0.57, 7.66; 0.72, 13.65); 100 dy within 0.01 | 0.5 points; 5 % for k = 0; 100 dy 0.1 | met |
+| TEG 332.6 K: CR-1 k -0.201 and 0; Elliott -0.337 and 0 | 3.78, 53.64; 10.33, 106.50 % (3.77, 53.56; 10.35, 106.39) | the same | met |
+| TEG 297.6 K, CR-1 k -0.211 | 6.02 % (5.62) | the same | met |
+| **TEG 297.6 K: CR-1 k 0; Elliott -0.372 and 0** | **75.51; 14.20, 190.01 % (70.25; 13.64, 170.03)** | the same | **failed** |
+| Kontogeorgis 2006, Table A1, monomer Tc, Pc, m of 14 compounds | 13 inside the rounding of the printed inputs | all | |
+| **The same, pentanol** | **577.49 K, 42.711 bar, 0.92246 (577.32, 42.674, 0.92220)** | | **failed** |
+| The coordinator's own program, with its inputs (water of the thesis): TEG + water, activity at 298, 333 K; infinite dilution, two sources | 6.05, 3.47 %; 32.43, 40.69 % low (6.1, 3.5; 32.4, 40.7) | last digit | met |
+| MEG + water, activity; CO2 in water at 323.15 K, 100 bar | 0.01243; 0.02039 (0.0124; 0.0204) | last digit | met |
+| The same with the first-hand water | 6.04, 3.45; 32.45, 40.70; 0.01239; **0.02054** | not judged | |
+| Stability of TEG + water and MEG + water, 250 to 480 K, 5,850 feeds each | no split; every trial converged | none | met |
+| The same feeds in part, trials stopped early on purpose: 942 unconverged | none counted as a split | none | met |
+| PT flash, 192 states, one to three phases, `fs-flash` unchanged | ln f 5.7e-11 | 1e-9 | met |
+| Bubble and dew points, four mixtures, `fs-flash` unchanged | ln f 2.8e-11 | 1e-9 | met |
+
+**The failures.** TEG at 297.6 K: the four differences, times 24 points, are 10, 126, 13 and 480, near what one measured point at x_water 0.33 adds (11, 122, 15, 473), as if the paper had counted it as zero; not proved. The points (Herskowitz 1984) are smooth, and 332.6 K agrees. Pentanol: its printed Pc and Tc need b = 0.09745, which the paper's Table 4 prints as 0.0974, cut off and not rounded, as it does with methanol (0.030978 as 0.0309).
+
+The agreement with the coordinator's program is a check of the code. The same rows say what D181 said of the model: for TEG with water it is **not** good (water at infinite dilution a third too low).
+
+**Speed**, ln phi with the choice between both roots, 320 K and 50 bar, this computer while other work ran, against the engine's SRK in the same run:
+
+| Compounds | Engine's SRK | CPA, none associating | One | Two | Three |
+|---|---|---|---|---|---|
+| 3 | 1.25 us | 1.35 | 12.6 (10 times) | 22.2 (18) | 22.0 (18) |
+| 10 | 3.92 | 3.87 | 9.8 (2.5) | 17.0 (4.3) | 26.4 (6.7) |
+| 3, with derivatives | - | 3.85 | 18.8 | 31.9 | 35.5 |
+| 10, with derivatives | - | 9.19 | 19.0 | 35.7 | 45.0 |
+
+Noted by the coordinator: 18 times SRK for three compounds. D181's limit of 8 is one of a PT flash and is judged in step P3a.
+
+**Where the time goes** (measured apart; three compounds, then ten): the volume roots 80 to 88 %, then 50 to 77 %; the strengths at T 4 to 8 %; the SRK sums 3 to 5 %, then 11 to 27 %. Both roots together take 6 to 13 volume steps, each with a solution of the site fractions (2 to 4 second-order steps with more than one associating compound, the closed form with one). The derivatives are apart: 6 to 19 us on top. The two cheapest improvements, **not done, their gain not measured**:
+1. Work arrays kept through one call. Each volume step now allocates about six small vectors; with one associating compound, where the fractions are a closed form, a step still costs 0.8 us.
+2. A loose tolerance for the site fractions while the volume is still far off, and the full one at the last step only: probably one second-order step less per volume step.
+
+**Found on the way**
+- **An unconverged stability trial** counts in the engine as proof of a split when its tangent plane distance is below -1e-6 (THERMO-DESIGN 7.5, D59). Ruled right by the coordinator, and unchanged: a negative distance, computed with the model's own ln phi at the trial's composition, proves the feed unstable at **any** composition, converged or not. The false splits of D181's scripts came from judging by `1 - sum W`, which is the distance only at a stationary point. Here every trial converged, and 942 stopped early on purpose gave no false split.
+- The first run of the difference tests failed on the test's side: steps too long next to a limit of stability, and the reference's F losing digits in a thin gas. Step choice and reference were corrected, no limit was.
+
+**Sources**, all read from page images: water and methanol, Kontogeorgis et al. 1999, Table 1 (they replace the second-hand values of D181, which now only repeat the coordinator's check); glycols, Derawi et al. 2003 (*Fluid Phase Equilib.* 209, 163), Table 5; the Tc of each set, Kontogeorgis et al. 2006, Table A1 (water 647.29 K); the equation, Derawi et al. 2003 (*Ind. Eng. Chem. Res.* 42, 1470), Eqs. 4 to 9. They stand as test inputs only. The infinite-dilution values of Parrish and Bestani were read from a figure (D180). Michelsen and Hendriks 2001 was not in hand: the derivatives were derived here.
+
+**Methanol + water.** Two pairings are published: Elliott with -0.09, 298 to 523 K (Kontogeorgis et al. 2006, Part 2, Table 2), which `docs/PACKAGES-DESIGN.md` adopts and the test sets use, and CR-1 with -0.094 at 298 K (Derawi 2003, Table 3). Derawi's tables also confirm D181's own fits: MEG Elliott -0.115 (own -0.1155), DEG CR-1 -0.115 (own -0.1153).
+
+**Open.** The explanations given for the TEG rows at 297.6 K and for pentanol are not proven, and propylene glycol has none; ruled to look no further. The design's refusal below 200 K and its warnings belong to the package (P3a), not to the kernel.
+
+**Check.** `fs-thermo` tests and the CPA tests of `fs-flash` in debug and release, library tests of `fs-thermo` on wasm32-wasip1, clippy of both crates; the 603 validation cases gave the hash of main of that day on x86_64. `tools/check-local.sh` waits for the coordinator. In debug the difference tests take a quarter of their states (time).
+
 ## D183. The Lee-Kesler-Plocker model, pure kernel (task K2 of D181; 2026-12-25; built by [Opus]; design approved by the owner; rulings by the M5 coordinator)
 
-**Status: a model without a user.** `crates/thermo/src/lkp/` implements `ThermoModel`; no package name, flash, contract or output uses it. The trait did not change. Hash unchanged (47ad3a6c8d1ba93b).
+**Status: a model without a user.** `crates/thermo/src/lkp/` implements `ThermoModel`; no package name, flash, contract or output uses it. The trait did not change. Hash unchanged (eb9bc16abe4202be, that of D180).
 
 **What it is.** Lee and Kesler 1975 (Eq. 2 to 16, Table 1) with the mixing rules of Plocker, Knapp and Prausnitz 1978 (Eq. 9 to 14), written from the page images. v_c = (0.2905 - 0.085 omega) R Tc / pc. d1 of the simple fluid is 0.155488e-4; Plocker's Table A-I misprints it. Equations: THERMO-DESIGN 6A.
 
@@ -8114,3 +8336,59 @@ level `error`, in M6-1A; C9 dynamic-only controllers `solved`; C10 (ruled again 
 **Consulted for behaviour (D17).** The Flowstead app at 425c183, read only: ports, result keys, validation rules, backward specifications, comments of its solver of several loops. DWSIM itself and its code: not opened. HYSYS V15, run on 2026-12-24 on a copy of
 an old case, instance closed afterwards: it assumes 75 % adiabatic efficiency, gives 131.361 C and 77.477 % polytropic for C1/C2/C3 0.90/0.07/0.03 from 30 C and 500 to 1500 kPa, and refuses a typed value for a temperature it has calculated. These are notes, not yet
 a stored batch (D25).
+
+## D191. M6-1A: the whole JSON contract of a solve; nothing ignored without a word; estimated hypotheticals; stream keys (2026-12-24; built by [Opus]; rulings by the M6 coordinator; amends D156 Q-G1 as D190 decided, and D26 for five liquids)
+
+**Built** (docs/M6-DESIGN.md 4 and 7.1; ARCHITECTURE 6)
+- `crates/api/src/contract/`: every field of the app's contract declared; what no struct knows is kept and named. `keys.rs` is the one table of keys per object type, `packages.rs` the one of package names. The app's contract was read at 425c183.
+- Messages: the app's own fields one info, a field of a later milestone an info, an unknown one a warning. `invalid`: `schemaVersion` not 1, a repeated `id`, `blackOils`, two different vapour viscosities.
+- Hypotheticals (O6): Twu 1984, Lee-Kesler 1975, a Watson factor of 12, Riazi Eq. 2.49 for the carbon number; SG from `density15c` first when that is given. One info message each, with the numbers used. With `eosSet` nothing is estimated; `viscosityCorrection` needs boiling point and SG.
+- Stream keys: `molarEnthalpy`, `stdLiquidVolumeFlow`, `massHeatCapacityCv`, `heatCapacityRatio`, `kinematicViscosity`, and the bubble and dew points by `saturationFor`. Reasons `notSpecified`, `notRequested`; `noFlow`, `notConverged` for later tasks.
+- `fs_flash::saturation_points`: the four points with one traced line for two questions of equal options, and without the tracer's three-phase check, which none of them reads. `plus` and `minus` in the case format.
+
+**Rulings of the M6 coordinator (2026-12-24)**
+- Q1: absent `saturationFor` means every stream, as the app has it. Gate: the bits, notes and error texts of the four present calls.
+- Q2: a wet stream without a stable hydrocarbon dew point gets the water dew point, confirmed by the PT flash and said.
+- Rule 3: with vapour and liquid at its own T and P a stream may not report a dew temperature below T, a dew pressure above P or a bubble pressure below P. The bubble temperature was in the rule at first and was taken out (coordinator, same day): methane 0.8, n-decane 0.2 at 27.58 MPa has one, 469.66 K, because heating ends its two-phase region in a liquid; a stream of it at 310.9 K holds vapour and liquid. Confirmed by the coordinator's own flash; tested.
+- Q3: a typed enthalpy or entropy without `enthalpyBasis` is warned. The app means another basis by null: 0 J/kg gives 1260 K here. **The final form is with the owner.**
+- Q4: water 999.016 kg/m3 at 60 F, and a published value for every polar liquid COSTALD misses by more than 0.5 % (below).
+- Q5: benchmark 17's water density is a failed limit, not blocking **until the owner decides**.
+- Q6: `a12`, `a21`, `alpha12` are not used; a warning names the pair and the k_ij used, which is the request's, 0 included. **Provisional:** the approved design says `invalid`, and the owner decides the final form. In the app, `kij: 0` beside them is a placeholder.
+- Q7: a feed with zero flow keeps its numbers; a negative flow is an error. Q8: top-level `vapourViscosity: "lge"` works. Q9: relief valves are M6-1B's. Q10 to Q13 as proposed.
+
+**Density at 60 F, kg/m3.** Measured: NIST ThermoML archive, interpolated between two temperatures of one paper. Reference equation: CoolProp 8.0.0, saturated liquid.
+
+| Compound | COSTALD | Published | COSTALD off | Used |
+|---|---|---|---|---|
+| Water | 1014.39 | 999.016, IAPWS-95 | +1.5 % | published |
+| Methanol | 814.17 | 795.458, Zarei et al. 2007, 10.1021/je700300y | +2.4 % | published |
+| Ethanol | 819.59 | 793.257, the same | +3.3 % | published |
+| Ammonia | 611.35 | 616.858, Gao et al. 2020 (equation) | -0.9 % | published |
+| Carbonyl sulfide | 988.35 | 1017.065, Lemmon and Span 2006 (equation) | -2.8 % | published |
+| Monoethanolamine | 1020.95 | 1019.61, Valtz et al. 2005, 10.1016/j.tca.2004.11.015 | +0.1 % | COSTALD |
+| Methyl diethanolamine | 1046.40 | 1044.18, Bernal-Garcia et al. 2003, 10.1021/je030120x | +0.2 % | COSTALD |
+| Propylene glycol | 1042.08 | 1039.47, Zivkovic et al., 10.1016/j.fluid.2014.04.002; the median of 12 papers is 1039.48 (M6 coordinator, from D180's design) | +0.25 % | COSTALD |
+| Sulfur dioxide | 1389.01 | 1393.17, Gao et al. 2016 (equation) | -0.3 % | COSTALD |
+| Nitrous oxide | 815.34 | 816.99, Lemmon and Span 2006 (equation) | -0.2 % | COSTALD |
+
+Carbonyl sulfide is not marked polar in the engine; it was found beside the others and is this session's addition to Q4. Hydrogen sulfide (-1.5 %) and carbon dioxide (+0.7 %) stay with COSTALD: D26 is the owner's. Not checked for want of a verified source: carbon disulfide, sulfolane.
+
+**No existing number moves.** The dump of the 603 cases is unchanged (31,708 numbers); hash 47ad3a6c8d1ba93b to 70a6d29b0a62f61e by the seven new case parts only (610 cases, 32,618 numbers). 1264 requests (the app's benchmarks and fixture with three packages, with and without free water, and 1131 states of the cases and random mixtures through a stream and a valve): 117,867 numbers the same, none changed, none gone; the same bytes on x86_64 and wasm32.
+- **The one that moves when asked for:** `vapourViscosity: "lge"` had no effect. Methane 0.7, propane 0.3 at 300 K, 5 MPa: 1.18216e-5 to 1.21287e-5 Pa s.
+- Changed without a number: an object's error text from `warning` to `error`; the reason of absent flows from `notImplemented` to `notSpecified`; the new messages; benchmark 18 solves.
+- Our cases and slow tests ask for `"saturationFor": []`.
+
+**Checks.** `saturation_points` against the four present calls on 570 states (cases, benchmarks, random mixtures, characterised fluids of 13 to 84 components): 2280 of 2280 points the same in every bit, note and error text, 896 of them errors. V031, V100 to V102; `crates/api/tests/contract.rs`.
+
+| Components | Four points before | Now |
+|---|---|---|
+| 2, 3 | 50 ms | 22 ms |
+| 15 to 25 | 771 ms | 164 ms |
+| about 82 | 66 s | 23 s |
+
+**Failed limits:** benchmark 17's water density (+1.04 %, limit 0.5 %); V031's liquid through `solve` (-0.76 %, limit 0.5 %, mostly the flash's liquid fraction, V024 run 2; the coordinator's ruling: not blocking, the stream and the vapour block).
+
+**Open**
+- The free-water flash at a vapour fraction gives "bubble points" where no phase appears (methane, n-hexane, water at 2 MPa: 170.47 K); 37 points are given a reason here. The flash itself is not changed. A feed specified by vapour fraction 0 in that mode can still take such a state.
+- The text "above the cricondentherm" of `flash_p_vf` and `flash_t_vf` is false for wet gases; it is no longer passed on for a stream with vapour and liquid.
+- The app drops `criticalVolume`, `carbonNumber`, `density15c`, `eosSet` and `viscosityCorrection` of an assay's hypotheticals. Such a request was refused and is now solved, with estimates and without the measured viscosity. The message says to send every field back.

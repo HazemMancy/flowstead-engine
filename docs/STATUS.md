@@ -8,6 +8,17 @@ Update it at the end of every session.
 - **D183 (2026-12-25, [Opus]; design approved by the owner; rulings by the M5 coordinator):** the Lee-Kesler-Plocker model (`crates/thermo/src/lkp/`, task K2 of D181), a kernel no flash or package uses yet. Derivatives agree to 1e-10; natural gas Z 0.20 % off. **Failed limits:** measured
   bubble points 6.5 % off on 485 points of 41 binaries (limit 5; Peng-Robinson 5.4), worst for carbon dioxide with C6 to C10; 67 of 420 values of Lee and Kesler's Tables 8 to 14, cold liquid, up to 0.9 % off (the printed tables contradict each other there); hydrogen at 150 atm 1.4 % (limit 1).
   Pairs beyond Table I by Plocker's figures, hydrogen sulfide by carbon dioxide's values: 12 tested, 5 within 10 %, 7 warned (11 to 17 %). Nitrogen with n-heptane and heavier is refused. Hash unchanged.
+- **D182 (K1, 2026-12-25, [Opus]; rulings by the M5 coordinator):** the CPA equation is in `fs-thermo` (`cpa`), tested, and used by nothing yet: no package, no output changes (hash as main's, eb9bc16abe4202be; the full check runs with D183). The present PT, bubble and dew point flashes take it as it is.
+  **Failed limits:** vapour pressure of propylene glycol against Derawi 2003 (1.89 %, printed 4.78), three rows of TEG + water at 297.6 K (k 0 and Elliott), pentanol's monomer constants. Slower than SRK by 2.5 to 18 times per ln phi. Next: the CPA data (step D).
+- **D180 (2026-12-25, [Opus]; rulings by the M5 coordinator):** ethylene, diethylene and triethylene glycol are in the database (58 compounds), and propylene glycol with water is one liquid. **Gas drying with triethylene glycol is not for final design:** on 59 measured states of dried gas the water is 9.2 % off on average, but above
+  98 mass % glycol about 25 % too dry (33 % at worst), the unsafe side. Ethylene and propylene glycol with water meet every limit; diethylene glycol rests on one paper. **Failed limits:** triethylene glycol (bubble point 1.76 K, water activity 0.024, dew point 5.5 K at worst), ethylene glycol's vapour pressure (18 %), liquid heat capacity of triethylene glycol (10 % low),
+  water in methane above aqueous ethylene glycol (11.5 %, limit 10); three gases in ethylene glycol, one in diethylene and one in propylene glycol are shipped below their limit, warned. BTEX in glycols: not usable. Refused: triethylene glycol's viscosity, hydrates with glycols, conductivity and tension. Density with water is now 0.6 to 1.2 % off (was 1.2 to 3.3).
+  39 of 32,618 existing numbers moved, all explained in D180. Hash 70a6d29b0a62f61e to eb9bc16abe4202be. V085 to V093. Next: diethanolamine (needs a paid paper), triethylene glycol's viscosity (Neerup 2025, site down).
+- **D181 (design approved by the owner 2026-12-25; [Opus]; docs only; rulings by the M5 coordinator):** CPA, GERG-2008 and Lee-Kesler-Plöcker are brought forward from milestone 8: `docs/PACKAGES-DESIGN.md`. On data neither was fitted to, CPA beats Peng-Robinson for gases and hydrocarbons dissolved in water, methanol, ethanol and ethylene glycol lost to the gas; **for drying gas
+  with TEG Peng-Robinson is the better package** (13 to 17 % off on measured gas; published CPA 41 to 55 %; limit 10). Hash unchanged. Next: D182 (CPA model) and D183 (Lee-Kesler-Plöcker model), then D184 (GERG-2008); the interface step D186 merges after M6-2. CPA's published constants are read in their original papers. Wanted, not blocking: Trancoso 2024, Tsivintzelis 2010 and 2011.
+- **M6-1A built (2026-12-24, [Opus]; D191; rulings by the M6 coordinator):** the whole contract of a solve. Every field is used or named in a message; a hypothetical by boiling point or molar mass is completed by estimates, each named; new stream keys: molar enthalpy, standard liquid volume, Cv, Cp/Cv,
+  kinematic viscosity, bubble and dew points (`saturationFor`). Benchmark 18 passes. **No existing number moved** (31,708 of the cases; 117,867 of 1264 requests, x86_64 and wasm32). **Failed limits:** benchmark 17's water density (+1.04 %, limit 0.5), V031's liquid (-0.76 %, limit 0.5). **With the owner:** a typed enthalpy without a named
+  basis and `a12` / `a21` beside `kij` (both warned now), the water density. The app must send every field of an assay's hypotheticals back. Hash 47ad3a6c8d1ba93b to 70a6d29b0a62f61e (new cases only: V031, V100 to V102). Next: M6-1B.
 - **Milestone 6 designed and approved by the owner (D190; 2026-12-24, "Approve all"; [Opus]; docs only):** `docs/M6-DESIGN.md` covers every unit operation, the black-oil package and the solver, with worked examples and case numbers V100 to V199. No code, hash unchanged. Reviewed by the M6 coordinator:
   13 corrections made, C1 to C10 ruled; O1 to O6 answered by the owner. `solve` will estimate what a hypothetical lacks and name each estimate (O6, amends D156 Q-G1; task M6-1A). Next: M6-1A. Beggs and Brill 1973, Payne 1979 and Hooper 1981 are in hand: two-phase pipes, level, uphill and downhill, and nearly all fittings are in M6-6 (C6, C10).
 - **D179 (2026-12-24, [Opus]; ordered by the owner; rulings by the M5 coordinator):** methanol, ethanol, propylene glycol, monoethanolamine, methyl diethanolamine and sulfolane have a liquid viscosity, pure and (but sulfolane) with water at any share, two together, and with
@@ -496,6 +507,10 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-12-24): the contract of a solve** (M6-1A, D191), branch `claude/m6-1a-contract-18c9f7`.
+  - For M6-1B: move `api/stream_keys.rs` and the keys of `stream_result` behind `Fluid`; `hypothetical.rs`, `packages.rs` beside `build.rs`; `contract/*` stays. A unit's task moves its keys from `Later` to `Now` in `contract/keys.rs`. Relief valves must stop failing the solve (Q9); a zero flow without a state is `noFlow`.
+  - Waiting: the owner on Q3, Q5, Q6 (D191).
+  - Scripts and evidence: `D:\flowstead\support\m6\m6-1a\` (README there).
 - **Done (2026-12-24): design of milestone 6** (M6-0, D190), branch `claude/m6-0-design-9c0ef9`; docs only; approved by the owner; merged with main 3003d72 (D178).
   - Next: M6-1A (contract, and the estimates of O6), then M6-1B (the `Fluid` interface; both valves moved, gate: no number moves), then M6-2 alone, then the others in parallel (design, section 15; ruled).
   - M6-6 transcribes Payne's Tables 2 and 3 from the page images and scores both flow-pattern maps on them. Useful, not needed: Brill and Mukherjee 1999 for the later map.
@@ -816,8 +831,8 @@ Every M4 row (M4-0 to M4-14) is built and merged. What follows is not built, not
 |---|---|---|---|---|
 | 1 | **CPA list** (D134): CO2, ethanol, MEA, MDEA, sulfolane, n-octane, n-decane, m-xylene, methanol (water activity). Shipped: CO2 k(T), n-decane 0.4604, m-xylene k(T), ethanol, MEA, MDEA, methanol -0.0729, each labelled and warned (D131, D134); sulfolane 0 (D88 warning); n-octane 0.5 | One van der Waals k_ij does not pass the out-of-sample test (D130) or the water activity (methanol, D132, D134) | An association model (CPA) or an activity model; no k_ij form allowed in D130 passes | Later milestone (milestone 8, CPA) |
 | 2 | **Pairs at the 0.5 placeholder** with the D88-family warning: n-pentane (misses the trend band by 0.0007; D131 kept 0.5), n-octane (fit failed), isobutane, the alkenes, acetylene and the other hydrocarbons without data ("no accepted water-side data"); ammonia has no water-pair k_ij | No accepted measured water-side data, or the fit failed the standard | New measured data per pair (DQ-5 open sources) and a rerun of the D130 fit | Standalone data task |
-| 3 | **MEG / DEG / TEG constants** (and DEA's) missing from the database | No Tc, Pc, omega, Cp in the repository. The Chouireb 2018 SI (`D:\flowstead\support\papers\chouireb2018_si.pdf`) is now in hand | Transcribe the SI; enter the constants (graded); then the water-pair fit (MEG, DEG have data in the SI; TEG has Herskowitz as a test only) and lift the refusal | Standalone data task (the glycol data task) |
-| 4 | **Propylene glycol / water** | No water-pair source; PG's Pc is 23 % off (D76); the D88 split warning stays | A published data source for the pair | Standalone; needs a paper |
+| 3 | **Diethanolamine** missing from the database (the three glycols entered it with D180) | No measured critical pressure in an open source; estimates 1 to 22 % off on known compounds | doi 10.1016/j.fluid.2025.114343 (paid, asked for); the points with water are in hand (D180) | Standalone, small |
+| 4 | ~~Propylene glycol / water~~ | Done (D180): fitted and tested; one liquid | - | Done |
 | 5 | **Methanol hydrates refused; V051 report-only** (D132, D134). Methanol / hydrocarbon k_ij 0 (no source) | 7 of 12 groups miss 1.0 K (up to +3.2 K at 20 wt %); the cause is the water activity, and no allowed k_ij form fixes it | Row 1 (a model that gets the water activity), or the owner accepts a warned result; a methanol / hydrocarbon k_ij source | Later milestone (with row 1) |
 | 6 | **Undersaturated-gas hydrate point** (D122, D132) | Hydrates assume the dry gas saturated with water and free water present; the feed-based reading is not built | The owner's design ruling, then a task | Standalone, before hydrates enter the contract |
 | 7 | **Hydrate wording provisional** (refusal and notes, D122, D132 Q4); hydrates are not in the contract. The sH former list is final since D128 | The wording is final only when hydrates enter the flowsheet contract | Wiring hydrates into `api::contract` | Milestone 6 (M6-1, contract types) or a standalone task, owner's choice |
@@ -859,7 +874,7 @@ Milestones 5 and 5A are built and merged. This list replaces the "Open" and "Kno
 | Viscosity, dense fluids | Worse than before D171: n-octane (19 to 23 %), propane at T / Tc 1.5 to 2 up to 20 Pc (2.6 to 7.8 %), ethane above 20 Pc (4.9 to 22.4 %). | D171 |
 | Viscosity, solvents | No value for sulfolane with more than 1 mass % water, solvents with 10 to 90 mol % hydrocarbon, two solvents with less than 10 mass % water, carbon dioxide in methyl diethanolamine or blends above 0.015 mol per mol of solution, nor outside each solvent's temperatures (ethanol 268 to 353 K, methanol 243 to 373, amines to 393). | D179 |
 | | Monoethanolamine misses three limits (two papers 9.5 and 18 % off); propylene glycol about 11 % off at 253 to 263 K. A loading found by the flash may be far too low: no amine chemistry. | D179 |
-| | Propylene glycol + water below about 330 K: the flash finds two liquids where there is one (k_ij 0), so the stream has two viscosities, neither that of the solution. | D179, D130 |
+| | Triethylene glycol: no value; a third data set with water is needed (Neerup and Fosbol 2025, open, not reachable on 2026-12-24). | D179, D180 |
 | | Alcohols and sulfolane to 10 mol % in hydrocarbons: off by what the method misses on the hydrocarbon, 45 % low (cyclohexane) to 34 % high (ethylbenzene). | D178, D179 |
 | Viscosity, gas | Chung on propane near its critical point 3.3 % (V055, known failure). MDEA and sulfolane have no Vc. | D143, D149 |
 | | Hydrogen by Chung: 42 % average error over its range, about 8 % low at 300 K and 1 bar. Refused for gas rich in hydrogen sulfide (a singular term). Gas mixtures with water or ammonia were never compared with a measurement. | D153 |
@@ -881,7 +896,7 @@ Milestones 5 and 5A are built and merged. This list replaces the "Open" and "Kno
 
 **Follow-ups, in order**
 
-0. Done (D179): a viscosity method for alcohol, glycol and amine solutions. Left: Weiland et al. 1998 for carbon dioxide in methyl diethanolamine and blends; a second paper on sulfolane + water; the compounds ethylene, diethylene and triethylene glycol and diethanolamine (viscosity constants of three are in D179); the surface tension of aqueous monoethanolamine (99 points in hand).
+0. Done (D179): a viscosity method for alcohol, glycol and amine solutions. Left: Weiland et al. 1998 for carbon dioxide in methyl diethanolamine and blends; a second paper on sulfolane + water; triethylene glycol (a third data set) and diethanolamine (its viscosity constants are in D179); the surface tension of aqueous monoethanolamine (99 points in hand).
 1. Done (D176): an input for a measured viscosity. Left: viscosities of cuts and of the residue as input; a set of light crudes that may be committed, with two temperatures at 15 C and above; the field `viscosityCorrection` in the Flowstead app.
 2. A gas relation for light oils, whose viscosity it lowers too much (D176), and for carbon dioxide above 70 mol % in oil; then measured crudes with dissolved water; then oils below API 20 (D166).
 3. Measured conductivities: Gilmore and Comings 1966 (AIChE J. 12; CO2, N2 and ethane, dense gas; paper not in hand) for the step at a trace of ethane; hydrocarbon liquids with dissolved N2 or CO2 above 20 and 2 mol %;
@@ -1040,8 +1055,8 @@ Design: `docs/M6-DESIGN.md` (D190), approved by the owner on 2026-12-24. Order (
 | Task | Tag | What | State |
 |---|---|---|---|
 | M6-0 | [Opus] | Design: every unit's equations and degrees of freedom, the solver, shared types, validation, task plan | done, approved |
-| M6-1A | [Opus] | The whole flowsheet contract; every field used or reported; missing stream keys; a hypothetical's missing properties estimated and named (O6); `plus` / `minus` in the case format | next |
-| M6-1B | [Opus] | `Fluid`, streams, notices, unit trait and registry in `fs-unitops`; both valves moved with no number moving; solver without loops | after M6-1A |
+| M6-1A | [Opus] | The whole flowsheet contract; every field used or reported; missing stream keys; a hypothetical's missing properties estimated and named (O6); `plus` / `minus` in the case format | done (D191) |
+| M6-1B | [Opus] | `Fluid`, streams, notices, unit trait and registry in `fs-unitops`; both valves moved with no number moving; solver without loops | next |
 | M6-2 | [Opus] | Mixer, splitter, component splitter, valve with Cv, heater, cooler, air cooler, energy streams | after M6-1B |
 | M6-3 | [Opus] | Separators (2- and 3-phase), tank | after M6-2 |
 | M6-4 | [Opus] | Pump, compressor, expander (isentropic and polytropic; curves, speed lines) | after M6-2 |
@@ -1063,8 +1078,8 @@ Design: `docs/M6-DESIGN.md` (D190), approved by the owner on 2026-12-24. Order (
 ## Milestone 8 and later
 
 Columns (inside-out) [Fable design, Opus implementation], reactors (conversion, equilibrium, Gibbs), safety
-(PSV, depressuring; API 520 / 521), activity models (NRTL, UNIQUAC), CPA, GERG-2008, IAPWS-95 package (IF-97 moved
-to milestone 4, M4-6, owner's ruling 2026-11-15).
+(PSV, depressuring; API 520 / 521), activity models (NRTL, UNIQUAC), IAPWS-95 package (IF-97 moved
+to milestone 4, M4-6, owner's ruling 2026-11-15; CPA, GERG-2008 and Lee-Kesler-Plöcker brought forward: D181 to D189).
 Each starts with a design session that extends the docs.
 
 ## Session log

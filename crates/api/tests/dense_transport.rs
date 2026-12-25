@@ -10,6 +10,7 @@ fn solve(package: &str, z: &[(&str, f64)], t: f64, p: f64) -> (String, f64, Opti
     let request = json!({
         "propertyPackage": package,
         "compounds": names,
+        "saturationFor": [],
         "objects": [{
             "id": "s", "type": "material_stream",
             "specs": { "temperature": { "si": t }, "pressure": { "si": p }, "molarFlow": { "si": 1.0 } },

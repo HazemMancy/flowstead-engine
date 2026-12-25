@@ -1,0 +1,207 @@
+{
+  "id": "V101",
+  "part": "b, benchmark 17",
+  "title": "Benchmark 17: liquid densities and standard volumes against NIST, IAPWS and GPA 2145",
+  "milestone": 6,
+  "target": "api.solve",
+  "input": {
+    "flowsheet": {
+      "schemaVersion": 1,
+      "propertyPackage": "Peng-Robinson (PR)",
+      "compounds": [
+        "Methane",
+        "Ethane",
+        "Propane",
+        "N-hexane",
+        "Water"
+      ],
+      "objects": [
+        {
+          "id": "c3",
+          "tag": "PROPANE",
+          "type": "material_stream",
+          "specs": {
+            "temperature": {
+              "si": 233.15,
+              "unit": "C"
+            },
+            "pressure": {
+              "si": 1000000.0,
+              "unit": "kPa"
+            },
+            "molarFlow": {
+              "si": 1.0,
+              "unit": "mol/s"
+            }
+          },
+          "composition": {
+            "Methane": 0.0,
+            "Ethane": 0.0,
+            "Propane": 1,
+            "N-hexane": 0.0,
+            "Water": 0.0
+          }
+        },
+        {
+          "id": "c6",
+          "tag": "HEXANE",
+          "type": "material_stream",
+          "specs": {
+            "temperature": {
+              "si": 298.15,
+              "unit": "C"
+            },
+            "pressure": {
+              "si": 101325,
+              "unit": "kPa"
+            },
+            "molarFlow": {
+              "si": 1.0,
+              "unit": "mol/s"
+            }
+          },
+          "composition": {
+            "Methane": 0.0,
+            "Ethane": 0.0,
+            "Propane": 0.0,
+            "N-hexane": 1,
+            "Water": 0.0
+          }
+        },
+        {
+          "id": "w",
+          "tag": "WATER",
+          "type": "material_stream",
+          "specs": {
+            "temperature": {
+              "si": 298.15,
+              "unit": "C"
+            },
+            "pressure": {
+              "si": 101325,
+              "unit": "kPa"
+            },
+            "molarFlow": {
+              "si": 1.0,
+              "unit": "mol/s"
+            }
+          },
+          "composition": {
+            "Methane": 0.0,
+            "Ethane": 0.0,
+            "Propane": 0.0,
+            "N-hexane": 0.0,
+            "Water": 1
+          }
+        },
+        {
+          "id": "ngl",
+          "tag": "C1-C2-C3",
+          "type": "material_stream",
+          "specs": {
+            "temperature": {
+              "si": 233.15,
+              "unit": "C"
+            },
+            "pressure": {
+              "si": 3000000.0,
+              "unit": "kPa"
+            },
+            "molarFlow": {
+              "si": 1.0,
+              "unit": "mol/s"
+            }
+          },
+          "composition": {
+            "Methane": 0.8,
+            "Ethane": 0.15,
+            "Propane": 0.05,
+            "N-hexane": 0.0,
+            "Water": 0.0
+          }
+        }
+      ],
+      "connections": [],
+      "saturationFor": []
+    }
+  },
+  "checks": [
+    {
+      "path": "objects.c3.phases.liquid1.properties.density",
+      "expected": 581.3,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Flowstead benchmark 17: Propane liquid, −40 °C, 10 bar: NIST 581.3 kg/m³",
+      "tolReason": "the benchmark's own limit"
+    },
+    {
+      "path": "objects.c6.phases.liquid1.properties.density",
+      "expected": 654.8,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Flowstead benchmark 17: n-Hexane, 25 °C, 1 atm: NIST 654.8 kg/m³",
+      "tolReason": "the benchmark's own limit"
+    },
+    {
+      "path": "objects.w.phases.liquid2.properties.density",
+      "expected": 997.0,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "Flowstead benchmark 17: Water, 25 °C, 1 atm: IAPWS 997.0 kg/m³ (liquid2 here, D108)",
+      "tolReason": "the benchmark's own limit. Failed: 1007.33 kg/m3, +1.04 %; the value follows HYSYS (1007.307, D66); open with the owner (D191)"
+    },
+    {
+      "path": "objects.ngl.phases.liquid1.properties.density",
+      "expected": 525.0,
+      "tol": {
+        "abs": 55.0
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Flowstead benchmark 17: C1/C2/C3 liquid at −40 °C: lighter than pure propane liquid (581) and heavier than PR's own EOS volume (≈470); 483 kg/m³ by COSTALD",
+      "tolReason": "the benchmark's own limit"
+    },
+    {
+      "path": "objects.c3.phases.overall.properties.stdLiquidVolumeFlow",
+      "expected": 8.70625e-05,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Flowstead benchmark 17: Propane: standard ideal liquid volume flow at 60 °F, GPA 2145 density 506.5 kg/m³",
+      "tolReason": "the benchmark's own limit"
+    },
+    {
+      "path": "objects.c6.phases.overall.properties.stdLiquidVolumeFlow",
+      "expected": 0.0001296944,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Flowstead benchmark 17: n-Hexane: standard ideal liquid volume flow at 60 °F, GPA 2145 density 664.4 kg/m³",
+      "tolReason": "the benchmark's own limit"
+    },
+    {
+      "path": "objects.w.phases.overall.properties.stdLiquidVolumeFlow",
+      "expected": 1.8033e-05,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Flowstead benchmark 17: Water: standard ideal liquid volume flow at 60 °F, GPA 2145 density 999.0 kg/m³",
+      "tolReason": "the benchmark's own limit"
+    }
+  ]
+}

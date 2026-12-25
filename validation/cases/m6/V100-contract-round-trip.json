@@ -1,0 +1,163 @@
+{
+  "id": "V100",
+  "title": "The recorded flowsheets and results of the app through the contract's types and back",
+  "milestone": 6,
+  "target": "api.round_trip",
+  "input": {},
+  "checks": [
+    {
+      "path": "lost[flowsheet-lines]",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "nothing the app sends or reads may be lost"
+    },
+    {
+      "path": "worst[flowsheet-lines]",
+      "expected": 0,
+      "tol": {
+        "abs": 1e-14
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "the JSON reader is one unit in the last place off (D156)"
+    },
+    {
+      "path": "lost[benchmark 16]",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "nothing the app sends or reads may be lost"
+    },
+    {
+      "path": "worst[benchmark 16]",
+      "expected": 0,
+      "tol": {
+        "abs": 1e-14
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "the JSON reader is one unit in the last place off (D156)"
+    },
+    {
+      "path": "lost[benchmark 19]",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "nothing the app sends or reads may be lost"
+    },
+    {
+      "path": "worst[benchmark 19]",
+      "expected": 0,
+      "tol": {
+        "abs": 1e-14
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "the JSON reader is one unit in the last place off (D156)"
+    },
+    {
+      "path": "lost[benchmark 20]",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "nothing the app sends or reads may be lost"
+    },
+    {
+      "path": "worst[benchmark 20]",
+      "expected": 0,
+      "tol": {
+        "abs": 1e-14
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "the JSON reader is one unit in the last place off (D156)"
+    },
+    {
+      "path": "lost[solve-result-06]",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "nothing the app sends or reads may be lost"
+    },
+    {
+      "path": "worst[solve-result-06]",
+      "expected": 0,
+      "tol": {
+        "abs": 1e-14
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "the JSON reader is one unit in the last place off (D156)"
+    },
+    {
+      "path": "lost[solve-result-letdown]",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "nothing the app sends or reads may be lost"
+    },
+    {
+      "path": "worst[solve-result-letdown]",
+      "expected": 0,
+      "tol": {
+        "abs": 1e-14
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "the JSON reader is one unit in the last place off (D156)"
+    },
+    {
+      "path": "lost[solve-result-lines]",
+      "expected": 0,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "nothing the app sends or reads may be lost"
+    },
+    {
+      "path": "worst[solve-result-lines]",
+      "expected": 0,
+      "tol": {
+        "abs": 1e-14
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "the JSON reader is one unit in the last place off (D156)"
+    }
+  ]
+}
