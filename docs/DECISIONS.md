@@ -8284,6 +8284,139 @@ Hydrogen sulfide + carbon dioxide (Table I): 1.2 (1.7). Every other estimate of 
 
 **BLOCKING for P1.** `flash/gas_or_liquid.rs` needs F(T, V, n). With this model its search fails, and **every phase whose label is not vapour is then called a liquid, without a message: a wrong label without a word.** No flash may use this model before the label by pseudo-critical temperature takes the place of that search, with a test.
 
+## D185. The data of CPA: the five failed comparisons settled, constants and pairs with sources, and what fails (task D of D181; 2026-12-25; built by [Opus]; rulings by the M5 coordinator)
+
+**Status.** `data/cpa/compounds.csv` (55 of the 58 compounds), 42 pairs in `crates/thermo/src/cpa/pairs.rs`. No package uses them yet (D187): no output changes, hash as main's, d9fbc8b104d26f04 (671 cases, measured on x86_64). The rules and limits were written and frozen before the first score of a mixture.
+
+**In short**
+- **Drying gas with triethylene glycol (TEG): no CPA set and no Peng-Robinson (PR) meets the limit.** PR stays the better package, and the message of the pair says so. For final design use neither.
+- The five failed comparisons of D182 are faults of the printed papers, not of the kernel. They stay failed, each with its cause.
+- Methanol, ethanol, ethylene, diethylene and propylene glycol with water pass. So do hydrogen sulfide, nitrogen and C1 to C4 with water, and benzene, toluene, ethylbenzene and p-xylene.
+- Methyl diethanolamine and sulfolane with water fail in every form: CPA refuses them.
+
+### The five failures of D182
+
+| Row | Ours, printed | Cause | Proof |
+|---|---|---|---|
+| Derawi 2003, Table 5, vapour pressure of propylene glycol | 1.89, 4.78 % | **the print contradicts itself; which entry is wrong is not known** | its constants over its own range give 2.3 % at most within their rounding, while the printed density follows. Over Tr 0.40 to 0.72 instead of 0.44 to 0.77 both would follow (4.75; 1.54), but many ranges were tried |
+| Derawi 2003 (glycol + water), TEG at 297.6 K, CR-1, k 0 | 75.51, 70.25 % | **one measured point is missing in the paper's sums**, which are still divided by 24: x_water 0.3269, a_w 0.2210 | with it 70.42 |
+| The same, Elliott, k -0.372 and 0 | 14.20, 13.64; 190.01, 170.03 % | the same point | 13.58; 170.30 |
+| Kontogeorgis 2006, Table A1, pentanol | Tc 577.49, 577.32 K | **b is printed cut off**, 0.0974 for 0.097455 | with it all three values follow |
+
+- TEG: the paper prints 13 rows at 297.6 K, not four (also CR-2, CR-3, CR-4, the modified Elliott rule and SRK). The one assumption brings all 13 within 0.3 points; they were up to 41 off. The 13 rows at 332.6 K agree within 0.2 with none. The 40 points of Herskowitz 1984 were checked against the page image: no difference.
+- Pentanol: Table 4 cuts methanol and pentanol off and rounds ethanol and octanol up.
+
+### TEG and water
+
+Six sources, each left out in turn, equal weight; error on the source left out, %. Last column: 23 measurements of water in methane and ethane over TEG (Trancoso 2024, Table 19) that entered no fit and no choice.
+
+| Model | Numbers fitted | Herskowitz | Parrish | Bestani | Chouireb | Aniya | Dried gas (Qvistgaard) | Pooled rms | **Unseen gas** |
+|---|---|---|---|---|---|---|---|---|---|
+| **PR as shipped, k0 + k2/T** | 2 | 4.3 | 7.0 | 15.8 | 5.3 | 9.8 | 9.0 | **12.1** | **15.3** |
+| PR, constant | 1 | 8.1 | 9.9 | 19.9 | 3.6 | 5.3 | 17.1 | 14.2 | 22.2 |
+| CPA 2003 (4 sites), published k -0.211 | 0 | 5.0 | 32.5 | 40.7 | 2.6 | 5.3 | 28.7 | 32.4 | 26.3 |
+| CPA Breil 2009, 6 sites, published k | 0 | 13.4 | 15.9 | 29.2 | 7.0 | 8.6 | 13.3 | 20.8 | 15.8 |
+| CPA Breil 2009, 4 sites, published k | 0 | 30.9 | 8.8 | 7.8 | 21.1 | 26.4 | 26.9 | 22.3 | 35.6 |
+| CPA Qvistgaard 2022, 5 sites, published k | 0 | 7.5 | 41.2 | 48.6 | 4.0 | 5.5 | 39.9 | 42.6 | 37.5 |
+| The four published sets, own k | 1 or 2 | | | | | | | 21.2 to 28.3 | 23.3 (2003 set) |
+| **CPA 2003, modified Elliott rule, published at 332.6 K: k -0.238, e -0.443 (taken)** | 0 | 4.4 | 2.5 | 14.9 | 6.1 | 11.2 | 12.2 | **13.7** | **15.7** |
+| The same, published at 297.6 K: k -0.258, e -0.420 | 0 | 3.8 | 5.5 | 17.2 | 5.5 | 10.8 | 15.3 | 14.8 | 15.8 |
+| CPA 2003, CR-1, own k and beta | 2 | 4.8 | 11.7 | 11.9 | 7.0 | 13.4 | 12.5 | 14.0 | 14.5 |
+| CPA own 6 sites, constant k | 2 | 3.8 | 18.2 | 4.6 | 5.0 | 10.5 | 15.6 | 13.8 | 12.7 |
+| CPA own 6 sites, k0 + k2/T | 3 | 7.1 | 16.1 | 16.7 | 5.1 | 9.7 | 13.3 | 15.6 | 13.3 |
+| CPA own 4 sites, constant k | 2 | 11.3 | 30.8 | 9.1 | 8.9 | 14.5 | 21.4 | 18.8 | 11.7 |
+
+(Limit 10 % for the gas and for infinite dilution. PR's six columns: D180. The own sets take their other four constants from pure TEG alone.)
+
+- **"Better than PR" is met by none**: it asked for a lower pooled error, four of six sources and the unseen gas. The own 6-site set has three of six and a higher pooled error.
+- **No own set may replace a published one**: all miss the limit of 20 % on the vapour pressure below 1 kPa (38 to 49 %; 30 % at best when those points are weighted up). CPA has one constant in its alpha function; the published sets (25 to 290 %) and PR (78 %) miss it too.
+- **Taken: the published pair of Derawi 2003, Table 4, "MER":** the modified Elliott rule, bond strength sqrt(D1 D2) (1 - e), k -0.238, e -0.443, fitted by its authors to Herskowitz at 332.6 K; none of its numbers is ours. Our own fit of k and a beta (14.0) is not 10 % better, so by the frozen rule the published pair stays.
+  Against CR-1 with k -0.211, which D181 had taken: pooled 13.7 against 32.4, unseen gas 15.7 against 26.3. **Its price:** boiling points 2.3 K off instead of 1.1 (both miss 1.0), water activity 0.024 instead of 0.020 (limit 0.02, both miss it).
+- **Found late, not blind:** this pair stands in a table read in part 1, but the first scoring left it out; it was scored only when the coordinator asked whether the rule was published, after the unseen gas had been opened. The 332.6 K pair is taken over the 297.6 K one for its lower pooled error (13.7 against 14.8); on the unseen gas they are equal.
+- **Is the second number identified?** Fitted anew without each source in turn, our beta (CR-1, 2003 constants) is 0.78 to 0.83 of CR-1's and k -0.254 to -0.277; in the form of the modified rule e is -0.30 to -0.39 (published -0.42, -0.44). Yes, by the six together: without it the fit is 18 to 21 % off instead of 10 to 13.
+  No single source fixes it: the boiling points alone want 1.1, Bestani and the gas 0.6 or less.
+- With the gas constants CPA ships, the taken pair is 11.4 % off on Qvistgaard's gas and **16.9 % on the unseen gas, failed**; bias -54, -30, -12 and +8 % at 0.4, 1, 2 and 5 mass % water.
+- **Correction to D181:** "41 and 55 %" for the published set on Qvistgaard's gas is the paper's print. With the paper's own constants the same set gives 35.6 and 24.9 %, 28.5 over all, always too dry; our curves lie on the paper's Figures 5, 6 and 8, its averages do not follow from them. The verdict is unchanged.
+- **Why every model is driest at 1 mass % water (open since D180): a strong sign that it is the measurement.** In the unseen series the water in the gas does not go to zero with the water in the glycol: straight lines leave 16 ppm at 60 bar and 8 ppm at 125 bar, the same partial pressure (1 mbar), as if the glycol held 0.4 to 0.6 mass % more water than stated. No model can follow that. Not proved, one laboratory; no point was left out for it.
+
+### Hydrocarbon constants: the engine's stay
+
+Kontogeorgis 2006, Part 1, Table A2, against the engine's Tc, pc and omega:
+
+| | Table A2 | Engine | |
+|---|---|---|---|
+| Liquid density, 11 compounds | 1.5 % | 13.0 % | A2 (CPA reports COSTALD's) |
+| Vapour pressure | 1.27 % | 1.53 % | equal |
+| Glycol and heptane, both sides | 1; 5 % | 38; 11 % | A2 |
+| Bubble points of hydrocarbon mixtures, k 0 (96 points, both in the table) | 5.5 % | 3.9 % | **engine: A2 is 41 % worse, the rule allows 10** |
+| n-Hexane in water with k fitted to the water side | 7 times too high | 52 % | **engine** |
+
+So CPA without an associating compound stays the engine's SRK, bit for bit (test).
+
+### Pairs with water
+
+Scores on data the value had not seen. **Bold: a limit is missed.** PR as shipped, on the same points.
+
+| Pair | Taken | Source | CPA | PR | Limit | |
+|---|---|---|---|---|---|---|
+| Ethylene glycol | Elliott, k -0.115 | published, Derawi 2003 | T 0.78 to 0.95 K; y 0.0035; a_w 0.0125 | 0.87 K; 0.017; 0.008 | 1.0; 0.02; 0.02 | met |
+| Diethylene glycol | CR-1, -0.115 | published, Derawi 2003 | T 0.84 K, one paper | 0.88 K | 1.0 | met |
+| Propylene glycol | Elliott, -0.1483 | own | a_w 0.014; freezing 0.004 | 0.010; 0.015 | 0.02 | met |
+| Methanol | Elliott, -0.09 | published, Kontogeorgis 2006 | T 0.53 K; y 0.011; gamma_w 0.002 | 0.24; 0.010; **0.032** | 1.0; 0.02; 0.010 | met |
+| Ethanol | own constants, Elliott, -0.0983 | own; the published set gives 0.62 K | T 0.28 K; y 0.008 | 0.67; **0.027** | 1.0; 0.02 | met |
+| Monoethanolamine | own constants, Elliott, -0.2176 | own; Avlund 2008 gives 3.03 K, y 0.031 | **T 1.41 K**; y 0.008 | **3.14; 0.035** | 1.0; 0.02 | **failed** |
+| Carbon dioxide | k -0.22273 + 8.6175e-4 T, beta 0.139 | own; published 21.5; 6.1 % | **water in gas 13.4 %**; dissolved 3.9 % | **12.1; 96.8** | 10; 15 | **failed** (gas side) |
+| Hydrogen sulfide | 0.10328, beta 0.2473 | own | 6.5; 11.7 % | 6.0; **68** | 10; 15 | met |
+| Nitrogen | -1.4507 + 4.0417e-3 T | own | 2.3; 1.9 % | 1.1; **99.8** | 10; 15 | met, 274 to 373 K |
+| Methane | -0.02925 | own; published 6.4 and 7.5 % | 4.2 % | 3.0 | 10 | met, gas side only |
+| Ethane | -0.46744 + 1.334e-3 T | own; a constant fails (12.4 %) | 5.5 % | 3.7 | 10 | met, gas side only |
+| Propane | 0.1135 | published | 4.7 % | 4.6 | 10 | met, gas side only |
+| n-Butane | 0.12805 | own; published 10.6 % | 7.3 % | 9.5 | 10 | met, gas side only |
+| Benzene | -0.0227, beta 0.0628 | own | water 11.7; dissolved 11.9 % | 12.6; **98.9** | 20; 40 | met |
+| Toluene | -0.06096, beta 0.0501 | own | 15.8; 25.0 | 11.0; **99.6** | 19; 40 | met |
+| Ethylbenzene | -0.08493, beta 0.0446 | own | 14.4; 22.5 | 9.2; **99.9** | 20; 40 | met |
+| p-Xylene | -0.09169, beta 0.040 | own | 2.6 (one value); 28.6 | 6.5; **99.8** | 16; 40 | met |
+| m-Xylene | -0.08961, beta 0.0455 | own | **35.4**; 14.6 | **16.7; 99.9** | 11; 40 | **failed** |
+| o-Xylene | -0.07286, beta 0.0481 | own | no data left | | | not tested |
+| n-Hexane | -0.0848 | own | 9.8; **52 to 206** | 17.4; **100** | 20; 40 | water met, **oil failed** |
+| Isopentane, n-heptane | -0.0641, -0.0884 | own | 18.0, 18.9 (one paper left out); n-heptane **46 to 72** | 18.5, 18.6 | 20; 40 | water met, **oil failed** |
+| n-Octane | -0.0867 | own | 12.3; **71** | **33.2; 100** | 20; 40 | water met, **oil failed** |
+| n-Decane | -0.0727 | own | **17.3; 98** | **17.3; 100** | 5; 40 | **failed** |
+| Cyclohexane | 0.051 | published, Derawi 2003; own 42.7 % | **36.0**; 16 to **77** | 18.0; **100** | 20; 40 | **failed**, PR better for the water |
+| C9, C11, C12 | -0.0814, -0.0970, -0.1098 | own | one or two values, follow the trend of C6 and C7 | | | not tested |
+
+- **Refused, no value ships:** methyl diethanolamine (Avlund's published pair: 19 false liquid splits, 2.8 K; own k 4.0 to 6.1 K; PR as shipped 3.3 K, D130), sulfolane (k and beta from one isotherm: 3.1 K; PR 3.6), n-pentane (one value, off the trend), n-tridecane and n-hexadecane (off the trend). Use Peng-Robinson.
+- **Diethanolamine, scored only** (Avlund 2008, points read from figures): 2.1 K at 373 K, 8.5 K at 473 K, 7.3 and 11.3 K on two isobaric papers; failed. Not in the database.
+- Monoethanolamine with k0 + k1 T came to 0.98 K when only every third point was fitted, and to 1.26 K with all: failed, not taken.
+- No false liquid split of any associating pair, 250 to 480 K, 1 to 100 bar (test).
+- The measured vapour of methanol, ethanol, monoethanolamine, ethylene glycol and TEG (16 sets) agrees with the pressures or temperatures of the same papers by Gibbs-Duhem within 0.0084 (limit 0.01).
+
+### Glycols with gases and aromatics (gas dissolved in the dry glycol; limit 15 %)
+
+| | Met | Below, shipped with a warning |
+|---|---|---|
+| Ethylene glycol | C2H6 0.0980 (5.8 %, one paper), CO2 0.0591 (13 %, four papers), H2S -0.0022 (11 %) | CH4 0.124, published, Derawi 2003 (6, 6 and 20 % on three papers, 16 % over all points; our own fit 25 and 32) |
+| Diethylene glycol | C2H6 0.0957 (6.2 %, one paper) | |
+| TEG | C1 to C3 0.1901 (7.9 % on a second gas), CO2 0.0213 (3.3 %), H2S -0.0734 (5.9 %; one paper each) | |
+| Propylene glycol | CH4 0.2227 (12.8 %), H2S -0.0092 (8.8 %; one paper each) | CO2 0.0483 (24; 49 %) |
+
+Peng-Robinson (D180): ethylene glycol CH4 16, CO2 34, C2H6 57 %; propylene glycol CO2 31 %. **Aromatics in TEG: failed** (infinite dilution 27 to 60 % too high, limit 20): no value, refused.
+
+### In the code
+- **Nothing has a default.** A compound without `[cpa]`, a field missing or unknown in it, and a pair of an associating compound without an entry are errors that name it.
+- Kernel: one new rule, the published modified Elliott rule (`ElliottModified`). The two additions approved beforehand (unequal site counts, a free solvation energy) were needed by **no set taken** and were not built. The rule passes D182's tests of derivatives, site fractions and roots, and gives the paper's own errors: 4.19, 3.15 % for TEG (printed 4.15, 3.15), 0.22 % for methanol (0.24).
+  One state of the difference test, next to a limit of stability, needed shorter steps than h/27; the quotient then meets the analytic value to 1e-9. Steps were added, no limit was changed.
+- The kernel repeats the scoring program, which shares no code with it, on all 42 pairs: 1.5e-13 on ln phi.
+
+**Second-hand.** The sets of Breil 2009 (10.1021/ie801412y) and Qvistgaard 2022 (10.1016/j.fluid.2021.113254) were read in Trancoso 2024; none ships. Propane's k is Folas's (2006) as printed by Qvistgaard 2023. The infinite dilutions of Parrish and Bestani were read from a figure (D180).
+
+**Open**
+- A natural gas with n-pentane, isobutane or oxygen and water, or with nitrogen or butanes over a glycol, is refused today for want of a pair. D187 must decide: a value with a warning, or the refusal.
+- V096 to V098 wait for M6-1B.
+- Derawi's thesis (DTU 2002) may settle the propylene glycol row; its public copies refuse automatic download.
+
+**Check.** Tests of `fs-components` and the CPA tests of `fs-thermo`, clippy of both crates, 60 data-tool tests; hash d9fbc8b104d26f04 as main 69595db. `tools/check-local.sh` waits for the coordinator.
+
 ## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
 
 **Status: approved by the owner on 2026-12-24 ("Approve all"), relayed by the M6 coordinator.** The design is `docs/M6-DESIGN.md`; no code, data or validation output changes (hash unchanged). Nothing is built yet.
