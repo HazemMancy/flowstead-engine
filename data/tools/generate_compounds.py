@@ -219,7 +219,8 @@ def source_id(text):
 HT79_CSV = os.path.join(DATA, "liquid_density", "hankinson-thomson-1979-table6.csv")
 # Not taken from Table 6: hydrogen and helium were correlated with temperature-dependent critical constants
 # (Prausnitz and Chueh), which the engine does not use (DECISIONS D51).
-HT79_SKIP = ["Hydrogen", "Helium"]
+# The glycols: Table 6 is 8 to 19 % off their measured densities (D180); V* comes from one density (density.rs).
+HT79_SKIP = ["Hydrogen", "Helium", "Ethylene glycol", "Diethylene glycol", "Triethylene glycol"]
 # Chung association factor kappa (D141 Q9: the published table only; D143): Chung et al. (1988) Table I, transcribed
 # from the page image (the same values as Chung et al. 1984, Table I).
 CHUNG_KAPPA_CSV = os.path.join(DATA, "transport", "chung-1988-table1-kappa.csv")
@@ -392,6 +393,19 @@ def sources_toml(manifest):
     entries.append(('karunarathne-2020', 'Karunarathne, S. S., Eimer, D. A., Oi, L. E. Fluids 5 (2020) 13, doi 10.3390/fluids5010013: Tables 7 and 9, form of Eq. 13; Appl. Sci. 10 (2020) 3196, doi 10.3390/app10093196: Table A5 (task D179)',
                     'journal', 'A', 'published measured values, cited (DATA_SOURCES section 5); open access, CC BY 4.0',
                     "data/transport/solution-viscosity.csv (part of the regression) and validation/literature/solution-viscosity/, transcribed from the page images, 2026-12-24 (D179)", '2026-12-24', 'https://doi.org/10.3390/fluids5010013'))
+    # Ethylene, diethylene and triethylene glycol (task D180).
+    entries.append(('nikitin-2018', 'Nikitin, E. D. et al. Critical temperatures and pressures of diethylene and triethylene glycol by pulse heating. Fluid Phase Equilib. (2018), doi 10.1016/j.fluid.2018.05.011',
+                    'journal', 'A', 'published measured values, cited (DATA_SOURCES section 5); the paper is not stored',
+                    'data/literature/critical-overrides.csv, from the NIST/TRC ThermoML Archive (doi 10.18434/mds2-2422) (D180)', '2026-12-24', 'https://doi.org/10.1016/j.fluid.2018.05.011'))
+    entries.append(('d180-glycol-vapour-pressure', 'Wagner equations of the project fitted to measured vapour pressures of the glycols (validation/literature/glycols/vapour-pressure.csv, each point with its source; most from the NIST/TRC ThermoML Archive, doi 10.18434/mds2-2422)',
+                    'dataset', 'A', 'derived by the engine from published values, cited (DATA_SOURCES section 5)',
+                    'data/tools/d180_glycols.py (task D180)', '2026-12-24', 'https://doi.org/10.18434/mds2-2422'))
+    entries.append(('chao-et-al-1986', 'Chao, J., Hall, K. R., Marsh, K. N., Wilhoit, R. C. Thermodynamic properties of key organic oxygen compounds in the carbon range C1 to C4. Part 2. Ideal gas properties. J. Phys. Chem. Ref. Data 15 (1986) 1369-1436, Table 11 (p. 1387)',
+                    'journal', 'A', 'published values, cited (DATA_SOURCES section 5); open at srd.nist.gov, not stored',
+                    'data/tools/d180_glycols.py, transcribed from the page image (D180)', '2026-12-24', 'https://doi.org/10.1063/1.555769'))
+    entries.append(('d180-glycol-cp-additivity', 'Estimate: ideal-gas Cp of ethylene glycol (Chao et al. 1986) plus one or two times that of diethyl ether (Thol 2014) minus ethane (Buecker and Wagner 2006), both from CoolProp 8.0.0',
+                    'dataset', 'A', 'derived by the engine from published values, cited (DATA_SOURCES section 5)',
+                    'data/tools/d180_glycols.py (task D180)', '2026-12-24', ''))
     # Density of phases with pseudo-components (task D164).
     entries.append(('nistir-6659', 'Bruno, T. J., Huber, M., Laesecke, A., Lemmon, E. W., et al. Thermodynamic, Transport, and Chemical Properties of "Reference" JP-8. NISTIR 6659, National Institute of Standards and Technology: Tables 13 and 15 (distillation), 20-24 (compressed-liquid density)',
                     'book', 'A', 'US government report; measured values, cited (DATA_SOURCES section 5); the report is not stored',

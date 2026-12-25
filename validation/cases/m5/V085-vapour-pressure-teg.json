@@ -1,0 +1,117 @@
+{
+ "id": "V085",
+ "part": "vapour pressure TEG",
+ "title": "Vapour pressure of triethylene glycol from 1 kPa against measurement",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "vapour_pressure",
+  "compounds": [
+   "Triethylene glycol"
+  ],
+  "points": [
+   [
+    "133, 10.1021/je401020e",
+    480.39,
+    0.0,
+    1.0,
+    10000.0
+   ],
+   [
+    "134, 10.1021/je401020e",
+    500.97,
+    0.0,
+    1.0,
+    20000.0
+   ],
+   [
+    "135, 10.1021/je401020e",
+    524.64,
+    0.0,
+    1.0,
+    40000.0
+   ],
+   [
+    "136, 10.1016/j.fluid.2015.07.030",
+    535.65,
+    0.0,
+    1.0,
+    53330.0
+   ],
+   [
+    "137, 10.1016/j.fluid.2015.07.030",
+    543.87,
+    0.0,
+    1.0,
+    66660.0
+   ],
+   [
+    "138, 10.1016/j.fluid.2015.07.030",
+    551.33,
+    0.0,
+    1.0,
+    79990.0
+   ],
+   [
+    "139, 10.1016/j.fluid.2015.07.030",
+    559.01,
+    0.0,
+    1.0,
+    95990.0
+   ],
+   [
+    "140, Steele et al. 2002 as quoted by Gironi et al.",
+    561.7,
+    0.0,
+    1.0,
+    101325.0
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 8.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 5.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "limit of 5 % set before scoring"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 4.5
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 4.5 %"
+  },
+  {
+   "path": "worst",
+   "expected": 0.0,
+   "tol": {
+    "abs": 20.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 20 %"
+  }
+ ]
+}

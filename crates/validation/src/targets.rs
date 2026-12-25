@@ -72,6 +72,7 @@ const RUNNABLE: &[(&str, Runner)] = &[
     ("flash.hydrate_branch", crate::hydrate::branch),
     ("flash.hydrate_t_data", crate::hydrate::formation_t_data),
     ("flash.hydrate_t_methanol", crate::hydrate::formation_t_methanol),
+    ("flash.glycols", crate::glycols::glycols),
     ("transport.dense_fluid", crate::dense_fluid::dense_fluid),
     ("transport.solution_viscosity", crate::solution_viscosity::solution),
     ("transport.liquid_viscosity", crate::transport_liquid::liquid_viscosity),
@@ -634,6 +635,10 @@ fn build(inp: &CubicInput) -> Result<Built, String> {
                 .ok_or_else(|| format!("{}: the quantum-gas constants need the molar mass", c.name))?;
             cfg.quantum[k] = fs_thermo::quantum_gas(cas, m * 1e3);
         }
+    }
+    if let Some(set) = &set {
+        // D180: the extra alpha constant belongs to the compound, as in `CubicEos::from_set`.
+        cfg.alpha_k1 = set.iter().map(|c| fs_thermo::alpha_k1(c.cas, cfg.family)).collect();
     }
     let eos = CubicEos::new(consts, cfg).map_err(|e| e.to_string())?;
     Ok(Built { eos, set, mw, root })
@@ -1332,6 +1337,7 @@ fn case_costald(inp: &CubicInput, c: &[CaseCostald]) -> Result<Vec<Option<fs_the
                 estimated: false,
                 polar: false,
                 quantum: None,
+                in_water: fs_thermo::density::InWater::Other,
             }))
         })
         .collect()

@@ -6,9 +6,9 @@ owner's notes are in `validation/literature/Q12-*.md`. A compound enters the dat
 and the acentric factor (D36).
 
 - **17 of 18 have Tc and Pc.** Diethanolamine has none.
-- **11 are in the database:** n-C13, n-C14, n-C16, n-C20, 1,3-butadiene, methylcyclopentane, methylcyclohexane,
-  MDEA, MEA, sulfolane, CS2.
-- **6 wait for an acentric factor:** acetylene, methanethiol, ethanethiol, EG, DEG, TEG. No open primary
+- **14 are in the database:** n-C13, n-C14, n-C16, n-C20, 1,3-butadiene, methylcyclopentane, methylcyclohexane,
+  MDEA, MEA, sulfolane, CS2, and since D180 EG, DEG, TEG.
+- **3 wait for an acentric factor:** acetylene, methanethiol, ethanethiol. No open primary
   vapour-pressure paper was found, and no class A normal boiling point for a Lee-Kesler estimate (D77).
 
 ## Sources (as cited in the owner's transcription)
@@ -19,7 +19,7 @@ and the acentric factor (D36).
 | 1,3-butadiene | Tsonopoulos and Ambrose, J. Chem. Eng. Data 41 (1996) 645-656 (Part 6), Table 1 p. 646 | Scott, Meyers, Rands, Brickwedde and Bekkedahl, J. Res. NBS 35 (1945) 39, Eq. 4 |
 | acetylene | the same, Table 1 p. 646 | none yet: the measurement is Ambrose and Townsend, Trans. Faraday Soc. 60 (1964) 1025 (not obtained); NIST's fit gives 0.1894, a cross-check only |
 | methylcyclopentane, methylcyclohexane | Daubert, J. Chem. Eng. Data 41 (1996) 365-372 (Part 5), Table 1 p. 366 | Willingham, Taylor, Pignocco and Rossini, J. Res. NBS 35 (1945) 219, Table 3 (Antoine), via a Wagner fit through the IUPAC critical point |
-| EG, DEG, TEG | Kudchadker, Ambrose and Tsonopoulos, J. Chem. Eng. Data 46 (2001) 457-479 (Part 7), Table 1 p. 458 | none yet: Ambrose and Hall, J. Chem. Thermodyn. 13 (1981) 61 (EG, DEG), and the Steele et al. DIPPR-project papers (DEG, TEG), not obtained |
+| EG, DEG, TEG | Kudchadker, Ambrose and Tsonopoulos, J. Chem. Eng. Data 46 (2001) 457-479 (Part 7), Table 1 p. 458; DEG and TEG: Nikitin 2018 instead (D180) | our Wagner fits to measured vapour pressures of the ThermoML archive and Krieger 2018 (D180, `data/tools/d180_glycols.py`); Ambrose and Hall 1981 and Steele et al. 2002 not obtained |
 | methanethiol, ethanethiol | Tsonopoulos and Ambrose, J. Chem. Eng. Data 46 (2001) 480-485 (Part 8), Table 1 p. 481 | none yet: Osborn and Douslin, J. Chem. Eng. Data 11 (1966) 502, not obtained |
 | MDEA | VonNiederhausern, Wilson and Giles, J. Chem. Eng. Data 51 (2006) 1990-1995, Table 2 Section A p. 1991 | the same paper, Table 7 vapour pressure |
 | sulfolane | Steele, Chirico, Knipmeyer and Nguyen, J. Chem. Eng. Data 42 (1997) 1021-1036, Table 5 p. 1028 (estimated set) | the same, Table 5 Wagner equation (0.5234 as printed) |
@@ -40,6 +40,6 @@ difference is the rounding of the abridged weights (+15 ppm).
 
 ## Still open: ideal-gas Cp, heat of formation and entropy
 
-15 of the 18 have no ideal-gas Cp, Hf or S from NASA thermo.inp or CoolProp: n-C13, n-C14, n-C16, n-C20,
+(Since D78: MEA has its Cp from Herrig, D86; EG from Chao 1986, DEG and TEG estimated, D180.) 15 of the 18 have no ideal-gas Cp, Hf or S from NASA thermo.inp or CoolProp: n-C13, n-C14, n-C16, n-C20,
 methylcyclopentane, methylcyclohexane, EG, DEG, TEG, MEA, DEA, MDEA, methanethiol, ethanethiol, sulfolane. The
 sources proposed are in DECISIONS D78; none is used before the owner rules.

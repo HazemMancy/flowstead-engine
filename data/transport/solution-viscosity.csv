@@ -1,6 +1,6 @@
 # Liquid viscosity of alcohols, glycols, amines and sulfolane, pure and with water (task D179). Read by crates/transport/src/solution_viscosity.rs.
 # THE CONSTANTS ARE THE PROJECT'S OWN REGRESSION of measured viscosities of the NIST/TRC ThermoML Archive (doi 10.18434/mds2-2422) and of Karunarathne, Eimer and
-# Oi 2020 (doi 10.3390/fluids5010013 and 10.3390/app10093196), not published values. Papers, scores and failed limits: docs/DECISIONS.md D179.
+# Oi 2020 (doi 10.3390/fluids5010013 and 10.3390/app10093196), not published values. Papers, scores and failed limits: docs/DECISIONS.md D179 (the glycols of D180 too).
 # ln(eta / Pa s): pure solvent a + b/(T - t0); with water w_i w_water sum_k (c_k + d_k 300/T)(S - w_water)^k, mass fractions, S the share of all solvents, T in K.
 # with: "water", or "pure" when no terms with water are given (at most 1 mass % water). t1 to t4, K: refused below t1, warned to t2, warned from t3, refused above t4.
 # avg, worst: % on papers the fit had not seen. A new solvent is a new row; its compound must be in the database.
@@ -8,6 +8,8 @@ cas,name,with,a,b,t0,t1,t2,t3,t4,avg,worst,c0,d0,c1,d1,c2,d2,c3,d3
 67-56-1,Methanol,water,-11.627466,1227.997802,0,243,273.15,328.15,373.2,2.6,8,-6.943061,10.052181,5.222053,-5.528847,,,,
 64-17-5,Ethanol,water,-12.518064,1696.792359,0,268,268,328.15,353.2,2.5,12,-10.930324,14.331376,5.391630,-6.690330,-0.870292,1.239214,0.882905,0.133831
 57-55-6,Propylene glycol,water,-11.436792,1188.972942,155,253.15,273.15,450,450,4.8,16,1.034219,-1.693442,2.592110,-3.393140,,,,
+107-21-1,Ethylene glycol,water,-10.318041,923.851353,150,283.15,293.15,449.85,464.4,4.0,19,1.024803,-1.852750,-0.045888,-0.492771,,,,
+111-46-6,Diethylene glycol,water,-10.122445,904.946676,160,288.15,293.15,447.65,464.05,2.0,10,0.743029,-1.334583,0.695218,-0.204206,-5.175264,6.091270,,
 141-43-5,Monoethanolamine,water,-10.164120,792.699739,170,283.15,293.15,363.15,393.15,4.4,26,-1.067292,2.216382,-6.174608,8.448072,-2.150681,3.378277,,
 105-59-9,Methyl diethanolamine,water,-11.948872,1529.745362,135,278.15,288.15,363.15,393.15,2.8,19,-2.017858,2.522199,-8.780893,12.176890,-4.223547,6.519897,,
 126-33-0,Sulfolane,pure,-9.740510,996.093867,110,298.15,298.15,423.15,423.15,2.7,19,,,,,,,,

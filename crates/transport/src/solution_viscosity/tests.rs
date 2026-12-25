@@ -6,10 +6,12 @@ use super::*;
 use fs_components::Database;
 
 const WATER: &str = "Water";
-const SOLVENTS: [&str; 5] = [
+const SOLVENTS: [&str; 7] = [
     "Methanol",
     "Ethanol",
     "Propylene glycol",
+    "Ethylene glycol",
+    "Diethylene glycol",
     "Monoethanolamine",
     "Methyl diethanolamine",
 ];
@@ -71,7 +73,7 @@ fn with_water(s: &str, w: f64) -> [(&str, f64); 2] {
 #[test]
 fn the_data_file_is_read_whole() {
     let terms: Vec<usize> = table().iter().map(|s| s.water.as_ref().map_or(0, Vec::len)).collect();
-    assert_eq!(terms, [2, 4, 2, 3, 3, 0]);
+    assert_eq!(terms, [2, 4, 2, 2, 3, 3, 3, 0]);
     for s in table() {
         assert!(
             s.range.is_sorted() && s.pure[2] < s.range[0] && s.error[0] < s.error[1],
@@ -419,4 +421,41 @@ fn same_bits_everywhere() {
         .map(|(m, o, t, p, _)| mu(&m, &o, t, p).to_bits())
         .collect();
     assert_eq!(got, BITS, "{got:?}");
+}
+
+/// D180: a blend with monoethanolamine and a little carbon dioxide gets one message on the carbon dioxide, not two that contradict each other; the
+/// rise stays that of the monoethanolamine.
+#[test]
+fn a_blend_with_monoethanolamine_has_one_message_on_carbon_dioxide() {
+    let about = |m: &[(&str, f64)], co2: f64| -> Vec<String> {
+        (result(m, &[("Carbon dioxide", co2)], 313.15, 1e6)
+            .expect("a value")
+            .warnings
+            .into_iter())
+        .filter(|w| w.contains("carbon dioxide"))
+        .collect()
+    };
+    let blend = about(
+        &[
+            ("Monoethanolamine", 0.15),
+            ("Methyl diethanolamine", 0.25),
+            (WATER, 0.6),
+        ],
+        0.01,
+    );
+    assert_eq!(blend.len(), 1, "{blend:?}");
+    assert!(
+        blend[0].contains("measured on monoethanolamine alone; untested in a blend of amines"),
+        "{blend:?}"
+    );
+    let alone = about(&[("Monoethanolamine", 0.3), (WATER, 0.7)], 0.01);
+    assert!(
+        alone.len() == 1 && alone[0].contains("330 measured points"),
+        "{alone:?}"
+    );
+    let other = about(&[("Methyl diethanolamine", 0.4), (WATER, 0.6)], 0.01);
+    assert!(
+        other.len() == 1 && other[0].contains("no tested correction here"),
+        "{other:?}"
+    );
 }

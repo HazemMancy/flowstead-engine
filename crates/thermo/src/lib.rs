@@ -21,13 +21,13 @@ pub mod pseudo_density;
 
 pub use cubic::{
     CubicConstants, CubicEos, CubicState, EosConfig, EosFamily, HYSYS_SQRT_TR_SWITCH, KijMatrix, Mixture,
-    PR78_OMEGA_SWITCH, QuantumGas, RootChoice, WaterAlpha, multiphase_trial_flags, quantum_gas,
+    PR78_OMEGA_SWITCH, QuantumGas, RootChoice, WaterAlpha, alpha_k1, multiphase_trial_flags, quantum_gas,
 };
 pub use density::{CostaldConstants, LiquidDensityMethod, RackettConstants, ShiftMethod, VolumeShift};
 pub use helmholtz::{Helmholtz, PhaseDerivs, PressureEval};
 pub use kij::{
-    HydrocarbonKij, KijEntry, KijSource, KijTable, WaterKij, database_kij, database_kij_with,
-    water_below_standard_reason, water_cpa_listed_reason, water_placeholder_reason,
+    GlycolGas, HydrocarbonKij, KijEntry, KijSource, KijTable, WaterKij, database_kij, database_kij_with,
+    glycol_gas_pair, water_below_standard_reason, water_cpa_listed_reason, water_placeholder_reason,
 };
 pub use label::{LabelConvention, LabelRule, PhaseLabel, Prop, ReasonCode};
 pub use model::{Critical, ThermoModel};

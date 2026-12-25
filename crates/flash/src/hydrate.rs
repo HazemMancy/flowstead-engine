@@ -382,15 +382,14 @@ struct Methanol {
 /// hydrates enter the contract).
 pub fn inhibitor_refusal(name: &str) -> String {
     let why = match name.to_ascii_lowercase().as_str() {
-        "ethylene glycol" | "diethylene glycol" | "triethylene glycol" | "diethanolamine" => {
-            "it is not modelled: no critical constants (Tc, Pc, omega) in the database and no water-pair data \
-             (Chouireb 2018 SI)"
+        "diethanolamine" => "it is not modelled: no critical constants in the database",
+        "ethylene glycol" | "diethylene glycol" | "triethylene glycol" | "propylene glycol" => {
+            "its effect on the hydrate temperature is not validated (D180)"
         }
         "ethanol" | "monoethanolamine" | "methyl diethanolamine" => {
             "its water k_ij is below the D130 standard (D131), so its effect on the water activity is not validated"
         }
         "sulfolane" => "its water k_ij failed the out-of-sample test (D130); k = 0",
-        "propylene glycol" => "no water-pair data (D130)",
         "ammonia" => "no water-pair k_ij",
         _ => "its effect on the water activity is not validated",
     };

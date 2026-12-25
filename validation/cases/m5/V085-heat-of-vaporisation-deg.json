@@ -1,0 +1,67 @@
+{
+ "id": "V085",
+ "part": "heat of vaporisation DEG",
+ "title": "Heat of vaporisation of diethylene glycol against calorimetry",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "heat_of_vaporisation",
+  "compounds": [
+   "Diethylene glycol"
+  ],
+  "points": [
+   [
+    "0, Steele et al. 2002",
+    420.0,
+    0.0,
+    1.0,
+    66900.0
+   ],
+   [
+    "1, Steele et al. 2002",
+    460.0,
+    0.0,
+    1.0,
+    63100.0
+   ],
+   [
+    "2, Steele et al. 2002",
+    500.0,
+    0.0,
+    1.0,
+    59200.0
+   ],
+   [
+    "3, Steele et al. 2002",
+    540.0,
+    0.0,
+    1.0,
+    55100.0
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 4.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 5.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "limit of 5 % set before scoring"
+  }
+ ]
+}

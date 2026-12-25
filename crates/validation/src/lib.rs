@@ -18,6 +18,7 @@ pub mod dense_fluid;
 pub mod determinism;
 pub mod fluids_in_use;
 pub mod gas_viscosity;
+pub mod glycols;
 pub mod heavy_oil;
 pub mod hydrate;
 pub mod identities;

@@ -1,0 +1,216 @@
+{
+ "id": "V091",
+ "part": "heat capacity MEG with water",
+ "title": "Liquid heat capacity of ethylene glycol with water against measurement",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "liquid_cp",
+  "compounds": [
+   "Ethylene glycol",
+   "Water"
+  ],
+  "points": [
+   [
+    "0, 10.1021/je020140j",
+    293.15,
+    100000.0,
+    0.0676,
+    87.6048
+   ],
+   [
+    "1, 10.1021/je020140j",
+    293.15,
+    100000.0,
+    0.3031,
+    98.3688
+   ],
+   [
+    "2, 10.1021/je020140j",
+    293.15,
+    100000.0,
+    0.723,
+    127.904
+   ],
+   [
+    "3, 10.1021/je020140j",
+    303.15,
+    100000.0,
+    0.1105,
+    87.0473
+   ],
+   [
+    "4, 10.1021/je020140j",
+    303.15,
+    100000.0,
+    0.3031,
+    99.153
+   ],
+   [
+    "5, 10.1021/je020140j",
+    313.15,
+    100000.0,
+    0.1105,
+    87.482
+   ],
+   [
+    "6, 10.1021/je020140j",
+    313.15,
+    100000.0,
+    0.4036,
+    108.065
+   ],
+   [
+    "7, 10.1021/je020140j",
+    323.15,
+    100000.0,
+    0.162,
+    90.9992
+   ],
+   [
+    "8, 10.1021/je020140j",
+    323.15,
+    100000.0,
+    0.4036,
+    109.532
+   ],
+   [
+    "9, 10.1021/je020140j",
+    333.15,
+    100000.0,
+    0.0312,
+    88.8049
+   ],
+   [
+    "10, 10.1021/je020140j",
+    333.15,
+    100000.0,
+    0.2248,
+    96.5973
+   ],
+   [
+    "11, 10.1021/je020140j",
+    333.15,
+    100000.0,
+    0.537,
+    121.181
+   ],
+   [
+    "12, 10.1021/je020140j",
+    343.15,
+    100000.0,
+    0.0676,
+    89.0953
+   ],
+   [
+    "13, 10.1021/je020140j",
+    343.15,
+    100000.0,
+    0.2248,
+    97.4628
+   ],
+   [
+    "14, 10.1021/je020140j",
+    343.15,
+    100000.0,
+    0.723,
+    138.077
+   ],
+   [
+    "15, 10.1021/je020140j",
+    353.15,
+    100000.0,
+    0.0676,
+    89.4732
+   ],
+   [
+    "16, 10.1021/je020140j",
+    353.15,
+    100000.0,
+    0.3031,
+    104.987
+   ],
+   [
+    "17, 10.1021/je020140j",
+    353.15,
+    100000.0,
+    0.723,
+    140.57
+   ],
+   [
+    "18, 10.1021/je020140j",
+    363.15,
+    100000.0,
+    0.1105,
+    89.2669
+   ],
+   [
+    "19, 10.1021/je020140j",
+    363.15,
+    100000.0,
+    0.3031,
+    106.524
+   ],
+   [
+    "20, 10.1021/je020140j",
+    373.15,
+    100000.0,
+    0.2248,
+    100.227
+   ],
+   [
+    "21, 10.1021/je020140j",
+    373.15,
+    100000.0,
+    0.723,
+    144.36
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 22.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 5.0
+   },
+   "tier": "accuracy",
+   "blocking": false,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "limit of 5 % set before scoring: FAILED, recorded as failed"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 7.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 7 %"
+  },
+  {
+   "path": "worst",
+   "expected": 0.0,
+   "tol": {
+    "abs": 16.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "regression: the error may not grow beyond 16 %"
+  }
+ ]
+}

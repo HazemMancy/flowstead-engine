@@ -1,0 +1,110 @@
+{
+ "id": "V092",
+ "part": "Hydrogen sulfide in Triethylene glycol",
+ "title": "Solubility of hydrogen sulfide in triethylene glycol against measurement",
+ "milestone": 5,
+ "target": "flash.glycols",
+ "input": {
+  "kind": "solubility",
+  "compounds": [
+   "Hydrogen sulfide",
+   "Triethylene glycol"
+  ],
+  "points": [
+   [
+    "0, 10.1016/j.fluid.2011.12.025",
+    298.13,
+    184000.0,
+    0.5,
+    0.118
+   ],
+   [
+    "1, 10.1016/j.fluid.2011.12.025",
+    298.13,
+    502000.0,
+    0.5,
+    0.272
+   ],
+   [
+    "2, 10.1016/j.fluid.2011.12.025",
+    298.15,
+    270000.0,
+    0.5,
+    0.16
+   ],
+   [
+    "3, 10.1016/j.fluid.2011.12.025",
+    298.15,
+    1008000.0,
+    0.5,
+    0.465
+   ],
+   [
+    "4, 10.1016/j.fluid.2011.12.025",
+    298.2,
+    1039000.0,
+    0.5,
+    0.483
+   ],
+   [
+    "5, 10.1016/j.fluid.2011.12.025",
+    322.83,
+    421000.0,
+    0.5,
+    0.142
+   ],
+   [
+    "6, 10.1016/j.fluid.2011.12.025",
+    323.02,
+    1609000.0,
+    0.5,
+    0.432
+   ],
+   [
+    "7, 10.1016/j.fluid.2011.12.025",
+    323.04,
+    791000.0,
+    0.5,
+    0.246
+   ],
+   [
+    "8, 10.1016/j.fluid.2011.12.025",
+    323.19,
+    288000.0,
+    0.5,
+    0.102
+   ],
+   [
+    "9, 10.1016/j.fluid.2011.12.025",
+    323.28,
+    1644000.0,
+    0.5,
+    0.423
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "n",
+   "expected": 10.0,
+   "tol": {
+    "abs": 0.0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "every point has a value"
+  },
+  {
+   "path": "aad",
+   "expected": 0.0,
+   "tol": {
+    "abs": 15.0
+   },
+   "tier": "accuracy",
+   "blocking": true,
+   "source": "DECISIONS D180; validation/literature/glycols/README.md",
+   "tolReason": "limit of 15 % set before scoring; the k_ij was fitted to these points"
+  }
+ ]
+}
