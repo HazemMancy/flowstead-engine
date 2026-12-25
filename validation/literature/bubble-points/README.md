@@ -21,3 +21,8 @@ same two shares as the impurity's; with methane's share the pressures lie within
 `added-pairs.csv`: 138 points of 12 binaries from 15 papers, for the K_ij that are not in Table I: carbon dioxide with hydrocarbons by Figure 12, hydrogen
 sulfide with hydrocarbons by carbon dioxide's value. The same selection, but pairs from 5 points on. The archive has no points in the range of the figures for
 nitrogen (its heavier pairs lie past the end of Figure 11) and too few for hydrogen.
+
+`training.csv` (D230): 267 points, the training data of the seven K_ij fitted by the engine without hydrogen. From the same archive; **none is in the two score
+sets above**, on which no value was fitted. From other papers than the score set's where the archive has them; for benzene with methane and with cyclohexane,
+carbon dioxide + cyclohexane and hydrogen sulfide + n-heptane they are the points of the score set's own papers that the selection above left unused (benzene + cyclohexane
+has one point more, of another paper). Points measured at a given pressure are included. Liquid mole fraction 0.02 to 0.98.

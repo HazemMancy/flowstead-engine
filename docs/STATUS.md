@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **D230 (2026-12-25, [Opus]; rulings by the M5 coordinator):** the failed limits of the Lee-Kesler-Plocker model. 16 K_ij fitted to measured data, 9 of them of hydrogen, whose printed ones miss measured bubble points by 8 to 79 %; cross-validated 4 to 10 % now, and gas densities improve.
+  **Still failed:** measured bubble points 5.41 % (was 6.52; limit 5; Peng-Robinson 5.40), because the mixing rule cannot follow carbon dioxide with C6 to C10; pure hydrogen 1.4 % at 150 atm (the cure spoils its mixtures); 12 values of the tables of 1975, where our values hold at 40 digits.
+  One fitted value, methane + n-hexane, was withdrawn: worse on unseen data. Hydrogen + n-hexane is 22 % off and says so. Hash unchanged. The full check has not run yet.
 - **D183 (2026-12-25, [Opus]; design approved by the owner; rulings by the M5 coordinator):** the Lee-Kesler-Plocker model (`crates/thermo/src/lkp/`, task K2 of D181), a kernel no flash or package uses yet. Derivatives agree to 1e-10; natural gas Z 0.20 % off. **Failed limits:** measured
   bubble points 6.5 % off on 485 points of 41 binaries (limit 5; Peng-Robinson 5.4), worst for carbon dioxide with C6 to C10; 67 of 420 values of Lee and Kesler's Tables 8 to 14, cold liquid, up to 0.9 % off (the printed tables contradict each other there); hydrogen at 150 atm 1.4 % (limit 1).
   Pairs beyond Table I by Plocker's figures, hydrogen sulfide by carbon dioxide's values: 12 tested, 5 within 10 %, 7 warned (11 to 17 %). Nitrogen with n-heptane and heavier is refused. Hash unchanged.
