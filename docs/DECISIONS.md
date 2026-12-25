@@ -8087,7 +8087,7 @@ Herrig's Figures 6.57 and 6.58: k near -0.19, 0.5 K off at 373 K, +8.8 K at 473 
 
 **Open.** Neerup 2025. Papers asked for: Steele 2002, Jou 1987, Parrish 1986, Bestani and Shing 1989, Horstmann 2002. Neumann et al. 2022 gives methyl diethanolamine a critical volume and an ideal-gas Cp, two gaps of a shipped compound.
 
-@CHECK@
+**Check.** Hash 70a6d29b0a62f61e to **eb9bc16abe4202be**; 664 cases, 15,329 checks, 0 blocking failures. 972 others fail, 9 more than before: the failed limits above.
 ## D181. Design of three property packages, CPA, GERG-2008 and Lee-Kesler-Plöcker, brought forward from milestone 8 (2026-12-24, approved by the owner 2026-12-25; designed by [Opus]; plan only; rulings by the M5 coordinator under the owner's approval, the interface agreed with the M6 coordinator)
 
 The owner wanted these packages now instead of in milestone 8, and approved the design ("Approve the design", 2026-12-25). The design is `docs/PACKAGES-DESIGN.md`. No code; no number moves.
