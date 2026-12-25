@@ -671,6 +671,10 @@ f_b = Z - 1, f_aa = (H - H*) / RT - (Cp - Cp*) / R, and f_ab, f_bb from the slop
 where tau_i = n d ln T_cM / dn_i and pi_i = n d ln p_cM / dn_i; the derivatives by T, P and n_j follow by the chain rule. Hydrogen and helium have
 T_c(T), p_c(T) of [GCP66], so tau and pi depend on T and H, Cp contain those slopes. There is no F(T, V, n), hence no critical point by [HK80].
 
+**K_jk** (D230): fitted by the engine to measured bubble points for 16 pairs (`lkp::FITTED`, each with its DOIs and the value it replaces), else Table I of [PKP78],
+else its Figures 10 to 13, else for hydrogen sulfide carbon dioxide's. The acentric factor of hydrogen and helium stays 0 as [GCP66] says, although 0 is what makes
+pure hydrogen's Z 1.4 % high at 125 K and 150 atm: a value of -0.046 cures that and worsens hydrogen's bubble points.
+
 ## 6B. GERG-2008 (D184)
 
 `crates/thermo/src/gerg/`, not yet used by a package. [KW12], Eq. 8 to 17, with mole numbers n and N = sum n_i: F(T, V, n) = sum n_i a_i(delta, tau) + (1/N) sum_(i<j) n_i n_j F_ij a_ij(delta, tau),

@@ -8240,18 +8240,18 @@ Noted by the coordinator: 18 times SRK for three compounds. D181's limit of 8 is
 | Test | Result | Limit | |
 |---|---|---|---|
 | Tables 5 to 7, 240 values | 238 within one unit; the critical point misses (Z 0.2918 for 0.2901, H 2.574 for 2.584) | one unit, but for that point | met |
-| Tables 8 to 14, 420 values (Tr 0.30, 0.70, 1.30, 2.00) | 353 within one unit, 67 not | one unit | **failed** |
+| Tables 8 to 14, 420 values (Tr 0.30, 0.70, 1.30, 2.00) | 353 within one unit, 67 not | one unit | **failed**; the print is at fault, D230 |
 | ln phi_i; h; s; Cp against numerical derivatives | 4e-11; 5e-12; 4e-12; 2e-11 | 1e-7 | met |
 | Derivatives of ln phi by T, P, n; of v | 3e-11, 3e-12, 9e-11; 5e-12 | 1e-7 | met |
 | sum x_i ln phi_i; Gibbs-Duhem | 3e-15; 8e-15 | 1e-10; 1e-9 | met |
 | Order of compounds; two halves | 4e-15; 0 | 1e-12; 1e-10 | met |
 | Z of natural gas against CoolProp, 16 states | 0.20 % on average, 0.73 % at worst (Peng-Robinson 2.06, 4.98) | as D181 found | met |
-| **Measured bubble points**, 41 binaries, 57 papers from 2003 on | **6.5 %** on 485 points both models solve; Peng-Robinson 5.4 % | 5 % | **failed** |
-| Hydrogen at 125 K, 15 to 150 atm (own check) | 0.1 to 0.7 %; 1.4 % at 150 atm | 1 % | **failed** at 150 atm |
+| **Measured bubble points**, 41 binaries, 57 papers from 2003 on | **6.5 %** on 485 points both models solve; Peng-Robinson 5.4 % | 5 % | **failed**; 5.4 % since D230, still failed |
+| Hydrogen at 125 K, 15 to 150 atm (own check) | 0.1 to 0.7 %; 1.4 % at 150 atm | 1 % | **failed** at 150 atm; cause in D230 |
 | Estimated pairs, 12 binaries with measured points | 5 within 10 %, 7 within 20 %, none above | ruling 1 | see below |
 
 - **The 67 table values** (checked on the coordinator's order): deviation terms and heat capacities, 55 of the cold liquid at Tr 0.30, at most 0.9 % off. **The first guess, a volume not converged in 1975, is wrong:** no single error of the reference fluid's volume brings h, s, ln phi and Cp of any missed state at Tr 0.30 up to Pr 3 within the limit, at Pr 3 the printed Z allows an error of 5e-5 only, and the simple fluid's own h and s (Tables 7 and 9) reproduce.
-  **The printed tables contradict each other instead.** At Tr 0.30, d(ln f/P)/d(ln P) = Z - 1 turns the printed Z1 into log(f/P)1; the printed log(f/P)1 leave that line by 2.9 to 3.9 units between Pr 0.4 and 3 (0.9 to 1.6 below Pr 0.4, 0.3 to 0.6 from Pr 5), ours by 0.5 units everywhere (a test). Printed h1, s1 and log(f/P)1 fit each other, so h1 and s1 carry the same fault. No error was found on our side: the derivatives agree with numerical ones to 1e-10, and our curve is smooth from Pr 3 to 5, where the misses stop at once. For the 12 misses at Tr 0.70 and 1.30 (at most 0.1 %) the cause is not known.
+  **The printed tables contradict each other instead.** At Tr 0.30, d(ln f/P)/d(ln P) = Z - 1 turns the printed Z1 into log(f/P)1; the printed log(f/P)1 leave that line by 2.9 to 3.9 units between Pr 0.4 and 3 (0.9 to 1.6 below Pr 0.4, 0.3 to 0.6 from Pr 5), ours by 0.5 units everywhere (a test). Printed h1, s1 and log(f/P)1 fit each other, so h1 and s1 carry the same fault. No error was found on our side: the derivatives agree with numerical ones to 1e-10, and our curve is smooth from Pr 3 to 5, where the misses stop at once. For the 12 misses at Tr 0.70 and 1.30 (at most 0.1 %) the cause is not known (D230: our values hold at 40 digits).
 - **Bubble points:** 3 of 491 points have no bubble point in the model (Peng-Robinson 6), all close to the critical point; see "The search corrected" below. 23 of 41 pairs are within 5 % (Peng-Robinson 27). Worst among pairs Peng-Robinson fits: benzene + n-nonane 24 %, carbon dioxide + cyclohexane 22 %, both too low. Looked at afterwards, so not a score: carbon dioxide with C6 to C10, cyclohexane and benzene is 13.6 % off (Peng-Robinson 5.8), mostly too low; the other 34 pairs 5.0 % (5.3). No K_ij was changed.
 - **Speed**, one ln phi of the stable phase: 3 compounds 2.7 us (Peng-Robinson 1.0), 10 compounds 2.8 us (2.9); with derivatives 3.8 (2.5) and 5.6 (6.8). Other sessions shared the computer.
 
@@ -8547,3 +8547,65 @@ The dump of the 664 cases: every line the same, in the same order (34,752 number
 
 **Speed**, old and new in turns, median of the ratios, two runs (20 rounds; 25 on the final code): benchmark 05 +1.3 and +0.8 %, three valves in a row on Peng-Robinson -19 and -20 %, a stream of 20 components -2 and +2.8 %, three valves on steam **+7.4 and +5.3 %: over the limit of 3 %**, accepted by the coordinator as a recorded failed limit. That is 15 us on 209: the steam states take 36 us and reading and writing the JSON 115. About 11 us are the graph, the unit objects and the solver's
 bookkeeping, a fixed cost per flowsheet that no calculation repeats. The computer was shared, so the figures scatter by several per cent.
+
+## D230. Lee-Kesler-Plocker: 16 K_ij fitted to measured data; what cannot be fixed, with its cause (2026-12-25; built by [Opus]; rulings by the M5 coordinator)
+
+Repairs of D183's three failed limits. No limit was loosened, no point or paper dropped to pass. The model still has no user: hash unchanged (that of main, d9fbc8b104d26f04 since M6-1B).
+
+| Failed in D183 | Before | After | Limit | |
+|---|---|---|---|---|
+| Measured bubble points, 41 binaries, 485 points | 6.52 % | **5.41 %** (Peng-Robinson 5.40) | 5 % | **still failed** |
+| Pure hydrogen, 125 K, 150 atm | 1.4 % | 1.4 % | 1 % | **still failed**, cause known, cure rejected |
+| Tables of 1975, 12 values at Tr 0.70 and 1.30 | 12 miss | 12 miss | one unit | **still miss**; ours confirmed at 40 digits |
+| Found on the way: hydrogen's bubble points | 8 to 79 % | 4 to 10 % for 9 of 13 pairs | - | 4 pairs keep 8 to 22 %, warned above 10 |
+
+**1. Bubble points.** The odd values of Table I are printed so (page image, p. 327), not typed wrong.
+- **Rules, fixed before any fit.** The 491 + 138 points of D183 are the score set, never fitted on, run once. Training data: the ThermoML archive, other papers where it has any, else unused points of the same paper. A value is adopted only if cross-validation inside the training data (by paper; with one paper by temperature) lowers the average error by 1 point and a fifth, the folds agree within 0.02, and the density of the gas does not get worse. No pair may gain a false liquid-liquid split (none did).
+- Eight values were committed before the single scoring run (a local commit, squashed since with the rest of the branch); **one was withdrawn after it** (methane + n-hexane, worse on data it had not seen: this project adopts no fit that fails its out-of-sample test). The official score stays that of the run, 5.41 %. Average error in P, %:
+
+| Pair | K_ij before | after | Cross-validation | Score set | PR | |
+|---|---|---|---|---|---|---|
+| benzene + n-nonane | 1.034 | 0.996 | 14.9 to 4.5 | 24.0 to 7.4 | 5.4 | |
+| benzene + methane | 1.234 | 1.246 | 16.3 to 2.6 | 19.1 to 4.2 | 34.5 | 5 training points, same paper as the score |
+| carbon dioxide + cyclohexane | 1.054 | 1.001 | 23.3 to 11.1 | 22.0 to 8.8 | 6.3 | same papers; gas density not checked, no data |
+| carbon dioxide + n-dodecane | 1.243 (Fig. 12) | 1.234 | 10.5 to 8.2 | 17.4 to 14.1 | 4.2 | |
+| hydrogen sulfide + n-heptane | 1.058 (CO2's) | 1.042 | 13.2 to 8.0 | 14.0 to 8.3 | 2.7 | same paper |
+| benzene + cyclohexane | 0.979 | 0.982 | 1.4 to 0.2 | 1.4 to 0.2 | 4.5 | same papers but one |
+| methane + n-hexane | 1.304 | ~~1.302~~ | 2.4 to 0.8 | **8.1 to 9.0, worse** | 2.4 | **withdrawn, 1.304 stays** |
+| cyclohexane + n-nonane | 1.021 | 1.009 | 5.0 to 2.1 | not in it | 4.7 | |
+
+- Unsolved points 3 before, 3 after. Pairs within 5 %: 24 of 41 (before 23; Peng-Robinson 26). The 138 points of estimated pairs: 10.5 to 9.7 % (Peng-Robinson 5.2).
+- **Rejected on density, though the bubble points gain** (density of the gas, % off, before and after): carbon dioxide with isopentane (0.43, 0.58), with cyclopentane (0.34, 0.56), with methane (measured: 0.36, 0.69; its training points all lie at 293 to 300 K), benzene + n-octane (0.83, 1.01). Remark of the coordinator: the estimated reference (Bell 2016) used for cyclopentane and n-octane hardly resolves 0.2 %.
+- **Carbon dioxide + toluene rejected** (1.024 to 1.056 would give 27.9 to 5.8 % in cross-validation and a better gas density, 0.66 to 0.40): the ruling asked for proof that none of the 63 measured densities that get worse is an ordinary gas outside the range the model warns about. That proof failed: 55 lie outside it, and single-phase states the model calls gas get worse, e.g. 4.4 to 7.5 % at 383 K and 16.9 MPa. It keeps the estimate and its warning (14 %). Not scored with 1.056.
+- **K_ij by temperature: none.** Nitrogen + n-pentane alone needs it (7.3 to 5.1), and its gas density gets worse (0.09 to 0.15).
+- **Why 5 % still fails.** Carbon dioxide with C6 to C10 has 60 of the points and 7 to 27 % error, and the printed K_ij are already the best constants for them. With K_ij free on every isotherm most of the error stays, 4 to 14 %: it is the mixing rule, not K_ij. The limit stays recorded as failed; no further fitting (ruling).
+
+**2. Hydrogen, pure.** The acentric factor 0 of Gunn, Chueh and Prausnitz is the cause. Fitted to the reference equation at 200 to 500 K it is -0.046, and 80 to 150 K is then within 0.71 % (before 1.39). It is **not adopted**, by the rule fixed for option B below. Below 80 K it is the worse value too (40 to 75 K: 0.33 to 0.93 % on average). For pure or nearly pure hydrogen GERG-2008 (D184) is the better model, once that package exists. Helium stays: no K_ij with anything, and above about 42 K outside the range of the model.
+
+**3. Hydrogen, mixtures.** D183 had no measured point; its printed K_ij miss by 8 to 79 %. New data: 538 points of 13 binaries. 131 of them, from the public archive, are in `validation/literature/hydrogen-bubble-points`; the other 407 are not, because their two sources (the IUPAC Solubility Data Series and an authors' version) give no licence to reproduce them (ruling). The README there gives papers and pages. The 407 typed points were typed twice from page images and compared by script: no difference. Two options, both cross-validated as above:
+- **A**, acentric factor 0 and K_ij refitted; **B**, -0.046 and K_ij refitted. Rule: B only if no pair is more than 1 point worse than in A. It is worse for methane (4.2, 5.7), ethane (8.5, 10.6), propane (7.0, 8.6), n-butane (9.5, 26.2), n-hexane (13.3, 17.1), benzene (3.9, 8.5) and others. **A.** So the pairs without data needed no shifted K_ij.
+
+| Hydrogen with | K_ij before | after | Error before, % | Cross-validation, % | PR | Gas density against the reference, % |
+|---|---|---|---|---|---|---|
+| methane | 1.216 | 1.263 | 39.9 | 4.2 | 40.8 | 0.49 to 0.35; 391 measured 0.88 to 0.64 |
+| ethane | 1.604 | 1.638 | 22.7 | 8.5 | 47.4 | 0.65 to 0.55 |
+| propane | 1.826 | 1.908 | 79.2 | 7.0 | 48.2 | 0.59 to 0.42 |
+| n-butane | 2.093 | 2.152 | 32.4 | 9.5 | 38.6 | 0.44 to 0.29 |
+| nitrogen | 1.080 | 1.129 | 52.4 | 6.1 | 43.6 | 0.27 to 0.18; 399 measured 0.31 to 0.20 |
+| carbon monoxide | 1.085 | 1.159 | 78 (median) | 3.9 | 43.9 | 0.89 to 0.58 |
+| carbon dioxide | 1.624 | 1.663 | 18.6 | 8.6 | 32.0 | 0.49 to 0.39; measured gas 0.17 to 0.11 |
+| benzene | 2.318 (Fig. 13) | 2.399 | 25.8 | 3.9 | 35.9 | no data |
+| toluene | 2.499 (Fig. 13) | 2.584 | 51.8 | 8.0 | 49.8 | no data |
+| n-hexane | 2.456 | kept | 22.2 | folds 0.042 apart | 34.4 | |
+| n-heptane | 2.634 | kept | 11.2 | folds 0.029 apart | 28.3 | |
+| cyclohexane | 2.431 (Fig. 13) | kept | 7.8 | no gain | 50.6 | |
+| methylcyclohexane | 2.557 (Fig. 13) | kept | 8.2 | no gain | 51.9 | |
+
+- **On 191 rows of the same papers that no fit used,** with the fitted K_ij, % (Peng-Robinson): methane 1.9 (42), propane 2.5 (58), n-butane 3.5 (33), benzene 1.5 (27), nitrogen 4.9 (39), carbon monoxide 6.5 (39), carbon dioxide 8.2 (29).
+- That every gas density with a reference improves, though none was fitted, speaks for the refit. One exception, measured: carbon dioxide's dense fluid at 20 to 49 MPa, 0.76 to 0.83 %.
+- Carbon monoxide: with the printed value 5 of 29 points have no bubble point below 1000 MPa, so the median stands for the mean. Its measured densities in the archive (10.1021/je700307r) are about four times those of any model and were not used (README of the data).
+- **Warnings:** n-hexane "do not use its bubble points or the hydrogen dissolved in the liquid", as Peng-Robinson is no better; n-heptane with its error; every untested hydrogen pair (ethylene, n-pentane, the rest of Figure 13) says so and what the others were found to be.
+
+**4. The tables of 1975.** A second route (volume by bisection, properties from the Helmholtz energy by numerical derivatives, 40 digits) gives our 12 values to 1e-8. Excluded as cause: an error of one volume or of both, constants rounded in print (even 30 roundings leave 11 misses), the single precision of an IBM 360. The print contradicts itself at Tr 0.70 in two places, now a test: log(f/P)1 leaves the integral of the printed Z1 by 1.5 units between Pr 1.5 and 5, where rounding allows 1.03 (the two misses of Table 8 carry that fault); Table 14 has a break at Pr 1.2. For the other misses of Tables 13 and 14 the cause is unknown.
+
+**Choices of the builder:** at least 5 training points; a pair with fewer from other papers takes its own paper's too; a training point the model cannot solve counts as 20 % (hydrogen 50 %) in the search for K_ij.

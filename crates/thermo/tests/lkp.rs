@@ -11,7 +11,9 @@
 
 use fs_components::{ComponentSet, Database};
 use fs_numerics::{consts::R, math};
-use fs_thermo::lkp::{LkpConstants, LkpEos, LkpError, LkpPair, PairSource, Side, pair_k, reduced_terms};
+use fs_thermo::lkp::{
+    FITTED, LkpConstants, LkpEos, LkpError, LkpPair, PairSource, Side, fitted, pair_k, reduced_terms,
+};
 use fs_thermo::{CubicEos, EosFamily, HydrocarbonKij, PhaseLabel, QuantumGas, RootChoice, ThermoModel, database_kij};
 
 const V: RootChoice = RootChoice::Vapour;
@@ -85,7 +87,8 @@ fn l1_printed_tables() {
 
 /// The 69 values that miss the limit: (table, Tr, Pr). Two are the critical point (D181). The other 67 are deviation terms
 /// and heat capacities, 55 of them of the cold liquid at Tr 0.30, at most 0.9 % off. The printed tables contradict each
-/// other there ([`l1_printed_tables_contradict_each_other`]); no error of one volume explains them (D183).
+/// other there ([`l1_printed_tables_contradict_each_other`]); no error of one volume explains them (D183). Our
+/// values of the other 12, at Tr 0.70 and 1.30, hold at 40 digits ([`l1_the_other_twelve_misses`]).
 #[rustfmt::skip]
 const L1_FAILED: &[(usize, f64, &[f64])] = &[
     (5, 1.0, &[1.0]),
@@ -130,6 +133,77 @@ fn l1_printed_tables_contradict_each_other() {
         assert!(ours_off.abs() < 0.6);
         assert_eq!(printed_off > 2.5, (0.4..=3.0).contains(&p), "Pr {p}");
     }
+}
+
+/// The 12 misses at Tr 0.70 and 1.30 (D230). First, our values against a second route: the volume by bisection and the
+/// properties from the Helmholtz energy by numerical derivatives, in 40-digit arithmetic. Then what the print contradicts by
+/// itself at Tr 0.70:
+/// - Table 12 against Table 6 (as at Tr 0.30): between Pr 1.5 and 5 the printed log(f/P)1 leaves the integral of the printed
+///   Z1 by 1.5 units, where rounding allows 1.03. The two misses of Table 8 carry that fault, for the printed h1, s1 and
+///   log(f/P)1 fit each other.
+/// - Table 14 has a break at Pr 1.2: its slope by Pr is -30, -85, -40 units, where no smooth curve can go.
+///
+/// The cause of the other misses of Tables 13 and 14 is unknown. Not the cause: an error of one volume or of both, constants
+/// rounded in print, the single precision of the machines of 1975.
+#[test]
+fn l1_the_other_twelve_misses() {
+    let second_route = [
+        (8, 0.7, 1.2, 6.3961897050),
+        (8, 0.7, 1.5, 6.4083877729),
+        (13, 0.7, 0.4, 3.1004700640),
+        (14, 0.7, 0.4, 11.5614534433),
+        (14, 0.7, 1.0, 11.5544410313),
+        (14, 0.7, 1.2, 11.5468597999),
+        (14, 0.7, 1.5, 11.5317298547),
+        (14, 0.7, 2.0, 11.4985567330),
+        (14, 0.7, 3.0, 11.4122622364),
+        (14, 0.7, 5.0, 11.2028548301),
+        (14, 0.7, 7.0, 10.9817492447),
+        (14, 1.3, 3.0, 3.8585410260),
+    ];
+    for (table, tr, pr, value) in second_route {
+        let side = if tr < 1.0 { Side::Liquid } else { Side::Vapour };
+        let (q0, q1) = reduced_terms(tr, pr, side).unwrap();
+        let ours = match table {
+            8 => -q1[1],
+            13 => q0[4],
+            _ => q1[4],
+        };
+        assert!(
+            (ours - value).abs() < 1e-8,
+            "table {table}, Tr {tr}, Pr {pr}: {ours} {value}"
+        );
+        assert!(
+            L1_FAILED
+                .iter()
+                .any(|(t, r, p)| *t == table && *r == tr && p.contains(&pr))
+        );
+    }
+    let listed = L1_FAILED.iter().filter(|f| f.1 == 0.7 || f.1 == 1.3);
+    assert_eq!(listed.map(|f| f.2.len()).sum::<usize>(), second_route.len());
+    let rows: Vec<Vec<f64>> = include_str!("data/lee-kesler-1975-tables.csv")
+        .lines()
+        .skip(1)
+        .map(|l| l.split(',').map(|s| s.parse().unwrap()).collect())
+        .collect();
+    let printed = |table: f64, pr: f64| rows.iter().find(|r| (r[0], r[1], r[2]) == (table, 0.7, pr)).unwrap()[3];
+    // Printed less ours, so that the trapezoid only has to carry the differences: log(f/P)1, and Z1 integrated.
+    let ln10 = math::ln(10.0);
+    let ours = |pr: f64| reduced_terms(0.7, pr, Side::Liquid).unwrap().1;
+    let f_off = |pr: f64| printed(12.0, pr) - ours(pr)[3] / ln10;
+    let z_off = |pr: f64| printed(6.0, pr) - ours(pr)[0];
+    let line: f64 = [1.5, 2.0, 3.0, 5.0]
+        .windows(2)
+        .map(|w| 0.5 * (z_off(w[0]) + z_off(w[1])) * math::ln(w[1] / w[0]) / ln10)
+        .sum();
+    let gap = 1e3 * (f_off(1.5) - (f_off(5.0) - line));
+    println!("Table 12 against Table 6, Pr 1.5 to 5: {gap:.2} units");
+    assert!(gap > 1.4 && gap < 1.6);
+    // Slopes of Table 14 in units per Pr; rounding changes one over a step of 0.2 by 5 at most.
+    let slope = |a: f64, b: f64| 1e3 * (printed(14.0, b) - printed(14.0, a)) / (b - a);
+    let (before, at, after) = (slope(0.8, 1.0), slope(1.0, 1.2), slope(1.2, 1.5));
+    println!("Table 14, slopes about Pr 1.2: {before:.0}, {at:.0}, {after:.0}");
+    assert!(before - at > 50.0 && after - at > 40.0);
 }
 
 // ---- L2: consistency ----------------------------------------------------------------------------------------------------
@@ -264,6 +338,7 @@ fn l2_identities() {
         k,
         source: PairSource::Given,
         error: None,
+        hydrogen: false,
     };
     let halves = LkpEos::new(
         vec![c("Propane"), c("Propane"), c("N-hexane")],
@@ -564,7 +639,9 @@ fn report(name: &str, rows: &[Row]) -> [Vec<f64>; 2] {
 }
 
 /// Bubble points of 41 binaries of Table I against 491 measured points of 57 papers from 2003 on, so none is among the
-/// data of Plocker et al. (`validation/literature/bubble-points`). Limit: 5 % in P on average. **It fails: 6.5 %.**
+/// data of Plocker et al. (`validation/literature/bubble-points`). Limit: 5 % in P on average. **It fails.**
+/// The official score is 5.41 % (6.52 with the printed K_ij alone): the single run of D230, its fitted values frozen before. One of
+/// them, methane + n-hexane, got worse there and was withdrawn, so the number checked here, 5.38 %, is not a score.
 #[test]
 fn measured_bubble_points() {
     let text = include_str!("../../../validation/literature/bubble-points/thermoml-binaries.csv");
@@ -607,7 +684,7 @@ fn measured_bubble_points() {
     );
     assert_eq!(pairs.iter().map(|p| p.1.len()).sum::<usize>(), 491);
     // **The limit of 5 % fails.** These hold the result where it is.
-    assert!((mean(&all[0]) - 6.52).abs() < 0.01 && (mean(&all[1]) - 5.40).abs() < 0.01);
+    assert!((mean(&all[0]) - 5.38).abs() < 0.01 && (mean(&all[1]) - 5.40).abs() < 0.01);
     assert_eq!((all[0].len(), lost), (485, [3, 6]));
 }
 
@@ -638,6 +715,75 @@ fn estimated_pairs_against_measured_bubble_points() {
             Err(e) => panic!("{e}"),
         }
     }
+}
+
+/// The fitted K_ij (D230) on the points they were fitted to, against the value they replace; and hydrogen's pairs whose refit
+/// failed the rules, whose error the module keeps. These errors are of the fit; the module quotes those of cross-validation.
+/// Of hydrogen only the points of the public archive are in the repository, 131 of 538.
+#[test]
+fn fitted_pairs() {
+    let training = include_str!("../../../validation/literature/bubble-points/training.csv");
+    let archive = include_str!("../../../validation/literature/hydrogen-bubble-points/hydrogen-archive.csv");
+    type Lines<'a> = Vec<Vec<&'a str>>;
+    let mut pairs: Vec<((&str, &str), Lines)> = Vec::new();
+    for line in [training, archive].iter().flat_map(|t| t.lines().skip(1)) {
+        let v: Vec<&str> = line.split(',').collect();
+        match pairs.iter_mut().find(|(n, _)| *n == (v[0], v[1])) {
+            Some((_, rows)) => rows.push(v),
+            None => pairs.push(((v[0], v[1]), vec![v])),
+        }
+    }
+    println!("pair: K before, after; error before, after; Peng-Robinson, %");
+    let mut seen = Vec::new();
+    for ((a, b), rows) in &pairs {
+        let s = set(&[a, b]);
+        let (x, y) = (s.get(0).unwrap(), s.get(1).unwrap());
+        let (k, source) = pair_k(x, y).unwrap();
+        let error = |m: &dyn ThermoModel| {
+            let point = |r: &Vec<&str>| {
+                let q: Vec<f64> = r[2..5].iter().map(|s| s.parse().unwrap()).collect();
+                Some(100.0 * (bubble(m, q[0], &[q[1], 1.0 - q[1]], q[2])? / q[2] - 1.0))
+            };
+            let e: Vec<f64> = rows.iter().filter_map(point).collect();
+            assert!(
+                e.len() * 10 >= rows.len() * 9,
+                "{a} + {b}: {} of {}",
+                e.len(),
+                rows.len()
+            );
+            mean(&e)
+        };
+        let with = |k: f64| error(&LkpEos::from_set_with(&s, &[(0, 1, k)]).unwrap());
+        let (after, pr) = (with(k), error(&peng_robinson(&[a, b])));
+        if let Some(f) = fitted(x.cas, y.cas) {
+            seen.push(f.pair);
+            assert_eq!((source, k), (PairSource::Fitted, f.k));
+            let before = with(f.before);
+            println!("{a} + {b}: {:.3} {k:.3}; {before:.1} {after:.1}; {pr:.1}", f.before);
+            for (old, new) in [(before, after), f.training_error] {
+                assert!(old - new >= 1.0 && new <= 0.8 * old, "{a} + {b}: {old} {new}");
+            }
+            assert!(rows.iter().all(|r| f.papers.contains(&r[5])), "{a} + {b}");
+        } else {
+            println!("{a} + {b}: {k:.3} {source:?}; {after:.1}; {pr:.1}");
+            let kept = lkp(&[a, b]).pairs()[0].error.unwrap();
+            // Cyclohexane's 7.8 % rests on a second paper as well, whose points are not here.
+            assert!(
+                (kept - after).abs() < 0.06 || *b == "Cyclohexane",
+                "{a} + {b}: {kept} {after}"
+            );
+        }
+    }
+    // Six pairs of hydrogen rest on papers without a licence to reproduce them: the README beside the data gives the pages.
+    let unseen: Vec<&str> = FITTED
+        .iter()
+        .filter(|f| !seen.contains(&f.pair))
+        .map(|f| f.pair.1)
+        .collect();
+    assert_eq!(
+        unseen,
+        ["74-84-0", "74-98-6", "106-97-8", "7727-37-9", "630-08-0", "124-38-9"]
+    );
 }
 
 // ---- Refusals and warnings ----------------------------------------------------------------------------------------------
@@ -714,10 +860,23 @@ fn range_and_warnings() {
     assert!(note(["Carbon dioxide", "Methane"]).is_empty());
     // Printed values: above 10 % a warning, above 20 % a stronger one, never a refusal; a given value is not judged.
     assert!(note(["Carbon dioxide", "N-decane"]).contains("16 % off"));
-    let strong = note(["Carbon dioxide", "Cyclohexane"]);
+    let strong = note(["Carbon dioxide", "N-octane"]);
     assert!(
         strong.contains("more than 20 % off: use Peng-Robinson for its bubble points"),
         "{strong}"
+    );
+    // Hydrogen (D230): fitted, printed and refuted, printed and never tested.
+    assert!(note(["Hydrogen", "Methane"]).is_empty());
+    let hexane = note(["Hydrogen", "N-hexane"]);
+    assert!(
+        hexane.contains("22 % off") && hexane.contains("do not use its bubble points"),
+        "{hexane}"
+    );
+    assert!(note(["Hydrogen", "N-heptane"]).contains("11 % off"));
+    let ethylene = note(["Hydrogen", "Ethylene"]);
+    assert!(
+        ethylene.contains("not tested") && ethylene.contains("11 to 79 %"),
+        "{ethylene}"
     );
     let given = LkpEos::from_set_with(&set(&["Carbon dioxide", "Cyclohexane"]), &[(0, 1, 1.0)]).unwrap();
     assert!(given.pairs()[0].error.is_none() && given.state_notes(300.0, 1e5, &[0.5, 0.5]).unwrap().is_empty());
@@ -745,7 +904,9 @@ fn sides_and_labels() {
 }
 
 /// Hydrogen with its effective constants against Table 2 of Gunn, Chueh and Prausnitz (1966): measured Z at 125 K, P in
-/// atm. Limit 1 %, set before the run; **it fails at 150 atm**, 1.4 %, at Tr 3.1 and Pr 8.7.
+/// atm. Limit 1 %, set before the run; **it fails at 150 atm**, 1.4 %, at Tr 3.1 and Pr 8.7. The acentric factor 0 is the cause:
+/// -0.046 brings 80 to 150 K within 0.71 %, but makes hydrogen's bubble points worse even with K_ij refitted to it (D230).
+/// For pure or nearly pure hydrogen GERG-2008 (D184) is the better model, once that package exists.
 #[test]
 fn hydrogen_has_effective_constants() {
     let e = lkp(&["Hydrogen"]);
