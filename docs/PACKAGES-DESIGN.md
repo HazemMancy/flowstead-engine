@@ -173,7 +173,7 @@ ln phi_i(a) = sum_A ln X_Ai - (h/2) dln g/dn_i
 
 - Only the SRK part has k_ij: a = sum sum x_i x_j sqrt(a_i a_j)(1 - k_ij), b linear.
 - **Second derivatives** (Newton flash, envelope, critical point), after Michelsen and Hendriks 2001: F_a is the stationary value of Q(X, T, V, n), so F_yz = Q_yz - Q_yX (Q_XX)^-1 Q_Xz. One factorisation gives all of them. They fill the engine's existing `Helmholtz` struct, and everything above it is reused.
-- **Sites.** 2B: 1 donor, 1 acceptor (methanol, ethanol). 4C: 2 and 2 (water, glycols, MEA). One solvating site: CO2, H2S (bonds to water's acceptor side), aromatics. Only donor-acceptor bonds.
+- **Sites.** 2B: 1 donor, 1 acceptor (methanol, ethanol). 4C: 2 and 2 (water, glycols, MEA). One solvating site, of one kind (D182): CO2 and H2S bond to the acceptor sites of water, alcohols and glycols; aromatics accept hydrogen from their donor sites. So the two do not compete. Only donor-acceptor bonds.
 - **Cross-association.** CR-1: mean energy, geometric mean of beta. Elliott: D_ij = sqrt(D_i D_j). The rule belongs to the pair and is stored with its k_ij.
 - **Solvation.** Energy = half of the associating partner's; beta fitted (Raghunanan 2024, Eq. A-63, A-64, after Kontogeorgis and Folas 2010).
 
