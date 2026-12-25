@@ -7986,7 +7986,7 @@ solution. The messages say that the split may be false. The method is right on t
 
 ## D180. Ethylene, diethylene and triethylene glycol enter the database; propylene glycol with water is one liquid (2026-12-24; built by [Opus]; rulings by the M5 coordinator under the owner's delegation; amends D66, D76, D86, D88, D130 and D179)
 
-Rules and limits were written before the first score, with three addenda; the first (triethylene glycol) and the third (gases) are **not blind**. Rules, scripts and the full design are outside the repository (`D:\flowstead\support\d180\`).
+Rules and limits were written before the first score, with five addenda; the first and the fifth (triethylene glycol) and the third (gases) are **not blind**. Rules, scripts and the full design are outside the repository (`D:\flowstead\support\d180\`).
 
 **Gas drying with triethylene glycol is not for final design.** Against 59 measured states of two natural gases dried by it (Qvistgaard et al. 2023; 15 to 40 C, 60 to 125 bar), water in the gas, average error and bias:
 
@@ -8056,24 +8056,34 @@ instead of 10 to 13): it meets the vapour-pressure limit without it, and the rul
 
 **Liquid heat capacity** (limit 5 %): ethylene glycol 3.8 %, with water 5.5 % (**failed**); diethylene glycol 3.5 and 1.6 %; triethylene glycol 10.5 and 10.0 % too low (**failed**, warned).
 
-@DENSITY@
+**Liquid density (Q7).** V* of the three new glycols from one measured density at 298.15 K (D169): 1109.88, 1113.03 and 1119.66 kg/m3; the constants of Hankinson and Thomson's own Table 6 are 8 to 19 % off. With water COSTALD's mixing rule fails (ethylene glycol 2.2 % on average, 5.8 % at worst; limits 2 and 4).
+**For these three and propylene glycol the volume of the water is added to that of the rest**, each by the same method on its own (`water_added`, `density.rs`):
+
+| Error at 1 atm | Points | Mixing rule | Water's volume added |
+|---|---|---|---|
+| Ethylene glycol + water | 565 | 2.2 %, worst 5.8 | **0.6 %, 3.1** |
+| Diethylene glycol + water | 533 | 1.7 %, 5.0 | **0.9 %, 2.9** |
+| Triethylene glycol + water | 718 | 1.2 %, 3.9 | **0.8 %, 2.2** |
+| Propylene glycol + water | 455 | 3.3 %, 7.6 | **1.2 %, 3.7** |
+
+- The water's volume is COSTALD's own for pure water, not IAPWS's: that is 1.0 % denser than water at 298 K, but the sum is as good, and it joins the plain rule without a step where the water or the glycol goes to nothing. Beside another solvent the rule counts by the glycol's share of what is not water;
+  it fades out from 0.90 to 0.95 of water's critical temperature. Tests: water to 1 and to 0, glycol to 0 beside methanol, two glycols together, half water, the fade.
+- Pure, to 1000 bar: 0.4 to 1.1 % on average. At 60 F the four are within 0.25 % of the measured densities, so none needs an entry in D191's table.
 
 **Viscosity.** Ethylene and diethylene glycol take D179's constants (4.0 and 2.0 % on unseen papers). **Triethylene glycol stays refused:** Neerup and Fosbol 2025 (doi 10.1007/s10953-025-01486-9, open) could be the third set it needs, but the publisher's site answered 503 on every try of
 2026-12-24. A blend with monoethanolamine and a little carbon dioxide got two messages that contradicted each other; now one, the value unchanged.
 
-**Warnings** (`crates/flash/src/glycol_warnings.rs`), one per cause, each with its size. HYSYS marks propylene glycol and diethanolamine "not recommended" with PR and says nothing of the other three. Hydrates stay refused for every inhibitor but methanol.
+**Warnings** (`crates/flash/src/glycol_warnings.rs`), one per cause, each with its size, at the level of a warning in the result. (The older ones of the water pairs, D88, D130, D131 and D134, reach the user as information only: not changed here.) HYSYS marks propylene glycol and diethanolamine "not recommended" with PR and says nothing of the other three. Hydrates stay refused for every inhibitor but methanol.
 
 **Diethanolamine waits (Q5):** no open measured critical pressure; estimates of it were 1 to 22 % off on known compounds. Wanted: 10.1016/j.fluid.2025.114343. In hand for that step: Tc 736.5 K and critical density 3.3 mol/dm3 (Kortmann's equation, Herrig 2018 Table 6.1), and points with water read from
 Herrig's Figures 6.57 and 6.58: k near -0.19, 0.5 K off at 373 K, +8.8 K at 473 K, -12.7 K at 6.7 kPa, no false split.
 
-**Moved outputs, first part** (before density): 35 of 31,708.
+**Moved outputs: 39 of the 32,618 of main 2928c2f.** None disappeared; 2,134 are new (V085 to V093, and 8 of V075).
 
 - V005 (1): counts the compounds with a Cp, 47 to 50. V019 (11) and V020 (7) draw random mixtures from the whole database, so three more compounds change every draw. Accepted by the coordinator.
 - **V019 failed on one of its new 1500 states**, isobutene + 1-butene at 123 K, no glycol in it: rounding noise, not a wrong derivative. The allowance for the rounding of ln phi was 16 ulp of 1; by D46's own rule it is 16 ulp of the size of the term, here 15.6.
   Corrected (coordinator's ruling), no limit changed; the symmetry check gets the same allowance without the 1/(2h) of a quotient. One verdict of 1500 changes. The state is now checked against 60-digit values. Planted errors are still caught: 1e-5 in d ln phi / dn, and an asymmetry of 1e-9.
-- V075, propylene glycol + water (16): with the false split gone all six points have a density. **The old lock of 1.2 % rested on two of the six**, because the false split hid the other four; the error of COSTALD's mixing rule on all six is 2.49 %.
-
-@MOVED@
+- V075, propylene glycol + water (20): with the false split gone all six points have a density. **The old lock of 1.2 % rested on two of the six**, because the false split hid the other four; COSTALD's mixing rule gives 2.49 % on all six, water's volume added 0.97 %. The new lock is 1.5 %, by V075's own rule.
 
 **Open.** Neerup 2025. Papers asked for: Steele 2002, Jou 1987, Parrish 1986, Bestani and Shing 1989, Horstmann 2002. Neumann et al. 2022 gives methyl diethanolamine a critical volume and an ideal-gas Cp, two gaps of a shipped compound.
 

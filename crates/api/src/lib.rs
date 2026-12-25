@@ -351,6 +351,7 @@ fn build_model(fs: &Flowsheet, info: &mut Vec<String>) -> Result<Model, String> 
                 | fs_thermo::KijSource::WaterBelowStandard { .. }
                 | fs_thermo::KijSource::WaterCpaListed { .. }
                 | fs_thermo::KijSource::WaterPlaceholder { .. }
+                | fs_thermo::KijSource::Glycol { .. }
                 | fs_thermo::KijSource::SoreideWhitson1992 { .. }
         )
     }) {
@@ -1203,7 +1204,7 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
         ));
     }
     // The density warnings among the notes come with the stream's own warnings (`stream_result`).
-    for n in sp.notes.iter().filter(|n| !fs_thermo::pseudo_density::is_warning(n)) {
+    for n in sp.notes.iter().filter(|n| !is_warning_note(n)) {
         messages.push(message(MessageLevel::Info, n.clone(), Some(&o.id)));
     }
     let mw = sp.overall.molar_mass;
@@ -1235,6 +1236,11 @@ fn feed_stream(model: &Model, o: &SimObject, messages: &mut Vec<SolverMessage>) 
         messages.push(message(level, w, Some(&o.id)));
     }
     (out, Some(st))
+}
+
+/// Notes of a stream that are warnings to the user: those of the density (D164, D167, D173) and of the glycols (D180).
+fn is_warning_note(note: &str) -> bool {
+    fs_thermo::pseudo_density::is_warning(note) || fs_flash::is_glycol_warning(note)
 }
 
 fn reason(code: ReasonCode, text: &str) -> Reason {
@@ -1688,7 +1694,7 @@ fn stream_result(
     let mut transport_warnings: Vec<TransportMessage> = sp
         .notes
         .iter()
-        .filter(|n| fs_thermo::pseudo_density::is_warning(n))
+        .filter(|n| is_warning_note(n))
         .map(|n| (MessageLevel::Warning, n.clone()))
         .collect();
     // Overall.

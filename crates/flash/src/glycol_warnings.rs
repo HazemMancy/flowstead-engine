@@ -19,6 +19,14 @@ pub const TEG_WATER_WARNING: &str = "Water in gas over triethylene glycol: about
 pub const DEG_WATER_WARNING: &str = "Diethylene glycol and water: fitted to one paper, 360 to 430 K (D180).";
 pub const TEG_CP_WARNING: &str = "Liquid heat capacity of triethylene glycol is about 10 % too low (D180).";
 
+/// What every warning of this module ends with; [`is_glycol_warning`] knows them by it.
+const MARK: &str = "(D180).";
+
+/// Whether a note of a stream is a warning of this module, for the level the caller gives it.
+pub fn is_glycol_warning(note: &str) -> bool {
+    note.ends_with(MARK)
+}
+
 fn names(c: &[&Compound]) -> String {
     let mut n: Vec<&str> = c.iter().map(|c| &*c.name).collect();
     n.sort_unstable();
@@ -134,5 +142,6 @@ pub(crate) fn glycol_warnings(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> 
     if teg && energy {
         out.push(TEG_CP_WARNING.into());
     }
+    debug_assert!(out.iter().all(|w| is_glycol_warning(w)));
     out
 }
