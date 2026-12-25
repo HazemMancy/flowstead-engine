@@ -8446,7 +8446,7 @@ bookkeeping, a fixed cost per flowsheet that no calculation repeats. The compute
 
 ## D230. Lee-Kesler-Plocker: 16 K_ij fitted to measured data; what cannot be fixed, with its cause (2026-12-25; built by [Opus]; rulings by the M5 coordinator)
 
-Repairs of D183's three failed limits. No limit was loosened, no point or paper dropped to pass. The model still has no user: hash unchanged (eb9bc16abe4202be).
+Repairs of D183's three failed limits. No limit was loosened, no point or paper dropped to pass. The model still has no user: hash unchanged (that of main, d9fbc8b104d26f04 since M6-1B).
 
 | Failed in D183 | Before | After | Limit | |
 |---|---|---|---|---|
