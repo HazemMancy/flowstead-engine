@@ -5,7 +5,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::float_cmp)]
 
 use fs_components::{ComponentSet, Database};
-use fs_flash::{EnergyFlashOptions, FlashOptions, flash_ph, flash_ps, flash_pt, stream_props};
+use fs_flash::{EnergyFlashOptions, FlashOptions, flash_ph, flash_ps, flash_pt, is_glycol_warning, stream_props};
+use fs_thermo::density::NOTE_WATER_ADDED;
 use fs_thermo::ideal::Basis;
 use fs_thermo::{CubicEos, CubicPackage, EosConfig, EosFamily, HydrocarbonKij, PhaseProps, RootChoice, database_kij};
 
@@ -109,15 +110,17 @@ fn package(names: &[&str]) -> CubicPackage {
     CubicPackage::new(s, eos, Basis::default())
 }
 
-fn notes(names: &[&str], z: &[f64], t: f64, p: f64) -> Vec<String> {
+fn stream_notes(names: &[&str], z: &[f64], t: f64, p: f64) -> Vec<String> {
     let pkg = package(names);
     let r = flash_pt(&pkg.eos, t, p, z, &FlashOptions::default()).unwrap();
-    stream_props(&pkg, &r)
-        .unwrap()
-        .notes
-        .into_iter()
-        .filter(|n| n.contains("(D180)"))
-        .collect()
+    stream_props(&pkg, &r).unwrap().notes
+}
+
+/// The warnings of the glycols alone, as the result of a solve tells them from information.
+fn notes(names: &[&str], z: &[f64], t: f64, p: f64) -> Vec<String> {
+    let mut n = stream_notes(names, z, t, p);
+    n.retain(|n| is_glycol_warning(n));
+    n
 }
 
 /// One warning per cause, each with its size, and none where nothing is known to be wrong.
@@ -191,6 +194,11 @@ fn warnings_of_the_glycols() {
     ] {
         assert!(notes(&names, &z, 310.0, 1e6).is_empty(), "{names:?}");
     }
+    // The density rule of an aqueous glycol is named once, as information; without water there is nothing to name.
+    let density = |names: &[&str], z: &[f64]| has(&stream_notes(names, z, 310.0, 1e6), NOTE_WATER_ADDED);
+    assert_eq!(density(&["Water", "Ethylene glycol"], &[0.5, 0.5]), 1);
+    assert_eq!(density(&["Water", "Ethylene glycol"], &[0.0, 1.0]), 0);
+    assert!(!is_glycol_warning(NOTE_WATER_ADDED));
 }
 
 /// The k_ij of the table reach the model, in both orders, and the unadopted pairs stay 0 with their reason.
