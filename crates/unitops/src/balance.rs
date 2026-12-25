@@ -13,13 +13,13 @@ const FLASH: f64 = 2e-7;
 /// Rounding of the sum itself, relative to the sum of its terms.
 const ROUNDING: f64 = 1e-12;
 
-fn streams(s: &[Option<StreamState>]) -> impl Iterator<Item = &StreamState> {
-    s.iter().flatten()
+fn outlets(o: &UnitOutput) -> impl Iterator<Item = &StreamState> {
+    o.outlets.iter().flatten()
 }
 
 /// Whether every flow is known: without one there is nothing to sum.
 fn summable(i: &UnitInput, o: &UnitOutput) -> bool {
-    let mut all = streams(i.inlets).chain(streams(&o.outlets));
+    let mut all = i.inlets.iter().copied().flatten().chain(outlets(o));
     !o.outlets.iter().any(Option::is_none) && all.all(|s| s.flow().is_some())
 }
 
@@ -37,8 +37,8 @@ pub fn material(i: &UnitInput, o: &UnitOutput) -> Result<(), UnitError> {
         None => 0.0,
     };
     for c in 0..i.fluid.n_components() {
-        let a: f64 = streams(i.inlets).map(|s| of(s, c)).sum();
-        let b: f64 = streams(&o.outlets).map(|s| of(s, c)).sum();
+        let a: f64 = i.inlets.iter().flatten().map(|s| of(s, c)).sum();
+        let b: f64 = outlets(o).map(|s| of(s, c)).sum();
         if !((a - b).abs() <= MATERIAL * a.abs().max(b.abs())) {
             return Err(UnitError::Balance(format!(
                 "{} in {a:e}, out {b:e} {}",
@@ -60,16 +60,15 @@ pub fn energy(i: &UnitInput, o: &UnitOutput) -> Result<(), UnitError> {
         return Ok(());
     }
     let (mut sum, mut terms, mut room) = (0.0, 0.0, 0.0);
-    for (sign, list) in [(1.0, i.inlets), (-1.0, &o.outlets[..])] {
-        for s in streams(list) {
-            let Some(st) = s.state() else { continue };
-            let Ok(h) = st.h else { return Ok(()) };
-            let e = amount(s) * h;
-            sum += sign * e;
-            terms += e.abs();
-            if sign < 0.0 {
-                room += amount(s) * h.abs().max(1.0);
-            }
+    let entering = i.inlets.iter().copied().flatten().map(|s| (1.0, s));
+    for (sign, s) in entering.chain(outlets(o).map(|s| (-1.0, s))) {
+        let Some(st) = s.state() else { continue };
+        let Ok(h) = st.h else { return Ok(()) };
+        let e = amount(s) * h;
+        sum += sign * e;
+        terms += e.abs();
+        if sign < 0.0 {
+            room += amount(s) * h.abs().max(1.0);
         }
     }
     for e in [o.energy.heat, o.energy.work, -o.energy.mechanical] {
@@ -104,7 +103,8 @@ mod tests {
     fn what_closes_and_what_does_not() {
         let f = example::fluid();
         let z = [0.75, 0.12, 0.08, 0.05];
-        let inlets = [Some(example::stream(&f, 30.0, &z, 303.15, 3e6))];
+        let feed = example::stream(&f, 30.0, &z, 303.15, 3e6);
+        let inlets = [Some(&feed)];
         let judge = |outlets: Vec<StreamState>, heat: f64| {
             let i = UnitInput {
                 fluid: &f,

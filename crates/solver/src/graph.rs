@@ -4,18 +4,18 @@
 //! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! Units are the nodes, material streams the edges. A relief valve only marks what it protects: it and its connections are taken out
-//! before the checks, as the app does.
+//! before the checks, as the app does. Objects are named by their place in the request.
 
 use fs_unitops::registry;
 use fs_unitops::unit::{ObjectKind, Port, PortKind, Side, find_port};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fmt;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Connection {
-    pub from: String,
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Connection<'a> {
+    pub from: &'a str,
     pub from_port: i32,
-    pub to: String,
+    pub to: &'a str,
     pub to_port: i32,
 }
 
@@ -30,9 +30,9 @@ impl fmt::Display for GraphError {
 }
 
 /// A relief valve of the request, left out of the solve.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Relief {
-    pub id: String,
+    pub object: usize,
     /// It has an outlet stream: it was drawn into a flow path, which is an error.
     pub in_path: bool,
 }
@@ -40,8 +40,8 @@ pub struct Relief {
 /// The material streams of one unit, by position in the list of its ports in the order of their numbers.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct UnitStreams {
-    pub inlets: Vec<Option<String>>,
-    pub outlets: Vec<Option<String>>,
+    pub inlets: Vec<Option<usize>>,
+    pub outlets: Vec<Option<usize>>,
     /// A required inlet has no stream.
     pub open_inlet: bool,
 }
@@ -49,22 +49,23 @@ pub struct UnitStreams {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Graph {
     /// Material streams that nothing feeds, in the order of the request.
-    pub feeds: Vec<String>,
+    pub feeds: Vec<usize>,
     /// Units in the order of calculation. One in a loop, or fed by one, is not in it.
-    pub order: Vec<String>,
-    pub units: BTreeMap<String, UnitStreams>,
+    pub order: Vec<usize>,
+    /// By object; `None` for what is no unit.
+    pub units: Vec<Option<UnitStreams>>,
     pub relief: Vec<Relief>,
 }
 
 /// One end of a connection at a unit.
-struct End<'a> {
-    unit: &'a str,
-    kind: ObjectKind,
+struct End {
+    unit: usize,
     port: i32,
     side: Side,
-    stream: &'a str,
-    stream_kind: ObjectKind,
+    stream: usize,
 }
+
+type Objects<'a> = [(&'a str, ObjectKind)];
 
 fn side_name(s: Side) -> &'static str {
     match s {
@@ -73,208 +74,197 @@ fn side_name(s: Side) -> &'static str {
     }
 }
 
-impl End<'_> {
+impl End {
     /// The unit must have the port, and the port must be for this kind of stream.
-    fn check_port(&self) -> Result<(), GraphError> {
-        let Some(m) = registry::module(self.kind) else {
+    fn check_port(&self, o: &Objects) -> Result<(), GraphError> {
+        let ((unit, kind), (stream, stream_kind)) = (o[self.unit], o[self.stream]);
+        let (side, number) = (side_name(self.side), self.port);
+        let Some(m) = registry::module(kind) else {
             return Ok(());
         };
-        let Some(port) = find_port(m.ports, self.side, self.port) else {
+        let Some(port) = find_port(m.ports, self.side, number) else {
             return Err(GraphError(format!(
-                "'{}' has no {} port {}, to which stream '{}' is connected",
-                self.unit,
-                side_name(self.side),
-                self.port,
-                self.stream
+                "'{unit}' has no {side} port {number}, to which stream '{stream}' is connected"
             )));
         };
-        let (is, wants) = match (self.stream_kind, port.kind) {
+        let (is, wants) = match (stream_kind, port.kind) {
             (ObjectKind::EnergyStream, PortKind::Material) => ("an energy stream", "a material stream"),
             (ObjectKind::MaterialStream, PortKind::Energy) => ("a material stream", "an energy stream"),
             _ => return Ok(()),
         };
         Err(GraphError(format!(
-            "'{}' is {is}, and {} port {} of '{}' ({}) takes {wants}",
-            self.stream,
-            side_name(self.side),
-            self.port,
-            self.unit,
+            "'{stream}' is {is}, and {side} port {number} of '{unit}' ({}) takes {wants}",
             port.label
         )))
     }
 }
 
-/// Builds the graph of the objects (id and type, in the order of the request), or says what is wrong with it.
+/// Builds the graph of the objects (id and type, in the order of the request; no id twice), or says what is wrong with it.
 ///
 /// Refused: an id that does not exist, two units joined without a stream, a port the unit does not have, a stream on a port of the other
 /// kind, a material stream with two sources or two consumers, two streams on one port. A flowsheet that is only unfinished (a unit
 /// without an inlet, a stream joined to nothing) is not refused.
-pub fn build(objects: &[(&str, ObjectKind)], connections: &[Connection]) -> Result<Graph, GraphError> {
-    let kinds: BTreeMap<&str, ObjectKind> = objects.iter().copied().collect();
-    let is_relief = |id: &str| kinds.get(id) == Some(&ObjectKind::ReliefValve);
-    let relief = objects
-        .iter()
-        .filter(|(_, k)| *k == ObjectKind::ReliefValve)
-        .map(|(id, _)| Relief {
-            id: (*id).to_string(),
-            in_path: connections.iter().any(|c| c.from == *id),
-        })
-        .collect();
-    let ends = ends(
-        &kinds,
-        connections.iter().filter(|c| !is_relief(&c.from) && !is_relief(&c.to)),
-    )?;
-    check_streams(&ends)?;
-    let units = units(objects, &ends);
+pub fn build(objects: &Objects, connections: &[Connection]) -> Result<Graph, GraphError> {
+    let at: BTreeMap<&str, usize> = objects.iter().enumerate().map(|(i, (id, _))| (*id, i)).collect();
+    let place = |id: &str| at.get(id).copied();
+    let is_relief = |i: Option<usize>| i.is_some_and(|i| objects[i].1 == ObjectKind::ReliefValve);
+    let mut ends = Vec::with_capacity(connections.len());
     // Whatever feeds it, a stream that something feeds is not specified by itself: a relief valve's outlet too.
-    let fed: BTreeSet<&str> = connections.iter().map(|c| c.to.as_str()).collect();
-    let feeds: Vec<String> = objects
-        .iter()
-        .filter(|(id, k)| *k == ObjectKind::MaterialStream && !fed.contains(id))
-        .map(|(id, _)| (*id).to_string())
-        .collect();
-    let order = order(objects, &feeds, &units);
+    let mut fed = vec![false; objects.len()];
+    let mut relief_outlet = vec![false; objects.len()];
+    for c in connections {
+        let (from, to) = (place(c.from), place(c.to));
+        if let Some(i) = to {
+            fed[i] = true;
+        }
+        if is_relief(from) || is_relief(to) {
+            if let Some(i) = from {
+                relief_outlet[i] = true;
+            }
+        } else if let Some(end) = end(objects, c, from, to)? {
+            end.check_port(objects)?;
+            ends.push(end);
+        }
+    }
+    check_streams(objects, &ends)?;
+    let of = |kind: ObjectKind| (0..objects.len()).filter(move |&i| objects[i].1 == kind);
+    let feeds: Vec<usize> = of(ObjectKind::MaterialStream).filter(|&i| !fed[i]).collect();
+    let units: Vec<Option<UnitStreams>> = (0..objects.len()).map(|i| unit(objects, &ends, i)).collect();
     Ok(Graph {
+        order: order(&feeds, &units),
         feeds,
-        order,
         units,
-        relief,
+        relief: of(ObjectKind::ReliefValve)
+            .map(|i| Relief {
+                object: i,
+                in_path: relief_outlet[i],
+            })
+            .collect(),
     })
 }
 
-fn ends<'a>(
-    kinds: &BTreeMap<&str, ObjectKind>,
-    connections: impl Iterator<Item = &'a Connection>,
-) -> Result<Vec<End<'a>>, GraphError> {
-    let mut ends = Vec::new();
-    for c in connections {
-        let kind = |id: &str| {
-            kinds.get(id).copied().ok_or_else(|| {
-                GraphError(format!(
-                    "the connection from '{}' to '{}' names '{id}', which is not an object of this flowsheet",
-                    c.from, c.to
-                ))
-            })
-        };
-        let (from, to) = (kind(&c.from)?, kind(&c.to)?);
-        // Set, Adjust and controller refer to their objects by name and stand in no path.
-        if from.is_logic() || to.is_logic() {
-            continue;
-        }
-        let end = match (from.is_stream(), to.is_stream()) {
-            (true, false) => End {
-                unit: &c.to,
-                kind: to,
-                port: c.to_port,
-                side: Side::Inlet,
-                stream: &c.from,
-                stream_kind: from,
-            },
-            (false, true) => End {
-                unit: &c.from,
-                kind: from,
-                port: c.from_port,
-                side: Side::Outlet,
-                stream: &c.to,
-                stream_kind: to,
-            },
-            (false, false) => {
-                return Err(GraphError(format!(
-                    "'{}' and '{}' are joined directly: a stream must be between two units",
-                    c.from, c.to
-                )));
-            }
-            // A stream joined to a stream carries nothing; the second is not calculated.
-            (true, true) => continue,
-        };
-        end.check_port()?;
-        ends.push(end);
+/// The end of a connection at its unit; `None` for one that joins no stream to a unit.
+fn end(o: &Objects, c: &Connection, from: Option<usize>, to: Option<usize>) -> Result<Option<End>, GraphError> {
+    let known = |i: Option<usize>, id: &str| {
+        i.ok_or_else(|| {
+            GraphError(format!(
+                "the connection from '{}' to '{}' names '{id}', which is not an object of this flowsheet",
+                c.from, c.to
+            ))
+        })
+    };
+    let (from, to) = (known(from, c.from)?, known(to, c.to)?);
+    let (a, b) = (o[from].1, o[to].1);
+    // Set, Adjust and controller refer to their objects by name and stand in no path.
+    if a.is_logic() || b.is_logic() {
+        return Ok(None);
     }
-    Ok(ends)
+    match (a.is_stream(), b.is_stream()) {
+        (true, false) => Ok(Some(End {
+            unit: to,
+            port: c.to_port,
+            side: Side::Inlet,
+            stream: from,
+        })),
+        (false, true) => Ok(Some(End {
+            unit: from,
+            port: c.from_port,
+            side: Side::Outlet,
+            stream: to,
+        })),
+        (false, false) => Err(GraphError(format!(
+            "'{}' and '{}' are joined directly: a stream must be between two units",
+            c.from, c.to
+        ))),
+        // A stream joined to a stream carries nothing; the second is not calculated.
+        (true, true) => Ok(None),
+    }
 }
 
-fn check_streams(ends: &[End]) -> Result<(), GraphError> {
-    let mut at_stream: BTreeMap<(&str, bool), &str> = BTreeMap::new();
-    let mut at_port: BTreeMap<(&str, bool, i32), &str> = BTreeMap::new();
-    for e in ends {
-        let inlet = e.side == Side::Inlet;
-        if e.stream_kind == ObjectKind::MaterialStream
-            && let Some(other) = at_stream.insert((e.stream, inlet), e.unit)
-        {
-            let what = if inlet { "consumers" } else { "sources" };
-            return Err(GraphError(format!(
-                "stream '{}' has two {what}, '{other}' and '{}': a stream joins one outlet to one inlet",
-                e.stream, e.unit
-            )));
-        }
-        if let Some(other) = at_port.insert((e.unit, inlet, e.port), e.stream) {
-            return Err(GraphError(format!(
-                "streams '{other}' and '{}' are both on {} port {} of '{}': a port takes one stream",
-                e.stream,
-                side_name(e.side),
-                e.port,
-                e.unit
-            )));
+fn check_streams(o: &Objects, ends: &[End]) -> Result<(), GraphError> {
+    for (k, e) in ends.iter().enumerate() {
+        let id = |i: usize| o[i].0;
+        for q in ends[..k].iter().filter(|q| q.side == e.side) {
+            if q.stream == e.stream && o[e.stream].1 == ObjectKind::MaterialStream {
+                let what = match e.side {
+                    Side::Inlet => "consumers",
+                    Side::Outlet => "sources",
+                };
+                return Err(GraphError(format!(
+                    "stream '{}' has two {what}, '{}' and '{}': a stream joins one outlet to one inlet",
+                    id(e.stream),
+                    id(q.unit),
+                    id(e.unit)
+                )));
+            }
+            if (q.unit, q.port) == (e.unit, e.port) {
+                return Err(GraphError(format!(
+                    "streams '{}' and '{}' are both on {} port {} of '{}': a port takes one stream",
+                    id(q.stream),
+                    id(e.stream),
+                    side_name(e.side),
+                    e.port,
+                    id(e.unit)
+                )));
+            }
         }
     }
     Ok(())
 }
 
-fn units(objects: &[(&str, ObjectKind)], ends: &[End]) -> BTreeMap<String, UnitStreams> {
-    let mut units = BTreeMap::new();
-    for (id, kind) in objects {
-        if kind.is_stream() || kind.is_logic() || *kind == ObjectKind::ReliefValve {
-            continue;
-        }
-        let ports: &[Port] = registry::module(*kind).map_or(&[], |m| m.ports);
-        // Every material port the unit has, and those of a list without end that are in use.
-        let list = |side: Side| -> Vec<(i32, Option<String>)> {
-            let own = ports
-                .iter()
-                .filter(|p| p.side == side && p.kind == PortKind::Material)
-                .map(|p| (i32::from(p.index), None));
-            let used = ends
-                .iter()
-                .filter(|e| e.unit == *id && e.side == side && e.stream_kind == ObjectKind::MaterialStream)
-                .map(|e| (e.port, Some(e.stream.to_string())));
-            let all: BTreeMap<i32, Option<String>> = own.chain(used).collect();
-            all.into_iter().collect()
-        };
-        let inlets = list(Side::Inlet);
-        let open_inlet = inlets
-            .iter()
-            .any(|(i, s)| s.is_none() && find_port(ports, Side::Inlet, *i).is_some_and(|p| p.required));
-        let streams = |l: Vec<(i32, Option<String>)>| l.into_iter().map(|(_, s)| s).collect();
-        units.insert(
-            (*id).to_string(),
-            UnitStreams {
-                inlets: streams(inlets),
-                outlets: streams(list(Side::Outlet)),
-                open_inlet,
-            },
-        );
+/// The streams of object `i` if it is a unit.
+fn unit(o: &Objects, ends: &[End], i: usize) -> Option<UnitStreams> {
+    let kind = o[i].1;
+    if kind.is_stream() || kind.is_logic() || kind == ObjectKind::ReliefValve {
+        return None;
     }
-    units
+    let ports: &[Port] = registry::module(kind).map_or(&[], |m| m.ports);
+    // Every material port the unit has, and those of a list without end that are in use.
+    let list = |side: Side| -> Vec<(i32, Option<usize>)> {
+        let mut all: Vec<(i32, Option<usize>)> = ends
+            .iter()
+            .filter(|e| e.unit == i && e.side == side && o[e.stream].1 == ObjectKind::MaterialStream)
+            .map(|e| (e.port, Some(e.stream)))
+            .collect();
+        for p in ports.iter().filter(|p| p.side == side && p.kind == PortKind::Material) {
+            if !all.iter().any(|(n, _)| *n == i32::from(p.index)) {
+                all.push((i32::from(p.index), None));
+            }
+        }
+        all.sort_unstable_by_key(|(n, _)| *n);
+        all
+    };
+    let inlets = list(Side::Inlet);
+    let open_inlet = inlets
+        .iter()
+        .any(|(n, s)| s.is_none() && find_port(ports, Side::Inlet, *n).is_some_and(|p| p.required));
+    let streams = |l: Vec<(i32, Option<usize>)>| l.into_iter().map(|(_, s)| s).collect();
+    Some(UnitStreams {
+        inlets: streams(inlets),
+        outlets: streams(list(Side::Outlet)),
+        open_inlet,
+    })
 }
 
 /// The order of calculation without loops: the objects are gone through in the order of the request, again and again, and each unit whose
 /// inlets are all known by then is next. It is an order in which everything is calculated after what it needs, and the same for the same
 /// request.
-fn order(objects: &[(&str, ObjectKind)], feeds: &[String], units: &BTreeMap<String, UnitStreams>) -> Vec<String> {
-    let mut known: BTreeSet<&str> = feeds.iter().map(String::as_str).collect();
-    let mut left: Vec<(&str, &UnitStreams)> = objects
+fn order(feeds: &[usize], units: &[Option<UnitStreams>]) -> Vec<usize> {
+    let mut known = vec![false; units.len()];
+    feeds.iter().for_each(|&i| known[i] = true);
+    let mut left: Vec<(usize, &UnitStreams)> = units
         .iter()
-        .filter_map(|(id, _)| units.get(*id).map(|u| (*id, u)))
-        .filter(|(_, u)| !u.open_inlet)
+        .enumerate()
+        .filter_map(|(i, u)| u.as_ref().filter(|u| !u.open_inlet).map(|u| (i, u)))
         .collect();
     let mut order = Vec::with_capacity(left.len());
     loop {
         let before = left.len();
-        left.retain(|(id, u)| {
-            let ready = u.inlets.iter().flatten().all(|s| known.contains(s.as_str()));
+        left.retain(|(i, u)| {
+            let ready = u.inlets.iter().flatten().all(|&s| known[s]);
             if ready {
-                known.extend(u.outlets.iter().flatten().map(String::as_str));
-                order.push((*id).to_string());
+                u.outlets.iter().flatten().for_each(|&s| known[s] = true);
+                order.push(*i);
             }
             !ready
         });
@@ -289,13 +279,17 @@ mod tests {
     use super::*;
     use ObjectKind::*;
 
-    fn c(from: &str, from_port: i32, to: &str, to_port: i32) -> Connection {
+    fn c<'a>(from: &'a str, from_port: i32, to: &'a str, to_port: i32) -> Connection<'a> {
         Connection {
-            from: from.into(),
+            from,
             from_port,
-            to: to.into(),
+            to,
             to_port,
         }
+    }
+
+    fn named<'a>(o: &[(&'a str, ObjectKind)], list: &[usize]) -> Vec<&'a str> {
+        list.iter().map(|&i| o[i].0).collect()
     }
 
     fn error(objects: &[(&str, ObjectKind)], connections: &[Connection]) -> String {
@@ -310,7 +304,7 @@ mod tests {
         ("b", MaterialStream),
     ];
 
-    fn train() -> Vec<Connection> {
+    fn train() -> Vec<Connection<'static>> {
         vec![
             c("v2", 0, "b", 0),
             c("a", 0, "v2", 0),
@@ -322,10 +316,8 @@ mod tests {
     #[test]
     fn order_follows_the_streams() {
         let g = build(&TRAIN, &train()).unwrap();
-        assert_eq!(
-            (g.feeds, g.order),
-            (vec!["s".to_string()], vec!["v1".into(), "v2".into()])
-        );
+        assert_eq!(named(&TRAIN, &g.feeds), ["s"]);
+        assert_eq!(named(&TRAIN, &g.order), ["v1", "v2"]);
     }
 
     /// Passes over the request, not the first free unit of the request: v3 waits for v1, and v2 comes before it in the first pass.
@@ -345,7 +337,7 @@ mod tests {
             c("a", 0, "v3", 0),
             c("s2", 0, "v2", 0),
         ];
-        assert_eq!(build(&o, &k).unwrap().order, ["v1", "v2", "v3"]);
+        assert_eq!(named(&o, &build(&o, &k).unwrap().order), ["v1", "v2", "v3"]);
     }
 
     #[test]
@@ -379,14 +371,15 @@ mod tests {
         ];
         let g = build(&o, &k).unwrap();
         assert!(g.order.is_empty(), "{:?}", g.order);
-        assert_eq!(g.feeds, ["s"]);
+        assert_eq!(named(&o, &g.feeds), ["s"]);
     }
 
     #[test]
     fn unfinished_flowsheets_are_not_refused() {
         let o = [("s", MaterialStream), ("v", Valve), ("q", EnergyStream), ("m", Mixer)];
         let g = build(&o, &[]).unwrap();
-        assert!(g.order.is_empty() && g.units["v"].open_inlet && g.feeds == ["s"]);
+        assert!(g.order.is_empty() && g.units[1].as_ref().unwrap().open_inlet);
+        assert_eq!(named(&o, &g.feeds), ["s"]);
         // Optional inlets may stay open, and a mixer has as many as are in use.
         let o = [
             ("a", MaterialStream),
@@ -395,12 +388,12 @@ mod tests {
             ("m", Mixer),
         ];
         let g = build(&o, &[c("a", 0, "m", 0), c("b", 0, "m", 1), c("c", 0, "m", 7)]).unwrap();
-        assert_eq!((g.units["m"].inlets.len(), g.order.len()), (3, 1));
+        assert_eq!((g.units[3].as_ref().unwrap().inlets.len(), g.order.len()), (3, 1));
     }
 
     #[test]
     fn each_refusal_names_its_objects() {
-        let with = |k: Connection| [train(), vec![k]].concat();
+        let with = |k: Connection<'static>| [train(), vec![k]].concat();
         let o = [
             &TRAIN[..],
             &[("u", Valve), ("x", MaterialStream), ("q", EnergyStream), ("h", Heater)],
@@ -434,7 +427,7 @@ mod tests {
         assert!(build(&o, &with(c("q", 0, "h", 1))).is_ok());
         // A stream joined to a stream is not refused, and the second one is no feed.
         let g = build(&o, &with(c("x", 0, "q", 0))).unwrap();
-        assert!(g.feeds.contains(&"x".to_string()));
+        assert!(named(&o, &g.feeds).contains(&"x"));
     }
 
     #[test]
@@ -443,11 +436,13 @@ mod tests {
         // On the feed of v1: no second consumer. On a port nobody has, and joined to a unit: not looked at.
         let k = [train(), vec![c("s", 0, "psv", 5), c("v1", 0, "psv", 0)]].concat();
         let g = build(&o, &k).unwrap();
-        assert_eq!(g.order, ["v1", "v2"]);
-        assert!(!g.relief[0].in_path && g.feeds == ["s", "flare"]);
+        assert_eq!(named(&o, &g.order), ["v1", "v2"]);
+        assert_eq!(named(&o, &g.feeds), ["s", "flare"]);
+        assert!(!g.relief[0].in_path);
         // In a path: its outlet stream is no feed.
         let k = [k, vec![c("psv", 0, "flare", 0)]].concat();
         let g = build(&o, &k).unwrap();
-        assert!(g.relief[0].in_path && g.feeds == ["s"]);
+        assert!(g.relief[0].in_path);
+        assert_eq!(named(&o, &g.feeds), ["s"]);
     }
 }

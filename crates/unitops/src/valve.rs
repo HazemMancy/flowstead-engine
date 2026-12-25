@@ -24,10 +24,8 @@ struct Valve {
     specs: SpecSet,
 }
 
-fn build(def: &UnitDef) -> Result<Box<dyn UnitOp>, UnitError> {
-    Ok(Box::new(Valve {
-        specs: def.specs.clone(),
-    }))
+fn build(def: UnitDef) -> Result<Box<dyn UnitOp>, UnitError> {
+    Ok(Box::new(Valve { specs: def.specs }))
 }
 
 impl Valve {
@@ -54,7 +52,8 @@ impl Valve {
 fn inlet<'a>(i: &'a UnitInput) -> Result<&'a StreamState, UnitError> {
     i.inlets
         .first()
-        .and_then(Option::as_ref)
+        .copied()
+        .flatten()
         .ok_or_else(|| UnitError::Infeasible("no stream on port 0 (inlet)".into()))
 }
 
@@ -113,11 +112,11 @@ mod tests {
             curve: None,
             pipe_sections: Vec::new(),
         };
-        crate::registry::build(&def).unwrap()
+        crate::registry::build(def).unwrap()
     }
 
     fn run(f: &dyn Fluid, v: &dyn UnitOp, feed: StreamState) -> Result<(StreamState, Report), UnitError> {
-        let inlets = [Some(feed)];
+        let inlets = [Some(&feed)];
         let mut i = UnitInput {
             fluid: f,
             inlets: &inlets,

@@ -6,7 +6,7 @@
 
 use crate::build::{Model, Package, ReadFeed};
 use crate::contract::{
-    self, Flowsheet, MessageLevel, ObjectResult, ObjectStatus, PhaseResult, Reason, ReasonCode, SimObject, SolveResult,
+    self, Flowsheet, MessageLevel, ObjectResult, ObjectStatus, PhaseResult, Reason, ReasonCode, SolveResult,
     SolveStatus, SolverMessage,
 };
 use crate::{ENGINE_VERSION, message, stream_keys};
@@ -409,9 +409,10 @@ fn object_error(why: String) -> ObjectResult {
 }
 
 /// The result of an object the solver did not solve.
-fn unsolved(fs: &Flowsheet, o: &SimObject, solution: &Solution, relief: &[Relief]) -> ObjectResult {
+fn unsolved(fs: &Flowsheet, i: usize, solution: &Solution, relief: &[Relief]) -> ObjectResult {
+    let o = &fs.objects[i];
     let kind = ObjectKind::of(&o.kind);
-    if let Some(r) = relief.iter().find(|r| r.id == o.id) {
+    if let Some(r) = relief.iter().find(|r| r.object == i) {
         return if r.in_path {
             object_error(format!(
                 "a relief valve cannot stand in a flow path of the solve: {RELIEF}. Remove its outlet stream"
@@ -425,7 +426,7 @@ fn unsolved(fs: &Flowsheet, o: &SimObject, solution: &Solution, relief: &[Relief
             "calculated by the unit upstream of it; that unit is not solved by this build yet (milestone 6)",
         );
     }
-    match solution.units.get(&o.id) {
+    match &solution.units[i] {
         Some(UnitOutcome::Failed(e)) if !matches!(e, UnitError::NotBuilt(_)) => return object_error(e.to_string()),
         _ => {}
     }
@@ -435,7 +436,8 @@ fn unsolved(fs: &Flowsheet, o: &SimObject, solution: &Solution, relief: &[Relief
     if ENERGY_UNITS.contains(&kind) {
         let refused = (fs.connections.iter())
             .filter(|c| c.to_object == o.id)
-            .filter_map(|c| solution.streams.get(&c.from_object)?.state())
+            .filter_map(|c| fs.objects.iter().position(|q| q.id == c.from_object))
+            .filter_map(|k| solution.streams[k].as_ref()?.state())
             .find_map(|s| s.h.as_ref().err());
         if let Some(why) = refused {
             return object_error(format!("energy balance refused: {why}"));
@@ -501,22 +503,22 @@ fn write_stream(
 fn saturation_points(
     fs: &Flowsheet,
     model: &Model,
-    solution: &Solution,
+    solved: &BTreeMap<&str, &StreamState>,
     objects: &mut BTreeMap<String, ObjectResult>,
     messages: &mut Vec<SolverMessage>,
 ) {
     if model.water_dew
         && let Package::Eos(f) = &model.package
     {
-        for (id, st) in &solution.streams {
+        for (&id, st) in solved {
             if let (Some(s), Some(r)) = (st.state(), objects.get_mut(id)) {
                 r.water_dew = Some(water_dew_block(&f.water_dew(s), id, messages));
             }
         }
     }
-    let ids: BTreeSet<&str> = solution.streams.keys().map(String::as_str).collect();
+    let ids: BTreeSet<&str> = solved.keys().copied().collect();
     let asked = stream_keys::requested(fs, &ids, messages);
-    for (id, st) in &solution.streams {
+    for (&id, st) in solved {
         let (Some(s), Some(r)) = (st.state(), objects.get_mut(id)) else {
             continue;
         };
@@ -539,38 +541,40 @@ fn saturation_points(
 pub(crate) fn write(
     fs: &Flowsheet,
     model: &Model,
-    feeds: &BTreeMap<String, ReadFeed>,
+    feeds: &[Option<ReadFeed>],
     relief: &[Relief],
     solution: &Solution,
     mut messages: Vec<SolverMessage>,
 ) -> SolveResult {
     let mut objects = BTreeMap::new();
-    for o in &fs.objects {
-        let Some(f) = feeds.get(&o.id) else { continue };
+    let id = |i: usize| fs.objects[i].id.as_str();
+    for (i, f) in feeds.iter().enumerate() {
+        let Some(f) = f else { continue };
         messages.extend(f.before.iter().cloned());
+        let failed = solution.failed_feeds.iter().find(|(k, _)| *k == i);
         let r = if let Some(why) = &f.refused {
             object_error(why.clone())
-        } else if let Some(e) = solution.failed_feeds.get(&o.id) {
-            messages.extend(e.notices().iter().map(|n| told(n, &o.id)));
+        } else if let Some((_, e)) = failed {
+            messages.extend(e.notices().iter().map(|n| told(n, id(i))));
             object_error(e.to_string())
-        } else if let Some(st) = solution.streams.get(&o.id) {
-            write_stream(model, &o.id, st, Some(f), &mut messages)
+        } else if let Some(st) = &solution.streams[i] {
+            write_stream(model, id(i), st, Some(f), &mut messages)
         } else {
             not_solved("not reached before the deadline")
         };
-        objects.insert(o.id.clone(), r);
+        objects.insert(id(i).to_string(), r);
     }
-    for id in &solution.outlets {
-        if let Some(st) = solution.streams.get(id) {
-            let r = write_stream(model, id, st, None, &mut messages);
-            objects.insert(id.clone(), r);
+    for &i in &solution.outlets {
+        if let Some(st) = &solution.streams[i] {
+            let r = write_stream(model, id(i), st, None, &mut messages);
+            objects.insert(id(i).to_string(), r);
         }
     }
-    for o in &fs.objects {
+    for (i, o) in fs.objects.iter().enumerate() {
         if objects.contains_key(&o.id) {
             continue;
         }
-        let r = match solution.units.get(&o.id) {
+        let r = match &solution.units[i] {
             Some(UnitOutcome::Solved { report, notices }) => {
                 messages.extend(notices.iter().chain(&report.notices).map(|n| told(n, &o.id)));
                 ObjectResult {
@@ -589,12 +593,15 @@ pub(crate) fn write(
                     ..ObjectResult::new(ObjectStatus::Solved)
                 }
             }
-            _ => unsolved(fs, o, solution, relief),
+            _ => unsolved(fs, i, solution, relief),
         };
         objects.insert(o.id.clone(), r);
     }
-    saturation_points(fs, model, solution, &mut objects, &mut messages);
-    let left_out: BTreeSet<&str> = relief.iter().filter(|r| !r.in_path).map(|r| r.id.as_str()).collect();
+    let solved: BTreeMap<&str, &StreamState> = (solution.streams.iter().enumerate())
+        .filter_map(|(i, s)| s.as_ref().map(|s| (id(i), s)))
+        .collect();
+    saturation_points(fs, model, &solved, &mut objects, &mut messages);
+    let left_out: BTreeSet<&str> = relief.iter().filter(|r| !r.in_path).map(|r| id(r.object)).collect();
     messages.extend(object_texts(fs, &objects, &left_out));
     let all = objects
         .iter()

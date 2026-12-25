@@ -217,7 +217,7 @@ pub struct UnitHint {
 pub struct UnitInput<'a> {
     pub fluid: &'a dyn Fluid,
     /// By position in the list of the unit's material inlets, in the order of their port numbers.
-    pub inlets: &'a [Option<StreamState>],
+    pub inlets: &'a [Option<&'a StreamState>],
     /// W, by position in the list of its energy inlets.
     pub energy_in: &'a [Option<f64>],
     pub hint: &'a mut UnitHint,

@@ -294,8 +294,8 @@ fn through_valve(fluid: &dyn Fluid, feed: &StreamState, key: &str, value: f64) -
         curve: None,
         pipe_sections: Vec::new(),
     };
-    let unit = registry::build(&def).map_err(|e| e.to_string())?;
-    let inlets = [Some(feed.clone())];
+    let unit = registry::build(def).map_err(|e| e.to_string())?;
+    let inlets = [Some(feed)];
     let mut i = UnitInput {
         fluid,
         inlets: &inlets,

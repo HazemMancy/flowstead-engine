@@ -18,7 +18,7 @@ pub struct Module {
     /// The keys of `specs` and `refs`, and the fields (`curve`, `pipeSections`), that the unit uses. A key ending in `:` stands for all
     /// that begin with it. The contract's message "not used by this build yet" ends for a key as soon as it is here.
     pub takes: &'static [&'static str],
-    pub build: fn(&UnitDef) -> Result<Box<dyn UnitOp>, UnitError>,
+    pub build: fn(UnitDef) -> Result<Box<dyn UnitOp>, UnitError>,
 }
 
 impl Module {
@@ -26,7 +26,7 @@ impl Module {
     pub const fn stub(
         task: &'static str,
         ports: &'static [Port],
-        build: fn(&UnitDef) -> Result<Box<dyn UnitOp>, UnitError>,
+        build: fn(UnitDef) -> Result<Box<dyn UnitOp>, UnitError>,
     ) -> Self {
         Self {
             task,
@@ -78,7 +78,7 @@ pub fn module(kind: ObjectKind) -> Option<&'static Module> {
     })
 }
 
-pub fn build(def: &UnitDef) -> Result<Box<dyn UnitOp>, UnitError> {
+pub fn build(def: UnitDef) -> Result<Box<dyn UnitOp>, UnitError> {
     match module(def.kind) {
         Some(m) => (m.build)(def),
         None => Err(UnitError::NotBuilt(match def.kind {
@@ -136,7 +136,7 @@ mod tests {
                 curve: None,
                 pipe_sections: Vec::new(),
             };
-            match build(&def) {
+            match build(def) {
                 Ok(_) => assert!(m.built, "{kind:?}"),
                 Err(UnitError::NotBuilt(t)) => {
                     assert!(!m.built && t == m.task && t.starts_with("M6-"), "{kind:?}");

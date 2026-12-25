@@ -14,10 +14,10 @@ use fs_thermo::{CubicConstants, CubicEos, CubicPackage, EosConfig, EosFamily, Li
 use fs_unitops::fluid::eos::{EosFluid, EosParts};
 use fs_unitops::fluid::steam::SteamFluid;
 use fs_unitops::fluid::{AmountBasis, Fluid, StateSpec};
+use fs_unitops::registry;
 use fs_unitops::spec::SpecSet;
 use fs_unitops::stream::{Feed, FlowSpec};
 use fs_unitops::unit::{CurveDef, CurvePointDef, ObjectKind, PipeSectionDef, UnitDef};
-use std::collections::BTreeMap;
 
 /// The fluid by its concrete type, for the report; the solver and the units see a [`Fluid`].
 #[derive(Debug)]
@@ -92,9 +92,9 @@ pub(crate) fn graph(fs: &Flowsheet) -> Result<Graph, GraphError> {
         .connections
         .iter()
         .map(|c| Connection {
-            from: c.from_object.clone(),
+            from: &c.from_object,
             from_port: c.from_port,
-            to: c.to_object.clone(),
+            to: &c.to_object,
             to_port: c.to_port,
         })
         .collect();
@@ -102,7 +102,7 @@ pub(crate) fn graph(fs: &Flowsheet) -> Result<Graph, GraphError> {
 }
 
 /// A feed stream as it was read, with what is to be said before and after its state's own messages.
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub(crate) struct ReadFeed {
     pub(crate) before: Vec<SolverMessage>,
     pub(crate) after: Vec<SolverMessage>,
@@ -110,40 +110,30 @@ pub(crate) struct ReadFeed {
     pub(crate) refused: Option<String>,
 }
 
-/// Every object of the request for the solver. The feeds that the graph found are read here.
-pub(crate) fn objects(fs: &Flowsheet, model: &Model, graph: &Graph) -> (Vec<Object>, BTreeMap<String, ReadFeed>) {
-    let mut read = BTreeMap::new();
-    let objects = fs
+/// Every object of the request for the solver, and, by object, the feeds that the graph found as they were read.
+pub(crate) fn objects(fs: &Flowsheet, model: &Model, graph: &Graph) -> (Vec<Object>, Vec<Option<ReadFeed>>) {
+    let mut feeds: Vec<Option<ReadFeed>> = fs.objects.iter().map(|_| None).collect();
+    let mut objects: Vec<Object> = fs
         .objects
         .iter()
-        .map(|o| {
-            let kind = ObjectKind::of(&o.kind);
-            let mut feed = None;
-            if graph.feeds.contains(&o.id) {
-                let mut before = Vec::new();
-                let r = read_feed(model, o, &mut before);
-                let after = match &r {
-                    Ok(_) => surplus_flow(o),
-                    Err(_) => Vec::new(),
-                };
-                let refused = match r {
-                    Ok(f) => {
-                        feed = Some(f);
-                        None
-                    }
-                    Err(why) => Some(why),
-                };
-                read.insert(o.id.clone(), ReadFeed { before, after, refused });
-            }
-            Object {
-                id: o.id.clone(),
-                kind,
-                unit: (!kind.is_stream()).then(|| unit(o, kind)),
-                feed,
-            }
+        .map(|o| match ObjectKind::of(&o.kind) {
+            k if k.is_stream() || k == ObjectKind::ReliefValve => Object::Other,
+            k => Object::Unit(k, registry::build(unit(o, k))),
         })
         .collect();
-    (objects, read)
+    for &i in &graph.feeds {
+        let o = &fs.objects[i];
+        let mut read = ReadFeed::default();
+        match read_feed(model, o, &mut read.before) {
+            Ok(f) => {
+                objects[i] = Object::Feed(f);
+                read.after = surplus_flow(o);
+            }
+            Err(why) => read.refused = Some(why),
+        }
+        feeds[i] = Some(read);
+    }
+    (objects, feeds)
 }
 
 fn unit(o: &SimObject, kind: ObjectKind) -> UnitDef {

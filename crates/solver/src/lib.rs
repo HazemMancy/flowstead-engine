@@ -18,26 +18,24 @@ use fs_unitops::fluid::{Fluid, FluidError};
 use fs_unitops::notice::Notice;
 use fs_unitops::registry;
 use fs_unitops::stream::{Feed, StreamState};
-use fs_unitops::unit::{
-    Connected, ObjectKind, Pass, PortKind, Report, Side, UnitDef, UnitError, UnitHint, UnitInput, UnitOp,
-};
-use std::collections::BTreeMap;
+use fs_unitops::unit::{Connected, ObjectKind, Pass, PortKind, Report, Side, UnitError, UnitHint, UnitInput, UnitOp};
 use std::fmt;
 
-/// One object of the request, in its order.
+/// What the solver calculates for one object of the request.
 #[derive(Debug)]
-pub struct Object {
-    pub id: String,
-    pub kind: ObjectKind,
-    /// Of a unit; `None` for a stream.
-    pub unit: Option<UnitDef>,
-    /// Of a material stream that nothing feeds and whose specifications could be read.
-    pub feed: Option<Feed>,
+pub enum Object {
+    /// A material stream that nothing feeds and whose specifications could be read.
+    Feed(Feed),
+    /// A unit, or why it cannot be one.
+    Unit(ObjectKind, Result<Box<dyn UnitOp>, UnitError>),
+    /// Nothing by itself: a unit's outlet, an energy stream, a relief valve.
+    Other,
 }
 
 #[derive(Debug)]
 pub struct Flowsheet<'a> {
     pub fluid: &'a dyn Fluid,
+    /// In the order of the request; every index below is a place in this list.
     pub objects: Vec<Object>,
     pub graph: Graph,
     /// Pa.
@@ -64,25 +62,29 @@ pub enum UnitOutcome {
     Failed(UnitError),
 }
 
-/// What was calculated. An object of the request that is in none of the lists was not reached.
+/// What was calculated, by object. What has nothing was not reached.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Solution {
-    pub streams: BTreeMap<String, StreamState>,
-    pub failed_feeds: BTreeMap<String, FluidError>,
-    pub units: BTreeMap<String, UnitOutcome>,
+    pub streams: Vec<Option<StreamState>>,
+    pub failed_feeds: Vec<(usize, FluidError)>,
+    pub units: Vec<Option<UnitOutcome>>,
     /// The outlets of the units in the order they were calculated.
-    pub outlets: Vec<String>,
+    pub outlets: Vec<usize>,
     pub timed_out: bool,
 }
 
 /// Solves what can be solved: the feeds, then the units in the order of the graph. A failure stays with its object and with what
 /// depends on it.
 pub fn solve(fs: &Flowsheet, o: &SolveOptions) -> Solution {
-    let mut s = Solution::default();
-    let objects: BTreeMap<&str, &Object> = fs.objects.iter().map(|o| (o.id.as_str(), o)).collect();
+    let n = fs.objects.len();
+    let mut s = Solution {
+        streams: vec![None; n],
+        units: vec![None; n],
+        ..Solution::default()
+    };
     let late = || o.deadline.is_some_and(|d| d());
-    for id in &fs.graph.feeds {
-        let Some(feed) = objects.get(id.as_str()).and_then(|o| o.feed.as_ref()) else {
+    for &i in &fs.graph.feeds {
+        let Object::Feed(feed) = &fs.objects[i] else {
             continue;
         };
         if late() {
@@ -90,49 +92,43 @@ pub fn solve(fs: &Flowsheet, o: &SolveOptions) -> Solution {
             return s;
         }
         match feed.solve(fs.fluid) {
-            Ok(st) => {
-                s.streams.insert(id.clone(), st);
-            }
-            Err(e) => {
-                s.failed_feeds.insert(id.clone(), e);
-            }
+            Ok(st) => s.streams[i] = Some(st),
+            Err(e) => s.failed_feeds.push((i, e)),
         }
     }
-    for id in &fs.graph.order {
-        let Some(def) = objects.get(id.as_str()).and_then(|o| o.unit.as_ref()) else {
+    for &i in &fs.graph.order {
+        let (Object::Unit(kind, unit), Some(at)) = (&fs.objects[i], &fs.graph.units[i]) else {
             continue;
         };
-        let at = &fs.graph.units[id];
         // The graph's order supposes that every unit succeeds; behind one that did not, there is no inlet.
-        let inlets: Vec<Option<StreamState>> = at
-            .inlets
-            .iter()
-            .map(|i| i.as_ref().and_then(|i| s.streams.get(i).cloned()))
-            .collect();
-        if inlets
-            .iter()
-            .zip(&at.inlets)
-            .any(|(got, wanted)| got.is_none() && wanted.is_some())
-        {
+        if at.inlets.iter().flatten().any(|&k| s.streams[k].is_none()) {
             continue;
         }
         if late() {
             s.timed_out = true;
             return s;
         }
-        let outcome = match run(fs, def, at, &inlets) {
+        let inlets: Vec<Option<&StreamState>> = at
+            .inlets
+            .iter()
+            .map(|k| k.and_then(|k| s.streams[k].as_ref()))
+            .collect();
+        let result = match unit {
+            Ok(u) => run(fs, *kind, u.as_ref(), at, &inlets),
+            Err(e) => Err(e.clone()),
+        };
+        s.units[i] = Some(match result {
             Ok((outlets, outcome)) => {
-                for (stream, name) in outlets.into_iter().zip(&at.outlets) {
-                    if let (Some(stream), Some(name)) = (stream, name) {
-                        s.outlets.push(name.clone());
-                        s.streams.insert(name.clone(), stream);
+                for (stream, k) in outlets.into_iter().zip(&at.outlets) {
+                    if let (Some(stream), Some(k)) = (stream, *k) {
+                        s.outlets.push(k);
+                        s.streams[k] = Some(stream);
                     }
                 }
                 outcome
             }
             Err(e) => UnitOutcome::Failed(e),
-        };
-        s.units.insert(id.clone(), outcome);
+        });
     }
     s
 }
@@ -141,18 +137,18 @@ type Outlets = Vec<Option<StreamState>>;
 
 fn run(
     fs: &Flowsheet,
-    def: &UnitDef,
+    kind: ObjectKind,
+    unit: &dyn UnitOp,
     at: &graph::UnitStreams,
-    inlets: &[Option<StreamState>],
+    inlets: &[Option<&StreamState>],
 ) -> Result<(Outlets, UnitOutcome), UnitError> {
-    let unit: Box<dyn UnitOp> = registry::build(def)?;
     let connected = Connected {
         inlets: at.inlets.iter().map(Option::is_some).collect(),
         outlets: at.outlets.iter().map(Option::is_some).collect(),
     };
     let mut notices = unit.check(&connected, fs.fluid)?;
     // Energy streams come with task M6-2.
-    let energy_ports = registry::module(def.kind).map_or(0, |m| {
+    let energy_ports = registry::module(kind).map_or(0, |m| {
         let energy_in = |p: &&fs_unitops::unit::Port| p.kind == PortKind::Energy && p.side == Side::Inlet;
         m.ports.iter().filter(energy_in).count()
     });
