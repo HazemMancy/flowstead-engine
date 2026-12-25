@@ -125,8 +125,8 @@ One JSON file per case in `validation/cases/<milestone>/<id>-<slug>.json`:
   `hysysIdealGas` `h`, `s`, `cp` per phase and for the stream), `flash.pure_saturation` (task M3-3: `model`,
   one component, `t`; paths `p_sat`, `z_l`, `z_v`, `h_vap`, `fugacity_residual`, `density_l`, `density_v`).
   Planned, reported "not run (target arrives with <task>)": `thermo.liquid_density` (M2-4),
-  `flash.p_vf` and `flash.t_vf` (M3-4), `flash.envelope` (M3-5), `flash.ph` and `flash.ps` (M3-6), `api.solve`
-  (M3-7; input is then a Flowstead flowsheet). Any other name is refused. Numbers in paths use the shortest
+  `flash.p_vf` and `flash.t_vf` (M3-4), `flash.envelope` (M3-5), `flash.ph` and `flash.ps` (M3-6). `api.solve` (built by D191):
+  input `flowsheet`, a Flowstead flowsheet, and `said`, texts to count in the messages; paths `objects.<id>...` as in the result. Any other name is refused. Numbers in paths use the shortest
   round-trip form (`200`, `298.15`, `100000`). Values are SI.
 - `id` is `V###`; the file name starts with it. A case split over several files adds `"part"` (e.g. `"b, water"`);
   (id, part) is unique. `tier` is one of `exact`, `accuracy`, `identity`, `black-box`.
@@ -134,8 +134,7 @@ One JSON file per case in `validation/cases/<milestone>/<id>-<slug>.json`:
   about the product as shipped).
 - `tol` has `rel` and/or `abs`; a check passes when `|ours - expected| <= max(abs, rel * |expected|)`.
 - `tier`, `source`, `tolReason`, `blocking` are mandatory. A case without them fails to load.
-- A check may be a balance: `"minus": [paths]`, `"plus": [paths]` as in Flowstead's benchmark format (not
-  implemented yet: the loader refuses unknown fields; it arrives with the first balance case).
+- A check may be a balance: `"plus": [paths]` and `"minus": [paths]` are added to and taken from the value at `path`, as in Flowstead's benchmark format (D191). A missing path is an error.
 - `"expected": null` with `"status": "awaiting"` marks a value not yet available; it is listed in the report as
   "no reference yet" and never counted as a pass.
 - `"status": "known-failure"` (D136), with a number expected: an owner-ruled failure. Failing is the expected outcome
@@ -963,6 +962,13 @@ a pseudo-component goes from a trace to nothing, by up to 7.3 % (PR) and 7.5 % (
 `validation/reference/v076_petroleum_cases.py`: the oils of V073, five live reservoir fluids and two jet fuels through the default method and `pedersenCsTwu1985`; accuracy report-only, locks blocking. Unit tests, blocking:
 [T85]'s worked example, Brent's residue from its cuts, pure liquids against [R05] Table 8.2 (average 2.4 %, limit 6.8 %), no rise with T or dissolved gas,
 no fall with pressure, the hand-overs by composition without a step, warnings. The scores on ADIOS are in D166, by `validation/reference/v076_cut_scoring.py`.
+
+**V100 to V102, and V031 through `solve`. The contract of a solve** (D191, built). `validation/cases/m6/`, targets `api.*`, generator `validation/reference/m6_1a_cases.py`.
+- V100: three recorded results and four flowsheets of the app through the contract's types and back: nothing lost, numbers to 1e-14. Blocking.
+- V101 (a): 136 fields, one at a time: a message, `invalid`, or a number that moves; blocking. (b): benchmark 17; its water density **fails**: 1007.33 against 997.0 kg/m3, +1.04 %, limit 0.5 %. The value follows HYSYS (1007.307, section 8); not blocking until the owner decides.
+  (c): the stream keys on 17 states, one to three phases, free water, 20 components, pure fluids, steam: a number or a reason, phases against overall 1e-12, every bubble and dew point checked by PT flashes beside it; blocking.
+- V102 (a): benchmark 18, all four references pass: boiling point 447.225 K (447.3, limit 1 K), 733.28 kg/m3 at 60 F (733.3, 1 %), vapour fraction 3.6e-5 and liquid density 1.1 kg/m3 from database n-decane (0.015, 10). (b): five hypotheticals that lack different values: 32 estimates named, no bit moves when they are typed in. Blocking.
+- V031 through `solve`, against HYSYS, limit 0.5 % fixed beforehand: stream -0.08 %, vapour -0.03 %, liquid **-0.76 %: fails**. About 0.6 of it is the liquid fraction of the flash with database constants (0.0539 against 0.0542, V024 run 2). Not blocking.
 
 **V081 to V084. Viscosity of solvents and their solutions** (D179, built). `validation/cases/m5/V081-*` to `V084-*`, target `transport.solution_viscosity` (new: the method on a phase of the measured composition, without a flash), generator
 `validation/tools/make_cases_d179.py`; 320 measured points in `validation/literature/solution-viscosity`, evenly spaced parts of the points of D179 and **part of its fit: regression checks, not independent tests**. Blocking: every point has a value; the mean error (limit 5 % for

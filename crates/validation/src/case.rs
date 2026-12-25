@@ -76,6 +76,11 @@ impl Tol {
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Check {
     pub path: String,
+    /// A balance: these outputs are added to, and taken from, the one at `path` (D191).
+    #[serde(default)]
+    pub plus: Vec<String>,
+    #[serde(default)]
+    pub minus: Vec<String>,
     /// `None` only with `status = "awaiting"` or `"no-points"`.
     pub expected: Option<f64>,
     pub tol: Tol,
@@ -92,6 +97,24 @@ pub struct Check {
 }
 
 impl Check {
+    /// The value this check judges: the output at `path`, plus and minus the others. `None` if one of them is missing.
+    pub fn value(&self, outputs: &std::collections::BTreeMap<String, f64>) -> Option<f64> {
+        let mut v = *outputs.get(&self.path)?;
+        for p in &self.plus {
+            v += outputs.get(p)?;
+        }
+        for p in &self.minus {
+            v -= outputs.get(p)?;
+        }
+        Some(v)
+    }
+
+    /// The path as the report shows it: `a + b - c`.
+    pub fn label(&self) -> String {
+        let more = |sign: &str, l: &[String]| l.iter().map(|p| format!(" {sign} {p}")).collect::<String>();
+        format!("{}{}{}", self.path, more("+", &self.plus), more("-", &self.minus))
+    }
+
     pub fn awaiting(&self) -> bool {
         self.status.as_deref() == Some("awaiting")
     }
@@ -144,7 +167,7 @@ fn check_case(c: &Case, errors: &mut Vec<String>) {
         if ch.source.trim().is_empty() || ch.tol_reason.trim().is_empty() {
             errors.push(format!("{w}: source and tolReason must not be empty"));
         }
-        if ch.source.contains('|') || ch.path.contains('|') {
+        if ch.source.contains('|') || ch.label().contains('|') {
             errors.push(format!("{w}: '|' is not allowed (it breaks the report table)"));
         }
         let ok = |v: Option<f64>| v.is_none_or(|x| x.is_finite() && x >= 0.0);

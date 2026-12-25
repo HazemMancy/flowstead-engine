@@ -7984,6 +7984,50 @@ solution. The messages say that the split may be false. The method is right on t
 
 **Check.** Hash e29eb929c42022e5 to **47ad3a6c8d1ba93b**; 603 cases, 14,882 checks, 0 blocking failures. 961 others fail, one more than before: monoethanolamine's limit above. `tools/check-local.sh` runs the tests of `fs-transport` on wasm32 too now.
 
+## D181. Design of three property packages, CPA, GERG-2008 and Lee-Kesler-Plöcker, brought forward from milestone 8 (2026-12-24, approved by the owner 2026-12-25; designed by [Opus]; plan only; rulings by the M5 coordinator under the owner's approval, the interface agreed with the M6 coordinator)
+
+The owner wanted these packages now instead of in milestone 8, and approved the design ("Approve the design", 2026-12-25). The design is `docs/PACKAGES-DESIGN.md`. No code; no number moves.
+
+**What it decides**
+- **Interface.** No second interface above the flashes. The three packages reach the unit operations through the implementation of `Fluid` that M6-1B builds (`EosFluid`); below it one trait, `PropertyPackage` in `crates/thermo`, replaces `&CubicPackage` in the energy, volume, stream and water functions of `crates/flash`. PR and SRK keep every bit.
+- **CPA**: SRK with association and the simplified radial distribution function. Compounds that do not associate keep the engine's SRK constants, so CPA without water, alcohols, glycols or amines is SRK to the last bit; k_ij are our own.
+- **GERG-2008**: its 21 compounds; 34 of our 55 and every hypothetical are refused by name, with no silent lumping.
+- **Lee-Kesler-Plöcker**: both reference fluids always on the same side, vapour or liquid. No critical point, no water.
+- **One ideal gas**, the engine's, for every package.
+
+**Result against Peng-Robinson, on data neither was fitted to**
+- CPA is better for gases and hydrocarbons dissolved in water (CO2 3.9 % off against 97 %, H2S 12.7 against 69 %, benzene 11.8 against 99 %), for methanol (Elliott's rule, k -0.09 as published: water activity coefficient 0.002 off against 0.032; it passes D134's standard, which no form of PR did), for ethanol, and for ethylene glycol lost to the gas (8 to 21 % off against about 5 times).
+- **For drying gas with TEG, Peng-Robinson is the better package.** Measured water in gas over TEG (Qvistgaard 2023, 59 states, 60 to 125 bar): Peng-Robinson 13 to 17 % off when these data are left out of its fit, the best published CPA set 41 and 55 % (its authors' own figures), too dry; the limit is 10 %. On five sources of the liquid alone the two are equal (14.5 against 14.4 to 14.7 %). Our own CPA sets are not scored on the gas yet: the first TEG job of D185, with six sources and both models.
+- Ethylene, diethylene and propylene glycol with water: equal, both pass.
+- Failed limits are listed in section 8 of the design.
+- Lee-Kesler-Plöcker: natural gas Z 0.20 % off the reference (PR 1.90 %).
+
+**Checked by the coordinator** with a CPA of its own that codes only F(T, V, n) and takes P and ln phi from numerical derivatives: TEG with k -0.211 (CR-1), water activity 6.1 and 3.5 % off, infinite dilution 32.4 and 40.7 % low; MEG (Elliott, -0.1155) water activity 0.0124 off; CO2 in water 0.0204 at 323 K and 100 bar. Lee-Kesler-Plöcker Z of the natural gas 0.20 %, worst 0.73 %; two other gases 0.24 and 0.32 %.
+
+**Rulings on the design's questions**
+- Hydrocarbons in CPA: the engine's constants as the default. The first job of D185 scores the published fitted constants (Kontogeorgis 2006, Part 1, Table A2) against them.
+- Published constants ship only when read in an original paper. Met on 2026-12-25 for water, methanol, ethanol and the glycols.
+- TEG in CPA: not as a dehydration package. It ships "below the standard", and its message points to Peng-Robinson for TEG drying.
+- CO2 (gas side), MEA, cyclohexane, m-xylene, decane and the alkanes in water miss a limit: "below the standard" with a warning (D131, rule 3). Aromatics in TEG are refused for emissions.
+- The app's "Peng-Robinson / Lee-Kesler (PR/LK)" stays refused: it is another method.
+- Hydrates with CPA: a separate later task. No HYSYS run of CPA now.
+- **Open, the owner's decision:** whether GERG-2008 gives the bubble and dew points of every stream (`saturationFor` null, as approved) or only when asked, with times measured in the engine (D189).
+
+**The original papers (2026-12-25)**, read from page images: Kontogeorgis 1999, Derawi 2003 (glycols with water), Kontogeorgis 2006 Parts 1 and 2, Avlund 2008, Qvistgaard 2023.
+- Our fits agree with the published k_ij: MEG -0.1155 (printed -0.115, Elliott), DEG -0.1153 (printed -0.115, CR-1). Propylene glycol with water is in none of them.
+- **Corrected:** the first score of methanol joined k -0.094 with Elliott's rule. The paper prints -0.094 for CR-1 at 298 K. Published pairings on the same test: Elliott -0.09 passes (0.53 K, y 0.011, gamma_w 0.0018) and is taken; CR-1 -0.094 fails (1.71 K, y 0.024).
+- Ethanol: our own set stays; on the unseen paper 0.28 K against 0.62 K with the published set.
+- TEG's k -0.211 was fitted by its authors to the activities at 297.6 K, so its 6 % there is a fit.
+- Avlund 2008 gives sets for MEA, DEA and MDEA with their k with water: D185 scores them; for MEA against our own. Qvistgaard 2023, Table 2, gives k of water and TEG with the gases: scored in D185 against our own fits.
+- With the published methanol k, the estimate for hydrates with 10 wt % methanol and H2S is 1.01 K, over the limit of 1.0.
+
+**Tasks:** D182 CPA model, D183 Lee-Kesler-Plöcker model, D184 GERG-2008 model, D185 CPA data, D186 the interface (merges after M6-2), D187 CPA, D188 Lee-Kesler-Plöcker and D189 GERG-2008 in the engine. Cases V095 to V099 and V200 to V219. A package's name enters the contract only with the package.
+
+**Found on the way**
+- Plöcker's Table A-I prints d1 of the simple fluid as 0.155428e-4; Lee and Kesler's 0.155488e-4 is right (their own tables reproduce with it).
+- CoolProp 8.0.0 does not contain GERG-2008's own pure equations: it checks to about 1e-4; the exact check is NIST's test point.
+- In water with glycol, plain substitution in the stability test swings for ever between two states. An unconverged trial must be an error, never a split.
+
 ## D182. The CPA kernel: SRK with hydrogen bonds, in the crate only (task K1; 2026-12-25; built by [Opus]; design D181 approved by the owner; rulings by the M5 coordinator)
 
 **Status.** `fs_thermo::cpa::CpaEos`: the equation, all first and second derivatives, site fractions and volume roots, behind the existing `ThermoModel`. **No package, no contract, no data file, no output changes; hash unchanged (47ad3a6c8d1ba93b).** Method: `docs/THERMO-DESIGN.md` 1.7. The code was written new, from the equations.
@@ -8051,6 +8095,7 @@ Above the 8 times of D181 for three compounds, as that design expected; no volum
 
 **Check.** `fs-thermo` tests and the CPA tests of `fs-flash` in debug and release, library tests of `fs-thermo` on wasm32-wasip1, clippy of both crates; the 603 validation cases give the hash of main on x86_64. `tools/check-local.sh` waits for the coordinator. In debug the difference tests take a quarter of their states (time).
 
+
 ## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
 
 **Status: approved by the owner on 2026-12-24 ("Approve all"), relayed by the M6 coordinator.** The design is `docs/M6-DESIGN.md`; no code, data or validation output changes (hash unchanged). Nothing is built yet.
@@ -8105,3 +8150,59 @@ level `error`, in M6-1A; C9 dynamic-only controllers `solved`; C10 (ruled again 
 **Consulted for behaviour (D17).** The Flowstead app at 425c183, read only: ports, result keys, validation rules, backward specifications, comments of its solver of several loops. DWSIM itself and its code: not opened. HYSYS V15, run on 2026-12-24 on a copy of
 an old case, instance closed afterwards: it assumes 75 % adiabatic efficiency, gives 131.361 C and 77.477 % polytropic for C1/C2/C3 0.90/0.07/0.03 from 30 C and 500 to 1500 kPa, and refuses a typed value for a temperature it has calculated. These are notes, not yet
 a stored batch (D25).
+
+## D191. M6-1A: the whole JSON contract of a solve; nothing ignored without a word; estimated hypotheticals; stream keys (2026-12-24; built by [Opus]; rulings by the M6 coordinator; amends D156 Q-G1 as D190 decided, and D26 for five liquids)
+
+**Built** (docs/M6-DESIGN.md 4 and 7.1; ARCHITECTURE 6)
+- `crates/api/src/contract/`: every field of the app's contract declared; what no struct knows is kept and named. `keys.rs` is the one table of keys per object type, `packages.rs` the one of package names. The app's contract was read at 425c183.
+- Messages: the app's own fields one info, a field of a later milestone an info, an unknown one a warning. `invalid`: `schemaVersion` not 1, a repeated `id`, `blackOils`, two different vapour viscosities.
+- Hypotheticals (O6): Twu 1984, Lee-Kesler 1975, a Watson factor of 12, Riazi Eq. 2.49 for the carbon number; SG from `density15c` first when that is given. One info message each, with the numbers used. With `eosSet` nothing is estimated; `viscosityCorrection` needs boiling point and SG.
+- Stream keys: `molarEnthalpy`, `stdLiquidVolumeFlow`, `massHeatCapacityCv`, `heatCapacityRatio`, `kinematicViscosity`, and the bubble and dew points by `saturationFor`. Reasons `notSpecified`, `notRequested`; `noFlow`, `notConverged` for later tasks.
+- `fs_flash::saturation_points`: the four points with one traced line for two questions of equal options, and without the tracer's three-phase check, which none of them reads. `plus` and `minus` in the case format.
+
+**Rulings of the M6 coordinator (2026-12-24)**
+- Q1: absent `saturationFor` means every stream, as the app has it. Gate: the bits, notes and error texts of the four present calls.
+- Q2: a wet stream without a stable hydrocarbon dew point gets the water dew point, confirmed by the PT flash and said.
+- Rule 3: with vapour and liquid at its own T and P a stream may not report a dew temperature below T, a dew pressure above P or a bubble pressure below P. The bubble temperature was in the rule at first and was taken out (coordinator, same day): methane 0.8, n-decane 0.2 at 27.58 MPa has one, 469.66 K, because heating ends its two-phase region in a liquid; a stream of it at 310.9 K holds vapour and liquid. Confirmed by the coordinator's own flash; tested.
+- Q3: a typed enthalpy or entropy without `enthalpyBasis` is warned. The app means another basis by null: 0 J/kg gives 1260 K here. **The final form is with the owner.**
+- Q4: water 999.016 kg/m3 at 60 F, and a published value for every polar liquid COSTALD misses by more than 0.5 % (below).
+- Q5: benchmark 17's water density is a failed limit, not blocking **until the owner decides**.
+- Q6: `a12`, `a21`, `alpha12` are not used; a warning names the pair and the k_ij used, which is the request's, 0 included. **Provisional:** the approved design says `invalid`, and the owner decides the final form. In the app, `kij: 0` beside them is a placeholder.
+- Q7: a feed with zero flow keeps its numbers; a negative flow is an error. Q8: top-level `vapourViscosity: "lge"` works. Q9: relief valves are M6-1B's. Q10 to Q13 as proposed.
+
+**Density at 60 F, kg/m3.** Measured: NIST ThermoML archive, interpolated between two temperatures of one paper. Reference equation: CoolProp 8.0.0, saturated liquid.
+
+| Compound | COSTALD | Published | COSTALD off | Used |
+|---|---|---|---|---|
+| Water | 1014.39 | 999.016, IAPWS-95 | +1.5 % | published |
+| Methanol | 814.17 | 795.458, Zarei et al. 2007, 10.1021/je700300y | +2.4 % | published |
+| Ethanol | 819.59 | 793.257, the same | +3.3 % | published |
+| Ammonia | 611.35 | 616.858, Gao et al. 2020 (equation) | -0.9 % | published |
+| Carbonyl sulfide | 988.35 | 1017.065, Lemmon and Span 2006 (equation) | -2.8 % | published |
+| Monoethanolamine | 1020.95 | 1019.61, Valtz et al. 2005, 10.1016/j.tca.2004.11.015 | +0.1 % | COSTALD |
+| Methyl diethanolamine | 1046.40 | 1044.18, Bernal-Garcia et al. 2003, 10.1021/je030120x | +0.2 % | COSTALD |
+| Propylene glycol | 1042.08 | 1039.47, Zivkovic et al., 10.1016/j.fluid.2014.04.002; the median of 12 papers is 1039.48 (M6 coordinator, from D180's design) | +0.25 % | COSTALD |
+| Sulfur dioxide | 1389.01 | 1393.17, Gao et al. 2016 (equation) | -0.3 % | COSTALD |
+| Nitrous oxide | 815.34 | 816.99, Lemmon and Span 2006 (equation) | -0.2 % | COSTALD |
+
+Carbonyl sulfide is not marked polar in the engine; it was found beside the others and is this session's addition to Q4. Hydrogen sulfide (-1.5 %) and carbon dioxide (+0.7 %) stay with COSTALD: D26 is the owner's. Not checked for want of a verified source: carbon disulfide, sulfolane.
+
+**No existing number moves.** The dump of the 603 cases is unchanged (31,708 numbers); hash 47ad3a6c8d1ba93b to 70a6d29b0a62f61e by the seven new case parts only (610 cases, 32,618 numbers). 1264 requests (the app's benchmarks and fixture with three packages, with and without free water, and 1131 states of the cases and random mixtures through a stream and a valve): 117,867 numbers the same, none changed, none gone; the same bytes on x86_64 and wasm32.
+- **The one that moves when asked for:** `vapourViscosity: "lge"` had no effect. Methane 0.7, propane 0.3 at 300 K, 5 MPa: 1.18216e-5 to 1.21287e-5 Pa s.
+- Changed without a number: an object's error text from `warning` to `error`; the reason of absent flows from `notImplemented` to `notSpecified`; the new messages; benchmark 18 solves.
+- Our cases and slow tests ask for `"saturationFor": []`.
+
+**Checks.** `saturation_points` against the four present calls on 570 states (cases, benchmarks, random mixtures, characterised fluids of 13 to 84 components): 2280 of 2280 points the same in every bit, note and error text, 896 of them errors. V031, V100 to V102; `crates/api/tests/contract.rs`.
+
+| Components | Four points before | Now |
+|---|---|---|
+| 2, 3 | 50 ms | 22 ms |
+| 15 to 25 | 771 ms | 164 ms |
+| about 82 | 66 s | 23 s |
+
+**Failed limits:** benchmark 17's water density (+1.04 %, limit 0.5 %); V031's liquid through `solve` (-0.76 %, limit 0.5 %, mostly the flash's liquid fraction, V024 run 2; the coordinator's ruling: not blocking, the stream and the vapour block).
+
+**Open**
+- The free-water flash at a vapour fraction gives "bubble points" where no phase appears (methane, n-hexane, water at 2 MPa: 170.47 K); 37 points are given a reason here. The flash itself is not changed. A feed specified by vapour fraction 0 in that mode can still take such a state.
+- The text "above the cricondentherm" of `flash_p_vf` and `flash_t_vf` is false for wet gases; it is no longer passed on for a stream with vapour and liquid.
+- The app drops `criticalVolume`, `carbonNumber`, `density15c`, `eosSet` and `viscosityCorrection` of an assay's hypotheticals. Such a request was refused and is now solved, with estimates and without the measured viscosity. The message says to send every field back.
