@@ -41,6 +41,7 @@ pub fn dense_fluid(input: &Value) -> Result<Outputs, String> {
         let request = json!({
             "propertyPackage": inp.package,
             "compounds": inp.compounds,
+            "saturationFor": [],
             "objects": [{
                 "id": "s", "type": "material_stream",
                 "specs": { "temperature": { "si": t }, "pressure": { "si": p }, "molarFlow": { "si": 1.0 } },

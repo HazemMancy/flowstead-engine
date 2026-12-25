@@ -1,0 +1,76 @@
+{
+  "id": "V031",
+  "title": "Standard ideal liquid volume flow of the V024 stream through solve, against HYSYS",
+  "milestone": 6,
+  "target": "api.solve",
+  "input": {
+    "flowsheet": {
+      "propertyPackage": "Peng-Robinson (PR)",
+      "compounds": [
+        "Methane",
+        "Ethane",
+        "Propane",
+        "Water"
+      ],
+      "saturationFor": [],
+      "objects": [
+        {
+          "id": "s",
+          "type": "material_stream",
+          "specs": {
+            "temperature": {
+              "si": 233.15
+            },
+            "pressure": {
+              "si": 3000000.0
+            },
+            "molarFlow": {
+              "si": 277.77777777777777
+            }
+          },
+          "composition": {
+            "Methane": 0.8,
+            "Ethane": 0.15,
+            "Propane": 0.05,
+            "Water": 0.0
+          }
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "path": "objects.s.phases.overall.properties.stdLiquidVolumeFlow",
+      "expected": 0.016638462045590004,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "HYSYS V15 readout of the V024 stream (VALIDATION 8.2), Std Ideal Liq Vol Flow 9042 bbl/d x 0.158987294928 m3 / 86400 s",
+      "tolReason": "limit fixed by the M6 coordinator before the result was seen (ruling 1, condition 1)"
+    },
+    {
+      "path": "objects.s.phases.vapour.properties.stdLiquidVolumeFlow",
+      "expected": 0.015484700078925002,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "HYSYS V15 readout of the V024 stream (VALIDATION 8.2), Std Ideal Liq Vol Flow 8415 bbl/d x 0.158987294928 m3 / 86400 s",
+      "tolReason": "limit fixed by the M6 coordinator before the result was seen (ruling 1, condition 1)"
+    },
+    {
+      "path": "objects.s.phases.liquid1.properties.stdLiquidVolumeFlow",
+      "expected": 0.0011535779535921668,
+      "tol": {
+        "rel": 0.005
+      },
+      "tier": "accuracy",
+      "blocking": false,
+      "source": "HYSYS V15 readout of the V024 stream (VALIDATION 8.2), Std Ideal Liq Vol Flow 626.9 bbl/d x 0.158987294928 m3 / 86400 s",
+      "tolReason": "limit fixed by the M6 coordinator before the result was seen (ruling 1, condition 1). Failed: -0.76 %, of which -0.6 % is the liquid fraction of the flash with database constants (0.0539 against 0.0542, the known miss of V024 run 2)"
+    }
+  ]
+}

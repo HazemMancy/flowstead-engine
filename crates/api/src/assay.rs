@@ -274,7 +274,7 @@ fn result<'a>(
             carbon_number: c.compound.carbon_number.as_ref().map(|v| v.value),
             density_15c: None,
             eos_set: None,
-            viscosity_correction: Vec::new(),
+            ..Default::default()
         });
         let fraction = match fraction_basis {
             Basis::Volume => c.volume_fraction,

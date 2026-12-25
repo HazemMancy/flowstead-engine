@@ -460,7 +460,7 @@ Each table lists the result keys; "or" gives the reason code when there is no nu
 | Key | Definition | Reason when absent |
 |---|---|---|
 | `molarEnthalpy` | J/mol | `missingData` (D81) |
-| `stdLiquidVolumeFlow` | `sum n_i M_i / rho_std,i`, the ideal-liquid densities at 60 F of the database (D21, D26) | `missingData` naming the compound; `notSpecified` without a flow |
+| `stdLiquidVolumeFlow` | `sum n_i M_i / rho_std,i`. **Corrected 2026-12-24 (D191):** rho_std is a hypothetical's SG times 999.016 kg/m3, else the database's convention (D26), else a published density for water, methanol, ethanol, ammonia and carbonyl sulfide, which COSTALD misses by 0.9 to 3.3 %, else COSTALD's saturated liquid at 60 F | `missingData` naming the compound; `notSpecified` without a flow |
 | `massHeatCapacityCv`, `heatCapacityRatio` | of a single phase; ratio Cp/Cv | `singlePhaseProperty` |
 | `kinematicViscosity` | viscosity over density, per phase | the reason of the viscosity |
 | `bubblePointTemperature`, `dewPointTemperature`, `bubblePointPressure`, `dewPointPressure` | `flash_p_vf`, `flash_t_vf` at 0 and 1, D11's primary | `notRequested` (`saturationFor`), `outOfRange` with the flash's text |
@@ -1231,7 +1231,7 @@ and their warnings are passed on. What D178 gives a pipe:
 - **Nitrogen** in a liquid: its parachor now runs from 41 (dissolved in oil) to 60.5 (pure). Pure nitrogen is no longer 79 % low; methane + nitrogen 4.8 %, ethane + nitrogen 22.6 % off on average.
 - **Water against the gas or the oil beside it,** no longer pure water's: beside methane 6 %, hydrocarbon liquids 3 %, carbon dioxide 8 % off (its limit failed, warned). The value belongs to the pair of phases, so a pipe asks for it with the state of the whole stream, which `Fluid::surface_tension`
   has. With a vapour present each liquid's value is against the vapour; that is the one Beggs-Brill needs. The oil-water interface is not used in milestone 6.
-- **Refused** still: above 0.5 mol % of components without a parachor; solvents in water above 1 mass % (all three properties, 2 % before D178). Alcohols and sulfolane in hydrocarbons have a viscosity with a warning up to 10 mol %.
+- **Refused** still: above 0.5 mol % of components without a parachor; solvents in water above 1 mass %: their conductivity and surface tension only (**corrected 2026-12-24:** D179 gave these solutions a viscosity). Alcohols and sulfolane in hydrocarbons have a viscosity with a warning up to 10 mol %.
 
 COSTALD's fallback (D173, "density method failed") counts as a warning of the density and is passed on by every unit that used it.
 
@@ -1549,7 +1549,7 @@ Shared files belong to one task. Another task that needs a change there asks the
 
 Each task also adds its cases, its `docs/DECISIONS.md` entry and its STATUS lines. No task edits `crates/transport`, `crates/components/src/assay` or `data/transport`.
 
-**Requests to Milestone 5's coordinator** (nothing is needed to start): (1) `fs-transport` warnings as `(code, text)` instead of text, so that merging need not strip numbers; (2) a viscosity for alcohol, glycol and amine solutions, D178's first follow-up: until then lines with more than 1 mass % of them in water need the user's value. A third request, nitrogen's parachor, is done (D178).
+**Requests to Milestone 5's coordinator** (nothing is needed to start): (1) `fs-transport` warnings as `(code, text)` instead of text, so that merging need not strip numbers; (2) (**done, corrected 2026-12-24:** D179) a viscosity for alcohol, glycol and amine solutions, D178's first follow-up: until then lines with more than 1 mass % of them in water need the user's value. A third request, nitrogen's parachor, is done (D178).
 
 ## 16. Questions and their answers
 

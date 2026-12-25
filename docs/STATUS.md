@@ -7,6 +7,9 @@ Update it at the end of every session.
 
 - **D181 (design approved by the owner 2026-12-25; [Opus]; docs only; rulings by the M5 coordinator):** CPA, GERG-2008 and Lee-Kesler-Plöcker are brought forward from milestone 8: `docs/PACKAGES-DESIGN.md`. On data neither was fitted to, CPA beats Peng-Robinson for gases and hydrocarbons dissolved in water, methanol, ethanol and ethylene glycol lost to the gas; **for drying gas
   with TEG Peng-Robinson is the better package** (13 to 17 % off on measured gas; published CPA 41 to 55 %; limit 10). Hash unchanged. Next: D182 (CPA model) and D183 (Lee-Kesler-Plöcker model), then D184 (GERG-2008); the interface step D186 merges after M6-2. CPA's published constants are read in their original papers. Wanted, not blocking: Trancoso 2024, Tsivintzelis 2010 and 2011.
+- **M6-1A built (2026-12-24, [Opus]; D191; rulings by the M6 coordinator):** the whole contract of a solve. Every field is used or named in a message; a hypothetical by boiling point or molar mass is completed by estimates, each named; new stream keys: molar enthalpy, standard liquid volume, Cv, Cp/Cv,
+  kinematic viscosity, bubble and dew points (`saturationFor`). Benchmark 18 passes. **No existing number moved** (31,708 of the cases; 117,867 of 1264 requests, x86_64 and wasm32). **Failed limits:** benchmark 17's water density (+1.04 %, limit 0.5), V031's liquid (-0.76 %, limit 0.5). **With the owner:** a typed enthalpy without a named
+  basis and `a12` / `a21` beside `kij` (both warned now), the water density. The app must send every field of an assay's hypotheticals back. Hash 47ad3a6c8d1ba93b to 70a6d29b0a62f61e (new cases only: V031, V100 to V102). Next: M6-1B.
 - **Milestone 6 designed and approved by the owner (D190; 2026-12-24, "Approve all"; [Opus]; docs only):** `docs/M6-DESIGN.md` covers every unit operation, the black-oil package and the solver, with worked examples and case numbers V100 to V199. No code, hash unchanged. Reviewed by the M6 coordinator:
   13 corrections made, C1 to C10 ruled; O1 to O6 answered by the owner. `solve` will estimate what a hypothetical lacks and name each estimate (O6, amends D156 Q-G1; task M6-1A). Next: M6-1A. Beggs and Brill 1973, Payne 1979 and Hooper 1981 are in hand: two-phase pipes, level, uphill and downhill, and nearly all fittings are in M6-6 (C6, C10).
 - **D179 (2026-12-24, [Opus]; ordered by the owner; rulings by the M5 coordinator):** methanol, ethanol, propylene glycol, monoethanolamine, methyl diethanolamine and sulfolane have a liquid viscosity, pure and (but sulfolane) with water at any share, two together, and with
@@ -495,6 +498,10 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-12-24): the contract of a solve** (M6-1A, D191), branch `claude/m6-1a-contract-18c9f7`.
+  - For M6-1B: move `api/stream_keys.rs` and the keys of `stream_result` behind `Fluid`; `hypothetical.rs`, `packages.rs` beside `build.rs`; `contract/*` stays. A unit's task moves its keys from `Later` to `Now` in `contract/keys.rs`. Relief valves must stop failing the solve (Q9); a zero flow without a state is `noFlow`.
+  - Waiting: the owner on Q3, Q5, Q6 (D191).
+  - Scripts and evidence: `D:\flowstead\support\m6\m6-1a\` (README there).
 - **Done (2026-12-24): design of milestone 6** (M6-0, D190), branch `claude/m6-0-design-9c0ef9`; docs only; approved by the owner; merged with main 3003d72 (D178).
   - Next: M6-1A (contract, and the estimates of O6), then M6-1B (the `Fluid` interface; both valves moved, gate: no number moves), then M6-2 alone, then the others in parallel (design, section 15; ruled).
   - M6-6 transcribes Payne's Tables 2 and 3 from the page images and scores both flow-pattern maps on them. Useful, not needed: Brill and Mukherjee 1999 for the later map.
@@ -1039,8 +1046,8 @@ Design: `docs/M6-DESIGN.md` (D190), approved by the owner on 2026-12-24. Order (
 | Task | Tag | What | State |
 |---|---|---|---|
 | M6-0 | [Opus] | Design: every unit's equations and degrees of freedom, the solver, shared types, validation, task plan | done, approved |
-| M6-1A | [Opus] | The whole flowsheet contract; every field used or reported; missing stream keys; a hypothetical's missing properties estimated and named (O6); `plus` / `minus` in the case format | next |
-| M6-1B | [Opus] | `Fluid`, streams, notices, unit trait and registry in `fs-unitops`; both valves moved with no number moving; solver without loops | after M6-1A |
+| M6-1A | [Opus] | The whole flowsheet contract; every field used or reported; missing stream keys; a hypothetical's missing properties estimated and named (O6); `plus` / `minus` in the case format | done (D191) |
+| M6-1B | [Opus] | `Fluid`, streams, notices, unit trait and registry in `fs-unitops`; both valves moved with no number moving; solver without loops | next |
 | M6-2 | [Opus] | Mixer, splitter, component splitter, valve with Cv, heater, cooler, air cooler, energy streams | after M6-1B |
 | M6-3 | [Opus] | Separators (2- and 3-phase), tank | after M6-2 |
 | M6-4 | [Opus] | Pump, compressor, expander (isentropic and polytropic; curves, speed lines) | after M6-2 |

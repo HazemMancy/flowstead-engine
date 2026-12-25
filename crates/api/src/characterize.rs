@@ -168,7 +168,7 @@ pub(crate) fn result(f: &CharacterisedFluid) -> AssayResult {
             carbon_number: c.carbon_number.as_ref().map(|v| v.value),
             density_15c: Some(p.rho15),
             eos_set: Some(eos_set(f).to_string()),
-            viscosity_correction: Vec::new(),
+            ..Default::default()
         });
         pseudo_components.push(PseudoComponentInfo {
             name,

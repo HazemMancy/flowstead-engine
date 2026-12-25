@@ -1,0 +1,202 @@
+{
+  "id": "V102",
+  "part": "a, benchmark 18",
+  "title": "Benchmark 18: a hypothetical from its boiling point, molar mass and SG, against its own inputs and database n-decane",
+  "milestone": 6,
+  "target": "api.solve",
+  "input": {
+    "flowsheet": {
+      "schemaVersion": 1,
+      "propertyPackage": "Peng-Robinson (PR)",
+      "compounds": [
+        "Methane",
+        "Ethane",
+        "Propane",
+        "N-decane",
+        "C10*"
+      ],
+      "hypotheticals": [
+        {
+          "name": "C10*",
+          "normalBoilingPoint": 447.3,
+          "molecularWeight": 142.28,
+          "specificGravity": 0.734
+        }
+      ],
+      "objects": [
+        {
+          "id": "db",
+          "tag": "DB C10 FEED",
+          "type": "material_stream",
+          "specs": {
+            "temperature": {
+              "si": 313.15,
+              "unit": "C"
+            },
+            "pressure": {
+              "si": 2000000.0,
+              "unit": "bara"
+            },
+            "molarFlow": {
+              "si": 100.0,
+              "unit": "mol/s"
+            }
+          },
+          "composition": {
+            "Methane": 0.6,
+            "Ethane": 0.1,
+            "Propane": 0.1,
+            "N-decane": 0.2,
+            "C10*": 0.0
+          }
+        },
+        {
+          "id": "hy",
+          "tag": "HYPO C10 FEED",
+          "type": "material_stream",
+          "specs": {
+            "temperature": {
+              "si": 313.15,
+              "unit": "C"
+            },
+            "pressure": {
+              "si": 2000000.0,
+              "unit": "bara"
+            },
+            "molarFlow": {
+              "si": 100.0,
+              "unit": "mol/s"
+            }
+          },
+          "composition": {
+            "Methane": 0.6,
+            "Ethane": 0.1,
+            "Propane": 0.1,
+            "N-decane": 0.0,
+            "C10*": 0.2
+          }
+        },
+        {
+          "id": "bp",
+          "tag": "HYPO AT NBP",
+          "type": "material_stream",
+          "specs": {
+            "pressure": {
+              "si": 101325.0,
+              "unit": "kPa"
+            },
+            "vapourFraction": {
+              "si": 0.0,
+              "unit": "frac"
+            },
+            "molarFlow": {
+              "si": 1.0,
+              "unit": "mol/s"
+            }
+          },
+          "composition": {
+            "Methane": 0.0,
+            "Ethane": 0.0,
+            "Propane": 0.0,
+            "N-decane": 0.0,
+            "C10*": 1
+          }
+        },
+        {
+          "id": "sg",
+          "tag": "HYPO AT 60F",
+          "type": "material_stream",
+          "specs": {
+            "temperature": {
+              "si": 288.706,
+              "unit": "C"
+            },
+            "pressure": {
+              "si": 101325.0,
+              "unit": "kPa"
+            },
+            "molarFlow": {
+              "si": 1.0,
+              "unit": "mol/s"
+            }
+          },
+          "composition": {
+            "Methane": 0.0,
+            "Ethane": 0.0,
+            "Propane": 0.0,
+            "N-decane": 0.0,
+            "C10*": 1
+          }
+        }
+      ],
+      "connections": [],
+      "saturationFor": []
+    },
+    "said": [
+      "C10*: estimated critical temperature"
+    ]
+  },
+  "checks": [
+    {
+      "path": "objects.bp.properties.temperature",
+      "expected": 447.3,
+      "tol": {
+        "abs": 1.0
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Flowstead benchmark 18: Pure hypothetical boils at its given normal boiling point, 447.3 K (acentric factor tuned to it)",
+      "tolReason": "the benchmark's own limit"
+    },
+    {
+      "path": "objects.sg.phases.liquid1.properties.density",
+      "expected": 733.3,
+      "tol": {
+        "rel": 0.01
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Flowstead benchmark 18: Pure hypothetical liquid at 60 °F: SG 0.734 × 999.0 = 733.3 kg/m³",
+      "tolReason": "the benchmark's own limit"
+    },
+    {
+      "path": "objects.hy.properties.vapourFraction",
+      "minus": [
+        "objects.db.properties.vapourFraction"
+      ],
+      "expected": 0.0,
+      "tol": {
+        "abs": 0.015
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Flowstead benchmark 18: Same flash with database n-decane: vapour fraction agrees within 2 %",
+      "tolReason": "the benchmark's own limit"
+    },
+    {
+      "path": "objects.hy.phases.liquid1.properties.density",
+      "minus": [
+        "objects.db.phases.liquid1.properties.density"
+      ],
+      "expected": 0.0,
+      "tol": {
+        "abs": 10.0
+      },
+      "tier": "accuracy",
+      "blocking": true,
+      "source": "Flowstead benchmark 18: Same flash with database n-decane: liquid density agrees within 1.5 %",
+      "tolReason": "the benchmark's own limit"
+    },
+    {
+      "path": "said[0]",
+      "expected": 1,
+      "tol": {
+        "abs": 0
+      },
+      "tier": "identity",
+      "blocking": true,
+      "source": "docs/DECISIONS.md D191",
+      "tolReason": "every estimate is named (4.5)"
+    }
+  ]
+}
