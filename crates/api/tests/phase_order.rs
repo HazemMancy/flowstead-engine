@@ -213,7 +213,7 @@ fn the_name_changes_at_the_critical_temperature() {
         ] {
             let v = pkg.eos.eval(t, 6e7, &z, fs_thermo::RootChoice::MinGibbs).unwrap().v;
             assert_eq!(
-                dense_fluid(&pkg.eos, &z, t, v) == DenseFluid::Gas,
+                dense_fluid(&pkg.eos, &z, t, v).unwrap() == DenseFluid::Gas,
                 gas,
                 "{t} K, Tc {tc} K"
             );
