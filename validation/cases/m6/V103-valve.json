@@ -1,0 +1,112 @@
+{
+ "id": "V103",
+ "part": "c, valve",
+ "title": "The valve on water and steam: balances and limiting cases",
+ "milestone": 6,
+ "target": "fluid.valve",
+ "input": {
+  "flowsheet": {
+   "propertyPackage": "IF97",
+   "compounds": [
+    "Water"
+   ]
+  },
+  "z": [
+   1.0
+  ],
+  "states": [
+   [
+    "water",
+    "pt",
+    5000000.0,
+    430.0
+   ],
+   [
+    "hot water",
+    "pt",
+    5000000.0,
+    530.0
+   ],
+   [
+    "steam",
+    "pt",
+    5000000.0,
+    700.0
+   ],
+   [
+    "wet steam",
+    "pvf",
+    5000000.0,
+    0.8
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "mass",
+   "expected": 0,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "identity of an isenthalpic valve, docs/M6-DESIGN.md 5.3, 7.6",
+   "tolReason": "the flow is copied"
+  },
+  {
+   "path": "energy",
+   "expected": 0,
+   "tol": {
+    "abs": 2e-07
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "identity of an isenthalpic valve, docs/M6-DESIGN.md 5.3, 7.6",
+   "tolReason": "twice what a PH flash may legally leave; limit fixed before the first run (D192)"
+  },
+  {
+   "path": "zero_drop",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-06
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "identity of an isenthalpic valve, docs/M6-DESIGN.md 5.3, 7.6",
+   "tolReason": "limit fixed before the first run (D192)"
+  },
+  {
+   "path": "series_t",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-06
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "identity of an isenthalpic valve, docs/M6-DESIGN.md 5.3, 7.6",
+   "tolReason": "limit fixed before the first run (D192)"
+  },
+  {
+   "path": "series_vf",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-08
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "identity of an isenthalpic valve, docs/M6-DESIGN.md 5.3, 7.6",
+   "tolReason": "limit fixed before the first run (D192)"
+  },
+  {
+   "path": "zero_flow",
+   "expected": 0,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "identity of an isenthalpic valve, docs/M6-DESIGN.md 5.3, 7.6",
+   "tolReason": "nothing is divided by the flow"
+  }
+ ]
+}

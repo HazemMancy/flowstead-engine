@@ -22,6 +22,7 @@ pub mod glycols;
 pub mod heavy_oil;
 pub mod hydrate;
 pub mod identities;
+pub mod m6;
 pub mod measured_viscosity;
 pub mod mixture_density;
 pub mod parallel;
@@ -100,7 +101,7 @@ pub fn run(cases: &[Case]) -> Vec<CheckResult> {
             let (ours, outcome) = match &run {
                 Run::NotYet { task } => (None, Outcome::NotRun { task }),
                 Run::Failed(msg) => (None, Outcome::Error(msg.clone())),
-                Run::Ran(o) => {
+                Run::Ran(o) | Run::Answered(m6::Answer { outputs: o, .. }) => {
                     let ours = ch.value(o);
                     let outcome = if ch.awaiting() && ours.is_some() {
                         Outcome::Awaiting

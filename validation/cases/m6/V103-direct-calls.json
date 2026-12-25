@@ -1,0 +1,81 @@
+{
+ "id": "V103",
+ "part": "b, direct calls",
+ "title": "IF97 through `Fluid` and by its own functions",
+ "milestone": 6,
+ "target": "fluid.against_direct_calls",
+ "input": {
+  "flowsheet": {
+   "propertyPackage": "IF97",
+   "compounds": [
+    "Water"
+   ]
+  },
+  "z": [
+   1.0
+  ],
+  "states": [
+   [
+    "liquid",
+    "pt",
+    5000000.0,
+    300.0
+   ],
+   [
+    "vapour",
+    "pt",
+    1000000.0,
+    600.0
+   ],
+   [
+    "bubble point",
+    "pvf",
+    1000000.0,
+    0.0
+   ],
+   [
+    "wet steam",
+    "pvf",
+    1000000.0,
+    0.4
+   ],
+   [
+    "wet steam at T",
+    "tvf",
+    400.0,
+    0.7
+   ],
+   [
+    "by enthalpy",
+    "ph",
+    3000000.0,
+    2900000.0
+   ],
+   [
+    "wet by enthalpy",
+    "ph",
+    3000000.0,
+    1500000.0
+   ],
+   [
+    "by entropy",
+    "ps",
+    100000.0,
+    5000.0
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "moved",
+   "expected": 0,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "the same state by fs-flash or fs-thermo directly",
+   "tolReason": "the interface calculates nothing of its own"
+  }
+ ]
+}
