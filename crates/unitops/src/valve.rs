@@ -127,7 +127,8 @@ mod tests {
             pass: Pass::Final,
         };
         let o = v.solve(&mut i)?;
-        crate::balance::check(&i, &o)?;
+        crate::balance::material(&i, &o)?;
+        crate::balance::energy(&i, &o)?;
         let r = v.report(&i, &o);
         for k in v.keys() {
             assert!(r.values.contains_key(k) ^ r.reasons.contains_key(k), "{k}");

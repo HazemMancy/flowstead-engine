@@ -20,6 +20,7 @@ mod stream_keys;
 use contract::{EngineError, Flowsheet, MessageLevel, SolveResult, SolveStatus, SolverMessage};
 use fs_solver::SolveOptions;
 use fs_thermo::CubicPackage;
+use fs_unitops::fluid::Fluid;
 use std::collections::BTreeMap;
 
 /// The engine's version, written into every result.
@@ -142,6 +143,14 @@ fn check_request(fs: &Flowsheet) -> Result<(), String> {
 pub fn package(fs: &Flowsheet) -> Result<CubicPackage, String> {
     let mut info = Vec::new();
     build::build_model(fs, &mut info).map(|m| m.pkg)
+}
+
+/// The flowsheet's fluid exactly as `solve` gives it to the units, for checks of a unit or of the fluid itself outside a solve (D192).
+pub fn fluid(fs: &Flowsheet) -> Result<Box<dyn Fluid>, String> {
+    build::model(fs, &mut Vec::new()).map(|m| match m.package {
+        build::Package::Eos(f) => f as Box<dyn Fluid>,
+        build::Package::Steam(f) => Box::new(f),
+    })
 }
 
 /// Solve a flowsheet. Never fails as a whole: a request that cannot be modelled is `invalid` with the reason;

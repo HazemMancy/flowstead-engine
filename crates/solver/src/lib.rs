@@ -167,7 +167,7 @@ fn run(
         pass: Pass::Final,
     };
     let mut out = unit.solve(&mut input)?;
-    balance::check(&input, &out)?;
+    balance::material(&input, &out)?;
     let report = unit.report(&input, &out);
     notices.append(&mut out.notices);
     Ok((out.outlets, UnitOutcome::Solved { report, notices }))

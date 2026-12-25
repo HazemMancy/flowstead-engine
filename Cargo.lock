@@ -249,6 +249,7 @@ dependencies = [
  "fs-numerics",
  "fs-thermo",
  "fs-transport",
+ "fs-unitops",
  "fs-units",
  "serde",
  "serde_json",
