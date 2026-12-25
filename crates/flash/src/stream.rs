@@ -95,7 +95,7 @@ fn props_of(pkg: &CubicPackage, r: &PtFlash, energy: bool) -> Result<StreamProps
             } else {
                 pkg.phase_props_without_energy(t, p, &ph.x, ph.eval.root, None, None)?
             };
-            if pp.label == PhaseLabel::Liquid && dense_gas(pkg, t, &ph.x, ph.eval.v)? {
+            if pp.label == PhaseLabel::Liquid && dense_gas(pkg, r, k, &mut notes)? {
                 let mut gas = if energy {
                     pkg.phase_props_as(t, p, &ph.x, ph.eval.root, PhaseLabel::Vapour)?
                 } else {
@@ -176,9 +176,16 @@ type Demoted = Vec<(usize, usize)>;
 
 /// A dense fluid the phase identification parameter calls a liquid, but above its critical temperature: a gas (D170). Not
 /// with the HYSYS-style labels, which are that program's rule.
-fn dense_gas(pkg: &CubicPackage, t: f64, x: &[f64], v: f64) -> Result<bool, FlashError> {
-    Ok(pkg.label_convention == LabelConvention::PhaseIdentification
-        && crate::dense_fluid(&pkg.eos, x, t, v)? == crate::DenseFluid::Gas)
+/// A name that could not be decided is a warning in `notes` (D231).
+fn dense_gas(pkg: &CubicPackage, r: &PtFlash, k: usize, notes: &mut Vec<String>) -> Result<bool, FlashError> {
+    if pkg.label_convention != LabelConvention::PhaseIdentification {
+        return Ok(false);
+    }
+    let (x, v) = (&r.phases[k].x, r.phases[k].eval.v);
+    let name = crate::dense_fluid(&pkg.eos, x, r.t, v);
+    let (name, warning) = crate::gas_or_liquid::name_or_warn(&pkg.eos, r.t, r.p, x, v, name)?;
+    push_unique(notes, warning.as_slice());
+    Ok(name == crate::DenseFluid::Gas)
 }
 
 /// The reported label of every phase of a multiphase result (D91, amended by D163). Only the loosest packed phase, by
@@ -195,7 +202,7 @@ fn labels(pkg: &CubicPackage, r: &PtFlash, notes: &mut Vec<String>) -> Result<(V
     let light = (0..out.len())
         .max_by(|&a, &b| loose(a).total_cmp(&loose(b)))
         .unwrap_or(0);
-    if out[light] == PhaseLabel::Liquid && dense_gas(pkg, r.t, &r.phases[light].x, r.phases[light].eval.v)? {
+    if out[light] == PhaseLabel::Liquid && dense_gas(pkg, r, light, notes)? {
         out[light] = PhaseLabel::Vapour;
     }
     let gas = out[light] == PhaseLabel::Vapour;

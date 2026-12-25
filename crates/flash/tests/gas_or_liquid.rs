@@ -8,14 +8,15 @@ mod cpa_sets;
 
 use fs_components::{ComponentSet, Database};
 use fs_flash::{
-    DenseFluid, EnvelopeOptions, Expansion, FlashError, SaturationOptions, StabilityOptions, critical_points,
-    dense_fluid, expansion, expansion_at_pressure, flash_t_vf, name_phase, phase_envelope, stability,
+    DenseFluid, EnvelopeOptions, Expansion, FlashError, FlashOptions, SaturationOptions, StabilityOptions,
+    UNDECIDED_WARNING, critical_points, dense_fluid, expansion, expansion_at_pressure, flash_pt, flash_t_vf,
+    name_phase, phase_envelope, stability, stream_props,
 };
 use fs_numerics::math;
 use fs_thermo::lkp::{LkpEos, Side};
 use fs_thermo::{
-    Critical, CubicEos, EosFamily, Helmholtz, PhaseDerivs, PhaseEval, PhaseLabel, PressureEval, Residual, RootChoice,
-    ThermoError, ThermoModel,
+    Critical, CubicEos, CubicPackage, EosFamily, Helmholtz, PhaseDerivs, PhaseEval, PhaseLabel, PressureEval, Residual,
+    RootChoice, ThermoError, ThermoModel,
 };
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
@@ -667,6 +668,36 @@ fn a_model_with_gaps() {
         let alone = name(Some(&z), (0.0, 0.0));
         assert_eq!(alone.is_err(), r < 1.2, "{alone:?}");
     }
+}
+
+/// A flash and a stream go on where the search fails, with a warning that says why; a cubic model keeps the name it had, a
+/// liquid. Cold helium: the search for its critical temperature starts below its covolume there.
+#[test]
+fn a_stream_warns_where_the_name_is_undecided() {
+    let set = ComponentSet::from_names(Database::builtin(), &["Helium"]).unwrap();
+    let eos = CubicEos::from_set(&set, EosFamily::PengRobinson).unwrap();
+    let pkg = CubicPackage::new(set, eos, fs_thermo::ideal::Basis::default());
+    let warned = |t: f64| {
+        let r = flash_pt(&pkg.eos, t, 3e5, &[1.0], &FlashOptions::default()).unwrap();
+        let s = stream_props(&pkg, &r).unwrap();
+        let warnings: Vec<String> = s
+            .notes
+            .iter()
+            .filter(|n| n.starts_with(UNDECIDED_WARNING))
+            .cloned()
+            .collect();
+        (s.phases[0].label, warnings)
+    };
+    let (label, warnings) = warned(5.076);
+    println!("{warnings:?}");
+    assert_eq!((label, warnings.len()), (PhaseLabel::Liquid, 1), "{warnings:?}");
+    assert!(
+        warnings[0].contains("5.076") && warnings[0].contains("co-volume"),
+        "{}",
+        warnings[0]
+    );
+    assert_eq!(warned(4.6), (PhaseLabel::Liquid, Vec::new()));
+    assert_eq!(warned(5.3), (PhaseLabel::Vapour, Vec::new()));
 }
 
 /// Time of a name, by hand in a release build. The limit: 5 times the way by volume, 10 compounds.

@@ -33,8 +33,8 @@ pub use free_water_flash::{
     DENSE_GAS_NOTE, FREE_WATER_VF_NOTE, FREE_WATER_VF_OTHERS_NOTE, flash_p_vf_free_water, flash_t_vf_free_water,
 };
 pub use gas_or_liquid::{
-    DenseFluid, Expansion, critical_temperature_below, dense_fluid, dense_fluid_at_pressure, expansion,
-    expansion_at_pressure, name_phase,
+    DenseFluid, Expansion, UNDECIDED_WARNING, critical_temperature_below, dense_fluid, dense_fluid_at_pressure,
+    expansion, expansion_at_pressure, name_phase,
 };
 pub use glycol_warnings::{DEG_WATER_WARNING, TEG_CP_WARNING, TEG_WATER_WARNING, is_glycol_warning};
 pub use hydrate::{

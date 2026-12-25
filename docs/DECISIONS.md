@@ -8405,11 +8405,14 @@ Carbonyl sulfide is not marked polar in the engine; it was found beside the othe
 
 `name_phase` takes this way by itself when `helmholtz` refuses the state. The phase identification parameter needs F as well and is not used there. A gap of up to 1 % in pressure in the model's answers is stepped over (Lee-Kesler-Plocker has one of 0.16 %).
 
-**Never silent.** `expansion`, `dense_fluid` and `critical_temperature_below` return errors. The error of a name gives the state and the model's own words, by which a package names itself; the trait has no name to give (step P1). `DenseFluid` has two new answers:
-- `Unstable`: the state is past its limit, no phase. Counted as a liquid by the callers, as before.
-- `CriticalPointUnknown`: the guard's search failed. Counted as `NoCriticalPoint`, as before.
+**Never silent.** `expansion`, `dense_fluid` and `critical_temperature_below` return errors. The error of a name gives the state and the model's own words, by which a package names itself; the trait has no name to give (step P1). `DenseFluid` has two new answers: `Unstable`, the state is past its limit, no phase; and `CriticalPointUnknown`, the guard's search failed.
 
-**The other way compared:** T against the mole-fraction average of the critical temperatures. Wrong for 4,784 of the 21,610 cubic states below, 2,604 of them more than 1 % from Tc; the pseudo-critical temperature of Lee-Kesler-Plocker is wrong for 1,658 of 6,960. Not used, not even as a fallback.
+A flash or a stream goes on without an answer (ruling of the coordinator, 2026-12-25). `stream.rs` and `saturation.rs` turn an error and both of these answers into a name and one warning, "gas or liquid could not be decided at ...", with the reason (`UNDECIDED_WARNING`):
+- a model with F keeps the name it had, counted as a liquid; no number changes;
+- one without F, where its own way fails too, is named by the mole-fraction average of its critical temperatures. That average is a poor judge (below), so it is only this last resort;
+- without such a temperature it is an error that names the state.
+
+**The other way compared:** T against the mole-fraction average of the critical temperatures. Wrong for 4,784 of the 21,610 cubic states below, 2,604 of them more than 1 % from Tc; the pseudo-critical temperature of Lee-Kesler-Plocker is wrong for 1,658 of 6,960. Used only as the last resort above, with the warning.
 
 **Tests** (`crates/flash/tests/gas_or_liquid.rs`; limits fixed by the coordinator before the first run)
 
@@ -8425,16 +8428,17 @@ Carbonyl sulfide is not marked polar in the engine; it was found beside the othe
 | A model that fails: everywhere, on the way, or only beside its composition | an error each time | no name | met |
 | Time, 10 compounds, cubic: by pressure against by volume | 1.1 to 3.4 times (0.3 to 1.1 ms) | 5 | met |
 | Time, Lee-Kesler-Plocker, 9 compounds | 0.26 to 0.53 ms | report | |
-| Validation, 664 cases | hash eb9bc16abe4202be, unchanged | unchanged | met |
+| Validation, 664 cases | hash eb9bc16abe4202be, unchanged; 1 failed search in 2 cases, V075 helium | unchanged | met |
+| 1,264 requests to `solve` (M6-1A's set), main 283bdee against this | every answer the same, byte for byte; no failed search | none moves | met |
 
 - **The 84.** The name is the same, liquid. 44 are a sour gas at half its Tc: by volume it drops a heavy liquid at negative pressure (`NoCriticalPoint`); the way by pressure ends at zero, still dense (`Liquid`). 40 are the hydrogen gas of the next paragraph: the old search fails, the new one finds that there is no critical point.
 - At 54 of these states the expansion itself ends otherwise: those 44, and 10 dead-oil states 0.2 % above Tc where the 5 % steps of one way or the other pass over a narrow split. Both ends mean a gas there.
 - Cold bubble points of the sour gas and of carbon dioxide-rich gas split into two liquids; the stability test shows it, and they are left out as no phase.
 - Above omega 0.40, its reference fluid, the liquid volume of Lee-Kesler-Plocker shrinks with falling pressure just before the branch ends. The sign of dv/dP is therefore not taken as a limit.
 
-**Silent failures in the cubic models today**, found by the new answers and **left as they are** (no output changes; for the coordinator). The guard starts from a volume of b / 0.95, b by the classical constants; hydrogen and helium have a larger b when cold, so the model refuses the start:
-- pure helium, both equations, seen at 5.076 and 5.15 K (Tc 5.195) from 2.2 and 3 bar: with its effective constants the model's own critical point lies lower, so it is a gas and the way by pressure says so; today it is **wrongly** a liquid, "without a critical point". The validation cases ask at 5.076 K;
+**Failures of the search in the cubic models**, silent until now. The names stay as they were, for the coordinator to rule on; a stream or a saturation point now carries the warning. The guard starts from a volume of b / 0.95, b by the classical constants; hydrogen and helium have a larger b when cold, so the model refuses the start:
+- pure helium, both equations, seen at 5.076 and 5.15 K (Tc 5.195) from 2.2 and 3 bar: with its effective constants the model's own critical point lies lower, so it is a gas and the way by pressure says so; today it is **wrongly** a liquid, "without a critical point". Of the 664 cases only V075 helium (PR and SRK) asks there, at 5.076 K and 50 bar;
 - hydrogen 74, nitrogen 25, methane 1 % at 55 to 58 K, from 453 bar (Peng-Robinson) and 987 bar (SRK): the name is right all the same, as there is no critical point.
-A start above the covolume at that temperature would mend it.
+A start above the covolume at that temperature should mend it; not tried.
 
-**For the next steps.** GERG-2008 has F and takes the way by volume. It needs `helmholtz` with exact second derivatives in n, `label`, and as `covolume` a volume scale: the guard starts at b / 0.95, which must be a density its equation can bear; if none is, the guard by pressure serves. P1: `stream.rs` must ask `name_phase` for a single phase and for the loosest of several, not `label`; `labels` and `dense_gas` there are still written for the cubic models.
+**For the next steps.** `solve` passes the new warning on at the level "info": its list of warnings (`is_warning_note`) is in `crates/api`, which this task may not touch; to be added after M6-1B. GERG-2008 has F and takes the way by volume. It needs `helmholtz` with exact second derivatives in n, `label`, and as `covolume` a volume scale: the guard starts at b / 0.95, which must be a density its equation can bear; if none is, the guard by pressure serves. P1: `stream.rs` must ask `name_phase` for a single phase and for the loosest of several, not `label`; `labels` and `dense_gas` there are still written for the cubic models.

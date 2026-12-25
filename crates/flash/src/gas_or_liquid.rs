@@ -460,3 +460,170 @@ pub fn name_phase(
         PhaseLabel::Liquid => Ok(DenseFluid::Liquid),
     }
 }
+
+/// Start of the warning a flash or a stream gives where a name could not be decided (D231).
+pub const UNDECIDED_WARNING: &str = "gas or liquid could not be decided";
+
+/// What `name` ([`dense_fluid`] or [`name_phase`] of the phase `x` at `t`, `p`, on `eval`) means for a flash or a stream,
+/// which must go on without an answer too: the name to use, and a warning where the search failed. A model with
+/// F(T, V, n) keeps the name it had before D231, a liquid; one without is named by the mole-fraction average of its
+/// critical temperatures. An error only without such a temperature.
+pub(crate) fn name_or_warn(
+    model: &dyn ThermoModel,
+    t: f64,
+    p: f64,
+    x: &[f64],
+    v: f64,
+    name: Result<DenseFluid, FlashError>,
+) -> Result<(DenseFluid, Option<String>), FlashError> {
+    let has_f = model.helmholtz(t, v, x).is_ok();
+    let (before, why) = match name {
+        Ok(DenseFluid::Unstable) => (
+            DenseFluid::Liquid,
+            "the phase is past its limit of stability".to_string(),
+        ),
+        Ok(DenseFluid::CriticalPointUnknown) => {
+            let search = if has_f {
+                critical_temperature_below(model, x, t)
+            } else {
+                critical_temperature_below_at_pressure(model, x, t, p)
+            };
+            let e = search.err().map(|e| format!(": {e}")).unwrap_or_default();
+            (
+                DenseFluid::NoCriticalPoint,
+                format!("the search for its critical temperature failed{e}"),
+            )
+        }
+        Err(e) => (DenseFluid::Liquid, e.to_string()),
+        Ok(name) => return Ok((name, None)),
+    };
+    let (name, basis) = if has_f {
+        (before, "it is counted as a liquid".to_string())
+    } else {
+        let average = average_critical_temperature(model, x);
+        if !(average.is_finite() && average > 0.0) {
+            return Err(undecided(
+                x,
+                t,
+                &format!("{p} Pa"),
+                &FlashError::Refused { reason: why },
+            ));
+        }
+        let (name, word) = if t > average {
+            (DenseFluid::Gas, "gas, being above")
+        } else {
+            (DenseFluid::Liquid, "liquid, being below")
+        };
+        (
+            name,
+            format!("it is counted as a {word} the average of its critical temperatures, {average:.2} K"),
+        )
+    };
+    Ok((
+        name,
+        Some(format!(
+            "{UNDECIDED_WARNING} at {t:.6} K, {p:.6} Pa: {why}; {basis} (D231)"
+        )),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use fs_components::{ComponentSet, Database};
+    use fs_thermo::lkp::LkpEos;
+    use fs_thermo::{Critical, Helmholtz, PressureEval, Residual};
+
+    /// Fails always; with or without critical temperatures.
+    struct Broken {
+        tc: f64,
+    }
+
+    const E: ThermoError = ThermoError::InvalidInput {
+        what: "answer: the broken test model",
+        value: 0.0,
+    };
+
+    impl ThermoModel for Broken {
+        fn n_components(&self) -> usize {
+            1
+        }
+        fn critical(&self, _: usize) -> Critical {
+            Critical {
+                tc: self.tc,
+                pc: 1e6,
+                omega: 0.0,
+            }
+        }
+        fn eval(&self, _: f64, _: f64, _: &[f64], _: RootChoice) -> Result<PhaseEval, ThermoError> {
+            Err(E)
+        }
+        fn eval_with_derivs(
+            &self,
+            _: f64,
+            _: f64,
+            _: &[f64],
+            _: RootChoice,
+        ) -> Result<(PhaseEval, PhaseDerivs), ThermoError> {
+            Err(E)
+        }
+        fn residual(&self, _: f64, _: f64, _: &[f64], _: RootChoice) -> Result<Residual, ThermoError> {
+            Err(E)
+        }
+        fn pressure(&self, _: f64, _: f64, _: &[f64]) -> Result<PressureEval, ThermoError> {
+            Err(E)
+        }
+        fn helmholtz(&self, _: f64, _: f64, _: &[f64]) -> Result<Helmholtz, ThermoError> {
+            Err(E)
+        }
+        fn covolume(&self, _: &[f64]) -> f64 {
+            1e-5
+        }
+        fn label(&self, _: f64, _: f64, _: &[f64], _: RootChoice) -> Result<PhaseLabel, ThermoError> {
+            Err(E)
+        }
+    }
+
+    /// Where the search fails too, a model without F(T, V, n) is named by its average critical temperature, with a warning;
+    /// without such a temperature the model's error comes through.
+    #[test]
+    fn without_f_the_average_critical_temperature_is_the_last_resort() {
+        let eval = PhaseEval {
+            z: 0.5,
+            v: 1e-4,
+            ln_phi: vec![0.0],
+            n_roots: 1,
+            root: RootChoice::MinGibbs,
+        };
+        let named = |m: &Broken, t: f64| {
+            let name = name_phase(m, t, 1e6, &[1.0], &eval);
+            assert!(name.is_err());
+            name_or_warn(m, t, 1e6, &[1.0], eval.v, name)
+        };
+        let m = Broken { tc: 200.0 };
+        for (t, want) in [(150.0, DenseFluid::Liquid), (250.0, DenseFluid::Gas)] {
+            let (name, warning) = named(&m, t).unwrap();
+            let warning = warning.unwrap();
+            assert_eq!(name, want);
+            assert!(
+                warning.starts_with(UNDECIDED_WARNING) && warning.contains("the broken test model"),
+                "{warning}"
+            );
+        }
+        let e = named(&Broken { tc: f64::NAN }, 250.0).unwrap_err().to_string();
+        assert!(e.contains("250 K") && e.contains("the broken test model"), "{e}");
+    }
+
+    /// Neither of the two answers that are no name passes without a word for Lee-Kesler-Plocker.
+    #[test]
+    fn lee_kesler_plocker_is_never_silent() {
+        let set = ComponentSet::from_names(Database::builtin(), &["Methane", "Propane"]).unwrap();
+        let m = LkpEos::from_set(&set).unwrap();
+        for answer in [DenseFluid::Unstable, DenseFluid::CriticalPointUnknown] {
+            for (t, want) in [(200.0, DenseFluid::Liquid), (400.0, DenseFluid::Gas)] {
+                let (name, warning) = name_or_warn(&m, t, 1e7, &[0.5, 0.5], 1e-4, Ok(answer)).unwrap();
+                assert!(name == want && warning.is_some(), "{answer:?} {t}");
+            }
+        }
+    }
+}
