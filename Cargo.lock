@@ -222,6 +222,10 @@ dependencies = [
 name = "fs-unitops"
 version = "0.0.0"
 dependencies = [
+ "fs-components",
+ "fs-flash",
+ "fs-numerics",
+ "fs-thermo",
  "fs-transport",
 ]
 
