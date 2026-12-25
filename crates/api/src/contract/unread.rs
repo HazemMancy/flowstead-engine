@@ -7,6 +7,8 @@
 
 use super::keys::{self, Used};
 use super::{Flowsheet, MessageLevel, Other, SimObject, SolverMessage};
+use fs_unitops::registry;
+use fs_unitops::unit::ObjectKind;
 use std::collections::BTreeSet;
 
 /// Collects the messages of one request.
@@ -64,6 +66,8 @@ impl Report {
         let mut later: Vec<(&str, u8)> = Vec::new();
         for k in given {
             match keys::used(list, k) {
+                // The unit's own module says what it uses.
+                Some(Used::Later(_)) if registry::takes(ObjectKind::of(&o.kind), k) => {}
                 Some(Used::Now) => {}
                 Some(Used::Later(m)) => later.push((k, m)),
                 Some(Used::AppOnly) => self.app(k),
@@ -133,6 +137,9 @@ impl Report {
 
     /// A field only some types have.
     fn extra(&mut self, o: &SimObject, field: &str, types: &[&str]) {
+        if registry::takes(ObjectKind::of(&o.kind), field) {
+            return;
+        }
         if types.contains(&o.kind.as_str()) {
             self.push(
                 MessageLevel::Info,

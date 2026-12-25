@@ -1,0 +1,74 @@
+{
+ "id": "V104",
+ "part": "b, direct calls, free water",
+ "title": "The same with free water",
+ "milestone": 6,
+ "target": "fluid.against_direct_calls",
+ "input": {
+  "flowsheet": {
+   "propertyPackage": "PR",
+   "compounds": [
+    "Methane",
+    "N-hexane",
+    "Water"
+   ],
+   "waterHandling": "free_water"
+  },
+  "z": [
+   0.4,
+   0.3,
+   0.3
+  ],
+  "states": [
+   [
+    "three phases",
+    "pt",
+    2000000.0,
+    300.0
+   ],
+   [
+    "gas",
+    "pt",
+    100000.0,
+    400.0
+   ],
+   [
+    "by vapour fraction",
+    "pvf",
+    1000000.0,
+    0.6
+   ],
+   [
+    "dew point at T",
+    "tvf",
+    350.0,
+    1.0
+   ],
+   [
+    "by enthalpy",
+    "ph",
+    2000000.0,
+    -120000.0
+   ],
+   [
+    "by entropy",
+    "ps",
+    2000000.0,
+    120.0
+   ]
+  ]
+ },
+ "checks": [
+  {
+   "path": "moved",
+   "expected": 0,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "the same state by fs-flash or fs-thermo directly",
+   "tolReason": "the interface calculates nothing of its own"
+  }
+ ]
+}
