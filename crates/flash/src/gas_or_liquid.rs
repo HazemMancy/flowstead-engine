@@ -501,8 +501,14 @@ pub fn name_phase(
     }
 }
 
-/// Start of the warning a flash or a stream gives where a name could not be decided (D231).
-pub const UNDECIDED_WARNING: &str = "gas or liquid could not be decided";
+/// Start of the warning a flash or a stream gives where a name could not be decided (D231); [`is_undecided_warning`] knows
+/// it by it.
+const UNDECIDED_WARNING: &str = "gas or liquid could not be decided";
+
+/// Whether a note of a flash or a stream is that warning, for the level the caller gives it.
+pub fn is_undecided_warning(note: &str) -> bool {
+    note.starts_with(UNDECIDED_WARNING)
+}
 
 /// What `name` ([`dense_fluid`] or [`name_phase`] of the phase `x` at `t`, `p`, on `eval`) means for a flash or a stream,
 /// which must go on without an answer too: the name to use, and a warning where the search failed. A model with
@@ -653,7 +659,7 @@ mod tests {
             let (name, warning) = named(&m, t).unwrap();
             let warning = warning.unwrap();
             assert_eq!(name, want);
-            assert!(warning.starts_with(UNDECIDED_WARNING), "{warning}");
+            assert!(is_undecided_warning(&warning), "{warning}");
             assert!(
                 warning.contains(&format!("{t:.2} K, 10 bar: ")) && warning.contains("200.0 K"),
                 "{warning}"

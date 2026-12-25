@@ -9,8 +9,8 @@ mod cpa_sets;
 use fs_components::{ComponentSet, Database};
 use fs_flash::{
     DenseFluid, EnvelopeOptions, Expansion, FlashError, FlashOptions, SaturationOptions, StabilityOptions,
-    UNDECIDED_WARNING, critical_points, critical_temperature_below, dense_fluid, expansion, expansion_at_pressure,
-    flash_pt, flash_t_vf, name_phase, phase_envelope, stability, stream_props,
+    critical_points, critical_temperature_below, dense_fluid, expansion, expansion_at_pressure, flash_pt, flash_t_vf,
+    is_undecided_warning, name_phase, phase_envelope, stability, stream_props,
 };
 use fs_numerics::{DenseMatrix, consts::R, math};
 use fs_thermo::lkp::{LkpEos, Side};
@@ -798,12 +798,7 @@ fn a_stream_warns_where_the_name_is_undecided() {
     let warned = |t: f64| {
         let r = flash_pt(&pkg.eos, t, 3e5, &[1.0], &FlashOptions::default()).unwrap();
         let s = stream_props(&pkg, &r).unwrap();
-        let warnings: Vec<String> = s
-            .notes
-            .iter()
-            .filter(|n| n.starts_with(UNDECIDED_WARNING))
-            .cloned()
-            .collect();
+        let warnings: Vec<String> = s.notes.iter().filter(|n| is_undecided_warning(n)).cloned().collect();
         (s.phases[0].label, warnings)
     };
     let (label, warnings) = warned(5.076);
