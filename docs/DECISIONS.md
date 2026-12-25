@@ -8021,7 +8021,11 @@ to 13): it meets the vapour-pressure limit without it, and the rule written befo
 | Triethylene glycol | -0.2399 | water activity +13.9 % at 298 K, 3.0 % at 333 K; infinite dilution 11 and 13 %; bubble T 1.26 K with Aniya | **fails three limits**, shipped below the standard (Q3) |
 | Propylene glycol | -0.10762 + 1.4125e-4 T | water activity 0.010 at 298 K, 0.015 at freezing points | meets all (Q4) |
 
-- With k = 0 all four split falsely, to 480 K for two of them; now none does, 864 states each. Propylene glycol leaves the D88 warning.
+- With k = 0 all four split falsely (24, 48, 40 and 27 of 72 states, to 320, 480, 480 and 330 K); now none does, 864 states each. Propylene glycol leaves the D88 warning.
+- **Triethylene glycol, the choice of the constant.** A k0 + k1 T that follows the water activity (2.6 %) puts the bubble points 2.8 and 4.2 K off, and with each source left out in turn it is worse (pooled 16.8 against 14.5 %, D181). It is closer at
+  the contactor: judged with a source it was not fitted to, 3 and 7 % on the water content against 18 and 5 %. The constant stays (coordinator).
+- **Correction (2026-12-25).** The first design rejected that k(T) because it split the liquid at 260 to 270 K. It does not: the script judged trial phases that had not converged (found by D181). Every count was repeated without iteration, by the lower
+  convex hull of the Gibbs energy of mixing, and agrees with the engine's own flash. One verdict changed, that one; the cases V086 to V089 always used the engine's flash.
 - Failed and recorded: the paper named beforehand for the triethylene glycol fit (Mostafazadeh 2009) contradicts five others and was dropped. The heat of mixing of diethylene and triethylene glycol with water comes out near zero or positive, measured -1.2 and -1.9 kJ/mol.
 - The same k_ij are used with SRK, as for every water pair: no false split, 1.6 to 3 K off, triethylene glycol up to 10 K.
 
