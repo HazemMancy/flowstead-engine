@@ -20,7 +20,8 @@ The prototype is outside the repository; the engine's code is written new, from 
 
 | Pair | What was measured | Peng-Robinson | CPA | Limit | Better |
 |---|---|---|---|---|---|
-| **TEG + water** | five sources, each left out in turn, pooled error | **14.5 %** | **14.4 to 14.7 %** | 10 % | **neither; both fail** |
+| **Water in gas dried by TEG** | measured directly, 59 states, 60 to 125 bar (Qvistgaard 2023) | **13 to 17 %** (rms, left out of the fit) | **41 and 55 %** (average, the best published set; by its authors) | 10 % | **PR**; both fail |
+| TEG + water | five sources of the liquid, each left out in turn, pooled error | **14.5 %** | **14.4 to 14.7 %** | 10 % | equal; both fail |
 | MEG + water | boiling T; vapour; water activity | 0.88 K; 0.017; 0.008 | 0.91 K; 0.003; 0.012 | 1.0 K; 0.02; 0.02 | equal, both pass |
 | DEG + water | boiling T (one paper, other pressures) | 0.83 K | 0.88 K | 1.0 K | equal, both pass |
 | Propylene glycol + water | water activity at 298 K; at freezing | 0.010; 0.015 | 0.014; 0.004 | 0.02 | equal, both pass |
@@ -37,7 +38,7 @@ The prototype is outside the repository; the engine's code is written new, from 
 
 PR: the engine's shipped constants, or D180's for the glycols. Bold: a limit is missed.
 
-**CPA does not beat Peng-Robinson for TEG with water** (3.6). The sources of measurements disagree with each other by 15 to 20 %; new measurements of gas dried by TEG are needed more than a new model.
+**For drying gas with TEG, Peng-Robinson is the better package** (3.6): on measured water in the gas it is 13 to 17 % off, the published CPA sets 41 to 59 %. On the liquid alone the two are equal. Our own CPA sets have not been scored on that gas: the first TEG job of D185. Neither package is for final design.
 
 ## 2. How the packages reach the unit operations
 
@@ -218,7 +219,16 @@ b in L/mol, a0 in bar L2/mol2, e in bar L/mol. Tc of the alpha function: water 6
   So liquid density is reported by COSTALD (2.5).
 - **Ethanol: the own set is kept.** Rule: the published set is taken unless ours is better out of sample. On Kurihara 1993 ours gives 0.28 K and y 0.0083, the published one (Elliott, k -0.11) 0.62 K and 0.0131. Both pass.
 - PG: our error is smaller than the paper prints. The limit was agreement within 0.5 points: **failed**; density agrees, and the cause is not known.
-- No published set in the simplified form in hand: MEA, DEA, MDEA. Two open papers (Wang et al., hal-01498790 and hal-01796684) have amine sets, but for the **PR-based** CPA: not usable here.
+- **Amines** (Avlund et al. 2008, Table 2, simplified CPA, 4C; k with water of its Tables 4 and 5, CR-1), not scored here:
+
+| | b | a0 | c1 | e | beta | k with water | Printed error with water |
+|---|---|---|---|---|---|---|---|
+| MEA | 0.05656 | 14.112 | 0.7012 | 181.77 | 0.00535 | -0.165 | P 7.1 % at 298 K, 3.7 % at 365 K |
+| DEA | 0.09435 | 20.942 | 1.5743 | 161.59 | 0.0332 | -0.12 | P 4.7 % at 365 K; T 2.2 % at 0.067 bar |
+| MDEA | 0.11145 | 21.659 | 1.3371 | 161.59 | 0.0332 | -0.087 | T 0.8 % at 0.40 and 0.53 bar |
+
+  The critical temperatures of its Table 1 are 678.2, 736.6 and 741.9 K; the builder checks that the sets use them (the printed vapour pressure errors, 0.6 to 1.6 %, are the test). MDEA's e and beta are DEA's by assumption. For MEA the published set is scored against ours; it is taken unless ours is better out of sample.
+- Two open papers (Wang et al., hal-01498790 and hal-01796684) have amine sets for the **PR-based** CPA: not usable here.
 - Sulfolane has no donor site: SRK with one solvating site, own regression, later.
 
 ### 3.4 Compounds that do not associate
@@ -304,12 +314,30 @@ Derawi 2003 fitted k to the same isopiestic activities, each temperature on its 
 | Bestani (infinite dilution) | 24.4 | 23.7 | 21.4 | 20.5 |
 | **Pooled** | **14.5** | 16.8 | **14.7** | **14.4** |
 
-  "Beats" asked for four of five: CPA has two (own set) or three (2003 set). **CPA does not beat Peng-Robinson for TEG with water.** It leans to the contactor side, PR to the reboiler side.
+  "Beats" asked for four of five: CPA has two (own set) or three (2003 set). On the liquid, CPA does not beat Peng-Robinson.
 - **HYSYS, for reference only:** its Glycol package gives 0.63 to 0.78 of the water of HYSYS PR, on the dry side, as the published CPA does. The measured activities do not support either.
 - **False splits: none** for any row (72 states, direct scan). PR with k = 0 splits in all 72, so the scan does see a split.
 - PR with a k(T) that follows the activity is stable too; it is not used because its boiling points are 2.5 to 2.8 K off (limit 1.0).
 
-**Ruled for TEG:** CPA ships with the published 2003 set and CR-1, k -0.211 (both confirmed in Derawi 2003), labelled "below the standard" and with the same warning as D180's PR. For design use neither. What would settle it is the measured gas over TEG of Qvistgaard 2023 and Trancoso 2024 (section 10).
+**The gas itself, measured** (Qvistgaard et al. 2023, open access, Table 7): 59 states with water in natural gas over TEG of 94.5 to 99 mass %, 15 to 40 C, 60 to 125 bar, 34 to 213 ppm water.
+
+| Model | Water in the gas | How judged |
+|---|---|---|
+| CPA, set of 2003 with k -0.211 (4C) | 40.8 % (synthetic gas), 54.7 % (real gas), too dry | the authors' Tables 8 and 9 |
+| CPA, their four other schemes (4F, 5F, 6F, 5C) | 47 to 50 % and 57 to 59 %, too dry | the same |
+| PR, constant k -0.2399 (D180) | 18.0 % average, +14.9 % | not fitted to it; coordinator |
+| PR, constant k fitted to the other five sources | 17.0 % rms | left out; coordinator |
+| PR, k0 + k2 / T fitted to the other five | 13.3 % rms | left out; coordinator |
+| PR, k0 + k2 / T fitted to all six | 9.4 % average, 0 | a fit, not a test; coordinator |
+| Our own CPA sets | **not scored** | first TEG job of D185 |
+
+- The Peng-Robinson rows use one k of 0.211 for TEG with hydrocarbons, fitted to the gas dissolved in TEG in the same paper, not to the water. Without it the constant k gives 32 %. The numbers were recomputed with the coordinator's program; the 59 rows match the paper's table.
+- The published CPA set dries too much here as it does against the water activities above.
+- **Doubt about the data:** the authors think CPA's error is probably moisture from the air in the samples. That cannot be the whole reason: the older water activities, put on the gas side with Peng-Robinson (no TEG + hydrocarbon k), lie within 13 % of these measurements and on the wet side of them. For the driest TEG (1 mass % water) it stays possible.
+- TEG in the gas is not settled: these authors find CPA far too high (349 and 671 %, median 111 %), Jerinic 2008 the opposite (below). The values are under 1 ppm and scatter by more than a factor 10.
+
+**Verdict for TEG, ruled:** Peng-Robinson is the better package for drying gas with TEG, by direct measurement. CPA ships with the published 2003 set and CR-1, k -0.211, labelled "below the standard", and its message points to Peng-Robinson for TEG drying. For final design use neither.
+**First TEG job of D185:** the six sources (the five above and this gas), each left out in turn, for Peng-Robinson and for CPA (published set, own six-site set, 2003 set with two numbers), with TEG + gas constants for both. The verdict is written again from it. The own six-site scheme (two donors, four acceptors) is the "6D" of Breil et al., cited by Qvistgaard 2023 and not used there; its published set is not in hand.
 
 **Glycol lost to the gas** (methane k fitted to the solubility in MEG of one paper, 0.091):
 
@@ -486,7 +514,7 @@ Limits for the build: CPA at most 8, LKP 10, GERG 80 times PR on the same feed; 
 | **D182** | K1 | CPA as a pure model: F and all derivatives, site fractions, roots, stability of glycol mixtures; `thermo/src/cpa/` | the approval | any time if the hash does not move | tests of the crate: the papers' tables, exact SRK, Gibbs-Duhem 1e-10, derivatives 1e-8 |
 | **D183** | K2 | Lee-Kesler-Plöcker as a pure model; `thermo/src/lkp/` | the approval | the same | tests: the tables of 1975 |
 | **D184** | K3 | GERG-2008: transcription, model, density solver; `thermo/src/gerg/` | the approval | the same | tests: NIST point, pure fluids |
-| **D185** | D | CPA data. First the hydrocarbon constants of 3.4; then sets with sources, k_ij and beta by D130's rules; DEA, MDEA, sulfolane; TEG with a newer set | D182, D180 | hashed cases not while M6-1B is open | V096 pure compounds, V097 pairs with water, V098 glycols |
+| **D185** | D | CPA data. First the hydrocarbon constants of 3.4; first for TEG: the six-source test of 3.6; then sets with sources, k_ij and beta by D130's rules; MEA, DEA, MDEA of Avlund; sulfolane | D182, D180 | hashed cases not while M6-1B is open | V096 pure compounds, V097 pairs with water, V098 glycols |
 | **D186** | P1, P2 | The trait, its use in the flashes and in `fluid/eos.rs`; no number changes | M6-1B merged; may be built beside M6-2 | **after M6-2**, which may still change `Fluid`; agreed with the milestone 6 coordinator | V095 |
 | **D187** | P3a | CPA in the engine: three phases, water content, warnings, refusals, its name | D185, D186 | one by one | V099 water content and dew points; **V200 dehydration: the separator port of a glycol-rich liquid, beside a gas and beside an oil**; V201 glycol lost to the gas |
 | **D188** | P3b | Lee-Kesler-Plöcker in the engine: refusals, envelope without a critical point, its name | D183, D186 | one by one | V205 tables of 1975, V206 measured bubble points and densities |
@@ -504,6 +532,8 @@ Limits for the build: CPA at most 8, LKP 10, GERG 80 times PR on the same feed; 
 
 | Test | Result | Limit |
 |---|---|---|
+| **Water in gas over TEG, published CPA sets** (Qvistgaard 2023, Tables 8 and 9) | 41 to 50 %, 55 to 59 % | 10 % |
+| Water in gas over TEG, Peng-Robinson | 13 to 18 % when not fitted to it | 10 % |
 | **TEG + water, beat PR on four of five left-out sources** | 2 (own set), 3 (2003 set) | 4 |
 | TEG, published k: infinite dilution; dried gas | 32 and 41 %; 23 to 25 %, 3.5 to 3.9 K | 10 %; 10 %, 2 K |
 | TEG, own set A: infinite dilution; dried gas | 37 and 46 %; 24 to 26 % | 10 %; 10 % |
@@ -525,7 +555,7 @@ Limits for the build: CPA at most 8, LKP 10, GERG 80 times PR on the same feed; 
 | PG set of 2003 against the paper's own vapour pressure error | 1.9 against 4.8 % printed | 0.5 points |
 | V051 with CPA's a_w: CH4, C2H6 at 20 wt %; H2S at 10; CO2 | +1.45, +1.33; +1.01; +4.0 to +4.9 K | 1.0 K |
 
-Not done: MDEA, DEA and sulfolane; GERG coded; LKP bubble points against measured data; ternary methanol systems.
+Not done: own CPA sets on the gas of Qvistgaard 2023; MEA, DEA, MDEA with Avlund's sets; sulfolane; GERG coded; LKP bubble points against measured data; ternary methanol systems.
 
 ## 9. Where each number comes from
 
@@ -540,22 +570,23 @@ Not done: MDEA, DEA and sulfolane; GERG coded; LKP bubble points against measure
 | DEG + water: CR-1, -0.1153 | **own fit** | agrees with Derawi 2003, Table 3: -0.115 |
 | PG + water: Elliott, -0.1483 | **own fit** | **not confirmed**: in none of the papers |
 | Ethanol: 5 constants, and k -0.0983 with water | **own fit** | better out of sample than the published set (Part 1, Table 4) with -0.11 (Part 2, Table 2) |
-| MEA: 5 constants, and k with water | **own fit** | to be compared with Avlund 2008 |
-| All other k and every solvation beta | **own fit** | H2S and CO2 to be compared with Tsivintzelis 2010, 2011 |
+| MEA: 5 constants, and k with water | **own fit** | to be scored against Avlund 2008, Tables 2, 4, 5 (read) |
+| DEA, MDEA: 5 constants, and k with water | Avlund et al. 2008, *Ind. Eng. Chem. Res.* 47, 7441, Tables 2, 4, 5 | published, read; not scored yet |
+| All other k and every solvation beta | **own fit** | to be scored against Qvistgaard 2023, Table 2: k of water and of TEG with CO2, methane, ethane, propane, butanes, n-pentane, n-hexane; the solvation of CO2 (read). H2S and CO2 also against Tsivintzelis 2010, 2011 |
 | Hydrocarbons, gases | the engine's Tc, pc, omega in SRK | alternative in Part 1, Table A2 (3.4) |
 | Solvation: energy half of the partner's | Raghunanan 2024, Eq. A-63, after Kontogeorgis and Folas 2010 | second-hand |
-| DEA, MDEA, sulfolane | **nothing** | Avlund 2008 (DEA, MDEA) |
+| Sulfolane | **nothing** | - |
 
-Equations and tables were read from page images: Kontogeorgis et al. 1996 (*Ind. Eng. Chem. Res.* 35, 4310; the original CPA with another g, not used), Kontogeorgis et al. 1999 (*Fluid Phase Equilib.* 158-160, 201), Derawi et al. 2003 (both papers), Kontogeorgis et al. 2006 (*Ind. Eng. Chem. Res.* 45, 4855 and 4869), Lee and Kesler 1975 (*AIChE J.* 21, 510), Plöcker, Knapp and Prausnitz 1978 (*Ind. Eng. Chem. Process Des. Dev.* 17, 324),
+Equations and tables were read from page images: Kontogeorgis et al. 1996 (*Ind. Eng. Chem. Res.* 35, 4310; the original CPA with another g, not used), Kontogeorgis et al. 1999 (*Fluid Phase Equilib.* 158-160, 201), Derawi et al. 2003 (both papers), Kontogeorgis et al. 2006 (*Ind. Eng. Chem. Res.* 45, 4855 and 4869), Avlund et al. 2008, Qvistgaard et al. 2023 (*Fluid Phase Equilib.* 565, 113660, CC BY; its Table 1 prints the names of three TEG schemes in the wrong rows, so only its 4C set is usable as printed), Lee and Kesler 1975 (*AIChE J.* 21, 510), Plöcker, Knapp and Prausnitz 1978 (*Ind. Eng. Chem. Process Des. Dev.* 17, 324),
 Kunz and Wagner 2012 (*J. Chem. Eng. Data* 57, 3032), Liu 2020 (PhD thesis, DTU; parts) and Raghunanan 2024 (MSc thesis, University of KwaZulu-Natal, Appendix B). Lee and Kesler's Tables 8 to 14 were not read. Not read: Michelsen and Hendriks 2001 (*Fluid Phase Equilib.* 180, 165), whose method for the derivatives (3.1) was derived and tested here. NIST's GERG test values: public repository `usnistgov/AGA8`, its test file only.
 
 ## 10. Papers wanted
 
+None of them blocks a task.
+
 | Paper | DOI | For | Access |
 |---|---|---|---|
-| Trancoso et al. 2024, TEG systems (*J. Chem. Eng. Data* 69, 3544) | 10.1021/acs.jced.4c00141 | TEG with methane, ethane and water, measured and with CPA | paid |
-| Qvistgaard et al. 2023 (*Fluid Phase Equilib.* 565, 113660) | 10.1016/j.fluid.2022.113660 | TEG, water and natural gas at 60 to 125 bar: the contactor test | not checked |
-| Avlund et al. 2008 | 10.1021/ie800040g | MEA, DEA, MDEA sets | paid |
+| Trancoso et al. 2024, TEG systems (*J. Chem. Eng. Data* 69, 3544) | 10.1021/acs.jced.4c00141 | more measured gas over TEG, with methane and ethane | paid |
 | Tsivintzelis et al. 2010, 2011 | 10.1002/aic.12207, 10.1016/j.fluid.2011.02.006 | solvation of H2S and CO2 | paid |
 
 DOIs were checked at Crossref. "Paid" is expected from the publishers, not tested one by one.
