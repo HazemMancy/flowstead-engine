@@ -8206,6 +8206,81 @@ Noted by the coordinator: 18 times SRK for three compounds. D181's limit of 8 is
 
 **Check.** `fs-thermo` tests and the CPA tests of `fs-flash` in debug and release, library tests of `fs-thermo` on wasm32-wasip1, clippy of both crates; the 603 validation cases gave the hash of main of that day on x86_64. `tools/check-local.sh` waits for the coordinator. In debug the difference tests take a quarter of their states (time).
 
+## D183. The Lee-Kesler-Plocker model, pure kernel (task K2 of D181; 2026-12-25; built by [Opus]; design approved by the owner; rulings by the M5 coordinator)
+
+**Status: a model without a user.** `crates/thermo/src/lkp/` implements `ThermoModel`; no package name, flash, contract or output uses it. The trait did not change. Hash unchanged (eb9bc16abe4202be, that of D180).
+
+**What it is.** Lee and Kesler 1975 (Eq. 2 to 16, Table 1) with the mixing rules of Plocker, Knapp and Prausnitz 1978 (Eq. 9 to 14), written from the page images. v_c = (0.2905 - 0.085 omega) R Tc / pc. d1 of the simple fluid is 0.155488e-4; Plocker's Table A-I misprints it. Equations: THERMO-DESIGN 6A.
+
+**Choices**
+- **Roots.** Both fluids on the vapour side or both on the liquid side; of two sides the lower Gibbs energy. Below Tr 1 Newton's method starts at the outer end of each branch, where the isotherm is concave (gas) or convex (liquid), so it either finds the root or proves there is none. Below about Tr 0.5 both equations have **a false stable branch** between gas and liquid; it is excluded by density. Checked against a scan, 40,000 states of each fluid and side.
+- **A missing side is reported** (`LkpEos::sides`, `n_roots` 1). An evaluation that asks for it gets the other side, as a cubic with one root answers. Where the two fluids share no side (a gap in pressure of at most 0.16 %, between Tr 0.9956 and 1; Pr 0.9850 to 0.9866 at Tr 0.998) it is an error and stays one (ruling 6).
+- **Hydrogen and helium** take the effective constants of Gunn, Chueh and Prausnitz 1966 and, as that paper says (pp. 937, 938), acentric factor 0. h, s, Cp include dTc/dT (their Eq. 7). The cubic does neither, for HYSYS parity (D75).
+- **Cv** follows from Cp and the model's own volume, not from Eq. 13 mixed between the fluids, which would contradict Cp and the volume.
+- **K_ij.** Table I: 142 pairs, typed twice, no difference. **Every other pair is an error that names it**, unless one of these estimates holds or the caller gives a value (ruling 1); an estimate is named in a warning of the state.
+
+| Pair not in Table I | Source | Drawn to a ratio of Tc vc of | Reading error; Table I about the curve | Refused beyond it |
+|---|---|---|---|---|
+| two hydrocarbons | Figure 10 | 20 | 0.004; 0.010 (standard deviation), 0.06 at worst | methane with n-undecane (21.9) and heavier |
+| nitrogen + hydrocarbon | Figure 11 | 20 | 0.004; 0.014 at worst | n-heptane, ethylbenzene, xylenes (20.6 to 21) and heavier |
+| carbon dioxide + hydrocarbon | Figure 12, dashed from n-decane (13.3) | 20 | 0.004; 0.05 at worst | n-tetradecane and heavier |
+| hydrogen + hydrocarbon | Figure 13 (ratio with hydrogen's classical constants) | 109 | 0.008; 0.064 at worst | n-octane and heavier |
+| hydrogen sulfide + hydrocarbon | carbon dioxide's value, Table I or Figure 12, as Plocker et al. advise (p. 328) | as Figure 12 | - | as carbon dioxide |
+
+  Still refused: hydrogen sulfide with hydrogen, and any other pair of gases Table I lacks.
+- **Refused by name:** water, alcohols, glycols, amines, sulfolane, ammonia. **Range:** `state_notes` refuses a final state outside Tr 0.3 to 4 or Pr above 10; an evaluation does not, because a search may pass there (D181, interface, item 7). Warned: omega of the mixture above 0.6; Tr 0.96 to 1.04 with Pr 0.7 to 1.4.
+- **No F(T, V, n):** `pressure` and `helmholtz` are errors that name the package. The errors use `InvalidInput`; `NotAvailable` comes with step P1.
+- **`covolume`** cannot return an error in the trait, so it gives 0.0778 R Tc / pc at the pseudo-critical constants, only a scale (ruling 2). Its readers:
+  - `pt::looseness` (`pt.rs`, `multiphase.rs`, `saturation.rs`, `stream.rs`, `free_water.rs`, `free_water_flash.rs`): compares v / b of two phases to tell the gas. **A scale is enough**; at every bubble point the tests solve, the vapour has the larger ratio.
+  - `gas_or_liquid.rs`: the end (100 b) and the start (b / 0.95) of an expansion. This does read a volume, but the expansion needs `helmholtz`, which refuses, so no result of this model depends on it.
+  - `dense.rs`: takes a `CubicEos`, never this model.
+
+**Check** (`crates/thermo/tests/lkp.rs`; limits fixed before the first run)
+
+| Test | Result | Limit | |
+|---|---|---|---|
+| Tables 5 to 7, 240 values | 238 within one unit; the critical point misses (Z 0.2918 for 0.2901, H 2.574 for 2.584) | one unit, but for that point | met |
+| Tables 8 to 14, 420 values (Tr 0.30, 0.70, 1.30, 2.00) | 353 within one unit, 67 not | one unit | **failed** |
+| ln phi_i; h; s; Cp against numerical derivatives | 4e-11; 5e-12; 4e-12; 2e-11 | 1e-7 | met |
+| Derivatives of ln phi by T, P, n; of v | 3e-11, 3e-12, 9e-11; 5e-12 | 1e-7 | met |
+| sum x_i ln phi_i; Gibbs-Duhem | 3e-15; 8e-15 | 1e-10; 1e-9 | met |
+| Order of compounds; two halves | 4e-15; 0 | 1e-12; 1e-10 | met |
+| Z of natural gas against CoolProp, 16 states | 0.20 % on average, 0.73 % at worst (Peng-Robinson 2.06, 4.98) | as D181 found | met |
+| **Measured bubble points**, 41 binaries, 57 papers from 2003 on | **6.5 %** on 485 points both models solve; Peng-Robinson 5.4 % | 5 % | **failed** |
+| Hydrogen at 125 K, 15 to 150 atm (own check) | 0.1 to 0.7 %; 1.4 % at 150 atm | 1 % | **failed** at 150 atm |
+| Estimated pairs, 12 binaries with measured points | 5 within 10 %, 7 within 20 %, none above | ruling 1 | see below |
+
+- **The 67 table values** (checked on the coordinator's order): deviation terms and heat capacities, 55 of the cold liquid at Tr 0.30, at most 0.9 % off. **The first guess, a volume not converged in 1975, is wrong:** no single error of the reference fluid's volume brings h, s, ln phi and Cp of any missed state at Tr 0.30 up to Pr 3 within the limit, at Pr 3 the printed Z allows an error of 5e-5 only, and the simple fluid's own h and s (Tables 7 and 9) reproduce.
+  **The printed tables contradict each other instead.** At Tr 0.30, d(ln f/P)/d(ln P) = Z - 1 turns the printed Z1 into log(f/P)1; the printed log(f/P)1 leave that line by 2.9 to 3.9 units between Pr 0.4 and 3 (0.9 to 1.6 below Pr 0.4, 0.3 to 0.6 from Pr 5), ours by 0.5 units everywhere (a test). Printed h1, s1 and log(f/P)1 fit each other, so h1 and s1 carry the same fault. No error was found on our side: the derivatives agree with numerical ones to 1e-10, and our curve is smooth from Pr 3 to 5, where the misses stop at once. For the 12 misses at Tr 0.70 and 1.30 (at most 0.1 %) the cause is not known.
+- **Bubble points:** 3 of 491 points have no bubble point in the model (Peng-Robinson 6), all close to the critical point; see "The search corrected" below. 23 of 41 pairs are within 5 % (Peng-Robinson 27). Worst among pairs Peng-Robinson fits: benzene + n-nonane 24 %, carbon dioxide + cyclohexane 22 %, both too low. Looked at afterwards, so not a score: carbon dioxide with C6 to C10, cyclohexane and benzene is 13.6 % off (Peng-Robinson 5.8), mostly too low; the other 34 pairs 5.0 % (5.3). No K_ij was changed.
+- **Speed**, one ln phi of the stable phase: 3 compounds 2.7 us (Peng-Robinson 1.0), 10 compounds 2.8 us (2.9); with derivatives 3.8 (2.5) and 5.6 (6.8). Other sessions shared the computer.
+
+**Estimated pairs on measured bubble points** (138 points, 15 papers; rule of ruling 1 fixed before the scores). Average error in P, %, Peng-Robinson beside it:
+
+| Adopted | LKP | PR | Adopted with a warning that gives the error | LKP | PR |
+|---|---|---|---|---|---|
+| hydrogen sulfide + methane | 4.7 | 10.8 | hydrogen sulfide + ethane | 17.4 | 6.1 |
+| hydrogen sulfide + propane | 3.1 | 2.8 | hydrogen sulfide + n-pentane | 17.1 | 5.2 |
+| hydrogen sulfide + n-butane | 7.2 | 5.0 | hydrogen sulfide + n-heptane | 14.0 | 2.7 |
+| carbon dioxide + cyclopentane | 6.7 | 9.9 | carbon dioxide + isopentane | 11.1 | 2.4 |
+| carbon dioxide + ethylbenzene | 2.5 | 1.2 | carbon dioxide + n-undecane | 13.7 | 5.9 |
+| | | | carbon dioxide + n-dodecane | 17.4 | 4.2 |
+| | | | carbon dioxide + toluene | 14.3 | 5.8 |
+
+Hydrogen sulfide + carbon dioxide (Table I): 1.2 (1.7). Every other estimate of a gas with a hydrocarbon is labelled "not tested": no nitrogen pair within Figure 11 has data, and nitrogen with n-heptane, n-octane, n-decane and n-dodecane, which have, lies past its end.
+
+**The search corrected** (coordinator's question: why were 10 of 12 points of carbon dioxide + methane unsolved?). Every unsolved point was judged by a scan that shares nothing with the search: at fixed T and x, pressure by pressure, the lowest tangent-plane distance over **all** compositions of a second phase.
+- **Seven of the ten were wrong data.** The archive's record of 10.1016/j.fluid.2013.11.009 gives methane's mole fraction as carbon dioxide's (evidence in the README of the data). Both models rightly find one phase there. Corrected in our file; no other paper of the set shows such a swap.
+- **The other three were the search of the test** (236.36, 238.36 and 263.34 K): bubble points exist, 4.5, 6.0 and 8.8 % above the measured pressure; near the critical point substitution drifted to the trivial solution. The test now falls back on the scan.
+- **Carbon dioxide + methane now: 11 of 12 points, 4.5 %** (Peng-Robinson 10 of 12, 2.3 %), so no warning. The twelfth (302.15 K, 97.4 % carbon dioxide) has one phase at every pressure in both models: 2 K below the critical temperature of pure carbon dioxide, their two-phase region already ends.
+- All points: before 6.50 % (Peng-Robinson 5.46) on 469 points, unsolved 17 and 22; **after 6.52 % (5.40) on 485, unsolved 3 and 6.** The three left for this model: that point, and n-butane + n-decane at 454.77 and 477.56 K, where the model has a dew point instead, 14 and 9 % above the measured pressure: its critical composition lies on the other side.
+- Of the 1,227 points that substitution solved in both files, the scan confirms all but 28. Twenty are azeotropes, where the split is narrower in pressure than the 0.1 % step of the check. At eight (one of this model, methane + n-hexane at 183 K; seven of Peng-Robinson) the model also splits into two liquids, so the bubble point is metastable; they stay in the scores.
+
+**Rulings of the M5 coordinator (2026-12-25):** 1. the estimates above, with a label each; average error up to 10 % adopted, up to 20 % with a warning, above refused; without data "not tested"; beyond a figure refused. 2. `covolume` as a scale, if no reader needs a volume. 3. The range is refused by `state_notes`, not by an evaluation. 4. `InvalidInput` until P1. 6. The gap near Tr 1 stays an error. Peng-Robinson is the better choice for bubble points, this model for density and heat of gas and light hydrocarbons.
+
+**Printed pairs that miss** (ruling of the coordinator of 2026-12-25, **made after the scores were known**): a pair of Table I with a measured error above 10 % keeps its printed K_ij and gets a warning with the error; above 20 % it is still used, being the authors' own, and the text says "more than 20 % off: use Peng-Robinson for its bubble points". Refusal above 20 % holds for estimates only. Average error, %: carbon dioxide + n-octane 26.9, benzene + n-nonane 24.0, carbon dioxide + cyclohexane 22.0, benzene + methane 19.1, carbon dioxide + n-decane 15.6, ethylene + n-heptane 11.4, methane + n-decane 10.2 (8.3 before the search was corrected). In carbon dioxide + n-octane one paper (10.1016/j.fluid.2006.05.014) is far off with Peng-Robinson too; no paper was left out. A value given by the caller is not judged.
+
+**BLOCKING for P1.** `flash/gas_or_liquid.rs` needs F(T, V, n). With this model its search fails, and **every phase whose label is not vapour is then called a liquid, without a message: a wrong label without a word.** No flash may use this model before the label by pseudo-critical temperature takes the place of that search, with a test.
 
 ## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
 

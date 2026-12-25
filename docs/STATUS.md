@@ -5,6 +5,9 @@ Update it at the end of every session.
 
 ## Now
 
+- **D183 (2026-12-25, [Opus]; design approved by the owner; rulings by the M5 coordinator):** the Lee-Kesler-Plocker model (`crates/thermo/src/lkp/`, task K2 of D181), a kernel no flash or package uses yet. Derivatives agree to 1e-10; natural gas Z 0.20 % off. **Failed limits:** measured
+  bubble points 6.5 % off on 485 points of 41 binaries (limit 5; Peng-Robinson 5.4), worst for carbon dioxide with C6 to C10; 67 of 420 values of Lee and Kesler's Tables 8 to 14, cold liquid, up to 0.9 % off (the printed tables contradict each other there); hydrogen at 150 atm 1.4 % (limit 1).
+  Pairs beyond Table I by Plocker's figures, hydrogen sulfide by carbon dioxide's values: 12 tested, 5 within 10 %, 7 warned (11 to 17 %). Nitrogen with n-heptane and heavier is refused. Hash unchanged.
 - **D182 (K1, 2026-12-25, [Opus]; rulings by the M5 coordinator):** the CPA equation is in `fs-thermo` (`cpa`), tested, and used by nothing yet: no package, no output changes (hash as main's, eb9bc16abe4202be; the full check runs with D183). The present PT, bubble and dew point flashes take it as it is.
   **Failed limits:** vapour pressure of propylene glycol against Derawi 2003 (1.89 %, printed 4.78), three rows of TEG + water at 297.6 K (k 0 and Elliott), pentanol's monomer constants. Slower than SRK by 2.5 to 18 times per ln phi. Next: the CPA data (step D).
 - **D180 (2026-12-25, [Opus]; rulings by the M5 coordinator):** ethylene, diethylene and triethylene glycol are in the database (58 compounds), and propylene glycol with water is one liquid. **Gas drying with triethylene glycol is not for final design:** on 59 measured states of dried gas the water is 9.2 % off on average, but above

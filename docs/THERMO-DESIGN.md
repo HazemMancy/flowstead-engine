@@ -661,6 +661,18 @@ compound lacking `Hf` is an error).
 
 ---
 
+## 6A. Lee-Kesler-Plocker (D183)
+
+`crates/thermo/src/lkp/`, not yet used by a flash or a package. A property is q = q0 + (omega_M / 0.3978)(qr - q0) of the simple and the reference fluid
+of [LK75] (Eq. 3 to 16) at Tr = T / T_cM, Pr = P / p_cM, both fluids on the same side of the two-phase region. Mixing [PKP78]: v_cM = sum sum x_j x_k v_cjk,
+T_cM = v_cM^-0.25 sum sum x_j x_k v_cjk^0.25 T_cjk, T_cjk = sqrt(T_cj T_ck) K_jk, v_cjk = (v_cj^(1/3) + v_ck^(1/3))^3 / 8, omega_M = sum x_j omega_j,
+p_cM = z_cM R T_cM / v_cM, z_c = 0.2905 - 0.085 omega, also for v_cj. With f(a, b, omega) = ln phi of the mixture, a = ln Tr, b = ln Pr: f_a = -(H - H*) / RT,
+f_b = Z - 1, f_aa = (H - H*) / RT - (Cp - Cp*) / R, and f_ab, f_bb from the slopes of Z. Then ln phi_i = f - f_a tau_i - f_b pi_i + f_omega (omega_i - omega_M),
+where tau_i = n d ln T_cM / dn_i and pi_i = n d ln p_cM / dn_i; the derivatives by T, P and n_j follow by the chain rule. Hydrogen and helium have
+T_c(T), p_c(T) of [GCP66], so tau and pi depend on T and H, Cp contain those slopes. There is no F(T, V, n), hence no critical point by [HK80].
+
+---
+
 ## 7. Phase stability analysis
 
 Source: Michelsen [M82a]; [MM07 ch. 9 and 10].
@@ -1741,11 +1753,15 @@ detail of three-phase, hydrate and UV algorithms. Each gets its own design secti
   entropy. Fluid Phase Equilib. 6 (1981) 169-179.
 - [CN75] Crowe, C.M., Nishio, M. Convergence promotion in the simulation of chemical processes: the general
   dominant eigenvalue method. AIChE J. 21 (1975) 528-533.
+- [GCP66] Gunn, R.D., Chueh, P.L., Prausnitz, J.M. Prediction of thermodynamic properties of dense gas mixtures
+  containing one or more of the quantum gases. AIChE J. 12 (1966) 937-941.
 - [HK80] Heidemann, R.A., Khalil, A.M. The calculation of critical points. AIChE J. 26 (1980) 769-779.
 - [HT79] Hankinson, R.W., Thomson, G.H. A new correlation for saturated densities of liquids and their mixtures.
   AIChE J. 25 (1979) 653-663.
 - [PCS14] Pedersen, K.S., Christensen, P.L., Shaikh, J.A. Phase Behavior of Petroleum Reservoir Fluids, 2nd ed.
   CRC Press, 2014 (Peneloux-type volume correction for Peng-Robinson).
+- [LK75] Lee, B.I., Kesler, M.G. A generalized thermodynamic correlation based on three-parameter corresponding
+  states. AIChE J. 21 (1975) 510-527.
 - [LN92] Leibovici, C.F., Neoschil, J. A new look at the Rachford-Rice equation. Fluid Phase Equilib. 74 (1992)
   303-308.
 - [M80] Michelsen, M.L. Calculation of phase envelopes and critical points for multicomponent mixtures.
@@ -1765,6 +1781,9 @@ detail of three-phase, hydrate and UV algorithms. Each gets its own design secti
   Chem. Eng. Sci. 43 (1988) 2661-2672.
 - [P82] Peneloux, A., Rauzy, E., Freze, R. A consistent correction for Redlich-Kwong-Soave volumes.
   Fluid Phase Equilib. 8 (1982) 7-23.
+- [PKP78] Plocker, U., Knapp, H., Prausnitz, J. Calculation of high-pressure vapor-liquid equilibria from a
+  corresponding-states correlation with emphasis on asymmetric mixtures. Ind. Eng. Chem. Process Des. Dev. 17
+  (1978) 324-332.
 - [PPO01] Poling, B.E., Prausnitz, J.M., O'Connell, J.P. The Properties of Gases and Liquids, 5th ed.
   McGraw-Hill, 2001.
 - [PR76] Peng, D.-Y., Robinson, D.B. A new two-constant equation of state. Ind. Eng. Chem. Fundam. 15 (1976)

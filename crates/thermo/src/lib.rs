@@ -15,6 +15,7 @@ pub mod ideal;
 pub mod if97;
 pub mod kij;
 pub mod label;
+pub mod lkp;
 pub mod model;
 pub mod phase;
 pub mod pseudo_density;

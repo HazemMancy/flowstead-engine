@@ -17,7 +17,8 @@ mod cpa_sets;
 
 use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use fs_components::{ComponentSet, Database};
-use fs_thermo::{CubicEos, EosFamily, RootChoice};
+use fs_thermo::lkp::LkpEos;
+use fs_thermo::{CubicEos, EosFamily, RootChoice, ThermoModel};
 use std::hint::black_box;
 
 /// The first `n` of a natural-gas-to-condensate list, methane first. Mole fractions fall geometrically.
@@ -130,5 +131,53 @@ fn bench_cpa(c: &mut Criterion) {
     }
 }
 
-criterion_group!(benches, bench, bench_cpa);
+/// Task K2 (D183): Lee-Kesler-Plocker against Peng-Robinson on the same hydrocarbons, one ln phi of a gas, of a liquid
+/// and of the stabler of both below the pseudo-critical temperature.
+fn bench_lkp(c: &mut Criterion) {
+    for names in [
+        vec!["Methane", "Propane", "N-hexane"],
+        vec![
+            "Methane",
+            "Ethane",
+            "Propane",
+            "Isobutane",
+            "N-butane",
+            "Isopentane",
+            "N-pentane",
+            "N-hexane",
+            "N-heptane",
+            "N-octane",
+        ],
+    ] {
+        let n = names.len();
+        let set = ComponentSet::from_names(Database::builtin(), &names).expect("database compounds");
+        let lkp = LkpEos::from_set(&set).expect("lkp");
+        let pr = CubicEos::from_set(&set, EosFamily::PengRobinson).expect("eos");
+        let x = vec![1.0 / n as f64; n];
+        for (name, model) in [("lkp", &lkp as &dyn ThermoModel), ("pr", &pr)] {
+            for (root, side) in [
+                (RootChoice::Vapour, "vapour"),
+                (RootChoice::Liquid, "liquid"),
+                (RootChoice::MinGibbs, "stable"),
+            ] {
+                c.bench_function(&format!("ln phi/{name}/{n}/{side}"), |b| {
+                    b.iter(|| {
+                        model
+                            .eval(black_box(300.0), black_box(1e6), black_box(&x), root)
+                            .expect("eval")
+                    });
+                });
+            }
+            c.bench_function(&format!("ln phi and derivatives/{name}/{n}/stable"), |b| {
+                b.iter(|| {
+                    model
+                        .eval_with_derivs(black_box(300.0), black_box(1e6), black_box(&x), RootChoice::MinGibbs)
+                        .expect("eval")
+                });
+            });
+        }
+    }
+}
+
+criterion_group!(benches, bench, bench_cpa, bench_lkp);
 criterion_main!(benches);
