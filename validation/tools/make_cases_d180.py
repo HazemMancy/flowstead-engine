@@ -125,6 +125,15 @@ activity("V089", "propylene glycol water activity", PG, lambda r: r["t_k"] == "2
 activity("V089", "propylene glycol freezing", PG, lambda r: r["t_k"] != "298.15", "Water activity over propylene glycol from freezing points, not fitted", (0.02, True))
 no_split("V089", "propylene glycol one liquid", ["Water", PG], "Water + propylene glycol is one liquid")
 
+# V090: density.
+dens = rows("density.csv")
+for g, short, pure, mix in ((MEG, "MEG", (2.0, None), (2.0, 4.0)), (DEG, "DEG", (2.0, None), (2.0, 4.0)), (TEG, "TEG", (2.0, None), (2.0, 4.0))):
+    for part, sel, lim in (("", lambda r: float(r["x_glycol"]) == 1.0 and float(r["p_pa"]) <= 2e5, (1.0, None)), (" to 1000 bar", lambda r: float(r["x_glycol"]) == 1.0 and float(r["p_pa"]) > 2e5, pure),
+                           (" with water", lambda r: float(r["x_glycol"]) < 1.0, mix)):
+        r_ = [r for r in dens if r["glycol"] == g and sel(r)]
+        pts = [[label(i, r), float(r["t_k"]), float(r["p_pa"]), float(r["x_glycol"]), float(r["rho"])] for i, r in enumerate(r_)]
+        scored("V090", f"density {short}{part}", f"Density of {g.lower()}{part} against measurement", "liquid_density", [g] + (["Water"] if part == " with water" else []), pts, (lim[0], True), (lim[1], True) if lim[1] else None)
+
 # V091: liquid heat capacity.
 cp = rows("liquid-heat-capacity.csv")
 for g, short, pure, mix in ((MEG, "MEG", ((5.0, True), None), ((5.0, False), (7.0, 16.0))), (DEG, "DEG", ((5.0, True), None), ((5.0, True), None)),

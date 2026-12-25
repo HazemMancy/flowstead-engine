@@ -1337,6 +1337,7 @@ fn case_costald(inp: &CubicInput, c: &[CaseCostald]) -> Result<Vec<Option<fs_the
                 estimated: false,
                 polar: false,
                 quantum: None,
+                in_water: fs_thermo::density::InWater::Other,
             }))
         })
         .collect()

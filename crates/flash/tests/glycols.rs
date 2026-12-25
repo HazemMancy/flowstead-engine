@@ -226,3 +226,75 @@ fn glycol_pairs_of_the_table() {
     assert!(k("Carbon dioxide", DEG, 300.0).0 == 0.0 && k("Carbon dioxide", DEG, 300.0).1.starts_with("default 0"));
     assert_eq!(k("Benzene", "Triethylene glycol", 300.0).0, 0.0);
 }
+
+/// Density of the liquid at T, P as a stream reports it, kg/m3.
+fn density(names: &[&str], z: &[f64], t: f64, p: f64) -> f64 {
+    let pkg = package(names);
+    let r = flash_pt(&pkg.eos, t, p, z, &FlashOptions::default()).unwrap();
+    assert_eq!(r.phases.len(), 1, "{names:?} {z:?} {t} {p}");
+    stream_props(&pkg, &r).unwrap().phases[0].props.density
+}
+
+/// D180, Q7: water's volume added joins today's rule without a step where the water, the glycol or the rest goes to nothing, for one glycol, two
+/// together, and beside another solvent.
+#[test]
+fn aqueous_glycol_density_has_no_step() {
+    let glycols = ["Ethylene glycol", DEG, "Triethylene glycol", "Propylene glycol"];
+    let close = |a: f64, b: f64, what: &str| assert!((a / b - 1.0).abs() < 1e-8, "{what}: {a} {b}");
+    for (t, p) in [(290.0, 1e5), (350.0, 1e6), (420.0, 5e6), (320.0, 5e7)] {
+        for g in glycols {
+            // Water to 1, from the water-rich side; water to 0.
+            close(
+                density(&["Water", g], &[1.0 - 1e-10, 1e-10], t, p),
+                density(&["Water", g], &[1.0, 0.0], t, p),
+                g,
+            );
+            close(
+                density(&["Water", g], &[1e-10, 1.0 - 1e-10], t, p),
+                density(&["Water", g], &[0.0, 1.0], t, p),
+                g,
+            );
+            // The glycol to 0 beside water and methanol, on both sides of half water.
+            for w in [0.3, 0.8] {
+                let with = density(&["Water", "Methanol", g], &[w, 1.0 - w - 1e-10, 1e-10], t, p);
+                close(with, density(&["Water", "Methanol", g], &[w, 1.0 - w, 0.0], t, p), g);
+            }
+        }
+        // Two new glycols: the second to 0, and one split into itself by the order of the components.
+        let two = |a: f64, b: f64| density(&["Water", glycols[0], glycols[2]], &[1.0 - a - b, a, b], t, p);
+        close(two(0.4, 1e-10), two(0.4, 0.0), "second glycol to 0");
+        let turned = density(&[glycols[2], glycols[0], "Water"], &[0.2, 0.3, 0.5 + 1e-9], t, p);
+        close(
+            turned,
+            density(&["Water", glycols[0], glycols[2]], &[0.5 + 1e-9, 0.3, 0.2], t, p),
+            "order",
+        );
+    }
+}
+
+/// Along the composition and the temperature the density moves smoothly: no jump at half water, where the method of the pressure correction changes, nor
+/// where the rule fades out near water's critical temperature.
+#[test]
+fn aqueous_glycol_density_is_smooth() {
+    for g in ["Ethylene glycol", "Triethylene glycol", "Propylene glycol"] {
+        for (t, p) in [(300.0, 1e5), (300.0, 2e7), (420.0, 2e6)] {
+            let (a, b) = (
+                density(&["Water", g], &[0.5, 0.5], t, p),
+                density(&["Water", g], &[0.5 + 1e-9, 0.5 - 1e-9], t, p),
+            );
+            assert!((a / b - 1.0).abs() < 1e-3, "{g} {t} {p}: {a} {b}");
+        }
+    }
+    // Fade: 0.90 to 0.95 of water's Tc (582 to 615 K), at a pressure that keeps one liquid.
+    let rho = |t: f64| density(&["Water", "Ethylene glycol"], &[0.3, 0.7], t, 3e7);
+    let mut last: Option<f64> = None;
+    for k in 0..90 {
+        let t = 560.0 + f64::from(k);
+        let (a, b) = (rho(t), rho(t + 1.0));
+        assert!(b < a, "{t}: {a} {b}");
+        if let Some(l) = last {
+            assert!(((b - a) - l).abs() < 0.5, "{t}: slope {l} {}", b - a);
+        }
+        last = Some(b - a);
+    }
+}
