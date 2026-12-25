@@ -11,7 +11,7 @@
 
 use fs_components::{ComponentSet, Database};
 use fs_numerics::{consts::R, math};
-use fs_thermo::lkp::{LkpConstants, LkpEos, LkpError, LkpPair, PairSource, Side, reduced_terms};
+use fs_thermo::lkp::{LkpConstants, LkpEos, LkpError, LkpPair, PairSource, Side, pair_k, reduced_terms};
 use fs_thermo::{CubicEos, EosFamily, HydrocarbonKij, PhaseLabel, QuantumGas, RootChoice, ThermoModel, database_kij};
 
 const V: RootChoice = RootChoice::Vapour;
@@ -83,11 +83,9 @@ fn l1_printed_tables() {
     assert_eq!(failed, known);
 }
 
-/// The 69 values that miss the limit: (table, Tr, Pr). Two are the critical point (D181). The other 67 are the deviation
-/// terms and heat capacities of the cold liquid, 55 of them at Tr 0.30: at most 0.9 % off, while Z of the same states
-/// agrees. Our numbers agree with numerical derivatives of our ln(f/P). The printed enthalpy and entropy at Tr 0.30 are
-/// those at a volume of the reference fluid wrong by 5e-4 to 1.3e-3 up to Pr 3 and by 1e-4 from Pr 5, which points to the
-/// iteration of 1975, but the printed Cp do not follow the same volume: the cause is not proven.
+/// The 69 values that miss the limit: (table, Tr, Pr). Two are the critical point (D181). The other 67 are deviation terms
+/// and heat capacities, 55 of them of the cold liquid at Tr 0.30, at most 0.9 % off. The printed tables contradict each
+/// other there ([`l1_printed_tables_contradict_each_other`]); no error of one volume explains them (D183).
 #[rustfmt::skip]
 const L1_FAILED: &[(usize, f64, &[f64])] = &[
     (5, 1.0, &[1.0]),
@@ -102,6 +100,37 @@ const L1_FAILED: &[(usize, f64, &[f64])] = &[
     (14, 0.7, &[0.4, 1.0, 1.2, 1.5, 2.0, 3.0, 5.0, 7.0]),
     (14, 1.3, &[3.0]),
 ];
+
+/// At Tr 0.30, Lee and Kesler's own Table 6 gives Table 12, for d(ln f/P)/d(ln P) = Z - 1 holds for the deviation terms as
+/// well: log(f/P)1 = its value at Pr 10 less the integral of Z1 / P over ln 10 (Z1 / P changes by 2 %, so the trapezoid is
+/// enough). The printed log(f/P)1 leave that line by 3 to 4 units between Pr 0.4 and 3, where they also miss ours; ours stay
+/// within 0.6 units of it everywhere.
+#[test]
+fn l1_printed_tables_contradict_each_other() {
+    let rows: Vec<Vec<f64>> = include_str!("data/lee-kesler-1975-tables.csv")
+        .lines()
+        .skip(1)
+        .map(|l| l.split(',').map(|s| s.parse().unwrap()).collect())
+        .collect();
+    let of = |table: f64| -> Vec<(f64, f64)> {
+        rows.iter()
+            .filter(|r| r[0] == table && r[1] == 0.3)
+            .map(|r| (r[2], r[3]))
+            .collect()
+    };
+    let (z, f) = (of(6.0), of(12.0));
+    let ln10 = math::ln(10.0);
+    let mut line = f[14].1;
+    for i in (0..14).rev() {
+        let ((p, a), (q, b)) = (z[i], z[i + 1]);
+        line -= 0.5 * (a / p + b / q) * (q - p) / ln10;
+        let ours = reduced_terms(0.3, p, Side::Liquid).unwrap().1[3] / ln10;
+        let (printed_off, ours_off) = (1e3 * (f[i].1 - line), 1e3 * (ours - line));
+        println!("Pr {p}: printed {printed_off:+.1}, ours {ours_off:+.1} units from the line");
+        assert!(ours_off.abs() < 0.6);
+        assert_eq!(printed_off > 2.5, (0.4..=3.0).contains(&p), "Pr {p}");
+    }
+}
 
 // ---- L2: consistency ----------------------------------------------------------------------------------------------------
 
@@ -234,6 +263,7 @@ fn l2_identities() {
         j,
         k,
         source: PairSource::Given,
+        error: None,
     };
     let halves = LkpEos::new(
         vec![c("Propane"), c("Propane"), c("N-hexane")],
@@ -371,6 +401,8 @@ fn bubble(m: &dyn ThermoModel, t: f64, x: &[f64], start: f64) -> Option<f64> {
                 if ln_k.iter().all(|k| k.abs() < 1e-2) && (v.v / l.v - 1.0).abs() < 0.02 {
                     continue 'start;
                 }
+                // The flashes tell the gas by the larger v / covolume: for this model covolume is only a scale.
+                assert!(v.v / m.covolume(&yn) > l.v / m.covolume(x), "{t} {p} {x:?}");
                 return Some(p);
             }
             // Below the bubble point the sum is above 1; the slope is -1 in an ideal mixture.
@@ -386,22 +418,25 @@ fn bubble(m: &dyn ThermoModel, t: f64, x: &[f64], start: f64) -> Option<f64> {
     None
 }
 
-/// Bubble points of 41 binaries of Table I against 491 measured points of 57 papers from 2003 on, so none is among the
-/// data of Plocker et al. (`validation/literature/bubble-points`). Limit: 5 % in P on average. **It fails: 6.5 %.**
-#[test]
-fn measured_bubble_points() {
-    let text = include_str!("../../../validation/literature/bubble-points/thermoml-binaries.csv");
-    // Per pair: errors of (LKP, PR), and LKP's T / Tc of the liquid.
-    type Row = (Option<f64>, Option<f64>, f64);
+/// One pair's errors in P, %: (LKP, PR, LKP's T / Tc of the liquid) per point, `None` where a model finds no solution.
+type Row = (Option<f64>, Option<f64>, f64);
+
+/// Every point of `text`, pair by pair, with the K_ij of [`pair_k`], adopted or not.
+fn score(text: &str) -> Vec<(String, Vec<Row>)> {
     let mut pairs: Vec<(String, Vec<Row>)> = Vec::new();
     let mut models: Option<(LkpEos, CubicEos)> = None;
     for line in text.lines().skip(1) {
-        let v: Vec<&str> = line.split(',').collect();
-        let name = format!("{} + {}", v[0], v[1]);
-        let q: Vec<f64> = v[2..5].iter().map(|s| s.parse().unwrap()).collect();
+        // From the right: one name has a comma.
+        let v: Vec<&str> = line.rsplitn(5, ',').collect();
+        let (names, q) = (v[4], [v[3], v[2], v[1]].map(|s| s.parse::<f64>().unwrap()));
+        let (a, b) = names.rsplit_once(',').unwrap();
+        let name = format!("{a} + {b}");
         if pairs.last().is_none_or(|(n, _)| *n != name) {
             pairs.push((name, Vec::new()));
-            models = Some((lkp(&[v[0], v[1]]), peng_robinson(&[v[0], v[1]])));
+            let s = set(&[a, b]);
+            let k = pair_k(s.get(0).unwrap(), s.get(1).unwrap()).unwrap().0;
+            let e = LkpEos::from_set_with(&s, &[(0, 1, k)]).unwrap();
+            models = Some((e, peng_robinson(&[a, b])));
         }
         let (e, pr) = models.as_ref().unwrap();
         let x = [q[1], 1.0 - q[1]];
@@ -409,24 +444,42 @@ fn measured_bubble_points() {
         let row = (error(e), error(pr), q[0] / e.pseudo_critical(q[0], &x).tc);
         pairs.last_mut().unwrap().1.push(row);
     }
-    let mean = |v: &[f64]| v.iter().map(|e| e.abs()).sum::<f64>() / v.len().max(1) as f64;
+    pairs
+}
+
+fn mean(v: &[f64]) -> f64 {
+    v.iter().map(|e| e.abs()).sum::<f64>() / v.len().max(1) as f64
+}
+
+/// Prints a pair; returns the errors of the points each model solves.
+fn report(name: &str, rows: &[Row]) -> [Vec<f64>; 2] {
+    let l: Vec<f64> = rows.iter().filter_map(|r| r.0).collect();
+    let p: Vec<f64> = rows.iter().filter_map(|r| r.1).collect();
+    println!(
+        "{name}: {}; {:.1} ({}) {:+.1}; {:.1} ({})",
+        rows.len(),
+        mean(&l),
+        rows.len() - l.len(),
+        l.iter().sum::<f64>() / l.len().max(1) as f64,
+        mean(&p),
+        rows.len() - p.len()
+    );
+    [l, p]
+}
+
+/// Bubble points of 41 binaries of Table I against 491 measured points of 57 papers from 2003 on, so none is among the
+/// data of Plocker et al. (`validation/literature/bubble-points`). Limit: 5 % in P on average. **It fails: 6.5 %.**
+#[test]
+fn measured_bubble_points() {
+    let text = include_str!("../../../validation/literature/bubble-points/thermoml-binaries.csv");
+    let pairs = score(text);
     let mut all: [Vec<f64>; 4] = Default::default();
     let mut lost = [0usize; 2];
     println!("pair: points; LKP, without, bias; PR, without");
     for (name, rows) in &pairs {
-        let l: Vec<f64> = rows.iter().filter_map(|r| r.0).collect();
-        let p: Vec<f64> = rows.iter().filter_map(|r| r.1).collect();
+        let [l, p] = report(name, rows);
         lost[0] += rows.len() - l.len();
         lost[1] += rows.len() - p.len();
-        println!(
-            "{name}: {}; {:.1} ({}) {:+.1}; {:.1} ({})",
-            rows.len(),
-            mean(&l),
-            rows.len() - l.len(),
-            l.iter().sum::<f64>() / l.len().max(1) as f64,
-            mean(&p),
-            rows.len() - p.len()
-        );
         for (a, b, tr) in rows {
             if let (Some(a), Some(b)) = (a, b) {
                 all[0].push(*a);
@@ -456,6 +509,35 @@ fn measured_bubble_points() {
     assert_eq!((all[0].len(), lost), (469, [17, 22]));
 }
 
+/// Pairs beyond Table I, a gas with a hydrocarbon by Figures 11 to 13 or by carbon dioxide's value, on measured points
+/// (`added-pairs.csv`, the same rule of selection). The rule fixed before the scores: 10 % adopted, 20 % with a warning,
+/// above refused; fewer than 5 solved points count as not tested. The numbers kept in the module are these.
+#[test]
+fn estimated_pairs_against_measured_bubble_points() {
+    let text = include_str!("../../../validation/literature/bubble-points/added-pairs.csv");
+    println!("pair: points; LKP, without, bias; PR, without");
+    for (name, rows) in score(text) {
+        let [l, _] = report(&name, &rows);
+        let (a, b) = name.split_once(" + ").unwrap();
+        let s = set(&[a, b]);
+        let error = mean(&l);
+        let (k, source) = pair_k(s.get(0).unwrap(), s.get(1).unwrap()).unwrap();
+        println!(
+            "  K {k:.3} {source:?}; {} | {} | {error:.1}",
+            s.get(0).unwrap().cas,
+            s.get(1).unwrap().cas
+        );
+        match LkpEos::from_set(&s) {
+            Ok(e) => match e.pairs()[0].error {
+                Some(kept) => assert!((kept - error).abs() < 0.051 && error <= 20.0, "{name}: {kept} {error}"),
+                None => assert!(l.len() < 5, "{name}: {error}"),
+            },
+            Err(LkpError::Poor(p)) => assert!((p[0].2 - error).abs() < 0.051 && error > 20.0, "{name}: {error}"),
+            Err(e) => panic!("{e}"),
+        }
+    }
+}
+
 // ---- Refusals and warnings ----------------------------------------------------------------------------------------------
 
 #[test]
@@ -475,11 +557,12 @@ fn refusals_name_the_package() {
         assert!(matches!(&e, LkpError::Compounds(c) if c.len() == 1), "{n}: {e:?}");
         assert!(e.to_string().starts_with("Lee-Kesler-Plocker does not hold for"), "{e}");
     }
-    // No K_ij: nitrogen with n-heptane; methane with n-dodecane is past the end of Figure 10.
+    // No K_ij: past the end of Figures 11, 10 and 13; two gases without a line in Table I.
     for n in [
         ["Nitrogen", "N-heptane"],
         ["Methane", "N-dodecane"],
-        ["Hydrogen sulfide", "Methane"],
+        ["Hydrogen", "N-octane"],
+        ["Hydrogen sulfide", "Hydrogen"],
     ] {
         let e = refused(&n);
         assert!(matches!(&e, LkpError::Pairs(p) if p.len() == 1), "{n:?}: {e:?}");
@@ -501,6 +584,8 @@ fn range_and_warnings() {
     let e = lkp(&["Methane", "Propane"]);
     assert!(e.state_notes(300.0, 5e6, &[0.9, 0.1]).unwrap().is_empty());
     for (t, p) in [(50.0, 1e5), (1000.0, 1e5), (300.0, 6e7)] {
+        // A search may pass through: an evaluation answers, only the final state is refused.
+        assert!(e.eval(t, p, &[0.9, 0.1], G).is_ok());
         let text = e.state_notes(t, p, &[0.9, 0.1]).unwrap_err().to_string();
         assert!(text.contains("Lee-Kesler-Plocker"), "{text}");
     }
@@ -511,6 +596,17 @@ fn range_and_warnings() {
     assert_eq!(e.pairs()[0].source, PairSource::Figure10);
     assert!(e.state_notes(300.0, 5e6, &[0.5, 0.5]).unwrap()[0].contains("Figure 10"));
     assert!(e.state_notes(300.0, 5e6, &[1.0, 0.0]).unwrap().is_empty());
+    // The estimates of a gas with a hydrocarbon: good, poor, never tested.
+    let note = |names: [&str; 2]| lkp(&names).state_notes(300.0, 1e5, &[0.5, 0.5]).unwrap().join("; ");
+    let good = note(["Hydrogen sulfide", "Methane"]);
+    assert!(
+        good.contains("CO2's value for H2S") && !good.contains("% off") && !good.contains("tested"),
+        "{good}"
+    );
+    assert!(note(["Hydrogen sulfide", "Ethane"]).contains("bubble pressure 17 % off"));
+    assert!(note(["Nitrogen", "Benzene"]).contains("from Figure 11, not tested"));
+    assert!(note(["Hydrogen", "Isobutane"]).contains("from Figure 13, not tested"));
+    assert!(note(["Carbon dioxide", "Methane"]).is_empty());
     let heavy = lkp(&["N-eicosane"]);
     assert!(heavy.state_notes(500.0, 1e5, &[1.0]).unwrap()[0].contains("acentric"));
 }
@@ -527,7 +623,8 @@ fn sides_and_labels() {
     assert!(!s.vapour && s.liquid && s.used == Side::Liquid);
     assert_eq!(e.eval(300.0, 1e7, &[1.0], V).unwrap().n_roots, 1);
     assert_eq!(e.label(400.0, 1e7, &[1.0], G).unwrap(), PhaseLabel::Vapour);
-    // Between Tr 0.996 and 1 there is a sliver of pressure where the fluids share no side: an error, not a value.
+    // Between Tr 0.9956 and 1 there is a sliver of pressure, at most 0.16 % wide, where the fluids share no side: an error,
+    // not a value.
     let c = e.critical(0);
     assert!(e.eval(0.998 * c.tc, 0.9857 * c.pc, &[1.0], G).is_err());
     assert!(e.eval(0.995 * c.tc, 0.97 * c.pc, &[1.0], G).is_ok());

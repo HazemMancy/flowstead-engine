@@ -12,3 +12,7 @@ The rule, written before any score:
 
 Two papers disagree with both models by the same large amount (10.1016/j.fluid.2006.05.014 at 393 K, 10.1016/j.fluid.2017.10.023); they are in all scores.
 `x1` is the mole fraction of compound 1 in the liquid.
+
+`added-pairs.csv`: 138 points of 12 binaries from 15 papers, for the K_ij that are not in Table I: carbon dioxide with hydrocarbons by Figure 12, hydrogen
+sulfide with hydrocarbons by carbon dioxide's value. The same selection, but pairs from 5 points on. The archive has no points in the range of the figures for
+nitrogen (its heavier pairs lie past the end of Figure 11) and too few for hydrogen.

@@ -30,7 +30,7 @@ const OXYGEN: &str = "7782-44-7";
 const CARBON_MONOXIDE: &str = "630-08-0";
 const ARGON: &str = "7440-37-1";
 const HYDROGEN_SULFIDE: &str = "7783-06-4";
-const CARBON_DIOXIDE: &str = "124-38-9";
+pub(super) const CARBON_DIOXIDE: &str = "124-38-9";
 const NITROUS_OXIDE: &str = "10024-97-2";
 const AMMONIA: &str = "7664-41-7";
 const R_12: &str = "75-71-8";
@@ -94,10 +94,33 @@ pub enum PairSource {
     TableI,
     /// The curve of Figure 10 of [PKP78], hydrocarbons with hydrocarbons.
     Figure10,
+    /// Figure 11, nitrogen with hydrocarbons.
+    Figure11,
+    /// Figure 12, carbon dioxide with hydrocarbons.
+    Figure12,
+    /// Figure 13, hydrogen with hydrocarbons.
+    Figure13,
+    /// Hydrogen sulfide with a hydrocarbon: the value carbon dioxide has with it, from Table I or Figure 12, as [PKP78]
+    /// advise on p. 328.
+    CarbonDioxide,
     /// Given by the caller.
     Given,
     /// The same compound twice: 1 by definition.
     SameCompound,
+}
+
+impl PairSource {
+    /// The label of an estimated value; `None` for the others.
+    pub fn estimate(self) -> Option<&'static str> {
+        match self {
+            Self::Figure10 => Some("from Figure 10"),
+            Self::Figure11 => Some("from Figure 11"),
+            Self::Figure12 => Some("from Figure 12"),
+            Self::Figure13 => Some("from Figure 13"),
+            Self::CarbonDioxide => Some("CO2's value for H2S"),
+            Self::TableI | Self::Given | Self::SameCompound => None,
+        }
+    }
 }
 
 /// K_ij of Table I by CAS numbers, in either order.
@@ -126,6 +149,86 @@ pub fn figure_10(ratio: f64) -> Option<f64> {
     (1.0..=FIGURE_10_END)
         .contains(&ratio)
         .then(|| 0.944_201 + ratio * (0.040_710_8 + ratio * (-5.4377e-4 - 5.137e-7 * ratio)))
+}
+
+/// A curve K = c0 + c1 r + c2 r^2 + c3 r^3 of the ratio r = Tc v_c of the hydrocarbon to that of the gas, up to where it
+/// is drawn. Digitised as Figure 10.
+struct Curve {
+    c: [f64; 4],
+    end: f64,
+}
+
+impl Curve {
+    fn at(&self, r: f64) -> Option<f64> {
+        let [c0, c1, c2, c3] = self.c;
+        (r > 0.0 && r <= self.end).then_some(c0 + r * (c1 + r * (c2 + r * c3)))
+    }
+}
+
+/// Figure 11: 1063 columns, standard deviation 0.0008, reading error +-0.004; Table I lies within 0.014 of it.
+const FIGURE_11: Curve = Curve {
+    c: [0.897_616, 0.047_471_8, -8.823_52e-4, -1.6109e-6],
+    end: 20.0,
+};
+/// Figure 12: 890 columns, 0.0006, +-0.004. Dashed from n-decane (13.3) on: the authors' own extrapolation. Table I
+/// scatters by up to 0.05 below a ratio of 7.
+const FIGURE_12: Curve = Curve {
+    c: [0.911_514, 0.015_240_1, 2.417_34e-4, 1.0024e-6],
+    end: 20.0,
+};
+/// Figure 13: 975 columns, 0.0014, +-0.008 (a coarser scale); Table I scatters by up to 0.064. The points lie on their
+/// ratios only with the classical constants of hydrogen (43.6 K, 20.2 atm, omega 0).
+const FIGURE_13: Curve = Curve {
+    c: [1.061_373, 0.026_785_3, -1.124_203e-4, -3.567e-8],
+    end: 108.9,
+};
+
+/// K_ij of a gas (by CAS) with a hydrocarbon (by CAS, `None` for a hypothetical) of `ratio`, for pairs not in Table I.
+/// `co2_ratio` is the ratio to carbon dioxide, which stands in for hydrogen sulfide.
+pub(super) fn gas_hydrocarbon(
+    gas: &str,
+    hydrocarbon: Option<&str>,
+    ratio: f64,
+    co2_ratio: f64,
+) -> Option<(f64, PairSource)> {
+    match gas {
+        NITROGEN => FIGURE_11.at(ratio).map(|k| (k, PairSource::Figure11)),
+        CARBON_DIOXIDE => FIGURE_12.at(ratio).map(|k| (k, PairSource::Figure12)),
+        HYDROGEN => FIGURE_13.at(ratio).map(|k| (k, PairSource::Figure13)),
+        HYDROGEN_SULFIDE => hydrocarbon
+            .and_then(|h| table_i(CARBON_DIOXIDE, h))
+            .or_else(|| FIGURE_12.at(co2_ratio))
+            .map(|k| (k, PairSource::CarbonDioxide)),
+        _ => None,
+    }
+}
+
+/// Average error of the bubble pressure in per cent, for the pairs of [`gas_hydrocarbon`] that have measured points (D183;
+/// `tests/lkp.rs` checks these numbers). Rule of the M5 coordinator, fixed before the scores: up to 10 % adopted, up to 20 %
+/// adopted with a warning, above refused.
+#[rustfmt::skip]
+const SCORES: &[(&str, &str, f64)] = &[
+    (CARBON_DIOXIDE, "287-92-3", 6.7),   // cyclopentane
+    (CARBON_DIOXIDE, "100-41-4", 2.5),   // ethylbenzene
+    (CARBON_DIOXIDE, ISOPENTANE, 11.1),
+    (CARBON_DIOXIDE, "112-40-3", 17.4),  // n-dodecane
+    (CARBON_DIOXIDE, "1120-21-4", 13.7), // n-undecane
+    (CARBON_DIOXIDE, "108-88-3", 14.3),  // toluene
+    (HYDROGEN_SULFIDE, ETHANE, 17.4),
+    (HYDROGEN_SULFIDE, METHANE, 3.4),
+    (HYDROGEN_SULFIDE, N_BUTANE, 7.2),
+    (HYDROGEN_SULFIDE, N_HEPTANE, 14.0),
+    (HYDROGEN_SULFIDE, N_PENTANE, 17.1),
+    (HYDROGEN_SULFIDE, PROPANE, 3.1),
+];
+pub(super) const WARN_ABOVE: f64 = 10.0;
+pub(super) const REFUSE_ABOVE: f64 = 20.0;
+
+pub(super) fn score(a: &str, b: &str) -> Option<f64> {
+    SCORES
+        .iter()
+        .find(|(x, y, _)| (*x, *y) == (a, b) || (*x, *y) == (b, a))
+        .map(|(_, _, e)| *e)
 }
 
 #[cfg(test)]

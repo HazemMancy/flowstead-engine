@@ -38,9 +38,10 @@ use crate::model::{Critical, ThermoModel};
 use crate::phase::{PhaseEval, Residual};
 use core::fmt;
 use fluid::{OMEGA_REF, REFERENCE, Reduced, SIMPLE};
-use fs_components::{ComponentSet, Compound, Family, Origin};
+use fs_components::{ComponentSet, Compound, Database, Family, Origin};
 use fs_numerics::{DenseMatrix, consts::R};
 use mixing::{Mix, Pairs, critical_volume};
+use pairs::{CARBON_DIOXIDE, REFUSE_ABOVE, WARN_ABOVE, gas_hydrocarbon, score};
 use std::borrow::Cow;
 
 /// The name of the package in every message.
@@ -64,8 +65,10 @@ const AMMONIA: &str = "7664-41-7";
 pub enum LkpError {
     /// Compounds the method does not hold for.
     Compounds(Vec<String>),
-    /// Pairs without a K_ij: neither in Table I nor two hydrocarbons within Figure 10, nor given.
+    /// Pairs without a K_ij: not in Table I, not within one of the Figures 10 to 13, not given.
     Pairs(Vec<(String, String)>),
+    /// Pairs whose estimated K_ij misses measured bubble pressures by more than 20 %: names and the average error, %.
+    Poor(Vec<(String, String, f64)>),
     Input(ThermoError),
 }
 
@@ -82,8 +85,20 @@ impl fmt::Display for LkpError {
                 let names: Vec<String> = pairs.iter().map(|(a, b)| format!("{a} + {b}")).collect();
                 write!(
                     f,
-                    "{NAME} has no binary parameter K_ij for {}: not in Table I of Plocker et al. (1978), and Figure 10 \
-                     holds only for two hydrocarbons with Tc Vc within a factor of {FIGURE_10_END}. Give a value, or use \
+                    "{NAME} has no binary parameter K_ij for {}: not in Table I of Plocker et al. (1978) and outside its \
+                     Figures 10 to 13 (hydrocarbons with hydrocarbons, nitrogen, carbon dioxide and hydrogen). Give a \
+                     value, or use Peng-Robinson",
+                    names.join(", ")
+                )
+            }
+            Self::Poor(pairs) => {
+                let names: Vec<String> = pairs
+                    .iter()
+                    .map(|(a, b, e)| format!("{a} + {b} (bubble pressure {e:.0} % off)"))
+                    .collect();
+                write!(
+                    f,
+                    "{NAME} has only an estimated K_ij for {}, which measured data refute. Give a value, or use \
                      Peng-Robinson",
                     names.join(", ")
                 )
@@ -127,9 +142,10 @@ impl LkpConstants {
         if self.quantum.is_some() { 0.0 } else { self.omega }
     }
 
-    /// Tc v_c, the size of Figure 10, from the constants without temperature.
+    /// Tc v_c, the size of Figures 10 to 13; of hydrogen and helium with the classical constants.
     fn size(&self) -> f64 {
-        self.tc * critical_volume(self.tc, self.pc, self.omega)
+        let (tc, pc) = self.quantum.map_or((self.tc, self.pc), |q| (q.tc0, q.pc0));
+        tc * critical_volume(tc, pc, self.effective_omega())
     }
 }
 
@@ -140,6 +156,9 @@ pub struct LkpPair {
     pub j: usize,
     pub k: f64,
     pub source: PairSource,
+    /// Average error of the bubble pressure on measured points, %, for a gas with a hydrocarbon by an estimate; `None`:
+    /// not tested, or not an estimate of that kind.
+    pub error: Option<f64>,
 }
 
 /// Which sides both fluids have at a state, and the one evaluated.
@@ -185,8 +204,40 @@ fn is_hydrocarbon(c: &Compound) -> bool {
     ) || c.origin == Origin::Hypothetical
 }
 
+/// K_ij of two compounds and its source: Table I, else Figures 10 to 13, else for hydrogen sulfide the value of carbon
+/// dioxide. Not yet judged by [`LkpEos::from_set`]'s rule on measured data.
+pub fn pair_k(a: &Compound, b: &Compound) -> Option<(f64, PairSource)> {
+    let known = a.origin == Origin::Database && b.origin == Origin::Database;
+    if known {
+        if a.cas == b.cas {
+            return Some((1.0, PairSource::SameCompound));
+        }
+        if let Some(k) = table_i(a.cas, b.cas) {
+            return Some((k, PairSource::TableI));
+        }
+    }
+    let size = |c: &Compound| LkpConstants::of(c).size();
+    let (gas, hc) = match (is_hydrocarbon(a), is_hydrocarbon(b)) {
+        (true, true) => {
+            let (x, y) = (size(a), size(b));
+            return figure_10(if x > y { x / y } else { y / x }).map(|k| (k, PairSource::Figure10));
+        }
+        (false, true) => (a, b),
+        (true, false) => (b, a),
+        (false, false) => return None,
+    };
+    let co2 = Database::builtin()
+        .compounds()
+        .iter()
+        .find(|c| c.cas == CARBON_DIOXIDE)?;
+    let cas = (hc.origin == Origin::Database).then_some(hc.cas);
+    gas_hydrocarbon(gas.cas, cas, size(hc) / size(gas), size(hc) / size(co2))
+}
+
 impl LkpEos {
-    /// With the constants of `set`, K_ij from Table I, and from Figure 10 for hydrocarbons not in it.
+    /// With the constants of `set` and K_ij from Table I; for pairs not in it from Figures 10 to 13, and for hydrogen
+    /// sulfide with hydrocarbons the values of carbon dioxide. A pair with neither is an error, and so is an estimate that
+    /// misses measured bubble pressures by more than 20 %.
     pub fn from_set(set: &ComponentSet) -> Result<Self, LkpError> {
         Self::from_set_with(set, &[])
     }
@@ -208,7 +259,7 @@ impl LkpEos {
         }
         let compounds: Vec<&Compound> = set.iter().collect();
         let consts: Vec<LkpConstants> = compounds.iter().map(|c| LkpConstants::of(c)).collect();
-        let (mut pairs, mut missing) = (Vec::new(), Vec::new());
+        let (mut pairs, mut missing, mut poor) = (Vec::new(), Vec::new(), Vec::new());
         for i in 0..compounds.len() {
             for j in i + 1..compounds.len() {
                 let (a, b) = (compounds[i], compounds[j]);
@@ -216,30 +267,33 @@ impl LkpEos {
                     .iter()
                     .find(|(p, q, _)| (*p, *q) == (i, j) || (*p, *q) == (j, i))
                     .map(|(_, _, k)| (*k, PairSource::Given));
-                let ratio = {
-                    let (x, y) = (consts[i].size(), consts[j].size());
-                    if x > y { x / y } else { y / x }
-                };
                 let known = a.origin == Origin::Database && b.origin == Origin::Database;
-                let found = user
-                    .or_else(|| (known && a.cas == b.cas).then_some((1.0, PairSource::SameCompound)))
-                    .or_else(|| {
-                        let k = if known { table_i(a.cas, b.cas) } else { None };
-                        k.map(|k| (k, PairSource::TableI))
-                    })
-                    .or_else(|| {
-                        let both = is_hydrocarbon(a) && is_hydrocarbon(b);
-                        let k = if both { figure_10(ratio) } else { None };
-                        k.map(|k| (k, PairSource::Figure10))
-                    });
+                let found = user.or_else(|| pair_k(a, b));
+                let names = || (a.name.to_string(), b.name.to_string());
                 match found {
-                    Some((k, source)) => pairs.push(LkpPair { i, j, k, source }),
-                    None => missing.push((a.name.to_string(), b.name.to_string())),
+                    Some((k, source)) => {
+                        let gas = matches!(
+                            source,
+                            PairSource::Figure11
+                                | PairSource::Figure12
+                                | PairSource::Figure13
+                                | PairSource::CarbonDioxide
+                        );
+                        let error = if gas && known { score(a.cas, b.cas) } else { None };
+                        if let Some(e) = error.filter(|e| *e > REFUSE_ABOVE) {
+                            poor.push((names().0, names().1, e));
+                        }
+                        pairs.push(LkpPair { i, j, k, source, error });
+                    }
+                    None => missing.push(names()),
                 }
             }
         }
         if !missing.is_empty() {
             return Err(LkpError::Pairs(missing));
+        }
+        if !poor.is_empty() {
+            return Err(LkpError::Poor(poor));
         }
         let names = compounds.iter().map(|c| c.name.to_string()).collect();
         Ok(Self::build(consts, pairs, names)?)
@@ -415,7 +469,7 @@ impl LkpEos {
             (Some(_), Some(l), RootChoice::Liquid) => (Side::Liquid, l),
             (Some(v), _, _) => (Side::Vapour, v),
             (None, Some(l), _) => (Side::Liquid, l),
-            // Neither side has both fluids: Pr within 0.2 % of the saturation line between Tr 0.996 and 1.
+            // Neither side has both fluids: a gap in Pr of at most 0.16 %, between Tr 0.9956 and 1.
             (None, None, _) => return Err(ThermoError::NoRoot { t, p }),
         };
         sides.used = used;
@@ -488,12 +542,22 @@ impl LkpEos {
         let estimated: Vec<String> = self
             .pairs
             .iter()
-            .filter(|q| q.source == PairSource::Figure10 && x[q.i] > 0.0 && x[q.j] > 0.0)
-            .map(|q| format!("{} + {}", self.names[q.i], self.names[q.j]))
+            .filter(|q| x[q.i] > 0.0 && x[q.j] > 0.0)
+            .filter_map(|q| {
+                let label = q.source.estimate()?;
+                let quality = match q.error {
+                    Some(e) if e > WARN_ABOVE => format!(", bubble pressure {e:.0} % off on measured data"),
+                    Some(_) => String::new(),
+                    // The curve of Figure 10 rests on 86 pairs of Table I; the others on 8 to 13.
+                    None if q.source == PairSource::Figure10 => String::new(),
+                    None => ", not tested".to_string(),
+                };
+                Some(format!("{} + {} ({label}{quality})", self.names[q.i], self.names[q.j]))
+            })
             .collect();
         if !estimated.is_empty() {
             notes.push(format!(
-                "{NAME}: K_ij from Figure 10 of Plocker et al. (1978), an estimate, for {}",
+                "{NAME}: K_ij estimated by Plocker et al. (1978) for {}",
                 estimated.join(", ")
             ));
         }
