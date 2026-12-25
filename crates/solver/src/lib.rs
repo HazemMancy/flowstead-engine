@@ -133,6 +133,10 @@ pub fn solve(fs: &Flowsheet, o: &SolveOptions) -> Solution {
     s
 }
 
+/// Whether a unit whose energy balance does not close is an error. `false` until the energy flash finds the state across every jump of
+/// h(T) (D192; task M6-1D): this one line turns the check on.
+const ASSERT_ENERGY: bool = false;
+
 type Outlets = Vec<Option<StreamState>>;
 
 fn run(
@@ -164,6 +168,9 @@ fn run(
     };
     let mut out = unit.solve(&mut input)?;
     balance::material(&input, &out)?;
+    if ASSERT_ENERGY {
+        balance::energy(&input, &out)?;
+    }
     let report = unit.report(&input, &out);
     notices.append(&mut out.notices);
     Ok((out.outlets, UnitOutcome::Solved { report, notices }))

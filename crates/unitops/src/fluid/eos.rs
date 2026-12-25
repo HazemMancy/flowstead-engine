@@ -17,7 +17,7 @@ use fs_flash::{
 };
 use fs_numerics::consts::R;
 use fs_thermo::ideal::{self, T_REF};
-use fs_thermo::{CubicPackage, PhaseLabel, PhaseProps, overall};
+use fs_thermo::{CubicPackage, EosFamily, PhaseLabel, PhaseProps, WaterAlpha, overall};
 
 const PT: &str = "PT flash";
 const PH: &str = "PH flash";
@@ -513,6 +513,21 @@ impl Fluid for EosFluid {
             .map_err(|e| flash_error("ideal-gas heat capacity")(e.into()))?
             .value;
         Ok(cp / (cp - R))
+    }
+
+    /// The switch of water's alpha function in Peng-Robinson (THERMO-DESIGN 1.2; 0.85 Tc by default, about 550 K).
+    fn enthalpy_switches(&self, z: &[f64]) -> Vec<f64> {
+        let config = self.pkg.eos.config();
+        let WaterAlpha::PengRobinson1980 { tr_switch, .. } = config.water_alpha else {
+            return Vec::new();
+        };
+        if !matches!(config.family, EosFamily::PengRobinson | EosFamily::PengRobinson78) {
+            return Vec::new();
+        }
+        self.water_components()
+            .filter(|&i| z.get(i).is_some_and(|x| *x > 0.0))
+            .map(|i| tr_switch * self.pkg.eos.constants(i).tc)
+            .collect()
     }
 
     fn viscosity(&self, s: &FluidState, phase: usize) -> Needed {

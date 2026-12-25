@@ -288,6 +288,10 @@ pub trait Fluid: Send + Sync + fmt::Debug {
     fn critical_pressure(&self, i: usize) -> Option<f64>;
     /// Cp0 / Cv0 of the ideal gas at `t`.
     fn ideal_gas_gamma(&self, t: f64, z: &[f64]) -> Result<f64, FluidError>;
+    /// Temperatures at which the enthalpy of the model jumps without a change of phase. There a state with a given enthalpy may not exist.
+    fn enthalpy_switches(&self, _z: &[f64]) -> Vec<f64> {
+        Vec::new()
+    }
     /// Pa s.
     fn viscosity(&self, s: &FluidState, phase: usize) -> Needed;
     /// W/(m K).

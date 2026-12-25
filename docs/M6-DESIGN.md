@@ -134,6 +134,7 @@ pub trait Fluid: Send + Sync + Debug {
     fn reference_enthalpy(&self, z: &[f64]) -> Result<f64, FluidError>;                            // 11.4; 0 for IF97
     fn critical_pressure(&self, i: usize) -> Option<f64>;
     fn ideal_gas_gamma(&self, t: f64, z: &[f64]) -> Result<f64, FluidError>;                       // cp0/cv0, p to 0
+    fn enthalpy_switches(&self, z: &[f64]) -> Vec<f64>;                                          // where the model's own h(T) jumps; for 5.3
     fn viscosity, conductivity, surface_tension (&self, s: &FluidState, phase: usize) -> Needed;
 }
 pub enum Needed { Value { value, notices }, Refused { reason: Reason, notices } }                  // never a bare number (12.1)
@@ -353,7 +354,7 @@ A unit lists its **specification sets**. Exactly one set must be complete.
   `duty = -Q`; pump and compressor `power = W`; expander `power = -W`; exchanger `duty` = heat from hot to cold; component
   splitter `duty = Q`; pipe `heatTransferred = Q` (gained by the fluid), `kineticEnergyChange`, `potentialEnergyChange`.
 - Kinetic and potential energy count in the pipe only (10.1). In every other unit they are left out, and THERMO-DESIGN says so.
-- **Every unit asserts its own balance.** Component flows: 1e-12 relative. Energy: `abs(sum H_in + Q + W - sum H_out) <= 2e-7 sum_out n max(1, abs(h)) + 1e-12 sum abs(terms)`, h in J per mole or kilogram. Failure is an internal error, never a result. **Built so far (D192):** the solver asserts the component flows after every unit. The energy check is built and tested, but not switched on: near a three-phase line a PH flash returns a state without the vapour it should have, and at the water alpha switch it returns the closer side by D71.
+- **Every unit asserts its own balance.** Component flows: 1e-12 relative. Energy: `abs(sum H_in + Q + W - sum H_out) <= 2e-7 sum_out n max(1, abs(h)) + 1e-12 sum abs(terms)`, h in J per mole or kilogram. Failure is an internal error, never a result. **Built so far (D192):** the solver asserts the component flows after every unit. The energy check is built and tested, but not switched on (`ASSERT_ENERGY`) until task M6-1D mends two faults of the energy flash. An outlet at the switch of water's alpha function (`Fluid::enthalpy_switches`) is no fault: there D71 returns the closer side.
   Why 2e-7: a PH flash may legally end with a residual of 1e-7 max(1, |h|) (`crates/flash/src/ph.rs`, `R_TOL`), so the first proposal, 1e-8, could have called a correct flash a fault. At h = -74900 J/mol that is 7.5e-3 J/mol or 2e-4 K; the limit is twice it
   (`flashbal.py`). In practice the flash closes T to 1e-9 K and the residual is far smaller.
 - A unit computes Q or W from the enthalpy **of the state it returns**, not from the flash's target, wherever Q or W is a result; then the residual is rounding only. Where Q, W or h is given (valve, mixer, a duty), the flash's residual remains, and the reported
