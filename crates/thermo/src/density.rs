@@ -181,6 +181,47 @@ pub fn costald_constants(c: &Compound) -> Option<CostaldConstants> {
     })
 }
 
+/// 60 F, K.
+pub const T_60F: f64 = (60.0 - 32.0) / 1.8 + 273.15;
+/// Density of water at 60 F and 1 atm, kg/m3 (IAPWS-95): SG 60 F / 60 F times it is a density.
+pub const RHO_WATER_60F: f64 = 999.016;
+
+/// Liquids whose density at 60 F [`costald_constants`] misses by more than 0.5 %: CAS, kg/m3, source (D191; ruling of the M6
+/// coordinator on Q4). No fit: water from its reference equation; methanol and ethanol measured at 288.15 and 293.15 K at 1 atm,
+/// interpolated in T; the others the saturated liquid of their published reference equation, by CoolProp 8.0.0.
+const DENSITY_60F: [(&str, f64, &str); 5] = [
+    ("7732-18-5", RHO_WATER_60F, "IAPWS-95"),
+    ("67-56-1", 795.458, "measured, doi 10.1021/je700300y"),
+    ("64-17-5", 793.257, "measured, doi 10.1021/je700300y"),
+    ("7664-41-7", 616.858, "Gao, Wu, Bell and Lemmon 2020"),
+    ("463-58-1", 1017.065, "Lemmon and Span 2006"),
+];
+
+/// Density of a compound as an ideal liquid at 60 F, kg/m3, and where it comes from: what a standard liquid volume is made of (D26,
+/// D191). In this order: a hypothetical's own SG; the conventions of the database (D26, gases that are no liquid at 60 F);
+/// [`DENSITY_60F`]; the saturated liquid of COSTALD. `None` when there is none of them.
+pub fn ideal_liquid_density_60f(c: &Compound) -> Option<(f64, &'static str)> {
+    if c.origin == fs_components::Origin::Hypothetical {
+        // The database field holds SG x 1000, the Watson factor's convention (D152 Q-B12), not a density.
+        let sg = c.std_liquid_density.as_ref()?.value / fs_components::fluid::SG_DIVISOR;
+        return Some((sg * RHO_WATER_60F, "its specific gravity"));
+    }
+    if let Some(r) = &c.std_liquid_density {
+        return Some((r.value, "convention (D26)"));
+    }
+    if let Some((_, rho, source)) = DENSITY_60F.into_iter().find(|r| r.0 == c.cas) {
+        return Some((rho, source));
+    }
+    let k = costald_constants(c)?;
+    let tr = T_60F / k.tc;
+    (tr < 1.0).then(|| {
+        (
+            c.molar_mass.value / costald_saturated(tr, k.vstar, k.omega_srk),
+            "COSTALD",
+        )
+    })
+}
+
 /// Mixture parameters of COSTALD ([HT79] rules Aa; [T82] Eqs. 17, 18).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CostaldMixture {
@@ -1077,6 +1118,44 @@ pub fn liquid_volume_at(
             };
             let v = blend("COSTALD", tr, v_corr, v_eos, &mut notes);
             Ok((v, notes))
+        }
+    }
+}
+
+#[cfg(test)]
+mod density_60f_tests {
+    use super::*;
+    use fs_components::Database;
+
+    /// Measured densities near 60 F at 1 atm (NIST ThermoML archive), interpolated in T, kg/m3, for the polar liquids that keep COSTALD
+    /// or have a measured value: within 0.5 % (D191).
+    #[test]
+    fn polar_liquids_against_measured_densities() {
+        let at = |(t0, r0): (f64, f64), (t1, r1): (f64, f64)| r0 + (T_60F - t0) / (t1 - t0) * (r1 - r0);
+        for (name, a, b, own) in [
+            // 10.1021/je700300y; checked against 10.1016/j.tca.2004.11.015.
+            ("Methanol", (288.15, 795.98), (293.15, 791.28), false),
+            ("Ethanol", (288.15, 793.73), (293.15, 789.47), false),
+            // 10.1016/j.tca.2004.11.015
+            ("Monoethanolamine", (287.15, 1020.84), (289.15, 1019.26), true),
+            // 10.1021/je030120x
+            ("Methyl diethanolamine", (288.148, 1044.5), (293.147, 1041.604), true),
+            // 10.1016/j.fluid.2014.04.002
+            ("Propylene glycol", (288.15, 1039.871), (293.15, 1036.247), true),
+        ] {
+            let c = Database::builtin().find(name).unwrap();
+            let (rho, source) = ideal_liquid_density_60f(c).unwrap();
+            let e = rho / at(a, b) - 1.0;
+            assert_eq!(source == "COSTALD", own, "{name}: {source}");
+            assert!(e.abs() < if own { 5e-3 } else { 1e-6 }, "{name}: {rho} {e:+.2e}");
+        }
+    }
+
+    #[test]
+    fn every_compound_of_the_database_has_one() {
+        for c in Database::builtin().compounds() {
+            let (rho, source) = ideal_liquid_density_60f(c).unwrap();
+            assert!((60.0..1600.0).contains(&rho), "{}: {rho} ({source})", c.name);
         }
     }
 }

@@ -42,7 +42,7 @@ fn stream(oil: &Value, t: f64, p: f64, method: Option<&str>) -> Result<f64, Stri
         "solve",
         &json!({
             "propertyPackage": "pr", "compounds": compounds, "hypotheticals": oil["hypotheticals"],
-            "transport": { "liquidViscosity": method },
+            "transport": { "liquidViscosity": method }, "saturationFor": [],
             "objects": [{ "id": "s", "type": "material_stream", "composition": oil["composition"],
                 "specs": { "temperature": { "si": t }, "pressure": { "si": p }, "molarFlow": { "si": 1.0 } } }],
             "connections": []

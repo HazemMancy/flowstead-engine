@@ -46,6 +46,7 @@ fn flowsheet(r: &AssayResult, t: f64, p: f64, method: Option<&str>) -> Value {
     json!({
         "propertyPackage": "pr", "compounds": r.composition.keys().collect::<Vec<_>>(), "hypotheticals": r.hypotheticals,
         "transport": {"liquidViscosity": method},
+        "saturationFor": [],
         "objects": [{"id": "s", "type": "material_stream",
             "specs": {"temperature": {"si": t}, "pressure": {"si": p}, "molarFlow": {"si": 1.0}}, "composition": r.composition}],
         "connections": []

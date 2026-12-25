@@ -97,7 +97,7 @@ fn main() -> ExitCode {
                 "fail (non-blocking)"
             },
             r.case,
-            r.check.path,
+            r.check.label(),
             r.ours,
             r.check.expected,
             match &r.outcome {
