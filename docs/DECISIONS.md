@@ -8158,15 +8158,15 @@ The owner wanted these packages now instead of in milestone 8, and approved the 
 | Water + benzene + carbon dioxide, liquid, 323 K, 100 bar: site fractions against a solution in twice the precision | 4.4e-16 | 1e-12 | met |
 | The same: neither takes the other's sites | free share of CO2 0.6441, and 0.6732 when benzene has no site; of benzene 0.6451 and 0.6742 (both of one kind: CO2 0.7027) | does not rise | met |
 | Derawi 2003, Table 5: vapour pressure MEG, DEG, TEG | 0.91, 1.85, 3.02 % (printed 0.90, 1.77, 3.04) | 0.5 points | met |
-| **The same, propylene glycol** | **1.89 % (printed 4.78)** | 0.5 points | **failed**, as D181 recorded; cause not known |
+| **The same, propylene glycol** | **1.89 % (printed 4.78)** | 0.5 points | **failed**, as D181 recorded; the print contradicts itself (D185) |
 | Table 5: density MEG, PG, DEG, TEG | 1.58, 1.51, 1.59, 1.61 % (printed 1.58, 1.50, 1.58, 1.61) | 0.3 points | met |
 | Table 6: heptane in MEG, DEG, TEG | 908.5, 121.6, 68.1 (printed 922, 123, 69) | 5 % | met |
 | **Derawi 2003 (glycol + water), Tables 3 and 4**, dP: methanol 333.15 K, CR-1 k -0.055 and 0; Elliott -0.088 and 0 | 0.54, 7.73; 0.75, 13.73 % (printed 0.57, 7.66; 0.72, 13.65); 100 dy within 0.01 | 0.5 points; 5 % for k = 0; 100 dy 0.1 | met |
 | TEG 332.6 K: CR-1 k -0.201 and 0; Elliott -0.337 and 0 | 3.78, 53.64; 10.33, 106.50 % (3.77, 53.56; 10.35, 106.39) | the same | met |
 | TEG 297.6 K, CR-1 k -0.211 | 6.02 % (5.62) | the same | met |
-| **TEG 297.6 K: CR-1 k 0; Elliott -0.372 and 0** | **75.51; 14.20, 190.01 % (70.25; 13.64, 170.03)** | the same | **failed** |
+| **TEG 297.6 K: CR-1 k 0; Elliott -0.372 and 0** | **75.51; 14.20, 190.01 % (70.25; 13.64, 170.03)** | the same | **failed**; one point is missing in the print (D185) |
 | Kontogeorgis 2006, Table A1, monomer Tc, Pc, m of 14 compounds | 13 inside the rounding of the printed inputs | all | |
-| **The same, pentanol** | **577.49 K, 42.711 bar, 0.92246 (577.32, 42.674, 0.92220)** | | **failed** |
+| **The same, pentanol** | **577.49 K, 42.711 bar, 0.92246 (577.32, 42.674, 0.92220)** | | **failed**; b is printed cut off (D185) |
 | The coordinator's own program, with its inputs (water of the thesis): TEG + water, activity at 298, 333 K; infinite dilution, two sources | 6.05, 3.47 %; 32.43, 40.69 % low (6.1, 3.5; 32.4, 40.7) | last digit | met |
 | MEG + water, activity; CO2 in water at 323.15 K, 100 bar | 0.01243; 0.02039 (0.0124; 0.0204) | last digit | met |
 | The same with the first-hand water | 6.04, 3.45; 32.45, 40.70; 0.01239; **0.02054** | not judged | |
@@ -8202,7 +8202,9 @@ Noted by the coordinator: 18 times SRK for three compounds. D181's limit of 8 is
 
 **Methanol + water.** Two pairings are published: Elliott with -0.09, 298 to 523 K (Kontogeorgis et al. 2006, Part 2, Table 2), which `docs/PACKAGES-DESIGN.md` adopts and the test sets use, and CR-1 with -0.094 at 298 K (Derawi 2003, Table 3). Derawi's tables also confirm D181's own fits: MEG Elliott -0.115 (own -0.1155), DEG CR-1 -0.115 (own -0.1153).
 
-**Open.** The explanations given for the TEG rows at 297.6 K and for pentanol are not proven, and propylene glycol has none; ruled to look no further. The design's refusal below 200 K and its warnings belong to the package (P3a), not to the kernel.
+**Settled in D185:** the TEG rows at 297.6 K, pentanol and propylene glycol are faults of the print.
+
+**Open.** The design's refusal below 200 K and its warnings belong to the package (P3a), not to the kernel.
 
 **Check.** `fs-thermo` tests and the CPA tests of `fs-flash` in debug and release, library tests of `fs-thermo` on wasm32-wasip1, clippy of both crates; the 603 validation cases gave the hash of main of that day on x86_64. `tools/check-local.sh` waits for the coordinator. In debug the difference tests take a quarter of their states (time).
 
