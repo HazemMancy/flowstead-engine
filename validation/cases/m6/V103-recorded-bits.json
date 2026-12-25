@@ -1,0 +1,819 @@
+{
+ "id": "V103",
+ "part": "a, recorded bits",
+ "title": "IF97 through `Fluid`: every number of a solve as before the interface",
+ "milestone": 6,
+ "target": "fluid.recorded_bits",
+ "input": {
+  "requests": [
+   {
+    "name": "five specifications",
+    "flowsheet": {
+     "propertyPackage": "IF97",
+     "compounds": [
+      "Water"
+     ],
+     "objects": [
+      {
+       "id": "pt",
+       "type": "material_stream",
+       "specs": {
+        "pressure": {
+         "si": 5000000.0
+        },
+        "temperature": {
+         "si": 300.0
+        },
+        "molarFlow": {
+         "si": 2.0
+        }
+       },
+       "composition": {
+        "Water": 1.0
+       }
+      },
+      {
+       "id": "pvf",
+       "type": "material_stream",
+       "specs": {
+        "pressure": {
+         "si": 1000000.0
+        },
+        "vapourFraction": {
+         "si": 0.3
+        },
+        "massFlow": {
+         "si": 2.0
+        }
+       },
+       "composition": {
+        "Water": 1.0
+       }
+      },
+      {
+       "id": "tvf",
+       "type": "material_stream",
+       "specs": {
+        "temperature": {
+         "si": 400.0
+        },
+        "vapourFraction": {
+         "si": 1.0
+        }
+       },
+       "composition": {
+        "Water": 1.0
+       }
+      },
+      {
+       "id": "ph",
+       "type": "material_stream",
+       "specs": {
+        "pressure": {
+         "si": 3000000.0
+        },
+        "massEnthalpy": {
+         "si": 2900000.0
+        },
+        "molarFlow": {
+         "si": 1.0
+        }
+       },
+       "composition": {
+        "Water": 1.0
+       }
+      },
+      {
+       "id": "ps",
+       "type": "material_stream",
+       "specs": {
+        "pressure": {
+         "si": 100000.0
+        },
+        "massEntropy": {
+         "si": 5000.0
+        }
+       },
+       "composition": {
+        "Water": 1.0
+       }
+      }
+     ],
+     "connections": []
+    },
+    "status": "converged",
+    "bits": {
+     "ph.bubblePointPressure": "4153502c1adcd65a",
+     "ph.bubblePointTemperature": "407fb022973b1aaf",
+     "ph.dewPointPressure": "4153502c1adcd65a",
+     "ph.dewPointTemperature": "407fb022973b1aaf",
+     "ph.massEnthalpy": "4146200ffffffffe",
+     "ph.massFlow": "3f9272982b8e00e8",
+     "ph.molarFlow": "3ff0000000000000",
+     "ph.overall.compressibilityFactor": "3fec9682f85c401a",
+     "ph.overall.density": "402b0dfb0ad8876f",
+     "ph.overall.massEnthalpy": "4146200ffffffffe",
+     "ph.overall.massEntropy": "40b8e3362a90c2ff",
+     "ph.overall.massFlow": "3f9272982b8e00e8",
+     "ph.overall.massHeatCapacity": "40a637fb1695bc6f",
+     "ph.overall.molarEnthalpy": "40e98288ded288cd",
+     "ph.overall.molarFlow": "3ff0000000000000",
+     "ph.overall.molecularWeight": "403203e89a88ace3",
+     "ph.overall.phaseMoleFraction": "3ff0000000000000",
+     "ph.overall.pressure": "4146e36000000000",
+     "ph.overall.stdLiquidVolumeFlow": "3ef2e8b32e909762",
+     "ph.overall.temperature": "4080cefef597f164",
+     "ph.overall.volumeFlow": "3f55d1d9c45b2487",
+     "ph.overall.x.Water": "3ff0000000000000",
+     "ph.pressure": "4146e36000000000",
+     "ph.temperature": "4080cefef597f164",
+     "ph.vapour.compressibilityFactor": "3fec9682f85c401a",
+     "ph.vapour.density": "402b0dfb0ad8876f",
+     "ph.vapour.heatCapacityRatio": "3ff7761ab0f57ada",
+     "ph.vapour.kinematicViscosity": "3eb6c0324680675b",
+     "ph.vapour.massEnthalpy": "4146200ffffffffe",
+     "ph.vapour.massEntropy": "40b8e3362a90c2ff",
+     "ph.vapour.massFlow": "3f9272982b8e00e8",
+     "ph.vapour.massHeatCapacity": "40a637fb1695bc6f",
+     "ph.vapour.massHeatCapacityCv": "409e4e18ce056213",
+     "ph.vapour.molarEnthalpy": "40e98288ded288cd",
+     "ph.vapour.molarFlow": "3ff0000000000000",
+     "ph.vapour.molecularWeight": "403203e89a88ace3",
+     "ph.vapour.phaseMoleFraction": "3ff0000000000000",
+     "ph.vapour.stdLiquidVolumeFlow": "3ef2e8b32e909762",
+     "ph.vapour.thermalConductivity": "3fa812641c4dd8d3",
+     "ph.vapour.viscosity": "3ef33c1afb2955b1",
+     "ph.vapour.volumeFlow": "3f55d1d9c45b2487",
+     "ph.vapour.x.Water": "3ff0000000000000",
+     "ph.vapourFraction": "3ff0000000000000",
+     "ps.bubblePointPressure": "40f869ffffffffc4",
+     "ps.bubblePointTemperature": "40774c183e1d2220",
+     "ps.dewPointPressure": "40f869ffffffffc4",
+     "ps.dewPointTemperature": "40774c183e1d2220",
+     "ps.liquid2.density": "408df518599d4dc5",
+     "ps.liquid2.heatCapacityRatio": "3ff1e518072d0af4",
+     "ps.liquid2.kinematicViscosity": "3e93cb44e7d8d986",
+     "ps.liquid2.massEnthalpy": "41197a71f179cf6b",
+     "ps.liquid2.massEntropy": "40945a3d9e31a7db",
+     "ps.liquid2.massHeatCapacity": "40b0782641197570",
+     "ps.liquid2.massHeatCapacityCv": "40ad73663cd0b3e6",
+     "ps.liquid2.molarEnthalpy": "40bd603aec1735a1",
+     "ps.liquid2.molecularWeight": "403203e89a88ace3",
+     "ps.liquid2.phaseMoleFraction": "3fd8ed4b3632c188",
+     "ps.liquid2.surfaceTension": "3fae33a597d73181",
+     "ps.liquid2.thermalConductivity": "3fe5aa88b81a0a18",
+     "ps.liquid2.viscosity": "3f3287d1c98dec4f",
+     "ps.liquid2.x.Water": "3ff0000000000000",
+     "ps.massEnthalpy": "413b66660c85de40",
+     "ps.overall.density": "3feeedc3dea137da",
+     "ps.overall.massEnthalpy": "413b66660c85de40",
+     "ps.overall.massEntropy": "40b3880000000000",
+     "ps.overall.massHeatCapacity": "40a6bb0772f45c6f",
+     "ps.overall.molarEnthalpy": "40df9770fc8fab68",
+     "ps.overall.molecularWeight": "403203e89a88ace3",
+     "ps.overall.phaseMoleFraction": "3ff0000000000000",
+     "ps.overall.pressure": "40f86a0000000000",
+     "ps.overall.temperature": "40774c183e1d2220",
+     "ps.overall.x.Water": "3ff0000000000000",
+     "ps.pressure": "40f86a0000000000",
+     "ps.temperature": "40774c183e1d2220",
+     "ps.vapour.compressibilityFactor": "3fef828f875997e1",
+     "ps.vapour.density": "3fe2e3d3bbe30e7f",
+     "ps.vapour.heatCapacityRatio": "3ff5644e1118c4e5",
+     "ps.vapour.kinematicViscosity": "3ef5b42ca162de69",
+     "ps.vapour.massEnthalpy": "41446882d206c9ab",
+     "ps.vapour.massEntropy": "40bcbece8007747d",
+     "ps.vapour.massHeatCapacity": "40a037e044d6efc9",
+     "ps.vapour.massHeatCapacityCv": "409842c9b4f31f26",
+     "ps.vapour.molarEnthalpy": "40e787bde8c8dec3",
+     "ps.vapour.molecularWeight": "403203e89a88ace3",
+     "ps.vapour.phaseMoleFraction": "3fe3895a64e69f3c",
+     "ps.vapour.thermalConductivity": "3f991ed4a20b44db",
+     "ps.vapour.viscosity": "3ee99fbda5ab3eb3",
+     "ps.vapour.x.Water": "3ff0000000000000",
+     "ps.vapourFraction": "3fe3895a64e69f3c",
+     "pt.bubblePointPressure": "40aba12dc78add6e",
+     "pt.bubblePointTemperature": "4080c8be333fa03b",
+     "pt.dewPointPressure": "40aba12dc78add6e",
+     "pt.dewPointTemperature": "4080c8be333fa03b",
+     "pt.liquid2.density": "408f35efa86cdb80",
+     "pt.liquid2.heatCapacityRatio": "3ff0348afcf23f34",
+     "pt.liquid2.kinematicViscosity": "3eacab537ce811b7",
+     "pt.liquid2.massEnthalpy": "40fc9af5fcf2d174",
+     "pt.liquid2.massEntropy": "40787bcb245b8c6b",
+     "pt.liquid2.massFlow": "3fa272982b8e00e8",
+     "pt.liquid2.massHeatCapacity": "40b0478864f0971d",
+     "pt.liquid2.massHeatCapacityCv": "40b012bfd5a8f6b1",
+     "pt.liquid2.molarEnthalpy": "40a07d9a719d535c",
+     "pt.liquid2.molarFlow": "4000000000000000",
+     "pt.liquid2.molecularWeight": "403203e89a88ace3",
+     "pt.liquid2.phaseMoleFraction": "3ff0000000000000",
+     "pt.liquid2.stdLiquidVolumeFlow": "3f02e8b32e909762",
+     "pt.liquid2.surfaceTension": "3fb25a02e0a2ee0a",
+     "pt.liquid2.thermalConductivity": "3fe3975557ebe8db",
+     "pt.liquid2.viscosity": "3f4bf64b59c43b9d",
+     "pt.liquid2.volumeFlow": "3f02ea072157447b",
+     "pt.liquid2.x.Water": "3ff0000000000000",
+     "pt.massEnthalpy": "40fc9af5fcf2d174",
+     "pt.massFlow": "3fa272982b8e00e8",
+     "pt.molarFlow": "4000000000000000",
+     "pt.overall.density": "408f35efa86cdb80",
+     "pt.overall.massEnthalpy": "40fc9af5fcf2d174",
+     "pt.overall.massEntropy": "40787bcb245b8c6b",
+     "pt.overall.massFlow": "3fa272982b8e00e8",
+     "pt.overall.massHeatCapacity": "40b0478864f0971d",
+     "pt.overall.molarEnthalpy": "40a07d9a719d535c",
+     "pt.overall.molarFlow": "4000000000000000",
+     "pt.overall.molecularWeight": "403203e89a88ace3",
+     "pt.overall.phaseMoleFraction": "3ff0000000000000",
+     "pt.overall.pressure": "415312d000000000",
+     "pt.overall.stdLiquidVolumeFlow": "3f02e8b32e909762",
+     "pt.overall.temperature": "4072c00000000000",
+     "pt.overall.volumeFlow": "3f02ea072157447b",
+     "pt.overall.x.Water": "3ff0000000000000",
+     "pt.pressure": "415312d000000000",
+     "pt.temperature": "4072c00000000000",
+     "pt.vapourFraction": "0000000000000000",
+     "pvf.bubblePointPressure": "412e847fffffffed",
+     "pvf.bubblePointTemperature": "407c5091f3454070",
+     "pvf.dewPointPressure": "412e847fffffffed",
+     "pvf.dewPointTemperature": "407c5091f3454070",
+     "pvf.liquid2.density": "408bb905056237f9",
+     "pvf.liquid2.heatCapacityRatio": "3ff4bff1f0f6d80d",
+     "pvf.liquid2.kinematicViscosity": "3e86c48019efd77d",
+     "pvf.liquid2.massEnthalpy": "41274675b04cbb1f",
+     "pvf.liquid2.massEntropy": "40a0b4dcda0669b4",
+     "pvf.liquid2.massFlow": "3ff6666666666666",
+     "pvf.liquid2.massHeatCapacity": "40b1351caf4a7c23",
+     "pvf.liquid2.massHeatCapacityCv": "40aa897efcc89d63",
+     "pvf.liquid2.molarEnthalpy": "40cad5f7c9986f01",
+     "pvf.liquid2.molarFlow": "40536d8f20d005b6",
+     "pvf.liquid2.molecularWeight": "403203e89a88ace3",
+     "pvf.liquid2.phaseMoleFraction": "3fe6666666666666",
+     "pvf.liquid2.stdLiquidVolumeFlow": "3f56f5cf32819b2e",
+     "pvf.liquid2.surfaceTension": "3fa59d4d66ae94b1",
+     "pvf.liquid2.thermalConductivity": "3fe57b9941aface6",
+     "pvf.liquid2.viscosity": "3f23b96fad00ea14",
+     "pvf.liquid2.volumeFlow": "3f59db25399a0a49",
+     "pvf.liquid2.x.Water": "3ff0000000000000",
+     "pvf.massEnthalpy": "4134dbe5da32f768",
+     "pvf.massFlow": "4000000000000000",
+     "pvf.molarFlow": "405bc1159c96e397",
+     "pvf.overall.density": "4030ec19d8c0f6f4",
+     "pvf.overall.massEnthalpy": "4134dbe5da32f768",
+     "pvf.overall.massEntropy": "40ab20ca91eba5ad",
+     "pvf.overall.massFlow": "4000000000000000",
+     "pvf.overall.massHeatCapacity": "40ae7425d2c2b645",
+     "pvf.overall.molarEnthalpy": "40d80cc7bcfbb4dd",
+     "pvf.overall.molarFlow": "405bc1159c96e397",
+     "pvf.overall.molecularWeight": "403203e89a88ace3",
+     "pvf.overall.phaseMoleFraction": "3ff0000000000000",
+     "pvf.overall.pressure": "412e848000000000",
+     "pvf.overall.stdLiquidVolumeFlow": "3f60666f6d380121",
+     "pvf.overall.temperature": "407c5091f3454070",
+     "pvf.overall.volumeFlow": "3fbe418882385ced",
+     "pvf.overall.x.Water": "3ff0000000000000",
+     "pvf.pressure": "412e848000000000",
+     "pvf.temperature": "407c5091f3454070",
+     "pvf.vapour.compressibilityFactor": "3fedbe894b792006",
+     "pvf.vapour.density": "401494e00772e1fb",
+     "pvf.vapour.heatCapacityRatio": "3ff680f2af3ab2e2",
+     "pvf.vapour.kinematicViscosity": "3ec86c9e2dbfaae8",
+     "pvf.vapour.massEnthalpy": "4145300fc4d2d9db",
+     "pvf.vapour.massEntropy": "40b9b8fa9f814379",
+     "pvf.vapour.massFlow": "3fe3333333333333",
+     "pvf.vapour.massHeatCapacity": "40a535f8372d719a",
+     "pvf.vapour.massHeatCapacityCv": "409e295a4618916f",
+     "pvf.vapour.molarEnthalpy": "40e86dd1b00a975a",
+     "pvf.vapour.molarFlow": "4040a70cf78dbbc1",
+     "pvf.vapour.molecularWeight": "403203e89a88ace3",
+     "pvf.vapour.phaseMoleFraction": "3fd3333333333333",
+     "pvf.vapour.stdLiquidVolumeFlow": "3f43ae1f4fdcce28",
+     "pvf.vapour.thermalConductivity": "3fa1d2f0de18a9c9",
+     "pvf.vapour.viscosity": "3eef6b086c5c271c",
+     "pvf.vapour.volumeFlow": "3fbdda1bed51f4c4",
+     "pvf.vapour.x.Water": "3ff0000000000000",
+     "pvf.vapourFraction": "3fd3333333333333",
+     "tvf.bubblePointPressure": "410dffc97d8cfec0",
+     "tvf.bubblePointTemperature": "4079000000000000",
+     "tvf.dewPointPressure": "410dffc97d8cfec0",
+     "tvf.dewPointTemperature": "4079000000000000",
+     "tvf.massEnthalpy": "4144b81fc0a95f3a",
+     "tvf.overall.compressibilityFactor": "3fef1c59741783cb",
+     "tvf.overall.density": "3ff5e8724c5a0f28",
+     "tvf.overall.massEnthalpy": "4144b81fc0a95f3a",
+     "tvf.overall.massEntropy": "40bb921f2b4d0089",
+     "tvf.overall.massHeatCapacity": "40a15009df3cd452",
+     "tvf.overall.molarEnthalpy": "40e7e388a88fa0cd",
+     "tvf.overall.molecularWeight": "403203e89a88ace3",
+     "tvf.overall.phaseMoleFraction": "3ff0000000000000",
+     "tvf.overall.pressure": "410dffc97d8cfec0",
+     "tvf.overall.temperature": "4079000000000000",
+     "tvf.overall.x.Water": "3ff0000000000000",
+     "tvf.pressure": "410dffc97d8cfec0",
+     "tvf.temperature": "4079000000000000",
+     "tvf.vapour.compressibilityFactor": "3fef1c59741783cb",
+     "tvf.vapour.density": "3ff5e8724c5a0f28",
+     "tvf.vapour.heatCapacityRatio": "3ff599686ce094b9",
+     "tvf.vapour.kinematicViscosity": "3ee4296455fed75d",
+     "tvf.vapour.massEnthalpy": "4144b81fc0a95f3a",
+     "tvf.vapour.massEntropy": "40bb921f2b4d0089",
+     "tvf.vapour.massHeatCapacity": "40a15009df3cd452",
+     "tvf.vapour.massHeatCapacityCv": "4099a6360e372c7e",
+     "tvf.vapour.molarEnthalpy": "40e7e388a88fa0cd",
+     "tvf.vapour.molecularWeight": "403203e89a88ace3",
+     "tvf.vapour.phaseMoleFraction": "3ff0000000000000",
+     "tvf.vapour.thermalConductivity": "3f9c15b4eb4f81e6",
+     "tvf.vapour.viscosity": "3eeb9b3be6de671b",
+     "tvf.vapour.x.Water": "3ff0000000000000",
+     "tvf.vapourFraction": "3ff0000000000000"
+    }
+   },
+   {
+    "name": "valves",
+    "flowsheet": {
+     "propertyPackage": "Steam Tables (IAPWS-IF97)",
+     "compounds": [
+      "Water"
+     ],
+     "objects": [
+      {
+       "id": "s",
+       "type": "material_stream",
+       "specs": {
+        "pressure": {
+         "si": 5000000.0
+        },
+        "temperature": {
+         "si": 520.0
+        },
+        "massFlow": {
+         "si": 3.0
+        }
+       },
+       "composition": {
+        "Water": 1.0
+       }
+      },
+      {
+       "id": "v1",
+       "type": "valve",
+       "specs": {
+        "outletPressure": {
+         "si": 2000000.0
+        }
+       }
+      },
+      {
+       "id": "a",
+       "type": "material_stream",
+       "specs": {}
+      },
+      {
+       "id": "v2",
+       "type": "valve",
+       "specs": {
+        "pressureDrop": {
+         "si": 1500000.0
+        }
+       }
+      },
+      {
+       "id": "b",
+       "type": "material_stream",
+       "specs": {}
+      }
+     ],
+     "connections": [
+      {
+       "fromObject": "s",
+       "toObject": "v1"
+      },
+      {
+       "fromObject": "v1",
+       "toObject": "a"
+      },
+      {
+       "fromObject": "a",
+       "toObject": "v2"
+      },
+      {
+       "fromObject": "v2",
+       "toObject": "b"
+      }
+     ]
+    },
+    "status": "converged",
+    "bits": {
+     "a.bubblePointPressure": "413e84800000001f",
+     "a.bubblePointTemperature": "407e588d74e7f794",
+     "a.dewPointPressure": "413e84800000001f",
+     "a.dewPointTemperature": "407e588d74e7f794",
+     "a.liquid2.density": "408a8e624c03c619",
+     "a.liquid2.heatCapacityRatio": "3ff6506ddbf5d0e1",
+     "a.liquid2.kinematicViscosity": "3e83f52a1b4bda8d",
+     "a.liquid2.massEnthalpy": "412bba9bb3c82862",
+     "a.liquid2.massEntropy": "40a31e0c3db78258",
+     "a.liquid2.massFlow": "4005f1e9096a5597",
+     "a.liquid2.massHeatCapacity": "40b1d2572faeeb0f",
+     "a.liquid2.massHeatCapacityCv": "40a98eb279d3a611",
+     "a.liquid2.molarEnthalpy": "40cff88877e4e7a7",
+     "a.liquid2.molarFlow": "40630886779639cf",
+     "a.liquid2.molecularWeight": "403203e89a88ace3",
+     "a.liquid2.phaseMoleFraction": "3fed428c0c8dc774",
+     "a.liquid2.stdLiquidVolumeFlow": "3f667e680b13e097",
+     "a.liquid2.surfaceTension": "3fa1d54b261f8a15",
+     "a.liquid2.thermalConductivity": "3fe4d76009576075",
+     "a.liquid2.viscosity": "3f208fff6f40544e",
+     "a.liquid2.volumeFlow": "3f6a7189d2d39c98",
+     "a.liquid2.x.Water": "3ff0000000000000",
+     "a.massEnthalpy": "41305563bb0db691",
+     "a.massFlow": "4008000000000000",
+     "a.molarFlow": "4064d0d035712ab1",
+     "a.overall.density": "405a08c563d3a472",
+     "a.overall.massEnthalpy": "41305563bb0db691",
+     "a.overall.massEntropy": "40a5b896d34dcc7d",
+     "a.overall.massFlow": "4008000000000000",
+     "a.overall.massHeatCapacity": "40b15cdce26b4fa1",
+     "a.overall.molarEnthalpy": "40d2d50bf0ae12e3",
+     "a.overall.molarFlow": "4064d0d035712ab1",
+     "a.overall.molecularWeight": "403203e89a88ace3",
+     "a.overall.phaseMoleFraction": "3ff0000000000000",
+     "a.overall.pressure": "413e848000000000",
+     "a.overall.stdLiquidVolumeFlow": "3f6899a723d401b2",
+     "a.overall.temperature": "407e588d74e7f794",
+     "a.overall.volumeFlow": "3f9d7fe4ff3aa5d1",
+     "a.overall.x.Water": "3ff0000000000000",
+     "a.pressure": "413e848000000000",
+     "a.temperature": "407e588d74e7f794",
+     "a.vapour.compressibilityFactor": "3fec70c8a8b56868",
+     "a.vapour.density": "402415910cc1fb06",
+     "a.vapour.heatCapacityRatio": "3ff7a5b642d1f190",
+     "a.vapour.kinematicViscosity": "3ebae203373e6327",
+     "a.vapour.massEnthalpy": "4145599811f36f1a",
+     "a.vapour.massEntropy": "40b8c32a149e97d0",
+     "a.vapour.massFlow": "3fd070b7b4ad5348",
+     "a.vapour.massHeatCapacity": "40a8ecb9e17e5b3c",
+     "a.vapour.massHeatCapacityCv": "40a0dd42cc16326a",
+     "a.vapour.molarEnthalpy": "40e89db47cf4b309",
+     "a.vapour.molarFlow": "402c849bddaf0e1f",
+     "a.vapour.molecularWeight": "403203e89a88ace3",
+     "a.vapour.phaseMoleFraction": "3fb5eb9f9b91c460",
+     "a.vapour.stdLiquidVolumeFlow": "3f30d9f8c60108d8",
+     "a.vapour.thermalConductivity": "3fa4f59f5e8bc256",
+     "a.vapour.viscosity": "3ef0df602f798876",
+     "a.vapour.volumeFlow": "3f9a31b3c4e0323d",
+     "a.vapour.x.Water": "3ff0000000000000",
+     "a.vapourFraction": "3fb5eb9f9b91c460",
+     "b.bubblePointPressure": "411e847ffffffffe",
+     "b.bubblePointTemperature": "407a8fc7a7a8cee1",
+     "b.dewPointPressure": "411e847ffffffffe",
+     "b.dewPointTemperature": "407a8fc7a7a8cee1",
+     "b.liquid2.density": "408c9a4655d924ce",
+     "b.liquid2.heatCapacityRatio": "3ff39fdb66946156",
+     "b.liquid2.kinematicViscosity": "3e8a6e6a85cdd54c",
+     "b.liquid2.massEnthalpy": "41238972abb4bfef",
+     "b.liquid2.massEntropy": "409d1265a968b6ad",
+     "b.liquid2.massFlow": "400319f0f43375e0",
+     "b.liquid2.massHeatCapacity": "40b0db1444506427",
+     "b.liquid2.massHeatCapacityCv": "40ab7c40bcf0e786",
+     "b.liquid2.molarEnthalpy": "40c6868e2122e81c",
+     "b.liquid2.molarFlow": "40609124a9caea30",
+     "b.liquid2.molecularWeight": "403203e89a88ace3",
+     "b.liquid2.phaseMoleFraction": "3fe977ebf0449d2c",
+     "b.liquid2.stdLiquidVolumeFlow": "3f63943b5aa371b9",
+     "b.liquid2.surfaceTension": "3fa8c1359aa0b67e",
+     "b.liquid2.thermalConductivity": "3fe5c7ab0bbbc40c",
+     "b.liquid2.viscosity": "3f27a00aae29b403",
+     "b.liquid2.volumeFlow": "3f655ec23c5f3769",
+     "b.liquid2.x.Water": "3ff0000000000000",
+     "b.massEnthalpy": "41305563bb0db691",
+     "b.massFlow": "4008000000000000",
+     "b.molarFlow": "4064d0d035712ab1",
+     "b.overall.density": "4029d9709b804b86",
+     "b.overall.massEnthalpy": "41305563bb0db691",
+     "b.overall.massEntropy": "40a671f930f53fe4",
+     "b.overall.massFlow": "4008000000000000",
+     "b.overall.massHeatCapacity": "40aead8d9f0682b7",
+     "b.overall.molarEnthalpy": "40d2d50bf0ae12e3",
+     "b.overall.molarFlow": "4064d0d035712ab1",
+     "b.overall.molecularWeight": "403203e89a88ace3",
+     "b.overall.phaseMoleFraction": "3ff0000000000000",
+     "b.overall.pressure": "411e848000000000",
+     "b.overall.stdLiquidVolumeFlow": "3f6899a723d401b2",
+     "b.overall.temperature": "407a8fc7a7a8cee1",
+     "b.overall.volumeFlow": "3fcdb5e8cd212da8",
+     "b.overall.x.Water": "3ff0000000000000",
+     "b.pressure": "411e848000000000",
+     "b.temperature": "407a8fc7a7a8cee1",
+     "b.vapour.compressibilityFactor": "3fee92f825e87ae4",
+     "b.vapour.density": "4005582ecef08450",
+     "b.vapour.heatCapacityRatio": "3ff5eb3b482e6fe2",
+     "b.vapour.kinematicViscosity": "3ed60bf5d5e282a7",
+     "b.vapour.massEnthalpy": "4144f765cead1cc2",
+     "b.vapour.massEntropy": "40baa494ae466034",
+     "b.vapour.massFlow": "3fe3983c2f32287d",
+     "b.vapour.massHeatCapacity": "40a2d957d6d7aa61",
+     "b.vapour.massHeatCapacityCv": "409b84a89b636ce1",
+     "b.vapour.molarEnthalpy": "40e82c7ca53d73a7",
+     "b.vapour.molarFlow": "4040feae2e990203",
+     "b.vapour.molecularWeight": "403203e89a88ace3",
+     "b.vapour.phaseMoleFraction": "3fca20503eed8b52",
+     "b.vapour.stdLiquidVolumeFlow": "3f4415af24c23fe2",
+     "b.vapour.thermalConductivity": "3f9f4dfeb6efd108",
+     "b.vapour.viscosity": "3eed6934f059d70f",
+     "b.vapour.volumeFlow": "3fcd606dc42fb0ca",
+     "b.vapour.x.Water": "3ff0000000000000",
+     "b.vapourFraction": "3fca20503eed8b52",
+     "s.bubblePointPressure": "414cc0bf0121ab73",
+     "s.bubblePointTemperature": "4080c8be333fa03b",
+     "s.dewPointPressure": "414cc0bf0121ab73",
+     "s.dewPointTemperature": "4080c8be333fa03b",
+     "s.liquid2.density": "408927571e52314f",
+     "s.liquid2.heatCapacityRatio": "3ff8652854ca872a",
+     "s.liquid2.kinematicViscosity": "3e82068b9e6fcc8d",
+     "s.liquid2.massEnthalpy": "41305563bb0db691",
+     "s.liquid2.massEntropy": "40a59365d9493e41",
+     "s.liquid2.massFlow": "4008000000000000",
+     "s.liquid2.massHeatCapacity": "40b2d0b6c1f497df",
+     "s.liquid2.massHeatCapacityCv": "40a8ae423266d853",
+     "s.liquid2.molarEnthalpy": "40d2d50bf0ae12e3",
+     "s.liquid2.molarFlow": "4064d0d035712ab1",
+     "s.liquid2.molecularWeight": "403203e89a88ace3",
+     "s.liquid2.phaseMoleFraction": "3ff0000000000000",
+     "s.liquid2.stdLiquidVolumeFlow": "3f6899a723d401b2",
+     "s.liquid2.surfaceTension": "3f9b6d4a9f61062b",
+     "s.liquid2.thermalConductivity": "3fe3e3b164dcabee",
+     "s.liquid2.viscosity": "3f1c568c41a0ec81",
+     "s.liquid2.volumeFlow": "3f6e884622af30e2",
+     "s.liquid2.x.Water": "3ff0000000000000",
+     "s.massEnthalpy": "41305563bb0db691",
+     "s.massFlow": "4008000000000000",
+     "s.molarFlow": "4064d0d035712ab1",
+     "s.overall.density": "408927571e52314f",
+     "s.overall.massEnthalpy": "41305563bb0db691",
+     "s.overall.massEntropy": "40a59365d9493e41",
+     "s.overall.massFlow": "4008000000000000",
+     "s.overall.massHeatCapacity": "40b2d0b6c1f497df",
+     "s.overall.molarEnthalpy": "40d2d50bf0ae12e3",
+     "s.overall.molarFlow": "4064d0d035712ab1",
+     "s.overall.molecularWeight": "403203e89a88ace3",
+     "s.overall.phaseMoleFraction": "3ff0000000000000",
+     "s.overall.pressure": "415312d000000000",
+     "s.overall.stdLiquidVolumeFlow": "3f6899a723d401b2",
+     "s.overall.temperature": "4080400000000000",
+     "s.overall.volumeFlow": "3f6e884622af30e2",
+     "s.overall.x.Water": "3ff0000000000000",
+     "s.pressure": "415312d000000000",
+     "s.temperature": "4080400000000000",
+     "s.vapourFraction": "0000000000000000",
+     "v1.outletPressure": "413e848000000000",
+     "v1.pressureDrop": "4146e36000000000",
+     "v2.outletPressure": "411e848000000000",
+     "v2.pressureDrop": "4136e36000000000"
+    }
+   },
+   {
+    "name": "valve on superheated steam",
+    "flowsheet": {
+     "propertyPackage": "IF97",
+     "compounds": [
+      "Water"
+     ],
+     "objects": [
+      {
+       "id": "s",
+       "type": "material_stream",
+       "specs": {
+        "pressure": {
+         "si": 8000000.0
+        },
+        "temperature": {
+         "si": 750.0
+        },
+        "molarFlow": {
+         "si": 100.0
+        }
+       },
+       "composition": {
+        "Water": 1.0
+       }
+      },
+      {
+       "id": "v",
+       "type": "valve",
+       "specs": {
+        "outletPressure": {
+         "si": 101325.0
+        }
+       }
+      },
+      {
+       "id": "o",
+       "type": "material_stream",
+       "specs": {}
+      }
+     ],
+     "connections": [
+      {
+       "fromObject": "s",
+       "toObject": "v"
+      },
+      {
+       "fromObject": "v",
+       "toObject": "o"
+      }
+     ]
+    },
+    "status": "converged",
+    "bits": {
+     "o.bubblePointTemperature": "407751fd21ff4f4f",
+     "o.dewPointTemperature": "407751fd21ff4f4f",
+     "o.massEnthalpy": "41497e95b4118c18",
+     "o.massFlow": "3ffcd30dc40de16a",
+     "o.molarFlow": "4059000000000000",
+     "o.overall.compressibilityFactor": "3feff6e4c2e99fcb",
+     "o.overall.density": "3fd3febe004a3d4b",
+     "o.overall.massEnthalpy": "41497e95b4118c18",
+     "o.overall.massEntropy": "40c0db52fc291dcb",
+     "o.overall.massFlow": "3ffcd30dc40de16a",
+     "o.overall.massHeatCapacity": "40a051befaecf24c",
+     "o.overall.molarEnthalpy": "40ed6500cd2b607e",
+     "o.overall.molarFlow": "4059000000000000",
+     "o.overall.molecularWeight": "403203e89a88ace3",
+     "o.overall.phaseMoleFraction": "3ff0000000000000",
+     "o.overall.pressure": "40f8bcd000000000",
+     "o.overall.stdLiquidVolumeFlow": "3f5d8b97f8c1ec89",
+     "o.overall.temperature": "4085fbf2ee8dcd55",
+     "o.overall.volumeFlow": "401710b18fad05dc",
+     "o.overall.x.Water": "3ff0000000000000",
+     "o.pressure": "40f8bcd000000000",
+     "o.temperature": "4085fbf2ee8dcd55",
+     "o.vapour.compressibilityFactor": "3feff6e4c2e99fcb",
+     "o.vapour.density": "3fd3febe004a3d4b",
+     "o.vapour.heatCapacityRatio": "3ff4933499b65b51",
+     "o.vapour.kinematicViscosity": "3f15919d92a8e12a",
+     "o.vapour.massEnthalpy": "41497e95b4118c18",
+     "o.vapour.massEntropy": "40c0db52fc291dcb",
+     "o.vapour.massFlow": "3ffcd30dc40de16a",
+     "o.vapour.massHeatCapacity": "40a051befaecf24c",
+     "o.vapour.massHeatCapacityCv": "40996194cb11c61d",
+     "o.vapour.molarEnthalpy": "40ed6500cd2b607e",
+     "o.vapour.molarFlow": "4059000000000000",
+     "o.vapour.molecularWeight": "403203e89a88ace3",
+     "o.vapour.phaseMoleFraction": "3ff0000000000000",
+     "o.vapour.stdLiquidVolumeFlow": "3f5d8b97f8c1ec89",
+     "o.vapour.thermalConductivity": "3fadcbb387d70cdb",
+     "o.vapour.viscosity": "3efaf452e5340607",
+     "o.vapour.volumeFlow": "401710b18fad05dc",
+     "o.vapour.x.Water": "3ff0000000000000",
+     "o.vapourFraction": "3ff0000000000000",
+     "s.bubblePointTemperature": "4081c145e159dfeb",
+     "s.dewPointTemperature": "4081c145e159dfeb",
+     "s.massEnthalpy": "41497e95b4118c19",
+     "s.massFlow": "3ffcd30dc40de16a",
+     "s.molarFlow": "4059000000000000",
+     "s.overall.compressibilityFactor": "3fedaff51c2d4770",
+     "s.overall.density": "4038e98320905534",
+     "s.overall.massEnthalpy": "41497e95b4118c19",
+     "s.overall.massEntropy": "40b9fa869c1cc3a9",
+     "s.overall.massFlow": "3ffcd30dc40de16a",
+     "s.overall.massHeatCapacity": "40a3a7cb08c09e64",
+     "s.overall.molarEnthalpy": "40ed6500cd2b607f",
+     "s.overall.molarFlow": "4059000000000000",
+     "s.overall.molecularWeight": "403203e89a88ace3",
+     "s.overall.phaseMoleFraction": "3ff0000000000000",
+     "s.overall.pressure": "415e848000000000",
+     "s.overall.stdLiquidVolumeFlow": "3f5d8b97f8c1ec89",
+     "s.overall.temperature": "4087700000000000",
+     "s.overall.volumeFlow": "3fb2833f2d30b2bb",
+     "s.overall.x.Water": "3ff0000000000000",
+     "s.pressure": "415e848000000000",
+     "s.temperature": "4087700000000000",
+     "s.vapour.compressibilityFactor": "3fedaff51c2d4770",
+     "s.vapour.density": "4038e98320905534",
+     "s.vapour.heatCapacityRatio": "3ff62b1d11eb0d2d",
+     "s.vapour.kinematicViscosity": "3eb2c28bcdc27596",
+     "s.vapour.massEnthalpy": "41497e95b4118c19",
+     "s.vapour.massEntropy": "40b9fa869c1cc3a9",
+     "s.vapour.massFlow": "3ffcd30dc40de16a",
+     "s.vapour.massHeatCapacity": "40a3a7cb08c09e64",
+     "s.vapour.massHeatCapacityCv": "409c5f5eb32d077a",
+     "s.vapour.molarEnthalpy": "40ed6500cd2b607f",
+     "s.vapour.molarFlow": "4059000000000000",
+     "s.vapour.molecularWeight": "403203e89a88ace3",
+     "s.vapour.phaseMoleFraction": "3ff0000000000000",
+     "s.vapour.stdLiquidVolumeFlow": "3f5d8b97f8c1ec89",
+     "s.vapour.thermalConductivity": "3fb2472c33aa881b",
+     "s.vapour.viscosity": "3efd359c878f0745",
+     "s.vapour.volumeFlow": "3fb2833f2d30b2bb",
+     "s.vapour.x.Water": "3ff0000000000000",
+     "s.vapourFraction": "3ff0000000000000",
+     "v.outletPressure": "40f8bcd000000000",
+     "v.pressureDrop": "415e218cc0000000"
+    }
+   }
+  ]
+ },
+ "checks": [
+  {
+   "path": "numbers[five specifications]",
+   "expected": 224,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "main 283bdee",
+   "tolReason": "count"
+  },
+  {
+   "path": "moved[five specifications]",
+   "expected": 0,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "main 283bdee",
+   "tolReason": "no number may move, not in the last bit (docs/M6-DESIGN.md 3.5)"
+  },
+  {
+   "path": "new[five specifications]",
+   "expected": 0,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "main 283bdee",
+   "tolReason": "count"
+  },
+  {
+   "path": "numbers[valves]",
+   "expected": 166,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "main 283bdee",
+   "tolReason": "count"
+  },
+  {
+   "path": "moved[valves]",
+   "expected": 0,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "main 283bdee",
+   "tolReason": "no number may move, not in the last bit (docs/M6-DESIGN.md 3.5)"
+  },
+  {
+   "path": "new[valves]",
+   "expected": 0,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "main 283bdee",
+   "tolReason": "count"
+  },
+  {
+   "path": "numbers[valve on superheated steam]",
+   "expected": 84,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "main 283bdee",
+   "tolReason": "count"
+  },
+  {
+   "path": "moved[valve on superheated steam]",
+   "expected": 0,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "main 283bdee",
+   "tolReason": "no number may move, not in the last bit (docs/M6-DESIGN.md 3.5)"
+  },
+  {
+   "path": "new[valve on superheated steam]",
+   "expected": 0,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "main 283bdee",
+   "tolReason": "count"
+  }
+ ]
+}

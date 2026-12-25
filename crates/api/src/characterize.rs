@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 
 /// The Pedersen coefficient set of a property package, and whether the fluid is then taken to PR78 (D152 Q-B10).
 fn set_of(package: &str) -> Result<(PedersenSet, bool), String> {
-    Ok(match crate::family_of(Some(package))? {
+    Ok(match crate::build::family_of(Some(package))? {
         EosFamily::Srk => (PedersenSet::Srk, false),
         EosFamily::PengRobinson => (PedersenSet::PengRobinson, false),
         EosFamily::PengRobinson78 => (PedersenSet::PengRobinson, true),
