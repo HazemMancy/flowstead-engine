@@ -8337,7 +8337,10 @@ Six sources, each left out in turn, equal weight; error on the source left out, 
   No single source fixes it: the boiling points alone want 1.1, Bestani and the gas 0.6 or less.
 - With the gas constants CPA ships, the taken pair is 11.4 % off on Qvistgaard's gas and **16.9 % on the unseen gas, failed**; bias -54, -30, -12 and +8 % at 0.4, 1, 2 and 5 mass % water.
 - **Correction to D181:** "41 and 55 %" for the published set on Qvistgaard's gas is the paper's print. With the paper's own constants the same set gives 35.6 and 24.9 %, 28.5 over all, always too dry; our curves lie on the paper's Figures 5, 6 and 8, its averages do not follow from them. The verdict is unchanged.
-- **Why every model is driest at 1 mass % water (open since D180): a strong sign that it is the measurement.** In the unseen series the water in the gas does not go to zero with the water in the glycol: straight lines leave 16 ppm at 60 bar and 8 ppm at 125 bar, the same partial pressure (1 mbar), as if the glycol held 0.4 to 0.6 mass % more water than stated. No model can follow that. Not proved, one laboratory; no point was left out for it.
+- **An unproved observation on the measurements** (open since D180: why every model is driest at 1 mass % water). In the unseen series with methane at 298 K, the water in the gas does not go to zero with the water in the glycol. Straight lines through the states below 2.1 mass % water, mole fraction of water in the glycol against ppm in the gas:
+  at 6.0 MPa three states (0.43 to 2.03 mass %), slope 320 ppm, 16.1 ppm left at zero, residual 0.1 at most; at 12.5 MPa four states (0.39 to 2.01), slope 240, 8.0 ppm left, residual 1.4. Both are the same partial pressure, 1.0 mbar, and what 0.6 and 0.4 mass % more water in the glycol than stated would give.
+  A model whose water goes to zero cannot follow that. One laboratory, seven states; moisture taken up on the way is one possible cause among others. No point was left out for it and no value was corrected.
+- **The 23 rows are not in the repository.** DTU's page of the thesis says the material may not be distributed further; an inner page allows reproduction with the source named. That is no open licence (coordinator's ruling): only scores and the reference are kept.
 
 ### Hydrocarbon constants: the engine's stay
 
@@ -8411,7 +8414,7 @@ Peng-Robinson (D180): ethylene glycol CH4 16, CO2 34, C2H6 57 %; propylene glyco
 **Second-hand.** The sets of Breil 2009 (10.1021/ie801412y) and Qvistgaard 2022 (10.1016/j.fluid.2021.113254) were read in Trancoso 2024; none ships. Propane's k is Folas's (2006) as printed by Qvistgaard 2023. The infinite dilutions of Parrish and Bestani were read from a figure (D180).
 
 **Open**
-- A natural gas with n-pentane, isobutane or oxygen and water, or with nitrogen or butanes over a glycol, is refused today for want of a pair. D187 must decide: a value with a warning, or the refusal.
+- A natural gas with n-pentane, isobutane or oxygen and water, or with nitrogen or butanes over a glycol, is refused today for want of a pair. **Recorded for D187:** a value with a warning, or the refusal.
 - V096 to V098 wait for M6-1B.
 - Derawi's thesis (DTU 2002) may settle the propylene glycol row; its public copies refuse automatic download.
 

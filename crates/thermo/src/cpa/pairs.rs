@@ -100,9 +100,8 @@ pub const PAIRS: &[PairData] = &[
         "published: Derawi et al., Ind. Eng. Chem. Res. 42 (2003) 1470, Table 4, fitted by them to Herskowitz 1984 at \
          332.6 K",
         BelowStandard(
-            "triethylene glycol with water is not for final design: water in dried gas 17 % off on measurements it was not \
-             fitted to (limit 10), up to half too dry above 99 mass % glycol, and boiling points 2.3 K off. For gas \
-             drying Peng-Robinson is the better package",
+            "below the standard: boiling points 2.3 K off (limit 1.0), water in dried gas 16 to 17 % off \
+             (limit 10); for drying gas use Peng-Robinson (15 %), which also misses the 10 % limit",
         ),
     ),
     pair(
@@ -135,7 +134,7 @@ pub const PAIRS: &[PairData] = &[
         [-0.2176, 0.0, 0.0],
         CrossRule::Elliott,
         "own fit: Kim et al. 2008",
-        BelowStandard("bubble T 1.4 K off (limit 1.0); vapour 0.008 (Park and Lee 1997)"),
+        BelowStandard("bubble T 1.4 K off (limit 1.0; Peng-Robinson 3.1); vapour 0.008 (Park and Lee 1997)"),
     ),
     // Water with gases.
     pair(
@@ -145,7 +144,8 @@ pub const PAIRS: &[PairData] = &[
         solvation(0.1390),
         "own fit: Wiebe and Gaddy 1939, 1940, 1941",
         BelowStandard(
-            "water in the gas 13 % off (limit 10); dissolved carbon dioxide 3.9 % (Spycher 2003, Appendix A)",
+            "water in the gas 13 % off (limit 10), Peng-Robinson slightly better, 12 %; dissolved carbon \
+             dioxide 3.9 %, Peng-Robinson 97 % (Spycher 2003, Appendix A)",
         ),
     ),
     pair(
@@ -235,7 +235,7 @@ pub const PAIRS: &[PairData] = &[
         [-0.089_607, 0.0, 0.0],
         solvation(0.0455),
         SDS81,
-        BelowStandard("water in m-xylene 35 % off above 373 K (limit 11); Peng-Robinson 17 %"),
+        BelowStandard("water in m-xylene 35 % off above 373 K (limit 11); Peng-Robinson is better, 17 %"),
     ),
     pair(
         W,
@@ -292,7 +292,8 @@ pub const PAIRS: &[PairData] = &[
         CrossRule::None,
         SDS81,
         BelowStandard(
-            "water in n-decane 17 % off above 373 K (limit 5), as Peng-Robinson; n-decane in water about 98 % low",
+            "water in n-decane 17 % off above 373 K (limit 5), Peng-Robinson 17 % too; n-decane in water \
+             about 98 % low",
         ),
     ),
     pair(
@@ -317,7 +318,7 @@ pub const PAIRS: &[PairData] = &[
         [0.051, 0.0, 0.0],
         CrossRule::None,
         "published: Derawi et al., Ind. Eng. Chem. Res. 42 (2003) 1470, Table 6 (290 to 340 K)",
-        BelowStandard("water in cyclohexane 36 % off above 373 K (limit 20); Peng-Robinson 18 %"),
+        BelowStandard("water in cyclohexane 36 % off above 373 K (limit 20); Peng-Robinson is better, 18 %"),
     ),
     // Glycols with gases: k fitted to the gas dissolved in the dry glycol.
     pair(
@@ -326,7 +327,10 @@ pub const PAIRS: &[PairData] = &[
         [0.124, 0.0, 0.0],
         CrossRule::None,
         "published: Derawi et al., Ind. Eng. Chem. Res. 42 (2003) 1470, Table 6 (323 K)",
-        BelowStandard("dissolved methane 6, 6 and 20 % off on three papers, 16 % over all points (limit 15)"),
+        BelowStandard(
+            "dissolved methane 6, 6 and 20 % off on three papers, 16 % over all points (limit 15); \
+             Peng-Robinson 16 %",
+        ),
     ),
     pair(
         MEG,
@@ -414,7 +418,10 @@ pub const PAIRS: &[PairData] = &[
         [0.0483, 0.0, 0.0],
         CrossRule::None,
         "own fit: doi 10.1016/j.jct.2019.05.003",
-        BelowStandard("dissolved carbon dioxide 24 and 49 % off on two other papers (limit 15)"),
+        BelowStandard(
+            "dissolved carbon dioxide 24 and 49 % off on two other papers (limit 15); Peng-Robinson is \
+             better, 31 %",
+        ),
     ),
     pair(
         PG,

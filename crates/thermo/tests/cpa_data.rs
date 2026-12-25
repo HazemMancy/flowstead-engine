@@ -231,48 +231,70 @@ fn vapour(m: &CpaEos, t: f64, p: f64, z: &[f64], mut x: Vec<f64>, mut y: Vec<f64
     panic!("no flash at {t} K, {p} Pa");
 }
 
-/// Water in methane and ethane over triethylene glycol (Trancoso 2024, Table 19), 23 measurements no fit has seen.
-/// **Recorded failure:** 16.9 % on average, limit 10. Peng-Robinson as shipped: 15.3 %, failed too.
+/// Triethylene glycol + water. The water activities of Herskowitz 1984 (the 332.6 K points are the pair's own data) and
+/// the bubble pressures of Chouireb 2018: 4.4 and 6.1 %, as scored. Water in a gas over the glycol against the scoring
+/// program, ppm. **Recorded failure:** on 23 measurements no fit had seen (Trancoso 2024, Table 19; not stored here for
+/// want of an open licence) it is 16.9 % off, limit 10; Peng-Robinson 15.3 %, failed too (D185).
 #[test]
-fn water_in_gas_dried_by_teg() {
-    let mut e = Vec::new();
-    for r in literature("glycols/dried-methane-ethane.csv") {
-        let v = |i: usize| r[i].parse::<f64>().unwrap();
-        let m = model(&[
-            if r[0] == "C1" { "Methane" } else { "Ethane" },
-            "Water",
-            "Triethylene glycol",
-        ]);
-        let (w, g) = (v(4) / 18.015_28, (100.0 - v(4)) / 150.17);
-        let z = [0.6, 0.4 * w / (w + g), 0.4 * g / (w + g)];
+fn triethylene_glycol_and_water() {
+    let m = model(&["Water", "Triethylene glycol"]);
+    let l = |t: f64, x: [f64; 2]| m.eval(t, 1e5, &x, RootChoice::Liquid).unwrap().ln_phi[0];
+    let mean = |v: Vec<f64>| 100.0 * v.iter().sum::<f64>() / v.len() as f64;
+    let mut aw = Vec::new();
+    for r in literature("water-pairs/herskowitz1984_teg_water_isopiestic.csv") {
+        // The system name is quoted and holds a comma.
+        let v = |i: usize| r[i + 1].parse::<f64>().unwrap();
+        let (t, x) = (v(1), v(2));
+        aw.push((x * math::exp(l(t, [x, 1.0 - x]) - l(t, [1.0, 0.0])) / v(6) - 1.0).abs());
+    }
+    let mut p = Vec::new();
+    for r in literature("glycols/water-vle.csv") {
+        if r[0] == "Triethylene glycol" && r[5].contains("7b00945") {
+            let v = |i: usize| r[i].parse::<f64>().unwrap();
+            let x = [v(3), 1.0 - v(3)];
+            let (mut q, mut y) = (v(2), [1.0 - 1e-4, 1e-4]);
+            for _ in 0..200 {
+                let a = m.eval(v(1), q, &x, RootChoice::Liquid).unwrap().ln_phi;
+                let b = m.eval(v(1), q, &y, RootChoice::Vapour).unwrap().ln_phi;
+                let k = [x[0] * math::exp(a[0] - b[0]), x[1] * math::exp(a[1] - b[1])];
+                y = [k[0] / (k[0] + k[1]), k[1] / (k[0] + k[1])];
+                q *= k[0] + k[1];
+            }
+            p.push((q / v(2) - 1.0).abs());
+        }
+    }
+    let (n, aw, p) = ((aw.len(), p.len()), mean(aw), mean(p));
+    println!("water activity {aw:.2} %, bubble pressure {p:.2} %, {n:?} points");
+    assert_eq!(n, (40, 51));
+    assert!((aw - 4.4).abs() < 0.1 && (p - 6.1).abs() < 0.1);
+
+    // Gas, MPa, mass % water in the glycol, ppm of water in the gas at 298.15 K.
+    for (gas, mpa, w, ppm) in [
+        ("Methane", 6.0, 5.0, 141.8965),
+        ("Methane", 6.0, 1.0, 29.1696),
+        ("Methane", 12.0, 5.0, 88.1589),
+        ("Methane", 12.0, 1.0, 18.1058),
+        ("Ethane", 6.0, 5.0, 110.8016),
+        ("Ethane", 6.0, 1.0, 22.6220),
+        ("Ethane", 12.0, 5.0, 101.4490),
+        ("Ethane", 12.0, 1.0, 20.7218),
+    ] {
+        let m = model(&[gas, "Water", "Triethylene glycol"]);
+        let (a, b): (f64, f64) = (w / 18.015_28, (100.0 - w) / 150.17);
+        let z = [0.6, 0.4 * a / (a + b), 0.4 * b / (a + b)];
         let y = vapour(
             &m,
-            v(3),
-            1e6 * v(2),
+            298.15,
+            1e6 * mpa,
             &z,
             vec![0.03, 0.1, 0.87],
             vec![1.0 - 1.001e-4, 1e-4, 1e-7],
         );
-        e.push((v(4), 100.0 * (1e6 * y[1] / v(6) - 1.0)));
+        println!("{gas} {mpa} MPa, {w} %: {:.4} ppm ({ppm})", 1e6 * y[1]);
+        assert!((1e6 * y[1] / ppm - 1.0).abs() < 1e-5);
     }
-    let mean = |lo: f64, hi: f64, f: &dyn Fn(f64) -> f64| {
-        let q: Vec<f64> = e.iter().filter(|e| e.0 >= lo && e.0 < hi).map(|e| f(e.1)).collect();
-        q.iter().sum::<f64>() / q.len() as f64
-    };
-    let all = mean(0.0, 9.0, &f64::abs);
-    let bias = |lo, hi| mean(lo, hi, &|v| v);
-    println!(
-        "{} states: {all:.1} %; bias at 0.4, 1, 2 and 5 mass % water {:+.0} {:+.0} {:+.0} {:+.0}",
-        e.len(),
-        bias(0.0, 0.7),
-        bias(0.7, 1.5),
-        bias(1.5, 3.0),
-        bias(3.0, 9.0)
-    );
-    assert_eq!(e.len(), 23);
-    assert!((all - 16.9).abs() < 0.3 && all > 10.0);
     let p = find("Water", "Triethylene glycol").unwrap();
-    assert!(matches!(p.standing, Standing::BelowStandard(s) if s.contains("Peng-Robinson is the better package")));
+    assert!(matches!(p.standing, Standing::BelowStandard(s) if s.contains("for drying gas use Peng-Robinson")));
 }
 
 /// Bubble temperature at `p` of the liquid `x`, and the vapour.
