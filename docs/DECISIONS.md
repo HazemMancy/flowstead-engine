@@ -7990,15 +7990,16 @@ Rules and limits were written before the first score, with three addenda; the fi
 
 **Gas drying with triethylene glycol is not for final design.** Against 59 measured states of two natural gases dried by it (Qvistgaard et al. 2023; 15 to 40 C, 60 to 125 bar), water in the gas, average error and bias:
 
-| Water in the glycol | Engine | HYSYS PR | HYSYS Glycol package |
-|---|---|---|---|
-| All states | 9.2 % (-1.0) | 23.4 % (+20.9) | 28.4 % (-28.4) |
-| 5 mass % | 6.4 % (+4.8) | 28.5 % (+28.5) | 24.2 % (-24.2) |
-| 2 mass % | 9.7 % (-9.7) | 10.1 % (+9.9) | 35.6 % (-35.6) |
-| 1 mass % | **23.6 % (-23.6)**, 33 % at worst | 9.5 % (-8.8) | 44.1 % (-44.1) |
+| Water in the glycol | States | Error (bias) |
+|---|---|---|
+| All | 59 | 9.2 % (-1.0) |
+| 5 mass % | 43 | 6.4 % (+4.8) |
+| 2 mass % | 8 | 9.7 % (-9.7) |
+| 1 mass % | 8 | **23.6 % (-23.6)**, 33 % at worst |
 
-**Above 98 mass % glycol the engine's gas is about 25 % too dry, the unsafe side:** a real unit would miss a specification that the engine shows as met. Dew point 1.3 K off on average, 5.5 K at worst (**limit 4 K, failed**). HYSYS is a reference only (D25), run by the coordinator on the same
-states; a user of its Glycol package sees dew points 2.5 to 7.8 K higher here, and the measurement lies nearer to the engine.
+**Above 98 mass % glycol the engine's gas is about 25 % too dry, the unsafe side:** a real unit would miss a specification that the engine shows as met. Dew point 1.3 K off on average, 5.5 K at worst (**limit 4 K, failed**).
+**Why it is driest at 1 mass % is not known.** Every model compared, with whatever k_ij, is relatively driest there, so the cause is common: either the cubic form, or the measured gas itself (eight states, repeats 11 to 17 % apart at 60 bar). The k_ij was not bent to fit it.
+HYSYS was run on the same states as a reference only (D25): a user of its Glycol package sees wetter gas and a higher dew point here, and the measurement is on the engine's side.
 
 **Constants**
 
