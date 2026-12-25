@@ -1163,7 +1163,7 @@ pub fn criticality(model: &dyn ThermoModel, z: &[f64], t: f64, v: f64) -> Option
 }
 
 /// The eigenvalue of the symmetric matrix `a` nearest 0 and its eigenvector, by inverse iteration.
-fn eigen_near_zero(a: &DenseMatrix) -> Option<(f64, Vec<f64>)> {
+pub(crate) fn eigen_near_zero(a: &DenseMatrix) -> Option<(f64, Vec<f64>)> {
     let n = a.n();
     let mut v = vec![1.0 / (n as f64).sqrt(); n];
     for _ in 0..200 {

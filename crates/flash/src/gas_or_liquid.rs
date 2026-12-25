@@ -4,9 +4,9 @@
 //! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use crate::FlashError;
-use crate::envelope::{cubic_form, hessian};
-use fs_numerics::cholesky_solve;
-use fs_thermo::{PhaseEval, PhaseLabel, ThermoModel};
+use crate::envelope::{cubic_form, eigen_near_zero, hessian};
+use fs_numerics::{DenseMatrix, cholesky_solve, consts::R};
+use fs_thermo::{PhaseDerivs, PhaseEval, PhaseLabel, RootChoice, ThermoError, ThermoModel};
 
 /// Factor of the volume between the points of the expansion.
 const EXPANSION_STEP: f64 = 1.05;
@@ -20,27 +20,30 @@ pub enum Expansion {
     Condenses,
     /// It stays one phase down to the ideal gas: a gas.
     Stable,
+    /// The state itself is past its limit of stability: no phase.
+    Unstable,
 }
 
 /// Expand the fluid `z` at `t` (K) from the volume `v` (m3/mol, of the equation of state) until the scaled Hessian of the
 /// Helmholtz energy stops being positive definite. There the cubic form of Heidemann and Khalil's criticality conditions
 /// tells towards which side the new phase lies; it is 0 at a critical point, so the answer changes exactly at the
-/// critical temperature, which need not be found, nor exist. `None`: the state itself is unstable, or the model failed.
-pub fn expansion(model: &dyn ThermoModel, z: &[f64], t: f64, v: f64) -> Option<Expansion> {
-    limit_on_expansion(model, z, t, v).map(|(what, _)| what)
+/// critical temperature, which need not be found, nor exist. An error: the model failed, or has no F(T, V, n); for such a
+/// model [`expansion_at_pressure`].
+pub fn expansion(model: &dyn ThermoModel, z: &[f64], t: f64, v: f64) -> Result<Expansion, FlashError> {
+    Ok(limit_on_expansion(model, z, t, v)?.0)
 }
 
 /// [`expansion`], with the volume of the limit of stability (that of the ideal-gas end when there is none).
-fn limit_on_expansion(model: &dyn ThermoModel, z: &[f64], t: f64, v: f64) -> Option<(Expansion, f64)> {
+fn limit_on_expansion(model: &dyn ThermoModel, z: &[f64], t: f64, v: f64) -> Result<(Expansion, f64), FlashError> {
     let sum: f64 = z.iter().sum();
     let z: Vec<f64> = z.iter().map(|x| x / sum).collect();
     let idx: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
-    let stable = |v: f64| -> Option<bool> {
-        let mut h = hessian(model, t, v, &z, &idx).ok()?;
-        Some(cholesky_solve(&mut h, &mut vec![0.0; idx.len()]).is_ok())
+    let stable = |v: f64| -> Result<bool, FlashError> {
+        let mut h = hessian(model, t, v, &z, &idx)?;
+        Ok(cholesky_solve(&mut h, &mut vec![0.0; idx.len()]).is_ok())
     };
     if !stable(v)? {
-        return None;
+        return Ok((Expansion::Unstable, v));
     }
     // Past 100 covolumes the attraction is a few hundredths of what a phase split needs.
     let end = 100.0 * model.covolume(&z);
@@ -48,7 +51,7 @@ fn limit_on_expansion(model: &dyn ThermoModel, z: &[f64], t: f64, v: f64) -> Opt
     let mut outside = loop {
         let next = inside * EXPANSION_STEP;
         if next > end {
-            return Some((Expansion::Stable, inside));
+            return Ok((Expansion::Stable, inside));
         }
         if !stable(next)? {
             break next;
@@ -66,42 +69,54 @@ fn limit_on_expansion(model: &dyn ThermoModel, z: &[f64], t: f64, v: f64) -> Opt
             outside = m;
         }
     }
-    let what = if cubic_form(model, t, inside, &z, &idx)? > 0.0 {
+    let what = if cubic_form(model, t, inside, &z, &idx).ok_or(NO_DIRECTION)? > 0.0 {
         Expansion::Boils
     } else {
         Expansion::Condenses
     };
-    Some((what, inside))
+    Ok((what, inside))
 }
 
 /// The nearest critical temperature of `z` below `t`, K: of a fluid that does not boil at `t`. Going down in temperature the
 /// first at which it boils lies just below a critical point, which is then solved exactly by Heidemann and Khalil's
 /// conditions from there. `None`: it boils at no temperature above 10 K, or the change is a jump of the limit of stability
-/// to another branch and not a critical point.
-pub fn critical_temperature_below(model: &dyn ThermoModel, z: &[f64], t: f64) -> Option<f64> {
+/// to another branch and not a critical point. An error: the model failed on the way.
+pub fn critical_temperature_below(model: &dyn ThermoModel, z: &[f64], t: f64) -> Result<Option<f64>, FlashError> {
     let dense = model.covolume(z) / 0.95;
-    let boils = |t: f64| matches!(limit_on_expansion(model, z, t, dense), Some((Expansion::Boils, _)));
+    let boils = |t: f64| Ok(limit_on_expansion(model, z, t, dense)?.0 == Expansion::Boils);
+    let Some((_, below)) = first_boiling(boils, t, 1.001)? else {
+        return Ok(None);
+    };
+    let (_, v) = limit_on_expansion(model, z, below, dense)?;
+    Ok(crate::critical_point_near(model, z, below, v)
+        .map(|c| c.t)
+        .filter(|tc| (tc / below - 1.0).abs() < 0.01))
+}
+
+/// Going down from `t`, at which a fluid does not boil, the first temperature at which it does: just (above, below) it,
+/// their ratio at most `ratio`. `None`: at none above 10 K.
+fn first_boiling(
+    boils: impl Fn(f64) -> Result<bool, FlashError>,
+    t: f64,
+    ratio: f64,
+) -> Result<Option<(f64, f64)>, FlashError> {
     let (mut above, mut below) = (t, t / 1.1);
-    while !boils(below) {
+    while !boils(below)? {
         above = below;
         below /= 1.1;
         if below < 10.0 {
-            return None;
+            return Ok(None);
         }
     }
-    // To a tenth of a per cent: a start for the exact solution.
-    while above / below > 1.001 {
+    while above / below > ratio {
         let m = 0.5 * (above + below);
-        if boils(m) {
+        if boils(m)? {
             below = m;
         } else {
             above = m;
         }
     }
-    let (_, v) = limit_on_expansion(model, z, below, dense)?;
-    crate::critical_point_near(model, z, below, v)
-        .map(|c| c.t)
-        .filter(|tc| (tc / below - 1.0).abs() < 0.01)
+    Ok(Some((above, below)))
 }
 
 /// What a dense fluid is, by its critical temperature (D170).
@@ -114,32 +129,319 @@ pub enum DenseFluid {
     /// It does not boil on expansion, but it is below the mole-fraction average of its critical temperatures and has no
     /// critical point to tell by. Named a liquid: a cold liquid can drop a heavy second liquid before it boils.
     NoCriticalPoint,
+    /// As `NoCriticalPoint`, but whether there is a critical point is not known: the model failed in the search (D231). Of
+    /// the cubic models seen with helium and with hydrogen-rich gas near 55 K: the search starts below their covolume.
+    CriticalPointUnknown,
+    /// Past its limit of stability: no phase. The callers count it as a liquid (D231).
+    Unstable,
 }
 
 /// Name a dense fluid of composition `x` at `t` (K) and volume `v` (m3/mol, of the equation of state). It is a gas if it does
 /// not boil on [`expansion`] and is above the mole-fraction average of its critical temperatures or above an exact critical
 /// temperature ([`critical_temperature_below`]), which is computed only where the name depends on it, below the average.
-pub fn dense_fluid(model: &dyn ThermoModel, x: &[f64], t: f64, v: f64) -> DenseFluid {
-    if !matches!(
-        expansion(model, x, t, v),
-        Some(Expansion::Condenses | Expansion::Stable)
-    ) {
-        return DenseFluid::Liquid;
+/// An error: the expansion failed, with the state and the model's reason.
+pub fn dense_fluid(model: &dyn ThermoModel, x: &[f64], t: f64, v: f64) -> Result<DenseFluid, FlashError> {
+    match expansion(model, x, t, v).map_err(|e| undecided(x, t, &format!("{v:e} m3/mol"), &e))? {
+        Expansion::Boils => return Ok(DenseFluid::Liquid),
+        Expansion::Unstable => return Ok(DenseFluid::Unstable),
+        Expansion::Condenses | Expansion::Stable => {}
     }
+    if t > average_critical_temperature(model, x) {
+        return Ok(DenseFluid::Gas);
+    }
+    Ok(match critical_temperature_below(model, x, t) {
+        Ok(Some(_)) => DenseFluid::Gas,
+        Ok(None) => DenseFluid::NoCriticalPoint,
+        Err(_) => DenseFluid::CriticalPointUnknown,
+    })
+}
+
+fn average_critical_temperature(model: &dyn ThermoModel, x: &[f64]) -> f64 {
     let sum: f64 = x.iter().sum();
-    let average: f64 = (0..x.len()).map(|i| x[i] / sum * model.critical(i).tc).sum();
-    if t > average {
-        return DenseFluid::Gas;
-    }
-    if critical_temperature_below(model, x, t).is_some() {
-        DenseFluid::Gas
-    } else {
-        DenseFluid::NoCriticalPoint
+    (0..x.len()).map(|i| x[i] / sum * model.critical(i).tc).sum()
+}
+
+const NO_DIRECTION: FlashError = FlashError::NotConverged {
+    what: "eigenvector at the limit of stability",
+    iterations: 200,
+};
+
+/// No name, and why: the state and the model's own words (those of a package name it).
+fn undecided(x: &[f64], t: f64, at: &str, e: &FlashError) -> FlashError {
+    FlashError::Refused {
+        reason: format!(
+            "whether the phase at {t} K, {at} is a gas or a liquid could not be decided; mole fractions {x:?}. The model: {e}"
+        ),
     }
 }
 
+/// One state on an isotherm: the model at (T, P) on the root followed.
+#[derive(Debug, Clone)]
+struct PathPoint {
+    p: f64,
+    v: f64,
+    root: RootChoice,
+    derivs: PhaseDerivs,
+}
+
+/// The fluid `z` (normalised, `idx` the components present) at one temperature, followed at falling pressure by ln phi
+/// alone, for a model without F(T, V, n).
+struct Isotherm<'a> {
+    model: &'a dyn ThermoModel,
+    z: &'a [f64],
+    idx: &'a [usize],
+    t: f64,
+}
+
+/// Largest ratio of the volumes of two neighbouring points of a path; past it the root is another branch.
+const PATH_STEP_MAX: f64 = 1.12;
+/// A fluid still this dense, by Z, has no pressure left to lose: it is a liquid that boils below any pressure.
+const Z_NO_PRESSURE: f64 = 1e-3;
+/// Where no root continues a branch, how far below in pressure the model is asked again, relative.
+const PAST_THE_END: [f64; 5] = [1e-9, 1e-6, 1e-4, 1e-3, 1e-2];
+
+impl Isotherm<'_> {
+    fn at(&self, p: f64, z: &[f64], root: RootChoice) -> Result<PathPoint, ThermoError> {
+        let (e, derivs) = self.model.eval_with_derivs(self.t, p, z, root)?;
+        if !(e.v.is_finite() && e.v > 0.0 && derivs.dv_dp.is_finite()) {
+            return Err(ThermoError::NoRoot { t: self.t, p });
+        }
+        Ok(PathPoint {
+            p,
+            v: e.v,
+            root,
+            derivs,
+        })
+    }
+
+    /// The state at the lower pressure `p` on the branch of `from`; `None` when no root continues it.
+    fn next(&self, from: &PathPoint, p: f64) -> Option<PathPoint> {
+        let other = match from.root {
+            RootChoice::Vapour => RootChoice::Liquid,
+            _ => RootChoice::Vapour,
+        };
+        [from.root, other]
+            .into_iter()
+            .filter_map(|r| self.at(p, self.z, r).ok())
+            .find(|q| q.v * PATH_STEP_MAX > from.v && q.v < from.v * PATH_STEP_MAX)
+    }
+
+    /// Whether `B_ij = delta_ij + sqrt(z_i z_j) n d(ln phi_i) / dn_j` at T, P is positive definite. It stops being so
+    /// where the Hessian of F at T, V does; along `sqrt(z)` it is 1.
+    fn stable(&self, q: &PathPoint) -> bool {
+        let m = self.idx.len();
+        cholesky_solve(&mut self.matrix(q), &mut vec![0.0; m]).is_ok()
+    }
+
+    fn matrix(&self, q: &PathPoint) -> DenseMatrix {
+        let mut b = DenseMatrix::identity(self.idx.len());
+        for (a, &i) in self.idx.iter().enumerate() {
+            for (c, &j) in self.idx.iter().enumerate() {
+                b[(a, c)] += (self.z[i] * self.z[j]).sqrt() * q.derivs.dlnphi_dn[(i, j)];
+            }
+        }
+        b
+    }
+
+    /// From `q` to the limit of stability, to the ideal gas, or to no pressure at all; and the volume there.
+    fn expand(&self, mut q: PathPoint) -> Result<(Expansion, f64), FlashError> {
+        if !self.stable(&q) {
+            return Ok((Expansion::Unstable, q.v));
+        }
+        let end = 100.0 * self.model.covolume(self.z);
+        loop {
+            if q.v > end {
+                return Ok((Expansion::Stable, q.v));
+            }
+            if q.p * q.v < Z_NO_PRESSURE * R * self.t {
+                return Ok((Expansion::Boils, q.v));
+            }
+            // A step of the volume as in `limit_on_expansion`, by its slope; a stiff liquid halves its pressure.
+            let mut p = (q.p - (EXPANSION_STEP - 1.0) * q.v / q.derivs.dv_dp.abs()).max(0.5 * q.p);
+            // The pressure that failed last, and whether the branch goes on there (then it is past the limit for good).
+            let mut failed: Option<(f64, bool)> = None;
+            loop {
+                match self.next(&q, p) {
+                    Some(n) if self.stable(&n) => {
+                        q = n;
+                        match failed {
+                            None => break,
+                            // Too far to follow the branch from the last state; perhaps not from this one.
+                            Some((low, false)) if p > low => p = low,
+                            Some((_, false)) => break,
+                            Some((low, true)) => p = 0.5 * (low + q.p),
+                        }
+                    }
+                    n => {
+                        failed = Some((p, n.is_some()));
+                        p = 0.5 * (p + q.p);
+                    }
+                }
+                if let Some((low, goes_on)) = failed
+                    && q.p - low <= 1e-12 * q.p
+                {
+                    if goes_on {
+                        return Ok((self.side(&q)?, q.v));
+                    }
+                    let Some(n) = self.past_a_gap(&q)? else {
+                        return Ok((Expansion::Boils, q.v));
+                    };
+                    if !self.stable(&n) {
+                        return Ok((self.side(&q)?, q.v));
+                    }
+                    q = n;
+                    break;
+                }
+            }
+        }
+    }
+
+    /// No root continues the branch of `q`. `None`: it ends, and only a looser root is left; at falling pressure only a
+    /// liquid ends so. A state: the model had no answer in a narrow gap, and the branch goes on below it.
+    fn past_a_gap(&self, q: &PathPoint) -> Result<Option<PathPoint>, ThermoError> {
+        let mut last = ThermoError::NoRoot { t: self.t, p: q.p };
+        for d in PAST_THE_END {
+            match self.at(q.p * (1.0 - d), self.z, RootChoice::Vapour) {
+                Ok(n) if n.v > q.v * PATH_STEP_MAX => return Ok(None),
+                Ok(n) if n.v * PATH_STEP_MAX > q.v => return Ok(Some(n)),
+                Ok(_) => {}
+                Err(e) => last = e,
+            }
+        }
+        Err(last)
+    }
+
+    /// At the limit of stability `q`: towards which side the new phase lies, by the cubic form along the eigenvector.
+    fn side(&self, q: &PathPoint) -> Result<Expansion, FlashError> {
+        let n = self.z.len();
+        let (_, u) = eigen_near_zero(&self.matrix(q)).ok_or(NO_DIRECTION)?;
+        let mut dn = vec![0.0; n];
+        for (a, &i) in self.idx.iter().enumerate() {
+            dn[i] = self.z[i].sqrt() * u[a];
+        }
+        // Towards the tighter packing: d ln b - d ln v along the eigenvector, with b as Tc / Pc and the partial volumes
+        // (R T / P) (1 + P d(ln phi_i) / dP).
+        let size = |i: usize| self.model.critical(i).tc / self.model.critical(i).pc;
+        let b: f64 = self.idx.iter().map(|&i| self.z[i] * size(i)).sum();
+        let tighter: f64 = self
+            .idx
+            .iter()
+            .map(|&i| dn[i] * (size(i) / b - R * self.t / (q.p * q.v) * (1.0 + q.p * q.derivs.dlnphi_dp[i])))
+            .sum();
+        if tighter < 0.0 {
+            dn.iter_mut().for_each(|d| *d = -*d);
+        }
+        let largest = self.idx.iter().map(|&i| (dn[i] / self.z[i]).abs()).fold(0.0, f64::max);
+        let eps = 1e-4 / largest;
+        // `None`: the branch ends before the composition moved by `s`.
+        let quad = |s: f64| -> Result<Option<f64>, ThermoError> {
+            let z: Vec<f64> = self.z.iter().zip(&dn).map(|(z, d)| z + s * d).collect();
+            let sum: f64 = z.iter().sum();
+            let z: Vec<f64> = z.iter().map(|v| v / sum).collect();
+            let near = |e: &PathPoint| e.v > q.v / PATH_STEP_MAX && e.v < q.v * PATH_STEP_MAX;
+            let mut e = self.at(q.p, &z, RootChoice::Liquid)?;
+            if !near(&e) {
+                e = self.at(q.p, &z, RootChoice::Vapour)?;
+                if !near(&e) {
+                    return Ok(None);
+                }
+            }
+            let mut sum = 0.0;
+            for &i in self.idx {
+                sum += dn[i] * dn[i] / z[i];
+                for &j in self.idx {
+                    sum += dn[i] * e.derivs.dlnphi_dn[(i, j)] * dn[j];
+                }
+            }
+            Ok(Some(sum))
+        };
+        Ok(match (quad(eps)?, quad(-eps)?) {
+            (Some(a), Some(b)) if a <= b => Expansion::Condenses,
+            // Also where a branch ends beside this composition: only a liquid's does.
+            _ => Expansion::Boils,
+        })
+    }
+}
+
+/// [`expansion`] by ln phi at T and P alone, from pressure `p` on the root `root`, for any model.
+pub fn expansion_at_pressure(
+    model: &dyn ThermoModel,
+    z: &[f64],
+    t: f64,
+    p: f64,
+    root: RootChoice,
+) -> Result<Expansion, FlashError> {
+    Ok(limit_at_pressure(model, z, t, p, root)?.0)
+}
+
+fn limit_at_pressure(
+    model: &dyn ThermoModel,
+    z: &[f64],
+    t: f64,
+    p: f64,
+    root: RootChoice,
+) -> Result<(Expansion, f64), FlashError> {
+    let sum: f64 = z.iter().sum();
+    let z: Vec<f64> = z.iter().map(|x| x / sum).collect();
+    let idx: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
+    let line = Isotherm {
+        model,
+        z: &z,
+        idx: &idx,
+        t,
+    };
+    let q = line.at(p, &z, root)?;
+    line.expand(q)
+}
+
+/// [`critical_temperature_below`] for a model without F(T, V, n): cooled at a pressure where the fluid is dense, the first
+/// temperature at which it boils, if the limit of stability goes over it without a jump.
+fn critical_temperature_below_at_pressure(
+    model: &dyn ThermoModel,
+    z: &[f64],
+    t: f64,
+    p: f64,
+) -> Result<Option<f64>, FlashError> {
+    let sum: f64 = z.iter().sum();
+    let pc: f64 = (0..z.len()).map(|i| z[i] / sum * model.critical(i).pc).sum();
+    let p = p.max(5.0 * pc);
+    let limit = |t: f64| limit_at_pressure(model, z, t, p, RootChoice::MinGibbs);
+    let boils = |t: f64| Ok(limit(t)?.0 == Expansion::Boils);
+    let Some((above, below)) = first_boiling(boils, t, 1.0 + 1e-7)? else {
+        return Ok(None);
+    };
+    let ((what, va), (_, vb)) = (limit(above)?, limit(below)?);
+    let continuous = what == Expansion::Stable || (va / vb - 1.0).abs() < 0.05;
+    Ok(continuous.then_some(below))
+}
+
+/// [`dense_fluid`] by ln phi at T and P alone, for a model without F(T, V, n) (D231); a gas that stays one phase down to
+/// the ideal gas needs no critical temperature.
+pub fn dense_fluid_at_pressure(
+    model: &dyn ThermoModel,
+    x: &[f64],
+    t: f64,
+    p: f64,
+    root: RootChoice,
+) -> Result<DenseFluid, FlashError> {
+    let failed = |e: FlashError| undecided(x, t, &format!("{p} Pa"), &e);
+    Ok(match expansion_at_pressure(model, x, t, p, root).map_err(failed)? {
+        Expansion::Boils => DenseFluid::Liquid,
+        Expansion::Unstable => DenseFluid::Unstable,
+        Expansion::Stable => DenseFluid::Gas,
+        Expansion::Condenses if t > average_critical_temperature(model, x) => DenseFluid::Gas,
+        Expansion::Condenses => match critical_temperature_below_at_pressure(model, x, t, p) {
+            Ok(Some(_)) => DenseFluid::Gas,
+            Ok(None) => DenseFluid::NoCriticalPoint,
+            Err(_) => DenseFluid::CriticalPointUnknown,
+        },
+    })
+}
+
 /// What a phase of an equilibrium or a single phase is: a gas by its roots or the phase identification parameter
-/// (THERMO-DESIGN 4.5, rules 1 and 2; D91), else by [`dense_fluid`] (D163, D170).
+/// (THERMO-DESIGN 4.5, rules 1 and 2; D91), else by [`dense_fluid`] (D163, D170). A model without F(T, V, n) at the state
+/// has no phase identification parameter either: where it has one root, [`dense_fluid_at_pressure`] decides alone (D231).
+/// Never silent: what cannot be decided is an error or a [`DenseFluid`] that says so.
 pub fn name_phase(
     model: &dyn ThermoModel,
     t: f64,
@@ -147,8 +449,14 @@ pub fn name_phase(
     x: &[f64],
     eval: &PhaseEval,
 ) -> Result<DenseFluid, FlashError> {
-    if model.label(t, p, x, eval.root)? == PhaseLabel::Vapour {
-        return Ok(DenseFluid::Gas);
+    let has_f = model.helmholtz(t, eval.v, x).is_ok();
+    if !has_f && eval.n_roots == 1 {
+        return dense_fluid_at_pressure(model, x, t, p, eval.root);
     }
-    Ok(dense_fluid(model, x, t, eval.v))
+    let label = model.label(t, p, x, eval.root);
+    match label.map_err(|e| undecided(x, t, &format!("{p} Pa"), &FlashError::Thermo(e)))? {
+        PhaseLabel::Vapour => Ok(DenseFluid::Gas),
+        PhaseLabel::Liquid if has_f => dense_fluid(model, x, t, eval.v),
+        PhaseLabel::Liquid => Ok(DenseFluid::Liquid),
+    }
 }

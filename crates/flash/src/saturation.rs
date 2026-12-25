@@ -470,8 +470,10 @@ fn vapour_side(model: &dyn ThermoModel, s: &SaturationPoint) -> Result<VapourSid
         } else {
             match crate::name_phase(model, s.t, s.p, &s.y, &gas)? {
                 crate::DenseFluid::Gas => VapourSide::Gas,
-                crate::DenseFluid::Liquid => VapourSide::Liquid,
-                crate::DenseFluid::NoCriticalPoint => VapourSide::NoCriticalPoint,
+                crate::DenseFluid::Liquid | crate::DenseFluid::Unstable => VapourSide::Liquid,
+                crate::DenseFluid::NoCriticalPoint | crate::DenseFluid::CriticalPointUnknown => {
+                    VapourSide::NoCriticalPoint
+                }
             }
         },
     )
