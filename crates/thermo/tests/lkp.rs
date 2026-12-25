@@ -478,6 +478,12 @@ fn measured_bubble_points() {
     println!("pair: points; LKP, without, bias; PR, without");
     for (name, rows) in &pairs {
         let [l, p] = report(name, rows);
+        // The module keeps this error, for its warnings.
+        let (a, b) = name.split_once(" + ").unwrap();
+        match lkp(&[a, b]).pairs()[0].error {
+            Some(kept) => assert!((kept - mean(&l)).abs() < 0.051, "{name}: {kept}"),
+            None => assert!(l.len() < 5, "{name}"),
+        }
         lost[0] += rows.len() - l.len();
         lost[1] += rows.len() - p.len();
         for (a, b, tr) in rows {
@@ -607,6 +613,15 @@ fn range_and_warnings() {
     assert!(note(["Nitrogen", "Benzene"]).contains("from Figure 11, not tested"));
     assert!(note(["Hydrogen", "Isobutane"]).contains("from Figure 13, not tested"));
     assert!(note(["Carbon dioxide", "Methane"]).is_empty());
+    // Printed values: above 10 % a warning, above 20 % a stronger one, never a refusal; a given value is not judged.
+    assert!(note(["Carbon dioxide", "N-decane"]).contains("16 % off"));
+    let strong = note(["Carbon dioxide", "Cyclohexane"]);
+    assert!(
+        strong.contains("more than 20 % off: use Peng-Robinson for its bubble points"),
+        "{strong}"
+    );
+    let given = LkpEos::from_set_with(&set(&["Carbon dioxide", "Cyclohexane"]), &[(0, 1, 1.0)]).unwrap();
+    assert!(given.pairs()[0].error.is_none() && given.state_notes(300.0, 1e5, &[0.5, 0.5]).unwrap().is_empty());
     let heavy = lkp(&["N-eicosane"]);
     assert!(heavy.state_notes(500.0, 1e5, &[1.0]).unwrap()[0].contains("acentric"));
 }

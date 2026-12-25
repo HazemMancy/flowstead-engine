@@ -8049,9 +8049,9 @@ Hydrogen sulfide + carbon dioxide (Table I): 1.2 (1.7). Every other estimate of 
 
 **Rulings of the M5 coordinator (2026-12-25):** 1. the estimates above, with a label each; average error up to 10 % adopted, up to 20 % with a warning, above refused; without data "not tested"; beyond a figure refused. 2. `covolume` as a scale, if no reader needs a volume. 3. The range is refused by `state_notes`, not by an evaluation. 4. `InvalidInput` until P1. 6. The gap near Tr 1 stays an error. Peng-Robinson is the better choice for bubble points, this model for density and heat of gas and light hydrocarbons.
 
-**Work for P1.** `flash/gas_or_liquid.rs` needs F(T, V, n). With this model its search fails and a phase that is not a vapour by its label is called a liquid, without a message; the label by pseudo-critical temperature has to take its place.
+**Printed pairs that miss** (ruling of the coordinator of 2026-12-25, **made after the scores were known**): a pair of Table I with a measured error above 10 % keeps its printed K_ij and gets a warning with the error; above 20 % it is still used, being the authors' own, and the text says "more than 20 % off: use Peng-Robinson for its bubble points". Refusal above 20 % holds for estimates only. Average error, %: carbon dioxide + n-octane 26.9, benzene + n-nonane 24.0, carbon dioxide + cyclohexane 22.0, benzene + methane 19.1, carbon dioxide + n-decane 15.6, ethylene + n-heptane 11.4. In carbon dioxide + n-octane one paper (10.1016/j.fluid.2006.05.014) is far off with Peng-Robinson too; no paper was left out. A value given by the caller is not judged.
 
-**Open.** Pairs printed in Table I can be worse than the 20 % at which an estimate is refused (benzene + n-nonane 24, carbon dioxide + cyclohexane 22, + n-decane 16 %) and carry no warning.
+**BLOCKING for P1.** `flash/gas_or_liquid.rs` needs F(T, V, n). With this model its search fails, and **every phase whose label is not vapour is then called a liquid, without a message: a wrong label without a word.** No flash may use this model before the label by pseudo-critical temperature takes the place of that search, with a test.
 
 ## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
 

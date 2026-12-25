@@ -156,8 +156,7 @@ pub struct LkpPair {
     pub j: usize,
     pub k: f64,
     pub source: PairSource,
-    /// Average error of the bubble pressure on measured points, %, for a gas with a hydrocarbon by an estimate; `None`:
-    /// not tested, or not an estimate of that kind.
+    /// Average error of the bubble pressure on measured points, %; `None`: not tested, or a value given by the caller.
     pub error: Option<f64>,
 }
 
@@ -272,15 +271,10 @@ impl LkpEos {
                 let names = || (a.name.to_string(), b.name.to_string());
                 match found {
                     Some((k, source)) => {
-                        let gas = matches!(
-                            source,
-                            PairSource::Figure11
-                                | PairSource::Figure12
-                                | PairSource::Figure13
-                                | PairSource::CarbonDioxide
-                        );
-                        let error = if gas && known { score(a.cas, b.cas) } else { None };
-                        if let Some(e) = error.filter(|e| *e > REFUSE_ABOVE) {
+                        // A value the caller gives is not the one that was scored.
+                        let scored = known && !matches!(source, PairSource::Given | PairSource::SameCompound);
+                        let error = if scored { score(a.cas, b.cas) } else { None };
+                        if let Some(e) = error.filter(|e| *e > REFUSE_ABOVE && source != PairSource::TableI) {
                             poor.push((names().0, names().1, e));
                         }
                         pairs.push(LkpPair { i, j, k, source, error });
@@ -560,6 +554,25 @@ impl LkpEos {
                 "{NAME}: K_ij estimated by Plocker et al. (1978) for {}",
                 estimated.join(", ")
             ));
+        }
+        for q in &self.pairs {
+            let Some(e) = q.error.filter(|e| *e > WARN_ABOVE && q.source == PairSource::TableI) else {
+                continue;
+            };
+            if x[q.i] > 0.0 && x[q.j] > 0.0 {
+                let (a, b) = (&self.names[q.i], &self.names[q.j]);
+                notes.push(if e > REFUSE_ABOVE {
+                    format!(
+                        "{NAME}: {a} + {b} is more than 20 % off: use Peng-Robinson for its bubble points (measured bubble \
+                         pressure {e:.0} % off with the K_ij printed by Plocker et al., 1978)"
+                    )
+                } else {
+                    format!(
+                        "{NAME}: the bubble pressure of {a} + {b} is {e:.0} % off on measured data with the K_ij printed by \
+                         Plocker et al. (1978)"
+                    )
+                });
+            }
         }
         Ok(notes)
     }

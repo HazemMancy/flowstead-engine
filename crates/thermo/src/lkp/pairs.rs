@@ -203,9 +203,10 @@ pub(super) fn gas_hydrocarbon(
     }
 }
 
-/// Average error of the bubble pressure in per cent, for the pairs of [`gas_hydrocarbon`] that have measured points (D183;
-/// `tests/lkp.rs` checks these numbers). Rule of the M5 coordinator, fixed before the scores: up to 10 % adopted, up to 20 %
-/// adopted with a warning, above refused.
+/// Average error of the bubble pressure in per cent, for every pair with at least five measured points solved (D183;
+/// `tests/lkp.rs` checks these numbers): 12 estimates of [`gas_hydrocarbon`], then 40 pairs of Table I. Rules of the M5
+/// coordinator: above 10 % a warning that gives the error; above 20 % an estimate is refused (fixed before the scores), a
+/// printed value kept with a stronger text (ruled after them).
 #[rustfmt::skip]
 const SCORES: &[(&str, &str, f64)] = &[
     (CARBON_DIOXIDE, "287-92-3", 6.7),   // cyclopentane
@@ -220,8 +221,50 @@ const SCORES: &[(&str, &str, f64)] = &[
     (HYDROGEN_SULFIDE, N_HEPTANE, 14.0),
     (HYDROGEN_SULFIDE, N_PENTANE, 17.1),
     (HYDROGEN_SULFIDE, PROPANE, 3.1),
+    // Table I.
+    (ARGON, METHANE, 1.2),
+    (BENZENE, CARBON_DIOXIDE, 8.0),
+    (BENZENE, CYCLOHEXANE, 1.4),
+    (BENZENE, METHANE, 19.1),
+    (BENZENE, N_HEPTANE, 3.0),
+    (BENZENE, N_NONANE, 24.0),
+    (CARBON_DIOXIDE, CYCLOHEXANE, 22.0),
+    (CARBON_DIOXIDE, HYDROGEN_SULFIDE, 1.2),
+    (CARBON_DIOXIDE, ISOBUTANE, 3.9),
+    (CARBON_DIOXIDE, N_DECANE, 15.6),
+    (CARBON_DIOXIDE, N_HEPTANE, 7.8),
+    (CARBON_DIOXIDE, N_HEXANE, 7.6),
+    (CARBON_DIOXIDE, N_NONANE, 7.9),
+    (CARBON_DIOXIDE, N_OCTANE, 26.9),
+    (CARBON_DIOXIDE, NITROGEN, 6.0),
+    (CARBON_DIOXIDE, PROPANE, 3.4),
+    (CYCLOHEXANE, METHANE, 5.3),
+    (CYCLOHEXANE, N_HEPTANE, 1.0),
+    (CYCLOHEXANE, N_PENTANE, 1.1),
+    (ETHANE, METHANE, 3.6),
+    (ETHANE, N_OCTANE, 1.5),
+    (ETHANE, NITROGEN, 2.2),
+    (ETHYLENE, N_HEPTANE, 11.4),
+    (ISOBUTANE, METHANE, 2.3),
+    (ISOBUTANE, N_BUTANE, 5.6),
+    (ISOBUTANE, PROPANE, 1.1),
+    (METHANE, N_BUTANE, 2.1),
+    (METHANE, N_DECANE, 8.3),
+    (METHANE, N_HEXANE, 8.1),
+    (METHANE, N_PENTANE, 9.6),
+    (METHANE, NITROGEN, 3.1),
+    (METHANE, PROPANE, 1.8),
+    (N_BUTANE, N_DECANE, 2.7),
+    (N_BUTANE, N_NONANE, 4.1),
+    (N_BUTANE, N_OCTANE, 4.4),
+    (N_BUTANE, PROPANE, 1.2),
+    (N_DECANE, PROPANE, 3.6),
+    (N_HEXANE, NITROGEN, 9.5),
+    (N_PENTANE, NITROGEN, 6.5),
+    (PROPANE, PROPYLENE, 0.5),
 ];
 pub(super) const WARN_ABOVE: f64 = 10.0;
+/// For an estimate; a printed value gets the stronger text.
 pub(super) const REFUSE_ABOVE: f64 = 20.0;
 
 pub(super) fn score(a: &str, b: &str) -> Option<f64> {
