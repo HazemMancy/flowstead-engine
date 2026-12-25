@@ -18,9 +18,12 @@ Update it at the end of every session.
   39 of 32,618 existing numbers moved, all explained in D180. Hash 70a6d29b0a62f61e to eb9bc16abe4202be. V085 to V093. Next: diethanolamine (needs a paid paper), triethylene glycol's viscosity (Neerup 2025, site down).
 - **D181 (design approved by the owner 2026-12-25; [Opus]; docs only; rulings by the M5 coordinator):** CPA, GERG-2008 and Lee-Kesler-Plöcker are brought forward from milestone 8: `docs/PACKAGES-DESIGN.md`. On data neither was fitted to, CPA beats Peng-Robinson for gases and hydrocarbons dissolved in water, methanol, ethanol and ethylene glycol lost to the gas; **for drying gas
   with TEG Peng-Robinson is the better package** (13 to 17 % off on measured gas; published CPA 41 to 55 %; limit 10). Hash unchanged. Next: D182 (CPA model) and D183 (Lee-Kesler-Plöcker model), then D184 (GERG-2008); the interface step D186 merges after M6-2. CPA's published constants are read in their original papers. Wanted, not blocking: Trancoso 2024, Tsivintzelis 2010 and 2011.
+- **M6-1B built (2026-12-25, [Opus]; D192; rulings by the M6 coordinator):** every unit works on one interface, `Fluid` (`crates/unitops`), for the cubic packages and IF97; the two valves are one unit; `crates/solver` orders and solves a flowsheet without loops, and a loop is never reported as solved. All later units have their files, as stubs.
+  **No existing number moved:** 5,512 recorded answers byte for byte, x86_64 and wasm32, and the 34,752 numbers of the cases. Changed on purpose: a relief valve no longer fails the solve, and a wrong graph (one stream to two consumers, an unknown id, ...) is `invalid`; six kinds of it were `converged`.
+  **Found, two faults of the energy flash** (Milestone 6, known faults): a valve outlet 2,572 J/mol short is reported as `converged`. **Failed limit:** the steam valves are 5 to 7 % slower (10 to 15 us on 209 us; limit 3 %); three valves on Peng-Robinson 19 % faster. Hash eb9bc16abe4202be to d9fbc8b104d26f04 (V103, V104). Next: M6-1C and M6-1D, then M6-2.
 - **M6-1A built (2026-12-24, [Opus]; D191; rulings by the M6 coordinator):** the whole contract of a solve. Every field is used or named in a message; a hypothetical by boiling point or molar mass is completed by estimates, each named; new stream keys: molar enthalpy, standard liquid volume, Cv, Cp/Cv,
-  kinematic viscosity, bubble and dew points (`saturationFor`). Benchmark 18 passes. **No existing number moved** (31,708 of the cases; 117,867 of 1264 requests, x86_64 and wasm32). **Failed limits:** benchmark 17's water density (+1.04 %, limit 0.5), V031's liquid (-0.76 %, limit 0.5). **With the owner:** a typed enthalpy without a named
-  basis and `a12` / `a21` beside `kij` (both warned now), the water density. The app must send every field of an assay's hypotheticals back. Hash 47ad3a6c8d1ba93b to 70a6d29b0a62f61e (new cases only: V031, V100 to V102). Next: M6-1B.
+  kinematic viscosity, bubble and dew points (`saturationFor`). Benchmark 18 passes. **No existing number moved** (31,708 of the cases; 117,867 of 1264 requests, x86_64 and wasm32). **Failed limits:** benchmark 17's water density (+1.04 %, limit 0.5), V031's liquid (-0.76 %, limit 0.5). **Open then, ruled by the M6 coordinator on 2026-12-25 (D192), not built yet:** a typed enthalpy without a named
+  basis and `a12` / `a21` beside `kij` (both warned now; M6-1C), the water density (a task of its own). The app must send every field of an assay's hypotheticals back. Hash 47ad3a6c8d1ba93b to 70a6d29b0a62f61e (new cases only: V031, V100 to V102).
 - **Milestone 6 designed and approved by the owner (D190; 2026-12-24, "Approve all"; [Opus]; docs only):** `docs/M6-DESIGN.md` covers every unit operation, the black-oil package and the solver, with worked examples and case numbers V100 to V199. No code, hash unchanged. Reviewed by the M6 coordinator:
   13 corrections made, C1 to C10 ruled; O1 to O6 answered by the owner. `solve` will estimate what a hypothetical lacks and name each estimate (O6, amends D156 Q-G1; task M6-1A). Next: M6-1A. Beggs and Brill 1973, Payne 1979 and Hooper 1981 are in hand: two-phase pipes, level, uphill and downhill, and nearly all fittings are in M6-6 (C6, C10).
 - **D179 (2026-12-24, [Opus]; ordered by the owner; rulings by the M5 coordinator):** methanol, ethanol, propylene glycol, monoethanolamine, methyl diethanolamine and sulfolane have a liquid viscosity, pure and (but sulfolane) with water at any share, two together, and with
@@ -509,9 +512,13 @@ Update it at the end of every session.
 
 ## Handoff
 
+- **Done (2026-12-25): the fluid interface** (M6-1B, D192), branch `claude/m6-1b-fluid-f09c52`.
+  - A unit's task fills its own module in `crates/unitops/src`: `Module` with `built: true`, the keys in `takes`, `build`, the unit. Not to be edited: the registry, `lib.rs`, `contract/keys.rs`. Its validation targets go into its own file in `crates/validation/src/m6/`.
+  - Tests: `unitops/src/example.rs` is the example fluid of design section 14; `fs_api::fluid` gives the fluid of any request to the validation.
+  - `balance::energy` is not asserted by the solver yet: `ASSERT_ENERGY` in `crates/solver/src/lib.rs`, with M6-1D. Its first tests are in `unitops/src/fluid/eos/tests.rs`.
+  - Scripts, the outputs of 283bdee and `gate.sh`: `D:\flowstead\support\m6\m6-1b\` (README there).
 - **Done (2026-12-24): the contract of a solve** (M6-1A, D191), branch `claude/m6-1a-contract-18c9f7`.
-  - For M6-1B: move `api/stream_keys.rs` and the keys of `stream_result` behind `Fluid`; `hypothetical.rs`, `packages.rs` beside `build.rs`; `contract/*` stays. A unit's task moves its keys from `Later` to `Now` in `contract/keys.rs`. Relief valves must stop failing the solve (Q9); a zero flow without a state is `noFlow`.
-  - Waiting: the owner on Q3, Q5, Q6 (D191).
+  - Q3, Q5, Q6 were left to the M6 coordinator by the owner and are ruled (2026-12-25, D192): the enthalpy basis and `a12` / `a21` go to M6-1C, the water density to a task of its own.
   - Scripts and evidence: `D:\flowstead\support\m6\m6-1a\` (README there).
 - **Done (2026-12-24): design of milestone 6** (M6-0, D190), branch `claude/m6-0-design-9c0ef9`; docs only; approved by the owner; merged with main 3003d72 (D178).
   - Next: M6-1A (contract, and the estimates of O6), then M6-1B (the `Fluid` interface; both valves moved, gate: no number moves), then M6-2 alone, then the others in parallel (design, section 15; ruled).
@@ -1058,8 +1065,11 @@ Design: `docs/M6-DESIGN.md` (D190), approved by the owner on 2026-12-24. Order (
 |---|---|---|---|
 | M6-0 | [Opus] | Design: every unit's equations and degrees of freedom, the solver, shared types, validation, task plan | done, approved |
 | M6-1A | [Opus] | The whole flowsheet contract; every field used or reported; missing stream keys; a hypothetical's missing properties estimated and named (O6); `plus` / `minus` in the case format | done (D191) |
-| M6-1B | [Opus] | `Fluid`, streams, notices, unit trait and registry in `fs-unitops`; both valves moved with no number moving; solver without loops | next |
-| M6-2 | [Opus] | Mixer, splitter, component splitter, valve with Cv, heater, cooler, air cooler, energy streams | after M6-1B |
+| M6-1B | [Opus] | `Fluid`, streams, notices, unit trait and registry in `fs-unitops`; both valves moved with no number moving; solver without loops | done (D192) |
+| M6-1C | [Opus] | The lost notes of a valve's outlet (solid carbon dioxide first), its double warnings with free water, the wrong text behind a failed valve; the enthalpy basis "dwsim", and Steam Tables accepting a named basis; the k_ij rule beside `a12` and `a21` (rulings in D192) | next, before M6-2 |
+| Water density | [Opus] | Pure water by IF97 Region 1, solutions only where no error rises; its own decision number (ruling in D192) | after M6-1B |
+| M6-1D | [Opus] | The two faults of the energy flash below; then the energy check of every unit is switched on (`ASSERT_ENERGY`) | next, before M6-2 |
+| M6-2 | [Opus] | Mixer, splitter, component splitter, valve with Cv, heater, cooler, air cooler, energy streams; rule S3 for the valve; the refusals of solids, columns and reactors (5.8) | after M6-1C and M6-1D |
 | M6-3 | [Opus] | Separators (2- and 3-phase), tank | after M6-2 |
 | M6-4 | [Opus] | Pump, compressor, expander (isentropic and polytropic; curves, speed lines) | after M6-2 |
 | M6-5 | [Opus] | Heat exchanger (simple, then rated by UA) | after M6-2 |
@@ -1067,6 +1077,12 @@ Design: `docs/M6-DESIGN.md` (D190), approved by the owner on 2026-12-24. Order (
 | M6-6B | [Opus] (owner, D110) | Black-oil package for the pipe: Rs, Bo, Pb, oil compressibility, dead and live oil viscosity, gas Z and viscosity, surface tension, water. Not a `ThermoModel`: a `Fluid` without enthalpy | after M6-2 |
 | M6-7 | [Opus] | Recycles (Broyden, Wegstein), tears, Set, Adjust, controllers, backward specifications | after M6-2 |
 | M6-8 | [Opus] | Flowstead benchmarks 01 to 10, 16 to 19 (and 20, 21) through `api.solve`; comparison report | last |
+
+**Known faults** (D192; both in `flash_energy`, `crates/flash/src/ph.rs`, found by the energy balance; task M6-1D). A jump of h(T) between equal phase labels is taken for water's alpha switch, and a state with a wrong enthalpy is returned:
+- at the boiling point of two liquids: water 0.5, n-decane 0.5, 442.85 K, 11.5 bar, valve to 6.9 bar: 2,572 J/mol short, no vapour instead of about 7 %, status `converged`. Feeds by pressure and enthalpy have it too;
+- in free-water mode where the pure water has no liquid root: methane 0.8, ethane 0.1, propane 0.07, water 0.03, 168.9 K, 18 bar, valve to 6 bar: 160 J/mol short at 143.5 K, `converged`; liquid water at -130 °C without a warning.
+
+Known too: a valve's outlet loses the notes of its flash, among them that solid carbon dioxide may form (D192; task M6-1C).
 
 ## Milestone 7: WebAssembly, HTTP service, performance
 

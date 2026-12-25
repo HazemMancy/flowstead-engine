@@ -105,7 +105,7 @@ pub(super) fn use_points(points: &[KinematicViscosityPoint], assay: Option<&str>
     points.sort_by(|a, b| a.temperature.total_cmp(&b.temperature));
     let liquids: Vec<Result<Liquid, String>> = points.iter().map(|v| liquid(out, v.temperature)).collect();
     let components = sample(out, points[0].temperature)
-        .and_then(|fs| crate::build_model(&fs, &mut Vec::new()))
+        .and_then(|fs| crate::build::build_model(&fs, &mut Vec::new()))
         .map(|m| m.transport_components);
     let untuned: Vec<Option<f64>> = (points.iter().zip(&liquids))
         .map(|(v, l)| {

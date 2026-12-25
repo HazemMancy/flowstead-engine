@@ -155,6 +155,7 @@ dependencies = [
  "fs-solver",
  "fs-thermo",
  "fs-transport",
+ "fs-unitops",
  "serde",
  "serde_json",
 ]
@@ -222,6 +223,10 @@ dependencies = [
 name = "fs-unitops"
 version = "0.0.0"
 dependencies = [
+ "fs-components",
+ "fs-flash",
+ "fs-numerics",
+ "fs-thermo",
  "fs-transport",
 ]
 
@@ -244,6 +249,7 @@ dependencies = [
  "fs-numerics",
  "fs-thermo",
  "fs-transport",
+ "fs-unitops",
  "fs-units",
  "serde",
  "serde_json",

@@ -3,7 +3,8 @@
 //! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 //!
 //! One table: a key a build uses, or the milestone that will use it. [`super::unread`] turns what is left over into
-//! messages. A unit's task moves its keys from [`Used::Later`] to [`Used::Now`]. Units are SI and are named beside each key.
+//! messages. A unit's task does not edit this table: a key marked [`Used::Later`] counts as used once the unit's own module lists it
+//! ([`fs_unitops::registry::takes`]). Units are SI and are named beside each key.
 
 /// Whether this build uses a key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
