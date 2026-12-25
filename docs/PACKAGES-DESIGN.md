@@ -24,7 +24,7 @@ The prototype is outside the repository; the engine's code is written new, from 
 | MEG + water | boiling T; vapour; water activity | 0.88 K; 0.017; 0.008 | 0.91 K; 0.003; 0.012 | 1.0 K; 0.02; 0.02 | equal, both pass |
 | DEG + water | boiling T (one paper, other pressures) | 0.83 K | 0.88 K | 1.0 K | equal, both pass |
 | Propylene glycol + water | water activity at 298 K; at freezing | 0.010; 0.015 | 0.014; 0.004 | 0.02 | equal, both pass |
-| Methanol + water | boiling T; vapour; **water activity coefficient** | 0.24 K; 0.010; **0.032** | 0.67 K; 0.013; **0.002** | 1.0 K; 0.02; 0.010 | **CPA**: PR fails the last |
+| Methanol + water | boiling T; vapour; **water activity coefficient** | 0.24 K; 0.010; **0.032** | 0.53 K; 0.011; 0.002 | 1.0 K; 0.02; 0.010 | **CPA**: PR fails the last |
 | Ethanol + water | boiling T; vapour | 0.67 K; **0.027** | 0.28 K; 0.008 | 1.0 K; 0.02 | **CPA** |
 | MEA + water | boiling T; vapour | **3.14 K; 0.035** | **1.43 K**; 0.008 | 1.0 K; 0.02 | **CPA**, but T fails |
 | CO2 + water | water in the gas; CO2 in the water | **11.8 %; 97 %** | **13.4 %**; 3.9 % | 10; 15 % | **CPA** for the water side |
@@ -158,7 +158,7 @@ Each refusal names the package, what was asked, and what to use.
 ### 3.1 Equations
 
 SRK plus association with the simplified radial distribution function, g = 1 / (1 - 1.9 eta), eta = b rho / 4.
-Source: Kontogeorgis et al. 1999 (named by Derawi 2003, p. 164), as printed in Liu 2020 (Eq. 6.5 to 6.11). All sets for glycols and all later sets use it. Sets of 1996 (another g) and sets of PR-based CPA are never mixed with it.
+Source: Kontogeorgis et al. 1999, Eq. 2 and 3; the form for mixtures as in Derawi et al. 2003 (glycols with water), Eq. 4 to 9. Sets of 1996 (another g) and sets of PR-based CPA are never mixed with it.
 
 ```
 F = F_SRK(T,V,n) + F_a        F = A_residual / (R T)
@@ -193,18 +193,19 @@ Checks passed by the prototype: Gibbs-Duhem 1.5e-8 (numerical derivative); site 
 
 | Compound | Scheme | b | a0 | c1 | e | beta | Source | Vap. pressure / liquid volume error |
 |---|---|---|---|---|---|---|---|---|
-| Water | 4C | 0.014501 | 1.2281 | 0.67345 | 166.56 | 0.0692 | Raghunanan 2024, Table B.2 (from Qvistgaard 2023) | 0.74 / 1.06 % (Tr 0.45 to 0.95) |
-| Methanol | 2B | 0.030933 | 4.0531 | 0.43127 | 245.92 | 0.0161 | the same table (from Folas 2006) | 1.11 / 0.77 % |
+| Water | 4C | 0.014515 | 1.2277 | 0.67359 | 166.55 | 0.0692 | Kontogeorgis 1999, Table 1 | 0.71 / 1.12 % (Tr 0.45 to 0.95) |
+| Methanol | 2B | 0.030978 | 4.0531 | 0.43102 | 245.91 | 0.0161 | the same table | 1.11 / 0.57 % |
 | MEG | 4C | 0.0514 | 10.819 | 0.6744 | 197.52 | 0.0141 | Derawi 2003, Table 5 | 0.91 / 1.58 % (paper 0.90 / 1.58) |
 | PG | 4C | 0.0675 | 13.836 | 0.9372 | 174.42 | 0.0190 | the same | 1.89 / 1.51 (paper 4.78 / 1.50) |
 | DEG | 4C | 0.0921 | 26.408 | 0.7991 | 196.84 | 0.0064 | the same | 1.85 / 1.59 (paper 1.77 / 1.58) |
 | TEG | 4C | 0.1321 | 39.126 | 1.1692 | 143.37 | 0.0188 | the same | 3.02 / 1.61 (paper 3.04 / 1.61) |
-| Ethanol | 2B | 0.04699 | 7.0957 | 0.58814 | 252.96 | 0.00662 | **own regression** | 0.26 / 0.10 % |
+| Ethanol, adopted | 2B | 0.04699 | 7.0957 | 0.58814 | 252.96 | 0.00662 | **own regression** | 0.45 / 0.14 % |
+| Ethanol, published | 2B | 0.0491 | 8.6716 | 0.7369 | 215.32 | 0.0080 | Kontogeorgis 2006, Part 1, Table 4 | 2.93 / 0.64 % |
 | MEA | 4C | 0.05488 | 9.9214 | 0.74764 | 185.41 | 0.0165 | **own regression** (the repository's Herrig equation) | 0.53 / 1.62 % |
 
-b in L/mol, a0 in bar L2/mol2, e in bar L/mol.
+b in L/mol, a0 in bar L2/mol2, e in bar L/mol. Tc of the alpha function: water 647.29, methanol 512.64, ethanol 514.0 (published set 513.92), MEG 720.0, PG 626.0, DEG 744.6, TEG 769.5, MEA 671.4 K. They belong to the sets and are not the engine's Tc.
 
-- Water and methanol are printed in the thesis (Raghunanan 2024) as (Tc, Pc, m) of the monomer; converted here. The same conversion of its TEG row gives Derawi's Table 5 (39.131, 0.13211, 1.16921, 143.37, 0.0188), so it is right.
+- All published sets are read in their original papers. The scores of 3.5 and 3.6 were first made with water and methanol as reprinted in a thesis (Raghunanan 2024), which differ in the fourth digit; with the original constants MEG, DEG, PG, TEG, CO2 and H2S move by 0.2 points or 0.02 K at most, and no verdict changes. The methanol and ethanol rows use the original constants; the hydrocarbon, nitrogen, methane, MEA and aromatics rows were not rescored: D185 does it.
 - The glycol errors in the table are against the paper's own correlations (its Table 2). **Against measured data** (D180's collection):
 
 | Set of 2003 | Vapour pressure, 1 kPa and above | Below 1 kPa | Liquid density | Limits (10 %; 3 %) |
@@ -215,9 +216,9 @@ b in L/mol, a0 in bar L2/mol2, e in bar L/mol.
 | TEG | 1.6 % | **37 %** | **4.6 %** | density and low pressure **fail** |
 
   So liquid density is reported by COSTALD (2.5).
-- **Water and methanol are second-hand.** They must be read in an original paper before they ship (section 10).
+- **Ethanol: the own set is kept.** Rule: the published set is taken unless ours is better out of sample. On Kurihara 1993 ours gives 0.28 K and y 0.0083, the published one (Elliott, k -0.11) 0.62 K and 0.0131. Both pass.
 - PG: our error is smaller than the paper prints. The limit was agreement within 0.5 points: **failed**; density agrees, and the cause is not known.
-- No set in the simplified form in hand: ethanol and MEA (published), DEA, MDEA, propanol. Two open papers (Wang et al., hal-01498790 and hal-01796684) have amine sets, but for the **PR-based** CPA: not usable here.
+- No published set in the simplified form in hand: MEA, DEA, MDEA. Two open papers (Wang et al., hal-01498790 and hal-01796684) have amine sets, but for the **PR-based** CPA: not usable here.
 - Sulfolane has no donor site: SRK with one solvating site, own regression, later.
 
 ### 3.4 Compounds that do not associate
@@ -230,17 +231,18 @@ b in L/mol, a0 in bar L2/mol2, e in bar L/mol.
 
 (Measured solubilities read off the paper's Figure 11, about 5 %.)
 
-**Ruled: the engine's constants with our own k_ij.** Without water or glycol, CPA is then exactly the engine's SRK, bit for bit, and pseudo-components work. Cost: up to 40 % on traces of glycol in oil. The fitted constants for all hydrocarbons are in Yakoumis 1997, not in hand. Then the choice can be tested again.
+**Ruled: the engine's constants with our own k_ij, as the default.** Without water or glycol, CPA is then exactly the engine's SRK, bit for bit, and pseudo-components work. Cost: up to 40 % on traces of glycol in oil.
+**First job of D185:** score the fitted constants of Kontogeorgis 2006, Part 1, Table A2 (propane to n-eicosane, isobutane, isooctane, cyclohexane) against the engine's, with the same rules. The table has no n-nonane, n-tridecane, isopentane or aromatics; for gases with Tc below 500 K the authors use the critical constants themselves (1999, Table 1).
 The paper's SRK and ours differ only in the last digits of the constants (0.08664 and 0.42748; ours 0.0866403 and 0.4274802).
 
 ### 3.5 Pairs with water: results
 
-Every CPA k_ij here is our own fit except methanol's. Fitted on the whole fit set of D130, D149 or D180, scored on the other papers. "PR": shipped constants on the same points.
+Every CPA k_ij here is our own fit except methanol's, which is published. Fitted on the whole fit set of D130, D149 or D180, scored on the other papers. "PR": shipped constants on the same points.
 
 | Pair | CPA | Out of sample, CPA | PR | Limit | Verdict |
 |---|---|---|---|---|---|
-| Methanol | Elliott, k -0.094 (published) | bubble T 0.67 K, y 0.0125, gamma_w 0.0019 | 0.24 K, 0.0099, 0.0316 | 1.0, 0.02, 0.010 | **pass**; PR fails gamma_w |
-| Ethanol | Elliott, k -0.0983 | 0.28 K, 0.0080 | 0.67 K, 0.0272 | 1.0, 0.02 | **pass**; PR fails y |
+| Methanol | Elliott, k **-0.09** (published) | bubble T 0.53 K, y 0.0112, gamma_w 0.0018 | 0.24 K, 0.0099, 0.0316 | 1.0, 0.02, 0.010 | **pass**; PR fails gamma_w |
+| Ethanol | Elliott, k -0.0983 | 0.28 K, 0.0083 | 0.67 K, 0.0272 | 1.0, 0.02 | **pass**; PR fails y |
 | MEA | Elliott, k -0.2176 | 1.43 K, 0.0080 | 3.14 K, 0.0350 | 1.0, 0.02 | **fail** (T) |
 | Benzene | k -0.0234, beta 0.063 | water in oil 11.7 %; oil in water 11.8 % | 12.6; 98.9 % | 20; 40 % | **pass** |
 | Toluene | k -0.0617, beta 0.050 | 15.8; 24.9 % | 11.0; 99.6 % | 19.2; 40 % | **pass** |
@@ -257,7 +259,7 @@ Every CPA k_ij here is our own fit except methanol's. Fitted on the whole fit se
 
 - **Aromatics, CO2 and H2S need the solvating site.** With k alone the water in them is 40 to 78 % too low whatever k is.
 - Nitrogen's solubility test shares its temperatures with the fit: weaker than the others.
-- The Elliott rule for methanol was chosen after both rules had been scored (CR-1 with the same k: 1.80 K, fails). The original paper must confirm it.
+- **Methanol:** two pairings are published: Elliott with -0.09 for 298 to 523 K (Kontogeorgis 2006, Part 2, Table 2) and CR-1 with -0.094, fitted at 298 K (Derawi 2003, Table 3). On the same test points the first passes; the second fails (1.71 K, y 0.0235). An earlier score joined -0.094 with Elliott, which nobody published; it gave 0.61 K.
 - No false liquid split for methanol, ethanol, MEA (72 states, direct scan).
 
 ### 3.6 Glycols and dehydration
@@ -270,21 +272,24 @@ Every CPA k_ij here is our own fit except methanol's. Fitted on the whole fit se
 | DEG | CR-1, constant -0.1153 | 0.69 / 1.05 K, pooled 0.88 | 0.85 / 0.82 K | pass, one paper |
 | PG | Elliott, constant -0.1483 | a_w 0.0141; freezing 0.0037 | 0.0095; 0.015; needs k0 + k1 T | **pass with one constant** |
 
-With CR-1 instead, MEG fails (a_w 0.049) and PG fails (0.051). Jia 2018 (MEG) is 11 % off with CPA too: the same discrepant paper as in D180.
+With CR-1 instead, MEG fails (a_w 0.049) and PG fails (0.051).
+**Against the original papers.** Derawi 2003 prints the same values: MEG with Elliott -0.115 at 343 and 363 K, DEG with CR-1 -0.115 at 393 K. For MEG the paper prefers CR-1 on boiling data (k -0.028 and -0.012 at the two temperatures); it had no water activities near 298 K, where CR-1 fails here. Kontogeorgis 2006, Part 2, Table 1: only Elliott works for freezing points of glycols with water, only CR-1 for the boiling data of DEG and TEG. So DEG with CR-1 is not tested near freezing. **Propylene glycol with water is in neither paper: not confirmed.**
+ Jia 2018 (MEG) is 11 % off with CPA too: the same discrepant paper as in D180.
 
 **TEG + water.** The bar is D180's Peng-Robinson; the prototype reproduces its numbers exactly.
 
 | Model | Fitted to | Chouireb | Aniya, x > 0.3 | a_w 298 K | a_w 333 K | Infinite dilution (Parrish; Bestani) | Dried gas: water, dew point |
 |---|---|---|---|---|---|---|---|
 | **PR, D180, k -0.2399** | Chouireb | 0.95 K | 1.71 K | +13.9 % | 3.0 % | 11; 13 % | 13.0 / 9.7 % too wet; 1.65 / 1.31 K |
-| CPA, published set and k -0.211, CR-1 | nothing here | 0.77 | 1.61 | 6.1 | 3.5 | **32; 41 %** | 23 / 25 % off, **too dry**; 3.5 / 3.9 K |
-| The same, Elliott rule | nothing | 7.7 | - | 47 | 27 | 231; 176 | useless |
+| CPA, published set and k -0.211, CR-1 | Herskowitz at 297.6 K (by its authors) | 0.77 | 1.61 | 6.1 (fit) | 3.5 | **32; 41 %** | 23 / 25 % off, **too dry**; 3.5 / 3.9 K |
+| The same k with the Elliott rule (not a published pairing) | - | 7.7 | - | 47 | 27 | 231; 176 | useless |
 | CPA A: own set, 4 sites, e 95 | Chouireb | 0.55 | 1.32 | 6.1 | 3.9 | **37; 46 %** | 24 / 26 % off, **too dry**; 3.8 / 4.2 K |
 | CPA B: own set, 6 sites, e 120 | activities | 1.20 | 2.65 | 2.4 | 2.4 | 8; 8 | 4.2 / 2.4 %; 0.5 / 0.3 K (not independent) |
 | CPA, published set, k -0.257 and cross beta x 0.835 | Herskowitz, Parrish | 1.72 | 3.31 | 4.7 | 2.9 | 1; 13 | 3.4 / 6.4 %; 0.5 / 0.9 K (not independent) |
 | PR, k0 + k1 T | activities | 2.78 | 4.19 | 2.6 | 2.6 | 6; 5 | 3.8 / 6.3 %; 0.6 / 0.9 K (not independent) |
 
 (The two values of the last column: reference of Herskowitz with Parrish / with Bestani.)
+Derawi 2003 fitted k to the same isopiestic activities, each temperature on its own: CR-1 -0.211 at 297.6 K (5.6 % in pressure) and -0.201 at 332.6 K (3.8 %), or with two numbers (a modified Elliott rule) 4.2 and 3.2 %. Those are errors of fits, not tests; the leave-one-out table below is the test.
 
 - Fitted to the boiling points and judged on the rest (as the bar was), CPA is better on boiling points and at 298 K, and **much worse at infinite dilution and in the dried gas**: it does not beat the bar.
 - Fitted to the activities, CPA gives good dried gas, but so does PR with k(T), to the same figure. Neither number is a test: the reference is what they were fitted to.
@@ -304,7 +309,7 @@ With CR-1 instead, MEG fails (a_w 0.049) and PG fails (0.051). Jia 2018 (MEG) is
 - **False splits: none** for any row (72 states, direct scan). PR with k = 0 splits in all 72, so the scan does see a split.
 - PR with a k(T) that follows the activity is stable too; it is not used because its boiling points are 2.5 to 2.8 K off (limit 1.0).
 
-**Ruled for TEG:** CPA ships with the published 2003 set only when Derawi's glycol-water paper confirms k and rule, labelled "below the standard" and with the same warning as D180's PR. For design use neither. What would settle it is the measured gas over TEG of Qvistgaard 2023 and Trancoso 2024 (section 10).
+**Ruled for TEG:** CPA ships with the published 2003 set and CR-1, k -0.211 (both confirmed in Derawi 2003), labelled "below the standard" and with the same warning as D180's PR. For design use neither. What would settle it is the measured gas over TEG of Qvistgaard 2023 and Trancoso 2024 (section 10).
 
 **Glycol lost to the gas** (methane k fitted to the solubility in MEG of one paper, 0.091):
 
@@ -339,13 +344,13 @@ Only the water activity was replaced; nothing in the hydrate code was touched or
 
 | Group | D132, PR | with CPA's a_w | Limit 1.0 K |
 |---|---|---|---|
-| CH4 10 / 20 wt % | +0.80 / +3.24 | +0.29 / **+1.37** | pass / fail |
-| C2H6 10 / 20 | +0.97 / +3.22 | +0.43 / **+1.24** | pass / fail |
-| C3H8 5 / 10.4 | +0.70 / +1.15 | +0.54 / +0.48 | pass / pass |
-| H2S 10 / 20 | +1.48 / +1.95 | +0.99 / +0.21 | pass (at the limit) / pass |
-| CO2 10 / 20 | +4.55 / +6.69 | **+4.03 / +4.79** | fail / fail: the base model without methanol is +3.94 |
+| CH4 10 / 20 wt % | +0.80 / +3.24 | +0.31 / **+1.45** | pass / fail |
+| C2H6 10 / 20 | +0.97 / +3.22 | +0.45 / **+1.33** | pass / fail |
+| C3H8 5 / 10.4 | +0.70 / +1.15 | +0.54 / +0.51 | pass / pass |
+| H2S 10 / 20 | +1.48 / +1.95 | **+1.01** / +0.28 | fail by 0.01 / pass |
+| CO2 10 / 20 | +4.55 / +6.69 | **+4.05 / +4.87** | fail / fail: the base model without methanol is +3.94 |
 
-CPA would remove about 60 % of the error at 20 wt %, and it would not lift the refusal of methanol by itself. The hydrate code stays with the cubic packages; D135 to D139 are untouched. Hydrates with CPA are a separate later task.
+CPA would remove more than half of the error at 20 wt % for methane and ethane, and it would not lift the refusal of methanol by itself. The hydrate code stays with the cubic packages; D135 to D139 are untouched. Hydrates with CPA are a separate later task.
 
 ## 4. GERG-2008
 
@@ -481,7 +486,7 @@ Limits for the build: CPA at most 8, LKP 10, GERG 80 times PR on the same feed; 
 | **D182** | K1 | CPA as a pure model: F and all derivatives, site fractions, roots, stability of glycol mixtures; `thermo/src/cpa/` | the approval | any time if the hash does not move | tests of the crate: the papers' tables, exact SRK, Gibbs-Duhem 1e-10, derivatives 1e-8 |
 | **D183** | K2 | Lee-Kesler-Plöcker as a pure model; `thermo/src/lkp/` | the approval | the same | tests: the tables of 1975 |
 | **D184** | K3 | GERG-2008: transcription, model, density solver; `thermo/src/gerg/` | the approval | the same | tests: NIST point, pure fluids |
-| **D185** | D | CPA data: sets with sources, k_ij and beta by D130's rules; DEA, MDEA, sulfolane; TEG with a newer set | D182, D180, the first papers of section 10 | hashed cases not while M6-1B is open | V096 pure compounds, V097 pairs with water, V098 glycols |
+| **D185** | D | CPA data. First the hydrocarbon constants of 3.4; then sets with sources, k_ij and beta by D130's rules; DEA, MDEA, sulfolane; TEG with a newer set | D182, D180 | hashed cases not while M6-1B is open | V096 pure compounds, V097 pairs with water, V098 glycols |
 | **D186** | P1, P2 | The trait, its use in the flashes and in `fluid/eos.rs`; no number changes | M6-1B merged; may be built beside M6-2 | **after M6-2**, which may still change `Fluid`; agreed with the milestone 6 coordinator | V095 |
 | **D187** | P3a | CPA in the engine: three phases, water content, warnings, refusals, its name | D185, D186 | one by one | V099 water content and dew points; **V200 dehydration: the separator port of a glycol-rich liquid, beside a gas and beside an oil**; V201 glycol lost to the gas |
 | **D188** | P3b | Lee-Kesler-Plöcker in the engine: refusals, envelope without a critical point, its name | D183, D186 | one by one | V205 tables of 1975, V206 measured bubble points and densities |
@@ -516,46 +521,41 @@ Limits for the build: CPA at most 8, LKP 10, GERG 80 times PR on the same feed; 
 | Water in cyclohexane, m-xylene, decane | 43, 35, 17 % | 20, 11, 5 % |
 | Hexane, heptane, octane in water | 33 % to a factor 3 | 40 % |
 | MEG and PG with the CR-1 rule | a_w 0.049, 0.051 | 0.02 |
-| Methanol with the CR-1 rule | 1.80 K, y 0.024 | 1.0, 0.02 |
+| Methanol with the CR-1 rule and its published k -0.094 | 1.71 K, y 0.024 | 1.0, 0.02 |
 | PG set of 2003 against the paper's own vapour pressure error | 1.9 against 4.8 % printed | 0.5 points |
-| V051 with CPA's a_w: CH4, C2H6 at 20 wt %; CO2 | +1.37, +1.24; +4.0 to +4.8 K | 1.0 K |
+| V051 with CPA's a_w: CH4, C2H6 at 20 wt %; H2S at 10; CO2 | +1.45, +1.33; +1.01; +4.0 to +4.9 K | 1.0 K |
 
 Not done: MDEA, DEA and sulfolane; GERG coded; LKP bubble points against measured data; ternary methanol systems.
 
 ## 9. Where each number comes from
 
-| Constant | Source | First hand? | What would confirm it |
-|---|---|---|---|
-| Form of the equation, simplified g | Liu 2020 (DTU thesis), Derawi 2003 cites Kontogeorgis 1999 | no | Kontogeorgis 1999 |
-| Water, 5 constants | Raghunanan 2024, Table B.2, from Qvistgaard 2023 | **no** | Kontogeorgis 1999 |
-| Methanol, 5 constants | the same table, from Folas 2006 | **no** | Kontogeorgis 1999 or 2006 |
-| MEG, DEG, TEG, PG, 5 constants each | Derawi 2003, *Fluid Phase Equilib.* 209, 163, Table 5 | **yes** (page image) | - |
-| Ethanol, MEA | **own fit** to pure vapour pressure and density | - | Kontogeorgis 2006; Avlund 2008 |
-| Own TEG sets A and B | **own fit**, not proposed for shipping | - | - |
-| Methanol-water k -0.094 | Raghunanan 2024, Table B.3, from Qvistgaard 2023; rule not named there | **no**; the rule (Elliott) is chosen here, after both were scored | Kontogeorgis 2006, Part 2 |
-| TEG-water k -0.211 | the same table; rule not named | **no** | **Derawi 2003, 10.1021/ie0206103** |
-| MEG-water -0.1155, DEG-water -0.1153, PG-water -0.1483 | **own fit** | - | **Derawi 2003, 10.1021/ie0206103**: published k of the same four glycols with water and the rule for each. If its values differ, theirs are scored on the same points and the better out-of-sample one is taken |
-| All other k and every solvation beta | **own fit** | - | Tsivintzelis 2010, 2011 for H2S and CO2 |
-| Hydrocarbons, gases | the engine's Tc, pc, omega in SRK | - | Yakoumis 1997 for the alternative |
-| DEA, MDEA, sulfolane | **nothing** | - | Avlund 2008 (DEA, MDEA) |
+| Constant | Source | Kind |
+|---|---|---|
+| Form of the equation, simplified g | Kontogeorgis et al. 1999, Eq. 2 and 3 | published, read |
+| Water, methanol: 5 constants each | Kontogeorgis et al. 1999, Table 1 | published, read |
+| MEG, DEG, TEG, PG: 5 constants each | Derawi et al. 2003, *Fluid Phase Equilib.* 209, 163, Table 5 | published, read |
+| Methanol + water: Elliott, -0.09 | Kontogeorgis et al. 2006, Part 2, Table 2 (298 to 523 K) | published, read |
+| TEG + water: CR-1, -0.211 | Derawi et al. 2003, *Ind. Eng. Chem. Res.* 42, 1470, Table 3 (fitted at 297.6 K) | published, read |
+| MEG + water: Elliott, -0.1155 | **own fit** | agrees with Derawi 2003, Table 4: -0.115 |
+| DEG + water: CR-1, -0.1153 | **own fit** | agrees with Derawi 2003, Table 3: -0.115 |
+| PG + water: Elliott, -0.1483 | **own fit** | **not confirmed**: in none of the papers |
+| Ethanol: 5 constants, and k -0.0983 with water | **own fit** | better out of sample than the published set (Part 1, Table 4) with -0.11 (Part 2, Table 2) |
+| MEA: 5 constants, and k with water | **own fit** | to be compared with Avlund 2008 |
+| All other k and every solvation beta | **own fit** | H2S and CO2 to be compared with Tsivintzelis 2010, 2011 |
+| Hydrocarbons, gases | the engine's Tc, pc, omega in SRK | alternative in Part 1, Table A2 (3.4) |
+| Solvation: energy half of the partner's | Raghunanan 2024, Eq. A-63, after Kontogeorgis and Folas 2010 | second-hand |
+| DEA, MDEA, sulfolane | **nothing** | Avlund 2008 (DEA, MDEA) |
 
-(10.1021/ie0206103 is confirmed at Crossref: Derawi, Kontogeorgis, Michelsen, Stenby, *Ind. Eng. Chem. Res.* 42 (2003) 1470. Not read yet; what it holds is inferred from its title.)
-Equations and tables were read from page images: Kontogeorgis et al. 1996 (*Ind. Eng. Chem. Res.* 35, 4310; the original CPA with another g, not used), Derawi et al. 2003, Lee and Kesler 1975 (*AIChE J.* 21, 510), Plöcker, Knapp and Prausnitz 1978 (*Ind. Eng. Chem. Process Des. Dev.* 17, 324),
-Kunz and Wagner 2012 (*J. Chem. Eng. Data* 57, 3032), Liu 2020 (PhD thesis, DTU) and Raghunanan 2024 (MSc thesis, University of KwaZulu-Natal, Appendix B). Lee and Kesler's Tables 8 to 14 were not read. NIST's GERG test values: public repository `usnistgov/AGA8`, its test file only.
+Equations and tables were read from page images: Kontogeorgis et al. 1996 (*Ind. Eng. Chem. Res.* 35, 4310; the original CPA with another g, not used), Kontogeorgis et al. 1999 (*Fluid Phase Equilib.* 158-160, 201), Derawi et al. 2003 (both papers), Kontogeorgis et al. 2006 (*Ind. Eng. Chem. Res.* 45, 4855 and 4869), Lee and Kesler 1975 (*AIChE J.* 21, 510), Plöcker, Knapp and Prausnitz 1978 (*Ind. Eng. Chem. Process Des. Dev.* 17, 324),
+Kunz and Wagner 2012 (*J. Chem. Eng. Data* 57, 3032), Liu 2020 (PhD thesis, DTU; parts) and Raghunanan 2024 (MSc thesis, University of KwaZulu-Natal, Appendix B). Lee and Kesler's Tables 8 to 14 were not read. Not read: Michelsen and Hendriks 2001 (*Fluid Phase Equilib.* 180, 165), whose method for the derivatives (3.1) was derived and tested here. NIST's GERG test values: public repository `usnistgov/AGA8`, its test file only.
 
 ## 10. Papers wanted
 
 | Paper | DOI | For | Access |
 |---|---|---|---|
-| **Kontogeorgis et al. 1999** (*Fluid Phase Equilib.* 158-160, 201) | 10.1016/S0378-3812(99)00060-6 | the simplified g, and water and methanol first hand. **Needed before D185 ships** | paid |
-| **Kontogeorgis et al. 2006**, Ten years with CPA, Part 1 and Part 2 | 10.1021/ie051305v, 10.1021/ie051306n | sets of ethanol and others; cross-association rules and k_ij. **Needed before D185 ships** | paid |
 | Trancoso et al. 2024, TEG systems (*J. Chem. Eng. Data* 69, 3544) | 10.1021/acs.jced.4c00141 | TEG with methane, ethane and water, measured and with CPA | paid |
 | Qvistgaard et al. 2023 (*Fluid Phase Equilib.* 565, 113660) | 10.1016/j.fluid.2022.113660 | TEG, water and natural gas at 60 to 125 bar: the contactor test | not checked |
-| **Derawi et al. 2003**, glycol-water | 10.1021/ie0206103 | published k_ij and rule of MEG, DEG, TEG, PG with water. **Needed before glycols ship** | paid; asked for |
 | Avlund et al. 2008 | 10.1021/ie800040g | MEA, DEA, MDEA sets | paid |
 | Tsivintzelis et al. 2010, 2011 | 10.1002/aic.12207, 10.1016/j.fluid.2011.02.006 | solvation of H2S and CO2 | paid |
-| Yakoumis et al. 1997 | 10.1016/S0378-3812(96)03200-1 | fitted hydrocarbon constants (3.4) | paid |
-| Michelsen and Hendriks 2001 | 10.1016/S0378-3812(01)00344-2 | the derivatives of 3.1. The method was derived and tested here without it | paid |
-| Kruger et al. 2018, MEG schemes | 10.1016/j.fluid.2017.11.026 | a better MEG | paid |
 
-DOIs were checked at Crossref. "Paid" is expected from the publishers, not tested one by one. Folas's PhD thesis (DTU, 2006; https://core.ac.uk/download/13745947.pdf) is free but needs a browser; it may replace the first two lines.
+DOIs were checked at Crossref. "Paid" is expected from the publishers, not tested one by one.

@@ -7996,7 +7996,7 @@ The owner wanted these packages now instead of in milestone 8, and approved the 
 - **One ideal gas**, the engine's, for every package.
 
 **Result against Peng-Robinson, on data neither was fitted to**
-- CPA is better for gases and hydrocarbons dissolved in water (CO2 3.9 % off against 97 %, H2S 12.7 against 69 %, benzene 11.8 against 99 %), for methanol (water activity coefficient 0.002 off against 0.032: it passes D134's standard, which no form of PR did), for ethanol, and for ethylene glycol lost to the gas (8 to 21 % off against about 5 times).
+- CPA is better for gases and hydrocarbons dissolved in water (CO2 3.9 % off against 97 %, H2S 12.7 against 69 %, benzene 11.8 against 99 %), for methanol (Elliott's rule, k -0.09 as published: water activity coefficient 0.002 off against 0.032; it passes D134's standard, which no form of PR did), for ethanol, and for ethylene glycol lost to the gas (8 to 21 % off against about 5 times).
 - **CPA does not beat Peng-Robinson for TEG with water.** Five sources, each left out in turn: 14.4 to 14.7 % against 14.5 %; the limit is 10 %. The published set with its published k_ij makes the dried gas 23 to 25 % off, mostly too dry. The sources disagree with each other by 15 to 20 %.
 - Ethylene, diethylene and propylene glycol with water: equal, both pass.
 - Failed limits are listed in section 8 of the design.
@@ -8005,13 +8005,20 @@ The owner wanted these packages now instead of in milestone 8, and approved the 
 **Checked by the coordinator** with a CPA of its own that codes only F(T, V, n) and takes P and ln phi from numerical derivatives: TEG with k -0.211 (CR-1), water activity 6.1 and 3.5 % off, infinite dilution 32.4 and 40.7 % low; MEG (Elliott, -0.1155) water activity 0.0124 off; CO2 in water 0.0204 at 323 K and 100 bar. Lee-Kesler-Plöcker Z of the natural gas 0.20 %, worst 0.73 %; two other gases 0.24 and 0.32 %.
 
 **Rulings on the design's questions**
-- Hydrocarbons in CPA: the engine's constants (looked at again if Yakoumis 1997 comes).
-- Water and methanol constants are second-hand (a thesis): build and test with them, ship only after an original paper is read.
-- TEG in CPA: not as a dehydration package. It ships "below the standard" with D180's warning, after Derawi's paper on glycols with water (10.1021/ie0206103) is read.
+- Hydrocarbons in CPA: the engine's constants as the default. The first job of D185 scores the published fitted constants (Kontogeorgis 2006, Part 1, Table A2) against them.
+- Published constants ship only when read in an original paper. Met on 2026-12-25 for water, methanol, ethanol and the glycols.
+- TEG in CPA: not as a dehydration package. It ships "below the standard" with D180's warning.
 - CO2 (gas side), MEA, cyclohexane, m-xylene, decane and the alkanes in water miss a limit: "below the standard" with a warning (D131, rule 3). Aromatics in TEG are refused for emissions.
 - The app's "Peng-Robinson / Lee-Kesler (PR/LK)" stays refused: it is another method.
 - Hydrates with CPA: a separate later task. No HYSYS run of CPA now.
 - **Open, the owner's decision:** whether GERG-2008 gives the bubble and dew points of every stream (`saturationFor` null, as approved) or only when asked, with times measured in the engine (D189).
+
+**The original papers (2026-12-25)**, read from page images: Kontogeorgis 1999, Derawi 2003 (glycols with water), Kontogeorgis 2006 Parts 1 and 2.
+- Our fits agree with the published k_ij: MEG -0.1155 (printed -0.115, Elliott), DEG -0.1153 (printed -0.115, CR-1). Propylene glycol with water is in none of them.
+- **Corrected:** the first score of methanol joined k -0.094 with Elliott's rule. The paper prints -0.094 for CR-1 at 298 K. Published pairings on the same test: Elliott -0.09 passes (0.53 K, y 0.011, gamma_w 0.0018) and is taken; CR-1 -0.094 fails (1.71 K, y 0.024).
+- Ethanol: our own set stays; on the unseen paper 0.28 K against 0.62 K with the published set.
+- TEG's k -0.211 was fitted by its authors to the activities at 297.6 K, so its 6 % there is a fit. The leave-one-out result and the verdict stand.
+- With the published methanol k, the estimate for hydrates with 10 wt % methanol and H2S is 1.01 K, over the limit of 1.0.
 
 **Tasks:** D182 CPA model, D183 Lee-Kesler-Plöcker model, D184 GERG-2008 model, D185 CPA data, D186 the interface (merges after M6-2), D187 CPA, D188 Lee-Kesler-Plöcker and D189 GERG-2008 in the engine. Cases V095 to V099 and V200 to V219. A package's name enters the contract only with the package.
 
