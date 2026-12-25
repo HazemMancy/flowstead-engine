@@ -4,7 +4,6 @@
 //! Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 use crate::contract::{AssayPoint, DistillationCurveResult, PetroleumPropertiesRequest, PetroleumPropertiesResult};
-use crate::{RHO_WATER_60F, T_60F};
 use fs_components::assay::bulk::{WATSON_K_MEABP, watson_k};
 use fs_components::assay::cut::{CO2_ONE_ATM_K, M_LIGHT_END_SG, table_2_1_sg};
 use fs_components::assay::interconvert as ic;
@@ -13,6 +12,7 @@ use fs_components::assay::stream::{
 };
 use fs_components::assay::{Basis, D86Method, PA_PER_MMHG, Warning};
 use fs_components::{Compound, Database, Family};
+use fs_thermo::density::{RHO_WATER_60F, T_60F};
 use fs_thermo::density::{costald_constants, costald_saturated};
 use std::collections::BTreeMap;
 

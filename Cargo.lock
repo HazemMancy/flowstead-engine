@@ -155,6 +155,7 @@ dependencies = [
  "fs-solver",
  "fs-thermo",
  "fs-transport",
+ "fs-unitops",
  "serde",
  "serde_json",
 ]

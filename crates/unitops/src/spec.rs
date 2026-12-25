@@ -99,6 +99,7 @@ pub fn pick_one(needs: &str, given: &[Candidate], how: Agreement) -> Result<(f64
 }
 
 #[cfg(test)]
+#[allow(clippy::float_cmp)]
 mod tests {
     use super::*;
 

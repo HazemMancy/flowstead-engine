@@ -89,6 +89,11 @@ impl EosFluid {
         self.pkg
     }
 
+    /// The component of a name, as the request or the database spells it.
+    pub fn index_of(&self, name: &str) -> Option<usize> {
+        self.pkg.set.index_of(name)
+    }
+
     pub fn water_handling(&self) -> WaterHandling {
         self.water
     }
