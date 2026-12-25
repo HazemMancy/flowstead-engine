@@ -7984,6 +7984,73 @@ solution. The messages say that the split may be false. The method is right on t
 
 **Check.** Hash e29eb929c42022e5 to **47ad3a6c8d1ba93b**; 603 cases, 14,882 checks, 0 blocking failures. 961 others fail, one more than before: monoethanolamine's limit above. `tools/check-local.sh` runs the tests of `fs-transport` on wasm32 too now.
 
+## D182. The CPA kernel: SRK with hydrogen bonds, in the crate only (task K1; 2026-12-25; built by [Opus]; design D181 approved by the owner; rulings by the M5 coordinator)
+
+**Status.** `fs_thermo::cpa::CpaEos`: the equation, all first and second derivatives, site fractions and volume roots, behind the existing `ThermoModel`. **No package, no contract, no data file, no output changes; hash unchanged (47ad3a6c8d1ba93b).** Method: `docs/THERMO-DESIGN.md` 1.7. The code was written new, from the equations.
+
+**What it holds**
+- SRK plus association in the simplified form, g = 1 / (1 - 1.9 eta). Sets of the 1996 form or of Peng-Robinson CPA do not belong in it.
+- Schemes 2B and 4C, and one solvating site that bonds to acceptors only. Rules CR-1 and Elliott, or a solvation beta, stored with the k_ij of the pair. **A pair that can bond and has no rule is an error**, not a default.
+- With nothing that can bond, the engine's SRK alone runs. An absent compound (x = 0) that would bond to a present one, as water in carbon dioxide, gets the value a trace of it has; the present compounds keep SRK's bits.
+- Site fractions or a volume that do not converge are an error (`InvalidInput` with its own text: a variant of its own in `ThermoError` is left to step P1).
+
+**Results.** The limits were fixed before the first run (D181 and the task).
+
+| Test | Result | Limit | |
+|---|---|---|---|
+| No association: every method against the engine's SRK, 2,000 states, 3 root choices | 0 bits differ | 0 | met |
+| F against an independent F, 840 states | 3.4e-13 | - | |
+| First derivatives of F against differences of the independent F | 6.6e-11 | 1e-8 | met |
+| Second derivatives against differences of the first | 3.0e-7, rounding of the quotient in a thin gas | 1e-6 | met |
+| Derivatives of ln phi and v at T, P, 1,680 states | 8.3e-9, the rounding of ln phi (16 ulp) allowed for | 1e-6 | met |
+| Gibbs-Duhem; homogeneity of F | 1.5e-13; 2.8e-11 | 1e-10 | met |
+| 10,400 site fractions against a solution in twice the precision, solvating compounds included | 1.3e-14 relative | 1e-12 | met |
+| Volume roots, 10,000 random states, 3,556 of them with three roots, against a scan with bisection | none missed, none extra; 2.4e-14 | none missed | met |
+| Derawi 2003, Table 5: vapour pressure MEG, DEG, TEG | 0.91, 1.85, 3.02 % (printed 0.90, 1.77, 3.04) | 0.5 points | met |
+| **The same, propylene glycol** | **1.89 % (printed 4.78)** | 0.5 points | **failed**, as D181 recorded; cause not known |
+| Table 5: density MEG, PG, DEG, TEG | 1.58, 1.51, 1.59, 1.61 % (printed 1.58, 1.50, 1.58, 1.61) | 0.3 points | met |
+| Table 6: heptane in MEG, DEG, TEG | 908.5, 121.6, 68.1 (printed 922, 123, 69) | 5 % | met |
+| **Derawi 2003 (glycol + water), Tables 3 and 4**, dP: methanol 333.15 K, CR-1 k -0.055 and 0; Elliott -0.088 and 0 | 0.54, 7.73; 0.75, 13.73 % (printed 0.57, 7.66; 0.72, 13.65); 100 dy within 0.01 | 0.5 points; 5 % for k = 0; 100 dy 0.1 | met |
+| TEG 332.6 K: CR-1 k -0.201 and 0; Elliott -0.337 and 0 | 3.78, 53.64; 10.33, 106.50 % (3.77, 53.56; 10.35, 106.39) | the same | met |
+| TEG 297.6 K, CR-1 k -0.211 | 6.02 % (5.62) | the same | met |
+| **TEG 297.6 K: CR-1 k 0; Elliott -0.372 and 0** | **75.51; 14.20, 190.01 % (70.25; 13.64, 170.03)** | the same | **failed** |
+| Kontogeorgis 2006, Table A1, monomer Tc, Pc, m of 14 compounds | 13 inside the rounding of the printed inputs | all | |
+| **The same, pentanol** | **577.49 K, 42.711 bar, 0.92246 (577.32, 42.674, 0.92220)** | | **failed** |
+| The coordinator's own program, with its inputs (water of the thesis): TEG + water, activity at 298, 333 K; infinite dilution, two sources | 6.05, 3.47 %; 32.43, 40.69 % low (6.1, 3.5; 32.4, 40.7) | last digit | met |
+| MEG + water, activity; CO2 in water at 323.15 K, 100 bar | 0.01243; 0.02039 (0.0124; 0.0204) | last digit | met |
+| The same with the first-hand water | 6.04, 3.45; 32.45, 40.70; 0.01239; **0.02054** | not judged | |
+| Stability of TEG + water and MEG + water, 250 to 480 K, 5,850 feeds each | no split; every trial converged | none | met |
+| The same feeds in part, trials stopped early on purpose: 942 unconverged | none counted as a split | none | met |
+| PT flash, 192 states, one to three phases, `fs-flash` unchanged | ln f 5.3e-11 | 1e-9 | met |
+| Bubble and dew points, four mixtures, `fs-flash` unchanged | ln f 1.8e-11 | 1e-9 | met |
+
+**The failures.** TEG at 297.6 K: the four differences, times 24 points, are 10, 126, 13 and 480, near what one measured point at x_water 0.33 adds (11, 122, 15, 473), as if the paper had counted it as zero; not proved. The points (Herskowitz 1984) are smooth, and 332.6 K agrees. Pentanol: its printed Pc and Tc need b = 0.09745, which the paper's Table 4 prints as 0.0974, cut off and not rounded, as it does with methanol (0.030978 as 0.0309).
+
+The agreement with the coordinator's program is a check of the code. The same rows say what D181 said of the model: for TEG with water it is **not** good (water at infinite dilution a third too low).
+
+**Speed**, ln phi with the choice between both roots, 320 K and 50 bar, this computer while other work ran, against the engine's SRK in the same run:
+
+| Compounds | Engine's SRK | CPA, none associating | One | Two | Three |
+|---|---|---|---|---|---|
+| 3 | 1.25 us | 1.35 | 12.6 (10 times) | 22.2 (18) | 22.0 (18) |
+| 10 | 3.92 | 3.87 | 9.8 (2.5) | 17.0 (4.3) | 26.4 (6.7) |
+| 3, with derivatives | - | 3.85 | 18.8 | 31.9 | 35.5 |
+| 10, with derivatives | - | 9.19 | 19.0 | 35.7 | 45.0 |
+
+Above the 8 times of D181 for three compounds, as that design expected; no volume is kept between calls. The limit is one of a PT flash and is judged in step P3a.
+
+**Found on the way**
+- **The engine's stability test counts a trial that did not converge as a proof of a split when its tangent plane distance is below -1e-6** (THERMO-DESIGN 7.5, D59). The task asked that such a trial never counts. The engine computes the distance itself at the trial's composition, and a negative one proves the split for any composition, converged or not; the false splits of D181's scripts came from judging by `1 - sum W`, which is the distance only at convergence. Here every trial converged, and 942 trials stopped early on purpose gave no false split. Nothing was changed; for the coordinator.
+- The first run of the difference tests failed on the test's side: steps too long next to a limit of stability, and the reference's F losing digits in a thin gas. Step choice and reference were corrected, no limit was.
+
+**Sources**, all read from page images: water and methanol, Kontogeorgis et al. 1999, Table 1 (they replace the second-hand values of D181, which now only repeat the coordinator's check); glycols, Derawi et al. 2003 (*Fluid Phase Equilib.* 209, 163), Table 5; the Tc of each set, Kontogeorgis et al. 2006, Table A1 (water 647.29 K); the equation, Derawi et al. 2003 (*Ind. Eng. Chem. Res.* 42, 1470), Eqs. 4 to 9. They stand as test inputs only. The infinite-dilution values of Parrish and Bestani were read from a figure (D180). Michelsen and Hendriks 2001 was not in hand: the derivatives were derived here.
+
+**For step D.** Derawi's Table 3 gives k -0.094 of methanol + water for **CR-1** at 298.15 K; D181 took it with the Elliott rule. Its Table 4 confirms D181's own fits: MEG Elliott -0.115 (own -0.1155), and Table 3 DEG CR-1 -0.115 (own -0.1153).
+
+**Open.** One solvating site bonds to acceptors, also for aromatics. With water, glycols and alcohols alone the side makes no difference, but an aromatic then competes with carbon dioxide or hydrogen sulfide for the same acceptors; step D must decide it. The design's refusal below 200 K and its warnings belong to the package (P3a), not to the kernel.
+
+**Check.** `fs-thermo` tests and the CPA tests of `fs-flash` in debug and release, library tests of `fs-thermo` on wasm32-wasip1, clippy of both crates; the 603 validation cases give the hash of main on x86_64. `tools/check-local.sh` waits for the coordinator. In debug the difference tests take a quarter of their states (time).
+
 ## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
 
 **Status: approved by the owner on 2026-12-24 ("Approve all"), relayed by the M6 coordinator.** The design is `docs/M6-DESIGN.md`; no code, data or validation output changes (hash unchanged). Nothing is built yet.

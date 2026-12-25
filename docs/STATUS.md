@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **D182 (K1, 2026-12-25, [Opus]; rulings by the M5 coordinator):** the CPA equation is in `fs-thermo` (`cpa`), tested, and used by nothing yet: no package, no output changes, hash unchanged (47ad3a6c8d1ba93b). The present PT, bubble and dew point flashes take it as it is.
+  **Failed limits:** vapour pressure of propylene glycol against Derawi 2003 (1.89 %, printed 4.78), three rows of TEG + water at 297.6 K (k 0 and Elliott), pentanol's monomer constants. Slower than SRK by 2.5 to 18 times per ln phi. Next: the CPA data (step D).
 - **Milestone 6 designed and approved by the owner (D190; 2026-12-24, "Approve all"; [Opus]; docs only):** `docs/M6-DESIGN.md` covers every unit operation, the black-oil package and the solver, with worked examples and case numbers V100 to V199. No code, hash unchanged. Reviewed by the M6 coordinator:
   13 corrections made, C1 to C10 ruled; O1 to O6 answered by the owner. `solve` will estimate what a hypothetical lacks and name each estimate (O6, amends D156 Q-G1; task M6-1A). Next: M6-1A. Beggs and Brill 1973, Payne 1979 and Hooper 1981 are in hand: two-phase pipes, level, uphill and downhill, and nearly all fittings are in M6-6 (C6, C10).
 - **D179 (2026-12-24, [Opus]; ordered by the owner; rulings by the M5 coordinator):** methanol, ethanol, propylene glycol, monoethanolamine, methyl diethanolamine and sulfolane have a liquid viscosity, pure and (but sulfolane) with water at any share, two together, and with
