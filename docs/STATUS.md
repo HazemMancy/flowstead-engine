@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **D181 (design approved by the owner 2026-12-25; [Opus]; docs only; rulings by the M5 coordinator):** CPA, GERG-2008 and Lee-Kesler-Plöcker are brought forward from milestone 8: `docs/PACKAGES-DESIGN.md`. On data neither was fitted to, CPA beats Peng-Robinson for gases and hydrocarbons dissolved in water, methanol, ethanol and ethylene glycol lost to the gas; **for drying gas
+  with TEG Peng-Robinson is the better package** (13 to 17 % off on measured gas; published CPA 41 to 55 %; limit 10). Hash unchanged. Next: D182 (CPA model) and D183 (Lee-Kesler-Plöcker model), then D184 (GERG-2008); the interface step D186 merges after M6-2. CPA's published constants are read in their original papers. Wanted, not blocking: Trancoso 2024, Tsivintzelis 2010 and 2011.
 - **M6-1A built (2026-12-24, [Opus]; D191; rulings by the M6 coordinator):** the whole contract of a solve. Every field is used or named in a message; a hypothetical by boiling point or molar mass is completed by estimates, each named; new stream keys: molar enthalpy, standard liquid volume, Cv, Cp/Cv,
   kinematic viscosity, bubble and dew points (`saturationFor`). Benchmark 18 passes. **No existing number moved** (31,708 of the cases; 117,867 of 1264 requests, x86_64 and wasm32). **Failed limits:** benchmark 17's water density (+1.04 %, limit 0.5), V031's liquid (-0.76 %, limit 0.5). **With the owner:** a typed enthalpy without a named
   basis and `a12` / `a21` beside `kij` (both warned now), the water density. The app must send every field of an assay's hypotheticals back. Hash 47ad3a6c8d1ba93b to 70a6d29b0a62f61e (new cases only: V031, V100 to V102). Next: M6-1B.
@@ -1067,8 +1069,8 @@ Design: `docs/M6-DESIGN.md` (D190), approved by the owner on 2026-12-24. Order (
 ## Milestone 8 and later
 
 Columns (inside-out) [Fable design, Opus implementation], reactors (conversion, equilibrium, Gibbs), safety
-(PSV, depressuring; API 520 / 521), activity models (NRTL, UNIQUAC), CPA, GERG-2008, IAPWS-95 package (IF-97 moved
-to milestone 4, M4-6, owner's ruling 2026-11-15).
+(PSV, depressuring; API 520 / 521), activity models (NRTL, UNIQUAC), IAPWS-95 package (IF-97 moved
+to milestone 4, M4-6, owner's ruling 2026-11-15; CPA, GERG-2008 and Lee-Kesler-Plöcker brought forward: D181 to D189).
 Each starts with a design session that extends the docs.
 
 ## Session log

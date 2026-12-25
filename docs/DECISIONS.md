@@ -7984,6 +7984,50 @@ solution. The messages say that the split may be false. The method is right on t
 
 **Check.** Hash e29eb929c42022e5 to **47ad3a6c8d1ba93b**; 603 cases, 14,882 checks, 0 blocking failures. 961 others fail, one more than before: monoethanolamine's limit above. `tools/check-local.sh` runs the tests of `fs-transport` on wasm32 too now.
 
+## D181. Design of three property packages, CPA, GERG-2008 and Lee-Kesler-Plöcker, brought forward from milestone 8 (2026-12-24, approved by the owner 2026-12-25; designed by [Opus]; plan only; rulings by the M5 coordinator under the owner's approval, the interface agreed with the M6 coordinator)
+
+The owner wanted these packages now instead of in milestone 8, and approved the design ("Approve the design", 2026-12-25). The design is `docs/PACKAGES-DESIGN.md`. No code; no number moves.
+
+**What it decides**
+- **Interface.** No second interface above the flashes. The three packages reach the unit operations through the implementation of `Fluid` that M6-1B builds (`EosFluid`); below it one trait, `PropertyPackage` in `crates/thermo`, replaces `&CubicPackage` in the energy, volume, stream and water functions of `crates/flash`. PR and SRK keep every bit.
+- **CPA**: SRK with association and the simplified radial distribution function. Compounds that do not associate keep the engine's SRK constants, so CPA without water, alcohols, glycols or amines is SRK to the last bit; k_ij are our own.
+- **GERG-2008**: its 21 compounds; 34 of our 55 and every hypothetical are refused by name, with no silent lumping.
+- **Lee-Kesler-Plöcker**: both reference fluids always on the same side, vapour or liquid. No critical point, no water.
+- **One ideal gas**, the engine's, for every package.
+
+**Result against Peng-Robinson, on data neither was fitted to**
+- CPA is better for gases and hydrocarbons dissolved in water (CO2 3.9 % off against 97 %, H2S 12.7 against 69 %, benzene 11.8 against 99 %), for methanol (Elliott's rule, k -0.09 as published: water activity coefficient 0.002 off against 0.032; it passes D134's standard, which no form of PR did), for ethanol, and for ethylene glycol lost to the gas (8 to 21 % off against about 5 times).
+- **For drying gas with TEG, Peng-Robinson is the better package.** Measured water in gas over TEG (Qvistgaard 2023, 59 states, 60 to 125 bar): Peng-Robinson 13 to 17 % off when these data are left out of its fit, the best published CPA set 41 and 55 % (its authors' own figures), too dry; the limit is 10 %. On five sources of the liquid alone the two are equal (14.5 against 14.4 to 14.7 %). Our own CPA sets are not scored on the gas yet: the first TEG job of D185, with six sources and both models.
+- Ethylene, diethylene and propylene glycol with water: equal, both pass.
+- Failed limits are listed in section 8 of the design.
+- Lee-Kesler-Plöcker: natural gas Z 0.20 % off the reference (PR 1.90 %).
+
+**Checked by the coordinator** with a CPA of its own that codes only F(T, V, n) and takes P and ln phi from numerical derivatives: TEG with k -0.211 (CR-1), water activity 6.1 and 3.5 % off, infinite dilution 32.4 and 40.7 % low; MEG (Elliott, -0.1155) water activity 0.0124 off; CO2 in water 0.0204 at 323 K and 100 bar. Lee-Kesler-Plöcker Z of the natural gas 0.20 %, worst 0.73 %; two other gases 0.24 and 0.32 %.
+
+**Rulings on the design's questions**
+- Hydrocarbons in CPA: the engine's constants as the default. The first job of D185 scores the published fitted constants (Kontogeorgis 2006, Part 1, Table A2) against them.
+- Published constants ship only when read in an original paper. Met on 2026-12-25 for water, methanol, ethanol and the glycols.
+- TEG in CPA: not as a dehydration package. It ships "below the standard", and its message points to Peng-Robinson for TEG drying.
+- CO2 (gas side), MEA, cyclohexane, m-xylene, decane and the alkanes in water miss a limit: "below the standard" with a warning (D131, rule 3). Aromatics in TEG are refused for emissions.
+- The app's "Peng-Robinson / Lee-Kesler (PR/LK)" stays refused: it is another method.
+- Hydrates with CPA: a separate later task. No HYSYS run of CPA now.
+- **Open, the owner's decision:** whether GERG-2008 gives the bubble and dew points of every stream (`saturationFor` null, as approved) or only when asked, with times measured in the engine (D189).
+
+**The original papers (2026-12-25)**, read from page images: Kontogeorgis 1999, Derawi 2003 (glycols with water), Kontogeorgis 2006 Parts 1 and 2, Avlund 2008, Qvistgaard 2023.
+- Our fits agree with the published k_ij: MEG -0.1155 (printed -0.115, Elliott), DEG -0.1153 (printed -0.115, CR-1). Propylene glycol with water is in none of them.
+- **Corrected:** the first score of methanol joined k -0.094 with Elliott's rule. The paper prints -0.094 for CR-1 at 298 K. Published pairings on the same test: Elliott -0.09 passes (0.53 K, y 0.011, gamma_w 0.0018) and is taken; CR-1 -0.094 fails (1.71 K, y 0.024).
+- Ethanol: our own set stays; on the unseen paper 0.28 K against 0.62 K with the published set.
+- TEG's k -0.211 was fitted by its authors to the activities at 297.6 K, so its 6 % there is a fit.
+- Avlund 2008 gives sets for MEA, DEA and MDEA with their k with water: D185 scores them; for MEA against our own. Qvistgaard 2023, Table 2, gives k of water and TEG with the gases: scored in D185 against our own fits.
+- With the published methanol k, the estimate for hydrates with 10 wt % methanol and H2S is 1.01 K, over the limit of 1.0.
+
+**Tasks:** D182 CPA model, D183 Lee-Kesler-Plöcker model, D184 GERG-2008 model, D185 CPA data, D186 the interface (merges after M6-2), D187 CPA, D188 Lee-Kesler-Plöcker and D189 GERG-2008 in the engine. Cases V095 to V099 and V200 to V219. A package's name enters the contract only with the package.
+
+**Found on the way**
+- Plöcker's Table A-I prints d1 of the simple fluid as 0.155428e-4; Lee and Kesler's 0.155488e-4 is right (their own tables reproduce with it).
+- CoolProp 8.0.0 does not contain GERG-2008's own pure equations: it checks to about 1e-4; the exact check is NIST's test point.
+- In water with glycol, plain substitution in the stability test swings for ever between two states. An unconverged trial must be an error, never a split.
+
 ## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
 
 **Status: approved by the owner on 2026-12-24 ("Approve all"), relayed by the M6 coordinator.** The design is `docs/M6-DESIGN.md`; no code, data or validation output changes (hash unchanged). Nothing is built yet.
