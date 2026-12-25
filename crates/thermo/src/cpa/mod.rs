@@ -123,10 +123,11 @@ pub enum CrossRule {
     None,
     /// CR-1: mean energy, geometric mean of beta.
     Cr1,
-    /// CR-1 with its own beta instead of the geometric mean (triethylene glycol with water, D185).
-    Cr1Beta { beta: f64 },
     /// Elliott: D_ij = sqrt(D_i D_j).
     Elliott,
+    /// The modified Elliott rule, D_ij = sqrt(D_i D_j) (1 - e) (Derawi et al., Ind. Eng. Chem. Res. 42 (2003) 1470,
+    /// Table 1; triethylene glycol with water, D185). e below 1; a negative one strengthens the bond.
+    ElliottModified { e: f64 },
     /// A solvating compound with an associating one: half the energy of the associating one, and this beta.
     Solvation { beta: f64 },
 }
@@ -307,15 +308,14 @@ impl CpaEos {
                             theta: 0.5 * (p.energy + q.energy) / R,
                             volume: (p.beta * q.beta).sqrt() * b_ij,
                         },
-                        Some(CrossRule::Cr1Beta { beta }) => {
-                            positive("CR-1 beta of a pair", beta)?;
-                            Law::Exp {
-                                theta: 0.5 * (p.energy + q.energy) / R,
-                                volume: beta * b_ij,
-                            }
-                        }
                         Some(CrossRule::Elliott) => {
                             Law::Geometric([(p.energy / R, p.beta * b[i]), (q.energy / R, q.beta * b[j])])
+                        }
+                        Some(CrossRule::ElliottModified { e }) => {
+                            positive("1 - e of the modified Elliott rule", 1.0 - e)?;
+                            // sqrt(D_i D_j) (1 - e): one volume times (1 - e)^2.
+                            let f = (1.0 - e) * (1.0 - e);
+                            Law::Geometric([(p.energy / R, p.beta * b[i] * f), (q.energy / R, q.beta * b[j])])
                         }
                         Some(CrossRule::None) => continue,
                         Some(CrossRule::Solvation { beta }) => {

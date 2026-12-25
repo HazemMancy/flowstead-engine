@@ -95,13 +95,13 @@ pub const PAIRS: &[PairData] = &[
     pair(
         W,
         TEG,
-        [-0.2686, 0.0, 0.0],
-        CrossRule::Cr1Beta { beta: 0.028_856 },
-        "own fit of k and beta on the published constants: Herskowitz 1984, Parrish 1986, Bestani 1989, Chouireb 2018, \
-         Aniya 2015, Qvistgaard 2023",
+        [-0.238, 0.0, 0.0],
+        CrossRule::ElliottModified { e: -0.443 },
+        "published: Derawi et al., Ind. Eng. Chem. Res. 42 (2003) 1470, Table 4, fitted by them to Herskowitz 1984 at \
+         332.6 K",
         BelowStandard(
-            "triethylene glycol with water is not for final design: water in dried gas 16 % off on measurements it was not \
-             fitted to (limit 10), up to half too dry above 99 mass % glycol, and boiling points 2.7 K off. For gas \
+            "triethylene glycol with water is not for final design: water in dried gas 17 % off on measurements it was not \
+             fitted to (limit 10), up to half too dry above 99 mass % glycol, and boiling points 2.3 K off. For gas \
              drying Peng-Robinson is the better package",
         ),
     ),
@@ -314,19 +314,19 @@ pub const PAIRS: &[PairData] = &[
     pair(
         W,
         "Cyclohexane",
-        [0.0330, 0.0, 0.0],
+        [0.051, 0.0, 0.0],
         CrossRule::None,
-        SDS81,
-        BelowStandard("water in cyclohexane 43 % off above 373 K (limit 20); Peng-Robinson 18 %"),
+        "published: Derawi et al., Ind. Eng. Chem. Res. 42 (2003) 1470, Table 6 (290 to 340 K)",
+        BelowStandard("water in cyclohexane 36 % off above 373 K (limit 20); Peng-Robinson 18 %"),
     ),
     // Glycols with gases: k fitted to the gas dissolved in the dry glycol.
     pair(
         MEG,
         "Methane",
-        [0.0857, 0.0, 0.0],
+        [0.124, 0.0, 0.0],
         CrossRule::None,
-        "own fit: doi 10.1016/j.jct.2009.12.009",
-        BelowStandard("dissolved methane 25 and 32 % too high on two other papers (limit 15)"),
+        "published: Derawi et al., Ind. Eng. Chem. Res. 42 (2003) 1470, Table 6 (323 K)",
+        BelowStandard("dissolved methane 6, 6 and 20 % off on three papers, 16 % over all points (limit 15)"),
     ),
     pair(
         MEG,
@@ -363,26 +363,26 @@ pub const PAIRS: &[PairData] = &[
     pair(
         TEG,
         "Methane",
-        [0.1870, 0.0, 0.0],
+        [0.1901, 0.0, 0.0],
         CrossRule::None,
         "own fit, one k for methane, ethane and propane: the real gas of Qvistgaard et al. 2023",
-        Tested("gas dissolved from the synthetic gas 7.5 %"),
+        Tested("gas dissolved from the synthetic gas 7.9 %"),
     ),
     pair(
         TEG,
         "Ethane",
-        [0.1870, 0.0, 0.0],
+        [0.1901, 0.0, 0.0],
         CrossRule::None,
         "own fit, one k for methane, ethane and propane: the real gas of Qvistgaard et al. 2023",
-        Tested("gas dissolved from the synthetic gas 7.5 %"),
+        Tested("gas dissolved from the synthetic gas 7.9 %"),
     ),
     pair(
         TEG,
         "Propane",
-        [0.1870, 0.0, 0.0],
+        [0.1901, 0.0, 0.0],
         CrossRule::None,
         "own fit, one k for methane, ethane and propane: the real gas of Qvistgaard et al. 2023",
-        Tested("gas dissolved from the synthetic gas 7.5 %"),
+        Tested("gas dissolved from the synthetic gas 7.9 %"),
     ),
     pair(
         TEG,

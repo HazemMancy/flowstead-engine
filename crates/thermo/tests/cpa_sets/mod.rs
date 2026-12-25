@@ -32,7 +32,7 @@ pub const SETS: [(&str, f64, f64, f64, f64, f64, f64, bool); 8] = [
     ("PG", 0.0675, 13.836, 0.9372, 174.42, 0.0190, 626.0, true),
     ("DEG", 0.0921, 26.408, 0.7991, 196.84, 0.0064, 744.6, true),
     ("TEG", 0.1321, 39.126, 1.1692, 143.37, 0.0188, 769.5, true),
-    // The same constants; with water the pair D185 ships: CR-1 with its own beta.
+    // The same constants; with water the pair D185 ships: the modified Elliott rule.
     ("TEG, D185", 0.1321, 39.126, 1.1692, 143.37, 0.0188, 769.5, true),
 ];
 
@@ -141,7 +141,7 @@ pub fn compound(name: &str) -> CpaCompound {
 /// the same compound with water: states for the numerics, not physics.
 pub fn pair(a: &str, b: &str) -> ([f64; 3], CrossRule) {
     if matches!((a, b), ("Water", "TEG, D185") | ("TEG, D185", "Water")) {
-        return ([-0.2686, 0.0, 0.0], CrossRule::Cr1Beta { beta: 0.028_856 });
+        return ([-0.238, 0.0, 0.0], CrossRule::ElliottModified { e: -0.443 });
     }
     let (a, b) = (plain(a), plain(b));
     let known = |x: &str, y: &str| -> Option<([f64; 3], CrossRule)> {

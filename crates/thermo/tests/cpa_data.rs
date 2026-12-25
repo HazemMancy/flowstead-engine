@@ -232,7 +232,7 @@ fn vapour(m: &CpaEos, t: f64, p: f64, z: &[f64], mut x: Vec<f64>, mut y: Vec<f64
 }
 
 /// Water in methane and ethane over triethylene glycol (Trancoso 2024, Table 19), 23 measurements no fit has seen.
-/// **Recorded failure:** 15.9 % on average, limit 10. Peng-Robinson as shipped: 15.3 %, failed too.
+/// **Recorded failure:** 16.9 % on average, limit 10. Peng-Robinson as shipped: 15.3 %, failed too.
 #[test]
 fn water_in_gas_dried_by_teg() {
     let mut e = Vec::new();
@@ -270,7 +270,7 @@ fn water_in_gas_dried_by_teg() {
         bias(3.0, 9.0)
     );
     assert_eq!(e.len(), 23);
-    assert!((all - 15.9).abs() < 0.3 && all > 10.0);
+    assert!((all - 16.9).abs() < 0.3 && all > 10.0);
     let p = find("Water", "Triethylene glycol").unwrap();
     assert!(matches!(p.standing, Standing::BelowStandard(s) if s.contains("Peng-Robinson is the better package")));
 }

@@ -202,6 +202,8 @@ fn derawi_2003_glycol_water() {
         }
     }
     let (cr1, er, no) = (CrossRule::Cr1, CrossRule::Elliott, f64::NAN);
+    // The modified Elliott rule of Table 4, with its e.
+    let mer = |e: f64| CrossRule::ElliottModified { e };
     // Points, T, rule, k, printed dP (%), printed 100 dy.
     let rows = [
         ("Methanol", 18, 333.15, cr1, -0.055, 0.57, 0.78),
@@ -216,6 +218,9 @@ fn derawi_2003_glycol_water() {
         ("TEG", 24, 297.6, er, 0.0, 170.03, no),
         ("TEG", 16, 332.6, er, -0.337, 10.35, no),
         ("TEG", 16, 332.6, er, 0.0, 106.39, no),
+        ("Methanol", 18, 333.15, mer(-0.043), -0.068, 0.24, 0.57),
+        ("TEG", 24, 297.6, mer(-0.420), -0.258, 4.15, no),
+        ("TEG", 16, 332.6, mer(-0.443), -0.238, 3.15, no),
     ];
     let mut failed = Vec::new();
     for (name, np, t, rule, k, dp, dy) in rows {
