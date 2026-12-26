@@ -11,7 +11,7 @@
 
 use super::{Bond, CpaCompound, CpaEos, CpaPair, CrossRule, Physical, Scheme, SiteKind};
 use crate::ThermoError;
-use crate::cubic::{multiphase_trial_flags, quantum_gas};
+use crate::cubic::{EosConfig, EosFamily};
 use crate::kij::{HydrocarbonKij, database_kij};
 use crate::model::Critical;
 use fs_components::{ComponentSet, Compound, CpaScheme};
@@ -472,8 +472,7 @@ fn compound(c: &Compound) -> Result<CpaCompound, ThermoError> {
         },
         physical,
         scheme,
-        // As the engine's SRK; a compound with sites of its own is never a quantum gas.
-        quantum: quantum_gas(c.cas, c.molar_mass.value * 1e3),
+        quantum: None,
         multiphase_trial: scheme != Scheme::Inert,
     })
 }
@@ -487,11 +486,13 @@ fn associates(c: &CpaCompound) -> bool {
 pub fn from_database(set: &ComponentSet) -> Result<(CpaEos, Vec<&'static PairData>), ThermoError> {
     let names: Vec<&str> = set.iter().map(|c| &*c.name).collect();
     let mut compounds = set.iter().map(compound).collect::<Result<Vec<_>, _>>()?;
-    if !compounds.iter().any(associates) {
-        // Nothing can bond: the engine's SRK, to the last bit, with its own flags.
-        for (c, flag) in compounds.iter_mut().zip(multiphase_trial_flags(set)) {
-            c.multiphase_trial = flag;
-        }
+    // What the engine's SRK knows of a compound besides Tc, Pc and omega comes from the one place that makes it (D233).
+    let srk = EosConfig::of(set, EosFamily::Srk);
+    let bonds = compounds.iter().any(associates);
+    for (i, c) in compounds.iter_mut().enumerate() {
+        c.quantum = srk.quantum[i];
+        // A site gives a trial phase only where something can bond.
+        c.multiphase_trial = srk.multiphase_trial[i] || (bonds && c.multiphase_trial);
     }
     let engine = database_kij(set, HydrocarbonKij::default())?;
     let (mut pairs, mut used) = (Vec::new(), Vec::new());
