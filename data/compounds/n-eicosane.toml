@@ -81,3 +81,9 @@ unit = "-"
 source = "hankinson-thomson-1979"
 grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 659; errors (2): volumetric data not available or not used, V* from Eq. 26"
+
+[cpa]
+scheme = "inert"
+source = "d185-cpa"
+grade = "single source"
+note = "the engine's Tc, pc and omega in SRK (D181); the fitted constants of Kontogeorgis et al. 2006, Table A2, were scored and not taken (D185)"

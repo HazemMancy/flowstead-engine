@@ -115,3 +115,9 @@ ranges = [
 source = "nasa-glenn-thermo-inp"
 grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H6: TRC(10/86)w3200. Pliva,1982,1983,1984. Shimanouchi,1972."
+
+[cpa]
+scheme = "acceptor"
+source = "d185-cpa"
+grade = "single source"
+note = "the engine's Tc, pc and omega in SRK, and one bonding site (D182)"

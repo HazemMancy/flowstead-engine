@@ -328,6 +328,32 @@ licence = "derived by the engine from published values, cited (DATA_SOURCES sect
 obtained = "data/tools/d180_glycols.py (task D180)"
 accessed = "2026-12-24"
 
+[sources.kontogeorgis-1999]
+citation = "Kontogeorgis, G. M., Yakoumis, I. V., Meijer, H., Hendriks, E., Moorwood, T. Multicomponent phase equilibrium calculations for water-methanol-alkane mixtures. Fluid Phase Equilib. 158-160 (1999) 201-209, Table 1"
+kind = "journal"
+licence_class = "A"
+licence = "published values, cited (DATA_SOURCES section 5); the paper is not stored"
+obtained = "data/cpa/compounds.csv, transcribed from the page images of the owner's copy, 2026-12-25 (D182, D185)"
+accessed = "2026-12-25"
+url = "https://doi.org/10.1016/S0378-3812(99)00060-6"
+
+[sources.derawi-2003]
+citation = "Derawi, S. O., Michelsen, M. L., Kontogeorgis, G. M., Stenby, E. H. Application of the CPA equation of state to glycol/hydrocarbons liquid-liquid equilibria. Fluid Phase Equilib. 209 (2003) 163-184, Table 5"
+kind = "journal"
+licence_class = "A"
+licence = "published values, cited (DATA_SOURCES section 5); the paper is not stored"
+obtained = "data/cpa/compounds.csv, transcribed from the page images of the owner's copy, 2026-12-25 (D182, D185)"
+accessed = "2026-12-25"
+url = "https://doi.org/10.1016/S0378-3812(03)00056-6"
+
+[sources.d185-cpa]
+citation = "Choices and regressions of the project for the CPA equation: which compounds have a bonding site, and the constants of ethanol and monoethanolamine, fitted to their vapour pressure and liquid density"
+kind = "dataset"
+licence_class = "A"
+licence = "derived by the engine from published values, cited (DATA_SOURCES section 5)"
+obtained = "data/cpa/compounds.csv (tasks D181 and D185)"
+accessed = "2026-12-25"
+
 [sources.nistir-6659]
 citation = "Bruno, T. J., Huber, M., Laesecke, A., Lemmon, E. W., et al. Thermodynamic, Transport, and Chemical Properties of \"Reference\" JP-8. NISTIR 6659, National Institute of Standards and Technology: Tables 13 and 15 (distillation), 20-24 (compressed-liquid density)"
 kind = "book"

@@ -93,3 +93,9 @@ planck = [[24.926, 1221.0], [24.842, 2244.0000000000005], [11.188, 5008.00000000
 source = "coolprop"
 grade = "single source"
 note = "CoolProp 8.0.0, fluid n-Nonane: ideal-gas part of EOS Lemmon-JCED-2006, converted (max deviation from CoolProp cp0 4.4e-16)"
+
+[cpa]
+scheme = "inert"
+source = "d185-cpa"
+grade = "single source"
+note = "the engine's Tc, pc and omega in SRK (D181); the fitted constants of Kontogeorgis et al. 2006, Table A2, were scored and not taken (D185)"

@@ -41,7 +41,7 @@
 //! When SG is not given it is set from a Watson characterisation factor of 12 (a choice to confirm, D43); when
 //! Tb is not given it is solved from MW with the chosen method's MW correlation.
 
-use crate::{Compound, CompoundId, CpIdealGas, Family, Grade, Origin, Sourced};
+use crate::{Compound, CompoundId, CpIdealGas, CpaConstants, CpaScheme, Family, Grade, Origin, Sourced};
 use fs_numerics::{RootTol, brent, consts::R, math};
 use std::borrow::Cow;
 
@@ -725,6 +725,15 @@ pub fn characterise(
         cp_ig_strict: false,
         vapour_pressure: None,
         carbon_number: None,
+        cpa: Some(Sourced {
+            value: CpaConstants {
+                scheme: CpaScheme::Inert,
+                fitted: None,
+            },
+            source: "d185-cpa",
+            note: "a pseudo-component has no bonding site: SRK with its Tc, Pc and omega (D181)",
+            grade: Grade::Estimated,
+        }),
     };
     if compound.cp_ig.is_some() {
         est.push(Estimated {

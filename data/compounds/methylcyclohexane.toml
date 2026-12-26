@@ -81,3 +81,9 @@ unit = "-"
 source = "hankinson-thomson-1979"
 grade = "single source"
 note = "Hankinson and Thomson (1979) Table 6, p. 660"
+
+[cpa]
+scheme = "inert"
+source = "d185-cpa"
+grade = "single source"
+note = "the engine's Tc, pc and omega in SRK (D181)"

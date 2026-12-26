@@ -72,3 +72,15 @@ planck = [[5.464, 454.2], [12.137, 1668.8], [5.822, 4153.3]]
 source = "chao-et-al-1986"
 grade = "single source"
 note = "Chao et al. (1986) Table 11 (p. 1387), statistical, 200 to 1000 K, fitted by the project to 0.06 % (data/tools/d180_glycols.py; D180). Yeh et al. (1994), as listed by the NIST WebBook, is 6 % lower at 298 K and 8 % at 800 K"
+
+[cpa]
+scheme = "4C"
+b = 0.0514
+a0 = 10.819
+c1 = 0.6744
+tc = 720.0
+energy = 197.52
+beta = 0.0141
+source = "derawi-2003"
+grade = "single source"
+note = "Table 5"

@@ -108,3 +108,9 @@ ranges = [
 source = "nasa-glenn-thermo-inp"
 grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species C6H14,n-hexane: TRC(4/85) tuvw1440."
+
+[cpa]
+scheme = "inert"
+source = "d185-cpa"
+grade = "single source"
+note = "the engine's Tc, pc and omega in SRK (D181); the fitted constants of Kontogeorgis et al. 2006, Table A2, were scored and not taken (D185)"

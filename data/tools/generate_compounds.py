@@ -406,6 +406,16 @@ def sources_toml(manifest):
     entries.append(('d180-glycol-cp-additivity', 'Estimate: ideal-gas Cp of ethylene glycol (Chao et al. 1986) plus one or two times that of diethyl ether (Thol 2014) minus ethane (Buecker and Wagner 2006), both from CoolProp 8.0.0',
                     'dataset', 'A', 'derived by the engine from published values, cited (DATA_SOURCES section 5)',
                     'data/tools/d180_glycols.py (task D180)', '2026-12-24', ''))
+    # Constants of the cubic-plus-association equation (task D185).
+    entries.append(('kontogeorgis-1999', 'Kontogeorgis, G. M., Yakoumis, I. V., Meijer, H., Hendriks, E., Moorwood, T. Multicomponent phase equilibrium calculations for water-methanol-alkane mixtures. Fluid Phase Equilib. 158-160 (1999) 201-209, Table 1',
+                    'journal', 'A', 'published values, cited (DATA_SOURCES section 5); the paper is not stored',
+                    "data/cpa/compounds.csv, transcribed from the page images of the owner's copy, 2026-12-25 (D182, D185)", '2026-12-25', 'https://doi.org/10.1016/S0378-3812(99)00060-6'))
+    entries.append(('derawi-2003', 'Derawi, S. O., Michelsen, M. L., Kontogeorgis, G. M., Stenby, E. H. Application of the CPA equation of state to glycol/hydrocarbons liquid-liquid equilibria. Fluid Phase Equilib. 209 (2003) 163-184, Table 5',
+                    'journal', 'A', 'published values, cited (DATA_SOURCES section 5); the paper is not stored',
+                    "data/cpa/compounds.csv, transcribed from the page images of the owner's copy, 2026-12-25 (D182, D185)", '2026-12-25', 'https://doi.org/10.1016/S0378-3812(03)00056-6'))
+    entries.append(('d185-cpa', 'Choices and regressions of the project for the CPA equation: which compounds have a bonding site, and the constants of ethanol and monoethanolamine, fitted to their vapour pressure and liquid density',
+                    'dataset', 'A', 'derived by the engine from published values, cited (DATA_SOURCES section 5)',
+                    'data/cpa/compounds.csv (tasks D181 and D185)', '2026-12-25', ''))
     # Density of phases with pseudo-components (task D164).
     entries.append(('nistir-6659', 'Bruno, T. J., Huber, M., Laesecke, A., Lemmon, E. W., et al. Thermodynamic, Transport, and Chemical Properties of "Reference" JP-8. NISTIR 6659, National Institute of Standards and Technology: Tables 13 and 15 (distillation), 20-24 (compressed-liquid density)',
                     'book', 'A', 'US government report; measured values, cited (DATA_SOURCES section 5); the report is not stored',
@@ -468,6 +478,33 @@ def cp_table(row):
     return out
 
 
+CPA_CSV = os.path.join(DATA, "cpa", "compounds.csv")
+CPA_SET = [("b", "b_L_per_mol"), ("a0", "a0_bar_L2_per_mol2"), ("c1", "c1"), ("tc", "tc_K"),
+           ("energy", "energy_bar_L_per_mol"), ("beta", "beta")]
+
+
+def cpa_table():
+    """data/cpa/compounds.csv by name (D185). Scheme "none": no [cpa] table, CPA refuses the compound."""
+    out = {}
+    for r in csv.DictReader(open(CPA_CSV, encoding="utf-8")):
+        if r["name"] in out:
+            raise SystemExit(f"{CPA_CSV}: {r['name']} twice")
+        there = [bool(r[c]) for _, c in CPA_SET]
+        if any(there) != all(there) or all(there) != (r["scheme"] in ("4C", "2B")):
+            raise SystemExit(f"{CPA_CSV}: {r['name']}: schemes 4C and 2B need all six constants, the others none")
+        out[r["name"]] = r
+    return out
+
+
+def cpa_lines(r):
+    if r["scheme"] == "none":
+        return []
+    out = ["[cpa]", f"scheme = {q(r['scheme'])}"]
+    if r["b_L_per_mol"]:
+        out += [f"{k} = {f(r[c])}" for k, c in CPA_SET]
+    return out + [f"source = {q(r['source_id'])}", f"grade = {q(SINGLE)}", f"note = {q(r['note'])}", ""]
+
+
 def main():
     rows = list(csv.DictReader(open(os.path.join(DATA, "components.csv"), encoding="utf-8")))
     ident = {r["name"]: r for r in csv.DictReader(open(os.path.join(DATA, "tools", "component_list.csv"), encoding="utf-8"))}
@@ -490,6 +527,7 @@ def main():
     lit = literature()
     kappa = chung_kappa_table()
     dipoles = nsrds_dipole_table()
+    cpa = cpa_table()
     nist_tb = nist_tb_agreements()
     weights = ciaaw()
     mw_changes = []
@@ -623,6 +661,9 @@ def main():
             cov["vapour_pressure"] = "iapws-if97 (Region 4)"
         else:
             cov["vapour_pressure"] = "-"
+        if name not in cpa:
+            raise SystemExit(f"{CPA_CSV}: no row for {name} (scheme none if CPA has no constants for it)")
+        lines += cpa_lines(cpa[name])
         fname = "".join(ch if ch.isalnum() else "-" for ch in name.lower()).strip("-") + ".toml"
         with open(os.path.join(comp_dir, fname), "w", encoding="utf-8") as fh:
             fh.write("\n".join(lines))
