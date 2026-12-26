@@ -8134,7 +8134,7 @@ The owner wanted these packages now instead of in milestone 8, and approved the 
 
 ## D182. The CPA kernel: SRK with hydrogen bonds, in the crate only (task K1; 2026-12-25; built by [Opus]; design D181 approved by the owner; rulings by the M5 coordinator)
 
-**Status.** `fs_thermo::cpa::CpaEos`: the equation, all first and second derivatives, site fractions and volume roots, behind the existing `ThermoModel`. **No package, no contract, no data file, no output changes: the hash is main's, eb9bc16abe4202be (664 cases), to be confirmed by the one full check together with D183; before the merges it was measured unchanged against main's 47ad3a6c8d1ba93b (603 cases).** Method: `docs/THERMO-DESIGN.md` 1.7. The code was written new, from the equations.
+**Status.** `fs_thermo::cpa::CpaEos`: the equation, all first and second derivatives, site fractions and volume roots, behind the existing `ThermoModel`. **No package, no contract, no data file, no output changes: the hash is main's, eb9bc16abe4202be (664 cases), confirmed by the one full check together with D183; before the merges it was measured unchanged against main's 47ad3a6c8d1ba93b (603 cases).** Method: `docs/THERMO-DESIGN.md` 1.7. The code was written new, from the equations.
 
 **What it holds**
 - SRK plus association in the simplified form, g = 1 / (1 - 1.9 eta). Sets of the 1996 form or of Peng-Robinson CPA do not belong in it.
@@ -8383,7 +8383,7 @@ By the design's first rule a flash failed there. The coordinator found the same 
   ethane with isopentane, n-nonane; n-butane with isopentane, n-nonane, carbon monoxide; isobutane with n-pentane, isopentane, n-hexane to n-decane, hydrogen, carbon monoxide; n-pentane with isopentane, n-hexane, n-heptane, hydrogen, carbon monoxide; isopentane with n-hexane to n-decane, hydrogen, carbon monoxide;
   n-hexane with n-octane, carbon monoxide; n-heptane with carbon monoxide; n-octane with n-nonane, hydrogen, carbon monoxide; n-nonane with n-decane, hydrogen, carbon monoxide. Another 54 pairs have 1 for all four parameters, so no data either: mostly oxygen, helium, argon and water with hydrocarbons.
 - `state_notes` takes the stability test as a function: the package gives it the flash's.
-- `critical_temperature_below` (`flash/gas_or_liquid.rs`) finds nothing with this model: it looks within 10 % in volume from 0.1 % below the critical temperature, and the limit of stability is farther away here. D231 changes it; the assertion in `crates/flash/tests/gerg.rs` then becomes 190.564 K. Until then a dense gas between its critical temperature and the average one is named a liquid, **without a message**. `critical_point_near` itself works: methane 190.5640 K, 4.59920 MPa.
+- `critical_temperature_below` (`flash/gas_or_liquid.rs`) finds nothing with this model: it looks within 10 % in volume from 0.1 % below the critical temperature, and the limit of stability is farther away here. **Changed by D231:** the search starts closer and finds 190.564 K (`crates/flash/tests/gerg.rs`). `critical_point_near` itself works: methane 190.5640 K, 4.59920 MPa.
 - A feed of 20 compounds at 70 K (extended range): the PT flash did not converge.
 - With helium and hydrogen a gas remains down to 90 K, so there is no bubble temperature; the flash says so, but its text gives the cricondenbar as the reason.
 - The engine's Cp0 of six compounds is 0.25 to 0.36 % from the model's own ideal gas.
@@ -8663,7 +8663,7 @@ A flash or a stream goes on without an answer (ruling of the coordinator, 2026-1
 
 **An isotherm flatter than a cubic's** (GERG-2008; found by D184). `critical_temperature_below` started 0.1 % below the critical temperature, where the limit of stability of such a model lies more than 10 % in volume from the critical point, farther than `critical_point_near` looks: it found nothing, and a dense gas between its critical temperature and the average one was a liquid. Now, where that first attempt finds nothing, the start is brought to 1e-7 below and tried once more. What the first attempt finds is unchanged, and no name of the 35,640 cubic states changes.
 - A test model whose limit lies at 1 +- (1 - T/Tc)^(1/4) of the critical density (18 % away at the old start) is right on both sides of its critical temperature.
-- Tried with GERG-2008 as on D184's branch, not merged here: the critical temperature of 20 of its 21 compounds is that of `critical_point_near` (methane 190.5640 K), helium's lies below the 10 K at which the search ends. Five mixtures agree with their envelopes to 1e-6 K and are named rightly from 0.8 to 1.3 of the critical temperature, 0.5 % from it included.
+- With GERG-2008 (tried on D184's branch; methane is in `crates/flash/tests/gerg.rs`): the critical temperature of 20 of its 21 compounds is that of `critical_point_near` (methane 190.5640 K), helium's lies below the 10 K at which the search ends. Five mixtures agree with their envelopes to 1e-6 K and are named rightly from 0.8 to 1.3 of the critical temperature, 0.5 % from it included.
 
 **Found by the speed test** on a gas of 90 % methane with a trace of n-eicosane, which none of the 30 mixtures resembles; in the way by pressure only, corrected:
 - the path followed the root of lowest Gibbs energy, which changes to the gas while the liquid goes on, and took that for the end of the liquid;
@@ -8672,10 +8672,10 @@ Hence the random mixtures as a test.
 
 **How the warning reaches the user.** `note` in `crates/unitops/src/fluid/eos.rs` gives it the level "warning" (`fs_flash::is_undecided_warning`), code `Flash`, in the order it had. No answer changes by it: none of the 6,094 recorded requests has the text.
 - **It shows on feeds only.** A valve's outlet drops its notes on main until M6-1C is merged.
-- **`solve` cannot give it for helium or hydrogen today.** It builds its cubic (`crates/api/src/build.rs`) without the effective constants of D75, which are on by default in `CubicEos::from_set` only; without them the search does not fail. This is a finding about D75, not changed here; D233 repairs it.
+- **`solve` cannot give it for helium or hydrogen today.** It leaves out their effective constants (D75) until D232 (D233, which this finding led to); without them the search does not fail.
 - The notes of a search at a vapour fraction (`SaturationResult::notes`) do not pass through `note`. Where a point is found they are dropped, as all of that list always were; where none is found they are part of the reason of the missing value or of the stream's error, without a level. For a model without F that would hide the warning of a point that was kept: to be settled in P1.
 
-**For the next steps.** GERG-2008 (D189) needs nothing more here for its names. D184's test `critical_point_and_dense_fluids` holds the old answer (`None`) and the old return types, so it changes when both are merged. P1: `stream.rs` must ask `name_phase` for a single phase and for the loosest of several, not `label`; `labels` and `dense_gas` there are still written for the cubic models.
+**For the next steps.** GERG-2008 (D189) needs nothing more here for its names. P1: `stream.rs` must ask `name_phase` for a single phase and for the loosest of several, not `label`; `labels` and `dense_gas` there are still written for the cubic models.
 
 ## D233. One configuration of the equation of state: `solve` had left out three parts of it (2026-12-26; built by [Opus]; rulings by the M5 coordinator; found by D231)
 
@@ -8735,7 +8735,7 @@ The second test takes 2.3 ms for a three-phase stream, the flash itself 1.1 ms (
 - V220: diethylene glycol's boiling points at 10 to 40 kPa within 1.4 K (limit 2.5), with water at 70 and 100 kPa within 1.5 K (limit 2).
 - V221: three streams of gas, oil and liquid water, with hydrogen sulfide or carbon dioxide: three phases, equal fugacities to 6e-13, 0.27 to 0.76 RT per mole below the best two-phase state, no further phase. New target `api.equilibrium`.
 
-**Time.** A PT flash of the random mixtures 12 % more (224 to 251 us). 165 requests of all kinds: the median 1 %, together 2 % more. The 24 slowest: 12 % more, the slowest 9.0 to 10.0 s. Alone, best of 45: a rich gas with water 30.4 to 31.9 ms, a stream of 20 compounds 142 to 150 ms, benchmark 05 12.8 to 15.8 ms (without bubble and dew points 9.70 to 9.72, 2.2 to 2.5 and 0.83 to 0.98 ms).
+**Time: over the limit of 3 %, accepted** by the coordinators of milestones 5 and 6 (benchmark 05 +23 %, random flashes +12 %), because the old answers were wrong. A PT flash of the random mixtures 12 % more (224 to 251 us). 165 requests of all kinds: the median 1 %, together 2 % more. The 24 slowest: 12 % more, the slowest 9.0 to 10.0 s. Alone, best of 45: a rich gas with water 30.4 to 31.9 ms, a stream of 20 compounds 142 to 150 ms, benchmark 05 12.8 to 15.8 ms (without bubble and dew points 9.70 to 9.72, 2.2 to 2.5 and 0.83 to 0.98 ms).
 
 **Open**
 - Water + n-decane, half each, Peng-Robinson, 6.9 bar at -3,260,422.5 J/kg: the trial phase changes nothing. The flash still returns -3,292,517 J/kg at 432.82 K (2,572 J/mol short), and says "the enthalpy jumps without a change of phase", which is wrong: below 432.82 K there are two liquids, above it a liquid and 54 % vapour. For the lead of milestone 6; `ph.rs` not touched.
