@@ -306,12 +306,15 @@ impl EosFluid {
     }
 }
 
-/// A note of a flash: those of the density (D164, D167, D173) and of the glycols (D180) are warnings.
+/// A note of a flash: those of the density (D164, D167, D173), of the glycols (D180) and of a phase that could not be told a gas or
+/// a liquid (D231) are warnings.
 fn note(text: String) -> Notice {
     if fs_thermo::pseudo_density::is_warning(&text) {
         Notice::warning(NoticeCode::Density, text)
     } else if fs_flash::is_glycol_warning(&text) {
         Notice::warning(NoticeCode::Glycol, text)
+    } else if fs_flash::is_undecided_warning(&text) {
+        Notice::warning(NoticeCode::Flash, text)
     } else {
         Notice::info(NoticeCode::Flash, text)
     }

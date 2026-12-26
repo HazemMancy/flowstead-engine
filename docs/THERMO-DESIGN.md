@@ -562,6 +562,12 @@ unchanged.
    below the mole-fraction average of the critical temperatures an exact critical temperature below `T` is required as
    well: the nearest one, solved from where the fluid begins to boil on cooling. A fluid without one keeps rule 2.
 
+   A model without F(T, V, n), as Lee-Kesler-Plocker, is expanded by falling pressure (D231). With one root rule 2 is left
+   out. `delta_ij + sqrt(z_i z_j) d(ln phi_i)/dn_j` at `T, P` stops being positive definite at the same limit, and the cubic
+   form, its derivative along the eigenvector, has the same sign. A branch that ends with only a looser root left, or that
+   is still dense at no pressure (Z < 0.001), is a liquid's. A search that fails is an error or says so; a flash or a
+   stream then goes on with a name and a warning.
+
 Of several phases only the first of the flash, the one with the largest `v / b`, can be the vapour: it is, if it is a gas by
 rules 1, 2 or 4 (D163). A state at a given vapour fraction needs such a phase; a split into two liquids is refused.
 
@@ -671,6 +677,18 @@ p_cM = z_cM R T_cM / v_cM, z_c = 0.2905 - 0.085 omega, also for v_cj. With f(a, 
 f_b = Z - 1, f_aa = (H - H*) / RT - (Cp - Cp*) / R, and f_ab, f_bb from the slopes of Z. Then ln phi_i = f - f_a tau_i - f_b pi_i + f_omega (omega_i - omega_M),
 where tau_i = n d ln T_cM / dn_i and pi_i = n d ln p_cM / dn_i; the derivatives by T, P and n_j follow by the chain rule. Hydrogen and helium have
 T_c(T), p_c(T) of [GCP66], so tau and pi depend on T and H, Cp contain those slopes. There is no F(T, V, n), hence no critical point by [HK80].
+
+**K_jk** (D230): fitted by the engine to measured bubble points for 16 pairs (`lkp::FITTED`, each with its DOIs and the value it replaces), else Table I of [PKP78],
+else its Figures 10 to 13, else for hydrogen sulfide carbon dioxide's. The acentric factor of hydrogen and helium stays 0 as [GCP66] says, although 0 is what makes
+pure hydrogen's Z 1.4 % high at 125 K and 150 atm: a value of -0.046 cures that and worsens hydrogen's bubble points.
+
+## 6B. GERG-2008 (D184)
+
+`crates/thermo/src/gerg/`, not yet used by a package. [KW12], Eq. 8 to 17, with mole numbers n and N = sum n_i: F(T, V, n) = sum n_i a_i(delta, tau) + (1/N) sum_(i<j) n_i n_j F_ij a_ij(delta, tau),
+delta = W / (N V), tau = S / (N^2 T), W = N^2 / rho_r = sum n_i^2 / rho_ci + sum_(i<j) 2 beta_v gamma_v v_ij n_i n_j (n_i + n_j) / (beta_v^2 n_i + n_j), S = N^2 T_r likewise with Tc_i and sqrt(Tc_i Tc_j).
+A term is n delta^d tau^t g(delta), g = 1, exp(-delta^c) or exp[-eta (delta - 1/2)^2 - beta (delta - 1/2)]. With u = ln delta, v = ln tau, G(u, v, n) = F: F_i = G_u u_i + G_v v_i + G_i, u_i = W_i / W - 1/N, v_i = S_i / S - 2/N;
+F_V = -G_u / V, F_T = -G_v / T, and the second derivatives by the same rule. Z = 1 + G_u; dP/drho = R T (1 + G_u + G_uu) for one mole. R = 8.314472 J/(mol K) inside the model. Density roots count on two branches only: from zero density up, and from a dense
+liquid down, each to the first dP/drho = 0; between them the pressure of such equations swings on false branches (docs/PACKAGES-DESIGN.md 4.3). When neither branch reaches P, the only rising root between them, if there is one, starts the flash (D184).
 
 ---
 
@@ -1761,6 +1779,8 @@ detail of three-phase, hydrate and UV algorithms. Each gets its own design secti
   AIChE J. 25 (1979) 653-663.
 - [PCS14] Pedersen, K.S., Christensen, P.L., Shaikh, J.A. Phase Behavior of Petroleum Reservoir Fluids, 2nd ed.
   CRC Press, 2014 (Peneloux-type volume correction for Peng-Robinson).
+- [KW12] Kunz, O., Wagner, W. The GERG-2008 wide-range equation of state for natural gases and other mixtures: an expansion
+  of GERG-2004. J. Chem. Eng. Data 57 (2012) 3032-3091.
 - [LK75] Lee, B.I., Kesler, M.G. A generalized thermodynamic correlation based on three-parameter corresponding
   states. AIChE J. 21 (1975) 510-527.
 - [LN92] Leibovici, C.F., Neoschil, J. A new look at the Rachford-Rice equation. Fluid Phase Equilib. 74 (1992)

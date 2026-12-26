@@ -10,6 +10,7 @@ pub mod cpa;
 pub mod cubic;
 pub mod dense;
 pub mod density;
+pub mod gerg;
 pub mod helmholtz;
 pub mod ideal;
 pub mod if97;

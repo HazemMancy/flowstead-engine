@@ -31,6 +31,7 @@ type Runner = fn(&Value) -> Result<Outputs, String>;
 
 const RUNNABLE: &[(&str, Runner)] = &[
     ("api.solve", crate::api_solve::solve),
+    ("api.equilibrium", crate::api_solve::equilibrium),
     ("api.round_trip", crate::api_solve::round_trip),
     ("api.request_fields", crate::api_solve::request_fields),
     ("api.hypothetical_estimates", crate::api_solve::hypothetical_estimates),
@@ -572,7 +573,12 @@ fn build(inp: &CubicInput) -> Result<Built, String> {
         e => return Err(format!("unknown eos '{e}'")),
     };
     let n = inp.components.len();
-    let mut cfg = EosConfig::new(family, n);
+    let names: Vec<&str> = inp.components.iter().map(|c| c.name.as_str()).collect();
+    let set = ComponentSet::from_names(Database::builtin(), &names).ok();
+    let mut cfg = match &set {
+        Some(set) => EosConfig::of(set, family),
+        None => EosConfig::new(family, n),
+    };
     match inp.model.water_alpha.as_deref() {
         None => {}
         Some("PR1980") => cfg.water_alpha = WaterAlpha::PR1980,
@@ -592,11 +598,6 @@ fn build(inp: &CubicInput) -> Result<Built, String> {
         };
         let c = |m: usize| k.get(m).copied().unwrap_or(0.0);
         cfg.kij.set(i, j, c(2), c(3), c(4)).map_err(|e| e.to_string())?;
-    }
-    let names: Vec<&str> = inp.components.iter().map(|c| c.name.as_str()).collect();
-    let set = ComponentSet::from_names(Database::builtin(), &names).ok();
-    if let Some(s) = &set {
-        cfg.multiphase_trial = fs_thermo::multiphase_trial_flags(s);
     }
     let mut consts = Vec::with_capacity(n);
     let mut mw = Some(Vec::with_capacity(n));
@@ -632,6 +633,8 @@ fn build(inp: &CubicInput) -> Result<Built, String> {
         Some("liquid") => RootChoice::Liquid,
         Some(r) => return Err(format!("unknown root '{r}'")),
     };
+    // The case decides about the quantum gases, and gives their molar mass where the database is not asked.
+    cfg.quantum = vec![None; n];
     if inp.model.quantum_gases.unwrap_or(true) {
         for (k, c) in inp.components.iter().enumerate() {
             let cas = match c.name.as_str() {
@@ -645,10 +648,6 @@ fn build(inp: &CubicInput) -> Result<Built, String> {
                 .ok_or_else(|| format!("{}: the quantum-gas constants need the molar mass", c.name))?;
             cfg.quantum[k] = fs_thermo::quantum_gas(cas, m * 1e3);
         }
-    }
-    if let Some(set) = &set {
-        // D180: the extra alpha constant belongs to the compound, as in `CubicEos::from_set`.
-        cfg.alpha_k1 = set.iter().map(|c| fs_thermo::alpha_k1(c.cas, cfg.family)).collect();
     }
     let eos = CubicEos::new(consts, cfg).map_err(|e| e.to_string())?;
     Ok(Built { eos, set, mw, root })

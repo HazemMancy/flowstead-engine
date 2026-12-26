@@ -409,7 +409,7 @@ The pressure of such equations swings wildly inside the two-phase region. Pure f
 
 1. Vapour: start at the ideal gas, go up in density; stop at the first dP/drho = 0. Liquid: start at 1.1 times an upper density (from COSTALD or 3.2 rho_r), go down; stop at the first dP/drho = 0. Nothing between those two limits is ever a root.
 2. Newton in ln rho inside each limit; bisection when a step leaves it.
-3. Both exist: the lower Gibbs energy wins; one: that one; none: an error, never a guess.
+3. Both exist: the lower Gibbs energy wins; one: that one; none: an error, never a guess. **Ruling of 2026-12-25 (D184):** when neither branch reaches P, beside the critical region, the only root with rising P between them is used, if there is exactly one; a phase of a result may have it only if it passes the stability test.
 4. The engine's PR gives the first K-values and the first liquid density.
 5. Test: every root found lies outside the spinodals found by a fine scan, 10,000 random states of 20 mixtures.
 
