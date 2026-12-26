@@ -8912,7 +8912,7 @@ Of the 35,315 numbers of the 676 cases one, a counter: 3 instead of 1 trials wit
 **Rule (ruling: P2).** The first 50 iterations stay as they were. A flash without an answer after them gets 50 more, in which 8 substitution steps in a row are followed by one Newton step with a trust region inside the bounds. An extrapolation with a K-value of zero or infinity is dropped. A flash without an answer after 100 is an error, as before.
 - All 27 end, the seven slow streams of set 3 after 57 to 64 iterations; **no bit of the other 121,893 changes**. The same step from the start of the iteration was refused: it changes last digits in 59 states, and begun after 20 or 30 substitutions it makes one or two working flashes fail.
 - 6,094 requests: none moves, native and wasm32 alike; the cases: none moves. With the cases V223 the hash is 10000b335b58e90d (685 cases).
-- Callers that hide a failed flash (enthalpy, vapour fraction, bubble and dew points): 625 requests within 30 K of 24 of these mixtures. 112 errors became answers (98 at given temperature, 14 at given enthalpy); no answer moved.
+- Callers that hide a failed flash (enthalpy, entropy, vapour fraction, bubble and dew points): 746 requests within 30 K of 24 of these mixtures. 125 errors became answers (98 at given temperature, 14 at given enthalpy, 13 at given entropy); no answer moved.
 - Time: ratio 0.95 to 1.02 on 19 requests and flashes, 1.00 on the random mixtures.
 - Test: `crates/flash/tests/second_round.rs`, with a model whose steps are so short that 100 iterations do not suffice.
 
