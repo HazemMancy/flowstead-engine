@@ -561,6 +561,12 @@ unchanged.
    below the mole-fraction average of the critical temperatures an exact critical temperature below `T` is required as
    well: the nearest one, solved from where the fluid begins to boil on cooling. A fluid without one keeps rule 2.
 
+   A model without F(T, V, n), as Lee-Kesler-Plocker, is expanded by falling pressure (D231). With one root rule 2 is left
+   out. `delta_ij + sqrt(z_i z_j) d(ln phi_i)/dn_j` at `T, P` stops being positive definite at the same limit, and the cubic
+   form, its derivative along the eigenvector, has the same sign. A branch that ends with only a looser root left, or that
+   is still dense at no pressure (Z < 0.001), is a liquid's. A search that fails is an error or says so; a flash or a
+   stream then goes on with a name and a warning.
+
 Of several phases only the first of the flash, the one with the largest `v / b`, can be the vapour: it is, if it is a gas by
 rules 1, 2 or 4 (D163). A state at a given vapour fraction needs such a phase; a split into two liquids is refused.
 

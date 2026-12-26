@@ -287,10 +287,9 @@ fn no_jump_at_the_window() {
 }
 
 /// The critical point of methane by Heidemann and Khalil's conditions is Table A5's (its pressure: the equation at rho_c, Tc).
-/// The expansion of a dense fluid (D163) tells the two sides of the critical temperature. **But
-/// `critical_temperature_below` finds nothing**: it starts 0.1 % below the critical temperature and looks within 10 % in volume,
-/// and this equation's limit of stability is farther away there than a cubic's. Before a package uses this model that search
-/// needs a change (D189): until then a dense gas between its critical temperature and the average one is named a liquid.
+/// The expansion of a dense fluid (D163) tells the two sides of the critical temperature, and `critical_temperature_below` finds
+/// it: 0.1 % below it this equation's limit of stability is farther away in volume than a cubic's, so the search starts closer
+/// (D231).
 #[test]
 fn critical_point_and_dense_fluids() {
     let m = gerg(&["Methane"]);
@@ -304,12 +303,13 @@ fn critical_point_and_dense_fluids() {
         (300.0, 3e7, Expansion::Stable),
     ] {
         let v = m.eval(t, p, &[1.0], RootChoice::MinGibbs).unwrap().v;
-        assert_eq!(expansion(&m, &[1.0], t, v), Some(what), "{t} K");
+        assert_eq!(expansion(&m, &[1.0], t, v), Ok(what), "{t} K");
     }
     let (names, z) = FEEDS[0];
     let g = gerg(names);
     let v = |t: f64| g.eval(t, 1.5e7, z, RootChoice::MinGibbs).unwrap().v;
-    assert_eq!(expansion(&g, z, 200.0, v(200.0)), Some(Expansion::Boils));
-    assert_ne!(expansion(&g, z, 230.0, v(230.0)), Some(Expansion::Boils));
-    assert_eq!(critical_temperature_below(&m, &[1.0], 300.0), None);
+    assert_eq!(expansion(&g, z, 200.0, v(200.0)), Ok(Expansion::Boils));
+    assert_ne!(expansion(&g, z, 230.0, v(230.0)), Ok(Expansion::Boils));
+    let below = critical_temperature_below(&m, &[1.0], 300.0).unwrap().unwrap();
+    assert!((below - 190.564).abs() < 1e-3, "{below}");
 }
