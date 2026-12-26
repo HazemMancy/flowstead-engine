@@ -100,3 +100,9 @@ planck = [[4.754892, 225.00000000000003], [6.915052, 627.0], [25.84813, 1726.000
 source = "coolprop"
 grade = "single source"
 note = "CoolProp 8.0.0, fluid o-Xylene: ideal-gas part of EOS Zhou-JPCRD-2012, converted (max deviation from CoolProp cp0 2.2e-16)"
+
+[cpa]
+scheme = "acceptor"
+source = "d185-cpa"
+grade = "single source"
+note = "the engine's Tc, pc and omega in SRK, and one bonding site (D182)"

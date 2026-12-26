@@ -65,3 +65,15 @@ planck = [[13.614, 407.9], [15.368, 1525.6], [12.784, 3399.4]]
 source = "d180-glycol-cp-additivity"
 grade = "estimated"
 note = "ESTIMATED by additivity: ethylene glycol (Chao 1986) + 1 x (diethyl ether - ethane); the method is 3.0 to 3.7 % high on ethanol (data/tools/d180_glycols.py; D180 Q6)"
+
+[cpa]
+scheme = "4C"
+b = 0.0921
+a0 = 26.408
+c1 = 0.7991
+tc = 744.6
+energy = 196.84
+beta = 0.0064
+source = "derawi-2003"
+grade = "single source"
+note = "Table 5; liquid density 4.2 % off (limit 3, failed)"

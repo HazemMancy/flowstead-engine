@@ -225,7 +225,8 @@ damped substitutions and then second-order ascent of `Q`; not converged is an er
 repulsion is linear and `P` bends first down, then up. Newton starts from a lower bound of every root (`b P / (R T)`) and from an upper bound, and each side
 finds its root or a slope that is not positive, which means that phase has none. Nothing is kept between calls. When nothing in the mixture can bond,
 the SRK code alone runs, to the last bit; an absent compound that would bond to a present one gets the value of a trace. Parameters come from the
-caller; no package uses the model yet.
+caller, or from the database by `cpa::pairs::from_database` (D185): the pure constants of `[cpa]` in the compound files and the pairs of
+`cpa/pairs.rs`. A compound or a pair of an associating compound without data is an error, never a default. No package uses the model yet.
 
 ---
 

@@ -36,7 +36,12 @@ fn saturation(m: &CpaEos, t: f64, guess: f64) -> (f64, f64) {
 
 /// Derawi et al. 2003, Table 5: average deviation of vapour pressure (limit 0.5 points from the printed one) and of
 /// the saturated liquid density (0.3), against the correlations of the paper's own Table 2, over its Tr range.
-/// **Recorded failure: the vapour pressure of propylene glycol** (R2 of the D181 rules).
+///
+/// **Fault of the print (D185): the vapour pressure of propylene glycol.** Its column contradicts itself: the printed
+/// constants over the printed Tr range, 0.44 to 0.77, give 1.89 % (2.3 at most within their rounding), not 4.78, while
+/// the printed density follows. Which entry is wrong is not known: over Tr 0.40 to 0.72 both printed deviations would
+/// follow (4.75 and 1.54), but ranges enough were tried for that to be chance. The limit is unchanged, the row stays
+/// failed.
 #[test]
 fn derawi_2003_table_5() {
     // A..E of ln P (Pa), then A..D of rho (mol/dm3); Tr range; printed deviations.
@@ -70,20 +75,23 @@ fn derawi_2003_table_5() {
             (3.04, 1.61),
         ),
     ];
-    let mut failed = Vec::new();
-    for (name, a, d, (lo, hi), (dp, dr)) in table {
-        let m = model(&[name]);
+    let deviations = |m: &CpaEos, a: [f64; 5], d: [f64; 4], lo: f64, hi: f64| {
         let n = ((hi - lo) * 100.0_f64).round() as usize;
         let (mut ep, mut er) = (0.0, 0.0);
         for k in 0..=n {
             let t = d[2] * (lo + 0.01 * k as f64);
             let ps = math::exp(a[0] + a[1] / t + a[2] * math::ln(t) + a[3] * math::pow(t, a[4]));
             let rho = 1e3 * d[0] / math::pow(d[1], 1.0 + math::pow(1.0 - t / d[2], d[3]));
-            let (p, v) = saturation(&m, t, ps);
+            let (p, v) = saturation(m, t, ps);
             ep += 100.0 * (p / ps - 1.0).abs() / (n + 1) as f64;
             // The deviation of the volume, 1 / (rho v) of the density: the same to 0.03 points.
             er += 100.0 * (v * rho - 1.0).abs() / (n + 1) as f64;
         }
+        (ep, er)
+    };
+    let mut failed = Vec::new();
+    for (name, a, d, (lo, hi), (dp, dr)) in table {
+        let (ep, er) = deviations(&model(&[name]), a, d, lo, hi);
         let ok = ((ep - dp).abs() <= 0.5, (er - dr).abs() <= 0.3);
         println!(
             "Table 5 {name}: dP {ep:.2} (printed {dp}, {}), drho {er:.2} (printed {dr}, {})",
@@ -96,7 +104,32 @@ fn derawi_2003_table_5() {
             failed.push(format!("{name} drho"));
         }
     }
-    assert_eq!(failed, ["PG dP"], "the recorded failure, and no other");
+    assert_eq!(failed, ["PG dP"], "the fault of the print, and no other");
+
+    // The proof: every corner of the rounding of the printed constants of propylene glycol.
+    let (_, a, d, (lo, hi), (dp, _)) = table[1];
+    let mut worst = 0.0_f64;
+    for corner in 0..32 {
+        let half = |k: usize, h: f64| if (corner >> k) & 1 == 1 { h } else { -h };
+        let mut c = compound("PG");
+        if let Physical::Fitted { a0, b, c1, .. } = &mut c.physical {
+            *a0 += half(0, 5e-5);
+            *b += half(1, 5e-8);
+            *c1 += half(2, 5e-5);
+        }
+        if let Scheme::FourC(bond) = &mut c.scheme {
+            bond.energy += half(3, 0.5);
+            bond.beta += half(4, 5e-5);
+        }
+        worst = worst.max(deviations(&CpaEos::new(&[c], &[]).unwrap(), a, d, lo, hi).0);
+    }
+    println!("Table 5 PG: at most {worst:.2} % within the rounding of its constants");
+    let other = deviations(&model(&["PG"]), a, d, 0.40, 0.72);
+    println!(
+        "Table 5 PG over Tr 0.40 to 0.72: dP {:.2}, drho {:.2}",
+        other.0, other.1
+    );
+    assert!(worst < 2.3 && worst < 0.5 * dp);
 }
 
 /// Derawi et al. 2003, Table 6: heptane at infinite dilution in glycols at 60 C, limit 5 %.
@@ -150,9 +183,11 @@ fn bubble(m: &CpaEos, t: f64, x: [f64; 2], guess: f64) -> (f64, [f64; 2]) {
 /// fitted k, 5 % of it for k = 0) and of the vapour (0.1 in 100 dy). TEG: the paper made pressures of the measured
 /// water activities; here a_w times the saturation pressure of the steam tables.
 ///
-/// **Recorded failures: three of the four rows of TEG at 297.60 K.** The other nine agree within 0.11 points, but for one at 0.4.
-/// The four differences, times 24 points, are 10, 126, 13 and 480: near what one measured point at x_water 0.33 adds
-/// (11, 122, 15, 473), as if the paper had counted it as zero. Not proved.
+/// **Fault of the print (D185): the rows of TEG at 297.60 K.** The paper's sums lack one measured point, x_water 0.3269
+/// with a_w 0.2210 (one of two at that composition), and are still divided by 24. With that one assumption all thirteen
+/// rows of the two tables at this temperature (all rules, and SRK) agree within 0.3 points, where they were up to 41
+/// off; the thirteen at 332.60 K agree within 0.2 with no assumption. The four rows the kernel can compute are checked here
+/// both ways. The limits are unchanged and the three rows over them stay failed.
 #[test]
 fn derawi_2003_glycol_water() {
     let mut points: Vec<(&str, f64, f64, f64, f64)> = herskowitz()
@@ -167,6 +202,8 @@ fn derawi_2003_glycol_water() {
         }
     }
     let (cr1, er, no) = (CrossRule::Cr1, CrossRule::Elliott, f64::NAN);
+    // The modified Elliott rule of Table 4, with its e.
+    let mer = |e: f64| CrossRule::ElliottModified { e };
     // Points, T, rule, k, printed dP (%), printed 100 dy.
     let rows = [
         ("Methanol", 18, 333.15, cr1, -0.055, 0.57, 0.78),
@@ -181,15 +218,21 @@ fn derawi_2003_glycol_water() {
         ("TEG", 24, 297.6, er, 0.0, 170.03, no),
         ("TEG", 16, 332.6, er, -0.337, 10.35, no),
         ("TEG", 16, 332.6, er, 0.0, 106.39, no),
+        ("Methanol", 18, 333.15, mer(-0.043), -0.068, 0.24, 0.57),
+        ("TEG", 24, 297.6, mer(-0.420), -0.258, 4.15, no),
+        ("TEG", 16, 332.6, mer(-0.443), -0.238, 3.15, no),
     ];
     let mut failed = Vec::new();
     for (name, np, t, rule, k, dp, dy) in rows {
         let m = binary(["Water", name], k, rule);
-        let (mut n, mut ep, mut ey) = (0, 0.0, 0.0);
+        let (mut n, mut ep, mut ey, mut lost) = (0, 0.0, 0.0, 0.0);
         for (_, tq, x, p, y) in points.iter().filter(|q| q.0 == name && (q.1 - t).abs() < 0.05) {
             let (pc, yc) = bubble(&m, *tq, [*x, 1.0 - x], *p);
             n += 1;
             ep += 100.0 * (pc / p - 1.0).abs();
+            if name == "TEG" && *tq < 300.0 && *x == 0.3269 && (p / fs_thermo::if97::psat(*tq) - 0.2210).abs() < 1e-9 {
+                lost += 100.0 * (pc / p - 1.0).abs();
+            }
             ey += 100.0 * (yc[0] - y).abs();
         }
         let (ep, ey) = (ep / f64::from(n), ey / f64::from(n));
@@ -199,17 +242,27 @@ fn derawi_2003_glycol_water() {
         if !ok {
             failed.push(format!("{name} {t} {rule:?} {k}"));
         }
+        if name == "TEG" && t < 300.0 {
+            let without = ep - lost / f64::from(n);
+            println!("    with the lost point: dP {without:.2} ({dp})");
+            assert!(
+                lost > 0.0 && (without - dp).abs() <= 0.3,
+                "{rule:?} {k}: {without} against {dp}"
+            );
+        }
     }
     let recorded = ["TEG 297.6 Cr1 0", "TEG 297.6 Elliott -0.372", "TEG 297.6 Elliott 0"];
-    assert_eq!(failed, recorded, "the recorded failures, and no other");
+    assert_eq!(failed, recorded, "the faults of the print, and no other");
 }
 
 /// Kontogeorgis et al., Ind. Eng. Chem. Res. 45 (2006) 4855, Table A1: monomer Tc (K), Pc (bar) and m from a0, b, c1
 /// and Tc of Table 4 through Eq. A.3, here the constants the kernel gives its SRK part. Limit: the printed value lies
 /// inside what the rounding of the printed inputs, and its own, allow. Water and methanol: the digits of 1999.
 ///
-/// **Recorded failure: pentanol.** Its printed Pc and Tc need b = 0.09745, which Table 4 prints as 0.0974: cut off, not
-/// rounded, as b of methanol is there (0.030978 as 0.0309).
+/// **Fault of the print (D185): pentanol.** Table 4 prints its b cut off, 0.0974 for 0.09745(5), as it does methanol's
+/// (0.0309 for 0.030978). Solved backwards, the three values of Table A1 give each b to six digits: the a0 and c1 they
+/// give for pentanol are the printed ones, and with that b all three values are met. Table 4 is not cut off throughout:
+/// ethanol (0.049081) and octanol (0.148450) are rounded up. The row with the printed b stays failed.
 #[test]
 fn kontogeorgis_2006_table_a1() {
     const Q: [f64; 3] = [5e-5; 3];
@@ -306,8 +359,7 @@ fn kontogeorgis_2006_table_a1() {
         let k = CpaEos::new(&[c], &[]).unwrap().srk().constants(0);
         [k.tc, k.pc / 1e5, EosFamily::Srk.m(k.omega)]
     };
-    let mut failed = Vec::new();
-    for (name, x, half, tc, printed) in rows {
+    let check = |x: [f64; 3], half: [f64; 3], tc: f64, printed: [f64; 3]| {
         let at = monomer(x, tc);
         let (mut lo, mut hi) = (at, at);
         for corner in 0..8 {
@@ -325,6 +377,11 @@ fn kontogeorgis_2006_table_a1() {
         // The paper's Omega_a and Omega_b have five digits: 5e-6 relative at most.
         let ok = (0..3)
             .all(|k| printed[k] >= (lo[k] - own[k]) * (1.0 - 5e-6) && printed[k] <= (hi[k] + own[k]) * (1.0 + 5e-6));
+        (at, ok)
+    };
+    let mut failed = Vec::new();
+    for (name, x, half, tc, printed) in rows {
+        let (at, ok) = check(x, half, tc, printed);
         println!(
             "Table A1 {name}: {:.2} {:.3} {:.5} (printed {printed:?}), {ok}",
             at[0], at[1], at[2]
@@ -333,7 +390,30 @@ fn kontogeorgis_2006_table_a1() {
             failed.push(name);
         }
     }
-    assert_eq!(failed, ["pentanol"], "the recorded failure, and no other");
+    assert_eq!(failed, ["pentanol"], "the fault of the print, and no other");
+
+    // b = 0.08664 R Tc / Pc of Table A1 (L/mol), and how Table 4 prints it.
+    let b_of = |name: &str| {
+        let p = rows.iter().find(|r| r.0 == name).unwrap().4;
+        0.08664 * 0.083_144_6 * p[0] / p[1]
+    };
+    for (name, print, cut) in [
+        ("methanol", 0.0309, true),
+        ("pentanol", 0.0974, true),
+        ("ethanol", 0.0491, false),
+        ("octanol", 0.1485, false),
+    ] {
+        let b = b_of(name);
+        println!("Table 4 {name}: b {b:.6} printed {print}, cut off: {cut}");
+        // The rounding of Table A1 moves b by 4e-6 at most.
+        let (lo, hi) = if cut { (5e-5, 1e-4) } else { (-5e-5, 0.0) };
+        assert!(b - print > lo - 4e-6 && b - print < hi + 4e-6);
+        assert!(!cut || b - print > 5e-5 - 4e-6);
+    }
+    let (_, x, half, tc, printed) = rows[6];
+    let (at, ok) = check([b_of("pentanol"), x[1], x[2]], [2e-6, half[1], half[2]], tc, printed);
+    println!("Table A1 pentanol with that b: {at:.5?}");
+    assert!(ok);
 }
 
 /// Water activity in a mixture at 1 atm: fugacity over that of pure liquid water.

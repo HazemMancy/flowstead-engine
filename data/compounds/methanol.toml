@@ -101,3 +101,15 @@ ranges = [
 source = "nasa-glenn-thermo-inp"
 grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species CH3OH: Hf:TRC(6/87) w5030. Chen,1977."
+
+[cpa]
+scheme = "2B"
+b = 0.030978
+a0 = 4.0531
+c1 = 0.43102
+tc = 512.64
+energy = 245.91
+beta = 0.0161
+source = "kontogeorgis-1999"
+grade = "single source"
+note = "Table 1; Tc of the set from Kontogeorgis et al. 2006, Table A1"

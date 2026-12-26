@@ -18,7 +18,7 @@ use fs_numerics::{consts::R, math};
 use fs_thermo::cpa::{CpaCompound, CpaEos, CpaPair, CrossRule, Physical, Scheme, SiteKind};
 use fs_thermo::{CubicConstants, CubicEos, EosConfig, EosFamily, RootChoice, ThermoModel};
 
-const LISTS: [&[&str]; 15] = [
+const LISTS: [&[&str]; 17] = [
     &["Water"],
     &["Methanol"],
     &["Water", "Methanol"],
@@ -34,6 +34,8 @@ const LISTS: [&[&str]; 15] = [
     &["Water", "Methanol", "MEG", "Toluene", "Methane"],
     &["TEG", "N-heptane", "Methane"],
     &["Water", "Benzene", "Carbon dioxide"],
+    &["Water", "TEG, D185"],
+    &["Water", "TEG, D185", "Carbon dioxide", "Methane"],
 ];
 
 /// States per mixture in the tests with difference quotients. A debug build is ten times slower and takes a quarter.
@@ -144,6 +146,9 @@ impl Reference {
         }
         match (pair(&self.names[i], &self.names[j]).1, bond(i), bond(j)) {
             (CrossRule::Cr1, Some(p), Some(q)) => f(0.5 * (p.energy + q.energy), (p.beta * q.beta).sqrt(), mean),
+            (CrossRule::ElliottModified { e }, Some(p), Some(q)) => {
+                (f(p.energy, p.beta, self.b[i]) * f(q.energy, q.beta, self.b[j])).sqrt() * (1.0 - e)
+            }
             (CrossRule::Elliott, Some(p), Some(q)) => {
                 (f(p.energy, p.beta, self.b[i]) * f(q.energy, q.beta, self.b[j])).sqrt()
             }
@@ -418,13 +423,13 @@ fn without_association_the_bits_of_srk() {
     assert!(n > 5000);
 }
 
-/// Fourth-order difference quotient. Of the steps h, h/3, h/9, h/27 the one that agrees best with its neighbour: long
+/// Fourth-order difference quotient. Of the steps h, h/3, h/9, ... h/243 the one that agrees best with its neighbour: long
 /// steps fail next to a limit of stability, short ones drown in rounding. The value under test plays no part.
 fn five(f: impl Fn(f64) -> f64, h: f64) -> (f64, f64) {
     let d = |h: f64| (8.0 * (f(h) - f(-h)) - (f(2.0 * h) - f(-2.0 * h))) / (12.0 * h);
     let (mut last, mut best, mut h) = (d(h), (f64::NAN, h), h);
     let mut gap = f64::INFINITY;
-    for _ in 0..3 {
+    for _ in 0..5 {
         h /= 3.0;
         let q = d(h);
         if (q - last).abs() < gap {
@@ -922,6 +927,8 @@ fn refusals() {
     assert!(CpaEos::new(&ww, &[]).is_err(), "no default cross rule");
     assert!(CpaEos::new(&ww, &p(CrossRule::Solvation { beta: 0.1 })).is_err());
     assert!(CpaEos::new(&ww, &p(CrossRule::None)).is_ok());
+    assert!(CpaEos::new(&ww, &p(CrossRule::ElliottModified { e: -0.4 })).is_ok());
+    assert!(CpaEos::new(&ww, &p(CrossRule::ElliottModified { e: 1.0 })).is_err());
     let wc = c(&["Water", "Carbon dioxide"]);
     assert!(CpaEos::new(&wc, &[]).is_err(), "no default solvation");
     assert!(CpaEos::new(&wc, &p(CrossRule::Cr1)).is_err());

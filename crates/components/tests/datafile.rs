@@ -256,3 +256,41 @@ fn the_repository_data_passes() {
         panic!("data/ is refused:\n{}", p.0.join("\n"));
     }
 }
+
+const CPA: &str = r#"
+[cpa]
+scheme = "2B"
+b = 0.030978
+a0 = 4.0531
+c1 = 0.43102
+tc = 512.64
+energy = 245.91
+beta = 0.0161
+source = "paper-a"
+grade = "single source"
+"#;
+
+/// D185: a missing or unknown field, a wrong scheme or a constant where none belongs is an error, never a default.
+#[test]
+fn cpa_constants_have_no_default() {
+    let file = |cpa: &str| format!("{METHANE}{cpa}");
+    let dir = fixture("cpa-good", SOURCES, &[("methane.toml", &file(CPA))]);
+    assert!(datafile::load(&dir).is_ok());
+    let _ = std::fs::remove_dir_all(&dir);
+    for (name, from, to, says) in [
+        ("cpa-missing", "beta = 0.0161\n", "", "needs beta"),
+        ("cpa-unknown", "beta = 0.0161", "betta = 0.0161", "betta"),
+        ("cpa-scheme", "\"2B\"", "\"3B\"", "unknown scheme '3B'"),
+        ("cpa-inert", "\"2B\"", "\"inert\"", "takes no b"),
+        ("cpa-sign", "c1 = 0.43102", "c1 = -0.43102", "must be positive"),
+        (
+            "cpa-source",
+            "source = \"paper-a\"",
+            "source = \"nowhere\"",
+            "not in SOURCES.toml",
+        ),
+    ] {
+        let text = refused(name, SOURCES, &[("methane.toml", &file(&CPA.replace(from, to)))]);
+        assert!(text.contains(says), "{name}: {text}");
+    }
+}

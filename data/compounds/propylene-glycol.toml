@@ -72,3 +72,15 @@ planck = [[5.0, 1000.0], [28.0, 1330.0]]
 source = "coolprop"
 grade = "single source"
 note = "CoolProp 8.0.0, fluid PropyleneGlycol: ideal-gas part of EOS Eisenbach-JPCRD-2021, converted (max deviation from CoolProp cp0 2.2e-16)"
+
+[cpa]
+scheme = "4C"
+b = 0.0675
+a0 = 13.836
+c1 = 0.9372
+tc = 626.0
+energy = 174.42
+beta = 0.019
+source = "derawi-2003"
+grade = "single source"
+note = "Table 5"

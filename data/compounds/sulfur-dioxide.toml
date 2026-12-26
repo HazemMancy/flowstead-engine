@@ -115,3 +115,9 @@ ranges = [
 source = "nasa-glenn-thermo-inp"
 grade = "verified"
 note = "NASA Glenn thermo.inp (2f79a64), species SO2: Gurvich,1989 pt1 p288 pt2 p175."
+
+[cpa]
+scheme = "inert"
+source = "d185-cpa"
+grade = "single source"
+note = "the engine's Tc, pc and omega in SRK (D181)"

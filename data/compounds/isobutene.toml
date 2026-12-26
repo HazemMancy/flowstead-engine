@@ -115,3 +115,9 @@ ranges = [
 source = "nasa-glenn-thermo-inp"
 grade = "single source"
 note = "NASA Glenn thermo.inp (2f79a64), species C4H8,isobutene: TRC(4/88) tuvw2600."
+
+[cpa]
+scheme = "inert"
+source = "d185-cpa"
+grade = "single source"
+note = "the engine's Tc, pc and omega in SRK (D181); the fitted constants of Kontogeorgis et al. 2006, Table A2, were scored and not taken (D185)"

@@ -1,6 +1,8 @@
 # Property packages: CPA, GERG-2008 and Lee-Kesler-Plöcker
 
-Design of task D181 (2026-12-24, [Opus]), approved by the owner on 2026-12-25. Plan only: no code yet. Rulings: decision D181. Tasks: D182 to D189 (section 7).
+Design of task D181 (2026-12-24, [Opus]), approved by the owner on 2026-12-25. Rulings: decision D181. Tasks: D182 to D189 (section 7).
+
+**CPA's data are built (D185): its constants, pairs and scores replace those of sections 3.3 to 3.6 and 9 where they differ.** Two corrections: the "41 and 55 %" of the published CPA set on dried gas is the paper's print, the set itself gives 28.5 %; and TEG ships with the published modified Elliott pair (k -0.238, e -0.443), not CR-1 with k -0.211.
 
 **Reading guide.** Section 1 says what is built and how it compares with Peng-Robinson; 2 how the packages reach the unit operations; 3 to 5 the three models; 6 speed; 7 the tasks; 8 the failed tests; 9 where each constant comes from; 10 the papers wanted.
 PR: Peng-Robinson. LKP: Lee-Kesler-Plöcker. MEG, DEG, TEG: ethylene, diethylene, triethylene glycol; PG: propylene glycol. MEA, DEA, MDEA: mono-, di-, methyldiethanolamine. a_w, gamma_w: activity and activity coefficient of water. k: k_ij.

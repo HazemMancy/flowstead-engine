@@ -24,7 +24,7 @@ use fs_thermo::Critical;
 use fs_thermo::cpa::{Bond, CpaCompound, CpaEos, CpaPair, CrossRule, Physical, Scheme, SiteKind};
 
 /// Name, b, a0, c1, energy, beta, Tc of the set, four sites?
-pub const SETS: [(&str, f64, f64, f64, f64, f64, f64, bool); 7] = [
+pub const SETS: [(&str, f64, f64, f64, f64, f64, f64, bool); 8] = [
     ("Water", 0.014515, 1.2277, 0.67359, 166.55, 0.0692, 647.29, true),
     ("Water, thesis", 0.014501, 1.2281, 0.67345, 166.56, 0.0692, 647.13, true),
     ("Methanol", 0.030978, 4.0531, 0.43102, 245.91, 0.0161, 512.64, false),
@@ -32,6 +32,8 @@ pub const SETS: [(&str, f64, f64, f64, f64, f64, f64, bool); 7] = [
     ("PG", 0.0675, 13.836, 0.9372, 174.42, 0.0190, 626.0, true),
     ("DEG", 0.0921, 26.408, 0.7991, 196.84, 0.0064, 744.6, true),
     ("TEG", 0.1321, 39.126, 1.1692, 143.37, 0.0188, 769.5, true),
+    // The same constants; with water the pair D185 ships: the modified Elliott rule.
+    ("TEG, D185", 0.1321, 39.126, 1.1692, 143.37, 0.0188, 769.5, true),
 ];
 
 /// Compounds with one solvating site: the acid gases bond to the acceptors of water, the aromatics to its hydrogens
@@ -50,7 +52,9 @@ pub fn is_set(name: &str) -> bool {
 
 /// The compound of a set.
 fn plain(name: &str) -> &str {
-    name.strip_suffix(", thesis").unwrap_or(name)
+    name.strip_suffix(", thesis")
+        .or(name.strip_suffix(", D185"))
+        .unwrap_or(name)
 }
 
 /// Critical constants only steer starting values and labels here. Those of the glycols: Derawi 2003, Table 5; the
@@ -136,6 +140,9 @@ pub fn compound(name: &str) -> CpaCompound {
 /// k_ij(T) and rule of a pair. Pairs the design does not give get k = 0 and, where they can bond, CR-1 or the beta of
 /// the same compound with water: states for the numerics, not physics.
 pub fn pair(a: &str, b: &str) -> ([f64; 3], CrossRule) {
+    if matches!((a, b), ("Water", "TEG, D185") | ("TEG, D185", "Water")) {
+        return ([-0.238, 0.0, 0.0], CrossRule::ElliottModified { e: -0.443 });
+    }
     let (a, b) = (plain(a), plain(b));
     let known = |x: &str, y: &str| -> Option<([f64; 3], CrossRule)> {
         Some(match (x, y) {

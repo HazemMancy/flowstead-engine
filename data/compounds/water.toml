@@ -128,3 +128,15 @@ form = "iapws-if97-region4"
 source = "iapws-if97"
 grade = "single source"
 note = "IAPWS R7-97(2012) Region 4, equations 30 and 31; valid 273.15 K to 647.096 K"
+
+[cpa]
+scheme = "4C"
+b = 0.014515
+a0 = 1.2277
+c1 = 0.67359
+tc = 647.29
+energy = 166.55
+beta = 0.0692
+source = "kontogeorgis-1999"
+grade = "single source"
+note = "Table 1; Tc of the set from Kontogeorgis et al. 2006 (Ind. Eng. Chem. Res. 45, 4855), Table A1"
