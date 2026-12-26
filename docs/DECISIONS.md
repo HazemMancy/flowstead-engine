@@ -8392,7 +8392,7 @@ By the design's first rule a flash failed there. The coordinator found the same 
 
 ## D185. The data of CPA: the five failed comparisons settled, constants and pairs with sources, and what fails (task D of D181; 2026-12-25; built by [Opus]; rulings by the M5 coordinator)
 
-**Status.** `data/cpa/compounds.csv` (55 of the 58 compounds), 42 pairs in `crates/thermo/src/cpa/pairs.rs`. No package uses them yet (D187): no output changes, hash as main's, d9fbc8b104d26f04 (671 cases, measured on x86_64). The rules and limits were written and frozen before the first score of a mixture.
+**Status.** `data/cpa/compounds.csv` (55 of the 58 compounds), 42 pairs in `crates/thermo/src/cpa/pairs.rs`. No package uses them yet (D187): no output changes. Against main 8007ee9 all 6,094 recorded requests answer byte for byte the same, and the hash is main's, d45cbe44055e70f9 (676 cases), on x86_64 and wasm32. The rules and limits were written and frozen before the first score of a mixture.
 
 **In short**
 - **Drying gas with triethylene glycol (TEG): no CPA set and no Peng-Robinson (PR) meets the limit.** PR stays the better package, and the message of the pair says so. For final design use neither.
@@ -8512,6 +8512,7 @@ Scores on data the value had not seen. **Bold: a limit is missed.** PR as shippe
 Peng-Robinson (D180): ethylene glycol CH4 16, CO2 34, C2H6 57 %; propylene glycol CO2 31 %. **Aromatics in TEG: failed** (infinite dilution 27 to 60 % too high, limit 20): no value, refused.
 
 ### In the code
+- What SRK knows of a compound besides Tc, pc and omega (hydrogen's and helium's constants, the trial phases) comes from `EosConfig::of`, the one place that makes it (D233).
 - **Nothing has a default.** A compound without `[cpa]`, a field missing or unknown in it, and a pair of an associating compound without an entry are errors that name it.
 - Kernel: one new rule, the published modified Elliott rule (`ElliottModified`). The two additions approved beforehand (unequal site counts, a free solvation energy) were needed by **no set taken** and were not built. The rule passes D182's tests of derivatives, site fractions and roots, and gives the paper's own errors: 4.19, 3.15 % for TEG (printed 4.15, 3.15), 0.22 % for methanol (0.24).
   One state of the difference test, next to a limit of stability, needed shorter steps than h/27; the quotient then meets the analytic value to 1e-9. Steps were added, no limit was changed.
@@ -8524,7 +8525,7 @@ Peng-Robinson (D180): ethylene glycol CH4 16, CO2 34, C2H6 57 %; propylene glyco
 - V096 to V098 wait for M6-1B.
 - Derawi's thesis (DTU 2002) may settle the propylene glycol row; its public copies refuse automatic download.
 
-**Check.** Tests of `fs-components` and the CPA tests of `fs-thermo`, clippy of both crates, 60 data-tool tests; hash d9fbc8b104d26f04 as main 69595db. `tools/check-local.sh` waits for the coordinator.
+**Check.** Tests of `fs-components` and the CPA tests of `fs-thermo`, clippy of both crates, 60 data-tool tests; the hash and the requests as above. The full check (`tools/check-local.sh`) runs once for D231 and D185 together, on the commit that merges them.
 
 ## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
 
