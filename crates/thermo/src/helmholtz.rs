@@ -106,6 +106,11 @@ impl CubicEos {
     /// F and derivatives; `nt` is the n of F = -n g - D f / T (the total moles, passed so that a composition
     /// summing to 1 within rounding is treated as exactly one mole).
     fn helmholtz_n(&self, t: f64, v: f64, n: &[f64], nt: f64) -> Result<Helmholtz, ThermoError> {
+        self.helmholtz_with(t, v, n, nt, true)
+    }
+
+    /// [`CubicEos::helmholtz_n`]; without `second` its f_tt is NaN, and nothing else differs in a bit.
+    fn helmholtz_with(&self, t: f64, v: f64, n: &[f64], nt: f64, second: bool) -> Result<Helmholtz, ThermoError> {
         let nc = self.len();
         if n.len() != nc {
             return Err(ThermoError::InvalidInput {
@@ -127,7 +132,11 @@ impl CubicEos {
             }
         }
         let mut a_ij = DenseMatrix::zeros(nc);
-        let m = self.mixture_with(t, n, Some(&mut a_ij));
+        let m = if second {
+            self.mixture_with(t, n, Some(&mut a_ij))
+        } else {
+            self.mixture_lean(t, n, true, Some(&mut a_ij))
+        };
         // Extensive B and D, D_T, D_TT; D_i = 2 a_i, D_iT = 2 da_i_dt, D_ij = 2 a_ij.
         let (b, d, d_t, d_tt) = (m.b, m.a, m.da_dt, m.d2a_dt2);
         if !(b > 0.0 && v > b) {
@@ -242,9 +251,9 @@ impl CubicEos {
         x: &[f64],
         root: RootChoice,
     ) -> Result<(PhaseEval, PhaseDerivs), ThermoError> {
-        let s = self.solve(t, p, x, root)?;
+        let s = self.solve_plain(t, p, x, root)?;
         let v = s.v;
-        let h = self.helmholtz_n(t, v, x, 1.0)?;
+        let h = self.helmholtz_with(t, v, x, 1.0, false)?;
         let pe = Self::pressure_of(&h, t, v, 1.0);
         let rt = R * t;
         let nc = self.len();

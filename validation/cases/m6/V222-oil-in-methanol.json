@@ -1,0 +1,93 @@
+{
+ "id": "V222",
+ "part": "b, methanol",
+ "title": "Oil in methanol with glycol and acid gases",
+ "milestone": 6,
+ "target": "api.equilibrium",
+ "input": {
+  "flowsheet": {
+   "schemaVersion": 1,
+   "propertyPackage": "SRK",
+   "compounds": [
+    "Methanol",
+    "N-decane",
+    "Ethylene glycol",
+    "Hydrogen sulfide",
+    "Carbon dioxide"
+   ],
+   "enthalpyBasis": "formation",
+   "saturationFor": [],
+   "connections": [],
+   "objects": [
+    {
+     "id": "s",
+     "type": "material_stream",
+     "composition": {
+      "Methanol": 0.869,
+      "N-decane": 0.008,
+      "Ethylene glycol": 0.104,
+      "Hydrogen sulfide": 0.004,
+      "Carbon dioxide": 0.015
+     },
+     "specs": {
+      "temperature": {
+       "si": 276.29
+      },
+      "pressure": {
+       "si": 171000.0
+      },
+      "molarFlow": {
+       "si": 1.0
+      }
+     }
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "path": "phases",
+   "expected": 2,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "without a trial phase of the oil one phase is missed"
+  },
+  {
+   "path": "balance",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-12
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "rounding"
+  },
+  {
+   "path": "ln_f",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-09
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "equal fugacity after every flash, docs/PACKAGES-DESIGN.md 7"
+  },
+  {
+   "path": "tm",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-09
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "no further phase lowers the Gibbs energy"
+  }
+ ]
+}

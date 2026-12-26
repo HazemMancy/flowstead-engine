@@ -58,6 +58,18 @@ pub trait ThermoModel: Send + Sync {
     fn multiphase_trial(&self, _i: usize) -> bool {
         false
     }
+    /// ln phi of component `i` pure at T, P, on its root of lower Gibbs energy (D234). A model may override it for speed only.
+    fn pure_ln_phi(&self, t: f64, p: f64, i: usize) -> Result<f64, ThermoError> {
+        let mut x = vec![0.0; self.n_components()];
+        let Some(xi) = x.get_mut(i) else {
+            return Err(ThermoError::InvalidInput {
+                what: "component index",
+                value: i as f64,
+            });
+        };
+        *xi = 1.0;
+        Ok(self.eval(t, p, &x, RootChoice::MinGibbs)?.ln_phi[i])
+    }
 }
 
 impl ThermoModel for CubicEos {
@@ -115,5 +127,9 @@ impl ThermoModel for CubicEos {
 
     fn multiphase_trial(&self, i: usize) -> bool {
         CubicEos::multiphase_trial(self, i)
+    }
+
+    fn pure_ln_phi(&self, t: f64, p: f64, i: usize) -> Result<f64, ThermoError> {
+        CubicEos::pure_ln_phi(self, t, p, i)
     }
 }

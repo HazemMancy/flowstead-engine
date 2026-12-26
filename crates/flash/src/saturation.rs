@@ -461,30 +461,21 @@ enum VapourSide {
     NoCriticalPoint,
 }
 
-/// A name that could not be decided is a warning in `notes` (D231).
-fn vapour_side(
-    model: &dyn ThermoModel,
-    s: &SaturationPoint,
-    notes: &mut Vec<String>,
-) -> Result<VapourSide, FlashError> {
+/// With the warning of a name that could not be decided (D231).
+fn vapour_side(model: &dyn ThermoModel, s: &SaturationPoint) -> Result<(VapourSide, Option<String>), FlashError> {
     let gas = model.eval(s.t, s.p, &s.y, RootChoice::Vapour)?;
     let liquid = model.eval(s.t, s.p, &s.x, RootChoice::Liquid)?;
-    Ok(
-        if crate::pt::looseness(model, &gas, &s.y) < crate::pt::looseness(model, &liquid, &s.x) {
-            VapourSide::Swapped
-        } else {
-            let name = crate::name_phase(model, s.t, s.p, &s.y, &gas);
-            let (name, warning) = crate::gas_or_liquid::name_or_warn(model, s.t, s.p, &s.y, gas.v, name)?;
-            notes.extend(warning);
-            match name {
-                crate::DenseFluid::Gas => VapourSide::Gas,
-                crate::DenseFluid::Liquid | crate::DenseFluid::Unstable => VapourSide::Liquid,
-                crate::DenseFluid::NoCriticalPoint | crate::DenseFluid::CriticalPointUnknown => {
-                    VapourSide::NoCriticalPoint
-                }
-            }
-        },
-    )
+    if crate::pt::looseness(model, &gas, &s.y) < crate::pt::looseness(model, &liquid, &s.x) {
+        return Ok((VapourSide::Swapped, None));
+    }
+    let name = crate::name_phase(model, s.t, s.p, &s.y, &gas);
+    let (name, warning) = crate::gas_or_liquid::name_or_warn(model, s.t, s.p, &s.y, gas.v, name)?;
+    let side = match name {
+        crate::DenseFluid::Gas => VapourSide::Gas,
+        crate::DenseFluid::Liquid | crate::DenseFluid::Unstable => VapourSide::Liquid,
+        crate::DenseFluid::NoCriticalPoint | crate::DenseFluid::CriticalPointUnknown => VapourSide::NoCriticalPoint,
+    };
+    Ok((side, warning))
 }
 
 /// One component present (THERMO-DESIGN 8.6): every vapour fraction is the saturation state, K = 1 (which the
@@ -962,8 +953,13 @@ fn solve_with(
             })
         };
         if ok {
-            match vapour_side(model, &s, &mut notes)? {
-                VapourSide::Gas => kept.push(s),
+            let (side, undecided) = vapour_side(model, &s)?;
+            match side {
+                VapourSide::Gas => {
+                    // Only a solution that is reported leaves its warning, once (D234).
+                    notes.extend(undecided.filter(|w| !notes.contains(w)));
+                    kept.push(s);
+                }
                 VapourSide::Swapped => notes.push(format!(
                     "a solution of the equations at {:.6} K, {:.6} Pa has the phase of fraction {vf} as the tighter packed \
                      one, the liquid, and is not reported (D163)",

@@ -1,0 +1,217 @@
+{
+ "id": "V223",
+ "part": "a, light crude in 10 cuts",
+ "title": "Triethylene glycol and light crude, half each",
+ "milestone": 6,
+ "target": "api.equilibrium",
+ "input": {
+  "flowsheet": {
+   "schemaVersion": 1,
+   "propertyPackage": "Peng-Robinson (PR)",
+   "compounds": [
+    "Triethylene glycol",
+    "NBP[o]55*",
+    "NBP[o]113*",
+    "NBP[o]166*",
+    "NBP[o]223*",
+    "NBP[o]279*",
+    "NBP[o]334*",
+    "NBP[o]390*",
+    "NBP[o]446*",
+    "NBP[o]501*",
+    "NBP[o]559*"
+   ],
+   "enthalpyBasis": "formation",
+   "saturationFor": [],
+   "connections": [],
+   "objects": [
+    {
+     "id": "s",
+     "type": "material_stream",
+     "composition": {
+      "Triethylene glycol": 0.5,
+      "NBP[o]55*": 0.08985899101410089,
+      "NBP[o]113*": 0.10375998962400104,
+      "NBP[o]166*": 0.08568149143185085,
+      "NBP[o]223*": 0.06275899372410063,
+      "NBP[o]279*": 0.0499061450093855,
+      "NBP[o]334*": 0.03734014626598537,
+      "NBP[o]390*": 0.028139297186070278,
+      "NBP[o]446*": 0.020026897997310198,
+      "NBP[o]501*": 0.012968448703155128,
+      "NBP[o]559*": 0.009559599044040095
+     },
+     "specs": {
+      "temperature": {
+       "si": 360.0
+      },
+      "pressure": {
+       "si": 7000000.0
+      },
+      "molarFlow": {
+       "si": 1.0
+      }
+     }
+    }
+   ],
+   "hypotheticals": [
+    {
+     "name": "NBP[o]55*",
+     "normalBoilingPoint": 328.544,
+     "specificGravity": 0.70691,
+     "molecularWeight": 79.9958,
+     "criticalTemperature": 506.502,
+     "criticalPressure": 3582330.0,
+     "criticalVolume": 0.000321617,
+     "acentricFactor": 0.216451,
+     "carbonNumber": 6.0
+    },
+    {
+     "name": "NBP[o]113*",
+     "normalBoilingPoint": 385.743,
+     "specificGravity": 0.745761,
+     "molecularWeight": 107.321,
+     "criticalTemperature": 569.618,
+     "criticalPressure": 2914260.0,
+     "criticalVolume": 0.000425499,
+     "acentricFactor": 0.306191,
+     "carbonNumber": 8.0
+    },
+    {
+     "name": "NBP[o]166*",
+     "normalBoilingPoint": 438.985,
+     "specificGravity": 0.778604,
+     "molecularWeight": 137.241,
+     "criticalTemperature": 626.02,
+     "criticalPressure": 2457770.0,
+     "criticalVolume": 0.000536114,
+     "acentricFactor": 0.393368,
+     "carbonNumber": 10.0
+    },
+    {
+     "name": "NBP[o]223*",
+     "normalBoilingPoint": 495.686,
+     "specificGravity": 0.810779,
+     "molecularWeight": 174.726,
+     "criticalTemperature": 683.516,
+     "criticalPressure": 2076660.0,
+     "criticalVolume": 0.000669435,
+     "acentricFactor": 0.492635,
+     "carbonNumber": 12.0
+    },
+    {
+     "name": "NBP[o]279*",
+     "normalBoilingPoint": 551.868,
+     "specificGravity": 0.840321,
+     "molecularWeight": 218.663,
+     "criticalTemperature": 738.077,
+     "criticalPressure": 1775500.0,
+     "criticalVolume": 0.00081614,
+     "acentricFactor": 0.599902,
+     "carbonNumber": 16.0
+    },
+    {
+     "name": "NBP[o]334*",
+     "normalBoilingPoint": 607.174,
+     "specificGravity": 0.867503,
+     "molecularWeight": 269.815,
+     "criticalTemperature": 789.863,
+     "criticalPressure": 1536090.0,
+     "criticalVolume": 0.000971826,
+     "acentricFactor": 0.715367,
+     "carbonNumber": 19.0
+    },
+    {
+     "name": "NBP[o]390*",
+     "normalBoilingPoint": 663.539,
+     "specificGravity": 0.893557,
+     "molecularWeight": 331.611,
+     "criticalTemperature": 841.171,
+     "criticalPressure": 1337670.0,
+     "criticalVolume": 0.00113796,
+     "acentricFactor": 0.843247,
+     "carbonNumber": 24.0
+    },
+    {
+     "name": "NBP[o]446*",
+     "normalBoilingPoint": 718.974,
+     "specificGravity": 0.917778,
+     "molecularWeight": 403.803,
+     "criticalTemperature": 890.645,
+     "criticalPressure": 1177350.0,
+     "criticalVolume": 0.00130484,
+     "acentricFactor": 0.978126,
+     "carbonNumber": 30.0
+    },
+    {
+     "name": "NBP[o]501*",
+     "normalBoilingPoint": 774.555,
+     "specificGravity": 0.940844,
+     "molecularWeight": 489.838,
+     "criticalTemperature": 939.653,
+     "criticalPressure": 1042950.0,
+     "criticalVolume": 0.00147274,
+     "acentricFactor": 1.12027,
+     "carbonNumber": 37.0
+    },
+    {
+     "name": "NBP[o]559*",
+     "normalBoilingPoint": 832.164,
+     "specificGravity": 0.963614,
+     "molecularWeight": 596.395,
+     "criticalTemperature": 990.154,
+     "criticalPressure": 924368.0,
+     "criticalVolume": 0.00164588,
+     "acentricFactor": 1.27113,
+     "carbonNumber": 40.0
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "path": "phases",
+   "expected": 2,
+   "tol": {
+    "abs": 0
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "the flash ended in an error before"
+  },
+  {
+   "path": "balance",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-12
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "rounding"
+  },
+  {
+   "path": "ln_f",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-09
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "equal fugacity after every flash, docs/PACKAGES-DESIGN.md 7"
+  },
+  {
+   "path": "tm",
+   "expected": 0,
+   "tol": {
+    "abs": 1e-09
+   },
+   "tier": "identity",
+   "blocking": true,
+   "source": "thermodynamic identity of an equilibrium, by the equation of state of the request; docs/THERMO-DESIGN.md 7 and 9",
+   "tolReason": "no further phase lowers the Gibbs energy"
+  }
+ ]
+}

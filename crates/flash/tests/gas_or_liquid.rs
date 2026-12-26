@@ -618,6 +618,8 @@ fn cpa_liquids_and_gases() {
 /// A model that works down to a pressure and above a molar volume only up to a limit.
 struct Fails<'a> {
     good: &'a CubicEos,
+    /// Factor on the critical temperatures it reports of its compounds.
+    tc: f64,
     from_p: f64,
     to_v: f64,
 }
@@ -632,7 +634,11 @@ impl ThermoModel for Fails<'_> {
         self.good.n_components()
     }
     fn critical(&self, i: usize) -> Critical {
-        ThermoModel::critical(self.good, i)
+        let c = ThermoModel::critical(self.good, i);
+        Critical {
+            tc: c.tc * self.tc,
+            ..c
+        }
     }
     fn eval(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseEval, ThermoError> {
         if p < self.from_p {
@@ -690,6 +696,7 @@ fn a_failing_model_gives_no_name() {
         for (from_p, to_v) in [(f64::INFINITY, 0.0), (0.9 * p, 0.0), (0.0, 1.2 * e.v)] {
             let m = Fails {
                 good: &good,
+                tc: 1.0,
                 from_p,
                 to_v,
             };
@@ -901,6 +908,43 @@ fn a_flat_critical_isotherm() {
     ] {
         assert_eq!(dense_fluid(&m, &[1.0], r * FLAT_TC, dense), Ok(want), "{r}");
     }
+}
+
+/// The upper dew point of a rich gas, with a model without F(T, V, n) that has no answer below 60 bar, so that the name of the gas
+/// cannot be decided. Above the average critical temperature the solution is reported, with its warning, once. With critical
+/// temperatures reported 1.5 times too high the average calls it a liquid: the solution is not reported, and leaves no warning.
+#[test]
+fn only_a_reported_solution_warns_and_once() {
+    let (names, z) = present(&MIXTURES[6].1);
+    let set = ComponentSet::from_names(Database::builtin(), &names).unwrap();
+    let good = CubicEos::from_set(&set, EosFamily::PengRobinson).unwrap();
+    let average: f64 = (0..z.len()).map(|i| z[i] * good.constants(i).tc).sum();
+    let t = 1.35 * average;
+    let o = SaturationOptions {
+        range: Some((6.5e6, 2.0e7)),
+        ..SaturationOptions::default()
+    };
+    let upper = flash_t_vf(&good, t, 1.0, &z, &SaturationOptions::default())
+        .unwrap()
+        .others[0]
+        .p;
+    let model = |tc: f64| Fails {
+        good: &good,
+        tc,
+        from_p: 6e6,
+        to_v: 0.0,
+    };
+    let r = flash_t_vf(&model(1.0), t, 1.0, &z, &o).unwrap();
+    assert!((r.primary.p / upper - 1.0).abs() < 1e-6 && r.others.is_empty());
+    assert_eq!(
+        r.notes.iter().filter(|n| is_undecided_warning(n)).count(),
+        1,
+        "{:?}",
+        r.notes
+    );
+    let refused = flash_t_vf(&model(1.5), t, 1.0, &z, &o).unwrap_err().to_string();
+    assert!(refused.contains("is not reported"), "{refused}");
+    assert!(!refused.contains("could not be decided"), "{refused}");
 }
 
 /// Time of a name, by hand in a release build. The limit: 5 times the way by volume, 10 compounds.

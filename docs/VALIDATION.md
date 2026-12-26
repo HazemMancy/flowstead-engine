@@ -991,6 +991,8 @@ V086 to V089 also hold 864 states each in which the pair must be one liquid. V09
 **V220, V221. The equation of state a request gets** (D233, built). `validation/cases/m6/`, generator `validation/reference/d233_cases.py`, targets `api.solve` and `api.equilibrium` (new: the phases that `solve` reports, judged by fugacities, Gibbs energy and a new phase of each pure compound). Blocking.
 - V220: boiling points of diethylene glycol, pure (limit 2.5 K) and with water (2 K), against measurement: they need its alpha constant (D180).
 - V221: three streams of gas, oil and liquid water: they need the trial phase of pure water (THERMO-DESIGN 7.2 item 4).
+- V222 (D234): (a) to (c) an oil in triethylene glycol, in methanol, and with gas over ethylene glycol; (d) n-hexane in ethylene glycol against measurement, report only.
+- V223 (D234): five streams of glycol or water with crude oil whose flash ended in an error; cuts in `validation/reference/d234_crudes.json`.
 
 **V081 to V084. Viscosity of solvents and their solutions** (D179, built). `validation/cases/m5/V081-*` to `V084-*`, target `transport.solution_viscosity` (new: the method on a phase of the measured composition, without a flash), generator
 `validation/tools/make_cases_d179.py`; 320 measured points in `validation/literature/solution-viscosity`, evenly spaced parts of the points of D179 and **part of its fit: regression checks, not independent tests**. Blocking: every point has a value; the mean error (limit 5 % for

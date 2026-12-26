@@ -22,7 +22,7 @@
 //! constant T and V vanishes (solved for T at each volume), and so does the cubic form along its eigenvector
 //! (solved for the volume).
 
-use crate::multiphase::multiphase_trials;
+use crate::multiphase::{Screen, multiphase_trials};
 use crate::saturation::wilson_start;
 use crate::stability::{StabilityOptions, StabilityVerdict, stability};
 use crate::{Fixed, FlashError};
@@ -1373,7 +1373,13 @@ fn three_phase_point(
 ) -> (Option<ThreePhaseFlag>, usize) {
     let present: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
     let (bulk, other) = if beta >= 0.5 { (&pt.y, &pt.x) } else { (&pt.x, &pt.y) };
-    let trials = multiphase_trials(model, z, &present, &[bulk.clone(), other.clone()]);
+    let trials = multiphase_trials(
+        model,
+        z,
+        &present,
+        &[bulk.clone(), other.clone()],
+        &Screen::new(pt.t, pt.p, z.len()),
+    );
     let flag = |tm: f64, w: Vec<f64>| ThreePhaseFlag {
         index,
         t: pt.t,
@@ -1484,7 +1490,7 @@ fn critical_metastable(
         return (Some(true), 0);
     }
     let present: Vec<usize> = (0..z.len()).filter(|&i| z[i] > 0.0).collect();
-    let trials = multiphase_trials(model, z, &present, &[z.to_vec()]);
+    let trials = multiphase_trials(model, z, &present, &[z.to_vec()], &Screen::new(c.t, c.p, z.len()));
     let (found, failed) = most_unstable(model, c.t, c.p, z, &trials, o);
     let m = found.ok().map(|f| f.is_some_and(|(tm, _)| tm < -BOUNDARY_TM));
     (m, failed)
