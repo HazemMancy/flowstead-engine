@@ -914,7 +914,11 @@ instead if it lowers `G`. A trace component (n-eicosane at 1e-50 in an aqueous p
 cuts every step to a few per cent and shrinks only tenfold per iteration. An unshifted, uncut step whose predicted
 decrease of G is below 1e-12 max(1, |dG|) is accepted when it lowers the fugacity residual, as in 7.6 item 3 (D109).
 
-Convergence: `max_i |g_i| < 1e-10`. Limit 50 Newton iterations. If the limit is reached return
+As built (D234): where the bound that cuts the step is not that of a trace, those substitution steps crawl. After 50
+iterations without an answer a second round of 50 follows; in it 8 substitution steps in a row are followed by a Newton
+step whose trust radius is half the cut step. In step 4 an extrapolated `ln K` whose K is zero or infinite is dropped.
+
+Convergence: `max_i |g_i| < 1e-10`. Limit 50 Newton iterations in each of the two rounds. If the limit is reached return
 `FlashError::NotConverged` with the residual; never return the last iterate as an answer.
 
 Step 6. Resolve the result.

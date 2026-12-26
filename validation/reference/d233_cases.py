@@ -1,4 +1,4 @@
-"""Writes the cases V220, V221 (DECISIONS D233) and V222 (D234): what a request to `solve` gets from the equation of state. The limits
+"""Writes the cases V220, V221 (DECISIONS D233), V222 and V223 (D234): what a request to `solve` gets from the equation of state. The limits
 were fixed before the first run, but for the compositions of V222 (d). Run from anywhere: python validation/reference/d233_cases.py
 
 Copyright (c) 2026 Hazem ElMancy. Licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -92,3 +92,24 @@ for k, (_, x) in enumerate(measured):
     checks.append(c)
 write("V222-measured-glycol-hexane", "V222", "d, measured", "n-Hexane dissolved in ethylene glycol beside liquid n-hexane, 1 atm", "api.solve",
       {"flowsheet": flowsheet("Peng-Robinson (PR)", ["Ethylene glycol", "N-hexane"], streams)}, checks)
+
+# D234 (c): flashes that ended in an error, "did not converge in 50 iterations" (a to d) or "invalid K-value: inf" (e).
+crudes = json.loads((W / "validation/reference/d234_crudes.json").read_text(encoding="utf8"))
+for name, part, title, crude, share, rest, t, p, n in [
+    ("V223-glycol-light-crude", "a, light crude in 10 cuts", "Triethylene glycol and light crude, half each", "light crude 10", 0.5, {"Triethylene glycol": 1.0}, 360.0, 7e6, 2),
+    ("V223-glycol-light-crude-40", "b, light crude in 40 cuts", "Triethylene glycol and light crude in 40 cuts, half each", "light crude 40", 0.5, {"Triethylene glycol": 1.0}, 360.0, 7e6, 2),
+    ("V223-glycol-crude", "c, crude in 20 cuts", "Triethylene glycol and crude, half each", "crude 20", 0.5, {"Triethylene glycol": 1.0}, 360.0, 7e6, 2),
+    ("V223-diethylene-glycol-crude", "d, diethylene glycol", "Diethylene glycol and crude, half each", "crude 10", 0.5, {DEG: 1.0}, 400.0, 1e6, 2),
+    ("V223-water-methane-crude", "e, water and gas", "Water, methane and light crude: three phases", "light crude 10", 0.1, {"Water": 0.7, "Methane": 0.3}, 360.0, 7e6, 3),
+]:
+    cuts = [dict(zip(crudes["columns"], c)) for c in crudes["crudes"][crude]]
+    total = sum(c["moleFraction"] for c in cuts)
+    feed = {k: (1 - share) * v for k, v in rest.items()} | {c["name"]: share * c["moleFraction"] / total for c in cuts}
+    fs = flowsheet("Peng-Robinson (PR)", list(feed), [("s", list(feed.values()), {"temperature": t, "pressure": p, "molarFlow": 1.0})])
+    fs["hypotheticals"] = [{k: v for k, v in c.items() if k != "moleFraction"} for c in cuts]
+    write(name, "V223", part, title, "api.equilibrium", {"flowsheet": fs}, [
+        check("phases", n, 0, "identity", SOURCE, "the flash ended in an error before"),
+        check("balance", 0, 1e-12, "identity", SOURCE, "rounding"),
+        check("ln_f", 0, 1e-9, "identity", SOURCE, "equal fugacity after every flash, docs/PACKAGES-DESIGN.md 7"),
+        check("tm", 0, 1e-9, "identity", SOURCE, "no further phase lowers the Gibbs energy"),
+    ])

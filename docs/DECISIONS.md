@@ -8735,14 +8735,14 @@ The second test takes 2.3 ms for a three-phase stream, the flash itself 1.1 ms (
 - V220: diethylene glycol's boiling points at 10 to 40 kPa within 1.4 K (limit 2.5), with water at 70 and 100 kPa within 1.5 K (limit 2).
 - V221: three streams of gas, oil and liquid water, with hydrogen sulfide or carbon dioxide: three phases, equal fugacities to 6e-13, 0.27 to 0.76 RT per mole below the best two-phase state, no further phase. New target `api.equilibrium`.
 
-**Time.** A PT flash of the random mixtures 12 % more (224 to 251 us): over the limit of 3 %, accepted by the coordinators of milestones 5 and 6, because the old answers were wrong. **Corrected 2026-12-26 (D234):** the times of single requests first given here (benchmark 05 +23 %) were wrong: the computer's clock jumps between two speeds, 8.7 and 12.2 ms for the same program.
+**Time.** A PT flash of the random mixtures 12 % more: over the limit of 3 %, accepted by the coordinators of milestones 5 and 6, because the old answers were wrong. First measured with two programs one after the other (224 and 251 us); again in turns, 3,200 states, 41 rounds, twice: +12.7 and +12.0 %. **Corrected 2026-12-26 (D234):** benchmark 05 was given as +23 %, two programs one after the other; it is +1 %. The computer's clock jumps between two speeds, 8.7 and 12.2 ms for the same program.
 Measured again with both engines in one program, in turns, ratios within each round, repeatable to 1 %: benchmark 05 +1 % (without bubble and dew points +4), a stream of 20 compounds +3, a rich gas with water +4; single flashes of dry gas 0, with water or acid gas +3 to +23, glycol with crude cuts +60 to +98.
 
 **Open**
 - Water + n-decane, half each, Peng-Robinson, 6.9 bar at -3,260,422.5 J/kg: the trial phase changes nothing. The flash still returns -3,292,517 J/kg at 432.82 K (2,572 J/mol short), and says "the enthalpy jumps without a change of phase", which is wrong: below 432.82 K there are two liquids, above it a liquid and 54 % vapour. For the lead of milestone 6; `ph.rs` not touched.
 - A bubble point is accepted after a stability test without the trial phases (`saturation.rs`), so the two points above and others like them can be metastable.
 
-## D234. An oil in a liquid of glycol or methanol gets a trial phase of its own; faster evaluations (part (b); 2026-12-26; built by [Opus]; rulings by the M5 coordinator; amends THERMO-DESIGN 7.2 item 4; closes known limit 2 of D233)
+## D234. An oil in a liquid of glycol or methanol gets a trial phase of its own; flashes that gave up converge; faster evaluations (parts (b) and (c); 2026-12-26; built by [Opus]; rulings by the M5 coordinator; amends THERMO-DESIGN 7.2 item 4 and 8.2; closes known limit 2 of D233)
 
 **Fault.** With more than one phase to look for, only water, carbon dioxide, hydrogen sulfide, alcohols, glycols, and the heaviest and the lightest compound had a trial phase. An oil between methane and triethylene glycol had none and was missed: 37 of 28,425 ordinary states of D233, 925 of 168,000 in all sets below. All fail already at the two-phase stage.
 
@@ -8761,10 +8761,21 @@ Measured again with both engines in one program, in turns, ratios within each ro
 
 "Every compound" is itself wrong at four states. Dry gas gets the trials too: 97 of its 48,000 states were wrong, 72 of them without carbon dioxide or hydrogen sulfide (ruling).
 
-**As built**, against the code before, 144,000 states (sets 1, 4, 6 and a fresh set 8): 702 get a lower Gibbs energy, **none a higher one**. Answers of one or two phases that fail the later stability test, above 273 K with at most one glycol: 37 to 1 (set 1), 94 to 4, 65 to 3, 19 to 0 (dry). Set 3, 1,920 process streams of 5, 20 and 40 compounds, against a trial for every compound: same number of phases and same Gibbs energy in 1,912; the other eight fail with every engine (separate fault 1).
+**As built**, against the code before, 144,000 states (sets 1, 4, 6 and a fresh set 8): 702 get a lower Gibbs energy, **none a higher one**. Answers of one or two phases that fail the later stability test, above 273 K with at most one glycol: 37 to 1 (set 1), 94 to 4, 65 to 3, 19 to 0 (dry). Set 3, 1,920 process streams of 5, 20 and 40 compounds, against a trial for every compound: same number of phases and same Gibbs energy in 1,912; the other eight failed with every engine until part (c).
 
 **What moves.** 1 of 6,094 recorded requests, no phase count (native and wasm32 give the same 6,094 answers): a dew pressure of a wet condensate at 327.9 K, 65.9 to 57.4 kPa in the feed and 45.7 to 38.8 in the outlet. The new one is right: between them an oil, 70 % n-decane, drops out (tangent plane distance of the gas -0.13 at 65.8 kPa).
 Of the 35,315 numbers of the 676 cases one, a counter: 3 instead of 1 trials without an answer in the envelope check of V072.
+
+**Part (c): flashes that gave up.** In 27 of 121,920 states (sets 1, 3, 8, dry) the flash ended in an error although two or three phases exist.
+- "did not converge in 50 iterations" (25): the full Newton step always meets a bound, so every step falls back to one substitution (D109's rule), which gains about 1.5 %; the same iteration ends after 57 to 233.
+- "invalid K-value: inf" (2): the extrapolation of the substitution, an optional shortcut, overflowed and ended the flash.
+
+**Rule (ruling: P2).** The first 50 iterations stay as they were. A flash without an answer after them gets 50 more, in which 8 substitution steps in a row are followed by one Newton step with a trust region inside the bounds. An extrapolation with a K-value of zero or infinity is dropped. A flash without an answer after 100 is an error, as before.
+- All 27 end, after 57 to 64 iterations where they were slow; **no bit of the other 121,893 changes**. The same step from the start of the iteration was refused: it changes last digits in 59 states, and begun after 20 or 30 substitutions it makes one or two working flashes fail.
+- 6,094 requests: none moves, native and wasm32 alike; the cases: none moves.
+- Callers that hide a failed flash (enthalpy, vapour fraction, bubble and dew points): 625 requests within 30 K of 24 of these mixtures. 112 errors became answers (98 at given temperature, 14 at given enthalpy); no answer moved.
+- Time: ratio 0.95 to 1.02 on 19 requests and flashes, 1.00 on the random mixtures.
+- Test: `crates/flash/tests/second_round.rs`, with a model whose steps are so short that 100 iterations do not suffice.
 
 **Speed.** An evaluation of ln phi computed the first and second temperature derivatives of a, which nobody read; with derivatives of ln phi still the second. Both are left out now, and a_ij is computed once per pair. **Same bits** (a test of 300 random mixtures; no case or request moved by it).
 
@@ -8783,13 +8794,14 @@ Of the 35,315 numbers of the 676 cases one, a counter: 3 instead of 1 trials wit
 | stream of 20 compounds; without | 0.80; 0.96 | 0.82; 1.01 |
 | rich gas with water; without | 1.00; 1.03 | 1.04; 1.02 |
 
+The random mixtures of 2 to 6 compounds (set 1): 1.10 times D233, 1.23 to 1.27 times b8a358c.
+
 Measured as D233's corrected times: three engines in one program, in turns. Without the faster evaluation L4 failed too (first count, less exact: 75 % TEG 1.21, 40 with water 1.34 to 1.56). The failed limits are accepted by the coordinators of milestones 5 and 6 for correctness; the limits were not changed.
 
-**Cases** V222, through a request: (a) to (c) oil in triethylene glycol, oil in methanol, gas and oil over ethylene glycol; blocking. (d) n-hexane in ethylene glycol against measurement (10.1021/je900295u): 36 % low to 48 % high, report only, its tolerance set after the values were known. Test: `crates/flash/tests/oil_trial.rs`.
+**Cases** V222, through a request: (a) to (c) oil in triethylene glycol, oil in methanol, gas and oil over ethylene glycol; blocking. (d) n-hexane in ethylene glycol against measurement (10.1021/je900295u): 36 % low to 48 % high, report only, its tolerance set after the values were known. V223, five of the streams that ended in an error: glycols with crudes in 10, 20 and 40 cuts, water with methane and crude; blocking. Tests: `crates/flash/tests/second_round.rs`, `crates/flash/tests/oil_trial.rs`.
 A measured mixture of two compounds cannot judge the trial phase, for both have one anyway: on 59 tie lines the engine before gave the same phases. **What it does show:** with today's k_ij triethylene glycol with benzene or toluene never splits (0 of 65 feeds inside the measured gap), ethylene glycol with benzene in 4 of 30.
 
 **Open**
 - Part (a), the flash that stops at three phases (`multiphase.rs`): waits for the first stage of M6-1D.
-- **Separate fault 1: flashes that do not converge.** Triethylene glycol 50 % with a light crude in 10 cuts 50 %, Peng-Robinson, 360 K, 70 bar ("did not converge in 50 iterations"); water 63 %, methane 27 %, the same crude 10 %, 360 K, 70 bar ("invalid K-value: inf"). Eight of the 1,920 streams of set 3: seven of the first kind, one of the second. Causes: (1) the full Newton step always leaves the feasible region, so each step falls back to one substitution (D109's rule), which gains about 1.5 % a step; the same iteration ends after 57 to 233 steps. (2) The extrapolation, an optional shortcut, puts an ln K beyond 709, and the overflow ends the flash instead of the shortcut. They stay visible errors until part (c). The crude: `assay`, TBP on volume 300, 360, 440, 530, 630, 760, 860 K at 0, 10, 30, 50, 70, 90, 100 %, specific gravity 0.83, 10 cuts.
-- **Separate fault 2: a crude oil alone splits into three liquids.** ECCC oil 511 in 10 cuts, Peng-Robinson, 288.1 K, 1 atm: 99.2 % oil, 0.7 % of molar mass 1,499 and 0.06 % of 3,392.
+- **Separate fault: a crude oil alone splits into three liquids.** ECCC oil 511 in 10 cuts, Peng-Robinson, 288.1 K, 1 atm: 99.2 % oil, 0.7 % of molar mass 1,499 and 0.06 % of 3,392.
 

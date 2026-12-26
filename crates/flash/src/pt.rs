@@ -29,6 +29,10 @@ const SS_CUT: f64 = 0.1;
 /// lowers the fugacity residual, not G, which it changes by less than rounding (D109; as THERMO-DESIGN 7.6 item 3).
 const TINY_PREDICTED: f64 = 1e-12;
 
+/// After this many successive-substitution steps in a row the second round of Newton's iteration takes a Newton step
+/// inside the bounds instead (D234, P2).
+const SS_RUN: usize = 8;
+
 /// Mole numbers of phase I and phase II (present components) of a split.
 fn moles_of(present: &[usize], s: &Split) -> Moles {
     (
@@ -48,7 +52,8 @@ pub struct FlashOptions {
     pub max_ss: usize,
     /// Plain steps between dominant-eigenvalue extrapolations.
     pub dem_every: usize,
-    /// Newton iterations (accepted and rejected); reaching it is `FlashError::NotConverged`.
+    /// Newton iterations (accepted and rejected) of the first round. A flash without an answer after them gets as many
+    /// again in a second round (D234); reaching the end of that is `FlashError::NotConverged`.
     pub max_newton: usize,
     pub stability: StabilityOptions,
     /// K-values to start from in place of Wilson's (a warm start), one per component.
@@ -427,8 +432,14 @@ impl Ctx<'_> {
                     if lambda > 0.0 && lambda < 1.0 && steady {
                         let f = lambda / (1.0 - lambda);
                         let cand: Vec<f64> = (0..m).map(|k| h[2][k] + (h[2][k] - h[1][k]) * f).collect();
+                        // Dropped where a K-value overflows: an optional shortcut must not end the flash (D234).
+                        let usable = cand.iter().all(|c| {
+                            let k = math::exp(*c);
+                            k.is_finite() && k > 0.0
+                        });
                         // Accepted only if the Gibbs energy of the two-phase system did not increase.
-                        if let (Some(c), Some(g0)) = (self.at_k(&cand, beta_prev)?, dg_here)
+                        if usable
+                            && let (Some(c), Some(g0)) = (self.at_k(&cand, beta_prev)?, dg_here)
                             && c.beta > 0.0
                             && c.beta < 1.0
                             && c.dg <= g0
@@ -484,7 +495,8 @@ impl Ctx<'_> {
         let mut pt = self.at_lv(&l, &v)?;
         let mut radius = 1.0_f64;
         let mut pinned = 0_usize;
-        for _ in 0..o.max_newton {
+        let mut ss_run = 0_usize;
+        for it in 0..2 * o.max_newton {
             if pt.gmax < o.tol {
                 return Ok(NewtonEnd::Converged(Box::new(pt)));
             }
@@ -543,15 +555,26 @@ impl Ctx<'_> {
             // 1e-50 in an aqueous phase whose equilibrium amount is 1e-90) cuts the whole step to a few per cent
             // and shrinks only tenfold per iteration. A successive-substitution step from the current phases moves
             // every ln K by its full residual and is taken when it lowers G (D109).
+            // Where the bound that cuts the step is not that of a trace, those steps crawl (glycol with crude: 1.5 % of
+            // the way each, 57 to 233 of them). The second round breaks each run of them with a Newton step whose
+            // trust region ends inside the bounds. The first round is left as it was, so no flash that ends there
+            // changes (D234).
+            if cut < SS_CUT && it >= o.max_newton && ss_run >= SS_RUN {
+                ss_run = 0;
+                radius = 0.5 * cut * step.norm;
+                continue;
+            }
             if cut < SS_CUT
                 && let Some(ss) = self.ss_step(&pt)?
                 && ss.dg < pt.dg
             {
                 diag.ss_iterations += 1;
+                ss_run += 1;
                 (l, v) = moles_of(self.present, &ss);
                 pt = self.at_lv(&l, &v)?;
                 continue;
             }
+            ss_run = 0;
             let mut gd = 0.0;
             for (gk, dk) in g.iter().zip(&step.d) {
                 gd += gk * dk;
