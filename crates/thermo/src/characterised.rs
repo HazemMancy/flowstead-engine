@@ -50,8 +50,7 @@ pub fn characterised_package(
             value: 0.0,
         });
     }
-    let base = CubicEos::from_set(&fluid.set, family)?;
-    let mut config = base.config().clone();
+    let mut config = crate::EosConfig::of(&fluid.set, family);
     config.kij = database_kij(&fluid.set, hc)?.matrix;
     let consts = fluid
         .set

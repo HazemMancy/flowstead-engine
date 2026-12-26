@@ -8240,18 +8240,18 @@ Noted by the coordinator: 18 times SRK for three compounds. D181's limit of 8 is
 | Test | Result | Limit | |
 |---|---|---|---|
 | Tables 5 to 7, 240 values | 238 within one unit; the critical point misses (Z 0.2918 for 0.2901, H 2.574 for 2.584) | one unit, but for that point | met |
-| Tables 8 to 14, 420 values (Tr 0.30, 0.70, 1.30, 2.00) | 353 within one unit, 67 not | one unit | **failed** |
+| Tables 8 to 14, 420 values (Tr 0.30, 0.70, 1.30, 2.00) | 353 within one unit, 67 not | one unit | **failed**; the print is at fault, D230 |
 | ln phi_i; h; s; Cp against numerical derivatives | 4e-11; 5e-12; 4e-12; 2e-11 | 1e-7 | met |
 | Derivatives of ln phi by T, P, n; of v | 3e-11, 3e-12, 9e-11; 5e-12 | 1e-7 | met |
 | sum x_i ln phi_i; Gibbs-Duhem | 3e-15; 8e-15 | 1e-10; 1e-9 | met |
 | Order of compounds; two halves | 4e-15; 0 | 1e-12; 1e-10 | met |
 | Z of natural gas against CoolProp, 16 states | 0.20 % on average, 0.73 % at worst (Peng-Robinson 2.06, 4.98) | as D181 found | met |
-| **Measured bubble points**, 41 binaries, 57 papers from 2003 on | **6.5 %** on 485 points both models solve; Peng-Robinson 5.4 % | 5 % | **failed** |
-| Hydrogen at 125 K, 15 to 150 atm (own check) | 0.1 to 0.7 %; 1.4 % at 150 atm | 1 % | **failed** at 150 atm |
+| **Measured bubble points**, 41 binaries, 57 papers from 2003 on | **6.5 %** on 485 points both models solve; Peng-Robinson 5.4 % | 5 % | **failed**; 5.4 % since D230, still failed |
+| Hydrogen at 125 K, 15 to 150 atm (own check) | 0.1 to 0.7 %; 1.4 % at 150 atm | 1 % | **failed** at 150 atm; cause in D230 |
 | Estimated pairs, 12 binaries with measured points | 5 within 10 %, 7 within 20 %, none above | ruling 1 | see below |
 
 - **The 67 table values** (checked on the coordinator's order): deviation terms and heat capacities, 55 of the cold liquid at Tr 0.30, at most 0.9 % off. **The first guess, a volume not converged in 1975, is wrong:** no single error of the reference fluid's volume brings h, s, ln phi and Cp of any missed state at Tr 0.30 up to Pr 3 within the limit, at Pr 3 the printed Z allows an error of 5e-5 only, and the simple fluid's own h and s (Tables 7 and 9) reproduce.
-  **The printed tables contradict each other instead.** At Tr 0.30, d(ln f/P)/d(ln P) = Z - 1 turns the printed Z1 into log(f/P)1; the printed log(f/P)1 leave that line by 2.9 to 3.9 units between Pr 0.4 and 3 (0.9 to 1.6 below Pr 0.4, 0.3 to 0.6 from Pr 5), ours by 0.5 units everywhere (a test). Printed h1, s1 and log(f/P)1 fit each other, so h1 and s1 carry the same fault. No error was found on our side: the derivatives agree with numerical ones to 1e-10, and our curve is smooth from Pr 3 to 5, where the misses stop at once. For the 12 misses at Tr 0.70 and 1.30 (at most 0.1 %) the cause is not known.
+  **The printed tables contradict each other instead.** At Tr 0.30, d(ln f/P)/d(ln P) = Z - 1 turns the printed Z1 into log(f/P)1; the printed log(f/P)1 leave that line by 2.9 to 3.9 units between Pr 0.4 and 3 (0.9 to 1.6 below Pr 0.4, 0.3 to 0.6 from Pr 5), ours by 0.5 units everywhere (a test). Printed h1, s1 and log(f/P)1 fit each other, so h1 and s1 carry the same fault. No error was found on our side: the derivatives agree with numerical ones to 1e-10, and our curve is smooth from Pr 3 to 5, where the misses stop at once. For the 12 misses at Tr 0.70 and 1.30 (at most 0.1 %) the cause is not known (D230: our values hold at 40 digits).
 - **Bubble points:** 3 of 491 points have no bubble point in the model (Peng-Robinson 6), all close to the critical point; see "The search corrected" below. 23 of 41 pairs are within 5 % (Peng-Robinson 27). Worst among pairs Peng-Robinson fits: benzene + n-nonane 24 %, carbon dioxide + cyclohexane 22 %, both too low. Looked at afterwards, so not a score: carbon dioxide with C6 to C10, cyclohexane and benzene is 13.6 % off (Peng-Robinson 5.8), mostly too low; the other 34 pairs 5.0 % (5.3). No K_ij was changed.
 - **Speed**, one ln phi of the stable phase: 3 compounds 2.7 us (Peng-Robinson 1.0), 10 compounds 2.8 us (2.9); with derivatives 3.8 (2.5) and 5.6 (6.8). Other sessions shared the computer.
 
@@ -8281,6 +8281,112 @@ Hydrogen sulfide + carbon dioxide (Table I): 1.2 (1.7). Every other estimate of 
 **Printed pairs that miss** (ruling of the coordinator of 2026-12-25, **made after the scores were known**): a pair of Table I with a measured error above 10 % keeps its printed K_ij and gets a warning with the error; above 20 % it is still used, being the authors' own, and the text says "more than 20 % off: use Peng-Robinson for its bubble points". Refusal above 20 % holds for estimates only. Average error, %: carbon dioxide + n-octane 26.9, benzene + n-nonane 24.0, carbon dioxide + cyclohexane 22.0, benzene + methane 19.1, carbon dioxide + n-decane 15.6, ethylene + n-heptane 11.4, methane + n-decane 10.2 (8.3 before the search was corrected). In carbon dioxide + n-octane one paper (10.1016/j.fluid.2006.05.014) is far off with Peng-Robinson too; no paper was left out. A value given by the caller is not judged.
 
 **Settled by D231 (2026-12-25), was BLOCKING for P1.** `flash/gas_or_liquid.rs` needs F(T, V, n). With this model its search fails, and **every phase whose label is not vapour is then called a liquid, without a message: a wrong label without a word.** D231 names the phases of this model by its own ln phi at T, P instead (not by the pseudo-critical temperature, which is wrong for 24 % of the states tested). **Still to do in P1:** `stream.rs` must ask `name_phase`, not `label`, which calls every fluid above the pseudo-critical temperature a vapour, also a bubble-point liquid.
+
+## D184. The GERG-2008 model, pure kernel (task K3 of D181; 2026-12-25; built by [Opus]; design approved by the owner; rulings by the M5 coordinator)
+
+**Status: a model without a user.** `crates/thermo/src/gerg/` implements `ThermoModel`; no package name, contract or output uses it. The trait and `crates/flash/src` did not change. Hash unchanged (eb9bc16abe4202be).
+
+**What it is.** Kunz and Wagner 2012, Eq. 8 to 17: the residual Helmholtz energy of 21 compounds, 7 binary specific departure functions and the generalised one for 15 pairs, reducing functions of 210 pairs. R = 8.314472 J/(mol K) inside the model only. Equations: THERMO-DESIGN 6B.
+
+**Transcription** (Tables A1 to A8, page images at 300 dpi). Typed twice in separate passes, the second from other crops, by columns or in reversed order: 1955 values compared by script, **no difference**. Terms counted against every footnote; carbon dioxide has 22 (Table A4; Table 1 says 24).
+- Pairs against CoolProp 8.0.0: 198 of 210 agree to nine decimals. 16 pairs are of newer sources there, 12 with other values (4 kept Kunz's); all 16 read a third time.
+- A second program (Python `decimal`, 60 digits, the second typing, Eq. 10 to 17 term by term, derivatives by differences) gives NIST's density to 7e-16. Its first run missed by 4e-6: it had assigned the nitrogen rows in the order of Table A5, and Table A8 prints them H2, CO, H2O, O2. The engine's tables carry the printed labels.
+- **Table A1 has a flaw in print:** n1 and n2 of n-pentane, isopentane, n-hexane to n-decane and water leave the term k = 4 out of the reference state (h = 0 at 298.15 K). NIST computes them anew. The engine does not use this table.
+
+**Choices**
+- **Mole numbers.** F(T, V, n) = sum n_i a_i + (1/N) sum n_i n_j F_ij a_ij, with N^2 / rho_r and N^2 T_r homogeneous of degree 2: no constraint on mole fractions in any derivative.
+- **Cost independent of the number of compounds.** Only 15 functions of density occur (1, exp(-delta^c), nine bells). At one T and x all terms with the same function and power are added once; the density search then costs the same for 3 compounds and for 21.
+- **Density** (design 4.3): the gas branch from the ideal gas up, the liquid branch from delta 3.52 down (higher if P is not reached), each to its first dP/drho = 0. The walk takes the smallest of Newton's step for P, Newton's step for the slope and a limit; every step is checked for a dip of the slope inside it. Then Newton in ln rho, with bisection. The first liquid
+  density is the design's 1.1 times 3.2 rho_r, not COSTALD's or Peng-Robinson's. No state is kept.
+- **Between the branches** (ruling 1). The gas branch of a mixture can end at a lower pressure than its liquid branch begins. When neither reaches P and exactly one root with rising P lies between, that root is used, so a flash can start; with none or several it is an error. The search walks from one branch's end to the other's with the same check of every step. Only from T / T_r = 0.9 up.
+  A phase of a **result** on such a root is refused by `state_notes` unless the stability test passes with it; `between_branches` tells.
+- **Label.** On an isotherm with a gas and a liquid branch the branch of the root, also when only one reaches P; without branches rule 2 of THERMO-DESIGN 4.5. Rule 2 alone called water at 300 K and 100 bar a vapour: its parameter divides by dP/dT, near zero in cold water.
+- **Refused by name:** the 37 other compounds of the database and every hypothetical. **`state_notes`** refuses a final state outside 60 to 700 K or above 70 MPa, warns outside 90 to 450 K or above 35 MPa, and warns when an aqueous phase forms. An evaluation may pass outside.
+- **`covolume`**: Peng-Robinson's, linear in x; a scale, as in D183.
+
+**Check** (`crates/thermo/tests/gerg*.rs`, `crates/flash/tests/gerg*.rs`; limits fixed before the first run)
+
+| Test | Result | Limit | |
+|---|---|---|---|
+| NIST point, 21 compounds: density, Z, dP/dD, d2P/dD2, dP/dT, cv, cp, w, s, Joule-Thomson, isentropic exponent, molar mass | 8e-10 at worst (s); density 1e-15 | 1e-9 | met |
+| NIST point: u, h, g | 1.1e-8, 2.7e-8, 2.6e-9: a constant 3.1e-5 J/mol of the ideal gas | 1e-9 | **failed** |
+| Second route: F and all first and second derivatives, 271 states (21 compounds, 210 pairs, 4 mixtures), 3940 values | 5e-14 | 1e-12 | met |
+| CoolProp, 5 compounds with GERG's equation, their pairs: density, 20 states | 5e-13 | 1e-9 | met |
+| CoolProp, departure functions of the 15 pairs, 45 states | 9e-14 | 1e-9 | met |
+| CoolProp, the other compounds and pairs: density, 216 states | 0.16 % on average, 1.17 % at worst | 0.2 % (own) | **failed** |
+| First derivatives (ln phi_i, h, s, Z); second (by T, P, n; volume; Cp) | 1e-10; 3.5e-8 | 1e-8; 1e-6 | met |
+| Gibbs-Duhem; order of compounds | 3e-14; 8e-15 | 1e-10; 1e-12 | met |
+| One compound in two halves, beta = 1 | 5e-15 | 1e-10 | met |
+| **One compound in two halves, beta not 1** | 0.002 to 0.02 in ln phi | 1e-10 | **failed, cannot be met** |
+| Trace of 1e-12 | others 1.5e-11, its own ln phi 2.4e-11 | 1e-9 | met |
+| Roots: 10,000 random states of 20 mixtures, 10,000 more near the reducing temperature; once 200,000 | none missed, none inside the spinodals of the scan | none | met |
+| No outer root: 710 of those 200,000 (kept as a file) | 513 beside the critical region: the one root a scan finds; 197 of carbon dioxide + water below 83 K: an error | ruling 1 | met |
+| PT flash, 6 feeds, 3,600 states | no error; ln f 1e-10; balance 2e-16 | 1e-9; 1e-12 | met |
+| Bubble and dew points, 5 feeds, 3 pressures | ln f 1.1e-10; T to P and back 6e-11 | 1e-9 | met |
+| PT flash in three windows without an outer root, and 30 % around them, 7,803 states | two phases everywhere, ln f 7e-13; no phase of a result has a root between the branches; the feed as a final phase is refused | 1e-9 | met |
+| The same along T through the windows | vapour fraction and volumes bend no more at an edge than elsewhere | no jump | met |
+| Vapour pressure against CoolProp: methane, propane, carbon dioxide; water | 0.01, 0.08, 0.00 %; 0.18 % | 0.1 % (own) | water **failed** |
+| **Measured gas density, normal range**: a natural gas, two papers, 265 points | **0.160 %**; Peng-Robinson 2.48; Lee-Kesler-Plocker 0.52 | 0.2 % | met |
+| The same, five natural gases of 11 to 13 compounds, 483 points (not published here) | **0.03 to 0.11 %**; 1.9 to 4.0; 0.2 to 1.0 | 0.2 % | met |
+| The same, methane + nitrogen and carbon dioxide + nitrogen + argon, 5 gases, 178 points | 0.04 to 0.10 %; 1.2 to 2.4; 0.3 to 0.9 | 0.2 % | met |
+| Engine's ideal-gas Cp against Table A1, 21 compounds, 250 to 450 K | 15 within; n-C5, C6, C7, C9, C10, hydrogen sulfide 0.25 to 0.36 % | 0.2 % | **failed** for 6 |
+| Two states of methane + hydrogen sulfide + carbon dioxide at 130 K | a phase stays unstable: a fourth phase; Peng-Robinson the same at one | - | the flash's limit |
+
+- **CoolProp, other compounds:** it has newer equations for them. 61 of the 216 states miss 0.2 %, 49 of them with n-pentane, n-hexane or n-octane, whose equations are of 2019 there; the coefficients of 2003, which it also keeps, are GERG's to eight decimals.
+- **Two halves:** n_i n_j (n_i + n_j) / (beta^2 n_i + n_j) is not the sum of its halves (Michelsen and Kistenmacher 1990). A property of the published equation; a list of compounds never holds one twice.
+
+**Measured densities.** Average error, %; bias: measured above calculated. Normal range (to 35 MPa, 90 to 450 K), all points of the papers. The first block is in the repository (`validation/literature/gas-density`, open data) and tested; the second was scored once: the licence of its papers (CC BY-NC-ND) keeps the numbers out (ruling 2).
+
+| Gas | Source, doi | Points | GERG (bias) | Peng-Robinson | Lee-Kesler-Plocker |
+|---|---|---|---|---|---|
+| methane, ethane, propane (natural gas) | 10.1021/acs.jced.6b00137, je100500t | 265 | 0.160 (-0.02) | 2.48 | 0.52 |
+| the same, 35 to 200 MPa or above 450 K | the same | 164 | 0.152 (+0.10) | 8.80 | 1.71 |
+| methane 75, 50, 25 % with nitrogen | 10.1021/acs.jced.6b00138 | 9, 10, 9 | 0.061, 0.057, 0.044 | 2.39, 2.27, 2.41 | 0.63, 0.46, 0.35 |
+| the same, 35 to 138 MPa or above 450 K | the same | 117 | 0.04 to 0.08 | 7.4 to 7.6 | 0.5 to 0.8 |
+| carbon dioxide 95, 90 % with nitrogen, argon | 10.1021/acs.jced.5b00625 | 75, 75 | 0.054, 0.096 | 1.75, 1.21 | 0.68, 0.89 |
+| **not in the repository:** 11 compounds, conventional | 10.1016/j.ijhydene.2018.10.027 | 94 | 0.032 (-0.03) | 1.93 | 0.18 |
+| 13 compounds, 12 % nitrogen, 3 % hydrogen | the same | 99 | 0.105 (-0.10) | 2.34 | 0.48 |
+| high-calorific, 9 % ethane, 3 % propane | 10.1016/j.ijhydene.2025.05.173 | 93 | 0.043 (-0.03) | 1.88 | 0.25 |
+| the same with 10 % hydrogen | the same | 98 | 0.111 (-0.08) | 3.21 | 0.59 |
+| the same with 20 % hydrogen | the same | 99 | 0.095 (-0.01) | 4.00 | 0.96 |
+
+Peng-Robinson is the equation's own density, as the engine reports it for a gas. The two papers of the second block print their own deviations from GERG-2008 for its 483 points: met within 0.054 %, most within 0.02. Lee-Kesler-Plocker has no K_ij for oxygen and helium with hydrocarbons and for argon with carbon dioxide: 1 taken for these scores. Its scores here are with the K_ij of D183; D230 has fitted those of hydrogen since.
+
+**Measured bubble points** (37 pairs, 437 points of `bubble-points`; no limit was set). Average error in P: **GERG 6.5 %, Peng-Robinson 4.5 %, Lee-Kesler-Plocker 6.4 %** (6.3 with D230's K_ij). GERG is better for the light gases (argon + methane 0.8 against 5.3, methane + nitrogen 3.4 against 6.9, carbon dioxide + nitrogen 2.8 against 5.2) and worse with heavier alkanes: methane + n-hexane 11.6 against 2.5,
+methane + n-butane 8.8 against 1.4. **n-Butane + n-nonane 55 %** against 4.7: its gamma come from Eq. 39, without data; CoolProp with the same constants gives 54.5 %. GERG is a reference for density, not for the phase equilibrium of heavier mixtures.
+
+**Hydrogen** (asked by D230; scored once, 2026-12-25). Pure, density against CoolProp's reference equation, 70 to 400 K and 1 to 35 MPa, 28 states: GERG 0.26 % at worst, Lee-Kesler-Plocker 2.6, Peng-Robinson 18. So GERG is the better model for pure or nearly pure hydrogen, but only from 60 K, its lower limit. Bubble pressure of hydrogen + methane, 23 points of D230's file: GERG 5.0 %, Lee-Kesler-Plocker 4.1 (its K_ij was fitted to them), Peng-Robinson 38.
+
+**Speed**, final code, release build, shortest of nine batches, both models in the same run (`gerg_speed`, run by hand, 2026-12-25). Load of the computer just before 13 to 18 %, just after 8 to 19 % (16 threads; the test uses one). Second of two runs; the first differs by 3 % at most for GERG but for the one-phase flash of 3 compounds (7 %) and the bubble and dew points (up to 9 %).
+
+| | GERG, us | Peng-Robinson, us | Times |
+|---|---|---|---|
+| ln phi, 3 compounds: 300 K, 50 bar; 220 K, 30 bar | 8.4; 5.9 | 0.72; 0.74 | 12; 8 |
+| ln phi, 10 compounds, the same states | 23; 11 | 2.1; 2.1 | 11; 5 |
+| ln phi, 21 compounds, the same states | 26; 14 | 7.3; 7.3 | 4; 2 |
+| ln phi with all derivatives, 3; 10; 21 compounds, 300 K | 9.3; 26; 36 | 2.0; 5.4; 18 | 5; 5; 2 |
+| PT flash, two phases, 3; 10; 20 compounds | 473; 926; 1469 | 87; 231; 730 | 5; 4; 2 |
+| PT flash, one phase, 3; 10; 20 compounds | 340; 477; 636 | 36; 83; 266 | 9; 6; 2 |
+| The four bubble and dew points of one stream (`saturation_points`), 10 compounds | 65,000 | 26,000 | 2.5 |
+| The same, 20 compounds with hydrogen and helium | 791,000 | 1,869,000 | 0.4 |
+
+The design's limit was 80 times Peng-Robinson; it estimated 20 to 60 for a flash. The first version took 6 to 27 times for a flash: longer steps where the slope is far from zero, and two exponentials for the nine bells, made it 3 to 4 times faster. The last row is slow for both models: with these gases the bubble temperature at 30 bar lies at 150 K or does not exist, and the flash traces a line or scans for it.
+Most of a ln phi of 10 compounds is the density search, up to 43 evaluations, two thirds of them on the liquid side. **The two cheapest improvements:** (1) in each of the 15 functions add only the powers that occur, for the nine bells three instead of seven: **done**, about a tenth faster; (2) not done (ruling 5), gain estimated: leave out the liquid side where the isotherm can have no branches, well above the reducing temperature, once a scan has fixed the margin.
+
+**The window without an outer root.** It lies beside the critical region, T / T_r 0.963 to 0.990 in all 513 states found, and is small, but plants reach it: a natural gas (85 % methane) at 201.2 to 202.1 K and 41.1 to 42.7 bar; methane + nitrogen at 150.9 to 151.6 K and 33.7 to 34.9 bar; a gas condensate at 284.9 to 286.2 K and 35.3 to 37.1 bar; not pure methane.
+By the design's first rule a flash failed there. The coordinator found the same with CoolProp for another gas at 205 K (gas branch to 40.9 bar, liquid branch from 41.3). In carbon dioxide + water below 83 K the dense search ends on a false branch at delta 3.2 to 3.3 and the root between is false as well (always delta 0.9999): hence the limit of T / T_r.
+
+**Rulings of the M5 coordinator (2026-12-25):** 1. the root between the branches as above. 2. Measured numbers under CC BY-NC-ND stay out of the public repository and its history; scores and DOIs may be given. 3. The tests may live in `crates/flash/tests`. 4. The failed limits (NIST's u, h, g; two halves; water's vapour pressure; six Cp0) are accepted as recorded; no limit changes. 5. Of the two improvements of speed the first only.
+
+**For D189** (nothing of it done here)
+- **Warnings:** "use Peng-Robinson for the phase equilibrium of heavier mixtures"; and every pair whose gamma its authors calculated from Eq. 39, without data (mark a of Table A8; recomputed here, exactly these 35):
+  ethane with isopentane, n-nonane; n-butane with isopentane, n-nonane, carbon monoxide; isobutane with n-pentane, isopentane, n-hexane to n-decane, hydrogen, carbon monoxide; n-pentane with isopentane, n-hexane, n-heptane, hydrogen, carbon monoxide; isopentane with n-hexane to n-decane, hydrogen, carbon monoxide;
+  n-hexane with n-octane, carbon monoxide; n-heptane with carbon monoxide; n-octane with n-nonane, hydrogen, carbon monoxide; n-nonane with n-decane, hydrogen, carbon monoxide. Another 54 pairs have 1 for all four parameters, so no data either: mostly oxygen, helium, argon and water with hydrocarbons.
+- `state_notes` takes the stability test as a function: the package gives it the flash's.
+- `critical_temperature_below` (`flash/gas_or_liquid.rs`) finds nothing with this model: it looks within 10 % in volume from 0.1 % below the critical temperature, and the limit of stability is farther away here. D231 changes it; the assertion in `crates/flash/tests/gerg.rs` then becomes 190.564 K. Until then a dense gas between its critical temperature and the average one is named a liquid, **without a message**. `critical_point_near` itself works: methane 190.5640 K, 4.59920 MPa.
+- A feed of 20 compounds at 70 K (extended range): the PT flash did not converge.
+- With helium and hydrogen a gas remains down to 90 K, so there is no bubble temperature; the flash says so, but its text gives the cricondenbar as the reason.
+- The engine's Cp0 of six compounds is 0.25 to 0.36 % from the model's own ideal gas.
 
 ## D190. M6-0: design of milestone 6, the unit operations and the flowsheet solver, approved by the owner; hypotheticals completed by estimates (task M6-0; 2026-12-24; designed by [Opus]; plan only; amends D156 Q-G1)
 
@@ -8444,6 +8550,68 @@ The dump of the 664 cases: every line the same, in the same order (34,752 number
 **Speed**, old and new in turns, median of the ratios, two runs (20 rounds; 25 on the final code): benchmark 05 +1.3 and +0.8 %, three valves in a row on Peng-Robinson -19 and -20 %, a stream of 20 components -2 and +2.8 %, three valves on steam **+7.4 and +5.3 %: over the limit of 3 %**, accepted by the coordinator as a recorded failed limit. That is 15 us on 209: the steam states take 36 us and reading and writing the JSON 115. About 11 us are the graph, the unit objects and the solver's
 bookkeeping, a fixed cost per flowsheet that no calculation repeats. The computer was shared, so the figures scatter by several per cent.
 
+## D230. Lee-Kesler-Plocker: 16 K_ij fitted to measured data; what cannot be fixed, with its cause (2026-12-25; built by [Opus]; rulings by the M5 coordinator)
+
+Repairs of D183's three failed limits. No limit was loosened, no point or paper dropped to pass. The model still has no user: hash unchanged (that of main, d9fbc8b104d26f04 since M6-1B).
+
+| Failed in D183 | Before | After | Limit | |
+|---|---|---|---|---|
+| Measured bubble points, 41 binaries, 485 points | 6.52 % | **5.41 %** (Peng-Robinson 5.40) | 5 % | **still failed** |
+| Pure hydrogen, 125 K, 150 atm | 1.4 % | 1.4 % | 1 % | **still failed**, cause known, cure rejected |
+| Tables of 1975, 12 values at Tr 0.70 and 1.30 | 12 miss | 12 miss | one unit | **still miss**; ours confirmed at 40 digits |
+| Found on the way: hydrogen's bubble points | 8 to 79 % | 4 to 10 % for 9 of 13 pairs | - | 4 pairs keep 8 to 22 %, warned above 10 |
+
+**1. Bubble points.** The odd values of Table I are printed so (page image, p. 327), not typed wrong.
+- **Rules, fixed before any fit.** The 491 + 138 points of D183 are the score set, never fitted on, run once. Training data: the ThermoML archive, other papers where it has any, else unused points of the same paper. A value is adopted only if cross-validation inside the training data (by paper; with one paper by temperature) lowers the average error by 1 point and a fifth, the folds agree within 0.02, and the density of the gas does not get worse. No pair may gain a false liquid-liquid split (none did).
+- Eight values were committed before the single scoring run (a local commit, squashed since with the rest of the branch); **one was withdrawn after it** (methane + n-hexane, worse on data it had not seen: this project adopts no fit that fails its out-of-sample test). The official score stays that of the run, 5.41 %. Average error in P, %:
+
+| Pair | K_ij before | after | Cross-validation | Score set | PR | |
+|---|---|---|---|---|---|---|
+| benzene + n-nonane | 1.034 | 0.996 | 14.9 to 4.5 | 24.0 to 7.4 | 5.4 | |
+| benzene + methane | 1.234 | 1.246 | 16.3 to 2.6 | 19.1 to 4.2 | 34.5 | 5 training points, same paper as the score |
+| carbon dioxide + cyclohexane | 1.054 | 1.001 | 23.3 to 11.1 | 22.0 to 8.8 | 6.3 | same papers; gas density not checked, no data |
+| carbon dioxide + n-dodecane | 1.243 (Fig. 12) | 1.234 | 10.5 to 8.2 | 17.4 to 14.1 | 4.2 | |
+| hydrogen sulfide + n-heptane | 1.058 (CO2's) | 1.042 | 13.2 to 8.0 | 14.0 to 8.3 | 2.7 | same paper |
+| benzene + cyclohexane | 0.979 | 0.982 | 1.4 to 0.2 | 1.4 to 0.2 | 4.5 | same papers but one |
+| methane + n-hexane | 1.304 | ~~1.302~~ | 2.4 to 0.8 | **8.1 to 9.0, worse** | 2.4 | **withdrawn, 1.304 stays** |
+| cyclohexane + n-nonane | 1.021 | 1.009 | 5.0 to 2.1 | not in it | 4.7 | |
+
+- Unsolved points 3 before, 3 after. Pairs within 5 %: 24 of 41 (before 23; Peng-Robinson 26). The 138 points of estimated pairs: 10.5 to 9.7 % (Peng-Robinson 5.2).
+- **Rejected on density, though the bubble points gain** (density of the gas, % off, before and after): carbon dioxide with isopentane (0.43, 0.58), with cyclopentane (0.34, 0.56), with methane (measured: 0.36, 0.69; its training points all lie at 293 to 300 K), benzene + n-octane (0.83, 1.01). Remark of the coordinator: the estimated reference (Bell 2016) used for cyclopentane and n-octane hardly resolves 0.2 %.
+- **Carbon dioxide + toluene rejected** (1.024 to 1.056 would give 27.9 to 5.8 % in cross-validation and a better gas density, 0.66 to 0.40): the ruling asked for proof that none of the 63 measured densities that get worse is an ordinary gas outside the range the model warns about. That proof failed: 55 lie outside it, and single-phase states the model calls gas get worse, e.g. 4.4 to 7.5 % at 383 K and 16.9 MPa. It keeps the estimate and its warning (14 %). Not scored with 1.056.
+- **K_ij by temperature: none.** Nitrogen + n-pentane alone needs it (7.3 to 5.1), and its gas density gets worse (0.09 to 0.15).
+- **Why 5 % still fails.** Carbon dioxide with C6 to C10 has 60 of the points and 7 to 27 % error, and the printed K_ij are already the best constants for them. With K_ij free on every isotherm most of the error stays, 4 to 14 %: it is the mixing rule, not K_ij. The limit stays recorded as failed; no further fitting (ruling).
+
+**2. Hydrogen, pure.** The acentric factor 0 of Gunn, Chueh and Prausnitz is the cause. Fitted to the reference equation at 200 to 500 K it is -0.046, and 80 to 150 K is then within 0.71 % (before 1.39). It is **not adopted**, by the rule fixed for option B below. Below 80 K it is the worse value too (40 to 75 K: 0.33 to 0.93 % on average). For pure or nearly pure hydrogen GERG-2008 (D184) is the better model, once that package exists. Helium stays: no K_ij with anything, and above about 42 K outside the range of the model.
+
+**3. Hydrogen, mixtures.** D183 had no measured point; its printed K_ij miss by 8 to 79 %. New data: 538 points of 13 binaries. 131 of them, from the public archive, are in `validation/literature/hydrogen-bubble-points`; the other 407 are not, because their two sources (the IUPAC Solubility Data Series and an authors' version) give no licence to reproduce them (ruling). The README there gives papers and pages. The 407 typed points were typed twice from page images and compared by script: no difference. Two options, both cross-validated as above:
+- **A**, acentric factor 0 and K_ij refitted; **B**, -0.046 and K_ij refitted. Rule: B only if no pair is more than 1 point worse than in A. It is worse for methane (4.2, 5.7), ethane (8.5, 10.6), propane (7.0, 8.6), n-butane (9.5, 26.2), n-hexane (13.3, 17.1), benzene (3.9, 8.5) and others. **A.** So the pairs without data needed no shifted K_ij.
+
+| Hydrogen with | K_ij before | after | Error before, % | Cross-validation, % | PR | Gas density against the reference, % |
+|---|---|---|---|---|---|---|
+| methane | 1.216 | 1.263 | 39.9 | 4.2 | 40.8 | 0.49 to 0.35; 391 measured 0.88 to 0.64 |
+| ethane | 1.604 | 1.638 | 22.7 | 8.5 | 47.4 | 0.65 to 0.55 |
+| propane | 1.826 | 1.908 | 79.2 | 7.0 | 48.2 | 0.59 to 0.42 |
+| n-butane | 2.093 | 2.152 | 32.4 | 9.5 | 38.6 | 0.44 to 0.29 |
+| nitrogen | 1.080 | 1.129 | 52.4 | 6.1 | 43.6 | 0.27 to 0.18; 399 measured 0.31 to 0.20 |
+| carbon monoxide | 1.085 | 1.159 | 78 (median) | 3.9 | 43.9 | 0.89 to 0.58 |
+| carbon dioxide | 1.624 | 1.663 | 18.6 | 8.6 | 32.0 | 0.49 to 0.39; measured gas 0.17 to 0.11 |
+| benzene | 2.318 (Fig. 13) | 2.399 | 25.8 | 3.9 | 35.9 | no data |
+| toluene | 2.499 (Fig. 13) | 2.584 | 51.8 | 8.0 | 49.8 | no data |
+| n-hexane | 2.456 | kept | 22.2 | folds 0.042 apart | 34.4 | |
+| n-heptane | 2.634 | kept | 11.2 | folds 0.029 apart | 28.3 | |
+| cyclohexane | 2.431 (Fig. 13) | kept | 7.8 | no gain | 50.6 | |
+| methylcyclohexane | 2.557 (Fig. 13) | kept | 8.2 | no gain | 51.9 | |
+
+- **On 191 rows of the same papers that no fit used,** with the fitted K_ij, % (Peng-Robinson): methane 1.9 (42), propane 2.5 (58), n-butane 3.5 (33), benzene 1.5 (27), nitrogen 4.9 (39), carbon monoxide 6.5 (39), carbon dioxide 8.2 (29).
+- That every gas density with a reference improves, though none was fitted, speaks for the refit. One exception, measured: carbon dioxide's dense fluid at 20 to 49 MPa, 0.76 to 0.83 %.
+- Carbon monoxide: with the printed value 5 of 29 points have no bubble point below 1000 MPa, so the median stands for the mean. Its measured densities in the archive (10.1021/je700307r) are about four times those of any model and were not used (README of the data).
+- **Warnings:** n-hexane "do not use its bubble points or the hydrogen dissolved in the liquid", as Peng-Robinson is no better; n-heptane with its error; every untested hydrogen pair (ethylene, n-pentane, the rest of Figure 13) says so and what the others were found to be.
+
+**4. The tables of 1975.** A second route (volume by bisection, properties from the Helmholtz energy by numerical derivatives, 40 digits) gives our 12 values to 1e-8. Excluded as cause: an error of one volume or of both, constants rounded in print (even 30 roundings leave 11 misses), the single precision of an IBM 360. The print contradicts itself at Tr 0.70 in two places, now a test: log(f/P)1 leaves the integral of the printed Z1 by 1.5 units between Pr 1.5 and 5, where rounding allows 1.03 (the two misses of Table 8 carry that fault); Table 14 has a break at Pr 1.2. For the other misses of Tables 13 and 14 the cause is unknown.
+
+**Choices of the builder:** at least 5 training points; a pair with fewer from other papers takes its own paper's too; a training point the model cannot solve counts as 20 % (hydrogen 50 %) in the search for K_ij.
+
 ## D231. Gas or liquid for every model, also one without a Helmholtz energy, and never silent (2026-12-25; built by [Opus]; rulings by the M5 coordinator; amends D163 and D170, settles the blocking note of D183)
 
 **Fault.** `dense_fluid` tells a dense gas from a liquid by expanding it, with the Hessian of F(T, V, n) (D170). Lee-Kesler-Plocker has no F, so the search failed, and a failed search was named "liquid" without a word.
@@ -8508,3 +8676,67 @@ Hence the random mixtures as a test.
 - The notes of a search at a vapour fraction (`SaturationResult::notes`) do not pass through `note`. Where a point is found they are dropped, as all of that list always were; where none is found they are part of the reason of the missing value or of the stream's error, without a level. For a model without F that would hide the warning of a point that was kept: to be settled in P1.
 
 **For the next steps.** GERG-2008 (D189) needs nothing more here for its names. D184's test `critical_point_and_dense_fluids` holds the old answer (`None`) and the old return types, so it changes when both are merged. P1: `stream.rs` must ask `name_phase` for a single phase and for the loosest of several, not `label`; `labels` and `dense_gas` there are still written for the cubic models.
+
+## D233. One configuration of the equation of state: `solve` had left out three parts of it (2026-12-26; built by [Opus]; rulings by the M5 coordinator; found by D231)
+
+**Fault.** `build_model` (`crates/api/src/build.rs`) made its own `EosConfig` and set only the family and the k_ij. Left out, in every request to `solve` since each was built:
+- `multiphase_trial` (THERMO-DESIGN 7.2 item 4): no trial phase of pure water, carbon dioxide, hydrogen sulfide, alcohol or glycol, so **a liquid could be missed**. Water 56, carbon dioxide 38, n-hexadecane 6 % at 341 K and 1.2 bar was 94 % vapour and 6 % oil; 44 % of the stream is liquid water.
+- `alpha_k1` (D180): diethylene glycol boiled 3.7 to 5.6 K too low from 10 to 40 kPa;
+- `quantum` (D75): the effective constants of hydrogen and helium.
+
+The validation goes through `CubicEos::from_set`, which sets all three, so no case saw it.
+
+**Built.**
+- `EosConfig::of(set, family)` makes the complete configuration and is the only place that does. `from_set`, `characterised_package`, `solve`, and the validation (`targets.rs`, `identities.rs`) use it; what a caller wants otherwise it changes afterwards, in sight. `fluids_in_use.rs`, `mixture_density.rs`, `water_dew.rs`, `water_content.rs` and `water_pairs.rs` start from a finished equation and change its k_ij: they were right and stay. `EosConfig::new` is left for constants without a compound.
+- **One exception in `solve`:** hydrogen and helium stay without their effective constants (`without_quantum_gases`), because their k_ij were not fitted with them. D232 removes it with new k_ij.
+- `crates/api/tests/eos_config.rs` compares a request's configuration with `from_set`'s, field by field, for every compound alone and all together in three packages. It takes `EosConfig` apart without `..`: a new field stops it from compiling until it is handled.
+
+**What moves.** Of 6,094 recorded requests 14, none in its number of phases; of the 671 cases none (hash d9fbc8b104d26f04 without the new ones, d45cbe44055e70f9 with them).
+
+| Requests | What | Cause | Judged by |
+|---|---|---|---|
+| 10, a natural gas of 21 compounds (V056), 1 to 5 bar | bubble temperature, 78 to 84 K before, 99 to 105 K now | trial phase | the old points were not stable: there G/RT of the stable state is 0.003 to 0.011 lower, with a liquid rich in carbon dioxide. Of the five different new ones three are stable, two (100.3 and 100.5 K) are not, by 0.0003 |
+| 1, gas S with a trace of water at a valve's outlet | bubble temperature, 139.67 to 139.70 K | trial phase | three phases beside both |
+| 2, gas S, free water | the refused bubble point named in a reason, 139.13 to 139.68 K | trial phase | no value before or after |
+| 1, water + 41 % diethylene glycol | enthalpy, heat capacity, dew pressure | `alpha_k1` | D180 |
+
+One test held an old answer: a lumped gas of Pedersen et al. at 110 K and 1 to 2 GPa has a second phase, 0.6 % rich in carbon dioxide, G/RT 0.001 lower (`alpha_limit.rs`).
+
+**Random states** (own check): 6,000 mixtures of water, carbon dioxide, hydrogen sulfide, methanol or a glycol with gases and oils, 48,000 states of 200 to 500 K and 1 to 316 bar. The trial phase changes 499 (1 %); in 497 G/RT falls or stays.
+
+| | Above 273 K, at most one glycol | Below 273 K | Two glycols or more |
+|---|---|---|---|
+| States | 28,425 | 9,167 | 10,408 |
+| Gain a phase; largest fall of G/RT | 306; 0.86 | 119; 1.15 | 55; 0.05 |
+| Same number, another state | 14; 0.52 | 0 | 5; 0.17 |
+| Three-phase answers that fail a second stability test, off / on | 16 / 15 | 31 / 31 | 66 / 67 |
+| Answers of one or two phases that fail it, off / on | 356 / **37** | 140 / 21 | 107 / 50 |
+
+The second test grows a new phase from each compound, from each phase and their means, and from the Wilson values. A negative tangent plane distance is proof, whatever the start. **D233 takes the failures in ordinary states from 372 to 52**: (a) 15 with three phases, limit 1 below; (b) 37 with one or two, limit 2. Lowest with the trial phase on, above 273 K: -4.4 RT with one phase, -0.85 with three.
+
+**Known limits** (rulings of the coordinator; the lead of milestone 6 agrees; nothing of it repaired here)
+1. (a) The flash stops at three phases and does not test them again (`multiphase.rs`). So another start can end in a poorer state. Two of the 48,000 are worse than without the trial phase:
+   - SRK, 200.580 K, 9,920,454 Pa: ethylene glycol 0.045597, n-hexadecane 0.124115, propane 0.049360, carbon dioxide 0.743621, ethane 0.006065, triethylene glycol 0.031243. G/RT -9.354101 without, -9.213820 with it. Neither answer is stable.
+   - Peng-Robinson, 259.670 K, 1,333,207 Pa: triethylene glycol 0.053567, methane 0.081209, ethylene glycol 0.025682, n-decane 0.068306, nitrogen 0.601913, benzene 0.169324. G/RT -3.859595 without, -3.853969 with it. The first is stable, the second not.
+2. (b) **A liquid can still be missed** (D234 repairs it): 37 of the 28,425 ordinary states, nearly all an oil in a liquid rich in glycol or methanol (triethylene glycol 97.8 %, n-hexadecane 1.6, methane 0.7 at 292 K and 27 bar). The oil gets no trial phase. With one for every compound 1 of the 37 is left.
+3. Of the recorded requests 458 streams have three phases (free-water mode apart, where the water is pure by rule); 55 fail the second test, all of them crude oils from an assay, as before D233. These oils, without water or gas, split at 15 C and 1 atm into three liquids, 0.1 to 1.5 % of them of molar mass 1,250 to 3,400: a fault of its own, not looked into.
+
+The second test takes 2.3 ms for a three-phase stream, the flash itself 1.1 ms (all starts, not tuned).
+
+**Three plain examples**, Peng-Robinson, `solve` before and now:
+
+| Feed, mole % | State | Before | Now | G/RT lower by |
+|---|---|---|---|---|
+| water 30, carbon dioxide 10, methane 10, n-hexane 20, n-decane 20, n-hexadecane 10 | 90 C, 5 bar | gas 55.8 % with 52 % water in it; no liquid water | gas 26.8 % with 14 % water; liquid water 25.9 % | 0.233 |
+| water 55, carbon dioxide 38, n-hexadecane 7 | 70 C, 1.5 bar | gas 92.9 %; no liquid water | gas 48.0 %; liquid water 44.9 % | 0.319 |
+| water 10, methane 10, propane 5, n-hexane 74, n-hexadecane 1 | 50 C, 50 bar | one liquid with 10 % water dissolved | oil 90.2 %, liquid water 9.9 % | 0.306 |
+
+**New cases**, through a request, enthalpy basis named, limits fixed before the first run. All pass; all but some of the boiling points with water fail on the code before.
+- V220: diethylene glycol's boiling points at 10 to 40 kPa within 1.4 K (limit 2.5), with water at 70 and 100 kPa within 1.5 K (limit 2).
+- V221: three streams of gas, oil and liquid water, with hydrogen sulfide or carbon dioxide: three phases, equal fugacities to 6e-13, 0.27 to 0.76 RT per mole below the best two-phase state, no further phase. New target `api.equilibrium`.
+
+**Time.** A PT flash of the random mixtures 12 % more (224 to 251 us). 165 requests of all kinds: the median 1 %, together 2 % more. The 24 slowest: 12 % more, the slowest 9.0 to 10.0 s. Alone, best of 45: a rich gas with water 30.4 to 31.9 ms, a stream of 20 compounds 142 to 150 ms, benchmark 05 12.8 to 15.8 ms (without bubble and dew points 9.70 to 9.72, 2.2 to 2.5 and 0.83 to 0.98 ms).
+
+**Open**
+- Water + n-decane, half each, Peng-Robinson, 6.9 bar at -3,260,422.5 J/kg: the trial phase changes nothing. The flash still returns -3,292,517 J/kg at 432.82 K (2,572 J/mol short), and says "the enthalpy jumps without a change of phase", which is wrong: below 432.82 K there are two liquids, above it a liquid and 54 % vapour. For the lead of milestone 6; `ph.rs` not touched.
+- A bubble point is accepted after a stability test without the trial phases (`saturation.rs`), so the two points above and others like them can be metastable.

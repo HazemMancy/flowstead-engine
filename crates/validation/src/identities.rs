@@ -41,6 +41,7 @@ impl Rng {
 /// One random state: 2 to 12 database compounds, a composition, T in 100 to 800 K, P log-uniform in 1e3 to 1e8.
 struct RandomState {
     eos: CubicEos,
+    names: Vec<String>,
     x: Vec<f64>,
     t: f64,
     p: f64,
@@ -72,7 +73,15 @@ fn random_state(rng: &mut Rng, family: EosFamily) -> Result<RandomState, String>
     let t = 100.0 + 700.0 * rng.uniform();
     let p = fs_numerics::math::pow(10.0, 3.0 + 5.0 * rng.uniform());
     let water_tc = set.iter().find(|c| c.family == Family::Water).map(|c| c.tc.value);
-    Ok(RandomState { eos, x, t, p, water_tc })
+    let names = names.iter().map(|n| (*n).to_string()).collect();
+    Ok(RandomState {
+        eos,
+        names,
+        x,
+        t,
+        p,
+        water_tc,
+    })
 }
 
 fn step(x: f64) -> f64 {
@@ -444,18 +453,8 @@ pub fn limits(states: u32, seed: u64) -> Result<Outputs, String> {
 
             // Item 7: x_1 = 1 - 1e-13 against the pure component (same branch), 1e-9.
             let k = rng.below(nc);
-            let one = CubicEos::new(
-                vec![eos.constants(k)],
-                fs_thermo::EosConfig {
-                    family,
-                    water_alpha: eos.config().water_alpha,
-                    kij: fs_thermo::KijMatrix::zero(1),
-                    quantum: vec![eos.config().quantum[k]],
-                    alpha_k1: vec![eos.config().alpha_k1[k]],
-                    multiphase_trial: vec![eos.multiphase_trial(k)],
-                },
-            )
-            .map_err(e)?;
+            let one = ComponentSet::from_names(Database::builtin(), &[&st.names[k]]).map_err(|e| e.to_string())?;
+            let one = CubicEos::from_set_with(&one, family, false).map_err(e)?;
             // The trace has a real first-order effect, 1e-13 times a composition derivative, which is not negligible
             // against 1e-9 when the pure value itself is near zero (helium's residual enthalpy beside heavy traces,
             // D77). So the mixture is evaluated at traces of 1e-13 and 2e-13 and extrapolated linearly to zero

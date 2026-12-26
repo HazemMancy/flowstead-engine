@@ -28,7 +28,7 @@ mod mixing;
 mod pairs;
 
 pub use fluid::Side;
-pub use pairs::{FIGURE_10_END, PairSource, figure_10, table_i};
+pub use pairs::{FIGURE_10_END, FITTED, Fitted, PairSource, figure_10, fitted, table_i};
 
 use crate::ThermoError;
 use crate::cubic::{QuantumGas, RootChoice, quantum_gas};
@@ -41,7 +41,7 @@ use fluid::{OMEGA_REF, REFERENCE, Reduced, SIMPLE};
 use fs_components::{ComponentSet, Compound, Database, Family, Origin};
 use fs_numerics::{DenseMatrix, consts::R};
 use mixing::{Mix, Pairs, critical_volume};
-use pairs::{CARBON_DIOXIDE, REFUSE_ABOVE, WARN_ABOVE, gas_hydrocarbon, score};
+use pairs::{CARBON_DIOXIDE, HYDROGEN, REFUSE_ABOVE, WARN_ABOVE, gas_hydrocarbon, score};
 use std::borrow::Cow;
 
 /// The name of the package in every message.
@@ -56,6 +56,8 @@ pub const OMEGA_WARN: f64 = 0.6;
 /// there with a margin.
 const NEAR_CRITICAL_TR: (f64, f64) = (0.96, 1.04);
 const NEAR_CRITICAL_PR: (f64, f64) = (0.7, 1.4);
+
+const HYDROGEN_PAIRS: &str = "the printed values of other hydrogen pairs miss measured bubble pressures by 11 to 79 %";
 
 const SULFOLANE: &str = "126-33-0";
 const AMMONIA: &str = "7664-41-7";
@@ -158,6 +160,8 @@ pub struct LkpPair {
     pub source: PairSource,
     /// Average error of the bubble pressure on measured points, %; `None`: not tested, or a value given by the caller.
     pub error: Option<f64>,
+    /// One of the two is hydrogen, whose printed K_ij miss measured bubble pressures by 11 to 79 % (D230).
+    pub hydrogen: bool,
 }
 
 /// Which sides both fluids have at a state, and the one evaluated.
@@ -203,13 +207,16 @@ fn is_hydrocarbon(c: &Compound) -> bool {
     ) || c.origin == Origin::Hypothetical
 }
 
-/// K_ij of two compounds and its source: Table I, else Figures 10 to 13, else for hydrogen sulfide the value of carbon
-/// dioxide. Not yet judged by [`LkpEos::from_set`]'s rule on measured data.
+/// K_ij of two compounds and its source: fitted to measured data, else Table I, else Figures 10 to 13, else for hydrogen
+/// sulfide the value of carbon dioxide. Not yet judged by [`LkpEos::from_set`]'s rule on measured data.
 pub fn pair_k(a: &Compound, b: &Compound) -> Option<(f64, PairSource)> {
     let known = a.origin == Origin::Database && b.origin == Origin::Database;
     if known {
         if a.cas == b.cas {
             return Some((1.0, PairSource::SameCompound));
+        }
+        if let Some(f) = fitted(a.cas, b.cas) {
+            return Some((f.k, PairSource::Fitted));
         }
         if let Some(k) = table_i(a.cas, b.cas) {
             return Some((k, PairSource::TableI));
@@ -274,10 +281,18 @@ impl LkpEos {
                         // A value the caller gives is not the one that was scored.
                         let scored = known && !matches!(source, PairSource::Given | PairSource::SameCompound);
                         let error = if scored { score(a.cas, b.cas) } else { None };
-                        if let Some(e) = error.filter(|e| *e > REFUSE_ABOVE && source != PairSource::TableI) {
+                        if let Some(e) = error.filter(|e| *e > REFUSE_ABOVE && source.estimate().is_some()) {
                             poor.push((names().0, names().1, e));
                         }
-                        pairs.push(LkpPair { i, j, k, source, error });
+                        let hydrogen = a.cas == HYDROGEN || b.cas == HYDROGEN;
+                        pairs.push(LkpPair {
+                            i,
+                            j,
+                            k,
+                            source,
+                            error,
+                            hydrogen,
+                        });
                     }
                     None => missing.push(names()),
                 }
@@ -544,6 +559,7 @@ impl LkpEos {
                     Some(_) => String::new(),
                     // The curve of Figure 10 rests on 86 pairs of Table I; the others on 8 to 13.
                     None if q.source == PairSource::Figure10 => String::new(),
+                    None if q.hydrogen => format!(", not tested; {HYDROGEN_PAIRS}"),
                     None => ", not tested".to_string(),
                 };
                 Some(format!("{} + {} ({label}{quality})", self.names[q.i], self.names[q.j]))
@@ -556,20 +572,35 @@ impl LkpEos {
             ));
         }
         for q in &self.pairs {
-            let Some(e) = q.error.filter(|e| *e > WARN_ABOVE && q.source == PairSource::TableI) else {
+            if q.hydrogen && q.source == PairSource::TableI && q.error.is_none() && x[q.i] > 0.0 && x[q.j] > 0.0 {
+                notes.push(format!(
+                    "{NAME}: the K_ij of {} + {} printed by Plocker et al. (1978) is not tested; {HYDROGEN_PAIRS}",
+                    self.names[q.i], self.names[q.j]
+                ));
+            }
+            let Some(e) = q.error.filter(|e| *e > WARN_ABOVE && q.source.estimate().is_none()) else {
                 continue;
             };
             if x[q.i] > 0.0 && x[q.j] > 0.0 {
                 let (a, b) = (&self.names[q.i], &self.names[q.j]);
-                notes.push(if e > REFUSE_ABOVE {
+                let of = if q.source == PairSource::Fitted {
+                    "fitted to other measured data"
+                } else {
+                    "printed by Plocker et al. (1978)"
+                };
+                notes.push(if e > REFUSE_ABOVE && q.hydrogen {
+                    format!(
+                        "{NAME}: {a} + {b} is more than 20 % off: do not use its bubble points or the hydrogen dissolved in \
+                         the liquid (measured bubble pressure {e:.0} % off with the K_ij {of}; Peng-Robinson is no better)"
+                    )
+                } else if e > REFUSE_ABOVE {
                     format!(
                         "{NAME}: {a} + {b} is more than 20 % off: use Peng-Robinson for its bubble points (measured bubble \
-                         pressure {e:.0} % off with the K_ij printed by Plocker et al., 1978)"
+                         pressure {e:.0} % off with the K_ij {of})"
                     )
                 } else {
                     format!(
-                        "{NAME}: the bubble pressure of {a} + {b} is {e:.0} % off on measured data with the K_ij printed by \
-                         Plocker et al. (1978)"
+                        "{NAME}: the bubble pressure of {a} + {b} is {e:.0} % off on measured data with the K_ij {of}"
                     )
                 });
             }

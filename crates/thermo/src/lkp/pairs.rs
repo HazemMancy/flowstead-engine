@@ -22,6 +22,8 @@ const N_HEPTANE: &str = "142-82-5";
 const N_OCTANE: &str = "111-65-9";
 const N_NONANE: &str = "111-84-2";
 const N_DECANE: &str = "124-18-5";
+const N_DODECANE: &str = "112-40-3";
+const TOLUENE: &str = "108-88-3";
 const ACETYLENE: &str = "74-86-2";
 const ISOBUTENE: &str = "115-11-7";
 const ISOOCTANE: &str = "540-84-1";
@@ -35,7 +37,7 @@ const NITROUS_OXIDE: &str = "10024-97-2";
 const AMMONIA: &str = "7664-41-7";
 const R_12: &str = "75-71-8";
 const METHANOL: &str = "67-56-1";
-const HYDROGEN: &str = "1333-74-0";
+pub(super) const HYDROGEN: &str = "1333-74-0";
 const KRYPTON: &str = "7439-90-9";
 const WATER: &str = "7732-18-5";
 
@@ -87,9 +89,183 @@ pub(super) const TABLE_I: &[(&str, &[(&str, f64)])] = &[
     (WATER, &[(CARBON_DIOXIDE, 0.920), (AMMONIA, 1.152), (METHANOL, 0.979)]),
 ];
 
+/// A K_ij fitted by the engine to measured bubble points (D230), in place of the printed or estimated one.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Fitted {
+    pub pair: (&'static str, &'static str),
+    pub k: f64,
+    /// The value of Table I, or the estimate, that it replaces.
+    pub before: f64,
+    /// Average error of the bubble pressure on the training points, %, with `before` and with values fitted without the
+    /// points they are judged on (cross-validation).
+    pub training_error: (f64, f64),
+    /// DOI of the papers of the training points, from the ThermoML archive.
+    pub papers: &'static [&'static str],
+    /// What to know about the training data; may be empty.
+    pub note: &'static str,
+}
+
+/// The fitted pairs (D230). A value is here only if cross-validation inside the training data lowers the error by at least
+/// one point and a fifth, the folds agree within 0.02 and the density of the gas does not get worse; every other pair keeps
+/// the printed value. Methane with n-hexane passed too (1.302) and was withdrawn: worse on the score set, 8.1 to 9.0 %.
+pub const FITTED: &[Fitted] = &[
+    Fitted {
+        pair: (BENZENE, CYCLOHEXANE),
+        k: 0.982,
+        before: 0.979,
+        training_error: (1.4, 0.2),
+        papers: &[
+            "10.1016/j.fluid.2007.01.042",
+            "10.1016/j.jct.2005.12.003",
+            "10.1021/je101304x",
+        ],
+        note: "training and score points from the same papers but one",
+    },
+    Fitted {
+        pair: (BENZENE, METHANE),
+        k: 1.246,
+        before: 1.234,
+        training_error: (16.3, 2.6),
+        papers: &["10.1016/j.jct.2014.12.031"],
+        note: "5 training points, same paper as the score",
+    },
+    Fitted {
+        pair: (BENZENE, N_NONANE),
+        k: 0.996,
+        before: 1.034,
+        training_error: (14.9, 4.5),
+        papers: &["10.1016/j.fluid.2013.05.016"],
+        note: "",
+    },
+    Fitted {
+        pair: (CARBON_DIOXIDE, CYCLOHEXANE),
+        k: 1.001,
+        before: 1.054,
+        training_error: (23.3, 11.1),
+        papers: &["10.1016/j.jct.2015.07.018", "10.1021/je101342q", "10.1021/je800109s"],
+        note: "gas density not checked: no data; training and score points from the same papers",
+    },
+    Fitted {
+        pair: (CARBON_DIOXIDE, N_DODECANE),
+        k: 1.234,
+        before: 1.243,
+        training_error: (10.5, 8.2),
+        papers: &["10.1021/acs.jced.7b00517"],
+        note: "",
+    },
+    Fitted {
+        pair: (HYDROGEN_SULFIDE, N_HEPTANE),
+        k: 1.042,
+        before: 1.058,
+        training_error: (13.2, 8.0),
+        papers: &["10.1016/j.fluid.2006.09.021"],
+        note: "training and score points from the same paper",
+    },
+    Fitted {
+        pair: (CYCLOHEXANE, N_NONANE),
+        k: 1.009,
+        before: 1.021,
+        training_error: (5.0, 2.1),
+        papers: &["10.1016/j.fluid.2011.10.009"],
+        note: "",
+    },
+    Fitted {
+        pair: (HYDROGEN, METHANE),
+        k: 1.263,
+        before: 1.216,
+        training_error: (39.9, 4.2),
+        papers: &["10.1016/j.fluid.2014.01.002", "10.1080/00986448008912543"],
+        note: "",
+    },
+    Fitted {
+        pair: (HYDROGEN, ETHANE),
+        k: 1.638,
+        before: 1.604,
+        training_error: (22.7, 8.5),
+        papers: &["10.1021/ie50540a033", "10.1252/jcej.5.339"],
+        note: "",
+    },
+    Fitted {
+        pair: (HYDROGEN, PROPANE),
+        k: 1.908,
+        before: 1.826,
+        training_error: (79.2, 7.0),
+        papers: &["10.1002/aic.690170119"],
+        note: "",
+    },
+    Fitted {
+        pair: (HYDROGEN, N_BUTANE),
+        k: 2.152,
+        before: 2.093,
+        training_error: (32.4, 9.5),
+        papers: &["10.1002/aic.690210614", "10.1021/ie50493a050"],
+        note: "",
+    },
+    Fitted {
+        pair: (HYDROGEN, BENZENE),
+        k: 2.399,
+        before: 2.318,
+        training_error: (25.8, 3.9),
+        papers: &[
+            "10.1002/aic.690110318",
+            "10.1016/j.fluid.2004.07.013",
+            "10.1063/1.1732399",
+        ],
+        note: "gas density not checked: no data",
+    },
+    Fitted {
+        pair: (HYDROGEN, NITROGEN),
+        k: 1.129,
+        before: 1.08,
+        training_error: (52.4, 6.1),
+        papers: &["10.1002/aic.690070306", "10.1016/0021-9614(78)90083-6"],
+        note: "",
+    },
+    Fitted {
+        pair: (HYDROGEN, CARBON_MONOXIDE),
+        k: 1.159,
+        before: 1.085,
+        training_error: (78.0, 3.9),
+        papers: &["10.1016/0378-3812(81)85008-x"],
+        note: "error before: the median; with the printed value 5 of 29 points have no bubble point below 1000 MPa",
+    },
+    Fitted {
+        pair: (HYDROGEN, CARBON_DIOXIDE),
+        k: 1.663,
+        before: 1.624,
+        training_error: (18.6, 8.6),
+        papers: &[
+            "10.1016/0009-2509(81)80085-1",
+            "10.1016/j.ijggc.2015.02.018",
+            "10.1021/je60037a007",
+        ],
+        note: "density of dense fluid at 20 to 49 MPa 0.83 % off, before 0.76; gas density better",
+    },
+    Fitted {
+        pair: (HYDROGEN, TOLUENE),
+        k: 2.584,
+        before: 2.499,
+        training_error: (51.8, 8.0),
+        papers: &[
+            "10.1016/j.fluid.2004.07.013",
+            "10.1016/j.fluid.2006.01.013",
+            "10.1016/j.fluid.2014.08.035",
+            "10.1021/acs.jced.5b00789",
+        ],
+        note: "gas density not checked: no data",
+    },
+];
+
+/// The fitted K_ij of a pair by CAS numbers, in either order.
+pub fn fitted(a: &str, b: &str) -> Option<&'static Fitted> {
+    FITTED.iter().find(|f| f.pair == (a, b) || f.pair == (b, a))
+}
+
 /// Where the K_ij of a pair comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PairSource {
+    /// Fitted by the engine to measured bubble points ([`FITTED`]).
+    Fitted,
     /// Table I of [PKP78].
     TableI,
     /// The curve of Figure 10 of [PKP78], hydrocarbons with hydrocarbons.
@@ -118,7 +294,7 @@ impl PairSource {
             Self::Figure12 => Some("from Figure 12"),
             Self::Figure13 => Some("from Figure 13"),
             Self::CarbonDioxide => Some("CO2's value for H2S"),
-            Self::TableI | Self::Given | Self::SameCompound => None,
+            Self::Fitted | Self::TableI | Self::Given | Self::SameCompound => None,
         }
     }
 }
@@ -212,24 +388,24 @@ const SCORES: &[(&str, &str, f64)] = &[
     (CARBON_DIOXIDE, "287-92-3", 6.7),   // cyclopentane
     (CARBON_DIOXIDE, "100-41-4", 2.5),   // ethylbenzene
     (CARBON_DIOXIDE, ISOPENTANE, 11.1),
-    (CARBON_DIOXIDE, "112-40-3", 17.4),  // n-dodecane
+    (CARBON_DIOXIDE, N_DODECANE, 14.1),
     (CARBON_DIOXIDE, "1120-21-4", 13.7), // n-undecane
-    (CARBON_DIOXIDE, "108-88-3", 14.3),  // toluene
+    (CARBON_DIOXIDE, TOLUENE, 14.3),
     (HYDROGEN_SULFIDE, ETHANE, 17.4),
     (HYDROGEN_SULFIDE, METHANE, 4.7),
     (HYDROGEN_SULFIDE, N_BUTANE, 7.2),
-    (HYDROGEN_SULFIDE, N_HEPTANE, 14.0),
+    (HYDROGEN_SULFIDE, N_HEPTANE, 8.3),
     (HYDROGEN_SULFIDE, N_PENTANE, 17.1),
     (HYDROGEN_SULFIDE, PROPANE, 3.1),
     // Table I.
     (CARBON_DIOXIDE, METHANE, 4.5),
     (ARGON, METHANE, 1.2),
     (BENZENE, CARBON_DIOXIDE, 8.0),
-    (BENZENE, CYCLOHEXANE, 1.4),
-    (BENZENE, METHANE, 19.1),
+    (BENZENE, CYCLOHEXANE, 0.2),
+    (BENZENE, METHANE, 4.2),
     (BENZENE, N_HEPTANE, 3.0),
-    (BENZENE, N_NONANE, 24.0),
-    (CARBON_DIOXIDE, CYCLOHEXANE, 22.0),
+    (BENZENE, N_NONANE, 7.4),
+    (CARBON_DIOXIDE, CYCLOHEXANE, 8.8),
     (CARBON_DIOXIDE, HYDROGEN_SULFIDE, 1.2),
     (CARBON_DIOXIDE, ISOBUTANE, 3.9),
     (CARBON_DIOXIDE, N_DECANE, 15.6),
@@ -263,16 +439,23 @@ const SCORES: &[(&str, &str, f64)] = &[
     (N_HEXANE, NITROGEN, 9.5),
     (N_PENTANE, NITROGEN, 6.5),
     (PROPANE, PROPYLENE, 0.5),
+    // Hydrogen (D230), pairs whose refit failed the rules: the printed or estimated value.
+    (HYDROGEN, N_HEXANE, 22.2),
+    (HYDROGEN, N_HEPTANE, 11.2),
+    (HYDROGEN, CYCLOHEXANE, 7.8),
+    (HYDROGEN, "108-87-2", 8.2), // methylcyclohexane
 ];
 pub(super) const WARN_ABOVE: f64 = 10.0;
 /// For an estimate; a printed value gets the stronger text.
 pub(super) const REFUSE_ABOVE: f64 = 20.0;
 
+/// The measured error of a pair: [`SCORES`], else for a fitted pair that of its cross-validation.
 pub(super) fn score(a: &str, b: &str) -> Option<f64> {
     SCORES
         .iter()
         .find(|(x, y, _)| (*x, *y) == (a, b) || (*x, *y) == (b, a))
         .map(|(_, _, e)| *e)
+        .or_else(|| fitted(a, b).map(|f| f.training_error.1))
 }
 
 #[cfg(test)]

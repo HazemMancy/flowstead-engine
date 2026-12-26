@@ -108,8 +108,9 @@ fn a_given_temperature_past_the_limit_is_told() {
     }
 }
 
-/// PH and PS at 1 and 2 GPa: one phase at the temperature the property came from, up to the 3000 K cap; a property from
-/// 120,000 K is refused, never answered with a split state. The feed is stable from 110 K to the limit.
+/// PH and PS at 1 and 2 GPa: the phases of the temperature the property came from, one but for 110 K, up to the 3000 K cap; a
+/// property from 120,000 K is refused, never answered with a split state. No standard trial splits the feed from 110 K to the
+/// limit.
 #[test]
 fn ph_and_ps_at_the_same_pressures() {
     for fs in [r17b(json!({})), methane_decane(json!({}))] {
@@ -119,6 +120,8 @@ fn ph_and_ps_at_the_same_pressures() {
         for p in [1.0e9, 2.0e9] {
             for t in [110.0, 300.0, 1000.0, 1800.0, 2900.0, 1.2e5] {
                 let f = flash_pt(&pkg.eos, t, p, &z, &FlashOptions::default()).unwrap();
+                // At 110 K the gas drops 0.6 % of a second phase rich in carbon dioxide, G/RT 0.001 lower (D233).
+                assert!(f.phases.len() == 1 || !(111.0..3000.0).contains(&t), "{t} K, {p} Pa");
                 let s = stream_props(&pkg, &f).unwrap();
                 for r in [
                     flash_ph_water(&pkg, p, s.overall.h, &z, &e, WaterHandling::Rigorous),
@@ -126,7 +129,7 @@ fn ph_and_ps_at_the_same_pressures() {
                 ] {
                     match r {
                         Ok(r) if t < 3000.0 => {
-                            assert_eq!(r.flash.phases.len(), 1);
+                            assert_eq!(r.flash.phases.len(), f.phases.len());
                             assert!((r.flash.t - t).abs() < 1e-4, "{} against {t}", r.flash.t);
                         }
                         Err(FlashError::SpecNotReachable { .. }) if t > 3000.0 => {}
