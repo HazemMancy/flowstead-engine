@@ -8611,3 +8611,67 @@ Repairs of D183's three failed limits. No limit was loosened, no point or paper 
 **4. The tables of 1975.** A second route (volume by bisection, properties from the Helmholtz energy by numerical derivatives, 40 digits) gives our 12 values to 1e-8. Excluded as cause: an error of one volume or of both, constants rounded in print (even 30 roundings leave 11 misses), the single precision of an IBM 360. The print contradicts itself at Tr 0.70 in two places, now a test: log(f/P)1 leaves the integral of the printed Z1 by 1.5 units between Pr 1.5 and 5, where rounding allows 1.03 (the two misses of Table 8 carry that fault); Table 14 has a break at Pr 1.2. For the other misses of Tables 13 and 14 the cause is unknown.
 
 **Choices of the builder:** at least 5 training points; a pair with fewer from other papers takes its own paper's too; a training point the model cannot solve counts as 20 % (hydrogen 50 %) in the search for K_ij.
+
+## D233. One configuration of the equation of state: `solve` had left out three parts of it (2026-12-26; built by [Opus]; rulings by the M5 coordinator; found by D231)
+
+**Fault.** `build_model` (`crates/api/src/build.rs`) made its own `EosConfig` and set only the family and the k_ij. Left out, in every request to `solve` since each was built:
+- `multiphase_trial` (THERMO-DESIGN 7.2 item 4): no trial phase of pure water, carbon dioxide, hydrogen sulfide, alcohol or glycol, so **a liquid could be missed**. Water 56, carbon dioxide 38, n-hexadecane 6 % at 341 K and 1.2 bar was 94 % vapour and 6 % oil; 44 % of the stream is liquid water.
+- `alpha_k1` (D180): diethylene glycol boiled 3.7 to 5.6 K too low from 10 to 40 kPa;
+- `quantum` (D75): the effective constants of hydrogen and helium.
+
+The validation goes through `CubicEos::from_set`, which sets all three, so no case saw it.
+
+**Built.**
+- `EosConfig::of(set, family)` makes the complete configuration and is the only place that does. `from_set`, `characterised_package`, `solve`, and the validation (`targets.rs`, `identities.rs`) use it; what a caller wants otherwise it changes afterwards, in sight. `fluids_in_use.rs`, `mixture_density.rs`, `water_dew.rs`, `water_content.rs` and `water_pairs.rs` start from a finished equation and change its k_ij: they were right and stay. `EosConfig::new` is left for constants without a compound.
+- **One exception in `solve`:** hydrogen and helium stay without their effective constants (`without_quantum_gases`), because their k_ij were not fitted with them. D232 removes it with new k_ij.
+- `crates/api/tests/eos_config.rs` compares a request's configuration with `from_set`'s, field by field, for every compound alone and all together in three packages. It takes `EosConfig` apart without `..`: a new field stops it from compiling until it is handled.
+
+**What moves.** Of 6,094 recorded requests 14, none in its number of phases; of the 671 cases none (hash d9fbc8b104d26f04 without the new ones, d45cbe44055e70f9 with them).
+
+| Requests | What | Cause | Judged by |
+|---|---|---|---|
+| 10, a natural gas of 21 compounds (V056), 1 to 5 bar | bubble temperature, 78 to 84 K before, 99 to 105 K now | trial phase | the old points were not stable: there G/RT of the stable state is 0.003 to 0.011 lower, with a liquid rich in carbon dioxide. Of the five different new ones three are stable, two (100.3 and 100.5 K) are not, by 0.0003 |
+| 1, gas S with a trace of water at a valve's outlet | bubble temperature, 139.67 to 139.70 K | trial phase | three phases beside both |
+| 2, gas S, free water | the refused bubble point named in a reason, 139.13 to 139.68 K | trial phase | no value before or after |
+| 1, water + 41 % diethylene glycol | enthalpy, heat capacity, dew pressure | `alpha_k1` | D180 |
+
+One test held an old answer: a lumped gas of Pedersen et al. at 110 K and 1 to 2 GPa has a second phase, 0.6 % rich in carbon dioxide, G/RT 0.001 lower (`alpha_limit.rs`).
+
+**Random states** (own check): 6,000 mixtures of water, carbon dioxide, hydrogen sulfide, methanol or a glycol with gases and oils, 48,000 states of 200 to 500 K and 1 to 316 bar. The trial phase changes 499 (1 %); in 497 G/RT falls or stays.
+
+| | Above 273 K, at most one glycol | Below 273 K | Two glycols or more |
+|---|---|---|---|
+| States | 28,425 | 9,167 | 10,408 |
+| Gain a phase; largest fall of G/RT | 306; 0.86 | 119; 1.15 | 55; 0.05 |
+| Same number, another state | 14; 0.52 | 0 | 5; 0.17 |
+| Three-phase answers that fail a second stability test, off / on | 16 / 15 | 31 / 31 | 66 / 67 |
+| Answers of one or two phases that fail it, off / on | 356 / **37** | 140 / 21 | 107 / 50 |
+
+The second test grows a new phase from each compound, from each phase and their means, and from the Wilson values. A negative tangent plane distance is proof, whatever the start. **D233 takes the failures in ordinary states from 372 to 52**: (a) 15 with three phases, limit 1 below; (b) 37 with one or two, limit 2. Lowest with the trial phase on, above 273 K: -4.4 RT with one phase, -0.85 with three.
+
+**Known limits** (rulings of the coordinator; the lead of milestone 6 agrees; nothing of it repaired here)
+1. (a) The flash stops at three phases and does not test them again (`multiphase.rs`). So another start can end in a poorer state. Two of the 48,000 are worse than without the trial phase:
+   - SRK, 200.580 K, 9,920,454 Pa: ethylene glycol 0.045597, n-hexadecane 0.124115, propane 0.049360, carbon dioxide 0.743621, ethane 0.006065, triethylene glycol 0.031243. G/RT -9.354101 without, -9.213820 with it. Neither answer is stable.
+   - Peng-Robinson, 259.670 K, 1,333,207 Pa: triethylene glycol 0.053567, methane 0.081209, ethylene glycol 0.025682, n-decane 0.068306, nitrogen 0.601913, benzene 0.169324. G/RT -3.859595 without, -3.853969 with it. The first is stable, the second not.
+2. (b) **A liquid can still be missed** (D234 repairs it): 37 of the 28,425 ordinary states, nearly all an oil in a liquid rich in glycol or methanol (triethylene glycol 97.8 %, n-hexadecane 1.6, methane 0.7 at 292 K and 27 bar). The oil gets no trial phase. With one for every compound 1 of the 37 is left.
+3. Of the recorded requests 458 streams have three phases (free-water mode apart, where the water is pure by rule); 55 fail the second test, all of them crude oils from an assay, as before D233. These oils, without water or gas, split at 15 C and 1 atm into three liquids, 0.1 to 1.5 % of them of molar mass 1,250 to 3,400: a fault of its own, not looked into.
+
+The second test takes 2.3 ms for a three-phase stream, the flash itself 1.1 ms (all starts, not tuned).
+
+**Three plain examples**, Peng-Robinson, `solve` before and now:
+
+| Feed, mole % | State | Before | Now | G/RT lower by |
+|---|---|---|---|---|
+| water 30, carbon dioxide 10, methane 10, n-hexane 20, n-decane 20, n-hexadecane 10 | 90 C, 5 bar | gas 55.8 % with 52 % water in it; no liquid water | gas 26.8 % with 14 % water; liquid water 25.9 % | 0.233 |
+| water 55, carbon dioxide 38, n-hexadecane 7 | 70 C, 1.5 bar | gas 92.9 %; no liquid water | gas 48.0 %; liquid water 44.9 % | 0.319 |
+| water 10, methane 10, propane 5, n-hexane 74, n-hexadecane 1 | 50 C, 50 bar | one liquid with 10 % water dissolved | oil 90.2 %, liquid water 9.9 % | 0.306 |
+
+**New cases**, through a request, enthalpy basis named, limits fixed before the first run. All pass; all but some of the boiling points with water fail on the code before.
+- V220: diethylene glycol's boiling points at 10 to 40 kPa within 1.4 K (limit 2.5), with water at 70 and 100 kPa within 1.5 K (limit 2).
+- V221: three streams of gas, oil and liquid water, with hydrogen sulfide or carbon dioxide: three phases, equal fugacities to 6e-13, 0.27 to 0.76 RT per mole below the best two-phase state, no further phase. New target `api.equilibrium`.
+
+**Time.** A PT flash of the random mixtures 12 % more (224 to 251 us). 165 requests of all kinds: the median 1 %, together 2 % more. The 24 slowest: 12 % more, the slowest 9.0 to 10.0 s. Alone, best of 45: a rich gas with water 30.4 to 31.9 ms, a stream of 20 compounds 142 to 150 ms, benchmark 05 12.8 to 15.8 ms (without bubble and dew points 9.70 to 9.72, 2.2 to 2.5 and 0.83 to 0.98 ms).
+
+**Open**
+- Water + n-decane, half each, Peng-Robinson, 6.9 bar at -3,260,422.5 J/kg: the trial phase changes nothing. The flash still returns -3,292,517 J/kg at 432.82 K (2,572 J/mol short), and says "the enthalpy jumps without a change of phase", which is wrong: below 432.82 K there are two liquids, above it a liquid and 54 % vapour. For the lead of milestone 6; `ph.rs` not touched.
+- A bubble point is accepted after a stability test without the trial phases (`saturation.rs`), so the two points above and others like them can be metastable.

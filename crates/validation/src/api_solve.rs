@@ -84,6 +84,97 @@ pub fn solve(input: &Value) -> Result<Outputs, String> {
     Ok(out)
 }
 
+/// `api.equilibrium`: the phases of the stream `s` of a flowsheet, as `solve` reports them, judged by the equation of state of the same
+/// request (D233): `phases`, their number; `balance`, the worst mole balance of a compound; `ln_f`, the worst difference of ln f of a
+/// compound between two phases; `gain`, how much G/RT per mole lies below that of the best state of at most two phases, and
+/// `below_two_phases`, 1 where it does; `tm`, the lowest tangent plane distance of a new phase grown from each pure compound, 0 where
+/// none is negative.
+pub fn equilibrium(input: &Value) -> Result<Outputs, String> {
+    use fs_numerics::math;
+    use fs_thermo::RootChoice::MinGibbs;
+    let inp = SolveInput::deserialize(input).map_err(|e| format!("input: {e}"))?;
+    let r = call(&inp.flowsheet)?;
+    let s = &r["objects"]["s"];
+    let number = |v: &Value, what: &str| v.as_f64().ok_or_else(|| format!("no {what}: {s}"));
+    let fs: Flowsheet = serde_json::from_value(inp.flowsheet.clone()).map_err(|e| e.to_string())?;
+    let eos = fs_api::package(&fs)?.eos;
+    let overall = &s["phases"]["overall"];
+    let t = number(&overall["properties"]["temperature"], "temperature")?;
+    let p = number(&overall["properties"]["pressure"], "pressure")?;
+    let x_of = |phase: &Value| -> Result<Vec<f64>, String> {
+        let x: Result<Vec<f64>, String> = (fs.compounds.iter())
+            .map(|c| number(&phase["composition"][c], "composition"))
+            .collect();
+        let x = x?;
+        let sum: f64 = x.iter().sum();
+        Ok(x.iter().map(|v| v / sum).collect())
+    };
+    let ln_f = |x: &[f64]| -> Result<Vec<f64>, String> {
+        let e = eos.eval(t, p, x, MinGibbs).map_err(|e| e.to_string())?;
+        Ok(x.iter().zip(&e.ln_phi).map(|(x, l)| math::ln(*x) + l).collect())
+    };
+    let g = |phases: &[(f64, Vec<f64>)]| -> Result<f64, String> {
+        let mut sum = 0.0;
+        for (b, x) in phases {
+            sum += b * x.iter().zip(ln_f(x)?).map(|(x, f)| x * f).sum::<f64>();
+        }
+        Ok(sum)
+    };
+    let z = x_of(overall)?;
+    let mut phases = Vec::new();
+    for (key, phase) in s["phases"].as_object().ok_or("no phases")? {
+        if key != "overall" {
+            let share = number(&phase["properties"]["phaseMoleFraction"], "phase fraction")?;
+            phases.push((share, x_of(phase)?));
+        }
+    }
+    let balance = (0..z.len())
+        .map(|i| (phases.iter().map(|(b, x)| b * x[i]).sum::<f64>() - z[i]).abs())
+        .fold(0.0, f64::max);
+    let first = ln_f(&phases[0].1)?;
+    let mut worst = 0.0_f64;
+    for (_, x) in &phases[1..] {
+        worst = ln_f(x)?
+            .iter()
+            .zip(&first)
+            .fold(worst, |m, (a, b)| m.max((a - b).abs()));
+    }
+    let two = fs_flash::FlashOptions {
+        max_phases: 2,
+        ..fs_flash::FlashOptions::default()
+    };
+    let two = fs_flash::flash_pt(&eos, t, p, &z, &two).map_err(|e| e.to_string())?;
+    let two: Vec<(f64, Vec<f64>)> = two.phases.iter().map(|q| (q.fraction, q.x.clone())).collect();
+    let gain = g(&two)? - g(&phases)?;
+    // Successive substitution ln W = ln f - ln phi(W) from each compound nearly pure.
+    let mut tm = 0.0_f64;
+    for k in 0..z.len() {
+        let mut w = vec![1e-6; z.len()];
+        w[k] = 1.0;
+        for _ in 0..300 {
+            let sum: f64 = w.iter().sum();
+            let x: Vec<f64> = w.iter().map(|v| v / sum).collect();
+            let e = eos.eval(t, p, &x, MinGibbs).map_err(|e| e.to_string())?;
+            tm = tm.min(
+                (0..z.len())
+                    .map(|i| x[i] * (math::ln(x[i]) + e.ln_phi[i] - first[i]))
+                    .sum(),
+            );
+            w = first.iter().zip(&e.ln_phi).map(|(f, l)| math::exp(f - l)).collect();
+        }
+    }
+    Ok([
+        ("phases", phases.len() as f64),
+        ("balance", balance),
+        ("ln_f", worst),
+        ("gain", gain),
+        ("below_two_phases", f64::from(u8::from(gain > 1e-9))),
+        ("tm", tm),
+    ]
+    .map(|(k, v)| (k.to_string(), v))
+    .into())
+}
+
 /// How two documents differ: (values of `a` that `b` lacks or changes, the largest relative difference of a number, values only in `b`).
 fn compare(a: &Value, b: &Value, path: &str, d: &mut (Vec<String>, f64, Vec<String>)) {
     match (a, b) {

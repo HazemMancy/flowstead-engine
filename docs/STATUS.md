@@ -5,6 +5,8 @@ Update it at the end of every session.
 
 ## Now
 
+- **D233 (2026-12-26, [Opus]; rulings by the M5 coordinator):** `solve` made its own configuration of the equation of state and left out three parts. One function makes it now. **A liquid could be missed in `solve`:** water with carbon dioxide or hydrogen sulfide beside heavy oil lost its liquid water (44 % of one stream); diethylene glycol boiled 4 to 6 K too low.
+  Of 6,094 recorded requests 14 move, of the cases none. Hydrogen's and helium's constants stay off until D232. **Known limits:** the flash stops at three phases; an oil in a glycol- or methanol-rich liquid can still be missed (37 of 28,425 ordinary random states); crude oils alone split into three liquids. New cases V220, V221.
 - **D230 (2026-12-25, [Opus]; rulings by the M5 coordinator):** the failed limits of the Lee-Kesler-Plocker model. 16 K_ij fitted to measured data, 9 of them of hydrogen, whose printed ones miss measured bubble points by 8 to 79 %; cross-validated 4 to 10 % now, and gas densities improve.
   **Still failed:** measured bubble points 5.41 % (was 6.52; limit 5; Peng-Robinson 5.40), because the mixing rule cannot follow carbon dioxide with C6 to C10; pure hydrogen 1.4 % at 150 atm (the cure spoils its mixtures); 12 values of the tables of 1975, where our values hold at 40 digits.
   One fitted value, methane + n-hexane, was withdrawn: worse on unseen data. Hydrogen + n-hexane is 22 % off and says so. Hash unchanged. The full check has not run yet.
