@@ -8911,7 +8911,7 @@ Of the 35,315 numbers of the 676 cases one, a counter: 3 instead of 1 trials wit
 
 **Rule (ruling: P2).** The first 50 iterations stay as they were. A flash without an answer after them gets 50 more, in which 8 substitution steps in a row are followed by one Newton step with a trust region inside the bounds. An extrapolation with a K-value of zero or infinity is dropped. A flash without an answer after 100 is an error, as before.
 - All 27 end, the seven slow streams of set 3 after 57 to 64 iterations; **no bit of the other 121,893 changes**. The same step from the start of the iteration was refused: it changes last digits in 59 states, and begun after 20 or 30 substitutions it makes one or two working flashes fail.
-- Steps of the second round: each is taken only if the Gibbs energy falls, by the rules of the first; the tolerance at the end (1e-10) and the stability test after it are the same. In the 25 slow flashes the energy falls in all 199 Newton and substitution steps. The other 36 steps, at the very end, are taken because the fugacity residual falls (D109: predicted decrease below 1e-12); the decrease from the gradients is positive in all of them, the difference of the two energies shows at most +1.1e-13, rounding.
+- Steps of the second round: each is taken only if the Gibbs energy falls, by the rules of the first; the tolerance at the end (1e-10) and the stability test after it are the same. In the 25 slow flashes the energy falls in all 199 Newton and substitution steps. The other 36 steps, at the very end, are taken because the fugacity residual falls (D109: predicted decrease below 1e-12); the decrease from the gradients is positive in all of them, the difference of the two energies shows at most +1.1e-13, rounding. Accepted by the coordinators of milestones 5 and 6.
 - Today's iteration run on to its own end gives the same phases in all 25: for the seven streams the amounts differ by at most 2.7e-12, the mole fractions by 1.2e-12; for the 18 random states by 1.1e-11 and 4.2e-11.
 - The stream with three phases (G/RT -4.0374): a trial for every compound finds the same three phases and the same Gibbs energy to the last bit; so in all 27.
 - A flash that fails takes about twice as long until it says so, 50 against 100 iterations: 1.4 to 2.8 ms with 11 compounds, 3.3 to 6.5 with 21, 19 to 36 with 41.
@@ -8937,7 +8937,7 @@ Of the 35,315 numbers of the 676 cases one, a counter: 3 instead of 1 trials wit
 | stream of 20 compounds; without | 0.80; 0.96 | 0.82; 1.01 |
 | rich gas with water; without | 1.00; 1.03 | 1.04; 1.02 |
 
-The random mixtures of 2 to 6 compounds (set 1): 1.10 times D233, 1.23 to 1.27 times b8a358c.
+The random mixtures of 2 to 6 compounds (set 1): 1.10 times D233, 1.23 to 1.27 times b8a358c. **Failed** (over the 3 % D233 was held to), accepted by the coordinators of milestones 5 and 6.
 
 Measured as D233's corrected times: three engines in one program, in turns. Without the faster evaluation L4 failed too (first count, less exact: 75 % TEG 1.21, 40 with water 1.34 to 1.56). The failed limits are accepted by the coordinators of milestones 5 and 6 for correctness; the limits were not changed.
 
