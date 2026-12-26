@@ -730,7 +730,8 @@ Trials, always in this order (determinism):
 4. for the two-phase test of a hydrocarbon system: stop here.
    For multiphase work (section 9) also one pure-component trial for each of: water, CO2, H2S, methanol, glycols,
    the heaviest component (largest Tc) and the lightest (smallest Tc), if present with `z_i > 1e-12`:
-   `W_i = 0.999` for that component and `0.001 z_j / (1 - z_i)` for the others.
+   `W_i = 0.999` for that component and `0.001 z_j / (1 - z_i)` for the others. Of the components left, the two with the lowest
+   `d_i = ln phi_i(pure) - ln x_i - ln phi_i(x)`, `x` the reference phase, if below 8 (D234): an oil in a glycol.
 5. when a previous equilibrium is known (warm start or second pass of a multiphase flash): each existing phase
    composition, and `W_i = z_i K_i^(1/3)`, `z_i / K_i^(1/3)` using the current K-values.
 

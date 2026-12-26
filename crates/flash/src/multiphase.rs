@@ -20,6 +20,7 @@ use crate::pt::{FlashDiagnostics, FlashOptions, FlashPhase, PtFlash, Route};
 use crate::stability::{StabilityOptions, StabilityVerdict, stability};
 use fs_numerics::{DenseMatrix, lu_solve, math, trust_region_step};
 use fs_thermo::{PhaseEval, PhaseLabel, RootChoice, ThermoModel};
+use std::cell::RefCell;
 
 /// Two phases have merged when `sum (ln x_ik / x_il)^2` is below this (as 8.2 step 6).
 const TRIVIAL: f64 = 1e-8;
@@ -67,7 +68,36 @@ enum End {
     Failed,
 }
 
+/// What the screen of the pure trials needs (D234): the state, and ln phi of the pure compounds, each computed once per flash.
+pub(crate) struct Screen {
+    t: f64,
+    p: f64,
+    pure: RefCell<Vec<Option<f64>>>,
+}
+
+impl Screen {
+    pub(crate) fn new(t: f64, p: f64, n: usize) -> Self {
+        Self {
+            t,
+            p,
+            pure: RefCell::new(vec![None; n]),
+        }
+    }
+
+    /// NaN where the model has no answer for the pure compound.
+    fn pure(&self, model: &dyn ThermoModel, i: usize) -> f64 {
+        let mut pure = self.pure.borrow_mut();
+        *pure[i].get_or_insert_with(|| model.pure_ln_phi(self.t, self.p, i).unwrap_or(f64::NAN))
+    }
+}
+
+/// Largest distance d of a pure compound above the tangent plane of a phase at which its trial is worth running, and how many
+/// such trials at most (D234). In 48,000 random states no trial with d above 7.55 found a phase.
+const PURE_D_MAX: f64 = 8.0;
+const PURE_MOST: usize = 2;
+
 struct Ctx<'a> {
+    screen: Screen,
     model: &'a dyn ThermoModel,
     t: f64,
     p: f64,
@@ -379,10 +409,9 @@ impl Ctx<'_> {
     }
 
     /// Trial phases for the multiphase stability test of a state with phases `x` (THERMO-DESIGN 7.2 items 4 and 5):
-    /// one pure-component trial for every flagged component, the heaviest and the lightest (by Tc) present with
-    /// `z_i > 1e-12`, the phases other than the reference, and for two phases `z K^(1/3)`, `z / K^(1/3)`.
+    /// those of [`multiphase_trials`].
     fn extra_trials(&self, x: &[Vec<f64>]) -> Vec<Vec<f64>> {
-        multiphase_trials(self.model, self.z, &self.present, x)
+        multiphase_trials(self.model, self.z, &self.present, x, &self.screen)
     }
 
     /// An unstable trial of the state's reference phase that is not one of its phases, as mole fractions.
@@ -415,13 +444,15 @@ impl Ctx<'_> {
 
 /// Trial phases for the multiphase stability test of a state with phases `x` (THERMO-DESIGN 7.2 items 4 and 5;
 /// M4-1): one pure-component trial for every flagged component, the heaviest and the lightest (by Tc) present
-/// with `z_i > 1e-12`, the phases other than the reference `x[0]`, and for two phases `z K^(1/3)`, `z / K^(1/3)`.
-/// Also used by the envelope's three-phase check (M4-3).
+/// with `z_i > 1e-12`; of the other components the two whose pure phase lies lowest above the tangent plane of the reference `x[0]`,
+/// d_i = ln phi_i(pure) - ln x_i - ln phi_i(x) below [`PURE_D_MAX`] (D234); the phases other than the reference; and for two
+/// phases `z K^(1/3)`, `z / K^(1/3)`. Also used by the envelope's three-phase check (M4-3).
 pub(crate) fn multiphase_trials(
     model: &dyn ThermoModel,
     z: &[f64],
     present: &[usize],
     x: &[Vec<f64>],
+    screen: &Screen,
 ) -> Vec<Vec<f64>> {
     let nc = z.len();
     let reference = &x[0];
@@ -434,6 +465,19 @@ pub(crate) fn multiphase_trials(
         if model.multiphase_trial(i) || Some(i) == heaviest || Some(i) == lightest {
             pure.push(i);
         }
+    }
+    let others: Vec<usize> = candidates.iter().copied().filter(|i| !pure.contains(i)).collect();
+    // A reference phase the model cannot evaluate is reported by the stability test itself.
+    if !others.is_empty()
+        && let Ok(e) = model.eval(screen.t, screen.p, reference, RootChoice::MinGibbs)
+    {
+        let mut d: Vec<(f64, usize)> = others
+            .iter()
+            .map(|&i| (screen.pure(model, i) - math::ln(reference[i]) - e.ln_phi[i], i))
+            .filter(|(d, _)| *d < PURE_D_MAX)
+            .collect();
+        d.sort_by(|a, b| a.0.total_cmp(&b.0));
+        pure.extend(d.iter().take(PURE_MOST).map(|&(_, i)| i));
     }
     let mut out = Vec::new();
     for &c in &pure {
@@ -666,6 +710,7 @@ pub(crate) fn add_phases(
         })
         .collect();
     let ctx = Ctx {
+        screen: Screen::new(t, p, nc),
         model,
         t,
         p,

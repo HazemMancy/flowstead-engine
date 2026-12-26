@@ -778,21 +778,71 @@ impl CubicEos {
 
     /// b_i at T: constant, except for a quantum gas (D75), whose effective Tc, Pc depend on T (db/dT taken as 0).
     fn b_at(&self, t: f64) -> Vec<f64> {
-        let mut b = self.b.clone();
-        for (i, q) in self.config.quantum.iter().enumerate() {
-            if let Some(q) = q {
-                let (tc, pc) = q.effective(t);
-                let c = &self.consts[i];
-                b[i] *= (tc / c.tc) * (c.pc / pc);
-            }
-        }
-        b
+        (0..self.len()).map(|i| self.b_of(i, t)).collect()
+    }
+
+    fn b_of(&self, i: usize, t: f64) -> f64 {
+        let Some(q) = self.config.quantum[i] else {
+            return self.b[i];
+        };
+        let (tc, pc) = q.effective(t);
+        let c = &self.consts[i];
+        self.b[i] * ((tc / c.tc) * (c.pc / pc))
     }
 
     /// Reduced residual Gibbs energy g(Z) of THERMO-DESIGN 1.6.
     fn gibbs(&self, z: f64, a: f64, b: f64) -> f64 {
         let (d1, d2) = (self.d1, self.d2);
         z - 1.0 - math::ln(z - b) - a / ((d1 - d2) * b) * math::ln((z + d1 * b) / (z + d2 * b))
+    }
+
+    /// The selected root Z at the dimensionless A and B, and the number of real roots above B. `t`, `p` for the error only.
+    fn root_of(&self, t: f64, p: f64, a_: f64, b_: f64, root: RootChoice) -> Result<(f64, u8), ThermoError> {
+        let (u, w) = (self.d1 + self.d2, self.d1 * self.d2);
+        let c2 = (u - 1.0) * b_ - 1.0;
+        let c1 = a_ + w * b_ * b_ - u * b_ * (b_ + 1.0);
+        let c0 = -(a_ * b_ + w * b_ * b_ * (b_ + 1.0));
+        let roots = cubic_real_roots(c2, c1, c0);
+        let mut zs: Vec<f64> = roots.as_slice().iter().copied().filter(|&z| z > b_).collect();
+        if zs.is_empty() {
+            // A root above B always exists (f(B) < 0, f -> +inf); recover one lost to rounding (1.5).
+            let f = |z: f64| Ok::<_, ()>(((z + c2) * z + c1) * z + c0);
+            let hi = (2.0 * b_ + 2.0).max(2.0);
+            let r = brent(f, b_ * (1.0 + 1e-14), hi, RootTol::x(1e-15, 0.0), 300)
+                .map_err(|_| ThermoError::NoRoot { t, p })?;
+            zs.push(r.x);
+        }
+        let (lo, hi) = (zs[0], zs[zs.len() - 1]);
+        let z = match root {
+            RootChoice::Vapour => hi,
+            RootChoice::Liquid => lo,
+            RootChoice::MinGibbs => {
+                if zs.len() > 1 && self.gibbs(lo, a_, b_) < self.gibbs(hi, a_, b_) {
+                    lo
+                } else {
+                    hi
+                }
+            }
+        };
+        Ok((z, zs.len() as u8))
+    }
+
+    /// ln phi of component `i` pure at T, P, on its root of lower Gibbs energy: the cubic of one compound, without the mixing rules.
+    pub fn pure_ln_phi(&self, t: f64, p: f64, i: usize) -> Result<f64, ThermoError> {
+        for (what, v) in [("temperature, K", t), ("pressure, Pa", p)] {
+            if !(v.is_finite() && v > 0.0) {
+                return Err(ThermoError::InvalidInput { what, value: v });
+            }
+        }
+        if i >= self.len() {
+            return Err(ThermoError::InvalidInput {
+                what: "component index",
+                value: i as f64,
+            });
+        }
+        let rt = R * t;
+        let (a, b) = (self.a_pure(i, t).0 * p / (rt * rt), self.b_of(i, t) * p / rt);
+        Ok(self.gibbs(self.root_of(t, p, a, b, RootChoice::MinGibbs)?.0, a, b))
     }
 
     /// Solve the cubic at T, P, x and select the root (THERMO-DESIGN 1.4 to 1.6). `x` must have one entry per
@@ -845,38 +895,13 @@ impl CubicEos {
         let rt = R * t;
         let a_ = mix.a * p / (rt * rt);
         let b_ = mix.b * p / rt;
-        let (u, w) = (self.d1 + self.d2, self.d1 * self.d2);
-        let c2 = (u - 1.0) * b_ - 1.0;
-        let c1 = a_ + w * b_ * b_ - u * b_ * (b_ + 1.0);
-        let c0 = -(a_ * b_ + w * b_ * b_ * (b_ + 1.0));
-        let roots = cubic_real_roots(c2, c1, c0);
-        let mut zs: Vec<f64> = roots.as_slice().iter().copied().filter(|&z| z > b_).collect();
-        if zs.is_empty() {
-            // A root above B always exists (f(B) < 0, f -> +inf); recover one lost to rounding (1.5).
-            let f = |z: f64| Ok::<_, ()>(((z + c2) * z + c1) * z + c0);
-            let hi = (2.0 * b_ + 2.0).max(2.0);
-            let r = brent(f, b_ * (1.0 + 1e-14), hi, RootTol::x(1e-15, 0.0), 300)
-                .map_err(|_| ThermoError::NoRoot { t, p })?;
-            zs.push(r.x);
-        }
-        let (lo, hi) = (zs[0], zs[zs.len() - 1]);
-        let z = match root {
-            RootChoice::Vapour => hi,
-            RootChoice::Liquid => lo,
-            RootChoice::MinGibbs => {
-                if zs.len() > 1 && self.gibbs(lo, a_, b_) < self.gibbs(hi, a_, b_) {
-                    lo
-                } else {
-                    hi
-                }
-            }
-        };
+        let (z, n_roots) = self.root_of(t, p, a_, b_, root)?;
         Ok(CubicState {
             z,
             v: z * rt / p,
             a_dimless: a_,
             b_dimless: b_,
-            n_roots: zs.len() as u8,
+            n_roots,
             root,
             mixture: mix,
         })
@@ -886,6 +911,42 @@ impl CubicEos {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The pure ln phi without mixing rules against the default of the trait, every compound and family, 150 to 800 K, 1 kPa to 100 MPa.
+    #[test]
+    fn pure_ln_phi_is_that_of_an_evaluation() {
+        let names: Vec<&str> = fs_components::Database::builtin()
+            .compounds()
+            .iter()
+            .map(|c| &*c.name)
+            .collect();
+        let set = ComponentSet::from_names(fs_components::Database::builtin(), &names).unwrap();
+        for family in [EosFamily::PengRobinson, EosFamily::PengRobinson78, EosFamily::Srk] {
+            let eos = CubicEos::from_set(&set, family).unwrap();
+            for i in 0..names.len() {
+                let mut x = vec![0.0; names.len()];
+                x[i] = 1.0;
+                for t in [150.0, 273.15, 400.0, 800.0] {
+                    for p in [1e3, 1e5, 5e6, 1e8] {
+                        let by_mixture = eos.eval(t, p, &x, RootChoice::MinGibbs).unwrap().ln_phi[i];
+                        let alone = eos.pure_ln_phi(t, p, i).unwrap();
+                        let d = (alone - by_mixture).abs();
+                        assert!(
+                            d <= 1e-12 * by_mixture.abs().max(1.0),
+                            "{} {t} {p}: {alone} {by_mixture}",
+                            names[i]
+                        );
+                    }
+                }
+            }
+        }
+        assert!(
+            CubicEos::from_set(&set, EosFamily::Srk)
+                .unwrap()
+                .pure_ln_phi(300.0, 1e5, names.len())
+                .is_err()
+        );
+    }
 
     /// The states of `solve_plain` are those of `solve` to the last bit: 300 random mixtures of the database, three families,
     /// each compound absent in a third of them.

@@ -1,0 +1,114 @@
+{
+ "id": "V222",
+ "part": "d, measured",
+ "title": "n-Hexane dissolved in ethylene glycol beside liquid n-hexane, 1 atm",
+ "milestone": 6,
+ "target": "api.solve",
+ "input": {
+  "flowsheet": {
+   "schemaVersion": 1,
+   "propertyPackage": "Peng-Robinson (PR)",
+   "compounds": [
+    "Ethylene glycol",
+    "N-hexane"
+   ],
+   "enthalpyBasis": "formation",
+   "saturationFor": [],
+   "connections": [],
+   "objects": [
+    {
+     "id": "m0",
+     "type": "material_stream",
+     "composition": {
+      "Ethylene glycol": 0.5,
+      "N-hexane": 0.5
+     },
+     "specs": {
+      "temperature": {
+       "si": 283.15
+      },
+      "pressure": {
+       "si": 101000.0
+      },
+      "molarFlow": {
+       "si": 1.0
+      }
+     }
+    },
+    {
+     "id": "m1",
+     "type": "material_stream",
+     "composition": {
+      "Ethylene glycol": 0.5,
+      "N-hexane": 0.5
+     },
+     "specs": {
+      "temperature": {
+       "si": 303.15
+      },
+      "pressure": {
+       "si": 101000.0
+      },
+      "molarFlow": {
+       "si": 1.0
+      }
+     }
+    },
+    {
+     "id": "m2",
+     "type": "material_stream",
+     "composition": {
+      "Ethylene glycol": 0.5,
+      "N-hexane": 0.5
+     },
+     "specs": {
+      "temperature": {
+       "si": 323.15
+      },
+      "pressure": {
+       "si": 101000.0
+      },
+      "molarFlow": {
+       "si": 1.0
+      }
+     }
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "path": "objects.m0.phases.liquid2.composition.N-hexane",
+   "expected": 0.0014,
+   "tol": {
+    "abs": 0.0008399999999999999
+   },
+   "tier": "accuracy",
+   "blocking": false,
+   "source": "measured, 10.1021/je900295u (NIST/TRC ThermoML Archive)",
+   "tolReason": "report only: the tolerance was set after the values were known (36 % low to 48 % high). That there is a second liquid is the point"
+  },
+  {
+   "path": "objects.m1.phases.liquid2.composition.N-hexane",
+   "expected": 0.0018,
+   "tol": {
+    "abs": 0.00108
+   },
+   "tier": "accuracy",
+   "blocking": false,
+   "source": "measured, 10.1021/je900295u (NIST/TRC ThermoML Archive)",
+   "tolReason": "report only: the tolerance was set after the values were known (36 % low to 48 % high). That there is a second liquid is the point"
+  },
+  {
+   "path": "objects.m2.phases.liquid2.composition.N-hexane",
+   "expected": 0.0023,
+   "tol": {
+    "abs": 0.00138
+   },
+   "tier": "accuracy",
+   "blocking": false,
+   "source": "measured, 10.1021/je900295u (NIST/TRC ThermoML Archive)",
+   "tolReason": "report only: the tolerance was set after the values were known (36 % low to 48 % high). That there is a second liquid is the point"
+  }
+ ]
+}

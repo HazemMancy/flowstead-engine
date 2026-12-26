@@ -8740,3 +8740,50 @@ The second test takes 2.3 ms for a three-phase stream, the flash itself 1.1 ms (
 **Open**
 - Water + n-decane, half each, Peng-Robinson, 6.9 bar at -3,260,422.5 J/kg: the trial phase changes nothing. The flash still returns -3,292,517 J/kg at 432.82 K (2,572 J/mol short), and says "the enthalpy jumps without a change of phase", which is wrong: below 432.82 K there are two liquids, above it a liquid and 54 % vapour. For the lead of milestone 6; `ph.rs` not touched.
 - A bubble point is accepted after a stability test without the trial phases (`saturation.rs`), so the two points above and others like them can be metastable.
+
+## D234. An oil in a liquid of glycol or methanol gets a trial phase of its own; faster evaluations (part (b); 2026-12-27; built by [Opus]; rulings by the M5 coordinator; amends THERMO-DESIGN 7.2 item 4; closes known limit 2 of D233)
+
+**Fault.** With more than one phase to look for, only water, carbon dioxide, hydrogen sulfide, alcohols, glycols, and the heaviest and the lightest compound had a trial phase. An oil between methane and triethylene glycol had none and was missed: 37 of 28,425 ordinary states of D233, 925 of 168,000 in all sets below. All fail already at the two-phase stage.
+
+**Rule.** For each other compound i present: d_i = ln phi_i(pure) - ln x_i - ln phi_i(x), how far the pure compound lies above the tangent plane of the reference phase. **The two with the lowest d below 8 get a pure trial as well** (`multiphase_trials`; also in the envelope's three-phase check).
+- `ThermoModel::pure_ln_phi` is new, with a default through `eval`, so no other model changes; the cubic solves the cubic of one compound (against the default to 1e-12, every compound and family). Pure values are computed once per flash.
+- 8 comes from set 1 alone: 5,297 of its 50,350 trials found a phase, the farthest at d = 7.55. As a cut it does little; the order by d is what helps.
+- The model does not say what is a hydrocarbon, and need not: the rule for every compound did as well as the rule for hydrocarbons, also with hydrogen, helium, oxygen and nitrogen present (set 7).
+
+**Candidates**, states whose G/RT lies above the lowest found by any of them. Limits and thresholds were written down before the runs; **set 2 had been seen before the final choice, sets 5, 6 and 7 were fresh.**
+
+| Set | before | heaviest oil only | every compound | four spread | four of lowest d | **two of lowest d** | Raoult's liquid |
+|---|---|---|---|---|---|---|---|
+| 1: 48,000 states, 2 to 6 compounds | 105 | 2 | 0 | 0 | 0 | **0** | 0 |
+| 2, 5, 6: 72,000 states, 8 to 14 compounds | 723 | 37 | 4 | 5 | 5 | **6** | 7 |
+| 4: 48,000 dry states | 97 | 96 | 0 | 1 | 0 | **0** | 3 |
+
+"Every compound" is itself wrong at four states. Dry gas gets the trials too: 97 of its 48,000 states were wrong, 72 of them without carbon dioxide or hydrogen sulfide (ruling).
+
+**As built**, against the code before, 144,000 states (sets 1, 4, 6 and a fresh set 8): 702 get a lower Gibbs energy, **none a higher one**. Answers of one or two phases that fail the later stability test, above 273 K with at most one glycol: 37 to 1 (set 1), 94 to 4, 65 to 3, 19 to 0 (dry).
+
+**What moves.** 1 of 6,094 recorded requests: a dew pressure of a wet condensate at 327.9 K, 65.9 to 57.4 kPa in the feed and 45.7 to 38.8 in the outlet. The new one is right: between them an oil, 70 % n-decane, drops out (tangent plane distance of the gas -0.13 at 65.8 kPa).
+Of the 35,315 numbers of the 676 cases one, a counter: 3 instead of 1 trials without an answer in the envelope check of V072.
+
+**Speed.** An evaluation of ln phi computed the first and second temperature derivatives of a, which nobody read; with derivatives of ln phi still the second. Both are left out now, and a_ij is computed once per pair. **Same bits** (a test of 300 random mixtures; no case or request moved by it).
+
+| PT flash against D233 | time before | ratio | limit | |
+|---|---|---|---|---|
+| L4: 5 compounds with TEG; with methanol | 0.38; 0.41 ms | 1.08; 1.06 | 1.10 | met |
+| L4: 20: gas, condensate, water; 75 % TEG; TEG + 17 cuts | 1.13; 0.76; 2.9 | 0.81; 0.85; 0.83 | 1.15 | met |
+| L4: 40: TEG; water, with 37 cuts | 11.2; 4.8 | 0.79; 0.84 | 1.25 | met |
+| L5: dry gas of 18; with acid gases, 20 | 0.61; 0.86 | 0.87; 0.80 | 1.02 | met |
+| L5: dry gas of 5 | 0.071 | 1.10 | 1.02 | **failed** |
+| L5: benchmark 05, the flash of its feed; after the valve | 0.044; 0.040 | 1.22; 1.52 | 1.02 | **failed** |
+
+Without the faster evaluation the trials alone cost 1.21 (75 % TEG), 1.34 to 1.56 (40 with water), 1.26 to 1.4 (dry gas) and about 1.1 (benchmark 05): L4 and L5 failed. Accepted by the M5 coordinator for correctness; the limits were not changed.
+Whole requests: benchmark 05 15.7 to 12.5 ms, a stream of 20 compounds 152 to 119, a rich gas with water 32.4 to 30.8; the 24 slowest together 17 % less. Against the code before D233: 0.79, 0.82 and 1.00.
+
+**Cases** V222, through a request: (a) to (c) oil in triethylene glycol, oil in methanol, gas and oil over ethylene glycol; blocking. (d) n-hexane in ethylene glycol against measurement (10.1021/je900295u): 36 % low to 48 % high, report only, its tolerance set after the values were known. Test: `crates/flash/tests/oil_trial.rs`.
+A measured mixture of two compounds cannot judge the trial phase, for both have one anyway: on 59 tie lines the engine before gave the same phases. **What it does show:** with today's k_ij triethylene glycol with benzene or toluene never splits (0 of 65 feeds inside the measured gap), ethylene glycol with benzene in 4 of 30.
+
+**Open**
+- Part (a), the flash that stops at three phases (`multiphase.rs`): waits for the first stage of M6-1D.
+- **Separate fault 1: flashes that do not converge.** Triethylene glycol 50 % with a light crude in 10 cuts 50 %, Peng-Robinson, 360 K, 70 bar ("did not converge in 50 iterations"); water 63 %, methane 27 %, the same crude 10 %, 360 K, 70 bar ("invalid K-value: inf"). The crude: `assay`, TBP on volume 300, 360, 440, 530, 630, 760, 860 K at 0, 10, 30, 50, 70, 90, 100 %, specific gravity 0.83, 10 cuts.
+- **Separate fault 2: a crude oil alone splits into three liquids.** ECCC oil 511 in 10 cuts, Peng-Robinson, 288.1 K, 1 atm: 99.2 % oil, 0.7 % of molar mass 1,499 and 0.06 % of 3,392.
+
