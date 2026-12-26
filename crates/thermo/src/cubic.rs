@@ -163,6 +163,12 @@ impl KijMatrix {
         self.n == 0
     }
 
+    /// (k, dk/dT) at T, the first two of [`KijMatrix::at`].
+    fn value(&self, i: usize, j: usize, t: f64) -> (f64, f64) {
+        let [k0, k1, k2] = self.k[i * self.n + j];
+        (k0 + k1 * t + k2 / t, k1 - k2 / (t * t))
+    }
+
     /// (k, dk/dT, d2k/dT2) at T.
     pub fn at(&self, i: usize, j: usize, t: f64) -> (f64, f64, f64) {
         let [k0, k1, k2] = self.k[i * self.n + j];
@@ -698,6 +704,78 @@ impl CubicEos {
         }
     }
 
+    /// [`CubicEos::mixture`] without the temperature derivatives, which are NaN: all that Z and ln phi need, and the same bits.
+    fn mixture_plain(&self, t: f64, x: &[f64]) -> Mixture {
+        self.mixture_lean(t, x, false, None)
+    }
+
+    /// [`CubicEos::mixture`] without its second temperature derivative, and without the first unless `first`: what is left out is
+    /// NaN, everything else has the same bits. `a_ij` as in [`CubicEos::mixture_with`]. a_ij and da_ij/dT are symmetric to the last
+    /// bit, and an absent compound adds +0 to every sum.
+    pub(crate) fn mixture_lean(&self, t: f64, x: &[f64], first: bool, out: Option<&mut DenseMatrix>) -> Mixture {
+        let n = self.len();
+        let pure: Vec<(f64, f64, f64)> = (0..n).map(|i| self.a_pure(i, t)).collect();
+        let mut m = vec![(0.0, 0.0); n * n];
+        for i in 0..n {
+            let (ai, dai, _) = pure[i];
+            m[i * n + i] = (ai, dai);
+            for j in i + 1..n {
+                if out.is_none() && x[i] == 0.0 && x[j] == 0.0 {
+                    continue;
+                }
+                let (aj, daj, _) = pure[j];
+                let r = (ai * aj).sqrt();
+                let (k, k1) = self.config.kij.value(i, j, t);
+                let v = if first {
+                    let r1 = (ai * daj + aj * dai) / (2.0 * r);
+                    ((1.0 - k) * r, (1.0 - k) * r1 - k1 * r)
+                } else {
+                    ((1.0 - k) * r, 0.0)
+                };
+                m[i * n + j] = v;
+                m[j * n + i] = v;
+            }
+        }
+        let (mut a, mut da) = (0.0, 0.0);
+        let mut a_i = vec![0.0; n];
+        let mut da_i = vec![0.0; n];
+        for i in 0..n {
+            for j in 0..n {
+                if x[j] == 0.0 {
+                    continue;
+                }
+                let (aij, daij) = m[i * n + j];
+                a_i[i] += x[j] * aij;
+                a += x[i] * x[j] * aij;
+                if first {
+                    da_i[i] += x[j] * daij;
+                    da += x[i] * x[j] * daij;
+                }
+            }
+        }
+        if let Some(out) = out {
+            for i in 0..n {
+                for j in 0..n {
+                    out[(i, j)] = m[i * n + j].0;
+                }
+            }
+        }
+        let b_i: Vec<f64> = self.b_at(t);
+        let mut b = 0.0;
+        for (xi, bi) in x.iter().zip(&b_i) {
+            b += xi * bi;
+        }
+        Mixture {
+            a,
+            da_dt: if first { da } else { f64::NAN },
+            d2a_dt2: f64::NAN,
+            b,
+            a_i,
+            da_i_dt: if first { da_i } else { vec![f64::NAN; n] },
+            b_i,
+        }
+    }
+
     /// b_i at T: constant, except for a quantum gas (D75), whose effective Tc, Pc depend on T (db/dT taken as 0).
     fn b_at(&self, t: f64) -> Vec<f64> {
         let mut b = self.b.clone();
@@ -720,6 +798,22 @@ impl CubicEos {
     /// Solve the cubic at T, P, x and select the root (THERMO-DESIGN 1.4 to 1.6). `x` must have one entry per
     /// component, each finite and not negative, summing to 1 within 1e-10.
     pub fn solve(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<CubicState, ThermoError> {
+        self.solve_with(t, p, x, root, Self::mixture)
+    }
+
+    /// [`CubicEos::solve`] for Z and ln phi only: the mixture of the state has no temperature derivatives.
+    pub(crate) fn solve_plain(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<CubicState, ThermoError> {
+        self.solve_with(t, p, x, root, Self::mixture_plain)
+    }
+
+    fn solve_with(
+        &self,
+        t: f64,
+        p: f64,
+        x: &[f64],
+        root: RootChoice,
+        mixture: fn(&Self, f64, &[f64]) -> Mixture,
+    ) -> Result<CubicState, ThermoError> {
         for (what, v) in [("temperature, K", t), ("pressure, Pa", p)] {
             if !(v.is_finite() && v > 0.0) {
                 return Err(ThermoError::InvalidInput { what, value: v });
@@ -747,7 +841,7 @@ impl CubicEos {
                 value: sum,
             });
         }
-        let mix = self.mixture(t, x);
+        let mix = mixture(self, t, x);
         let rt = R * t;
         let a_ = mix.a * p / (rt * rt);
         let b_ = mix.b * p / rt;
@@ -792,6 +886,72 @@ impl CubicEos {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The states of `solve_plain` are those of `solve` to the last bit: 300 random mixtures of the database, three families,
+    /// each compound absent in a third of them.
+    #[test]
+    fn plain_states_have_the_same_bits() {
+        let names: Vec<&str> = fs_components::Database::builtin()
+            .compounds()
+            .iter()
+            .map(|c| &*c.name)
+            .collect();
+        let mut seed = 1u64;
+        let mut random = || {
+            seed = seed
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (seed >> 33) as f64 / (1u64 << 31) as f64
+        };
+        for k in 0..300 {
+            let n = 2 + (10.0 * random()) as usize;
+            let first = (random() * (names.len() - n) as f64) as usize;
+            let set = ComponentSet::from_names(fs_components::Database::builtin(), &names[first..first + n]).unwrap();
+            let family = [EosFamily::PengRobinson, EosFamily::PengRobinson78, EosFamily::Srk][k % 3];
+            let mut config = EosConfig::of(&set, family);
+            for i in 0..n {
+                for j in i + 1..n {
+                    config
+                        .kij
+                        .set(i, j, 0.2 * random() - 0.05, 1e-4 * random(), 5.0 * random())
+                        .unwrap();
+                }
+            }
+            let base = CubicEos::from_set(&set, family).unwrap();
+            let eos = CubicEos::new((0..n).map(|i| base.constants(i)).collect(), config).unwrap();
+            let mut x: Vec<f64> = (0..n).map(|_| if random() < 0.33 { 0.0 } else { random() }).collect();
+            x[0] += 0.1;
+            let sum: f64 = x.iter().sum();
+            x.iter_mut().for_each(|v| *v /= sum);
+            let (t, p) = (150.0 + 500.0 * random(), 1e4 + 3e7 * random());
+            for root in [RootChoice::Vapour, RootChoice::Liquid, RootChoice::MinGibbs] {
+                let (a, b) = (
+                    eos.solve(t, p, &x, root).unwrap(),
+                    eos.solve_plain(t, p, &x, root).unwrap(),
+                );
+                assert_eq!(
+                    (a.z.to_bits(), a.v.to_bits(), a.n_roots),
+                    (b.z.to_bits(), b.v.to_bits(), b.n_roots)
+                );
+                for (u, v) in eos.ln_phi(&a).iter().zip(eos.ln_phi(&b)) {
+                    assert_eq!(u.to_bits(), v.to_bits(), "{family:?} {t} {p} {x:?}");
+                }
+                // F and its derivatives, all but the second by temperature.
+                let (mut full, mut lean) = (DenseMatrix::zeros(n), DenseMatrix::zeros(n));
+                let (u, v) = (
+                    eos.mixture_with(t, &x, Some(&mut full)),
+                    eos.mixture_lean(t, &x, true, Some(&mut lean)),
+                );
+                let bits = |v: &[f64]| v.iter().map(|v| v.to_bits()).collect::<Vec<_>>();
+                assert_eq!(bits(&[u.a, u.da_dt, u.b]), bits(&[v.a, v.da_dt, v.b]));
+                assert_eq!(
+                    (bits(&u.a_i), bits(&u.da_i_dt), bits(&u.b_i)),
+                    (bits(&v.a_i), bits(&v.da_i_dt), bits(&v.b_i))
+                );
+                assert!((0..n * n).all(|k| full[(k / n, k % n)].to_bits() == lean[(k / n, k % n)].to_bits()));
+            }
+        }
+    }
 
     /// V008 and V016 (methane, 300 K, 5 MPa) in the library tests, so they also run on wasm32 in CI.
     #[test]

@@ -75,7 +75,7 @@ impl CubicEos {
 
     /// Z, v, ln phi at T, P, x.
     pub fn eval(&self, t: f64, p: f64, x: &[f64], root: RootChoice) -> Result<PhaseEval, ThermoError> {
-        let s = self.solve(t, p, x, root)?;
+        let s = self.solve_plain(t, p, x, root)?;
         Ok(PhaseEval {
             z: s.z,
             v: s.v,
